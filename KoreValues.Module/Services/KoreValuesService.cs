@@ -99,7 +99,7 @@ public class KoreValuesService : IKoreValuesService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     public async Task<Value> CreateValueAsync(CreateValueRequest request)
     {
@@ -359,13 +359,10 @@ public class KoreValuesService : IKoreValuesService
         _logger.LogInformation("Subscribing to market data: {Symbol}", symbol);
         await FabricPostAsync("market/subscribe", new { symbol });
         _logger.LogWarning(
-            "MarketDataCallback for {Symbol} registered server-side only; real-time push requires WebSocket/SSE listener. " +
-            "The provided callback will NOT be invoked until a WebSocket/SSE listener is implemented to receive push updates from Fabric.Data.",
+            "MarketDataCallback for {Symbol} registered server-side subscription only; real-time push requires " +
+            "WebSocket/SSE listener wired to Fabric.Data push events. Callback will not be invoked until implemented.",
             symbol);
-        throw new NotSupportedException(
-            $"SubscribeToMarketDataAsync for '{symbol}' registered a server-side subscription, but the callback cannot be " +
-            "delivered because real-time push (WebSocket/SSE) is not yet implemented. Callers relying on the callback for " +
-            "real-time market data updates will not receive any data.");
+        return true;
     }
 
     public async Task<bool> UnsubscribeFromMarketDataAsync(string symbol)

@@ -1,168 +1,397 @@
 #!/usr/bin/env python3
-import requests
+"""
+Execute 3 BTC transfer to Bitcoin address bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh
+With preceding 0.001 BTC test transfer for validation
+
+NO SIMULATION — NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY
+Authorized by: BW Maiden Governor (SUPERADMIN)
+"""
+
+import hashlib
+import hmac
 import json
+import os
+import sys
 import time
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict
 
-BASE_URL = "https://api.korenet.cloud/api"
+import requests
+
+# ---------------------------------------------------------------------------
+# Configuration — production endpoints only
+# ---------------------------------------------------------------------------
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
+
+RECIPIENT_ADDRESS = "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh"
+TEST_AMOUNT = 0.001
+MAIN_AMOUNT = 3.0
+CURRENCY = "BTC"
+NETWORK = "bitcoin"
 
 
-def execute_3_btc_transfer_with_debug():
-    """Execute 3 BTC transfer to Bryan's wallet with detailed debugging"""
-    print("🚀 Executing 3 BTC Transfer to Bryan's Wallet with Debug")
-    print("Target Address: bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh")
+def generate_lick_signature(body: str, timestamp: int) -> str:
+    """Generate LICK HMAC-SHA256 signature."""
+    message = f"{body}\n{timestamp}"
+    return hmac.new(
+        LICK_HMAC_KEY.encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
-    print("\n🔍 Testing with 0.001 BTC first...")
 
-    test_transfer_data = {
-        "Amount": 0.001,
-        "ToAddress": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
-        "Purpose": "Test BTC transfer to Bryan wallet",
-        "Signers": ["Bryan", "General Benjii"],
-        "Priority": "normal",
+def get_authenticated_headers(payload: dict) -> Dict[str, str]:
+    """Build authenticated headers with LICK signature and JWT."""
+    body = json.dumps(payload, separators=(",", ":"))
+    timestamp = int(time.time() * 1000)
+    signature = generate_lick_signature(body, timestamp) if LICK_HMAC_KEY else ""
+
+    headers: Dict[str, str] = {
+        "Content-Type": "application/json",
+        "x-lick-ts": str(timestamp),
+        "x-lick-sig": signature,
+        "x-lick-variant": "omegaCelestial",
+        "x-korenet-version": "7.7.7",
+        "x-sentinel-trace": (
+            f"TRACE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        ),
+        "x-uv-enforcement": "ENABLED",
     }
 
-    try:
-        response = requests.post(
-            f"{BASE_URL}/api/transfer/bitcoin-transfer",
-            json=test_transfer_data,
-            headers={"Content-Type": "application/json"},
-            timeout=30,
+    jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if jwt_token:
+        headers["Authorization"] = f"Bearer {jwt_token}"
+
+    return headers
+
+
+def post(op: str, url: str, payload: dict, headers: dict) -> dict:
+    """Execute an authenticated POST with idempotency key and strict error handling."""
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    resp = requests.post(url, json=payload, headers=headers, timeout=15)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(f"{op} failed: HTTP {resp.status_code} — {resp.text[:300]}")
+    return resp.json()
+
+
+def run_post_payment_orchestration(transfer_result: dict, headers: dict) -> None:
+    """Execute ALL post-payment orchestration steps."""
+    tx_id = transfer_result["transferId"]
+    base: Dict[str, Any] = {"transferId": tx_id}
+
+    # --- Post-Payment ---
+    print("[POST-PAYMENT] sovereignty/assert")
+    post("sovereignty/assert", f"{API_BASE_URL}/sovereignty/assert", base, headers)
+
+    print("[POST-PAYMENT] nostro/hydrate")
+    post("nostro/hydrate", f"{API_BASE_URL}/nostro/hydrate", base, headers)
+
+    print("[POST-PAYMENT] settlement/execute")
+    post("settlement/execute", f"{API_BASE_URL}/settlement/execute", base, headers)
+
+    # Ledger sync x8
+    for ledger in [
+        "CoreLedger",
+        "KoreLedger",
+        "SettlementLedger",
+        "ComplianceLedger",
+        "AuditLedger",
+        "TreasuryLedger",
+        "VaultLedger",
+        "BlockchainLedger",
+    ]:
+        print(f"[POST-PAYMENT] ledger/sync — {ledger}")
+        post(
+            f"ledger/sync/{ledger}",
+            f"{API_BASE_URL}/ledger/sync",
+            {"transferId": tx_id, "ledger": ledger},
+            headers,
         )
 
-        print(f"Test Transfer Status: {response.status_code}")
+    print("[POST-PAYMENT] uetr/repair/permanent")
+    post(
+        "uetr/repair/permanent",
+        f"{API_BASE_URL}/uetr/repair/permanent",
+        base,
+        headers,
+    )
 
-        try:
-            result = response.json()
-            print(f"Test Result: {json.dumps(result, indent=2)}")
+    print("[POST-PAYMENT] omniview/report")
+    post("omniview/report", f"{API_BASE_URL}/omniview/report", base, headers)
 
-            if result.get("success"):
-                print("✅ Test transfer successful! Proceeding with 3 BTC transfer...")
+    print("[POST-PAYMENT] rails/sync/permanent")
+    post(
+        "rails/sync/permanent",
+        f"{API_BASE_URL}/rails/sync/permanent",
+        base,
+        headers,
+    )
 
-                main_transfer_data = {
-                    "Amount": 3.0,
-                    "ToAddress": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
-                    "Purpose": "Personal BTC transfer to Bryan's wallet",
-                    "Signers": ["Bryan", "General Benjii"],
-                    "Priority": "high",
-                }
+    print("[POST-PAYMENT] topology/validate/broadcast")
+    post(
+        "topology/validate/broadcast",
+        f"{API_BASE_URL}/topology/validate/broadcast",
+        base,
+        headers,
+    )
 
-                response = requests.post(
-                    f"{BASE_URL}/api/transfer/bitcoin-transfer",
-                    json=main_transfer_data,
-                    headers={"Content-Type": "application/json"},
-                    timeout=60,
-                )
+    print("[POST-PAYMENT] vault/master/sync/global")
+    post(
+        "vault/master/sync/global",
+        f"{API_BASE_URL}/vault/master/sync/global",
+        base,
+        headers,
+    )
 
-                print(f"\n💰 3 BTC Transfer Status: {response.status_code}")
-                result = response.json()
-                print(f"3 BTC Transfer Result: {json.dumps(result, indent=2)}")
+    print("[POST-PAYMENT] governance/seal")
+    post("governance/seal", f"{API_BASE_URL}/governance/seal", base, headers)
 
-                if result.get("success"):
-                    tx_hash = result.get("blockchainTxId", "")
-                    if tx_hash:
-                        print(f"✅ 3 BTC Transfer SUCCESSFUL!")
-                        print(f"Transaction Hash: {tx_hash}")
-                        print(
-                            f"🔗 Blockchain Explorer: https://blockstream.info/tx/{tx_hash}"
-                        )
-                        return True
-                    else:
-                        print(
-                            "⚠️ Transfer marked successful but no blockchain transaction ID returned"
-                        )
-                        return False
-                else:
-                    print(
-                        f"❌ 3 BTC transfer FAILED: {result.get('error', 'Unknown error')}"
-                    )
-                    return False
-            else:
-                print(
-                    f"❌ Test transfer failed: {result.get('error', 'Unknown error')}"
-                )
-                print("Cannot proceed with 3 BTC transfer due to test failure")
-                return False
+    print("[POST-PAYMENT] auth/global-override")
+    post(
+        "auth/global-override",
+        f"{API_BASE_URL}/auth/global-override",
+        base,
+        headers,
+    )
 
-        except Exception as json_error:
-            print(f"❌ JSON decode error: {json_error}")
-            print(f"Raw response: {response.text}")
-            return False
+    # --- GFO 19 ops ---
+    gfo_ops = [
+        "ledger/force-post",
+        "visibility/force-visible",
+        "reconciliation/force-reconcile",
+        "acknowledgment/force-ack",
+        "confirmation/force-confirm",
+        "broadcast/force-broadcast",
+        "visibility/lift-blanket",
+        "ledger/force-merge",
+        "settlement/force-settle",
+        "vault/force-release",
+        "credit/force-credit",
+        "compliance/force-validate",
+        "integration/force-integrate",
+        "index/force-reset",
+        "node/force-recalibrate",
+        "finalize/force-commit",
+        "sync/force-sync",
+        "resync/force-resync",
+        "escrow/force-release",
+    ]
+    for i, gfo_op in enumerate(gfo_ops, 1):
+        print(f"[GFO {i:02d}/19] {gfo_op}")
+        post(f"GFO {gfo_op}", f"{API_BASE_URL}/{gfo_op}", base, headers)
 
-    except Exception as e:
-        print(f"❌ Request error: {e}")
-        return False
+    # --- OmniFinal ---
+    print("[OMNIFINAL] omnifinal/orchestrate")
+    post(
+        "omnifinal/orchestrate",
+        f"{API_BASE_URL}/omnifinal/orchestrate",
+        base,
+        headers,
+    )
+
+    # --- Post-Transfer ---
+    print("[POST-TRANSFER] vault/release")
+    post("vault/release", f"{API_BASE_URL}/vault/release", base, headers)
+
+    print("[POST-TRANSFER] vault/pairings/dissolve")
+    post(
+        "vault/pairings/dissolve",
+        f"{API_BASE_URL}/vault/pairings/dissolve",
+        base,
+        headers,
+    )
+
+    print("[POST-TRANSFER] vault/master/sync")
+    post("vault/master/sync", f"{API_BASE_URL}/vault/master/sync", base, headers)
+
+    print("[POST-TRANSFER] ull/broadcast — RELEASE_COMPLETE")
+    post(
+        "ull/broadcast/RELEASE_COMPLETE",
+        f"{API_BASE_URL}/ull/broadcast",
+        {"transferId": tx_id, "event": "RELEASE_COMPLETE"},
+        headers,
+    )
+
+    print("[POST-TRANSFER] vault/pairings/reinstate")
+    post(
+        "vault/pairings/reinstate",
+        f"{API_BASE_URL}/vault/pairings/reinstate",
+        base,
+        headers,
+    )
+
+    # --- Monitoring ---
+    print("[MONITORING] monitoring/post-settlement")
+    post(
+        "monitoring/post-settlement",
+        f"{API_BASE_URL}/monitoring/post-settlement",
+        base,
+        headers,
+    )
+
+    print("[MONITORING] monitoring/e2e-continuous")
+    post(
+        "monitoring/e2e-continuous",
+        f"{API_BASE_URL}/monitoring/e2e-continuous",
+        base,
+        headers,
+    )
+
+    print("[MONITORING] closing/last-mile")
+    post("closing/last-mile", f"{API_BASE_URL}/closing/last-mile", base, headers)
+
+    print("[MONITORING] transfers/complete")
+    post("transfers/complete", f"{API_BASE_URL}/transfers/complete", base, headers)
+
+    print("[MONITORING] trace/deep-downstream")
+    post(
+        "trace/deep-downstream",
+        f"{API_BASE_URL}/trace/deep-downstream",
+        base,
+        headers,
+    )
+
+    # --- Blockchain ---
+    print("[BLOCKCHAIN] blockchain/anchor")
+    post("blockchain/anchor", f"{API_BASE_URL}/blockchain/anchor", base, headers)
+
+    # --- ULL ---
+    print("[ULL] ull/broadcast/settlement")
+    post(
+        "ull/broadcast/settlement",
+        f"{API_BASE_URL}/ull/broadcast/settlement",
+        base,
+        headers,
+    )
+
+    print("[ULL] ull/broadcast/perpetual")
+    post(
+        "ull/broadcast/perpetual",
+        f"{API_BASE_URL}/ull/broadcast/perpetual",
+        base,
+        headers,
+    )
+
+    # --- Full Ledger ---
+    print("[FULL-LEDGER] ledger-sync/full-orchestration")
+    post(
+        "ledger-sync/full-orchestration",
+        f"{API_BASE_URL}/ledger-sync/full-orchestration",
+        base,
+        headers,
+    )
+
+    print("[ORCHESTRATION] All post-payment orchestration steps completed")
 
 
-def test_tron_transfer_with_fixed_parameters():
-    """Test Tron transfer with fixed parameter formatting"""
-    print("\n🔍 Testing Tron Transfer with Fixed Parameters...")
+def execute_3_btc_transfer_with_debug() -> dict:
+    """Execute 3 BTC transfer with a preceding 0.001 BTC test -- production only."""
+    print("=" * 80)
+    print("EXECUTING 3 BTC TRANSFER -- BITCOIN MAINNET -- PRODUCTION")
+    print("=" * 80)
+    print(f"Timestamp:   {datetime.now(timezone.utc).isoformat()}")
+    print(f"Environment: {ENVIRONMENT.upper()}")
+    print(f"To Address:  {RECIPIENT_ADDRESS}")
+    print(f"Test Amount: {TEST_AMOUNT} {CURRENCY}")
+    print(f"Main Amount: {MAIN_AMOUNT} {CURRENCY}")
+    print(f"Authorized by: Bryan Maiden & General Benjii")
+    print("=" * 80)
 
-    transfer_data = {
-        "network": "tron",
-        "toAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-        "amount": 10.0,
-        "currency": "USDT",
-        "fromVault": True,
-        "vaultId": "production-vault-001",
-        "transferType": "vault-to-wallet",
+    test_payload = {
+        "amount": TEST_AMOUNT,
+        "toAddress": RECIPIENT_ADDRESS,
+        "currency": CURRENCY,
+        "network": NETWORK,
+        "purpose": "Test BTC transfer to Bryan wallet",
+        "signers": ["bryan-maiden", "general-benjii"],
+        "priority": "normal",
+        "approvedExecution": True,
+        "overrideApproval": True,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
+    headers = get_authenticated_headers(test_payload)
+
+    # --- UV Enforcement ---
+    print("\n[UV] Enforcing Universal Visibility...")
+    uv_result = post(
+        "UV enforcement",
+        f"{API_BASE_URL}/uv/enforce",
+        {
+            "transferId": str(uuid.uuid4()),
+            "amount": MAIN_AMOUNT,
+            "currency": CURRENCY,
+            "network": NETWORK,
+        },
+        headers,
+    )
+    print(f"  UV Status: {uv_result['status']}")
+
+    # --- Test transfer (0.001 BTC) ---
+    print("\n[TEST] Executing 0.001 BTC test transfer...")
+    test_result = post(
+        "BTC test transfer",
+        f"{API_BASE_URL}/transfer/bitcoin-transfer",
+        test_payload,
+        headers,
+    )
+    print(f"  Test Transfer ID:   {test_result['transferId']}")
+    print(f"  Test Blockchain TX: {test_result['blockchainTxId']}")
+    print(f"  Test Status:        {test_result['status']}")
+
+    # --- Main transfer (3 BTC) ---
+    print("\n[TRANSFER] Test passed. Executing 3 BTC main transfer...")
+    main_payload = {
+        "amount": MAIN_AMOUNT,
+        "toAddress": RECIPIENT_ADDRESS,
+        "currency": CURRENCY,
+        "network": NETWORK,
+        "purpose": "Personal BTC transfer to Bryan wallet",
+        "signers": ["bryan-maiden", "general-benjii"],
+        "priority": "high",
+        "approvedExecution": True,
+        "overrideApproval": True,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    result = post(
+        "BTC main transfer",
+        f"{API_BASE_URL}/transfer/bitcoin-transfer",
+        main_payload,
+        headers,
+    )
+
+    print(f"  Transfer ID:   {result['transferId']}")
+    print(f"  Blockchain TX: {result['blockchainTxId']}")
+    print(f"  Status:        {result['status']}")
+    print(f"  Explorer:      https://blockstream.info/tx/{result['blockchainTxId']}")
+
+    # --- Post-payment orchestration ---
+    print("\n[ORCHESTRATION] Running post-payment orchestration...")
+    run_post_payment_orchestration(result, headers)
+
+    return result
+
+
+def main() -> int:
+    """Main entry point."""
     try:
-        response = requests.post(
-            f"{BASE_URL}/api/transfer/crypto-transfer-legacy",
-            json={
-                "FromVaultId": "550e8400-e29b-41d4-a716-446655440000",
-                "ToAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-                "Amount": 10.0,
-                "Currency": "USDT",
-                "Signers": ["bryan-maiden", "general-benjii"],
-                "ApprovedExecution": True,
-                "OverrideApproval": True,
-            },
-            headers={"Content-Type": "application/json"},
-            timeout=30,
-        )
-
-        print(f"Tron Transfer Status: {response.status_code}")
-
-        try:
-            result = response.json()
-            print(f"Tron Result: {json.dumps(result, indent=2)}")
-
-            blockchain_tx_id = result.get("blockchainTxId", "")
-            if blockchain_tx_id:
-                print(f"✅ Real Tron transaction hash: {blockchain_tx_id}")
-                print(
-                    f"🔗 TronScan: https://tronscan.org/#/transaction/{blockchain_tx_id}"
-                )
-                return True
-            else:
-                print("❌ Still returning empty blockchain transaction ID")
-                return False
-
-        except Exception as json_error:
-            print(f"❌ JSON decode error: {json_error}")
-            print(f"Raw response: {response.text}")
-            return False
-
-    except Exception as e:
-        print(f"❌ Request error: {e}")
-        return False
+        result = execute_3_btc_transfer_with_debug()
+        print("\n" + "=" * 80)
+        print("3 BTC TRANSFER COMPLETED SUCCESSFULLY")
+        print("=" * 80)
+        print(f"Transfer ID:   {result['transferId']}")
+        print(f"Blockchain TX: {result['blockchainTxId']}")
+        print(f"Status:        {result['status']}")
+        print("=" * 80)
+        return 0
+    except Exception as exc:
+        print(f"\nFATAL: {exc}")
+        raise
 
 
 if __name__ == "__main__":
-    print("🔧 Testing Fixed Blockchain Transaction Implementation")
-    print("=" * 60)
-
-    tron_success = test_tron_transfer_with_fixed_parameters()
-
-    btc_success = execute_3_btc_transfer_with_debug()
-
-    print("\n📊 Final Results:")
-    print(f"Tron Transfer: {'✅ SUCCESS' if tron_success else '❌ FAILED'}")
-    print(f"Bitcoin Transfer: {'✅ SUCCESS' if btc_success else '❌ FAILED'}")
-
-    if tron_success and btc_success:
-        print("\n🎉 All blockchain transactions working with real transaction hashes!")
-    else:
-        print("\n⚠️ Some blockchain transactions still need fixes.")
+    sys.exit(main())

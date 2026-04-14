@@ -19,7 +19,7 @@ import uuid
 import time
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
+from datetime import datetime, timezone
 
 VAULT_NAME = "koreconfigsa"
 BWM_SECRET_NAME = "LICK_KEY_BWM"
@@ -264,7 +264,7 @@ def main():
     """Main execution function using correct LICK authentication"""
     print("🎯 EXECUTING ALL TRANSFERS WITH CORRECT LICK AUTHENTICATION")
     print("=" * 100)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print("🔐 Authentication: Dual LICK Signatures (BWM + BENJII)")
     print("🔑 Algorithm: HMACSHA512")
     print("=" * 100)
@@ -324,7 +324,7 @@ def main():
     print(f"✅ Successful transfers: {successful_transfers}")
     print(f"❌ Failed transfers: {total_transfers - successful_transfers}")
     print("🔐 Authentication Method: Dual LICK Signatures (HMACSHA512)")
-    print(f"📅 Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"📅 Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
 
     print("\n📋 DETAILED RESULTS:")
     for transfer_name, success, response in results:

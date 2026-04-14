@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Capital Impact Service - Version 77.7.7
+    /// IFICH Capital Impact Service - Version 7.7.7
     /// 
     /// CAPITAL & RISK INTERFACE.
     /// 

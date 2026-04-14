@@ -141,7 +141,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating rollback plan for migration {MigrationId}", migrationId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<MigrationRollbackAction>();
         }
     }

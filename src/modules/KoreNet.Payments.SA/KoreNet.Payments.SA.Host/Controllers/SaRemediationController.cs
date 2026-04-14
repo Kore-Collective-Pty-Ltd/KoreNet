@@ -23,6 +23,16 @@ public sealed class SaRemediationController : ControllerBase
         _repairExecutor = repairExecutor;
     }
 
+    /// <summary>
+    /// Run.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("run")]
     public async Task<IActionResult> Run([FromBody] RemediationRequest request, CancellationToken ct)
     {
@@ -30,6 +40,16 @@ public sealed class SaRemediationController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Sweep.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sweep")]
     public async Task<IActionResult> Sweep([FromBody] SweepRequest request, CancellationToken ct)
     {
@@ -38,6 +58,16 @@ public sealed class SaRemediationController : ControllerBase
     }
 
     [Authorize]
+    /// <summary>
+    /// Global Repair.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("global-repair")]
     public async Task<IActionResult> GlobalRepair([FromBody] GlobalRepairRequest request, CancellationToken ct)
     {

@@ -13,7 +13,7 @@ spec:
     {{- range .hosts }}
     - {{ . | quote }}
     {{- end }}
-    secretName: {{ .secretName }}
+    secretName: wildcardcloudcert
   {{- end }}
   rules:
   {{- range .Values.ingress.hosts }}

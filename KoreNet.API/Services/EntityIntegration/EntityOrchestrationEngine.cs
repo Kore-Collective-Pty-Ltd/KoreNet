@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -254,21 +254,7 @@ namespace KoreNet.API.Services.EntityIntegration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Entity orchestration failed for {ApplicationId}", applicationId);
-
-                steps.Add(new EntityOrchestrationStep
-                {
-                    StepName = "error",
-                    Status = "failed",
-                    Details = "Internal error during orchestration",
-                    ExecutedAt = DateTime.UtcNow
-                });
-
-                return new EntityOrchestrationResult
-                {
-                    Success = false,
-                    Message = "Internal error during entity onboarding orchestration",
-                    Steps = steps
-                };
+                throw;
             }
         }
 

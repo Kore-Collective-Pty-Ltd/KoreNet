@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using InspectorGadget.Module.Models;
 using Sentinel.Core.Models;
 using CorePersonaStatus = Sentinel.Core.Models.PersonaStatus;
@@ -41,12 +41,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "SS7 exploitation failed");
-            return new IntelligenceOperationResult
-            {
-                Success = false,
-                Message = $"SS7 exploitation failed: {ex.Message}",
-                OperationId = "ERROR-REQUIRES-KOREID"
-            };
+            throw;
         }
     }
 
@@ -62,11 +57,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Cellular tracking failed");
-            return new GeolocationResult
-            {
-                Success = false,
-                Message = $"Tracking failed: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -82,12 +73,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "OSINT gathering failed");
-            return new OSINTProfileResult
-            {
-                Success = false,
-                Message = $"OSINT gathering failed: {ex.Message}",
-                ProfileId = "ERROR-REQUIRES-KOREID"
-            };
+            throw;
         }
     }
 
@@ -104,12 +90,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Blockchain tracking failed");
-            return new BlockchainTrackingResult
-            {
-                Success = false,
-                Message = $"Blockchain tracking failed: {ex.Message}",
-                TransactionId = request.TransactionHash
-            };
+            throw;
         }
     }
 
@@ -135,15 +116,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Training module execution failed");
-            _persona.Status = CorePersonaStatus.Active;
-            return new TrainingResult
-            {
-                Success = false,
-                ModuleName = moduleName,
-                Status = "Failed",
-                Message = $"Training failed: {ex.Message}",
-                CompletionTime = DateTime.UtcNow
-            };
+            throw;
         }
     }
 
@@ -179,7 +152,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Interception failed for target: {Target}", request.TargetIdentifier);
-            return new InterceptionResult { Success = false, Message = $"Interception failed: {ex.Message}" };
+            throw;
         }
     }
 
@@ -222,14 +195,7 @@ public class InspectorGadgetService : IInspectorGadgetService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Financial intelligence analysis failed");
-            return new FinancialIntelligenceResult
-            {
-                Success = false,
-                Transactions = new List<FinancialTransaction>(),
-                TotalVolumeUSD = 0,
-                RiskIndicators = new List<string> { $"Analysis failed: {ex.Message}" },
-                MoneyLaunderingScore = "Unknown"
-            };
+            throw;
         }
     }
 }

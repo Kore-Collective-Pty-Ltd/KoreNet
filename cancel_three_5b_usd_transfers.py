@@ -114,20 +114,17 @@ class ThreeFiveBillionCancellation:
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature for cancellation authorization"""
-        try:
-            if not self.lick_key:
-                logger.warning("LICK key not found, using fallback")
-                return "FALLBACK_LICK_SIGNATURE"
-            canonical_string = f"{body}\n{timestamp}"
-            signature = hmac.new(
-                self.lick_key.encode("utf-8"),
-                canonical_string.encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest()
-            return signature
-        except Exception as e:
-            logger.error(f"Failed to generate LICK signature: {e}")
-            return "ERROR_GENERATING_SIGNATURE"
+        if not self.lick_key:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
+        canonical_string = f"{body}\n{timestamp}"
+        signature = hmac.new(
+            self.lick_key.encode("utf-8"),
+            canonical_string.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        return signature
 
     def setup_pdf_styles(self):
         """Setup PDF styles for cancellation documents"""

@@ -1,4 +1,4 @@
-using Common.Fabric.Compliance;
+﻿using Common.Fabric.Compliance;
 using Common.Fabric.Services;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -33,6 +33,15 @@ namespace KoreNet.API.Controllers
             _complianceGateway = complianceGateway;
         }
 
+        /// <summary>
+        /// Verify Compliance.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("verify")]
         public async Task<IActionResult> VerifyCompliance([FromBody] ComplianceVerificationRequest request)
         {
@@ -84,10 +93,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Compliance verification failed");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Full Compliance Check.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("full-check")]
         public async Task<IActionResult> RunFullComplianceCheck([FromBody] FullComplianceRequest request)
         {
@@ -99,10 +117,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Full compliance check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Kyc Verification.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("kyc")]
         public async Task<IActionResult> RunKycVerification([FromBody] FullComplianceRequest request)
         {
@@ -114,10 +141,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KYC verification failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Ofac Check.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sanctions/ofac")]
         public async Task<IActionResult> RunOfacCheck([FromBody] FullComplianceRequest request)
         {
@@ -129,10 +165,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OFAC check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Un Sanctions Check.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sanctions/un")]
         public async Task<IActionResult> RunUnSanctionsCheck([FromBody] FullComplianceRequest request)
         {
@@ -144,10 +189,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UN sanctions check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Eu Sanctions Check.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sanctions/eu")]
         public async Task<IActionResult> RunEuSanctionsCheck([FromBody] FullComplianceRequest request)
         {
@@ -159,10 +213,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EU sanctions check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Pep Screening.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("pep")]
         public async Task<IActionResult> RunPepScreening([FromBody] FullComplianceRequest request)
         {
@@ -174,10 +237,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PEP screening failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Sarb Compliance.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sarb")]
         public async Task<IActionResult> RunSarbCompliance([FromBody] FullComplianceRequest request)
         {
@@ -189,10 +261,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SARB compliance check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Basel Check.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("basel")]
         public async Task<IActionResult> RunBaselCheck([FromBody] FullComplianceRequest request)
         {
@@ -204,10 +285,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Basel III check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Run Source Of Funds Check.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("source-of-funds")]
         public async Task<IActionResult> RunSourceOfFundsCheck([FromBody] FullComplianceRequest request)
         {
@@ -219,10 +309,18 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Source of funds check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -231,12 +329,20 @@ namespace KoreNet.API.Controllers
             {
                 service = "Compliance",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -250,6 +356,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -260,13 +374,22 @@ namespace KoreNet.API.Controllers
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
                 requestCount = 0,
                 errorCount = 0,
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -274,6 +397,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "Compliance", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -281,6 +413,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Compliance", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -288,12 +429,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "Compliance", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Compliance", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -160,17 +160,8 @@ namespace KoreGuard.Module.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ModelUpdateFailed", new 
-                { 
-                    modelType = request.ModelType,
-                    error = ex.Message
-                });
-
-                return new UpdateModelResponse
-                {
-                    Success = false,
-                    UpdateMessage = $"Model update failed: {ex.Message}"
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

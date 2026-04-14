@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Twilio;
 using Twilio.Rest.Api.V2010.Account;
@@ -134,16 +134,7 @@ public class EnterpriseNotificationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send SMS to {PhoneNumber}", MaskPhoneNumber(toPhoneNumber));
-            return new NotificationResult
-            {
-                NotificationId = notificationId,
-                Channel = "SMS",
-                Success = false,
-                Status = "FAILED",
-                ErrorMessage = ex.Message,
-                SentAt = DateTime.UtcNow,
-                Recipient = MaskPhoneNumber(toPhoneNumber)
-            };
+            throw;
         }
     }
 
@@ -223,16 +214,7 @@ public class EnterpriseNotificationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send push notification");
-            return new NotificationResult
-            {
-                NotificationId = notificationId,
-                Channel = "PUSH",
-                Success = false,
-                Status = "FAILED",
-                ErrorMessage = ex.Message,
-                SentAt = DateTime.UtcNow,
-                Recipient = MaskDeviceToken(deviceToken)
-            };
+            throw;
         }
     }
 
@@ -303,16 +285,7 @@ public class EnterpriseNotificationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send email to {Email}", MaskEmail(toEmail));
-            return new NotificationResult
-            {
-                NotificationId = notificationId,
-                Channel = "EMAIL",
-                Success = false,
-                Status = "FAILED",
-                ErrorMessage = ex.Message,
-                SentAt = DateTime.UtcNow,
-                Recipient = MaskEmail(toEmail)
-            };
+            throw;
         }
     }
 

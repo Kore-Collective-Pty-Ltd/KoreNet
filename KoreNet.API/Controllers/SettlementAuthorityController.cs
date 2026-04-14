@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,7 +10,7 @@ using Fabric.Data.Services.SettlementAuthority;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Settlement Authority Controller - Version 77.7.7
+    /// Settlement Authority Controller - Version 7.7.7
     /// KoreNet Settlement Authority System - Deterministic Settlement Assertion
     /// Transforms KoreNet from payment participant to Settlement Authority
     /// Scope: GLOBAL | ALL REGIONS | ALL BANKS | ALL ACTIVE LEDGERS
@@ -100,11 +100,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: Bank ACK processing error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -160,11 +156,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: MT103 processing error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -220,11 +212,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: Fedwire processing error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -280,11 +268,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: SEPA processing error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -340,11 +324,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: TARGET2 processing error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -388,11 +368,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: Posting demand generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -436,11 +412,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: Synthetic MT910 generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -467,11 +439,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DPE API: Get pending postings error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -534,11 +502,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BLEM API: Ledger exposure mapping error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -582,11 +546,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BLEM API: Trap state inference error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -616,11 +576,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BLEM API: Exposure report generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -650,11 +606,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BLEM API: Narrative contradiction analysis error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -685,11 +637,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BLEM API: Get active exposures error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -749,11 +697,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "R-EPG API: Evidence pack generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -800,11 +744,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "R-EPG API: Evidence pack generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -843,11 +783,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "R-EPG API: Bulk evidence pack generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -881,11 +817,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "R-EPG API: Get evidence packs error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -936,11 +868,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION API: Trigger error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -984,11 +912,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION API: Process error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1032,11 +956,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION API: Advance error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1082,11 +1002,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION API: Human gate acknowledgment error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1117,11 +1033,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION API: Get active escalations error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1147,11 +1059,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION API: Get summary error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1177,11 +1085,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION API: Process pending error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1232,11 +1136,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "USA API: Settlement assertion generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1280,11 +1180,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "USA API: Withdrawal-ready confirmation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1328,11 +1224,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "USA API: Treasury booking instruction error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1376,11 +1268,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "USA API: Settlement finality assertion error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1409,11 +1297,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "USA API: Get assertions error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1439,11 +1323,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "USA API: Get summary error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1494,11 +1374,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FRN API: Force release notice generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1545,11 +1421,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FRN API: Force release notice generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1582,11 +1454,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FRN API: Bulk notice generation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1615,11 +1483,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FRN API: Get notices error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1645,11 +1509,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FRN API: Get summary error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1705,11 +1565,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RAS API: Submission error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1753,11 +1609,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RAS API: Auto-submission processing error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1804,11 +1656,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RAS API: Manual submission approval error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1835,11 +1683,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RAS API: Get pending submissions error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1870,11 +1714,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RAS API: Get submitted cases error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1900,11 +1740,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RAS API: Get policy summary error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1930,11 +1766,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RAS API: Process queue error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1965,11 +1797,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Get dashboard error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -1995,11 +1823,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Get heatmap error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2025,11 +1849,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Get ACK gaps error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2055,11 +1875,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Get escalations error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2085,11 +1901,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Get evidence packs error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2115,11 +1927,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Get exposure map error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2145,11 +1953,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Get withdrawal status error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2195,11 +1999,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DASHBOARD API: Control action error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2250,11 +2050,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE API: Create plan error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2298,11 +2094,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE API: Execute plan error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2346,11 +2138,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE API: Execute step error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2397,11 +2185,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE API: Adapt to block error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2430,11 +2214,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE API: Get plans error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2464,11 +2244,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE API: Generate playbook error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -2494,17 +2270,22 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE API: Get summary error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
         #endregion
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -2512,6 +2293,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -2519,6 +2309,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -2526,29 +2325,71 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "SettlementAuthority", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "SettlementAuthority", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "SettlementAuthority", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "SettlementAuthority", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "SettlementAuthority", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SettlementAuthority", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "SettlementAuthority", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

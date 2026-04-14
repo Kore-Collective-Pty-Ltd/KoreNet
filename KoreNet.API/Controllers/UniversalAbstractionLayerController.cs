@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Universal Abstraction Layer (UAL) Controller
     /// Provides unified access to all KoreNet Universal services through a single API
-    /// Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
+    /// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -63,7 +63,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to execute operation");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -94,7 +94,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to execute batch operations");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -132,7 +132,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to process payment");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -151,7 +151,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get payment status for {PaymentId}", paymentId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -188,7 +188,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to initiate settlement");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -207,7 +207,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get settlement status for {SettlementId}", settlementId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -245,7 +245,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to create escrow");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -277,7 +277,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to release escrow {EscrowId}", escrowId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -305,7 +305,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to authenticate");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -329,7 +329,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to validate multi-signature");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -352,7 +352,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get system dashboard");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -371,7 +371,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get system health");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -390,7 +390,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to trace transaction {TransactionId}", transactionId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -426,7 +426,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to validate compliance");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -448,7 +448,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to generate compliance report");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -484,7 +484,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to reconcile");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -508,7 +508,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to batch reconcile");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -544,7 +544,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to broadcast to ULL");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -580,7 +580,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to orchestrate workflow");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -599,7 +599,7 @@ namespace KoreNet.API.Controllers
             {
                 status = "healthy",
                 service = "Universal Abstraction Layer (UAL)",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
                 {
@@ -619,6 +619,15 @@ namespace KoreNet.API.Controllers
         #endregion
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -626,6 +635,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -633,6 +651,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -640,12 +667,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
@@ -654,6 +699,14 @@ namespace KoreNet.API.Controllers
 
     
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -662,7 +715,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "UniversalAbstractionLayer",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -675,6 +728,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -682,7 +743,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "UniversalAbstractionLayer",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

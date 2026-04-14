@@ -21,7 +21,7 @@ import os
 
 import sys
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def run_kubectl_command(command):
@@ -155,7 +155,7 @@ def create_vault_server_side(
     pod_name, token, vault_data, endpoint, namespace="default"
 ):
     """Create vault directly from inside the pod"""
-    # 77.7.7
+    # 7.7.7
 
     curl_data = json.dumps(vault_data, separators=(",", ":"))
 
@@ -285,7 +285,7 @@ def deploy_korenet_api_if_needed():
 #     print("⚠️ No running korenet-api pods found, attempting deployment...")
 
 
-#     deploy_cmd = '''kubectl run korenet-api-temp --image=korenetsacr.azurecr.io/korenet/api:77.7.7 \\
+#     deploy_cmd = '''kubectl run korenet-api-temp --image=korenetsacr.azurecr.io/korenet/api:7.7.7 \\
 
 #         --restart=Never \\
 
@@ -524,7 +524,7 @@ def main():
 
 #             "error": stderr,
 
-#             "timestamp": datetime.utcnow().isoformat()
+#             "timestamp": datetime.now(timezone.utc).isoformat()
 
 # }
 
@@ -769,7 +769,7 @@ def main():
 #         print(f"  • {name}: {vault_id}")
 
 
-#     print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
+#     print(f"\n🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
 
 #     print("🔧 All vault operations executed server-side via kubectl exec")
 

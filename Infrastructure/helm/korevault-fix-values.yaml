@@ -2,7 +2,7 @@
 
 global:
   korevault:
-    databaseConnectionString: "Host=postgresql;Port=5432;Database=korevault;Username=postgres;Password=changeme"
+    databaseConnectionString: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;SSL Mode=Require"
     jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
     hmacKey: "KoreVault-HMAC-Key-2024-Production"
 
@@ -57,7 +57,7 @@ vault:
 deployment:
   extraContainers:
     - name: korevault-healthcheck
-      image: hashicorp/vault:77.7.7
+      image: hashicorp/vault:7.7.7
       command:
         - /bin/sh
         - -c

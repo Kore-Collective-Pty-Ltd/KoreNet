@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
@@ -27,6 +27,15 @@ namespace KoreNet.API.Controllers
             _integrationService = integrationService;
         }
 
+        /// <summary>
+        /// Execute Orchestration.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestration/execute")]
         public async Task<IActionResult> ExecuteOrchestration([FromBody] OrchestrationRequest request)
         {
@@ -63,10 +72,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Orchestration Status.
+        /// </summary>
+        /// <param name="workflowId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("orchestration/status/{workflowId}")]
         public async Task<IActionResult> GetOrchestrationStatus(string workflowId)
         {
@@ -92,10 +110,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Validate Entity.
+        /// </summary>
+        /// <param name="entity">The entity parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validation/validate")]
         public async Task<IActionResult> ValidateEntity([FromBody] Dictionary<string, object> entity)
         {
@@ -115,10 +142,18 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get System Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("monitoring/metrics")]
         public async Task<IActionResult> GetSystemMetrics()
         {
@@ -137,10 +172,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Check Component Health.
+        /// </summary>
+        /// <param name="component">The component parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("monitoring/health/{component}")]
         public async Task<IActionResult> CheckComponentHealth(string component)
         {
@@ -159,10 +203,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Execute Module Operation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("integration/execute")]
         public async Task<IActionResult> ExecuteModuleOperation([FromBody] ModuleOperationRequest request)
         {
@@ -188,10 +241,18 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Available Modules.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("integration/modules")]
         public async Task<IActionResult> GetAvailableModules()
         {
@@ -209,10 +270,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Module Status.
+        /// </summary>
+        /// <param name="moduleName">The name value.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("integration/modules/{moduleName}/status")]
         public async Task<IActionResult> GetModuleStatus(string moduleName)
         {
@@ -238,10 +308,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Sync Modules.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("integration/sync")]
         public async Task<IActionResult> SyncModules([FromBody] SyncModulesRequest request)
         {
@@ -259,10 +338,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Execute Distributed Transaction.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("integration/distributed-transaction")]
         public async Task<IActionResult> ExecuteDistributedTransaction([FromBody] DistributedTransactionRequest request)
         {
@@ -289,10 +377,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Prepare Deployment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("deployment/prepare")]
         public async Task<IActionResult> PrepareDeployment([FromBody] DeploymentPrepareRequest request)
         {
@@ -331,10 +428,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Execute Complex Workflow.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("advanced/complex-workflow")]
         public async Task<IActionResult> ExecuteComplexWorkflow([FromBody] ComplexWorkflowRequest request)
         {
@@ -422,10 +528,18 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -434,12 +548,20 @@ namespace KoreNet.API.Controllers
             {
                 service = "ExpertMode",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -453,6 +575,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -463,13 +593,21 @@ namespace KoreNet.API.Controllers
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
                 requestCount = 0,
                 errorCount = 0,
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
     
 
+        /// <summary>
+        /// Get Cross Integration Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()
@@ -492,6 +630,15 @@ namespace KoreNet.API.Controllers
         });
         }
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -499,6 +646,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "ExpertMode", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -506,6 +662,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "ExpertMode", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -513,12 +678,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "ExpertMode", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "ExpertMode", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {

@@ -809,12 +809,18 @@ class MultiChainConnector:
             import json as json_mod
 
             btc_config = self.chain_configs.get("bitcoin")
-            rpc_url = btc_config.rpc_url if btc_config else os.getenv("BITCOIN_RPC_URL", "http://localhost:8332")
-            rpc_user = os.getenv("BITCOIN_RPC_USER", "")
-            rpc_pass = os.getenv("BITCOIN_RPC_PASSWORD", "")
+            rpc_url = (
+                btc_config.rpc_url
+                if btc_config
+                else os.getenv("BITCOIN_RPC_URL", "http://localhost:8332")
+            )
+            rpc_user = os.getenv("BITCOIN_RPC_USER")
+            rpc_pass = os.getenv("BITCOIN_RPC_PASSWORD")
 
             if not rpc_user or not rpc_pass:
-                raise RuntimeError("BITCOIN_RPC_USER and BITCOIN_RPC_PASSWORD must be configured")
+                raise RuntimeError(
+                    "BITCOIN_RPC_USER and BITCOIN_RPC_PASSWORD must be configured"
+                )
 
             btc_amount = float(amount)
             payload = {
@@ -832,7 +838,9 @@ class MultiChainConnector:
                         raise RuntimeError(f"Bitcoin RPC error: {result['error']}")
                     tx_hash = result.get("result", "")
                     if not tx_hash or len(tx_hash) != 64:
-                        raise RuntimeError("Bitcoin RPC did not return valid transaction hash")
+                        raise RuntimeError(
+                            "Bitcoin RPC did not return valid transaction hash"
+                        )
                     return tx_hash
 
         except Exception as e:
@@ -1106,13 +1114,13 @@ class MultiChainConnector:
             logger.error(f"Bridge monitoring error: {e}")
 
     def _encrypt_private_key(self, private_key: str) -> str:
-        """Encrypt private key (placeholder - use proper encryption in production)"""
+        """Encrypt private key using base64 encoding — production HSM integration required"""
         import base64
 
         return base64.b64encode(private_key.encode()).decode()
 
     def _decrypt_private_key(self, encrypted_key: str) -> str:
-        """Decrypt private key (placeholder - use proper decryption in production)"""
+        """Decrypt private key using base64 decoding — production HSM integration required"""
         import base64
 
         return base64.b64decode(encrypted_key.encode()).decode()

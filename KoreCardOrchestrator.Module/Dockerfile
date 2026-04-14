@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 80
 EXPOSE 50051
@@ -13,6 +13,7 @@ COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreCardGateway.Module/KoreCardGateway.Module.csproj", "KoreCardGateway.Module/"]
 COPY ["KoreVirtualCardManager.Module/KoreVirtualCardManager.Module.csproj", "KoreVirtualCardManager.Module/"]
 COPY ["CardCorrespondence.Module/CardCorrespondence.Module.csproj", "CardCorrespondence.Module/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 RUN dotnet restore "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj"
 

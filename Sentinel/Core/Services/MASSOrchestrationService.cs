@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
@@ -55,7 +55,7 @@ public class MASSOrchestrationService
             SystemName = "M.A.S.S. - Multi-Architectural Sovereign System",
             Creator = "Luke Lee a.k.a. KK777 (King Kong), in collaboration with General Benjii",
             Framework = "Livinci Codex",
-            Version = "77.7.7",
+            Version = "7.7.7",
             OverallStatus = "OPERATIONAL",
             ControlCenterStatus = controlCenterStatus,
             PayLockxStatus = payLockxStatus,
@@ -1069,7 +1069,7 @@ public class MASSOrchestrationService
         return new SovereignImmunityCertificate
         {
             CertificateId = $"SI_{operationId}",
-            IssuedBy = "M.A.S.S. v77.7.7 Sovereign Authority",
+            IssuedBy = "M.A.S.S. v7.7.7 Sovereign Authority",
             SovereignImmunity = true,
             JurisdictionalExemption = true,
             QuantumSecured = true,
@@ -1326,7 +1326,8 @@ public class MASSOrchestrationService
         }
         catch (Exception ex)
         {
-            return new PreflightResult { Success = false, Error = ex.Message };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -1348,7 +1349,8 @@ public class MASSOrchestrationService
         }
         catch (Exception ex)
         {
-            return new PostDeploymentResult { Success = false, Error = ex.Message };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

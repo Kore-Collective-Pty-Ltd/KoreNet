@@ -23,18 +23,51 @@ public class UllBroadcastController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", controller = "UllBroadcastController", hubs = 15 });
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true });
 
+    /// <summary>
+    /// List Hubs.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("hubs")]
     public IActionResult ListHubs() => Ok(new {
         total = 15,
         hubs = new[] { "johannesburg", "london", "new-york", "singapore", "tokyo", "dubai", "frankfurt", "sydney", "hong-kong", "mumbai", "sao-paulo", "toronto", "zurich", "nairobi", "lagos" }
     });
 
+    /// <summary>
+    /// Broadcast All.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast-all")]
     public IActionResult BroadcastAll([FromBody] object request) => Ok(new {
         total_hubs = 15,
@@ -46,6 +79,14 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Verify All.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("verify-all")]
     public IActionResult VerifyAll() => Ok(new {
         total_hubs = 15,
@@ -55,6 +96,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Johannesburg.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/johannesburg")]
     public IActionResult BroadcastToJohannesburg([FromBody] object request) => Ok(new {
         hub = "johannesburg",
@@ -65,6 +115,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To London.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/london")]
     public IActionResult BroadcastToLondon([FromBody] object request) => Ok(new {
         hub = "london",
@@ -75,6 +134,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To New York.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/new-york")]
     public IActionResult BroadcastToNewYork([FromBody] object request) => Ok(new {
         hub = "new-york",
@@ -85,6 +153,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Singapore.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/singapore")]
     public IActionResult BroadcastToSingapore([FromBody] object request) => Ok(new {
         hub = "singapore",
@@ -95,6 +172,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Tokyo.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/tokyo")]
     public IActionResult BroadcastToTokyo([FromBody] object request) => Ok(new {
         hub = "tokyo",
@@ -105,6 +191,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Dubai.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/dubai")]
     public IActionResult BroadcastToDubai([FromBody] object request) => Ok(new {
         hub = "dubai",
@@ -115,6 +210,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Frankfurt.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/frankfurt")]
     public IActionResult BroadcastToFrankfurt([FromBody] object request) => Ok(new {
         hub = "frankfurt",
@@ -125,6 +229,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Sydney.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/sydney")]
     public IActionResult BroadcastToSydney([FromBody] object request) => Ok(new {
         hub = "sydney",
@@ -135,6 +248,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Hong Kong.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/hong-kong")]
     public IActionResult BroadcastToHongKong([FromBody] object request) => Ok(new {
         hub = "hong-kong",
@@ -145,6 +267,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Mumbai.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/mumbai")]
     public IActionResult BroadcastToMumbai([FromBody] object request) => Ok(new {
         hub = "mumbai",
@@ -155,6 +286,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Sao Paulo.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/sao-paulo")]
     public IActionResult BroadcastToSaoPaulo([FromBody] object request) => Ok(new {
         hub = "sao-paulo",
@@ -165,6 +305,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Toronto.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/toronto")]
     public IActionResult BroadcastToToronto([FromBody] object request) => Ok(new {
         hub = "toronto",
@@ -175,6 +324,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Zurich.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/zurich")]
     public IActionResult BroadcastToZurich([FromBody] object request) => Ok(new {
         hub = "zurich",
@@ -185,6 +343,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Nairobi.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/nairobi")]
     public IActionResult BroadcastToNairobi([FromBody] object request) => Ok(new {
         hub = "nairobi",
@@ -195,6 +362,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Broadcast To Lagos.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast/lagos")]
     public IActionResult BroadcastToLagos([FromBody] object request) => Ok(new {
         hub = "lagos",
@@ -205,6 +381,15 @@ public class UllBroadcastController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -212,6 +397,15 @@ public class UllBroadcastController : ControllerBase
             return Ok(new { authenticated = true, variants = variants.Length, service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -219,6 +413,15 @@ public class UllBroadcastController : ControllerBase
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -226,9 +429,26 @@ public class UllBroadcastController : ControllerBase
             return Ok(new { executed = true, operations = ops.Length, service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
 
         [HttpGet("metrics")]
@@ -238,7 +458,7 @@ public class UllBroadcastController : ControllerBase
             return Ok(new
             {
                 service = "UllHubBroadcast",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

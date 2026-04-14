@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -130,11 +130,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create TX ACK record for KoreId {KoreId}", request.KoreId);
-                return new BeneficiaryAckResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -259,12 +255,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to set beneficiary ACK for TxId {TxId}", request.TxId);
-                return new BeneficiaryAckResult
-                {
-                    Success = false,
-                    TxId = request.TxId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -427,12 +418,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to force beneficiary ACK for TxId {TxId}", request.TxId);
-                return new ForceAckResult
-                {
-                    Success = false,
-                    TxId = request.TxId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -559,12 +545,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to reveal ACK for TxId {TxId}", txId);
-                return new BeneficiaryAckResult
-                {
-                    Success = false,
-                    TxId = txId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

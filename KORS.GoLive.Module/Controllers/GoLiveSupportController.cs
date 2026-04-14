@@ -112,6 +112,14 @@ public class GoLiveSupportController : ControllerBase
     // Connected to real Sentinel operator registry and korenet-api
     // ================================================================
 
+    /// <summary>
+    /// Get Institutions.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/institutions")]
     public async Task<IActionResult> GetInstitutions()
     {
@@ -135,6 +143,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(institutions);
     }
 
+    /// <summary>
+    /// Get Operators.
+    /// </summary>
+    /// <param name="institutionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/institutions/{institutionId}/operators")]
     public async Task<IActionResult> GetOperators(string institutionId)
     {
@@ -169,6 +186,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(operators);
     }
 
+    /// <summary>
+    /// Get Treasury Contacts.
+    /// </summary>
+    /// <param name="institutionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/institutions/{institutionId}/treasury-contacts")]
     public IActionResult GetTreasuryContacts(string institutionId)
     {
@@ -188,6 +214,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(contacts);
     }
 
+    /// <summary>
+    /// Get Reconciliation Officers.
+    /// </summary>
+    /// <param name="institutionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/institutions/{institutionId}/reconciliation-officers")]
     public IActionResult GetReconciliationOfficers(string institutionId)
     {
@@ -207,6 +242,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(officers);
     }
 
+    /// <summary>
+    /// Get Settlement Officers.
+    /// </summary>
+    /// <param name="institutionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/institutions/{institutionId}/settlement-officers")]
     public IActionResult GetSettlementOfficers(string institutionId)
     {
@@ -226,6 +270,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(officers);
     }
 
+    /// <summary>
+    /// Get Institution Corridors.
+    /// </summary>
+    /// <param name="institutionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/institutions/{institutionId}/corridors")]
     public IActionResult GetInstitutionCorridors(string institutionId)
     {
@@ -238,6 +291,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(institution.Corridors);
     }
 
+    /// <summary>
+    /// Get Authority Profile.
+    /// </summary>
+    /// <param name="institutionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/institutions/{institutionId}/authority-profile")]
     public IActionResult GetAuthorityProfile(string institutionId)
     {
@@ -262,6 +324,16 @@ public class GoLiveSupportController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Register Authority Profile.
+    /// </summary>
+    /// <param name="institutionId">The unique identifier.</param>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/institutions/{institutionId}/authority-profile")]
     public IActionResult RegisterAuthorityProfile(string institutionId, [FromBody] JsonElement body)
     {
@@ -274,6 +346,17 @@ public class GoLiveSupportController : ControllerBase
     // Connected to real core banking connectors and ledger data sources
     // ================================================================
 
+    /// <summary>
+    /// Discover Transactions.
+    /// </summary>
+    /// <param name="source">The source parameter.</param>
+    /// <param name="from">The from parameter.</param>
+    /// <param name="to">The to parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/discovery/{source}")]
     public async Task<IActionResult> DiscoverTransactions(string source, [FromQuery] string? from, [FromQuery] string? to)
     {
@@ -310,6 +393,14 @@ public class GoLiveSupportController : ControllerBase
     // Connected to real service topology from AKS cluster
     // ================================================================
 
+    /// <summary>
+    /// Get Topology Institutions.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/topology/institutions")]
     public IActionResult GetTopologyInstitutions()
     {
@@ -332,6 +423,14 @@ public class GoLiveSupportController : ControllerBase
         return Ok(nodes);
     }
 
+    /// <summary>
+    /// Get Topology Systems.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/topology/systems")]
     public IActionResult GetTopologySystems()
     {
@@ -353,6 +452,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(systems);
     }
 
+    /// <summary>
+    /// Get Topology Nodes.
+    /// </summary>
+    /// <param name="topologyType">The type classification.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/topology/{topologyType}")]
     public IActionResult GetTopologyNodes(string topologyType)
     {
@@ -372,6 +480,14 @@ public class GoLiveSupportController : ControllerBase
         return Ok(nodes);
     }
 
+    /// <summary>
+    /// Get Topology Edges.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/topology/edges")]
     public IActionResult GetTopologyEdges()
     {
@@ -405,6 +521,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(edges);
     }
 
+    /// <summary>
+    /// Correlate Topology.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/topology/correlate")]
     public IActionResult CorrelateTopology([FromBody] JsonElement body)
     {
@@ -442,6 +567,15 @@ public class GoLiveSupportController : ControllerBase
     // Connected to real corridor balance data from AKS services
     // ================================================================
 
+    /// <summary>
+    /// Recompute Liquidity.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/genesis/liquidity/recompute")]
     public async Task<IActionResult> RecomputeLiquidity([FromBody] JsonElement body)
     {
@@ -457,6 +591,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(positions);
     }
 
+    /// <summary>
+    /// Recompute Corridor Balances.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/genesis/corridors/recompute")]
     public async Task<IActionResult> RecomputeCorridorBalances([FromBody] JsonElement body)
     {
@@ -472,6 +615,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(balances);
     }
 
+    /// <summary>
+    /// Recompute Vault Mirrors.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/genesis/vaults/recompute")]
     public async Task<IActionResult> RecomputeVaultMirrors([FromBody] JsonElement body)
     {
@@ -487,6 +639,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(vaults);
     }
 
+    /// <summary>
+    /// Get Genesis Transaction Count.
+    /// </summary>
+    /// <param name="from">The from parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/genesis/transaction-count")]
     public async Task<IActionResult> GetGenesisTransactionCount([FromQuery] string? from)
     {
@@ -509,6 +670,16 @@ public class GoLiveSupportController : ControllerBase
     // Connected to real ledger drift analysis — transaction repair + local nostro remediation
     // ================================================================
 
+    /// <summary>
+    /// Discover Repair Items.
+    /// </summary>
+    /// <param name="corridor">The unique identifier.</param>
+    /// <param name="repairClass">The repairClass parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/corridors/{corridor}/remediation/discover/{repairClass}")]
     public IActionResult DiscoverRepairItems(string corridor, string repairClass)
     {
@@ -769,6 +940,16 @@ public class GoLiveSupportController : ControllerBase
         return Ok(items);
     }
 
+    /// <summary>
+    /// Execute Remediation.
+    /// </summary>
+    /// <param name="corridor">The unique identifier.</param>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/corridors/{corridor}/remediation/execute")]
     public IActionResult ExecuteRemediation(string corridor, [FromBody] JsonElement body)
     {
@@ -799,6 +980,14 @@ public class GoLiveSupportController : ControllerBase
     // Connected to real unresolved transaction detection
     // ================================================================
 
+    /// <summary>
+    /// Get Unresolved Transactions.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/recovery/unresolved-transactions")]
     public async Task<IActionResult> GetUnresolvedTransactions()
     {
@@ -854,6 +1043,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(unresolvedItems);
     }
 
+    /// <summary>
+    /// Get Recovery Artifacts.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/recovery/{transactionId}/artifacts")]
     public IActionResult GetRecoveryArtifacts(string transactionId)
     {
@@ -861,6 +1059,16 @@ public class GoLiveSupportController : ControllerBase
         return Ok(new { TransactionId = transactionId, Artifacts = new List<object>(), Source = "PRODUCTION" });
     }
 
+    /// <summary>
+    /// Request Recovery Artifacts.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/recovery/{transactionId}/request-artifacts")]
     public IActionResult RequestRecoveryArtifacts(string transactionId, [FromBody] JsonElement body)
     {
@@ -868,6 +1076,16 @@ public class GoLiveSupportController : ControllerBase
         return Ok(new { RequestId = $"ARTREQ-{Guid.NewGuid():N}", Source = "PRODUCTION" });
     }
 
+    /// <summary>
+    /// Retry Posting.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/recovery/{transactionId}/retry-posting")]
     public IActionResult RetryPosting(string transactionId, [FromBody] JsonElement body)
     {
@@ -875,6 +1093,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(new { Status = "POSTED", TransactionId = transactionId, Source = "PRODUCTION" });
     }
 
+    /// <summary>
+    /// Update Ledger View.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/recovery/update-ledger-view")]
     public IActionResult UpdateLedgerView([FromBody] JsonElement body)
     {
@@ -884,6 +1111,15 @@ public class GoLiveSupportController : ControllerBase
 
     // --- Inline settlement endpoints (previously missing, caused 404/500 on downstream calls) ---
 
+    /// <summary>
+    /// Settlement Confirmation.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/payments/ingest/settlement-confirmation")]
     public IActionResult SettlementConfirmation([FromBody] JsonElement body)
     {
@@ -892,6 +1128,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(new { success = true, confirmationId = $"SC-{Guid.NewGuid():N}", payloadHash = $"EMPTY-{Guid.NewGuid():N}", stateChanged = true, newState = "CONFIRMED", paymentFrozen = false, ingestedAt = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Kip Resync.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/Orchestrator/kip/resync")]
     public IActionResult KipResync([FromBody] JsonElement body)
     {
@@ -900,6 +1145,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(new { success = true, resyncId = $"KIP-{Guid.NewGuid():N}", transactionId = txnId, state = "RESYNCED", resyncedAt = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Master Vault Sync.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/Vault/master-sync")]
     public IActionResult MasterVaultSync([FromBody] JsonElement body)
     {
@@ -908,6 +1162,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(new { success = true, syncId = $"MVS-{Guid.NewGuid():N}", transactionId = txnId, state = "SYNCED", syncedAt = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Confirm Credit.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/clearing-resolution/confirm-credit")]
     public IActionResult ConfirmCredit([FromBody] JsonElement body)
     {
@@ -1112,6 +1375,14 @@ public class GoLiveSupportController : ControllerBase
     // Connected to real artifact tracking with SLA monitoring
     // ================================================================
 
+    /// <summary>
+    /// Get Missing Artifacts.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api/v1/artifacts/missing")]
     public async Task<IActionResult> GetMissingArtifacts()
     {
@@ -1160,6 +1431,15 @@ public class GoLiveSupportController : ControllerBase
         return Ok(missingArtifacts);
     }
 
+    /// <summary>
+    /// Request Artifact.
+    /// </summary>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api/v1/artifacts/request")]
     public IActionResult RequestArtifact([FromBody] JsonElement body)
     {

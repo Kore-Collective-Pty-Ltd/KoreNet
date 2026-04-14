@@ -17,6 +17,15 @@ public class DeployController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Deploy Bicep.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bicep")]
     public async Task<IActionResult> DeployBicep([FromBody] BicepDeploymentRequest request)
     {
@@ -54,6 +63,15 @@ public class DeployController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deploy Helm.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("helm")]
     public async Task<IActionResult> DeployHelm([FromBody] HelmDeploymentRequest request)
     {
@@ -91,6 +109,15 @@ public class DeployController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Deployment Status.
+    /// </summary>
+    /// <param name="deploymentId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status/{deploymentId}")]
     public async Task<IActionResult> GetDeploymentStatus(Guid deploymentId)
     {

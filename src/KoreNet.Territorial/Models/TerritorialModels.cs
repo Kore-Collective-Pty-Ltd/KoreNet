@@ -145,7 +145,7 @@ namespace KoreNet.Territorial.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
 
         public string GenesisAnchorHash { get; set; } = string.Empty;
 

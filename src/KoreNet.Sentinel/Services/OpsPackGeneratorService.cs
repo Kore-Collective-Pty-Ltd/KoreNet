@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -73,11 +73,7 @@ public class OpsPackGeneratorService : IOpsPackGeneratorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "SENTINEL_OPS_PACK: Failed to generate pack for anomaly {AnomalyId}", request.AnomalyId);
-
-            result.Success = false;
-            result.ErrorCode = "PACK_GENERATION_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 

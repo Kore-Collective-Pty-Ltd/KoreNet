@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -199,9 +199,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Failed to observe rule firing");
-                result.Success = false;
-                result.Errors.Add($"Observation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -244,9 +242,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Failed to observe escalation");
-                result.Success = false;
-                result.Errors.Add($"Observation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -288,9 +284,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Failed to observe failure");
-                result.Success = false;
-                result.Errors.Add($"Observation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -379,9 +373,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Failed to build internal model");
-                result.Success = false;
-                result.Errors.Add($"Model building failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -474,9 +466,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Bottleneck identification failed");
-                result.Success = false;
-                result.Errors.Add($"Analysis failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -574,9 +564,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Behavior pattern detection failed");
-                result.Success = false;
-                result.Errors.Add($"Detection failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -649,9 +637,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Failure classification failed");
-                result.Success = false;
-                result.Errors.Add($"Classification failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -774,9 +760,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Adaptive control failed");
-                result.Success = false;
-                result.Errors.Add($"Control failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -827,9 +811,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Self-model generation failed");
-                result.Success = false;
-                result.Errors.Add($"Generation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -883,11 +865,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REFLEXIVE: Analysis cycle failed");
-                result.Success = false;
-                result.Errors.Add($"Cycle failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 

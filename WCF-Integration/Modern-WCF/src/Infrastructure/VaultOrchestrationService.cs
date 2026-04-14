@@ -1,4 +1,4 @@
-using KoreNet.WCF.Services;
+﻿using KoreNet.WCF.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.WCF.Infrastructure;
@@ -91,12 +91,7 @@ public class VaultOrchestrationService : IVaultOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating vault");
-            return new VaultOperationResponse
-            {
-                Success = false,
-                Message = $"Error: {ex.Message}",
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
     
@@ -156,12 +151,7 @@ public class VaultOrchestrationService : IVaultOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in vault transfer");
-            return new VaultOperationResponse
-            {
-                Success = false,
-                Message = $"Error: {ex.Message}",
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
     
@@ -217,12 +207,7 @@ public class VaultOrchestrationService : IVaultOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error syncing vault {VaultId} with master", vaultId);
-            return new VaultOperationResponse
-            {
-                Success = false,
-                Message = $"Error: {ex.Message}",
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 }

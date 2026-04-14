@@ -121,7 +121,7 @@ KORENET_SERVER = {
     "server_id": "KORENET-PROD-001",
     "server_hostname": "korenet.cloud",
     "server_signature": "KORE-SIG-7777777777",
-    "server_version": "77.7.7",
+    "server_version": "7.7.7",
     "server_type": "KoreNet Omega Ultra Prime Settlement Node",
     "server_region": "Global Multi-Region",
     "server_status": "PRODUCTION_ACTIVE"
@@ -205,7 +205,7 @@ def generate_trn() -> str:
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or default"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             return bytes.fromhex(key)

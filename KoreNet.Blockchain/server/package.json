@@ -1,6 +1,6 @@
 {
   "name": "korepay-server",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "description": "KorePay server for Gnosis Safe multisig and blockchain treasury management",
   "main": "index.js",
   "scripts": {

@@ -12,7 +12,7 @@ import uuid
 import hmac
 import hashlib
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
 
@@ -25,9 +25,9 @@ except ImportError as e:
     print(f"⚠️ Proto import failed: {e}")
     PROTO_AVAILABLE = False
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_SECRET:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
@@ -252,7 +252,7 @@ def main():
                 )
 
     report = {
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "total_payments": NUM_PAYMENTS,
         "successful": successful,
         "failed": failed,

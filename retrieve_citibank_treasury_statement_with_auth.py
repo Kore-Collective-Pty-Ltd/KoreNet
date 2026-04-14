@@ -66,7 +66,7 @@ OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.clou
 OPENBANKING_BASE_URL = os.getenv("OPENBANKING_API_URL", "https://openbanking.korenet.cloud/api")
 
 # JWT Bearer Token from environment
-JWT_BEARER = os.getenv('JWT_BEARER', '')
+JWT_BEARER = os.getenv('JWT_BEARER')
 KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', JWT_BEARER)
 
 # Account Configuration
@@ -139,7 +139,7 @@ def get_server_timestamp() -> int:
 
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key."""
-    lick_key = os.getenv('KORE_LICK_HMAC_KEY', '')
+    lick_key = os.getenv('KORE_LICK_HMAC_KEY')
     if lick_key:
         try:
             return base64.b64decode(lick_key)

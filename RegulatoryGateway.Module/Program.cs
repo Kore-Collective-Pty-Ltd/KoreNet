@@ -5,7 +5,17 @@ using System.Security.Cryptography;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 builder.Services.AddSingleton<RegulatoryDataService>();
 builder.Services.AddSingleton<DataSourceRegistry>();
 
@@ -49,7 +59,7 @@ app.MapGet("/api/v1/sources", () => Results.Ok(new {
 
 app.MapGet("/api/v1/restrictions/active", async (
     [FromQuery] string? entityId,
-    [FromServices] RegulatoryDataService service,
+    RegulatoryDataService service,
     HttpContext context) =>
 {
     var host = context.Request.Host.Host;
@@ -75,7 +85,7 @@ app.MapGet("/api/v1/restrictions/active", async (
 
 app.MapGet("/api/v1/sanctions/active", async (
     [FromQuery] string? entityId,
-    [FromServices] RegulatoryDataService service) =>
+    RegulatoryDataService service) =>
 {
     var restrictions = await service.GetRestrictionsAsync("OFAC", entityId);
     return Results.Ok(restrictions);

@@ -21,7 +21,7 @@ Follow the procedures outlined in this document exactly.
 ### Primary Components
 
 1. **UFG Gateway (Universal Financial Gateway)**
-   - Version: 77.7.7+
+   - Version: 7.7.7+
    - Namespace: `korenet`
    - Service: `ufg-gateway-service`
    - Endpoint: `/api/v1/transfers/crypto-external`

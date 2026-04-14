@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -54,7 +54,7 @@ namespace KoreNet.API.Services
             {
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
             }
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet-universal-lick/77.7.7");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet-universal-lick/7.7.7");
         }
 
         public async Task<WiseTransferResult> ExecuteTransferAsync(WiseTransferRequest request)
@@ -264,22 +264,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing Wise transfer: {OperationId}", operationId);
-
-                await _auditTrail.LogAsync("UniversalWiseTransferError", new
-                {
-                    operationId,
-                    error = ex.Message,
-                    amount = request.Amount,
-                    currency = request.Currency
-                });
-
-                return new WiseTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Message = $"Transfer error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 
@@ -350,14 +335,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching Wise balance for {Currency}", currency);
-
-                return new WiseBalanceResult
-                {
-                    Success = false,
-                    Currency = currency,
-                    Message = $"Balance fetch error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 
@@ -438,13 +416,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Wise quote");
-
-                return new WiseQuoteResult
-                {
-                    Success = false,
-                    Message = $"Quote error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -11,7 +11,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Coherence Activation Service - Version 77.7.7
+    /// Coherence Activation Service - Version 7.7.7
     /// Implements Phase 3: Self-audit, self-correct, self-prove.
     /// 
     /// Objectives:
@@ -154,11 +154,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COHERENCE ACTIVATION: Critical failure");
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -192,9 +188,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COHERENCE STATE: Query failed");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -261,10 +255,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COHERENCE: Proof generation failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.IsValid = false;
-                result.Errors.Add($"Proof generation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -303,10 +294,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COHERENCE: Proof verification failed for {ProofId}", request.ProofId);
-                result.Success = false;
-                result.IsValid = false;
-                result.Errors.Add($"Verification failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -383,11 +371,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COHERENCE: Incoherence simulation failed");
-                result.Success = false;
-                result.Errors.Add($"Simulation failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -475,9 +459,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COHERENCE: Regulator view generation failed");
-                result.Success = false;
-                result.Errors.Add($"View generation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -514,11 +496,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COHERENCE: Auto-correction cycle failed");
-                result.Success = false;
-                result.Errors.Add($"Auto-correction failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
     }

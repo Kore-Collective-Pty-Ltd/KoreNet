@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -112,12 +112,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate regulator report for {TransactionId}", request.TransactionId);
-                return new RegulatorReportResult
-                {
-                    Success = false,
-                    TransactionId = request.TransactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -152,12 +147,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to validate regulator compliance for {TransactionId}", transactionId);
-                return new RegulatorComplianceResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -208,12 +198,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to submit to regulator for {TransactionId}", submission.TransactionId);
-                return new RegulatorSubmissionResult
-                {
-                    Success = false,
-                    TransactionId = submission.TransactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -228,7 +213,7 @@ namespace KoreNet.JPM.Gateway.Services
 
                 if (cached.HasValue)
                 {
-                    var submission = JsonSerializer.Deserialize<JsonElement>(cached!);
+                    var submission = JsonSerializer.Deserialize<JsonElement>((string)cached!);
                     return new RegulatorQueryResult
                     {
                         Success = true,
@@ -255,12 +240,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query regulator status for {SubmissionId}", submissionId);
-                return new RegulatorQueryResult
-                {
-                    Success = false,
-                    SubmissionId = submissionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -303,12 +283,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get regulator matrix for {TransactionId}", transactionId);
-                return new RegulatorMatrixResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -383,12 +358,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate hologram view for {TransactionId}", request.TransactionId);
-                return new RegulatorHologramResult
-                {
-                    Success = false,
-                    TransactionId = request.TransactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

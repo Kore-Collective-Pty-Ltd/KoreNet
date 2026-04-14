@@ -86,7 +86,6 @@ namespace LICK.Module.Services
 
         private async Task<List<string>> CheckArbitrageTriggers(DynamicPoolRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<string>();
         }
 

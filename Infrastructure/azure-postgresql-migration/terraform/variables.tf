@@ -28,7 +28,7 @@ variable "pg_admin_password" {
 variable "location" {
   description = "Azure region for resources"
   type        = string
-  default     = "eastus"
+  default     = "australiaeast"
 }
 
 variable "environment" {

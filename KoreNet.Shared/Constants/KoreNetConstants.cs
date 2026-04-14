@@ -5,7 +5,7 @@ namespace KoreNet.Shared.Constants;
 /// </summary>
 public static class KoreNetConstants
 {
-    public const string Version = "77.7.7";
+    public const string Version = "7.7.7";
     public const string ServicePrefix = "korenet";
     
     /// <summary>
@@ -15,7 +15,7 @@ public static class KoreNetConstants
     {
         public const string ApiBaseUrl = "https://api.korenet.cloud";
         public const string FabricGrpcInternal = "fabric-grpc.korenet-prod.svc.cluster.local:50051";
-        public const string FabricGrpcExternal = "fabric.korenet.com:443";
+        public const string FabricGrpcExternal = "fabric.korenet.cloud:443";
         public const string VaultEndpoint = "https://vault.korenet.cloud";
         public const string SettlementEndpoint = "https://settlement.korenet.cloud";
         public const string OmegaPortalEndpoint = "https://omega-portal.korenet.cloud";

@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "westus3"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-westus3.korenet.cloud"
+    command: "command-westus3.korenet.cloud"
+    treasury: "treasury-westus3.korenet.cloud"
+    vault: "vault-westus3.korenet.cloud"
+    settlement: "settlement-westus3.korenet.cloud"
+    openbanking: "openbanking-westus3.korenet.cloud"
+    bond: "bond-westus3.korenet.cloud"
+    crypto: "crypto-westus3.korenet.cloud"
+    one: "one-westus3.korenet.cloud"
+    globalmesh: "globalmesh-westus3.korenet.cloud"
+    governance: "governance-westus3.korenet.cloud"
+    compliance: "compliance-westus3.korenet.cloud"
+    security: "security-westus3.korenet.cloud"

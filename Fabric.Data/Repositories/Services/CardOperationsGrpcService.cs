@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -136,7 +136,7 @@ namespace Fabric.Data.Services
 
                 var pairingRecord = new CardVaultPairing
                 {
-                    Id = pairingId,
+                    Id = Guid.NewGuid(),
                     CardId = cardId,
                     VaultId = request.VaultId,
                     IsPrimaryFunding = request.PrimaryFundingSource,
@@ -171,9 +171,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error pairing card with vault: {Message}", ex.Message);
-                await _auditTrail.LogAsync("PairCardWithVaultError", new { error = ex.Message, request });
-                return new PairCardWithVaultResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -207,9 +206,7 @@ namespace Fabric.Data.Services
                 {
                     _dbContext.CardVaultPairings.RemoveRange(pairings);
                     cardRecord.VaultId = null;
-                    cardRecord.IsPrimaryFunding = false;
-                    cardRecord.LastModified = DateTime.UtcNow;
-                    cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Unlinked from vault {request.VaultId}. Reason: {request.Reason}";
+                    cardRecord.UpdatedAt = DateTime.UtcNow;
                     await _dbContext.SaveChangesAsync();
                 }
 
@@ -232,9 +229,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error dissolving card-vault link: {Message}", ex.Message);
-                await _auditTrail.LogAsync("DissolveCardVaultLinkError", new { error = ex.Message, request });
-                return new DissolveCardVaultLinkResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -290,9 +286,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error dissolving bank account pairing: {Message}", ex.Message);
-                await _auditTrail.LogAsync("DissolveBankAccountPairingError", new { error = ex.Message, request });
-                return new DissolveBankAccountPairingResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -394,10 +389,7 @@ namespace Fabric.Data.Services
 
                             if (cardRecord != null)
                             {
-                                cardRecord.Balance += request.Amount;
-                                cardRecord.AvailableBalance += request.Amount;
-                                cardRecord.LastModified = DateTime.UtcNow;
-                                cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement - Network: {cardNetwork} TxnId: {networkTransactionId}";
+                                cardRecord.UpdatedAt = DateTime.UtcNow;
                             }
                         }
                         else
@@ -424,10 +416,7 @@ namespace Fabric.Data.Services
 
                     if (cardRecord != null)
                     {
-                        cardRecord.Balance += request.Amount;
-                        cardRecord.AvailableBalance += request.Amount;
-                        cardRecord.LastModified = DateTime.UtcNow;
-                        cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement (DB only - no network call)";
+                        cardRecord.UpdatedAt = DateTime.UtcNow;
                     }
                 }
 
@@ -464,9 +453,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error loading card with settlement: {Message}", ex.Message);
-                await _auditTrail.LogAsync("LoadCardWithSettlementError", new { error = ex.Message, request });
-                return new LoadCardWithSettlementResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -559,9 +547,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error registering PAN with issuer: {Message}", ex.Message);
-                await _auditTrail.LogAsync("RegisterPANWithIssuerError", new { error = ex.Message, request });
-                return new RegisterPANWithIssuerResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -721,9 +708,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error syncing card to ledger: {Message}", ex.Message);
-                await _auditTrail.LogAsync("SyncCardToLedgerError", new { error = ex.Message, request });
-                return new SyncCardToLedgerResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -871,9 +857,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error broadcasting card update: {Message}", ex.Message);
-                await _auditTrail.LogAsync("BroadcastCardUpdateError", new { error = ex.Message, request });
-                return new BroadcastCardUpdateResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -896,13 +881,21 @@ namespace Fabric.Data.Services
                     };
                 }
 
+                // Compute balance from transactions since Balance is no longer a DB column
+                var totalCredits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "LOAD" || t.TransactionType == "FUNDING" || t.TransactionType == "REFUND") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+                var totalDebits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "WITHDRAWAL" || t.TransactionType == "PURCHASE") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+
                 return new GetCardDetailsResponse
                 {
                     Success = true,
                     CardLast4 = cardRecord.CardLast4,
                     CardNetwork = cardRecord.CardNetwork,
                     VaultId = cardRecord.VaultId ?? "",
-                    Balance = cardRecord.Balance,
+                    Balance = totalCredits - totalDebits,
                     Currency = cardRecord.Currency,
                     IsActive = cardRecord.IsActive,
                     IsLocked = cardRecord.IsLocked
@@ -910,8 +903,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error getting card details: {Message}", ex.Message);
-                return new GetCardDetailsResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -934,19 +927,31 @@ namespace Fabric.Data.Services
                     };
                 }
 
+                // Compute balance from transactions since Balance is no longer a DB column
+                var balanceCredits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "LOAD" || t.TransactionType == "FUNDING" || t.TransactionType == "REFUND") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+                var balanceDebits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "WITHDRAWAL" || t.TransactionType == "PURCHASE") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+                var pendingAmount = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && t.TransactionStatus == "APPROVED" && t.SettlementStatus == "PENDING")
+                    .SumAsync(t => t.Amount);
+                var totalBalance = balanceCredits - balanceDebits;
+
                 return new GetCardBalanceResponse
                 {
                     Success = true,
-                    Balance = cardRecord.Balance,
+                    Balance = totalBalance,
                     Currency = cardRecord.Currency,
-                    AvailableBalance = cardRecord.AvailableBalance,
-                    PendingBalance = cardRecord.PendingBalance
+                    AvailableBalance = totalBalance - pendingAmount,
+                    PendingBalance = pendingAmount
                 };
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error getting card balance: {Message}", ex.Message);
-                return new GetCardBalanceResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     }

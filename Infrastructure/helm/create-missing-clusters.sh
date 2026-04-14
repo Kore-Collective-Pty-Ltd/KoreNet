@@ -163,11 +163,11 @@ deploy_umbrella() {
 }
 
 main() {
-    log "Creating missing AKS clusters for eastus2 and westeurope..."
+    log "Creating missing AKS clusters for australiasoutheast and westeurope..."
     
-    if create_aks_cluster "eastus2"; then
-        deploy_koredoctor "akskoreneet-eastus2" "eastus2"
-        deploy_umbrella "akskoreneet-eastus2" "eastus2"
+    if create_aks_cluster "australiasoutheast"; then
+        deploy_koredoctor "akskoreneet-australiasoutheast" "australiasoutheast"
+        deploy_umbrella "akskoreneet-australiasoutheast" "australiasoutheast"
     fi
     
     if create_aks_cluster "westeurope"; then

@@ -82,7 +82,7 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORECARD_API_BASE = os.getenv("KORECARD_API_URL", "https://korecard.korenet.cloud")
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Source vault for card funding
 SOURCE_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"
@@ -304,7 +304,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "koreone-card-issuance",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,koreone,black,world-elite,visa,virtual,emergency,omega-celestial,omega-ultra-prime-infinity",
-        "X-KoreNet-Client": "koreone-card-issuance/v77.7.7",
+        "X-KoreNet-Client": "koreone-card-issuance/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",

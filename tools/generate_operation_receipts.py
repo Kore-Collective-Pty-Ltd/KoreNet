@@ -1,7 +1,8 @@
+import datetime
+from datetime import timezone
+import json
 import os
 import sys
-import json
-import datetime
 from pathlib import Path
 
 
@@ -12,22 +13,25 @@ def save_json(path: Path, data: dict):
 
 
 def main():
-    trn = os.getenv("TRN", "DB-28091513")
-    tracking = os.getenv("TRACKING_ID", "D1872087387637")
-    uetr = os.getenv("UETR", "AUTO")
-    koreid = os.getenv("KOREID", "AUTO")
-    target_vault = os.getenv("TARGET_VAULT_ID", "korevaulteastus2")
-    amount = os.getenv("NET_SETTLED_AMOUNT", "AUTO")
-    currency = os.getenv("CURRENCY", "AUTO")
-    anchor_commit_id = os.getenv("ANCHOR_COMMIT_ID", "PENDING")
+    trn = os.environ["TRN"]
+    tracking = os.environ["TRACKING_ID"]
+    uetr = os.environ["UETR"]
+    koreid = os.environ["KOREID"]
+    target_vault = os.environ["TARGET_VAULT_ID"]
+    amount = os.environ["NET_SETTLED_AMOUNT"]
+    currency = os.environ["CURRENCY"]
+    anchor_commit_id = os.environ.get("ANCHOR_COMMIT_ID", "PENDING")
 
     receipts = {
         "trn": trn,
         "uetr": uetr,
         "koreid": koreid,
         "tracking": tracking,
-        "timestamp_utc": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "lick": {"mirroring_terminated": True, "pairing_broken": True},
+        "timestamp_utc": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "lick": {
+            "mirroring_terminated": True,
+            "pairing_broken": True,
+        },
         "reanchor": {
             "target_vault_id": target_vault,
             "amount": amount,
@@ -36,14 +40,17 @@ def main():
         },
         "sentinel_ops": {
             "bindings": {"koreid": koreid, "uetr": uetr},
-            "hummingbird": {"levels": ["deep"], "artifacts": []},
+            "hummingbird": {
+                "levels": ["deep"],
+                "artifacts": [],
+            },
         },
     }
 
     out_dir = Path(__file__).resolve().parent.parent / "deliverables"
     out_json = (
         out_dir
-        / f"{trn}_operation_receipts_{datetime.datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.json"
+        / f"{trn}_operation_receipts_{datetime.datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
     )
     save_json(out_json, receipts)
     print(

@@ -1,5 +1,5 @@
 // LegalStructureModels.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 5: Legal Structure Encoding
 // Legal ownership graph, Insolvency waterfalls, Netting rules, Trust boundaries
 // System knows what survives liquidation, in code
@@ -103,7 +103,7 @@ public class LegalOwnershipGraph
 {
     public string GraphId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public List<LegalEntity> Entities { get; set; } = new();
     public List<OwnershipLink> OwnershipLinks { get; set; } = new();
@@ -172,7 +172,7 @@ public class InsolvencyWaterfall
     public string EntityId { get; set; } = string.Empty;
     public JurisdictionCode Jurisdiction { get; set; }
     public DateTime ComputedAt { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal TotalAssets { get; set; }
     public decimal TotalLiabilities { get; set; }
@@ -274,7 +274,7 @@ public class NettingFramework
 {
     public string FrameworkId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public List<NettingAgreement> Agreements { get; set; } = new();
     public List<NettingSet> NettingSets { get; set; } = new();
@@ -327,7 +327,7 @@ public class LegalStructureState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public LegalOwnershipGraph OwnershipGraph { get; set; } = new();
     public List<InsolvencyWaterfall> InsolvencyWaterfalls { get; set; } = new();

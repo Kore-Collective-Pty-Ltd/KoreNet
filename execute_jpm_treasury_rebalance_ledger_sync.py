@@ -46,9 +46,9 @@ CORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/coreledger"
 KORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/koreledger"
 UV_API_URL = f"{API_BASE_URL}/api/v1/universal-visibility"
 
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
+JWT_SECRET = os.getenv('JWT_SECRET')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
 
 KORE_COLLECTIVE = {
     "entity_name": "Kore Collective Pty Ltd",

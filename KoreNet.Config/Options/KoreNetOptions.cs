@@ -8,7 +8,7 @@ public class KoreNetOptions
     public const string SectionName = "KoreNet";
     
     public string Environment { get; set; } = "Production";
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public string ServiceName { get; set; } = "KoreNet";
     public bool EnableTelemetry { get; set; } = true;
     public bool EnableHealthChecks { get; set; } = true;
@@ -38,7 +38,7 @@ public class ApiOptions
 public class FabricOptions
 {
     public string GrpcEndpoint { get; set; } = "fabric-grpc.korenet-prod.svc.cluster.local:50051";
-    public string ExternalGrpcEndpoint { get; set; } = "fabric.korenet.com:443";
+    public string ExternalGrpcEndpoint { get; set; } = "fabric.korenet.cloud:443";
     public bool UseTls { get; set; } = true;
     public int TimeoutSeconds { get; set; } = 60;
 }

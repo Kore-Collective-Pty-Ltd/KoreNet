@@ -20,6 +20,14 @@ public class OrchestrationController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Orchestration Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status")]
     public async Task<IActionResult> GetOrchestrationStatus()
     {
@@ -35,6 +43,15 @@ public class OrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Orchestration.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute")]
     [RequireLickSecurity]
     public async Task<IActionResult> ExecuteOrchestration([FromBody] OrchestrationExecuteRequest request)
@@ -51,6 +68,14 @@ public class OrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Cross Integration.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("validate")]
     public async Task<IActionResult> ValidateCrossIntegration()
     {

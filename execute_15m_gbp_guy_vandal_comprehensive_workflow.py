@@ -84,7 +84,7 @@ def setup_lick_authentication():
             return True
         else:
             logger.warning("⚠️ Azure Key Vault access failed, using fallback JWT")
-            production_jwt = os.getenv("KORENET_PROD_TOKEN", "")
+            production_jwt = os.getenv("KORENET_PROD_TOKEN")
             if not production_jwt:
                 raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
             os.environ["LICK_HMAC_SECRET"] = production_jwt
@@ -103,7 +103,7 @@ def setup_lick_authentication():
 def generate_lick_headers(payload_dict):
     """Generate LICK authentication headers"""
     try:
-        key = os.environ.get("LICK_HMAC_SECRET", "")
+        key = os.environ.get("LICK_HMAC_SECRET")
         if not key:
             return None, None
 
@@ -315,7 +315,6 @@ def grpc_call_json(service, method, payload):
 
     endpoints = [
         (FABRIC_GRPC_URL, []),
-        ("fabric.korenet.com:443", []),
         ("4.236.240.87:80", ["-plaintext"]),
     ]
 

@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "canadaeast"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-canadaeast.korenet.cloud"
+    command: "command-canadaeast.korenet.cloud"
+    treasury: "treasury-canadaeast.korenet.cloud"
+    vault: "vault-canadaeast.korenet.cloud"
+    settlement: "settlement-canadaeast.korenet.cloud"
+    openbanking: "openbanking-canadaeast.korenet.cloud"
+    bond: "bond-canadaeast.korenet.cloud"
+    crypto: "crypto-canadaeast.korenet.cloud"
+    one: "one-canadaeast.korenet.cloud"
+    globalmesh: "globalmesh-canadaeast.korenet.cloud"
+    governance: "governance-canadaeast.korenet.cloud"
+    compliance: "compliance-canadaeast.korenet.cloud"
+    security: "security-canadaeast.korenet.cloud"

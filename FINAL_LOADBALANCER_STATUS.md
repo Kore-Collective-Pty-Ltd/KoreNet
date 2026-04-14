@@ -80,7 +80,7 @@ curl -I https://explorer.korenet.cloud
 
 ## Deployment Summary
 
-### KoreISO SuperPak v77.7.7
+### KoreISO SuperPak v7.7.7
 - **6-Layer Architecture**: All layers operational
 - **Layer 1 (Ledger)**: fabric-data, PostgreSQL, Redis, RabbitMQ
 - **Layer 2 (Transaction)**: korenet-api, korenow, crosschain, settlement

@@ -19,7 +19,7 @@ Beneficiaries:
 
 Author: Devin AI
 Date: 2025-12-09
-Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition
+Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition
 """
 
 import base64
@@ -104,12 +104,12 @@ SETTLEMENT_API_URL = os.environ.get(
 
 # Authentication
 KORENET_PROD_TOKEN = os.environ.get(
-    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
 )
 LICK_HMAC_KEY = os.environ.get(
-    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET")
 )
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Azure Key Vault Configuration
 AZURE_VAULT_NAME = "koreconfigsa"
@@ -291,7 +291,7 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
             logger.warning(f"DefaultAzureCredential failed: {e}")
 
             # Try with service principal from environment
-            azure_sp = os.environ.get("Azure_Service_Principal", "")
+            azure_sp = os.environ.get("Azure_Service_Principal")
             if azure_sp:
                 try:
                     sp_config = json.loads(azure_sp)
@@ -454,7 +454,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "wise-usd-transfer",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,wise,usd,swift,pain001,omega-celestial",
-        "X-KoreNet-Client": "wise-usd-transfer/v77.7.7",
+        "X-KoreNet-Client": "wise-usd-transfer/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial": "true",
@@ -1355,7 +1355,7 @@ def generate_pdf_report(
     )
     elements.append(
         Paragraph(
-            f"Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
+            f"Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
         )
     )
     elements.append(Spacer(1, 30))
@@ -1620,7 +1620,7 @@ def generate_pdf_report(
     elements.append(Paragraph("Registration: 2020/118214/07", normal_style))
     elements.append(
         Paragraph(
-            "Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
+            "Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
         )
     )
 
@@ -1638,7 +1638,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("COMPREHENSIVE SWIFT pain.001 USD TRANSFERS")
-    logger.info("Omega Ultra Sovereign Celestial Edition v77.7.7")
+    logger.info("Omega Ultra Sovereign Celestial Edition v7.7.7")
     logger.info("=" * 80)
     logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     logger.info(f"Source Vault: {SOURCE_VAULT}")

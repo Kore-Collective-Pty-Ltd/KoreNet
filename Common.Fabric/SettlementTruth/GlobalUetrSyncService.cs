@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -224,10 +224,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Global UETR sync failed for {Uetr}", normalizedUetr);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -450,11 +447,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to sync UETR with {Bank}", bankConfig.Swift);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

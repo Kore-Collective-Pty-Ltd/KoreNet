@@ -4,6 +4,7 @@ using Common.Fabric.Banking;
 using Common.Fabric.Compliance;
 using Common.Fabric.Validators;
 using Common.Fabric.CBDC;
+using Common.Fabric.Workers;
 
 namespace Common.Fabric.ULL
 {
@@ -12,6 +13,7 @@ namespace Common.Fabric.ULL
         public static IServiceCollection AddUniversalLiquidityLedger(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddScoped<IUniversalLiquidityLedgerService, UniversalLiquidityLedgerService>();
+            services.AddHostedService<PerpetualAccountSyncWorker>();
             services.AddScoped<IGlobalBankingIntegrationService, GlobalBankingIntegrationService>();
             services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
             services.AddScoped<IBaselCalculationService, BaselCalculationService>();

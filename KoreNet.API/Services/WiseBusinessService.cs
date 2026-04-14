@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Models;
@@ -175,20 +175,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing Wise vault transfer from {VaultId}", request.VaultId);
-
-                await _auditTrail.LogAsync("WiseVaultTransferError", new
-                {
-                    vaultId = request.VaultId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    error = ex.Message
-                });
-
-                return new WiseBusinessTransferResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -226,7 +213,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving Wise Euro account balance");
-                return new WiseAccountBalance { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -274,7 +261,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Wise transfer quote");
-                return new WiseTransferQuote { Success = false, Error = ex.Message };
+                throw;
             }
         }
         public async Task<WiseBusinessTransferResult> TransferToBeneficiaryAsync(WiseBeneficiaryRequest req, CancellationToken ct = default)
@@ -409,7 +396,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in TransferToBeneficiaryAsync");
-                return new WiseBusinessTransferResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
     }

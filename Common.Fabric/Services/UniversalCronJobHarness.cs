@@ -311,7 +311,7 @@ public class UniversalCronJobHarness
 
             if (_structuredLogger != null)
             {
-                await _structuredLogger.LogInformationAsync($"Heartbeat: {_jobName} v77.7.7", metadata);
+                await _structuredLogger.LogInformationAsync($"Heartbeat: {_jobName} v7.7.7", metadata);
             }
         }
         catch (Exception ex)

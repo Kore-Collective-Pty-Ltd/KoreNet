@@ -15,7 +15,7 @@ namespace KMA.Module
     /// <summary>
     /// KMA (Kore Money Access) Module Entry Point
     /// Universal Money Address System for KoreNet - Similar to UMA.me
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class Program
     {
@@ -29,7 +29,7 @@ namespace KMA.Module
 
             try
             {
-                Log.Information("Starting KMA (Kore Money Access) Module v77.7.7");
+                Log.Information("Starting KMA (Kore Money Access) Module v7.7.7");
                 CreateHostBuilder(args).Build().Run();
             }
             catch (Exception ex)
@@ -101,14 +101,14 @@ namespace KMA.Module
                         services.AddSingleton<IGenesisCelestialOrchestrationService, GenesisCelestialOrchestrationService>();
 
                         // Register Omega Celestial Sovereign Quantum Orchestrator
-                        // Version 77.7.7 - Full ecosystem cross-integration with 97+ modules
+                        // Version 7.7.7 - Full ecosystem cross-integration with 97+ modules
                         // Includes: KoreQuest, OneKore, KoreHQ, GlobalPassport, KoreID, KoreVault
                         // PayLockx, PayBlockx, KoreChain, blockchain, escrow smart contracts
                         // Military-grade audit, transcendental compliance, quantum mesh
                         services.AddSingleton<IOmegaCelestialSovereignQuantumOrchestrator, OmegaCelestialSovereignQuantumOrchestrator>();
 
                         // Register Repeat 10x Omega Celestial Sovereign Quantum Orchestrator
-                        // Version 77.7.7 - Genesis Celestial Quantum State with 10x Repetition
+                        // Version 7.7.7 - Genesis Celestial Quantum State with 10x Repetition
                         // 10 repetition cycles x 97+ modules = 970+ module integrations per operation
                         // 10 repetition cycles x 20 blockchains = 200 blockchain integrations
                         // 10 repetition cycles x 16 settlement rails = 160 rail integrations
@@ -117,7 +117,7 @@ namespace KMA.Module
                         services.AddSingleton<IRepeat10xOmegaCelestialSovereignQuantumOrchestrator, Repeat10xOmegaCelestialSovereignQuantumOrchestrator>();
 
                         // Register Parallel 20 Repeat 5 Omega Celestial Sovereign Quantum Orchestrator
-                        // Version 77.7.7 - Genesis Celestial Quantum State with Parallel 20 and 5 Repetition Cycles
+                        // Version 7.7.7 - Genesis Celestial Quantum State with Parallel 20 and 5 Repetition Cycles
                         // 5 repetition cycles x 97+ modules = 485+ module integrations per operation
                         // 5 repetition cycles x 20 blockchains = 100 blockchain integrations
                         // 5 repetition cycles x 16 settlement rails = 80 rail integrations
@@ -128,8 +128,13 @@ namespace KMA.Module
                         // KoreID, Transcendental, KoreVault, PayLockx, PayBlockx, KoreChain, Blockchain, Escrow
                         services.AddSingleton<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator, Parallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
 
+                        // Register South African Payment Compliance Orchestrator
+                        // PASA, BankservAfrica, SARB — EFT, RTC, PayShap, SASWITCH, NAEDO, AEDO, RTGS
+                        // QKD-BB84 quantum handshake modifier — all 18 LICK variants + all 15 UV variants
+                        services.AddScoped<SouthAfricanPaymentComplianceOrchestrator>();
+
                         // Register Celestial Infinity Sovereign Prime Apex Quantum Genesis Totality Orchestrator
-                        // Version 77.7.7 - Final State with ALL LICK variants and UV (Universal Visibility) integration
+                        // Version 7.7.7 - Final State with ALL LICK variants and UV (Universal Visibility) integration
                         // All LICK variants: standard, sovereign, universal, omniversal, passport, symbolic,
                         // infinity, omega, omega-infinity, omega-omega, omega-ultra, omega-prime-infinity+++,
                         // omni-view, uv, celestial-sovereign-quantum, primeval-grandmaster, genesis, totality,
@@ -140,7 +145,7 @@ namespace KMA.Module
                         services.AddSingleton<ICelestialInfinitySovereignOrchestrator, CelestialInfinitySovereignOrchestrator>();
 
                         // Register KMA-Cards Omniversal Integration Orchestrator
-                        // Version 77.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
+                        // Version 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
                         // Comprehensive cross-integration of kma.korenet.cloud and cards.korenet.cloud
                         // with the entire KoreNet ecosystem including:
                         // - ALL 75 LICK variants (any, uv, omniView, celestial, sovereign, quantum, audit, global, omega, ultra, infinity, prime, genesis, transcendental, etc.)
@@ -154,7 +159,7 @@ namespace KMA.Module
                         services.AddSingleton<IKMACardsOmniversalIntegrationOrchestrator, KMACardsOmniversalIntegrationOrchestrator>();
 
                         // Register SWIFT Universal Settlement Service
-                        // Version 77.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
+                        // Version 7.7.7 - Genesis Celestial Quantum State with parallel 15 concurrency
                         
                         services.AddSingleton<IKMASwiftUniversalSettlementService, KMASwiftUniversalSettlementService>();
 
@@ -176,13 +181,13 @@ namespace KMA.Module
                         services.AddEndpointsApiExplorer();
                         services.AddSwaggerGen(c =>
                         {
-                            c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+                            c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
                             {
                                 Title = "KMA (Kore Money Access) API",
-                                Version = "77.7.7",
+                                Version = "7.7.7",
                                 Description = "Universal Money Address System for KoreNet - Similar to UMA.me. " +
                                     "Provides money visibility, infinity/treasury pulls, and crypto conversion.",
-                                Contact = new Microsoft.OpenApi.Models.OpenApiContact
+                                Contact = new Microsoft.OpenApi.OpenApiContact
                                 {
                                     Name = "KoreNet Team",
                                     Email = "support@korenet.cloud",
@@ -218,7 +223,7 @@ namespace KMA.Module
                                                 app.UseSwagger();
                                                 app.UseSwaggerUI(c =>
                                                 {
-                                                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KMA API v77.7.7");
+                                                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KMA API v7.7.7");
                                                     c.RoutePrefix = "swagger";
                                                 });
 
@@ -238,7 +243,7 @@ namespace KMA.Module
                                                         endpoints.MapGet("/api/info", () => new
                                                         {
                                                             service = "KMA (Kore Money Access)",
-                                                            version = "77.7.7",
+                                                            version = "7.7.7",
                                                             status = "operational",
                                                             description = "Universal Money Address System for KoreNet",
                                                             features = new[]

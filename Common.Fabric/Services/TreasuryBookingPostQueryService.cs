@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Treasury Booking Post Query Service - Triggers treasury booking post queries in Dynamics
     /// to encourage posting to customer/beneficiary ledger for all transactions released to beneficiary ledger.
-    /// Version: 77.7.7 - Build Trigger 20260105-v2
+    /// Version: 7.7.7 - Build Trigger 20260105-v2
     /// </summary>
     public interface ITreasuryBookingPostQueryService
     {
@@ -191,24 +191,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_BOOKING_POST: Failed to trigger post query {PostId} for KoreId {KoreId}",
-                    postId, request.KoreId);
-
-                result.Success = false;
-                result.Status = "FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("TreasuryBookingPost.Failed", new
-                {
-                    postId,
-                    request.KoreId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -282,17 +266,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_BOOKING_POST: Failed to complete batch post query {BatchId}",
-                    batchId);
-
-                result.Success = false;
-                result.Status = "FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -421,14 +396,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_BOOKING_POST: Failed to post to {LedgerTarget} for KoreId {KoreId}",
-                    ledgerTarget, koreId);
-
-                result.Success = false;
-                result.Status = "FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

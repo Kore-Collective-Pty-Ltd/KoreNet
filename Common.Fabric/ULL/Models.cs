@@ -467,4 +467,14 @@ namespace Common.Fabric.ULL
         public bool IsActive { get; set; }
         public bool RequiresManualReview { get; set; }
     }
+
+    public class LiquidityAmountResult
+    {
+        public decimal TotalLiquidity { get; set; }
+    }
+
+    public class ComplianceScoreResult
+    {
+        public double Score { get; set; }
+    }
 }

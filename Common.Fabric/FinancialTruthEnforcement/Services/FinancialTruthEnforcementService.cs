@@ -1,5 +1,5 @@
 // FinancialTruthEnforcementService.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - Master Orchestration Service
 // Invariant: No money exists unless it is survivable, settled, posted, reconciled, and legally owned
 
@@ -29,7 +29,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
     private readonly IEconomicFinalityService _finalityService;
     private readonly IAPOStateService _apoStateService;
     private readonly IDoubleCreditGuard _doubleCreditGuard;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     private readonly List<TruthViolation> _activeViolations = new();
 

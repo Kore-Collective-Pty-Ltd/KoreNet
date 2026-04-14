@@ -16,7 +16,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "KoreNet JPM Ledger Oracle",
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "JPMorgan Chase Ledger Oracle - Real-time ledger synchronization, reconciliation, and APO state management",
         Contact = new OpenApiContact
         {
@@ -24,6 +24,14 @@ builder.Services.AddSwaggerGen(c =>
             Email = "sovereign@korenet.cloud"
         }
     });
+
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
 });
 
 builder.Services.AddGrpc();
@@ -79,7 +87,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Ledger Oracle",
-    version = "77.7.7",
+    version = "7.7.7",
     features = new[]
     {
         "Real-time Ledger Synchronization",

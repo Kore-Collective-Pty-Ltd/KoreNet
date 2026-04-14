@@ -240,7 +240,7 @@ namespace Common.Fabric.RetroOps.Watchdog
                 }
 
                 var reconcileResult = await _connectorResilience.ExecuteWithResilienceAsync(
-                    ConnectorType.CoreLedger,
+                    ConnectorType.KoreLedger,
                     async ct => await ReconcileTransactionAsync(tx, ct),
                     $"watchdog_reconcile_{tx.TxId}",
                     cancellationToken);
@@ -298,7 +298,7 @@ namespace Common.Fabric.RetroOps.Watchdog
             return new ConnectorResult
             {
                 Success = true,
-                ConnectorType = ConnectorType.CoreLedger.ToString(),
+                ConnectorType = ConnectorType.KoreLedger.ToString(),
                 Data = new Dictionary<string, object>
                 {
                     ["hash"] = "PENDING-HASH",

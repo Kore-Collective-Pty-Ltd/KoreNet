@@ -27,7 +27,7 @@ import asyncio
 import logging
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
@@ -227,7 +227,7 @@ class NetworkSecurityManager:
         resource_group: str,
         nsg_name: str,
         security_rules: List[SecurityRule],
-        location: str = "eastus",
+        location: str = australiaeast,
     ) -> bool:
         """
         Create and configure Network Security Group.
@@ -327,7 +327,7 @@ class NetworkSecurityManager:
 
             # WAF policy configuration
             waf_policy = {
-                "location": "eastus",
+                "location": australiaeast,
                 "policy_settings": {
                     "state": "Enabled",
                     "mode": "Prevention",
@@ -591,7 +591,7 @@ class NetworkSecurityManager:
 
             # Create DDoS protection plan
             ddos_params = {
-                "location": "eastus",
+                "location": australiaeast,
                 "tags": {"Project": "KoreNet", "Protection": "DDoS"},
             }
 
@@ -648,7 +648,7 @@ class NetworkSecurityManager:
                 f"Starting network traffic monitoring for {duration_minutes} minutes"
             )
 
-            end_time = datetime.utcnow()
+            end_time = datetime.now(timezone.utc)
             start_time = end_time - timedelta(minutes=duration_minutes)
 
             # Query Azure Monitor for network metrics
@@ -734,7 +734,7 @@ class NetworkSecurityManager:
                     threat_type="Known Malicious",
                     severity=ThreatLevel.HIGH,
                     confidence=0.95,
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                     description="IP found in threat intelligence feeds",
                 )
 
@@ -843,7 +843,7 @@ class NetworkSecurityManager:
 
             for asg_config in asg_configs:
                 asg_params = {
-                    "location": "eastus",
+                    "location": australiaeast,
                     "tags": {"Project": "KoreNet", "Tier": asg_config["description"]},
                 }
 
@@ -878,7 +878,7 @@ class NetworkSecurityManager:
                 [
                     t
                     for t in self.threat_intelligence
-                    if t.timestamp > datetime.utcnow() - timedelta(hours=24)
+                    if t.timestamp > datetime.now(timezone.utc) - timedelta(hours=24)
                 ]
             )
             active_vpn = len(self.vpn_gateways)
@@ -896,7 +896,7 @@ class NetworkSecurityManager:
             security_score = max(0.0, min(100.0, security_score))
 
             metrics = SecurityMetrics(
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(timezone.utc),
                 blocked_requests=total_blocked,
                 allowed_requests=total_allowed,
                 threat_alerts=threat_alerts,
@@ -910,7 +910,7 @@ class NetworkSecurityManager:
         except Exception as e:
             logger.error(f"Failed to get security metrics: {str(e)}")
             return SecurityMetrics(
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(timezone.utc),
                 blocked_requests=0,
                 allowed_requests=0,
                 threat_alerts=0,
@@ -932,7 +932,7 @@ class NetworkSecurityManager:
             metrics = await self.get_security_metrics()
 
             report = {
-                "report_timestamp": datetime.utcnow().isoformat(),
+                "report_timestamp": datetime.now(timezone.utc).isoformat(),
                 "reporting_period": "24 hours",
                 "security_overview": {
                     "security_score": metrics.security_score,

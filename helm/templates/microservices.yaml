@@ -9,7 +9,7 @@ metadata:
   labels:
     app: korenet
     component: {{ $serviceName }}
-    version: {{ $.Values.app.version }}
+    version: {{ $.Values.app.version | quote }}
     chart: {{ $.Chart.Name }}-{{ $.Chart.Version }}
     release: {{ $.Release.Name }}
     heritage: {{ $.Release.Service }}
@@ -24,7 +24,7 @@ spec:
       labels:
         app: korenet
         component: {{ $serviceName }}
-        version: {{ $.Values.app.version }}
+        version: {{ $.Values.app.version | quote }}
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "{{ $serviceConfig.service.port }}"
@@ -43,7 +43,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: {{ $serviceName }}
-          image: "{{ $.Values.global.imageRegistry }}/{{ $serviceConfig.image.repository }}:{{ $serviceConfig.image.tag }}"
+          image: "{{ $.Values.global.imageRegistry }}/{{ $serviceConfig.image.repository }}:{{ $.Values.image.tag | default $serviceConfig.image.tag }}"
           imagePullPolicy: {{ $serviceConfig.image.pullPolicy | default "Always" }}
           ports:
             - name: http
@@ -56,7 +56,7 @@ spec:
             - name: SERVICE_NAME
               value: {{ $serviceName }}
             - name: SERVICE_VERSION
-              value: {{ $.Values.app.version }}
+              value: {{ $.Values.app.version | quote }}
             - name: NAMESPACE
               valueFrom:
                 fieldRef:
@@ -72,6 +72,9 @@ spec:
             {{- if $serviceConfig.env }}
             {{- toYaml $serviceConfig.env | nindent 12 }}
             {{- end }}
+          envFrom:
+            - configMapRef:
+                name: korenet-connector-config
           resources:
             {{- toYaml $serviceConfig.resources | nindent 12 }}
           livenessProbe:
@@ -184,7 +187,7 @@ metadata:
   labels:
     app: korenet
     component: {{ $serviceName }}
-    version: {{ $.Values.app.version }}
+    version: {{ $.Values.app.version | quote }}
   annotations:
     prometheus.io/scrape: "true"
     prometheus.io/port: "{{ $serviceConfig.service.port }}"
@@ -267,7 +270,7 @@ data:
       jaegerEndpoint: "http://jaeger-collector:14268/api/traces"
     {{- if eq $serviceName "auth" }}
     jwt:
-      issuer: "korenet.com"
+      issuer: "korenet.cloud"
       expiry: "24h"
     {{- end }}
     {{- if eq $serviceName "payment" }}
@@ -282,7 +285,7 @@ data:
       confirmations: 6
       gasLimit: 21000
     {{- end }}
-{{- if $serviceConfig.autoscaling.enabled }}
+{{- if and $serviceConfig.autoscaling $serviceConfig.autoscaling.enabled }}
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

@@ -22,6 +22,15 @@ public class KoreNetVIPController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Register VIP.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("register")]
     public async Task<IActionResult> RegisterVIP([FromBody] VIPRegistrationRequest request)
     {
@@ -66,6 +75,15 @@ public class KoreNetVIPController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Sign For Persona.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sign")]
     public async Task<IActionResult> SignForPersona([FromBody] PersonaSignatureRequest request)
     {

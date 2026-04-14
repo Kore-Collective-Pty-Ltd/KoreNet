@@ -88,6 +88,14 @@ namespace Fabric.Data.Entities
 
         [Column("created_by")]
         public string CreatedBy { get; set; }
+
+        /// <summary>KoreNet identity linked to this nostro account (nullable — legacy rows pre-date unified accounts).</summary>
+        [Column("kore_id")]
+        public string KoreId { get; set; }
+
+        /// <summary>Unified account role (e.g. "Nostro", "Treasury", "TrustedBeneficiary"). Defaults to "Nostro".</summary>
+        [Column("account_role")]
+        public string AccountRole { get; set; } = "Nostro";
     }
 
     [Table("nostro_payment_authorizations")]

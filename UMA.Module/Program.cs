@@ -3,6 +3,7 @@ using Common.Fabric;
 using OpenTelemetry.Trace;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,12 +18,22 @@ builder.Services.AddGrpcReflection();
 // Add controllers
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
 // Add HTTP client for UMA/LNURL requests
 builder.Services.AddHttpClient("UMA", client =>
 {
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-UMA/77.7.7");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-UMA/7.7.7");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
@@ -65,7 +76,7 @@ app.MapGrpcService<UMAGrpcService>();
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "UMA", 
-    version = "77.7.7",
+    version = "7.7.7",
     protocol = "UMA-1.0",
     state = "omega-celestial-sovereign"
 }));
@@ -73,7 +84,7 @@ app.MapGet("/health", () => Results.Ok(new {
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "UMA", 
-    version = "77.7.7",
+    version = "7.7.7",
     umaProtocolVersion = "1.0",
     quantumState = "entangled"
 }));
@@ -81,14 +92,14 @@ app.MapGet("/health/ready", () => Results.Ok(new {
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "UMA", 
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "UMA", 
-    version = "77.7.7",
+    version = "7.7.7",
     umaProtocolVersion = "1.0",
     lightningNetworkEnabled = true,
     travelRuleCompliance = true,
@@ -141,7 +152,7 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
 });
 
 // LICK Authentication Endpoint
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) =>
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) =>
 {
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -184,7 +195,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "UMA",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         umaProtocolVersion = "1.0",
         lickVariant,
         lickVariants = new

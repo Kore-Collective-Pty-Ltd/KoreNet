@@ -13,7 +13,7 @@ namespace Common.Fabric.GBCC
 {
     /// <summary>
     /// GBCC PER-BANK AUTOMATION SERVICE
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// 
     /// Per-bank automation overrides for GBCC Authority Control Plane.
     /// Each bank has specific risk class, SLA timing, and automation rules.

@@ -31,7 +31,7 @@ Workflow:
 6. Post-transfer completion (fund release -> vault pairing dissolution -> master vault sync -> ULL broadcast -> pairing reinstatement -> settlement confirmation -> final ULL sync)
 7. Account Orchestrator (global account discovery -> validation -> balance sync -> ledger reconcile -> nostro/vostro sync -> treasury sync -> escrow verify -> compliance check -> ULL broadcast -> global finalize)
 8. KIP Resync (detect-and-complete strategy)
-9. Pay Pack PDF v77.7.7 Sender Branded (Deutsche Bank AG) generation
+9. Pay Pack PDF v7.7.7 Sender Branded (Deutsche Bank AG) generation
 
 NO MOCKS OR SIMULATIONS - Production mode only
 """
@@ -70,8 +70,8 @@ AKS_CLUSTER = "akskoreneet"
 AKS_RESOURCE_GROUP = "korenetprod"
 AKS_NAMESPACE = "default"
 
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET", "")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 
 PAYMENT_AMOUNT = 49_000_000.00
 PAYMENT_CURRENCY = "EUR"
@@ -238,7 +238,7 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
 
 def generate_jwt_token() -> str:
-    jwt_secret = JWT_SECRET or os.environ.get("JWT_BEARER", "")
+    jwt_secret = JWT_SECRET or os.environ.get("JWT_BEARER")
     if not jwt_secret:
         raise ValueError(
             "JWT secret not available. Set JWT_SECRET or JWT_BEARER environment variable."
@@ -1212,7 +1212,7 @@ def execute_payment(payment_number: int = 1) -> Dict[str, Any]:
     logger.info("Phase 10: Release Codes")
     release_codes = generate_release_codes(transfer_id, PAYMENT_AMOUNT, BENEFICIARY["name"])
 
-    logger.info("Phase 11: Generating Pay Pack PDF v77.7.7 Sender Branded")
+    logger.info("Phase 11: Generating Pay Pack PDF v7.7.7 Sender Branded")
     from generate_deutsche_bank_49m_eur_cis_project_holding_pay_pack_v777 import (
         generate_final_pack_for_transaction,
         TX_49M_EUR_CIS_PROJECT_HOLDING,

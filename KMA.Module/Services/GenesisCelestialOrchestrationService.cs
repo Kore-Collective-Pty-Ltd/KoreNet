@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -14,7 +14,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// Genesis Celestial Quantum State Orchestration Service
     /// Provides omniversal cross-integration across the entire KoreNet ecosystem
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// 
     /// Integration Levels:
     /// - Standard: Basic module connectivity
@@ -46,7 +46,7 @@ namespace KMA.Module.Services
         private readonly ILickSigner _lickSigner;
         private readonly IKMAService _kmaService;
 
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -187,10 +187,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize Genesis State");
-                result.Success = false;
-                result.Message = "Genesis initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -274,10 +271,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate KMA operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"KMA operation '{operation}' orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -340,10 +334,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate KoreNow operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"KoreNow operation '{operation}' orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

@@ -468,7 +468,7 @@ def generate_vault_certificate() -> Dict[str, Any]:
                 "subscription": "Microsoft Azure Sponsorship",
                 "resource_group": "korenetprod",
                 "aks_cluster": "akskoreneet",
-                "region": "eastus",
+                "region": "australiaeast",
                 "key_vault": "koreconfigsa",
                 "container_registry": "korenetsacr.azurecr.io"
             },

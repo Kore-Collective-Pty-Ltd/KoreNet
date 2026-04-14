@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Builder;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -30,12 +31,20 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KoreCard API",
         Version = "v1",
         Description = "Complete KoreNet Card Issuance and Processing Platform - PCI-DSS Level 1 Compliant"
     });
+
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
 });
 
 var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
@@ -141,13 +150,13 @@ app.MapControllers();
 
 
 // Comprehensive omniversal health endpoints
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreCard", version = "77.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreCard", version = "77.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreCard", version = "77.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreCard", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreCard", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreCard", version = "7.7.7" }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "KoreCard", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -159,7 +168,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/", () => new
 {
     service = "KoreCard API",
-    version = "77.7.7",
+    version = "7.7.7",
     description = "Complete KoreNet Card Issuance and Processing Platform",
     compliance = new[] { "PCI-DSS Level 1", "PSD2/SCA", "GDPR/CCPA", "ISO-8583" },
     endpoints = new
@@ -176,7 +185,7 @@ Log.Information("Health check available at /health");
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = $"CARD-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -218,7 +227,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "KoreCard",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

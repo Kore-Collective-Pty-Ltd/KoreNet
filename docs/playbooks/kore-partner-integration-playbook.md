@@ -1,6 +1,6 @@
 # KoreNet Partner Integration Playbook
 
-**Version**: 77.7.7
+**Version**: 7.7.7
 **Last Updated**: 2026-02-14
 **Classification**: Enterprise Integration Standard
 **Owner**: KoreNet Integration Architecture Team
@@ -562,8 +562,8 @@ Risk engine scores separately:
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 77.7.7-platform | 2026-02-14 | Added multi-platform targeting (KoreNet/KoreNation/Both) |
-| 77.7.7 | 2026-02-14 | Initial release - Complete partner integration platform |
+| 7.7.7-platform | 2026-02-14 | Added multi-platform targeting (KoreNet/KoreNation/Both) |
+| 7.7.7 | 2026-02-14 | Initial release - Complete partner integration platform |
 
 ---
 

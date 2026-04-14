@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "uksouth"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-uksouth.korenet.cloud"
+    command: "command-uksouth.korenet.cloud"
+    treasury: "treasury-uksouth.korenet.cloud"
+    vault: "vault-uksouth.korenet.cloud"
+    settlement: "settlement-uksouth.korenet.cloud"
+    openbanking: "openbanking-uksouth.korenet.cloud"
+    bond: "bond-uksouth.korenet.cloud"
+    crypto: "crypto-uksouth.korenet.cloud"
+    one: "one-uksouth.korenet.cloud"
+    globalmesh: "globalmesh-uksouth.korenet.cloud"
+    governance: "governance-uksouth.korenet.cloud"
+    compliance: "compliance-uksouth.korenet.cloud"
+    security: "security-uksouth.korenet.cloud"

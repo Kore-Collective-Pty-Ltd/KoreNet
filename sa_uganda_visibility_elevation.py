@@ -450,7 +450,7 @@ class SAUgandaVisibilityElevationService:
             
             # Fallback to environment variables
             if not self.lick_secret:
-                self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+                self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
                 if self.lick_secret:
                     logger.info("LICK secret loaded from environment variable")
             

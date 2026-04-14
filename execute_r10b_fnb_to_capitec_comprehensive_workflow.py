@@ -54,7 +54,7 @@ class R10BFNBToCapitecWorkflow:
         }
 
     def generate_kore_id(self) -> str:
-        return f"KORE-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-R10B"
+        return f"KORE-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')}-R10B"
 
     def generate_uetr(self) -> str:
         return str(uuid.uuid4())
@@ -65,7 +65,9 @@ class R10BFNBToCapitecWorkflow:
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
             if not lick_key:
                 logger.warning("LICK key not found in environment, using fallback")
-                return "FALLBACK_SIGNATURE"
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
 
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
@@ -76,7 +78,9 @@ class R10BFNBToCapitecWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self, payload: Dict[str, Any] = None) -> Dict[str, str]:
         """Generate authentication headers with LICK signature"""
@@ -111,4 +115,5 @@ class R10BFNBToCapitecWorkflow:
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute the complete R10B transfer and reactivation workflow"""
         logger.error("API call failed - no PRODUCTION ERROR in production")
+
     exit(0 if success else 1)

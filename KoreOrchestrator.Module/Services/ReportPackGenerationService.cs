@@ -1,4 +1,4 @@
-using Fabric.Data.Protos.Omniversal;
+﻿using Fabric.Data.Protos.Omniversal;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -116,12 +116,7 @@ public class ReportPackGenerationService : IReportPackGenerationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Report pack generation failed for KoreId: {KoreId}", request.KoreId);
-            return new ReportPackResponse
-            {
-                KoreId = request.KoreId,
-                Success = false,
-                Errors = { $"Report generation failed: {ex.Message}" }
-            };
+            throw;
         }
     }
 
@@ -462,7 +457,7 @@ Protection Features:
         <w:p>
             <w:r>
                 <w:rPr><w:i/></w:rPr>
-                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 77.7.7</w:t>
+                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 7.7.7</w:t>
             </w:r>
         </w:p>
         <w:sectPr>

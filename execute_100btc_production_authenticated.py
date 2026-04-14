@@ -54,7 +54,7 @@ def get_production_headers(payload_dict):
         "Content-Type": "application/json",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "vault-to-ovex-production",
-        "X-KoreNet-Client": "crypto-transfer/v77.7.7",
+        "X-KoreNet-Client": "crypto-transfer/v7.7.7",
         "X-Device-Fingerprint": f"devin-production-{timestamp_ms}",
         "idempotency-key": payload_dict.get("idempotencyKey", str(uuid.uuid4())),
         "audit-tags": "org=KORE,env=prod,team=crypto,mode=production",

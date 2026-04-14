@@ -724,6 +724,7 @@ from korenet_infrastructure.services.africa_bank_africa_bank_african_development
 from korenet_infrastructure.services.africa_bank_africa_bank_afreximbank import AfricaBankAfreximbank
 from korenet_infrastructure.services.africa_bank_africa_bank_papss_operator import AfricaBankPAPSSOperator
 from korenet_infrastructure.services.autonomous_orchestrator import AutonomousOrchestrator, PaymentInstruction
+from korenet_infrastructure.api.engines_router import router as engines_router
 
 def create_app(
     paypack_output_dir: str = "paypack_output",
@@ -741,11 +742,11 @@ def create_app(
     app = FastAPI(
         title="KoreNet API",
         description=(
-            "KoreNet Financial Operations Platform API v77.7.7\n\n"
+            "KoreNet Financial Operations Platform API v7.7.7\n\n"
             "Production-grade payment processing, BIC validation, "
             "banking rail dispatch, and real-time monitoring."
         ),
-        version="77.7.7",
+        version="7.7.7",
         docs_url="/api/docs",
         redoc_url="/api/redoc",
     )
@@ -771,7 +772,7 @@ def create_app(
         rail_dispatcher.initialize(
             credentials={
                 "client_id": os.environ.get("KORENET_CLIENT_ID", "korenet-api"),
-                "client_secret": os.environ.get("KORENET_CLIENT_SECRET", ""),
+                "client_secret": os.environ.get("KORENET_CLIENT_SECRET"),
             },
             lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
             uv_variants=["UV-CORE", "UV-UNIVERSAL"],
@@ -803,7 +804,7 @@ def create_app(
 
     # Feature 8: Authentication & Authorization
     auth_engine = KoreNetAuth(
-        secret_key=os.environ.get("KORENET_JWT_SECRET", ""),
+        secret_key=os.environ.get("KORENET_JWT_SECRET"),
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
@@ -819,6 +820,9 @@ def create_app(
 
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
+
+    # ── Sovereign Engines Router ─────────────────────────────────
+    app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
@@ -858,7 +862,7 @@ def create_app(
     # Feature R3-3: gRPC client SDK
     grpc_client = KoreNetClient(config=GrpcClientConfig(
         api_base_url=os.environ.get("KORENET_API_URL", "http://localhost:8000"),
-        auth_token=os.environ.get("KORENET_API_TOKEN", ""),
+        auth_token=os.environ.get("KORENET_API_TOKEN"),
     ))
 
     # ── Round 4 Feature Services (8 features) ──────────────────────
@@ -871,7 +875,7 @@ def create_app(
 
     # R4-3: Redis Rate Limiter (distributed rate limiting)
     redis_rate_limiter = RedisRateLimiter(
-        redis_url=os.environ.get("KORENET_REDIS_URL", ""),
+        redis_url=os.environ.get("KORENET_REDIS_URL"),
     )
 
     # R4-4: Webhook Delivery Engine (dispatch to registered URLs with retry)
@@ -926,17 +930,17 @@ def create_app(
         environment=os.environ.get("KORENET_AZURE_ENV", "PRODUCTION"),
         resource_group=os.environ.get("KORENET_AZURE_RG", "korenet-sa-production"),
         location=os.environ.get("KORENET_AZURE_LOCATION", "southafricanorth"),
-        key_vault_url=os.environ.get("KORENET_KEY_VAULT_URL", ""),
+        key_vault_url=os.environ.get("KORENET_KEY_VAULT_URL"),
     )
 
     # R6-2: Redis Message Queue (rate limiting, pub/sub, async task queue)
     redis_mq = RedisMessageQueue(
-        redis_url=os.environ.get("KORENET_REDIS_URL", ""),
+        redis_url=os.environ.get("KORENET_REDIS_URL"),
     )
 
     # R6-3: Security Hardening Manager (SSRF, sanitization, signing, mTLS)
     security_mgr = SecurityHardeningManager(
-        signing_key=os.environ.get("KORENET_SIGNING_KEY", ""),
+        signing_key=os.environ.get("KORENET_SIGNING_KEY"),
     )
 
     # R6-4: Observability Manager (Prometheus, Grafana, alerting, OpenTelemetry)
@@ -951,7 +955,7 @@ def create_app(
     # R6-7: SARB/PASA Certification Manager (regulatory certification lifecycle)
     sarb_pasa = SARBPASACertificationManager(
         entity_name=os.environ.get("KORENET_ENTITY_NAME", "KoreNet Pty Ltd"),
-        entity_reg=os.environ.get("KORENET_ENTITY_REG", ""),
+        entity_reg=os.environ.get("KORENET_ENTITY_REG"),
     )
 
     # ── Round 7 Feature Services (8 features) ──────────────────────
@@ -1403,7 +1407,7 @@ def create_app(
         }
         return HealthResponse(
             status="OPERATIONAL",
-            version="77.7.7",
+            version="7.7.7",
             timestamp=datetime.now(timezone.utc).isoformat(),
             components=components,
         )
@@ -3091,7 +3095,7 @@ def create_app(
     _redis_client: Any = None
     _redis_channel = "korenet:ws:broadcast"
 
-    redis_url = os.environ.get("KORENET_REDIS_URL", "")
+    redis_url = os.environ.get("KORENET_REDIS_URL")
     if redis_url:
         try:
             import redis.asyncio as aioredis

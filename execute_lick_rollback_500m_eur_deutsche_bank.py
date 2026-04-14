@@ -55,7 +55,7 @@ KORENET_SERVER = {
     "server_id": "KORENET-PROD-001",
     "server_hostname": "korenet.cloud",
     "server_signature": "KORE-SIG-7777777777",
-    "server_version": "77.7.7",
+    "server_version": "7.7.7",
     "server_type": "KoreNet Omega Ultra Prime Settlement Node"
 }
 
@@ -70,8 +70,8 @@ DEUTSCHE_BANK_SERVER = {
 # CONFIGURATION
 # ============================================================================
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+JWT_SECRET = os.getenv("JWT_SECRET")
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/rollback_500m_eur_deutsche_bank_output"
 
 # ULL Broadcast Hubs

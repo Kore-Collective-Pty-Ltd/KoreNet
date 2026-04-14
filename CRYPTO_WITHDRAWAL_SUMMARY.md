@@ -460,4 +460,4 @@ This analysis provides everything needed to:
 *Document Version: 1.0*  
 *Last Updated: 2024-01-09*  
 *Test Status: ✅ 19/19 Passed*  
-*KoreNet API Version: 77.7.7*
+*KoreNet API Version: 7.7.7*

@@ -1,4 +1,4 @@
-namespace KoreNet.Sentinel.Worker.Services;
+﻿namespace KoreNet.Sentinel.Worker.Services;
 
 /// <summary>
 /// Interface for the Sentinel action matrix.
@@ -314,12 +314,8 @@ public class ActionMatrix : IActionMatrix
         }
         catch (Exception ex)
         {
-            return new ActionResult
-            {
-                ActionType = action.ActionType,
-                Success = false,
-                Message = ex.Message
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

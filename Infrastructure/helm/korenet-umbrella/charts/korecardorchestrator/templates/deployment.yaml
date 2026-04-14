@@ -7,7 +7,9 @@ metadata:
     orchestration: card
     category: {{ .Values.category | default "infrastructure" }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "korecardorchestrator.selectorLabels" . | nindent 6 }}
@@ -35,6 +37,61 @@ spec:
           protocol: TCP
         env:
           {{- toYaml .Values.env | nindent 10 }}
+          - name: SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: AZURE_SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: AZURE_TENANT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: AZURE_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: AZURE_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
+          - name: ConnectionStrings__ServiceBus
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: ConnectionStrings__ServiceBus
+          - name: JWT__SecretKey
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: jwt-secret
+          - name: DATABASE_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: encryption-key
+          - name: HMAC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
           {{- if .Values.database.enabled }}
           - name: CARD_ORCHESTRATOR_DB_CONNECTION_STRING
             valueFrom:
@@ -49,9 +106,22 @@ spec:
                 key: fabricdb-connection-string
                 optional: true
           {{- end }}
+          - name: AzureServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+        envFrom:
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:
+        - name: sentinel-config
+          mountPath: /config/sentinel
+          readOnly: true
         - name: tmp-volume
           mountPath: /tmp
         livenessProbe:
@@ -67,6 +137,12 @@ spec:
           initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds | default 15 }}
           periodSeconds: {{ .Values.readinessProbe.periodSeconds | default 5 }}
       volumes:
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       - name: tmp-volume
         emptyDir: {}
       {{- with .Values.nodeSelector }}

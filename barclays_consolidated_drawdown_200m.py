@@ -5,6 +5,7 @@ Includes MT103, OTT, PACS.008, deep ledger traces, and compliance documentation
 """
 
 import datetime
+from datetime import timezone
 import hashlib
 import hmac
 import json
@@ -77,7 +78,7 @@ class BarclaysConsolidatedDrawdownProcessor:
 
     def generate_koreid_for_currency(self, currency, id_type="02"):
         """Generate KoreID in 34-character display format"""
-        utc_now = datetime.datetime.utcnow()
+        utc_now = datetime.datetime.now(timezone.utc)
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}{id_type}"
 
@@ -161,7 +162,7 @@ BARCLAYS TRUST ACCOUNT SETTLEMENT
     <FIToFICstmrCdtTrf>
         <GrpHdr>
             <MsgId>{message_id}</MsgId>
-            <CreDtTm>{datetime.datetime.utcnow().isoformat()}Z</CreDtTm>
+            <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
             <NbOfTxs>1</NbOfTxs>
             <SttlmInf>
                 <SttlmMtd>CLRG</SttlmMtd>

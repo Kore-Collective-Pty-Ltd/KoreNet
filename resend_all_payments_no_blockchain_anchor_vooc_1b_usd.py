@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from datetime import datetime, timezone
 """
 Resend All Payments — No Blockchain Anchor
 Transfer: VOOC-20260208-D6A24A14
@@ -41,7 +42,7 @@ TREAS_AUTH    = "TREAS-AUTH-D81EB95B"
 
 OUT_DIR = f"/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_{SESSION_ID}/"
 os.makedirs(OUT_DIR, exist_ok=True)
-TS = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+TS = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 RESEND_REF = f"RESEND-{TRANSFER_ID}-{TS}"
 
 HMAC_KEY = b"KORE-RESEND-NO-ANCHOR-HMAC"

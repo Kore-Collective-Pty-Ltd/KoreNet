@@ -274,7 +274,7 @@ class ComprehensiveKIPFullPackGenerator:
         • Documentation: Complete audit trail and verification documentation
         
         <b>Authentication and Security:</b>
-        • Fabric gRPC: Secure communication via fabric.korenet.com:443
+        • Fabric gRPC: Secure communication via fabric.korenet.cloud:443
         • LICK Authentication: HMAC-SHA256 signatures with timestamp validation
         • JWT Tokens: Superadmin bearer tokens with enhanced permissions
         • Auto Approval: Signature bypass for internal operations

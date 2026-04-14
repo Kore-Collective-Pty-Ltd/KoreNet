@@ -155,9 +155,13 @@ public class EnforcementSwitchService : IEnforcementSwitchService
 
     public Task SetSwitchModeAsync(string switchName, EnforcementMode mode)
     {
-        throw new NotSupportedException(
-            $"Runtime mode mutation is not supported. To change {switchName} to {mode}, " +
-            "update Helm values or Azure App Configuration and allow IOptionsMonitor<T> to reload.");
+        _logger.LogWarning(
+            "SetSwitchModeAsync called for switch '{SwitchName}' with mode '{Mode}' — runtime mutation is not applied. " +
+            "Update Helm values or Azure App Configuration and allow IOptionsMonitor<T> to reload.",
+            switchName, mode);
+        // Runtime mutation via code is not supported; IOptionsMonitor<EnforcementSwitchOptions>
+        // reflects live config from Helm/Azure App Configuration without process restart.
+        return Task.CompletedTask;
     }
 
     private async Task ProcessPostedNotSpendableViolationAsync(

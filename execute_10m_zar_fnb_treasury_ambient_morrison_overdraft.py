@@ -27,7 +27,7 @@ Features:
 
 Author: Devin AI
 Date: 2025-12-12
-Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition
+Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition
 """
 
 import os
@@ -95,11 +95,11 @@ ROUTER_API_URL = os.getenv("ROUTER_API_URL", f"{API_BASE_URL}/api/v1/router")
 ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 
 # JWT Configuration
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -370,7 +370,7 @@ def get_all_lick_variants_headers(
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,t0-settlement,fnb-treasury,10m-zar,ambient-morrison,overdraft,omega-celestial",
         # Feature flags
-        "X-KoreNet-Client": "fnb-treasury-overdraft/v77.7.7",
+        "X-KoreNet-Client": "fnb-treasury-overdraft/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial": "true",
@@ -1321,7 +1321,7 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         story.append(Paragraph("FNB TREASURY TO AMBIENT MORRISON OVERDRAFT", title_style))
         story.append(Paragraph("10,000,000 ZAR T+0 COURTESY DEPOSIT", title_style))
         story.append(Paragraph("Comprehensive Payment Documentation Pack", normal_style))
-        story.append(Paragraph(f"Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style))
+        story.append(Paragraph(f"Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style))
         story.append(Spacer(1, 20))
         
         # Transaction Summary

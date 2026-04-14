@@ -18,6 +18,14 @@ public class MonitoringController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get System Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public async Task<IActionResult> GetSystemHealth()
     {
@@ -43,6 +51,14 @@ public class MonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Anomalies.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("anomalies")]
     public async Task<IActionResult> GetAnomalies([FromQuery] int hours = 24)
     {
@@ -82,6 +98,14 @@ public class MonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Active Alerts.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("alerts")]
     public async Task<IActionResult> GetActiveAlerts()
     {
@@ -117,6 +141,14 @@ public class MonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Telemetry Report.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("telemetry")]
     public async Task<IActionResult> GetTelemetryReport([FromQuery] int hours = 1)
     {
@@ -150,6 +182,15 @@ public class MonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Acknowledge Alert.
+    /// </summary>
+    /// <param name="alertId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("alerts/{alertId}/acknowledge")]
     public IActionResult AcknowledgeAlert(Guid alertId)
     {
@@ -175,6 +216,14 @@ public class MonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Dashboard Data.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("dashboard")]
     public async Task<IActionResult> GetDashboardData()
     {

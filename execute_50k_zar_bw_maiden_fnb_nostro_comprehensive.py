@@ -163,7 +163,7 @@ async def orchestrate_transfer(
         "amount": PAYMENT_CONFIG["amount"],
         "currency": PAYMENT_CONFIG["currency"],
         "status": "INITIATED",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "metadata": {
             "beneficiary": PAYMENT_CONFIG["beneficiary"],
             "nostro": PAYMENT_CONFIG["nostro"],

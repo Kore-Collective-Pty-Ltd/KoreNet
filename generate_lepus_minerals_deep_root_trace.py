@@ -154,7 +154,7 @@ class LepusMineralsDeepRootTraceGenerator:
         canvas.setFillColor(colors.white)
         canvas.setFont('Helvetica', 9)
         canvas.drawCentredString(A4[0]/2, A4[1] - 45, 'Registration: 2020/118214/07 | Sovereign Financial Technology Platform')
-        canvas.drawCentredString(A4[0]/2, A4[1] - 58, 'KoreNet Production Platform v77.7.7 | Deep Root Trace Analysis')
+        canvas.drawCentredString(A4[0]/2, A4[1] - 58, 'KoreNet Production Platform v7.7.7 | Deep Root Trace Analysis')
         
         canvas.restoreState()
         

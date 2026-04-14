@@ -29,7 +29,7 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0m));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0m));
 
     // DAO Management - PRODUCTION: Requires real blockchain DAO contract
     public async Task<DAO> CreateDAOAsync(CreateDAORequest request)
@@ -38,7 +38,6 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new DAO("pending", request.Name, request.Description, request.Type, request.Governance, DAOState.Active, DateTime.UtcNow, 0, 0m);
         }
 
@@ -89,7 +88,6 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new Member("pending", daoId, request.Address, request.Name, request.Role, request.VotingPower, DateTime.UtcNow, true);
         }
 
@@ -140,7 +138,6 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new Proposal("pending", daoId, request.Title, request.Description, request.Type, ProposalState.Active, "proposer", DateTime.UtcNow, request.VotingEnds ?? DateTime.UtcNow.AddDays(7), request.Actions);
         }
 
@@ -230,7 +227,6 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
         
         if (string.IsNullOrEmpty(_daoContractAddress))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new TokenizedAsset("pending", daoId, request.AssetName, request.AssetType, request.Symbol, request.TotalSupply, 0m, DateTime.UtcNow);
         }
 

@@ -13,7 +13,7 @@ import hmac
 import hashlib
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'Fabric.Data/Protos'))
@@ -23,9 +23,9 @@ from payments_pb2 import ExecuteTreasuryTransferRequest, ExecuteTreasuryTransfer
 from payments_pb2_grpc import PaymentsStub
 
 # Configuration
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 
 def generate_lick_signature(body_json, timestamp, hmac_secret):
     """Generate LICK HMAC signature matching C# LickSigner implementation"""
@@ -276,7 +276,7 @@ def main():
     print("\n" + "="*80)
     print("DUAL PAYMENT EXECUTION - gRPC Fabric with LICK Authentication")
     print("="*80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Fabric Endpoint: {FABRIC_GRPC_ENDPOINT}")
     print("="*80)
     
@@ -329,11 +329,11 @@ def main():
             print(f"   Error: {result['error']}")
     
     # Save results
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     results_file = f"dual_payment_grpc_results_{timestamp}.json"
     with open(results_file, 'w') as f:
         json.dump({
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "endpoint": FABRIC_GRPC_ENDPOINT,
             "results": results
         }, f, indent=2)

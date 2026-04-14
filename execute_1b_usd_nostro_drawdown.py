@@ -7,6 +7,7 @@ Execute 1 Billion USD transfer to account 50023258486 (Marjorie Mary Bingham)
 import requests
 import json
 import datetime
+from datetime import timezone
 import os
 import jwt
 from typing import Dict, Any
@@ -28,8 +29,8 @@ class USDNostroDrawdown:
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=60),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=60),
+            "iat": datetime.datetime.now(timezone.utc),
             "sub": "usd-nostro-drawdown",
             "role": "superadmin",
             "permissions": [
@@ -43,7 +44,7 @@ class USDNostroDrawdown:
             "amount_limit": 2000000000,  # 2B USD limit
         }
 
-        jwt_secret = os.getenv("KORENET_JWT_SECRET", "")
+        jwt_secret = os.getenv("KORENET_JWT_SECRET")
         return jwt.encode(payload, jwt_secret, algorithm="HS256")
 
     def execute_usd_drawdown(self) -> Dict[str, Any]:
@@ -69,7 +70,7 @@ class USDNostroDrawdown:
             "settlementMode": "T0_REAL_TIME",
             "priority": "IMMEDIATE",
             "complianceLevel": "ULTRA_HIGH_VALUE_INTERNATIONAL",
-            "regulatoryAuthorizationCode": f"NOSTRO-USD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "regulatoryAuthorizationCode": f"NOSTRO-USD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "emergencyOverride": True,
             "boardApprovalRequired": True,
         }

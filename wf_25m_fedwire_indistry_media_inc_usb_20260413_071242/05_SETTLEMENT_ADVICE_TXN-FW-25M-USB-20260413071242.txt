@@ -1,0 +1,21 @@
+================================================================================
+FEDERAL RESERVE — ACH SETTLEMENT ADVICE
+================================================================================
+
+Settlement Date:       April 13, 2026
+Settlement Type:       Same Day Fedwire (T+0)
+FED Reference:         FED20260413362650
+Fedwire IMAD:             121000244362650
+UETR:                  81b14930-79c4-4edb-9855-d6f0e40a7507
+
+Originating DFI:       121000248 — Wells Fargo Bank, N.A.
+Receiving DFI:         071904779 — US Bank
+Amount:                $25,000,000.00 USD
+Debit:                 Bryan Maiden (Wells Fargo)
+Credit:                Indistry Media, Inc. (US Bank)
+Account:               199379771132
+Reference:             Indistry Media, Inc.
+
+Settlement Status:     SETTLED
+Federal Reserve ACK:   CONFIRMED
+================================================================================

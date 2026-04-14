@@ -19,6 +19,7 @@ namespace KoreNet.API.Data
         public DbSet<BicDirectoryEntity> BicDirectory { get; set; } = null!;
         public DbSet<BankDeploymentEntity> BankDeployments { get; set; } = null!;
         public DbSet<GlobalDeploymentRunEntity> GlobalDeploymentRuns { get; set; } = null!;
+        public DbSet<OpenBankingPayment> OpenBankingPayments { get; set; } = null!;
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -92,6 +93,15 @@ namespace KoreNet.API.Data
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.DeploymentId).IsUnique();
                 entity.HasIndex(e => e.DeployedAt);
+            });
+
+            modelBuilder.Entity<OpenBankingPayment>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.PaymentId).IsUnique();
+                entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.SettlementStatus);
+                entity.HasIndex(e => e.CreatedAt);
             });
         }
     }

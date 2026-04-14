@@ -177,7 +177,7 @@ def get_korenet_prod_token() -> str:
     
     # Generate a new token
     try:
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         
         payload = {
             "sub": "omega-prime-infinity-uv",

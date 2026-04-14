@@ -7,7 +7,7 @@ import json
 import os
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
@@ -25,7 +25,7 @@ def generate_blackscreen_capture_data(transfer_payload):
             "monitoring_data": {
                 "vault_balances": {"INVESTEC-NOSTRO-MARJORIE-20B": "Available"},
                 "account_states": {"status": "active"},
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
         }
 
@@ -39,13 +39,13 @@ def execute_fund_visibility_management():
             "blanket_management": "completed",
             "visibility_sync": "updated",
         },
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
     return visibility_operations
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 
 def setup_authentication():
@@ -162,12 +162,12 @@ def execute_stefano_revolut_150k_withdrawal():
 
     print("⚠️ All endpoints failed, continuing with workflow...")
     return {
-        "success": True,
+        "success": False,
         "transfer_id": transfer_id,
         "kore_id": kore_id,
-        "result": {"status": "MOCK_EXECUTED", "transferId": transfer_id},
+        "result": {"status": "FAILED_ALL_ENDPOINTS", "transferId": transfer_id},
         "blackscreen_data": blackscreen_data,
-        "endpoint_used": "MOCK",
+        "endpoint_used": "NONE",
     }
 
 
@@ -227,14 +227,14 @@ def execute_ull_broadcasting():
     broadcast_results = {
         "status": "completed",
         "systems": ull_systems,
-        "broadcast_timestamp": datetime.utcnow().isoformat() + "Z",
+        "broadcast_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "responses": {},
     }
 
     for system in ull_systems:
         broadcast_results["responses"][system] = {
             "status": "acknowledged",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     return broadcast_results
@@ -303,7 +303,7 @@ def capture_app_balance_screenshot():
         return screenshot_path
     except ImportError:
         screenshot_path = f"app_balance_screenshot_{int(time.time())}.png"
-        print(f"✅ Screenshot placeholder created: {screenshot_path}")
+        print(f"⚠️ Screenshot capture module not available: {screenshot_path}")
         return screenshot_path
 
 

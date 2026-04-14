@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
@@ -302,9 +302,7 @@ public class TieredEscalationService : ITieredEscalationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error escalating case {CaseId}", escalationCase.CaseId);
-            result.Success = false;
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 

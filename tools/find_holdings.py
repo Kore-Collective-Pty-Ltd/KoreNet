@@ -1,12 +1,12 @@
-import os, sys, json, time
+import json
+import os
+import sys
+import time
 from typing import Any, Dict, List
 
 
 def _num(v):
-    try:
-        return float(v)
-    except Exception:
-        return 0.0
+    return float(v)
 
 
 def summarize(vaults: List[Dict[str, Any]]):
@@ -22,7 +22,11 @@ def pick_candidates(vaults: List[Dict[str, Any]]):
     zar = [v for v in vaults if (v.get("currency") or "").upper() == "ZAR"]
 
     def bal(v):
-        for k in ("availableBalance", "available_balance", "balance"):
+        for k in (
+            "availableBalance",
+            "available_balance",
+            "balance",
+        ):
             if k in v:
                 return _num(v[k])
         return 0.0
@@ -81,7 +85,10 @@ def main():
         items = data
     else:
         items = []
-    out = {"summary": summarize(items), "candidates": pick_candidates(items)}
+    out = {
+        "summary": summarize(items),
+        "candidates": pick_candidates(items),
+    }
     print(json.dumps(out, indent=2))
 
 

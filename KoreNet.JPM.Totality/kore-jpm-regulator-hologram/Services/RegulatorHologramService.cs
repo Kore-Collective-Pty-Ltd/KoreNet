@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -41,7 +41,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<HologramResult> GenerateHologramAsync(string transactionId, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var hologramId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Generating hologram {HologramId} for transaction {TransactionId}", hologramId, transactionId);
 
             try
@@ -145,12 +145,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate hologram for {TransactionId}", transactionId);
-                return new HologramResult
-                {
-                    Success = false,
-                    HologramId = hologramId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -173,7 +168,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     };
                 }
 
-                var hologram = JsonSerializer.Deserialize<RegulatorHologramModel>(hologramJson!);
+                var hologram = JsonSerializer.Deserialize<RegulatorHologramModel>((string)hologramJson!);
                 return new HologramResult
                 {
                     Success = true,
@@ -184,12 +179,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get hologram {HologramId}", hologramId);
-                return new HologramResult
-                {
-                    Success = false,
-                    HologramId = hologramId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -229,12 +219,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get regulator matrix for {TransactionId}", transactionId);
-                return new RegulatorMatrixResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -255,12 +240,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get compliance status for {TransactionId}", transactionId);
-                return new ComplianceStatusResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -279,7 +259,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     var alertJson = await db.StringGetAsync($"regulator:alert:{alertId}");
                     if (alertJson.HasValue)
                     {
-                        var alert = JsonSerializer.Deserialize<RegulatorAlert>(alertJson!);
+                        var alert = JsonSerializer.Deserialize<RegulatorAlert>((string)alertJson!);
                         if (alert != null)
                         {
                             if (string.IsNullOrEmpty(jurisdiction) || alert.Jurisdiction == jurisdiction)

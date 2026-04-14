@@ -1,4 +1,4 @@
-using KoreOrchestrator.Module.Models;
+﻿using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOrchestrator.Module.Services.Implementations;
@@ -10,7 +10,7 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
         ILogger<KoreGuardIntegrationService> logger)
         : base(
             "KoreGuard",
-            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.com:443",
+            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             configuration["Redis:ConnectionString"] ?? "redis:6379",
             logger)
@@ -77,7 +77,7 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreGuard security validation failed for KoreId {KoreId}", request.KoreId);
-            return new KoreGuardResponse { Status = "ERROR", Success = false, IsSecure = false };
+            throw;
         }
     }
 
@@ -141,7 +141,7 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreGuard threat detection failed for KoreId {KoreId}", request.KoreId);
-            return new KoreGuardResponse { Status = "ERROR", Success = false, IsSecure = false };
+            throw;
         }
     }
 

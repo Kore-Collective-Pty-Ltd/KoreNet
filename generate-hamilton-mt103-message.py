@@ -6,7 +6,7 @@ Transfer ID: e5620e50-598c-47f1-949d-fef243a182b7
 """
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 TRANSFER_ID = "e5620e50-598c-47f1-949d-fef243a182b7"
@@ -17,12 +17,12 @@ CURRENCY = "EUR"
 def generate_hamilton_mt103_message():
     """Generate MT103 SWIFT message for Hamilton Reserve transfer"""
 
-    sepa_transfer_id = f"SEPA-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex}"
+    sepa_transfer_id = f"SEPA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex}"
 
     mt103_message = f"""
 :20:{sepa_transfer_id}
 :23B:CRED
-:32A:{datetime.utcnow().strftime('%y%m%d')}{CURRENCY}{AMOUNT:.2f}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{CURRENCY}{AMOUNT:.2f}
 :50K:/GB29BARC20031234567890
 KCSA VAULT OPERATIONS
 QUANTUM SECURED SETTLEMENT
@@ -51,7 +51,7 @@ def generate_payment_slip_trace():
     slip_trace = {
         "transactionId": TRANSFER_ID,
         "timestamp": "2025-07-11T18:34:40.4613611Z",
-        "executionTimestamp": datetime.utcnow().isoformat() + "Z",
+        "executionTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "amount": AMOUNT,
         "currency": CURRENCY,
         "status": "SWIFT_MT103_INITIATED",
@@ -81,7 +81,7 @@ def generate_payment_slip_trace():
             "authenticationBypass": "Test endpoint - [AllowAnonymous]",
         },
         "complianceDetails": {
-            "complianceReference": f"HAMILTON-150M-{int(datetime.utcnow().timestamp())}",
+            "complianceReference": f"HAMILTON-150M-{int(datetime.now(timezone.utc).timestamp())}",
             "highValueTransfer": True,
             "minimumAmount": 150000000.0,
             "regulatoryStatus": "APPROVED",
@@ -106,7 +106,7 @@ def main():
     print(f"Transfer ID: {TRANSFER_ID}")
     print(f"Amount: {AMOUNT:,.0f} {CURRENCY}")
     print(f"Beneficiary: Denzil Thomas Hamilton")
-    print(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("=" * 70)
 
     mt103_message, sepa_id = generate_hamilton_mt103_message()

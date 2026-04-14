@@ -59,8 +59,8 @@ OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/citibank_ny_1m_usd_funamu_stanbic
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Environment variables for authentication
-JWT_BEARER = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("JWT_SECRET", os.getenv("LICK_HMAC_SECRET", ""))
+JWT_BEARER = os.getenv("JWT_BEARER")
+LICK_HMAC_SECRET = os.getenv("JWT_SECRET", os.getenv("LICK_HMAC_SECRET"))
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # =============================================================================

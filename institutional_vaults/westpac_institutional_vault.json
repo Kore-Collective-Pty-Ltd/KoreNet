@@ -2,12 +2,23 @@
   "bank": {
     "name": "WESTPAC BANKING CORPORATION",
     "address": "FLOOR 1 WESTPAC PLACE, 275 KENT STREET, SYDNEY NSW 2000 AUSTRALIA",
-    "swift": "WPACAU2SXXX"
+    "swift": "WPACAU2SXXX",
+    "country": "AU",
+    "jurisdiction": "AUSTRALIA"
   },
   "account": {
     "name": "PERPETUAL CORPORATE TRUST LIMITED ACF CATAPULT ASSET TRUST",
     "number": "032016710783",
     "currency": ["EUR", "USD", "CHF"]
+  },
+  "nostro_account": {
+    "bank_name": "WESTPAC BANKING CORPORATION",
+    "swift_code": "WPACAU2SXXX",
+    "account_number": "032016710783",
+    "currencies": ["EUR", "USD", "CHF"],
+    "jurisdiction": "AUSTRALIA",
+    "nostro_reference": "WESTPAC-032016710783",
+    "is_active": true
   },
   "vault": {
     "type": "institutional",

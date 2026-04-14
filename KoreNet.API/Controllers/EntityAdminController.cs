@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Security.Cryptography;
@@ -60,6 +60,14 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// List Applications.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("applications")]
         public async Task<IActionResult> ListApplications(
             [FromQuery] string status = "",
@@ -104,10 +112,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing entity applications");
-                return StatusCode(500, new EntityListResponse { Success = false });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Review.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("review")]
         public async Task<IActionResult> Review([FromBody] EntityReviewRequest request)
         {
@@ -191,10 +208,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error reviewing entity application {ApplicationId}", request.ApplicationId);
-                return StatusCode(500, new EntityReviewResponse { Success = false, Message = "Internal error during review" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Setup Integration.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("integration/setup")]
         public async Task<IActionResult> SetupIntegration([FromBody] EntityIntegrationSetupRequest request)
         {
@@ -218,10 +244,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error setting up integration for entity {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityIntegrationResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Test Integration.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("integration/test")]
         public async Task<IActionResult> TestIntegration([FromBody] EntityIntegrationTestRequest request)
         {
@@ -243,10 +278,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error testing integration {IntegrationId}", request.IntegrationId);
-                return StatusCode(500, new EntityIntegrationTestResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Monitoring.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("monitoring/{entityId}")]
         public async Task<IActionResult> GetMonitoring(string entityId)
         {
@@ -269,10 +313,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving monitoring for {EntityId}", entityId);
-                return StatusCode(500, new EntityMetricsResponse { Success = false });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Record Metrics.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("monitoring/{entityId}/record")]
         public async Task<IActionResult> RecordMetrics(string entityId)
         {
@@ -284,10 +337,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error recording metrics for {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Assess Risk.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("risk/{entityId}/assess")]
         public async Task<IActionResult> AssessRisk(string entityId)
         {
@@ -308,10 +370,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error assessing risk for {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Create Governance Policy.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("governance/policy")]
         public async Task<IActionResult> CreateGovernancePolicy([FromBody] EntityGovernancePolicyRequest request)
         {
@@ -335,10 +406,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating governance policy for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityGovernancePolicyResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Governance Policies.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("governance/{entityId}/policies")]
         public async Task<IActionResult> GetGovernancePolicies(string entityId)
         {
@@ -350,10 +430,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving policies for {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Update Config.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("config/update")]
         public async Task<IActionResult> UpdateConfig([FromBody] EntityConfigUpdateRequest request)
         {
@@ -376,10 +465,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating config for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityConfigUpdateResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Rollback Config.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("config/rollback")]
         public async Task<IActionResult> RollbackConfig([FromBody] EntityConfigRollbackRequest request)
         {
@@ -402,10 +500,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error rolling back config for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityConfigUpdateResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Rotate Credential.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("credential/rotate")]
         public async Task<IActionResult> RotateCredential([FromBody] EntityCredentialRotateRequest request)
         {
@@ -431,10 +538,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error rotating credential for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityCredentialRotateResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Generate Report.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("report")]
         public async Task<IActionResult> GenerateReport([FromBody] EntityReportRequest request)
         {
@@ -462,10 +578,20 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating {ReportType} report for {EntityId}", request.ReportType, request.EntityId);
-                return StatusCode(500, new EntityReportResponse { Success = false });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Suspend Entity.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <param name="body">The body parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{entityId}/suspend")]
         public async Task<IActionResult> SuspendEntity(string entityId, [FromBody] Dictionary<string, string> body)
         {
@@ -478,10 +604,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error suspending entity {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Reactivate Entity.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{entityId}/reactivate")]
         public async Task<IActionResult> ReactivateEntity(string entityId)
         {
@@ -493,7 +628,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error reactivating entity {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
@@ -503,6 +638,15 @@ namespace KoreNet.API.Controllers
             return Convert.ToHexString(bytes).ToLower()[..16];
         }
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -510,6 +654,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { authenticated = true, variants = variants.Length, service = "EntityAdmin", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -517,6 +670,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "EntityAdmin", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -524,13 +686,39 @@ namespace KoreNet.API.Controllers
             return Ok(new { executed = true, operations = ops.Length, service = "EntityAdmin", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "EntityAdmin", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "EntityAdmin", timestamp = DateTime.UtcNow });
 
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -539,12 +727,20 @@ namespace KoreNet.API.Controllers
             {
                 service = "EntityAdmin",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -553,7 +749,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "EntityAdmin",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -566,6 +762,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -573,7 +777,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "EntityAdmin",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Models;
 
@@ -183,10 +183,7 @@ public class UniversalAIOrchestrationService : IUniversalAIOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, $"[UNIVERSAL-AI-ORCHESTRATION] Failed to orchestrate {moduleName}");
-            moduleResult.Success = false;
-            moduleResult.ErrorMessage = ex.Message;
-            moduleResult.CompletedAt = DateTime.UtcNow;
-            return moduleResult;
+            throw;
         }
     }
 
@@ -572,11 +569,7 @@ public class UniversalAIOrchestrationService : IUniversalAIOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, $"[CROSS-MODULE-INTEGRATION] Failed integration {integrationId}");
-            result.Success = false;
-            result.ErrorMessage = ex.Message;
-            result.Status = "failed";
-            result.CompletedAt = DateTime.UtcNow;
-            return result;
+            throw;
         }
     }
 
@@ -662,11 +655,7 @@ public class UniversalAIOrchestrationService : IUniversalAIOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, $"[MILITARY-GRADE-VALIDATION] Failed validation {validationId}");
-            result.Success = false;
-            result.ErrorMessage = ex.Message;
-            result.Status = "error";
-            result.CompletedAt = DateTime.UtcNow;
-            return result;
+            throw;
         }
     }
 

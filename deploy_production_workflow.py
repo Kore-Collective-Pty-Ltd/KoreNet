@@ -2,7 +2,7 @@
 """
 KoreNet Production Deployment Script
 Deploy comprehensive workflow orchestrator to production environment
-Version: 77.7.7
+Version: 7.7.7
 """
 
 import os
@@ -11,7 +11,7 @@ import sys
 import json
 import time
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 logging.basicConfig(
@@ -31,7 +31,7 @@ class ProductionDeployer:
         self.service_path = self.project_root / "src" / "services" / "workflow"
         self.docker_registry = "korenetsacr.azurecr.io"
         self.image_name = "korenet/workflow-orchestrator"
-        self.image_tag = "77.7.7"
+        self.image_tag = "7.7.7"
 
     def check_prerequisites(self):
         """Check deployment prerequisites"""
@@ -319,7 +319,7 @@ class ProductionDeployer:
 
     def generate_deployment_summary(self, success: bool):
         """Generate deployment summary"""
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         summary = {
             "deployment_info": {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.DeadManSwitch.Models;
@@ -87,12 +87,7 @@ namespace KoreNet.DeadManSwitch.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing check-in for user: {UserId}", request.UserId);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    error = ex.Message
-                });
+                throw;
             }
         }
 

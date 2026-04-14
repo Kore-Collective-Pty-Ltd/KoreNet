@@ -69,8 +69,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 WISE_API_URL = "https://api.transferwise.com"
-WISE_API_TOKEN = os.environ.get("WISE_API", "")
-WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.environ.get("WISE_API")
+WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
 LICK_HMAC_KEY = (
     os.environ.get("KORE_LICK_HMAC_KEY")
@@ -1305,7 +1305,7 @@ REFERENCE: REF-Project-MA906
     def generate_comprehensive_pdf(self) -> str:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 9: PAY PACK PDF v77.7.7 - LOCKED-IN TEMPLATE - SENDER BRANDED")
+        logger.info("PHASE 9: PAY PACK PDF v7.7.7 - LOCKED-IN TEMPLATE - SENDER BRANDED")
         logger.info("=" * 80)
 
         value_date = self.timestamp.strftime("%Y-%m-%d")
@@ -1348,10 +1348,10 @@ REFERENCE: REF-Project-MA906
             output_dir=str(OUTPUT_DIR),
         )
 
-        filename = f"PAY_PACK_PDF_77.7.7_WIEGLIA_BEHEER_100K_EUR_{self.timestamp_str}.pdf"
+        filename = f"PAY_PACK_PDF_7.7.7_WIEGLIA_BEHEER_100K_EUR_{self.timestamp_str}.pdf"
         pdf_path = template.generate(filename=filename)
 
-        logger.info(f"  PAY PACK PDF v77.7.7 generated: {pdf_path}")
+        logger.info(f"  PAY PACK PDF v7.7.7 generated: {pdf_path}")
         return pdf_path
 
     def save_execution_results(self) -> str:

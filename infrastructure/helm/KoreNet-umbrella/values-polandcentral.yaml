@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "polandcentral"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-polandcentral.korenet.cloud"
+    command: "command-polandcentral.korenet.cloud"
+    treasury: "treasury-polandcentral.korenet.cloud"
+    vault: "vault-polandcentral.korenet.cloud"
+    settlement: "settlement-polandcentral.korenet.cloud"
+    openbanking: "openbanking-polandcentral.korenet.cloud"
+    bond: "bond-polandcentral.korenet.cloud"
+    crypto: "crypto-polandcentral.korenet.cloud"
+    one: "one-polandcentral.korenet.cloud"
+    globalmesh: "globalmesh-polandcentral.korenet.cloud"
+    governance: "governance-polandcentral.korenet.cloud"
+    compliance: "compliance-polandcentral.korenet.cloud"
+    security: "security-polandcentral.korenet.cloud"

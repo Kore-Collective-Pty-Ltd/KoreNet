@@ -165,21 +165,8 @@ namespace Common.Fabric.GBCC
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GBCC FINAL HANDOVER: Critical failure in {HandoverCompletionId}",
-                    result.HandoverCompletionId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("GBCCFinalHandover.Failed", new
-                {
-                    result.HandoverCompletionId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                _logger.LogError(ex, "GBCC FINAL HANDOVER: Critical failure in {HandoverCompletionId}");
+                throw;
             }
         }
 

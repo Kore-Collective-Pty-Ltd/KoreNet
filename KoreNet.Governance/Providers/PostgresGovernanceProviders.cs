@@ -7,7 +7,7 @@ namespace KoreNet.Governance.Providers;
 /// PostgreSQL-backed implementation of all governance data provider interfaces.
 /// Queries real ledger, vault, treasury, corridor, compliance, exposure, and settlement data
 /// from the KoreNet PostgreSQL database. No stubs — all queries hit real tables.
-/// Version 77.7.7 — Full production governance data providers.
+/// Version 7.7.7 — Full production governance data providers.
 /// </summary>
 public sealed class PostgresLiquidityProvider : ILiquidityProvider
 {
@@ -53,7 +53,7 @@ public sealed class PostgresLiquidityProvider : ILiquidityProvider
     public async Task<bool> IsLiquidityBandWithinThresholdAsync(string currency, decimal amount, CancellationToken ct = default)
     {
         var totalLiquidity = await QueryDecimalAsync(
-            "SELECT COALESCE(SUM(available_balance), 0) FROM vault_balances WHERE currency = @currency",
+            "SELECT COALESCE(SUM(balance), 0) FROM vault_balances WHERE currency = @currency",
             new NpgsqlParameter("@currency", currency));
         // Liquidity band threshold: transaction must not exceed 10% of total available liquidity
         return totalLiquidity > 0 && amount <= totalLiquidity * 0.10m;

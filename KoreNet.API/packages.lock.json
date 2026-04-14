@@ -41,10 +41,10 @@
       "Azure.Identity": {
         "type": "Direct",
         "requested": "[1.*, )",
-        "resolved": "1.19.0",
-        "contentHash": "01KY5RC7XHwh3azcZ46GMhVR7ajRsRPFh5ivVuvs7N9nVAYK+9/g2eqXTjBneorm9PTYAUfmHvd1dIdmzBym3w==",
+        "resolved": "1.20.0",
+        "contentHash": "yWOcmVL3SP5aVZqJ24V8IXdGRT6GW3/SD/al2w1Xe0MIcT8DuXpPOyKE9Pbk8/XxMtjHX14A82U6gwvDaU/GIw==",
         "dependencies": {
-          "Azure.Core": "1.51.1",
+          "Azure.Core": "1.52.0",
           "Microsoft.Identity.Client": "4.83.1",
           "Microsoft.Identity.Client.Extensions.Msal": "4.83.1"
         }
@@ -96,8 +96,8 @@
       "Grpc.Tools": {
         "type": "Direct",
         "requested": "[2.*, )",
-        "resolved": "2.78.0",
-        "contentHash": "6jPG2gHon+w2PczW8jjrCRnW/g9eEfCdd7aK6mDooptWtuPsV3ZxAwKKEx7LGEDVoT4c2SViRl8Yu3L1XiWIIg=="
+        "resolved": "2.80.0",
+        "contentHash": "NS1AxwVZnrdbBoMf5L5ruGjBjoLBej9avhqxWNsgfu2GU6FhpxEVJOwLJsdljlDCjvquJiAH2zf/WodIWMvf2w=="
       },
       "MailKit": {
         "type": "Direct",
@@ -201,8 +201,8 @@
       "Microsoft.Identity.Client": {
         "type": "Direct",
         "requested": "[4.*, )",
-        "resolved": "4.83.1",
-        "contentHash": "jOLIrZ3cynoqHLLO1cXplFFabrhrMEYs/EuKHvmCyrOm1axqiVFT6nCSnHxk7w5+d2BeQfCdM12Yf/0X7OeS1g==",
+        "resolved": "4.83.3",
+        "contentHash": "XNJJn5uctuGvl3u6qzAof2TNysAZ/PPVKzkAglxvTO5XHgff/Ibs1+yi2G26Xrf6X/f780kS4fMKKdHcGb96hQ==",
         "dependencies": {
           "Microsoft.IdentityModel.Abstractions": "8.14.0"
         }
@@ -342,30 +342,30 @@
       },
       "QuestPDF": {
         "type": "Direct",
-        "requested": "[2024.12.2, )",
-        "resolved": "2024.12.2",
-        "contentHash": "tVKd0zv1tqCvwEWGhtm437hnN3zh+h1M0Catba6RALAyMr96tKo6/8QlHvpjfwbm9unKYxTW/F/O2WSwRW2EWg=="
+        "requested": "[2024.10.2, )",
+        "resolved": "2024.10.2",
+        "contentHash": "2Dsbm4nu6G9ObRgIHn6pf4wyGpIbpvIP5V5FmoJF5aH9fw4D+liC9fFXky16APx+EWnFbmOkRlAGZ9VkmvOpGA=="
       },
       "Serilog.AspNetCore": {
         "type": "Direct",
-        "requested": "[9.0.0, )",
-        "resolved": "9.0.0",
-        "contentHash": "JslDajPlBsn3Pww1554flJFTqROvK9zz9jONNQgn0D8Lx2Trw8L0A8/n6zEQK1DAZWXrJwiVLw8cnTR3YFuYsg==",
+        "requested": "[8.*, )",
+        "resolved": "8.0.3",
+        "contentHash": "Y5at41mc0OV982DEJslBKHd6uzcWO6POwR3QceJ6gtpMPxCzm4+FElGPF0RdaTD7MGsP6XXE05LMbSi0NO+sXg==",
         "dependencies": {
-          "Serilog": "4.2.0",
-          "Serilog.Extensions.Hosting": "9.0.0",
-          "Serilog.Formatting.Compact": "3.0.0",
-          "Serilog.Settings.Configuration": "9.0.0",
-          "Serilog.Sinks.Console": "6.0.0",
-          "Serilog.Sinks.Debug": "3.0.0",
-          "Serilog.Sinks.File": "6.0.0"
+          "Serilog": "3.1.1",
+          "Serilog.Extensions.Hosting": "8.0.0",
+          "Serilog.Formatting.Compact": "2.0.0",
+          "Serilog.Settings.Configuration": "8.0.4",
+          "Serilog.Sinks.Console": "5.0.0",
+          "Serilog.Sinks.Debug": "2.0.0",
+          "Serilog.Sinks.File": "5.0.0"
         }
       },
       "StackExchange.Redis": {
         "type": "Direct",
-        "requested": "[2.8.16, )",
-        "resolved": "2.8.16",
-        "contentHash": "WaoulkOqOC9jHepca3JZKFTqndCWab5uYS7qCzmiQDlrTkFaDN7eLSlEfHycBxipRnQY9ppZM7QSsWAwUEGblw==",
+        "requested": "[2.7.33, )",
+        "resolved": "2.7.33",
+        "contentHash": "2kCX5fvhEE824a4Ab5Imyi8DRuGuTxyklXV01kegkRpsWJcPmO6+GAQ+HegKxvXAxlXZ8yaRspvWJ8t3mMClfQ==",
         "dependencies": {
           "Pipelines.Sockets.Unofficial": "2.2.8"
         }
@@ -440,12 +440,12 @@
       },
       "Azure.Core": {
         "type": "Transitive",
-        "resolved": "1.51.1",
-        "contentHash": "JRANrRvN5O5FFRh+pMUb8qqWU7jBQ39qXEbVr7Rkb1/s7rqc6RSzVHKGBz5Ro1gDy2WSGjG5YEOJKpPIBiCMcA==",
+        "resolved": "1.52.0",
+        "contentHash": "If2gP0B4kDAwOw3kvMFs7gEounDhLyeleoWMih0xPdGAvhKpcWQwoPI3L/L0gmcQt0hrtqDnRni1jaIaxwdL7w==",
         "dependencies": {
-          "Microsoft.Bcl.AsyncInterfaces": "10.0.2",
-          "System.ClientModel": "1.9.0",
-          "System.Memory.Data": "10.0.1"
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.3",
+          "System.ClientModel": "1.10.0",
+          "System.Memory.Data": "10.0.3"
         }
       },
       "Azure.Core.Amqp": {
@@ -464,14 +464,6 @@
         "dependencies": {
           "Azure.Core": "1.42.0",
           "System.Memory.Data": "1.0.2"
-        }
-      },
-      "Azure.Security.KeyVault.Certificates": {
-        "type": "Transitive",
-        "resolved": "4.8.0",
-        "contentHash": "48EHvsZM0hQow0PP4PAkWZYcE/tmjfx7az07GrqU2Q/0p3O3Vm/F+bEu1iVREBYzSV7uHHPikyJyBnXClfKuJA==",
-        "dependencies": {
-          "Azure.Core": "1.46.2"
         }
       },
       "Azure.Security.KeyVault.Keys": {
@@ -786,8 +778,8 @@
       },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "qE5JhRoeJbAipLqpUCZyNfNwnpAvUttXgIQDnTiJ15d8ji+/bPgoPkB3xLzK5cQTobN2D2ditUesUlDHb7p3Pg=="
+        "resolved": "10.0.3",
+        "contentHash": "TV62UsrJZPX6gbt3c4WrtXh7bmaDIcMqf9uft1cc4L6gJXOU07hDGEh+bFQh/L2Az0R1WVOkiT66lFqS6G2NmA=="
       },
       "Microsoft.Bcl.HashCode": {
         "type": "Transitive",
@@ -908,14 +900,6 @@
         "type": "Transitive",
         "resolved": "10.0.0",
         "contentHash": "NCWCGiwRwje8773yzPQhvucYnnfeR+ZoB1VRIrIMp4uaeUNw7jvEPHij3HIbwCDuNCrNcphA00KSAR9yD9qmbg=="
-      },
-      "Microsoft.Extensions.Caching.StackExchangeRedis": {
-        "type": "Transitive",
-        "resolved": "10.0.3",
-        "contentHash": "DarGypNFuSCH6J6N/aMos3X+XuIGz0IvazZLoy8SXe8jKWuzdqvxyrop1CPzv/oYPLbQkt1twEoaWr7arLBe3w==",
-        "dependencies": {
-          "StackExchange.Redis": "2.7.27"
-        }
       },
       "Microsoft.Extensions.Compliance.Abstractions": {
         "type": "Transitive",
@@ -1657,41 +1641,41 @@
       },
       "Serilog": {
         "type": "Transitive",
-        "resolved": "4.2.0",
-        "contentHash": "gmoWVOvKgbME8TYR+gwMf7osROiWAURterc6Rt2dQyX7wtjZYpqFiA/pY6ztjGQKKV62GGCyOcmtP1UKMHgSmA=="
+        "resolved": "4.0.0",
+        "contentHash": "2jDkUrSh5EofOp7Lx5Zgy0EB+7hXjjxE2ktTb1WVQmU00lDACR2TdROGKU0K1pDTBSJBN1PqgYpgOZF8mL7NJw=="
       },
       "Serilog.Extensions.Hosting": {
         "type": "Transitive",
-        "resolved": "9.0.0",
-        "contentHash": "u2TRxuxbjvTAldQn7uaAwePkWxTHIqlgjelekBtilAGL5sYyF3+65NWctN4UrwwGLsDC7c3Vz3HnOlu+PcoxXg==",
+        "resolved": "8.0.0",
+        "contentHash": "db0OcbWeSCvYQkHWu6n0v40N4kKaTAXNjlM3BKvcbwvNzYphQFcBR+36eQ/7hMMwOkJvAyLC2a9/jNdUL5NjtQ==",
         "dependencies": {
-          "Serilog": "4.2.0",
-          "Serilog.Extensions.Logging": "9.0.0"
+          "Serilog": "3.1.1",
+          "Serilog.Extensions.Logging": "8.0.0"
         }
       },
       "Serilog.Extensions.Logging": {
         "type": "Transitive",
-        "resolved": "9.0.0",
-        "contentHash": "NwSSYqPJeKNzl5AuXVHpGbr6PkZJFlNa14CdIebVjK3k/76kYj/mz5kiTRNVSsSaxM8kAIa1kpy/qyT9E4npRQ==",
+        "resolved": "8.0.0",
+        "contentHash": "YEAMWu1UnWgf1c1KP85l1SgXGfiVo0Rz6x08pCiPOIBt2Qe18tcZLvdBUuV5o1QHvrs8FAry9wTIhgBRtjIlEg==",
         "dependencies": {
-          "Serilog": "4.2.0"
+          "Serilog": "3.1.1"
         }
       },
       "Serilog.Formatting.Compact": {
         "type": "Transitive",
-        "resolved": "3.0.0",
-        "contentHash": "wQsv14w9cqlfB5FX2MZpNsTawckN4a8dryuNGbebB/3Nh1pXnROHZov3swtu3Nj5oNG7Ba+xdu7Et/ulAUPanQ==",
+        "resolved": "2.0.0",
+        "contentHash": "ob6z3ikzFM3D1xalhFuBIK1IOWf+XrQq+H4KeH4VqBcPpNcmUgZlRQ2h3Q7wvthpdZBBoY86qZOI2LCXNaLlNA==",
         "dependencies": {
-          "Serilog": "4.0.0"
+          "Serilog": "3.1.0"
         }
       },
       "Serilog.Settings.Configuration": {
         "type": "Transitive",
-        "resolved": "9.0.0",
-        "contentHash": "4/Et4Cqwa+F88l5SeFeNZ4c4Z6dEAIKbu3MaQb2Zz9F/g27T5a3wvfMcmCOaAiACjfUb4A6wrlTVfyYUZk3RRQ==",
+        "resolved": "8.0.4",
+        "contentHash": "pkxvq0umBKK8IKFJc1aV5S/HGRG/NIxJ6FV42KaTPLfDmBOAbBUB1m5gqqlGxzEa1MgDDWtQlWJdHTSxVWNx+Q==",
         "dependencies": {
-          "Microsoft.Extensions.DependencyModel": "9.0.0",
-          "Serilog": "4.2.0"
+          "Microsoft.Extensions.DependencyModel": "8.0.2",
+          "Serilog": "3.1.1"
         }
       },
       "Serilog.Sinks.Console": {
@@ -1704,10 +1688,10 @@
       },
       "Serilog.Sinks.Debug": {
         "type": "Transitive",
-        "resolved": "3.0.0",
-        "contentHash": "4BzXcdrgRX7wde9PmHuYd9U6YqycCC28hhpKonK7hx0wb19eiuRj16fPcPSVp0o/Y1ipJuNLYQ00R3q2Zs8FDA==",
+        "resolved": "2.0.0",
+        "contentHash": "Y6g3OBJ4JzTyyw16fDqtFcQ41qQAydnEvEqmXjhwhgjsnG/FaJ8GUqF5ldsC/bVkK8KYmqrPhDO+tm4dF6xx4A==",
         "dependencies": {
-          "Serilog": "4.0.0"
+          "Serilog": "2.10.0"
         }
       },
       "Serilog.Sinks.File": {
@@ -1786,10 +1770,10 @@
       },
       "System.ClientModel": {
         "type": "Transitive",
-        "resolved": "1.9.0",
-        "contentHash": "1wdwKtMMMEFEYsxJmtrOd3G+7zVOVO3MlVZAsbKv9H0PnIx6J27fYAarMn0eQS0vKJPQL018DOb7YRK1O97p0A==",
+        "resolved": "1.10.0",
+        "contentHash": "lBEWs54F5Y5pZ9hC+8z4S/X76957ex+DPk7WecRHlbIHtrPfbRMMlOgI3iDn4Jpb3bSxvBnKaaHoD59auFjlBA==",
         "dependencies": {
-          "System.Memory.Data": "10.0.1"
+          "System.Memory.Data": "10.0.3"
         }
       },
       "System.CodeDom": {
@@ -1887,8 +1871,8 @@
       },
       "System.Memory.Data": {
         "type": "Transitive",
-        "resolved": "10.0.1",
-        "contentHash": "BZC4mhdL569AXV56ep9YO6ShjhxFXGP7SwVX0Bc/e0dJPWnS6aBEXZJXqh64RVx8HquqWHkJUINBydLRQ1yq0g=="
+        "resolved": "10.0.3",
+        "contentHash": "MaGhRfGunmrj/nHjtsi9XkhlYJ/ERGWrbA+BiSKNtGnAjc9XlG5EhAvak6VRcX5LYzPF6pBO8nJ613dTgzabig=="
       },
       "System.Numerics.Tensors": {
         "type": "Transitive",
@@ -2000,7 +1984,7 @@
           "Grpc.Net.ClientFactory": "[2.71.0, )",
           "HashiCorp.Vault": "[0.*, )",
           "JsonSchema.Net": "[5.*, )",
-          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Common": "[10.7.7, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
@@ -2058,7 +2042,7 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
-          "KoreCardGateway.Module": "[77.7.7, )",
+          "KoreCardGateway.Module": "[10.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
@@ -2133,7 +2117,7 @@
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.Governance": "[10.7.7, )",
           "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.10.*, )"
         }
@@ -2141,32 +2125,32 @@
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.cases.application": {
         "type": "Project",
         "dependencies": {
           "Azure.Storage.Blobs": "[12.23.0, )",
-          "KoreNet.Cases.Core": "[77.7.7, )"
+          "KoreNet.Cases.Core": "[7.7.7, )"
         }
       },
       "korenet.cases.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.channel.sa.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Channel.SA.Core": "[77.7.7, )"
+          "KoreNet.Channel.SA.Core": "[7.7.7, )"
         }
       },
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.common": {
@@ -2175,21 +2159,19 @@
       "korenet.compliance.sa.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Compliance.SA.Core": "[77.7.7, )"
+          "KoreNet.Compliance.SA.Core": "[7.7.7, )"
         }
       },
       "korenet.compliance.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.config": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
-          "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
-          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Shared.Contracts": "[7.7.7, )",
           "YamlDotNet": "[16.2.1, )"
         }
       },
@@ -2203,30 +2185,30 @@
       "korenet.genesisfinalization.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Config": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Core": "[77.7.7, )"
+          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.GenesisFinalization.Core": "[7.7.7, )"
         }
       },
       "korenet.genesisfinalization.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.genesisfinalization.host": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.GenesisFinalization.Application": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Infrastructure": "[77.7.7, )"
+          "KoreNet.GenesisFinalization.Application": "[7.7.7, )",
+          "KoreNet.GenesisFinalization.Infrastructure": "[7.7.7, )"
         }
       },
       "korenet.genesisfinalization.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Config": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Application": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Core": "[77.7.7, )",
-          "KoreNet.Persistence.Postgres": "[77.7.7, )",
+          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.GenesisFinalization.Application": "[7.7.7, )",
+          "KoreNet.GenesisFinalization.Core": "[7.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -2234,15 +2216,15 @@
       "korenet.glcontrol.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.governance": {
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "KoreNet.Common": "[77.7.7, )",
-          "KoreNet.Shared": "[77.7.7, )",
+          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Shared": "[10.7.7, )",
           "Microsoft.ApplicationInsights": "[2.*, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
@@ -2260,25 +2242,12 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
-      "korenet.messaging": {
-        "type": "Project",
-        "dependencies": {
-          "Azure.Messaging.ServiceBus": "[7.18.1, )",
-          "Google.Protobuf": "[3.28.3, )",
-          "Grpc.Net.Client": "[2.71.0, )",
-          "Microsoft.ApplicationInsights": "[2.22.0, )",
-          "Polly": "[8.2.0, )",
-          "Polly.Extensions": "[8.2.0, )",
-          "RabbitMQ.Client": "[6.8.1, )",
-          "StackExchange.Redis": "[2.7.33, )"
-        }
-      },
       "korenet.omegaengine": {
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.Governance": "[10.7.7, )",
           "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.10.*, )"
         }
@@ -2287,19 +2256,19 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.Bankserv.SA.Core": "[77.7.7, )",
-          "KoreNet.Channel.SA.Core": "[77.7.7, )",
-          "KoreNet.Compliance.SA.Core": "[77.7.7, )",
-          "KoreNet.GLControl.SA.Core": "[77.7.7, )",
-          "KoreNet.Payments.SA.Core": "[77.7.7, )",
-          "KoreNet.Treasury.SA.Core": "[77.7.7, )",
-          "KoreNet.VisibilityEngine.SA.Core": "[77.7.7, )"
+          "KoreNet.Bankserv.SA.Core": "[7.7.7, )",
+          "KoreNet.Channel.SA.Core": "[7.7.7, )",
+          "KoreNet.Compliance.SA.Core": "[7.7.7, )",
+          "KoreNet.GLControl.SA.Core": "[7.7.7, )",
+          "KoreNet.Payments.SA.Core": "[7.7.7, )",
+          "KoreNet.Treasury.SA.Core": "[7.7.7, )",
+          "KoreNet.VisibilityEngine.SA.Core": "[7.7.7, )"
         }
       },
       "korenet.payments.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.persistence.postgres": {
@@ -2314,31 +2283,31 @@
       "korenet.postgenesisverification.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.GenesisFinalization.Core": "[77.7.7, )",
-          "KoreNet.PostGenesisVerification.Core": "[77.7.7, )",
+          "KoreNet.GenesisFinalization.Core": "[7.7.7, )",
+          "KoreNet.PostGenesisVerification.Core": "[7.7.7, )",
           "Npgsql": "[10.0.0, )"
         }
       },
       "korenet.postgenesisverification.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.postgenesisverification.host": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PostGenesisVerification.Application": "[77.7.7, )",
-          "KoreNet.PostGenesisVerification.Infrastructure": "[77.7.7, )"
+          "KoreNet.PostGenesisVerification.Application": "[7.7.7, )",
+          "KoreNet.PostGenesisVerification.Infrastructure": "[7.7.7, )"
         }
       },
       "korenet.postgenesisverification.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Config": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Infrastructure": "[77.7.7, )",
-          "KoreNet.PostGenesisVerification.Application": "[77.7.7, )",
-          "KoreNet.PostGenesisVerification.Core": "[77.7.7, )",
+          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.GenesisFinalization.Infrastructure": "[7.7.7, )",
+          "KoreNet.PostGenesisVerification.Application": "[7.7.7, )",
+          "KoreNet.PostGenesisVerification.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -2346,28 +2315,28 @@
       "korenet.pregenesisreadiness.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PreGenesisReadiness.Core": "[77.7.7, )"
+          "KoreNet.PreGenesisReadiness.Core": "[7.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.host": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PreGenesisReadiness.Application": "[77.7.7, )",
-          "KoreNet.PreGenesisReadiness.Infrastructure": "[77.7.7, )"
+          "KoreNet.PreGenesisReadiness.Application": "[7.7.7, )",
+          "KoreNet.PreGenesisReadiness.Infrastructure": "[7.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )",
-          "KoreNet.PreGenesisReadiness.Application": "[77.7.7, )",
-          "KoreNet.PreGenesisReadiness.Core": "[77.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.PreGenesisReadiness.Application": "[7.7.7, )",
+          "KoreNet.PreGenesisReadiness.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -2380,9 +2349,9 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
-          "KoreNet.GenesisFinalization.Host": "[77.7.7, )",
-          "KoreNet.PostGenesisVerification.Host": "[77.7.7, )",
-          "KoreNet.PreGenesisReadiness.Host": "[77.7.7, )",
+          "KoreNet.GenesisFinalization.Host": "[7.7.7, )",
+          "KoreNet.PostGenesisVerification.Host": "[7.7.7, )",
+          "KoreNet.PreGenesisReadiness.Host": "[7.7.7, )",
           "Microsoft.ApplicationInsights.AspNetCore": "[2.22.0, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
@@ -2401,29 +2370,20 @@
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[77.7.7, )"
+          "KoreNet.Common": "[10.7.7, )"
         }
       },
-      "korenet.teams": {
+      "korenet.shared.contracts": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
-          "Azure.Messaging.ServiceBus": "[7.18.1, )",
-          "Azure.Security.KeyVault.Certificates": "[4.8.0, )",
-          "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
-          "Azure.Storage.Blobs": "[12.21.2, )",
-          "KoreNet.Common": "[77.7.7, )",
-          "KoreNet.Config": "[77.7.7, )",
-          "KoreNet.Shared": "[77.7.7, )",
-          "Microsoft.Extensions.Caching.StackExchangeRedis": "[10.0.3, )",
-          "Microsoft.Graph": "[5.56.0, )"
+          "YamlDotNet": "[16.2.1, )"
         }
       },
       "korenet.topology": {
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.Governance": "[10.7.7, )",
           "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.10.*, )"
         }
@@ -2431,22 +2391,22 @@
       "korenet.transactiongate": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.BankingLayers": "[77.7.7, )",
-          "KoreNet.Governance": "[77.7.7, )",
-          "KoreNet.OmegaEngine": "[77.7.7, )",
+          "KoreNet.BankingLayers": "[10.7.7, )",
+          "KoreNet.Governance": "[10.7.7, )",
+          "KoreNet.OmegaEngine": "[10.7.7, )",
           "OpenTelemetry.Api": "[1.10.*, )"
         }
       },
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "koreorchestrator.module": {
@@ -2482,14 +2442,14 @@
       "korereconcile.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[77.7.7, )"
+          "KoreNet.Common": "[10.7.7, )"
         }
       },
       "korereconcile.data": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[77.7.7, )",
-          "KoreReconcile.Core": "[77.7.7, )",
+          "KoreNet.Common": "[10.7.7, )",
+          "KoreReconcile.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
@@ -2503,9 +2463,9 @@
           "Google.Protobuf": "[3.28.2, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
-          "KoreNet.Common": "[77.7.7, )",
-          "KoreReconcile.Core": "[77.7.7, )",
-          "KoreReconcile.Data": "[77.7.7, )",
+          "KoreNet.Common": "[10.7.7, )",
+          "KoreReconcile.Core": "[7.7.7, )",
+          "KoreReconcile.Data": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.Extensions.Http.Polly": "[10.0.3, )",
           "Polly": "[8.5.0, )",
@@ -2664,7 +2624,7 @@
           "NBitcoin": "[7.0.43, )",
           "Nethereum.Web3": "[4.24.0, )",
           "Npgsql": "[10.0.0, )",
-          "OmniView.Core": "[77.7.77.7, )",
+          "OmniView.Core": "[10.7.77.7, )",
           "Polly": "[8.5.0, )",
           "SSH.NET": "[2024.2.0, )"
         }
@@ -2673,7 +2633,7 @@
         "type": "Project",
         "dependencies": {
           "CsvHelper": "[33.0.1, )",
-          "OmniView.Core": "[77.7.77.7, )",
+          "OmniView.Core": "[10.7.77.7, )",
           "QuestPDF": "[2024.10.2, )"
         }
       },
@@ -2705,7 +2665,7 @@
           "Azure.Storage.Blobs": "[12.21.2, )",
           "FluentValidation": "[11.9.2, )",
           "FluentValidation.DependencyInjectionExtensions": "[11.9.2, )",
-          "KoreNet.Sentinel.Contracts": "[77.7.7, )",
+          "KoreNet.Sentinel.Contracts": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
@@ -2718,12 +2678,12 @@
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Common.Fabric": "[1.0.0, )",
-          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Common": "[10.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
           "QuestPDF": "[2024.10.2, )",
-          "Sentinel.Module": "[77.7.7, )"
+          "Sentinel.Module": "[7.7.7, )"
         }
       },
       "sentinel.module": {

@@ -7,7 +7,7 @@ import time
 import hashlib
 import subprocess
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def get_new_jwt_secret():
@@ -244,7 +244,7 @@ def execute_blackstone_transfer(token):
 def main():
     print("🎯 EXECUTING ALL TRANSFERS WITH NEW JWT SECRET")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     try:
@@ -285,7 +285,7 @@ def main():
         print("\n💥 SOME TRANSFERS FAILED!")
         print("❌ Check authentication or endpoint issues")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

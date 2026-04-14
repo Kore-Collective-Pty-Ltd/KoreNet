@@ -16,7 +16,17 @@ builder.Services.AddGrpcReflection();
 // Add controllers
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
 // Add HttpClient factory for Fabric Data API
 builder.Services.AddHttpClient("FabricData", client =>
@@ -84,7 +94,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     service = "gbcc-transactionflow",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow,
     layers = new[] { "L1-Ingestion", "L2-Orchestration", "L3-Intelligence", "L4-Reconciliation", "L5-LedgerAuthority", "L6-Audit", "L7-Sovereign" }
 }));
@@ -107,7 +117,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new
 {
     status = "omniversal",
     service = "gbcc-transactionflow",
-    version = "77.7.7",
+    version = "7.7.7",
     orchestrationLevel = "Military",
     category = "transaction-flow-monitor",
     layers = new

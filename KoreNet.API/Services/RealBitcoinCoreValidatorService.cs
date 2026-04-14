@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -183,11 +183,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Bitcoin transaction to {ToAddress}", toAddress);
-                return new BitcoinTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -262,11 +258,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Bitcoin transaction with custom fee to {ToAddress}", toAddress);
-                return new BitcoinTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -348,11 +340,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error estimating Bitcoin fee for priority {Priority}", priority);
-                return new BitcoinFeeEstimateResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -404,13 +392,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating Bitcoin address {Address}", address);
-                return new BitcoinAddressValidationResult
-                {
-                    Address = address,
-                    IsValid = false,
-                    AddressType = "Error",
-                    Success = false
-                };
+                throw;
             }
         }
 
@@ -567,11 +549,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Bitcoin wallet balance");
-                return new BitcoinWalletBalanceResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -593,11 +571,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Bitcoin mempool info");
-                return new BitcoinMempoolInfoResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
     }

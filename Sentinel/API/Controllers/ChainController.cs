@@ -17,6 +17,15 @@ public class ChainController : ControllerBase
         _chainService = chainService;
     }
 
+    /// <summary>
+    /// Launch Chain.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("launch")]
     public async Task<IActionResult> LaunchChain([FromBody] ChainLaunchRequest request)
     {
@@ -32,6 +41,14 @@ public class ChainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Supported Chain Types.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("supported-types")]
     public async Task<IActionResult> GetSupportedChainTypes()
     {

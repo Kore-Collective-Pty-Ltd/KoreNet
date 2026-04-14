@@ -246,7 +246,7 @@ def generate_universal_lick_signature(payload: str, domain: str = "settlement") 
     import base64
     
     lick_secret = get_lick_secret()
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
     level = 2  # Universal LICK level
     
     # Build message in Universal LICK format: level|domain|timestamp|payload
@@ -290,7 +290,7 @@ def get_production_jwt_token() -> str:
     # Generate superadmin JWT token with production secret
     jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": "superadmin@korenet.cloud",
         "email": "superadmin@korenet.cloud",
@@ -874,10 +874,10 @@ def generate_comprehensive_kip_report(result: Dict[str, Any], config: Dict[str, 
         ctx = PaymentContext(
             pid=result.get("pid_codes", {}).get("primary_pid", f"PID-{int(time.time())}"),
             uetr=result.get("uetr", str(uuid.uuid4())),
-            trn=f"TRN{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            trn=f"TRN{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             amount=config["amount"],
             ccy=config["currency"],
-            value_date=datetime.utcnow(),
+            value_date=datetime.now(timezone.utc),
             sender_bank_bic=config["ordering_customer"]["swift"],
             receiver_bank_bic=config["beneficiary"]["swift_code"],
             ordering_customer=config["ordering_customer"]["name"],

@@ -4,6 +4,7 @@
   "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
   "isin": "CA78008RAA64",
   "cusip": "78008RAA6",
+  "cins": "C78008RA6",
   "debit_record": {
     "debit_id": "RBC-DEBIT-12566275C061",
     "treasury_account": "RBC-TREASURY-USD-25B",
@@ -55,7 +56,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-25T10:45:00+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 - force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-25T10:45:00+00:00",

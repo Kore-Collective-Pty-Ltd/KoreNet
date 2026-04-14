@@ -27,7 +27,7 @@ import asyncio
 import logging
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
@@ -654,7 +654,7 @@ class DisasterRecoveryManager:
         """Execute backup operation."""
         try:
             backup_id = str(uuid.uuid4())
-            start_time = datetime.utcnow()
+            start_time = datetime.now(timezone.utc)
 
             dr_operations_total.labels(operation="backup", status="started").inc()
 
@@ -675,7 +675,7 @@ class DisasterRecoveryManager:
                         f"Unsupported resource type: {backup_config.resource_id}"
                     )
 
-                end_time = datetime.utcnow()
+                end_time = datetime.now(timezone.utc)
                 duration = (end_time - start_time).total_seconds()
 
                 backup_result = BackupResult(
@@ -705,7 +705,7 @@ class DisasterRecoveryManager:
                 recent_backups = [
                     b
                     for b in self.backup_history
-                    if b.started_at > datetime.utcnow() - timedelta(days=1)
+                    if b.started_at > datetime.now(timezone.utc) - timedelta(days=1)
                 ]
                 if recent_backups:
                     success_rate = (
@@ -729,7 +729,7 @@ class DisasterRecoveryManager:
                 resource_id=backup_config.resource_id,
                 backup_type=backup_config.backup_type,
                 started_at=start_time,
-                completed_at=datetime.utcnow(),
+                completed_at=datetime.now(timezone.utc),
                 size_bytes=0,
                 success=False,
                 error_message=str(e),
@@ -785,7 +785,7 @@ class DisasterRecoveryManager:
             export_request = {
                 "storage_key_type": "StorageAccessKey",
                 "storage_key": storage_key,
-                "storage_uri": f"https://backup.blob.core.windows.net/backups/{database_name}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.bacpac",
+                "storage_uri": f"https://backup.blob.core.windows.net/backups/{database_name}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.bacpac",
                 "administrator_login": admin_login,
                 "administrator_login_password": admin_password,
             }
@@ -836,7 +836,7 @@ class DisasterRecoveryManager:
         """Initiate disaster recovery failover."""
         try:
             event_id = str(uuid.uuid4())
-            start_time = datetime.utcnow()
+            start_time = datetime.now(timezone.utc)
 
             dr_operations_total.labels(operation="failover", status="started").inc()
 
@@ -866,7 +866,7 @@ class DisasterRecoveryManager:
             )
 
             # Complete failover event
-            end_time = datetime.utcnow()
+            end_time = datetime.now(timezone.utc)
             failover_event.completed_at = end_time
             failover_event.success = success
             failover_event.actual_rto_minutes = int(
@@ -894,7 +894,7 @@ class DisasterRecoveryManager:
             dr_operations_total.labels(operation="failover", status="error").inc()
             logger.error(f"Failover failed: {str(e)}")
 
-            failover_event.completed_at = datetime.utcnow()
+            failover_event.completed_at = datetime.now(timezone.utc)
             failover_event.success = False
             failover_event.issues_encountered.append(str(e))
 
@@ -1006,7 +1006,7 @@ class DisasterRecoveryManager:
             if not dr_plan:
                 raise ValueError(f"DR plan not found: {plan_id}")
 
-            test_start = datetime.utcnow()
+            test_start = datetime.now(timezone.utc)
             test_results = {
                 "plan_id": plan_id,
                 "test_start": test_start.isoformat(),
@@ -1039,7 +1039,7 @@ class DisasterRecoveryManager:
             if not network_test["success"]:
                 test_results["overall_success"] = False
 
-            test_end = datetime.utcnow()
+            test_end = datetime.now(timezone.utc)
             test_duration = (test_end - test_start).total_seconds() / 60
 
             test_results["test_end"] = test_end.isoformat()
@@ -1060,7 +1060,7 @@ class DisasterRecoveryManager:
                 r
                 for r in dr_plan.test_results
                 if datetime.fromisoformat(r["test_start"])
-                > datetime.utcnow() - timedelta(days=90)
+                > datetime.now(timezone.utc) - timedelta(days=90)
             ]
             if recent_tests:
                 success_rate = (
@@ -1084,7 +1084,7 @@ class DisasterRecoveryManager:
         self, dr_plan: DisasterRecoveryPlan
     ) -> Dict[str, Any]:
         """Test backup restoration process via Azure Recovery Services."""
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         issues = []
         try:
             # Verify backup configurations exist for all affected services
@@ -1094,12 +1094,12 @@ class DisasterRecoveryManager:
                     issues.append(f"No backup configuration found for service: {service}")
 
             # Verify recent backups exist
-            recent_cutoff = datetime.utcnow() - timedelta(hours=24)
+            recent_cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
             recent_backups = [b for b in self.backup_history if b.started_at > recent_cutoff and b.success]
             if not recent_backups:
                 issues.append("No successful backups found in the last 24 hours")
 
-            duration = (datetime.utcnow() - start_time).total_seconds()
+            duration = (datetime.now(timezone.utc) - start_time).total_seconds()
             success = len(issues) == 0
             if not success:
                 logger.warning(f"Backup restoration test found issues: {issues}")
@@ -1112,7 +1112,7 @@ class DisasterRecoveryManager:
         self, dr_plan: DisasterRecoveryPlan
     ) -> Dict[str, Any]:
         """Test database failover process via Azure SQL geo-replication."""
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         issues = []
         try:
             # Verify secondary region is configured
@@ -1133,7 +1133,7 @@ class DisasterRecoveryManager:
             if dr_plan.rpo_target_minutes and dr_plan.rpo_target_minutes < 5:
                 logger.info(f"DR plan requires aggressive RPO of {dr_plan.rpo_target_minutes} minutes — real-time replication required")
 
-            duration = (datetime.utcnow() - start_time).total_seconds()
+            duration = (datetime.now(timezone.utc) - start_time).total_seconds()
             success = len(issues) == 0
             if not success:
                 logger.warning(f"Database failover test found issues: {issues}")
@@ -1146,7 +1146,7 @@ class DisasterRecoveryManager:
         self, dr_plan: DisasterRecoveryPlan
     ) -> Dict[str, Any]:
         """Test service deployment readiness in DR region."""
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         issues = []
         try:
             # Verify all affected services have deployment configurations
@@ -1168,7 +1168,7 @@ class DisasterRecoveryManager:
             if not dr_plan.recovery_procedures:
                 issues.append("No recovery procedures defined in DR plan")
 
-            duration = (datetime.utcnow() - start_time).total_seconds()
+            duration = (datetime.now(timezone.utc) - start_time).total_seconds()
             success = len(issues) == 0
             if not success:
                 logger.warning(f"Service deployment test found issues: {issues}")
@@ -1181,7 +1181,7 @@ class DisasterRecoveryManager:
         self, dr_plan: DisasterRecoveryPlan
     ) -> Dict[str, Any]:
         """Test network connectivity readiness in DR setup."""
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         issues = []
         try:
             # Verify primary and secondary regions are configured
@@ -1199,7 +1199,7 @@ class DisasterRecoveryManager:
             if not dr_plan.affected_services:
                 issues.append("No affected services defined for network connectivity test")
 
-            duration = (datetime.utcnow() - start_time).total_seconds()
+            duration = (datetime.now(timezone.utc) - start_time).total_seconds()
             success = len(issues) == 0
             if not success:
                 logger.warning(f"Network connectivity test found issues: {issues}")
@@ -1215,23 +1215,23 @@ class DisasterRecoveryManager:
             recent_failovers = [
                 f
                 for f in self.failover_history
-                if f.initiated_at > datetime.utcnow() - timedelta(days=30)
+                if f.initiated_at > datetime.now(timezone.utc) - timedelta(days=30)
             ]
             recent_backups = [
                 b
                 for b in self.backup_history
-                if b.started_at > datetime.utcnow() - timedelta(days=7)
+                if b.started_at > datetime.now(timezone.utc) - timedelta(days=7)
             ]
 
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "dr_plans": {
                     "total": len(self.dr_plans),
                     "tested_recently": sum(
                         1
                         for plan in self.dr_plans.values()
                         if plan.last_tested
-                        and plan.last_tested > datetime.utcnow() - timedelta(days=30)
+                        and plan.last_tested > datetime.now(timezone.utc) - timedelta(days=30)
                     ),
                 },
                 "backup_status": {
@@ -1279,7 +1279,7 @@ class DisasterRecoveryManager:
                         if recent_backups else None
                     ),
                     "dr_test_compliance": (
-                        (sum(1 for p in self.dr_plans.values() if p.last_tested and p.last_tested > datetime.utcnow() - timedelta(days=90))
+                        (sum(1 for p in self.dr_plans.values() if p.last_tested and p.last_tested > datetime.now(timezone.utc) - timedelta(days=90))
                          / len(self.dr_plans) * 100)
                         if self.dr_plans else None
                     ),
@@ -1312,7 +1312,7 @@ class DisasterRecoveryManager:
                                 1 for plan in self.dr_plans.values()
                                 if plan.rpo_target_minutes is not None and any(
                                     b for b in recent_backups
-                                    if b.success and b.started_at > datetime.utcnow() - timedelta(minutes=plan.rpo_target_minutes)
+                                    if b.success and b.started_at > datetime.now(timezone.utc) - timedelta(minutes=plan.rpo_target_minutes)
                                 )
                             ) / len(self.dr_plans) * 100
                         )

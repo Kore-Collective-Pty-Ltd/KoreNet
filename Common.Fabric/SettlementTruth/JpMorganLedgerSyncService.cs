@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -253,10 +253,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "JP Morgan ledger sync failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -364,9 +361,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get JP Morgan nostro balance");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -429,10 +424,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "JP Morgan reconciliation failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -487,9 +479,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get Fedwire status for IMAD {Imad}", imad);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -38,7 +38,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<CallbackResult> ProcessCallbackAsync(CallbackRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var callbackId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Processing callback {CallbackId}: {Type} for {TransactionId}",
                 callbackId, request.CallbackType, request.TransactionId);
 
@@ -113,12 +113,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process callback {CallbackId}", callbackId);
-                return new CallbackResult
-                {
-                    Success = false,
-                    CallbackId = callbackId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -141,7 +136,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var callback = JsonSerializer.Deserialize<Callback>(callbackJson!);
+                var callback = JsonSerializer.Deserialize<Callback>((string)callbackJson!);
                 return new CallbackResult
                 {
                     Success = true,
@@ -152,12 +147,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get callback {CallbackId}", callbackId);
-                return new CallbackResult
-                {
-                    Success = false,
-                    CallbackId = callbackId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -177,7 +167,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     var callbackJson = await db.StringGetAsync($"callback:{callbackId}");
                     if (callbackJson.HasValue)
                     {
-                        var callback = JsonSerializer.Deserialize<Callback>(callbackJson!);
+                        var callback = JsonSerializer.Deserialize<Callback>((string)callbackJson!);
                         if (callback != null)
                         {
                             summaries.Add(new CallbackSummary
@@ -243,11 +233,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get callback stats");
-                return new CallbackStatsResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -82,7 +82,14 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { Title = "KoreNet Teams Integration API", Version = "v77.7.7" });
+    c.SwaggerDoc("v1", new() { Title = "KoreNet Teams Integration API", Version = "v7.7.7" });
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
 });
 
 builder.Services.AddGrpc();
@@ -132,7 +139,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     module = "Teams.Integration",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow,
     configuration = new
     {
@@ -146,7 +153,7 @@ app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     module = "Teams.Integration",
-    version = "77.7.7",
+    version = "7.7.7",
     teamsIntegration = true,
     configuration = new
     {
@@ -160,13 +167,13 @@ app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     module = "Teams.Integration",
-    version = "77.7.7"
+    version = "7.7.7"
 }));
 
 app.MapGet("/health/config", () => Results.Ok(new
 {
     module = "Teams.Integration",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow,
     keyVault = new
     {

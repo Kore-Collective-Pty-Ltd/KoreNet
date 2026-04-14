@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -159,16 +159,7 @@ namespace Common.Fabric.DLT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to anchor SA bank transaction: KoreId={KoreId}", koreId);
-                
-                return new DLTAnchorResult
-                {
-                    KoreId = koreId,
-                    Uetr = uetr,
-                    Pid = pid,
-                    Success = false,
-                    Error = ex.Message,
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 
@@ -229,16 +220,7 @@ namespace Common.Fabric.DLT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to anchor with artifacts: KoreId={KoreId}", koreId);
-                
-                return new DLTAnchorResult
-                {
-                    KoreId = koreId,
-                    Uetr = uetr,
-                    Pid = pid,
-                    Success = false,
-                    Error = ex.Message,
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 

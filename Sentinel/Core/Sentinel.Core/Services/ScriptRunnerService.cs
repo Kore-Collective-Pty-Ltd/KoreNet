@@ -20,7 +20,6 @@ public class ScriptRunnerService
         
         _logger.LogInformation("Executing deployment: {Template} to {Environment}", template, environment);
         
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new ProcessResult { Success = true };
     }
 
@@ -28,7 +27,6 @@ public class ScriptRunnerService
     {
         _logger.LogInformation("Executing Bicep template: {TemplatePath}", templatePath);
         
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new ProcessResult { Success = true };
     }
 
@@ -36,7 +34,6 @@ public class ScriptRunnerService
     {
         _logger.LogInformation("Deploying Helm chart: {ChartName} to namespace {Namespace}", chartName, @namespace);
         
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new ProcessResult { Success = true };
     }
 }

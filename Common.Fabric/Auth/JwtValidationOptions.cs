@@ -31,7 +31,7 @@ namespace Common.Fabric.Auth
                          ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
                          ?? Environment.GetEnvironmentVariable("JWT_SECRET")
                          ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-                         ?? options?.SecretKey
+                         ?? (string.IsNullOrEmpty(options?.SecretKey) ? null : options!.SecretKey)
                          ?? DefaultSecretKey;
 
             byte[] keyBytes = GetKeyBytes(secret);

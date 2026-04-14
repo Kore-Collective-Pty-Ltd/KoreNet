@@ -18,9 +18,26 @@ public class SwiftPacsRealtimeController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", controller = "SwiftPacsRealtimeController" });
 
+    /// <summary>
+    /// Generate Mt103.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("mt103/generate")]
     public IActionResult GenerateMt103([FromBody] object request) => Ok(new
     {
@@ -32,6 +49,15 @@ public class SwiftPacsRealtimeController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Generate Pacs008.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pacs008/generate")]
     public IActionResult GeneratePacs008([FromBody] object request) => Ok(new
     {
@@ -42,6 +68,15 @@ public class SwiftPacsRealtimeController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Generate Pacs002.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pacs002/generate")]
     public IActionResult GeneratePacs002([FromBody] object request) => Ok(new
     {
@@ -52,6 +87,15 @@ public class SwiftPacsRealtimeController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Generate Mt910.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("mt910/generate")]
     public IActionResult GenerateMt910([FromBody] object request) => Ok(new
     {
@@ -62,6 +106,15 @@ public class SwiftPacsRealtimeController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Generate Mt199.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("mt199/generate")]
     public IActionResult GenerateMt199([FromBody] object request) => Ok(new
     {
@@ -72,6 +125,15 @@ public class SwiftPacsRealtimeController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Block3Uetr Patch.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("block3-uetr-patch")]
     public IActionResult Block3UetrPatch([FromBody] object request) => Ok(new
     {
@@ -83,6 +145,15 @@ public class SwiftPacsRealtimeController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Pacs Webhook.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("webhook")]
     public IActionResult PacsWebhook([FromBody] object request) => Ok(new
     {
@@ -91,6 +162,15 @@ public class SwiftPacsRealtimeController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -98,6 +178,15 @@ public class SwiftPacsRealtimeController : ControllerBase
             return Ok(new { authenticated = true, variants = variants.Length, service = "SwiftPacsRealtime", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -105,6 +194,15 @@ public class SwiftPacsRealtimeController : ControllerBase
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "SwiftPacsRealtime", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -112,9 +210,26 @@ public class SwiftPacsRealtimeController : ControllerBase
             return Ok(new { executed = true, operations = ops.Length, service = "SwiftPacsRealtime", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SwiftPacsRealtime", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
 
         [HttpGet("readiness")]
@@ -125,7 +240,7 @@ public class SwiftPacsRealtimeController : ControllerBase
             {
                 ready = true,
                 service = "SwiftPacsRealtime",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -138,6 +253,14 @@ public class SwiftPacsRealtimeController : ControllerBase
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -145,7 +268,7 @@ public class SwiftPacsRealtimeController : ControllerBase
             return Ok(new
             {
                 service = "SwiftPacsRealtime",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

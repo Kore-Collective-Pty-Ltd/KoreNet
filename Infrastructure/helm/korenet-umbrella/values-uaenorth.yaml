@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "uaenorth"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-uaenorth.korenet.cloud"
+    command: "command-uaenorth.korenet.cloud"
+    treasury: "treasury-uaenorth.korenet.cloud"
+    vault: "vault-uaenorth.korenet.cloud"
+    settlement: "settlement-uaenorth.korenet.cloud"
+    openbanking: "openbanking-uaenorth.korenet.cloud"
+    bond: "bond-uaenorth.korenet.cloud"
+    crypto: "crypto-uaenorth.korenet.cloud"
+    one: "one-uaenorth.korenet.cloud"
+    globalmesh: "globalmesh-uaenorth.korenet.cloud"
+    governance: "governance-uaenorth.korenet.cloud"
+    compliance: "compliance-uaenorth.korenet.cloud"
+    security: "security-uaenorth.korenet.cloud"

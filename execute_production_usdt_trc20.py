@@ -11,7 +11,7 @@ import time
 import requests
 import json
 import jwt as pyjwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 print("=" * 80)
 print("🚀 PRODUCTION USDT TRC20 TRANSFER - REAL BLOCKCHAIN EXECUTION")
@@ -22,7 +22,7 @@ DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_EQUIVALENT = 100
 USDT_AMOUNT = BTC_EQUIVALENT * 95000  # 9,500,000 USDT
 TRACE_ID = f"PROD-USDT-TRC20-{int(time.time())}"
-TRANSACTION_REF = f"USDT-TRC20-PROD-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = f"USDT-TRC20-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
@@ -178,7 +178,7 @@ for endpoint in endpoints:
                     print()
 
                     tx_record = {
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                         "traceId": TRACE_ID,
                         "transactionRef": TRANSACTION_REF,
                         "amount": USDT_AMOUNT,

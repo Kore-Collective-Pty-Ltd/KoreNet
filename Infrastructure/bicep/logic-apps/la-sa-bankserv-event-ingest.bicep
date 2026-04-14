@@ -1,7 +1,8 @@
 @description('LA-SA-Bankserv-Event-Ingest: Process Bankserv events from Service Bus')
 param location string = resourceGroup().location
 param apiBaseUrl string
-param serviceBusConnectionString string
+param serviceBusConnectionId string
+param serviceBusApiId string
 
 resource managedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
   name: 'korenet-la-identity'
@@ -102,6 +103,17 @@ resource logicApp 'Microsoft.Logic/workflows@2019-05-01' = {
       }
       parameters: {
         '$connections': { type: 'Object'; defaultValue: {} }
+      }
+    }
+    parameters: {
+      '$connections': {
+        value: {
+          servicebus: {
+            connectionId: serviceBusConnectionId
+            connectionName: 'korenet-servicebus-connection'
+            id: serviceBusApiId
+          }
+        }
       }
     }
   }

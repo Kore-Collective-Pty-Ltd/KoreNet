@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace KoreNet.Data;
 
@@ -7,10 +8,12 @@ public class DesignTimeKoreNetLedgerDbContextFactory : IDesignTimeDbContextFacto
 {
     public KoreNetLedgerDbContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<KoreNetLedgerDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("KORENET_LEDGER_DB_CONNECTION")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_ledger;Username=bryanadmin;Password=REPLACE_ME;SSL Mode=Require;Trust Server Certificate=true";
-        optionsBuilder.UseNpgsql(connectionString);
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("Set KORENET_LEDGER_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+        var optionsBuilder = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()
+            .UseNpgsql(connectionString)
+            .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
         return new KoreNetLedgerDbContext(optionsBuilder.Options);
     }
 }

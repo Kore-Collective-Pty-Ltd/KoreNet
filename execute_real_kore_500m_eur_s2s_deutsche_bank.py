@@ -39,7 +39,7 @@ KORENET_SERVER = {
     "server_id": "KORENET-PROD-001",
     "server_hostname": "korenet.cloud",
     "server_signature": "KORE-SIG-7777777777",
-    "server_version": "77.7.7",
+    "server_version": "7.7.7",
     "server_type": "KoreNet Omega Ultra Prime Settlement Node",
     "server_region": "Global Multi-Region",
     "server_status": "PRODUCTION_ACTIVE"
@@ -72,8 +72,8 @@ FABRIC_DATA_HOST = os.getenv("FABRIC_DATA_HOST", "fabric.korenet.cloud")
 FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "443"))
 
 # LICK Authentication
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 # Output directory
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/s2s_500m_eur_deutsche_bank_output"

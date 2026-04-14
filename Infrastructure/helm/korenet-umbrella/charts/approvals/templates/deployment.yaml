@@ -7,7 +7,9 @@ metadata:
     orchestration: military
     category: financial
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "approvals.selectorLabels" . | nindent 6 }}
@@ -20,6 +22,12 @@ spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "approvals.fullname" . ) }}
       {{- if .Values.secretProvider.enabled }}
       volumes:
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       - name: secrets-store
         csi:
           driver: secrets-store.csi.k8s.io
@@ -37,15 +45,87 @@ spec:
           protocol: TCP
         env:
           {{- toYaml .Values.env | nindent 10 }}
-        {{- if .Values.secretProvider.enabled }}
+          - name: SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: AZURE_SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: AZURE_TENANT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: AZURE_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: AZURE_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
+          - name: ConnectionStrings__ServiceBus
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: ConnectionStrings__ServiceBus
+          - name: JWT__SecretKey
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: jwt-secret
+          - name: DATABASE_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: encryption-key
+          - name: HMAC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
+          - name: AzureServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
         envFrom:
-        - secretRef:
-            name: {{ include "approvals.fullname" . }}-env
-            optional: true
+        {{- if .Values.secretProvider.enabled }}
+          - secretRef:
+              name: {{ include "approvals.fullname" . }}-env
+              optional: true
+        {{- end }}
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
+        {{- if .Values.secretProvider.enabled }}
         volumeMounts:
-        - name: secrets-store
-          mountPath: /mnt/secrets-store
-          readOnly: true
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
+          - name: secrets-store
+            mountPath: /mnt/secrets-store
+            readOnly: true
         {{- end }}
         resources:
           {{- toYaml .Values.resources | nindent 10 }}

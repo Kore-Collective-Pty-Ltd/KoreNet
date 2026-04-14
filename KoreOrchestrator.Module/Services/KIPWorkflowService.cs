@@ -1,4 +1,4 @@
-using Fabric.Data.Protos.Omniversal;
+﻿using Fabric.Data.Protos.Omniversal;
 using Common.Fabric.Services;
 using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Configuration;
@@ -117,12 +117,7 @@ public class KIPWorkflowService : IKIPWorkflowService
         catch (Exception ex)
         {
             _logger.LogError(ex, "KIP resync failed for KoreId: {KoreId}", request.KoreId);
-            return new KIPResyncResponse
-            {
-                KoreId = request.KoreId,
-                Success = false,
-                Errors = { $"KIP resync failed: {ex.Message}" }
-            };
+            throw;
         }
     }
 

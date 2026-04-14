@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -13,7 +13,7 @@ namespace PaymentFinality.Module.Services.External
     /// Real implementation of Finality Notification Service.
     /// Integrates with Azure Service Bus for production notifications.
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7.7.7 - Production Ready
     
     /// </summary>
     public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable
@@ -105,12 +105,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send alert notification {NotificationId}", notificationId);
-                return new NotificationResult
-                {
-                    Success = false,
-                    NotificationId = notificationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -161,12 +156,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send escalation notification {NotificationId}", notificationId);
-                return new NotificationResult
-                {
-                    Success = false,
-                    NotificationId = notificationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -221,12 +211,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send status update notification {NotificationId}", notificationId);
-                return new NotificationResult
-                {
-                    Success = false,
-                    NotificationId = notificationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -274,12 +259,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send compliance alert {NotificationId}", notificationId);
-                return new NotificationResult
-                {
-                    Success = false,
-                    NotificationId = notificationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -22,7 +22,7 @@ import base64
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-FABRIC_FQDN = "fabric.korenet.com"
+FABRIC_FQDN = "fabric.korenet.cloud"
 GRPC_PORT_SECURE = "443"
 SERVICE = "fabric.vault.v1.VaultService"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -30,7 +30,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 def get_korenet_prod_token():
     """Get KoreNet production JWT token"""
-    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 
 
 def generate_lick_signature(body, timestamp, hmac_key):
@@ -47,7 +47,7 @@ def generate_uv_lick_headers(payload, include_force_ack=True, include_force_rele
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     body_compact = json.dumps(payload, separators=(",", ":"))
     
-    KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET"))
     signature = generate_lick_signature(body_compact, timestamp, KORE_LICK_HMAC_KEY)
     
     headers = {

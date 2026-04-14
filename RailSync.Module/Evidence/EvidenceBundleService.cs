@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -467,7 +467,7 @@ namespace RailSync.Module.Evidence
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error exporting bundle {BundleId} for {ExportType}", bundleId, exportType);
-                return new ExportResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 

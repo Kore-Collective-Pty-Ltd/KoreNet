@@ -10,7 +10,7 @@
 
 #### ✅ KoreNet API - FULLY OPERATIONAL
 - **Status**: Running and Healthy
-- **Health Check**: `{"status":"healthy","version":"77.7.7","environment":"Production"}`
+- **Health Check**: `{"status":"healthy","version":"7.7.7","environment":"Production"}`
 - **Database**: Successfully connected to PostgreSQL
 - **Port**: Listening on 8080
 - **Endpoint**: Internal access confirmed via port-forward
@@ -43,7 +43,7 @@
 **Problem**: Application built with SQL Server provider, infrastructure deployed PostgreSQL  
 **Error**: `System.ArgumentException: Keyword not supported: 'host'`  
 **Solution**: 
-- Discovered PostgreSQL-compatible image in ACR: `korenet/api:77.7.7-postgresql-fix`
+- Discovered PostgreSQL-compatible image in ACR: `korenet/api:7.7.7-postgresql-fix`
 - Updated deployment to use correct image
 
 ### 2. Database Authentication Failure
@@ -72,7 +72,7 @@
 
 ### 6. Incorrect Image Registry Paths
 **Problem**: 10+ deployments using wrong ACR paths  
-**Solution**: Updated from `korenetsacr.azurecr.io/api:77.7.7` to `korenetsacr.azurecr.io/korenet-api:77.7.7`
+**Solution**: Updated from `korenetsacr.azurecr.io/api:7.7.7` to `korenetsacr.azurecr.io/korenet-api:7.7.7`
 
 ### 7. Azure Network Security Group
 **Problem**: External traffic blocked  
@@ -131,7 +131,7 @@ CREATE TABLE "ULLSnapshots" (
 ```
 
 ### API Configuration
-- **Version**: 77.7.7
+- **Version**: 7.7.7
 - **Environment**: Production
 - **Listen Port**: 8080
 - **Service Port**: 80 → 8080

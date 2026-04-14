@@ -11,7 +11,7 @@ import jwt
 import os
 
 # Configuration
-BRYAN_LICK_KEY = os.getenv("BRYAN_LICK_KEY", "")
+BRYAN_LICK_KEY = os.getenv("BRYAN_LICK_KEY")
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 API_BASE_URL = "https://api.korenet.cloud/api/transfer"
 CERT_FILE = "korenet-client-cert.pem"

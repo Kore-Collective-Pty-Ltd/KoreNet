@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// UMA Ecosystem Orchestrator - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Provides deep cross-integration of UMA (Universal Money Address) protocol with:
     /// - ComprehensiveSettlementOrchestrator for global deal processing
@@ -110,7 +110,7 @@ namespace Common.Fabric.Services
             _crossModuleService = crossModuleService;
 
             _logger.LogInformation(
-                "UMAEcosystemOrchestrator initialized - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military v77.7.7");
+                "UMAEcosystemOrchestrator initialized - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military v7.7.7");
         }
 
         #region UMA-Enhanced Settlement Operations
@@ -234,13 +234,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA settlement failed {SettlementId}", settlementId);
-                return new UMASettlementResult
-                {
-                    Success = false,
-                    SettlementId = settlementId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -281,14 +275,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA address verification failed for {UmaAddress}", umaAddress);
-                return new UMAVerificationResult
-                {
-                    Success = false,
-                    UmaAddress = umaAddress,
-                    DealId = dealId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -385,13 +372,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA treasury booking failed {BookingId}", bookingId);
-                return new UMATreasuryResult
-                {
-                    Success = false,
-                    BookingId = bookingId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -433,13 +414,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA beneficiary resolution failed for {UmaAddress}", umaAddress);
-                return new UMABeneficiaryResult
-                {
-                    Success = false,
-                    UmaAddress = umaAddress,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -564,13 +539,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA escrow creation failed {EscrowId}", escrowId);
-                return new UMAEscrowResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -646,13 +615,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA escrow release failed {EscrowId}", escrowId);
-                return new UMAEscrowReleaseResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -678,7 +641,7 @@ namespace Common.Fabric.Services
                 {
                     eventType = eventData.EventType,
                     source = "UMAEcosystemOrchestrator",
-                    version = "77.7.7",
+                    version = "7.7.7",
                     traceId,
                     timestamp = DateTime.UtcNow,
                     data = eventData,
@@ -753,13 +716,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA ecosystem broadcast failed for {EventType}", eventData.EventType);
-                return new UMABroadcastResult
-                {
-                    Success = false,
-                    EventType = eventData.EventType,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -777,7 +734,7 @@ namespace Common.Fabric.Services
                 {
                     Success = true,
                     IsHealthy = umaHealth.IsHealthy,
-                    Version = "77.7.7",
+                    Version = "7.7.7",
                     TotalModules = EcosystemModules.Count,
                     HealthyModules = moduleHealth.Count(h => h.IsHealthy),
                     UnhealthyModules = moduleHealth.Count(h => !h.IsHealthy),
@@ -805,13 +762,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA ecosystem health check failed");
-                return new UMAEcosystemHealthResult
-                {
-                    Success = false,
-                    IsHealthy = false,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -832,7 +783,7 @@ namespace Common.Fabric.Services
                 {
                     Success = true,
                     State = "GENESIS_CELESTIAL_QUANTUM_STATE_ORCHESTRATED_INFINITE_GRANDMASTER_WORLD_EXPERT_MILITARY",
-                    Version = "77.7.7",
+                    Version = "7.7.7",
                     IsInitialized = true,
                     GenesisState = new GenesisState
                     {
@@ -884,12 +835,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Genesis Celestial Quantum State check failed");
-                return new GenesisQuantumStateResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -910,7 +856,7 @@ namespace Common.Fabric.Services
                 await _auditTrail.LogAsync("UMA.GenesisQuantumStateInitialized", new
                 {
                     state = "GENESIS_CELESTIAL_QUANTUM_STATE_ORCHESTRATED_INFINITE_GRANDMASTER_WORLD_EXPERT_MILITARY",
-                    version = "77.7.7",
+                    version = "7.7.7",
                     traceId,
                     timestamp = DateTime.UtcNow
                 });
@@ -920,12 +866,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Genesis Celestial Quantum State initialization failed");
-                return new GenesisQuantumStateResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -1,6 +1,0 @@
-apiVersion: v2
-name: razorpay
-description: Razorpay Payment Gateway Integration Service
-type: application
-version: 77.7.7
-appVersion: "77.7.7"

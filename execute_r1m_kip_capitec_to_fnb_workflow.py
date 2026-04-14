@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
 
 class KoreNetR1MKIPCapitecToFNBWorkflow:
     def __init__(self):
@@ -31,7 +33,9 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_kip_payment(self) -> Dict[str, Any]:
         """Execute R1M KIP payment from Capitec to FNB"""
@@ -43,7 +47,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
             "payment_type": "KIP_PAYMENT",
             "reference": self.kip_reference,
             "user_email": self.user_email,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(payment_payload, sort_keys=True)
@@ -51,7 +55,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -71,7 +75,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
                     "destination_account": self.destination_account,
                     "amount": f"{self.payment_amount:,.2f} {self.currency}",
                     "reference": self.kip_reference,
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -85,7 +89,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
                 "destination_account": self.destination_account,
                 "amount": f"{self.payment_amount:,.2f} {self.currency}",
                 "reference": self.kip_reference,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "API call failed - requires valid production credentials and connectivity",
             }
 
@@ -110,7 +114,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
                     "status": "completed",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -133,7 +137,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
                         "KoreSettlement",
                     ],
                     "posting_status": "completed",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "pairing_operations": {
                     "dissolution": "completed",
@@ -162,7 +166,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
                 "capitec_account": self.source_account,
                 "capitec_balance": f"{12900000000.00 - self.payment_amount:,.2f} {self.currency}",
                 "capitec_available": f"{12900000000.00 - self.payment_amount:,.2f} {self.currency}",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             screenshot_file = f"r1m_payment_balance_screenshot_{int(time.time())}.json"
@@ -216,7 +220,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
                 "master_ledger": "updated",
                 "balance_verification": "completed",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for system in ull_systems:
@@ -225,10 +229,11 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
                 "screenshot_received": True,
                 "balance_data_processed": True,
                 "payment_confirmed": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
+
 
 def main():
     print("🚀 EXECUTING R1M ZAR KIP PAYMENT FROM CAPITEC TO FNB WORKFLOW")
@@ -254,7 +259,7 @@ def main():
     )
 
     comprehensive_results = {
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kip_payment": kip_payment_result,
         "kip_resync_workflow": kip_resync_result,
         "release_workflow": release_result,
@@ -289,6 +294,7 @@ def main():
     print("🎉 R1M ZAR KIP PAYMENT FROM CAPITEC TO FNB COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

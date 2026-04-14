@@ -32,32 +32,16 @@ spec:
             - /bin/bash
             - /scripts/run_all.sh
             env:
-            - name: POSTGRES_HOST
-              value: {{ .Values.autoRecovery.postgres.host | quote }}
-            - name: POSTGRES_PORT
-              value: {{ .Values.autoRecovery.postgres.port | quote }}
-            - name: POSTGRES_USER
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.autoRecovery.postgres.secretName }}
-                  key: username
-            - name: POSTGRES_PASSWORD
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: Redis__ConnectionString
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.autoRecovery.postgres.secretName }}
-                  key: password
-            - name: POSTGRES_DB
-              value: {{ .Values.autoRecovery.postgres.database | quote }}
-            - name: REDIS_HOST
-              value: {{ .Values.autoRecovery.redis.host | quote }}
-            - name: REDIS_PORT
-              value: {{ .Values.autoRecovery.redis.port | quote }}
-            - name: REDIS_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.autoRecovery.redis.secretName }}
-                  key: password
-                  optional: true
+                  name: korenet-secrets
+                  key: redis-connection-string
             - name: CI_WEBHOOK_URL
               value: {{ .Values.autoRecovery.ciWebhook.url | quote }}
             - name: CI_AUTH_TOKEN

@@ -1,4 +1,4 @@
-using KoreOrchestrator.Module.Models;
+﻿using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOrchestrator.Module.Services.Implementations;
@@ -10,7 +10,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         ILogger<KorePulseIntegrationService> logger)
         : base(
             "KorePulse",
-            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.com:443",
+            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             configuration["Redis:ConnectionString"] ?? "redis:6379",
             logger)
@@ -74,7 +74,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KorePulse health check failed for service {ServiceName}", request.ServiceName);
-            return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "ERROR", Success = false };
+            throw;
         }
     }
 
@@ -135,7 +135,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KorePulse metrics retrieval failed for service {ServiceName}", request.ServiceName);
-            return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "ERROR", Success = false };
+            throw;
         }
     }
 
