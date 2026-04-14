@@ -98,7 +98,7 @@ PARALLEL_WORKERS = 15
 
 # API Configuration
 KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN")
 AZURE_KEY_VAULT_URL = os.getenv(
     "AZURE_KEY_VAULT_URL", "https://koreconfigsa.vault.azure.net"
 )

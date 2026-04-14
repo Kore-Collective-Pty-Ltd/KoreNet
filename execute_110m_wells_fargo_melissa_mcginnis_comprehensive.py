@@ -27,6 +27,7 @@ import base64
 import subprocess
 import uuid
 import datetime
+from datetime import timezone
 from typing import Dict, Any, List, Optional, Tuple
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
@@ -192,7 +193,7 @@ class WellsFargoComprehensivePaymentProcessor:
 
     def generate_payment_identifiers(self):
         """Generate payment identifiers (KoreID, UETR, Payment ID)"""
-        utc_now = datetime.datetime.utcnow()
+        utc_now = datetime.datetime.now(timezone.utc)
 
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}02"  # 02 for transaction type
@@ -497,7 +498,7 @@ NEW YORK NY US
     <FIToFICstmrCdtTrf>
         <GrpHdr>
             <MsgId>{message_id}</MsgId>
-            <CreDtTm>{datetime.datetime.utcnow().isoformat()}Z</CreDtTm>
+            <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
             <NbOfTxs>1</NbOfTxs>
             <SttlmInf>
                 <SttlmMtd>CLRG</SttlmMtd>

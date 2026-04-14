@@ -31,7 +31,7 @@ import os
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Union
 
@@ -159,7 +159,7 @@ class SecurityPolicy:
     target_services: List[str]
     rules: List[Dict[str, Any]]
     enabled: bool = True
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 @dataclass
@@ -556,7 +556,7 @@ class ServiceMeshManager:
                                 "protocol": service_def.protocol,
                                 "tags": service_def.tags,
                                 "metadata": service_def.metadata,
-                                "registered_at": datetime.utcnow().isoformat(),
+                                "registered_at": datetime.now(timezone.utc).isoformat(),
                             }
                         ),
                     )
@@ -613,7 +613,7 @@ class ServiceMeshManager:
                 "endpoints": service_def.endpoints,
                 "port": service_def.port,
                 "protocol": service_def.protocol,
-                "registered_at": datetime.utcnow().isoformat(),
+                "registered_at": datetime.now(timezone.utc).isoformat(),
             }
 
             self.etcd_client.put(
@@ -1103,14 +1103,14 @@ class ServiceMeshManager:
 
                 if health_percentage < min_health:
                     cb_state["state"] = "OPEN"
-                    cb_state["last_failure"] = datetime.utcnow()
+                    cb_state["last_failure"] = datetime.now(timezone.utc)
                     circuit_breaker_trips.labels(service_name=service_name).inc()
                     logger.warning(
                         f"Circuit breaker opened for {service_name}: {health_percentage:.1f}% healthy"
                     )
                 else:
                     cb_state["state"] = "CLOSED"
-                    cb_state["last_success"] = datetime.utcnow()
+                    cb_state["last_success"] = datetime.now(timezone.utc)
 
         except Exception as e:
             raise RuntimeError(
@@ -1121,7 +1121,7 @@ class ServiceMeshManager:
         """Manage circuit breaker states."""
         while True:
             try:
-                current_time = datetime.utcnow()
+                current_time = datetime.now(timezone.utc)
 
                 for service_name, cb_state in self.circuit_breakers.items():
                     if cb_state.get("state") == "OPEN":
@@ -1184,7 +1184,7 @@ class ServiceMeshManager:
                                     "protocol": service_def.protocol,
                                     "tags": service_def.tags,
                                     "metadata": service_def.metadata,
-                                    "synced_at": datetime.utcnow().isoformat(),
+                                    "synced_at": datetime.now(timezone.utc).isoformat(),
                                 }
                             ),
                         )
@@ -1222,7 +1222,7 @@ class ServiceMeshManager:
                 total_services=total_services,
                 active_policies=len(self.traffic_policies)
                 + len(self.security_policies),
-                last_updated=datetime.utcnow(),
+                last_updated=datetime.now(timezone.utc),
                 metrics={
                     "circuit_breakers": len(self.circuit_breakers),
                     "open_circuit_breakers": len(
@@ -1260,7 +1260,7 @@ class ServiceMeshManager:
             status = await self.get_mesh_status()
 
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "mesh_type": status.mesh_type.value,
                 "mesh_version": status.version,
                 "total_services": status.total_services,

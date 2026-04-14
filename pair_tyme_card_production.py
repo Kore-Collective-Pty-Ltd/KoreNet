@@ -5,7 +5,7 @@ Pairs card 4847956084075078 with vault and updates 3DS phone to +27738555959
 """
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -23,7 +23,7 @@ PHONE_NUMBER = "+27738555959"
 def pair_tyme_card():
     """Pair Tyme card with vault using production database persistence"""
     print(f"\n{'='*80}")
-    print(f"PRODUCTION TYME CARD PAIRING - {datetime.utcnow().isoformat()}")
+    print(f"PRODUCTION TYME CARD PAIRING - {datetime.now(timezone.utc).isoformat()}")
     print(f"{'='*80}\n")
 
     # Step 1: Pair card with vault

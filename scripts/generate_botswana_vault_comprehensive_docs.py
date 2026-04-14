@@ -17,7 +17,7 @@ import sys
 import json
 import hashlib
 import hmac
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -42,7 +42,7 @@ OUTPUT_DIR = "/tmp"
 KORE_COLLECTIVE_NAME = "Kore Collective (Pty) Ltd"
 KORE_COLLECTIVE_REG = "2020/118214/07"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_KEY:
     raise RuntimeError(
         "KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
@@ -110,7 +110,7 @@ def create_kore_header_footer(canvas, doc, vault_data):
     canvas.drawString(
         0.75 * inch,
         0.5 * inch,
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
     )
     canvas.drawString(
         0.75 * inch, 0.35 * inch, "CONFIDENTIAL - Kore Collective (Pty) Ltd"
@@ -144,7 +144,7 @@ def create_bank_header_footer(canvas, doc, vault_data):
     canvas.drawString(
         0.75 * inch,
         0.5 * inch,
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
     )
     canvas.drawString(
         0.75 * inch, 0.35 * inch, "CONFIDENTIAL - Bank of Botswana Internal Use Only"
@@ -378,17 +378,17 @@ def generate_vault_certificate(vault_data):
     story.append(Spacer(1, 0.3 * inch))
 
     signatories = [
-        ("BW Maiden", "Governor", datetime.utcnow().strftime("%Y-%m-%d")),
-        ("General Benjii", "Director", datetime.utcnow().strftime("%Y-%m-%d")),
+        ("BW Maiden", "Governor", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
+        ("General Benjii", "Director", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
         (
             "Kore Society Sovereign DAO Cooperative",
             "Authorized Representative",
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         ),
         (
             "Notary Public",
             "Digital Notarization",
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         ),
     ]
 
@@ -467,7 +467,7 @@ def generate_bank_certificate(vault_data):
 
     story.append(
         Paragraph(
-            f"<b>Issued:</b> {datetime.utcnow().strftime('%Y-%m-%d')}",
+            f"<b>Issued:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d')}",
             styles["CustomBody"],
         )
     )
@@ -740,7 +740,7 @@ def main():
     print("=" * 80)
     print("BOTSWANA CENTRAL BANK VAULT - COMPREHENSIVE DOCUMENTATION GENERATOR")
     print("=" * 80)
-    print(f"[INFO] Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"[INFO] Timestamp: {datetime.now(timezone.utc).isoformat()}")
 
     print("\n[INFO] Loading vault record...")
     vault_data = load_vault_record()

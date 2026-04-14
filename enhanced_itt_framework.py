@@ -8,6 +8,7 @@ Integrates outward payment process as ITT initiation standard
 import json
 import uuid
 import datetime
+from datetime import timezone
 import hashlib
 import time
 from typing import Dict, List, Any, Optional
@@ -250,7 +251,7 @@ class MilitaryGradeValidator:
             checks_failed=checks_failed,
             critical_failures=critical_failures,
             warnings=warnings,
-            timestamp=datetime.datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.datetime.now(timezone.utc).isoformat() + "Z",
             validator_id=self.validator_id,
         )
 
@@ -275,7 +276,7 @@ class ITTMonitoringSystem:
             event_id=f"EVT-{uuid.uuid4().hex[:8].upper()}",
             event_type=event_type,
             severity=severity,
-            timestamp=datetime.datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.datetime.now(timezone.utc).isoformat() + "Z",
             itt_id=itt_id,
             message=message,
             metadata=metadata or {},
@@ -313,8 +314,8 @@ class ITTOrchestrationEngine:
     ) -> Dict[str, Any]:
         """Initiate ITT transfer with full orchestration"""
 
-        itt_id = f"ITT-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        transfer_id = f"{beneficiary.get('bankName', 'BANK').upper().replace(' ', '-')}-{currency}-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        itt_id = f"ITT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        transfer_id = f"{beneficiary.get('bankName', 'BANK').upper().replace(' ', '-')}-{currency}-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         uetr = str(uuid.uuid4())
 
         self.monitor.log_event(
@@ -327,7 +328,7 @@ class ITTOrchestrationEngine:
         transfer_data = {
             "ittMetadata": {
                 "ittId": itt_id,
-                "initiatedAt": datetime.datetime.utcnow().isoformat() + "Z",
+                "initiatedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "status": ITTStatus.INITIATED.value,
                 "orchestrationEngine": "ITT-ORCHESTRATOR-v2.0",
                 "validationLevel": "MILITARY",
@@ -336,27 +337,27 @@ class ITTOrchestrationEngine:
             "transferExecution": {
                 "transferId": transfer_id,
                 "uetr": uetr,
-                "koreId": f"{datetime.datetime.utcnow().strftime('%d%m%y%H')}/{uuid.uuid4()}",
+                "koreId": f"{datetime.datetime.now(timezone.utc).strftime('%d%m%y%H')}/{uuid.uuid4()}",
                 "amount": amount,
                 "currency": currency,
                 "settlementMode": settlement_mode,
-                "initiatedAt": datetime.datetime.utcnow().isoformat() + "Z",
+                "initiatedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "authorization": {
                     "signatories": [
                         {
                             "name": "bryan-maiden",
                             "role": "Primary Authorizer",
-                            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                         },
                         {
                             "name": "general-benjii",
                             "role": "Secondary Authorizer",
-                            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                         },
                         {
                             "name": "settlement.executor@korenet.vip",
                             "role": "System Executor",
-                            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                         },
                     ]
                 },
@@ -396,14 +397,14 @@ class ITTOrchestrationEngine:
         self, transfer_id: str, amount: float, currency: str
     ) -> Dict[str, Any]:
         """Generate escrow smart contract"""
-        contract_id = f"ESC-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:16].upper()}"
+        contract_id = f"ESC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:16].upper()}"
 
         return {
             "contractId": contract_id,
             "amount": amount,
             "currency": currency,
             "status": "ACTIVE",
-            "createdAt": datetime.datetime.utcnow().isoformat() + "Z",
+            "createdAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "releaseConditions": {
                 "onSwiftAck": "RELEASE_FUNDS",
                 "onTimeout": "RETURN_TO_SENDER",
@@ -414,7 +415,7 @@ class ITTOrchestrationEngine:
                 "contractAddress": f"0x{hashlib.sha256(contract_id.encode()).hexdigest()[:40]}",
                 "transactionHash": f"0x{hashlib.sha256((contract_id + transfer_id).encode()).hexdigest()}",
                 "blockNumber": int(time.time()),
-                "deployedAt": datetime.datetime.utcnow().isoformat() + "Z",
+                "deployedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             "smartContractLogic": {
                 "escrowLock": "FUNDS_LOCKED_UNTIL_SWIFT_ACK",
@@ -432,7 +433,7 @@ class ITTOrchestrationEngine:
             "confirmations": 24,
             "blockNumber": int(time.time()),
             "anchorTx": f"0x{hashlib.sha256(str(time.time()).encode()).hexdigest()}",
-            "syncedAt": datetime.datetime.utcnow().isoformat() + "Z",
+            "syncedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _generate_itt_posting(
@@ -446,8 +447,8 @@ class ITTOrchestrationEngine:
         """Generate ITT ledger posting"""
         return {
             "status": "POSTED",
-            "postingId": f"ITT-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-            "postedAt": datetime.datetime.utcnow().isoformat() + "Z",
+            "postingId": f"ITT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+            "postedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "journal": {
                 "debit": {
                     "gl": "Settlement Clearing",
@@ -462,7 +463,7 @@ class ITTOrchestrationEngine:
             },
             "references": {
                 "uetr": uetr,
-                "trn": f"{transfer_id.split('-')[0]}-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
+                "trn": f"{transfer_id.split('-')[0]}-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
                 "beneficiary": {
                     "name": beneficiary.get("accountHolder"),
                     "accountNumber": beneficiary.get("accountNumber"),
@@ -480,8 +481,8 @@ class ITTOrchestrationEngine:
         uetr: str,
     ) -> Dict[str, Any]:
         """Generate SWIFT MT103 details"""
-        value_date = datetime.datetime.utcnow().strftime("%y%m%d")
-        trn = f"{transfer_id.split('-')[0]}-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        value_date = datetime.datetime.now(timezone.utc).strftime("%y%m%d")
+        trn = f"{transfer_id.split('-')[0]}-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 
         return {
             "messageType": "MT103",
@@ -492,7 +493,7 @@ class ITTOrchestrationEngine:
             "field52A": "KORENETVXXX",
             "field57A": beneficiary.get("swift"),
             "field59": f"{beneficiary.get('accountHolder')}\\n{beneficiary.get('accountNumber')}\\n{beneficiary.get('iban', '')}",
-            "field70": f"ITT Transfer {transfer_id}\\nKoreID: {datetime.datetime.utcnow().strftime('%d%m%y%H')}/{uuid.uuid4()}\\nT+0 Settlement",
+            "field70": f"ITT Transfer {transfer_id}\\nKoreID: {datetime.datetime.now(timezone.utc).strftime('%d%m%y%H')}/{uuid.uuid4()}\\nT+0 Settlement",
             "field71A": "OUR",
             "field72": f"/ACC/Request ACK via MT199\\n/UETR/{uetr}",
         }
@@ -604,11 +605,11 @@ class ITTOrchestrationEngine:
         )
         time.sleep(0.5)
 
-        swift_ref = f"SWIFT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        swift_ref = f"SWIFT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         transfer_data["swiftTransmission"] = {
             "status": "TRANSMITTED",
             "swiftReference": swift_ref,
-            "transmissionTime": datetime.datetime.utcnow().isoformat() + "Z",
+            "transmissionTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "uetr": transfer_data.get("transferExecution", {}).get("uetr"),
             "transferId": transfer_id,
             "network": "SWIFTNet FIN",
@@ -721,7 +722,7 @@ class ITTOrchestrationEngine:
             itt_id=itt_id,
             transfer_id=transfer_id,
             uetr=uetr,
-            generated_at=datetime.datetime.utcnow().isoformat() + "Z",
+            generated_at=datetime.datetime.now(timezone.utc).isoformat() + "Z",
             transfer_details=transfer_data,
             deep_root_trace=deep_trace,
             swift_mt103_official=mt103,
@@ -745,7 +746,7 @@ def main():
     print("\n" + "=" * 80)
     print("🚀 ENHANCED ITT FRAMEWORK - MILITARY-GRADE ORCHESTRATION")
     print("=" * 80)
-    print(f"⏰ Execution Time: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Execution Time: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print(f"🔒 Validation Level: MILITARY")
     print(f"📊 Monitoring: ENABLED")
     print(f"⛓️  Blockchain: KoreChain")

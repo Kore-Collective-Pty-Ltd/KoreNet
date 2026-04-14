@@ -14,7 +14,7 @@ import logging
 import time
 import uuid
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
@@ -141,7 +141,7 @@ class ITTProcessFlow:
         return VaultSnapshot(
             vault=vault_name,
             balance=balance,
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
             currency=currency,
             vault_address=self.config.get(
                 "vault_address", "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6"
@@ -155,14 +155,14 @@ class ITTProcessFlow:
             aml_status="CLEAR",
             sanctions_check="PASSED",
             risk_score=25,
-            last_updated=datetime.utcnow().isoformat() + "Z",
+            last_updated=datetime.now(timezone.utc).isoformat() + "Z",
         )
 
     def create_routing_info(
         self, source_bank: str, destination_bank: str, corridor: str
     ) -> RoutingInfo:
         """Create routing information"""
-        estimated_time = datetime.utcnow() + timedelta(hours=6)
+        estimated_time = datetime.now(timezone.utc) + timedelta(hours=6)
         return RoutingInfo(
             source_bank=source_bank,
             destination_bank=destination_bank,
@@ -199,8 +199,8 @@ class ITTProcessFlow:
             vault_snapshot=vault_snapshot,
             compliance_snapshot=compliance_snapshot,
             routing_info=routing_info,
-            issued_at=datetime.utcnow().isoformat() + "Z",
-            expires_at=(datetime.utcnow() + timedelta(hours=12)).isoformat() + "Z",
+            issued_at=datetime.now(timezone.utc).isoformat() + "Z",
+            expires_at=(datetime.now(timezone.utc) + timedelta(hours=12)).isoformat() + "Z",
             signature=signature,
             signer=self.config.get(
                 "vault_address", "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6"
@@ -292,7 +292,7 @@ class ITTProcessFlow:
                     "status"
                 ] = ProcessStatus.TRANSMITTING.value
                 self.active_transactions[kore_id]["transmitted_at"] = (
-                    datetime.utcnow().isoformat() + "Z"
+                    datetime.now(timezone.utc).isoformat() + "Z"
                 )
 
             logger.info(f"Packet transmitted successfully for koreId: {kore_id}")
@@ -352,7 +352,7 @@ class ITTProcessFlow:
                     "status"
                 ] = ProcessStatus.ESCROW_RELEASED.value
                 self.active_transactions[kore_id]["escrow_released_at"] = (
-                    datetime.utcnow().isoformat() + "Z"
+                    datetime.now(timezone.utc).isoformat() + "Z"
                 )
 
             logger.info(f"Escrow released successfully for koreId: {kore_id}")
@@ -373,7 +373,7 @@ class ITTProcessFlow:
             self.active_transactions[kore_id] = {
                 "status": ProcessStatus.DIT_GENERATED.value,
                 "dit": asdict(dit),
-                "created_at": datetime.utcnow().isoformat() + "Z",
+                "created_at": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             # Create dispatch packet

@@ -62,7 +62,7 @@ results = {
 
 try:
     # Get JWT from environment or generate
-    jwt_bearer = os.environ.get("JWT_BEARER", "")
+    jwt_bearer = os.environ.get("JWT_BEARER")
     
     headers = {
         "Content-Type": "application/json",

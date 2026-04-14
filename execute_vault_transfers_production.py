@@ -16,7 +16,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 TRANSFER_1 = {
     "FromVaultId": "INFINITY_MASTER_VAULT",

@@ -11,7 +11,7 @@ import hashlib
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Payment Details
 PAYMENT = {
@@ -101,8 +101,8 @@ def main():
     print("=" * 80)
     
     # Generate identifiers
-    transfer_id = f"OMEGA-INFINITY-PP-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    kore_id = f"KORE-TXN-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    transfer_id = f"OMEGA-INFINITY-PP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    kore_id = f"KORE-TXN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     uetr = str(uuid.uuid4())
     timestamp = int(time.time())
     idempotency_key = str(uuid.uuid4())
@@ -222,14 +222,14 @@ def main():
         "execution_id": transfer_id,
         "kore_id": kore_id,
         "uetr": uetr,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "payment": PAYMENT,
         "lick_chain": lick_sigs,
         "endpoints_tried": endpoints,
         "final_result": result
     }
     
-    output_file = f"omega_omega_prime_infinity_output/omega_infinity_pp_all_lick_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"omega_omega_prime_infinity_output/omega_infinity_pp_all_lick_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, 'w') as f:
         json.dump(output, f, indent=2)
     print(f"\nOutput saved to: {output_file}")

@@ -24,34 +24,34 @@ Author: Devin AI
 Date: 2026-03-12
 """
 
-import hashlib
-import hmac
-import json
 import os
 import sys
-import time
+import json
 import uuid
+import hashlib
+import hmac
+import time
 import zipfile
-from datetime import datetime, timedelta, timezone
-from decimal import Decimal
-from typing import Any, Dict, List, Optional, Tuple
-
 import requests
+from datetime import datetime, timezone, timedelta
+from decimal import Decimal
+from typing import Dict, List, Any, Tuple, Optional
+
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.platypus import (
-    HRFlowable,
-    KeepTogether,
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
+    Paragraph,
     Spacer,
     Table,
     TableStyle,
+    HRFlowable,
+    PageBreak,
+    KeepTogether,
 )
 
 # =============================================================================

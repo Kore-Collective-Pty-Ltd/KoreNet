@@ -546,7 +546,7 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "Production enforcement: JWT_SECRET env var is required. "
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation. "
             "No fallback JWT generation allowed in production."
         )
 

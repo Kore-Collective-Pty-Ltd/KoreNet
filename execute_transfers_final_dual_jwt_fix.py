@@ -5,7 +5,7 @@ import json
 import jwt
 import time
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def generate_jwt_token_with_exact_program_cs_logic():
@@ -157,7 +157,7 @@ def execute_spectrocoin_transfers(token):
 def main():
     print("🎯 EXECUTING FINAL TRANSFERS AFTER DUAL JWT VALIDATION FIX")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     token = generate_jwt_token_with_exact_program_cs_logic()
@@ -188,7 +188,7 @@ def main():
         print("❌ Additional authentication investigation required")
         print("❌ May need server-side execution or alternative approach")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

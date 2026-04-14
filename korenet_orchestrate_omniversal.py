@@ -62,7 +62,7 @@ class OrchestratorConfig:
     api_base_url: str = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
     fabric_url: str = os.getenv("FABRIC_URL", "https://fabric.korenet.cloud")
     sentinel_url: str = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
-    jwt_token: str = os.getenv("JWT_BEARER", "")
+    jwt_token: str = os.getenv("JWT_BEARER")
     lick_key: str = os.getenv("LICK_KEY", "KORE-LICK-PRODUCTION-KEY")
     blockchain_mode: str = "PRODUCTION"
     bridge_mode: str = "production"

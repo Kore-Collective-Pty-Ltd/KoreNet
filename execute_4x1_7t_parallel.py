@@ -8,7 +8,7 @@ import requests
 import json
 import uuid
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
 
@@ -222,7 +222,7 @@ def main():
         print()
 
     report = {
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "execution_mode": "PARALLEL",
         "total_payments": 4,
         "successful": len(successful),

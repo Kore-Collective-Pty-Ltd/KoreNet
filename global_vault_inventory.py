@@ -9,7 +9,7 @@ import os
 import sys
 import json
 import csv
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 import asyncio
 
@@ -39,7 +39,7 @@ class GlobalVaultInventory:
         self.strict_production = strict_production
         self.auth = KoreNetAuth()
         self.vaults: List[Dict[str, Any]] = []
-        self.inventory_timestamp = datetime.utcnow()
+        self.inventory_timestamp = datetime.now(timezone.utc)
 
         self.vault_types = [
             "system",

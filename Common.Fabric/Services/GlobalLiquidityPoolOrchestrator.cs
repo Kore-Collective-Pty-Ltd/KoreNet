@@ -676,6 +676,7 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
         return new LickVariantSigningResult(signingId, operationId, signatures.Count, LickVariants.Length,
             signatures.Count == LickVariants.Length, DateTime.UtcNow, masterSig,
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
+    }
     
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
@@ -798,8 +799,5 @@ public class GlobalLiquidityPoolOrchestrator : IGlobalLiquidityPoolOrchestrator
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
-}
-
-}
-
 #endregion
+}

@@ -8,11 +8,11 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
 API_BASE = os.getenv('REALIGN_API', 'https://api.korenet.cloud/api/v1')
-API_KEY = os.getenv('REALIGN_API_KEY', os.getenv('KORENET_PROD_TOKEN', ''))
+API_KEY = os.getenv('REALIGN_API_KEY', os.getenv('KORENET_PROD_TOKEN'))
 TIMEOUT = int(os.getenv('API_TIMEOUT', '60'))
 
 class RealignmentTrigger:
@@ -41,7 +41,7 @@ class RealignmentTrigger:
         url = f"{self.api_base}/jobs/realignment/run"
         payload = {
             "dry_run": dry_run,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "source": "transaction_realignment_script"
         }
         

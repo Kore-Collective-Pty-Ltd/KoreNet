@@ -10,7 +10,7 @@ import os
 import subprocess
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -480,7 +480,7 @@ def print_summary(results):
         for result in failed:
             print(f"  â€¢ {result['name']}: {result['status']}")
 
-    print(f"\nðŸ•’ Execution completed at: {datetime.utcnow().isoformat()} UTC")
+    print(f"\nðŸ•’ Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("ðŸ”§ All operations executed via server-side kubectl exec")
     print("ðŸ“„ MT199 PDFs generated for all operations")
 

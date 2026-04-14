@@ -7,7 +7,7 @@ with full trace details, bank letterheads, and digital notarization.
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -129,7 +129,7 @@ def build_letterhead(styles, transfer_data):
     # Document title
     elements.append(Paragraph("KIP TRANSACTION REPORT PACK", styles['KoreTitle']))
     elements.append(Paragraph(f"Transfer: {transfer_data['beneficiary_name']}", styles['KoreSubtitle']))
-    elements.append(Paragraph(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['SmallText']))
+    elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['SmallText']))
     elements.append(Spacer(1, 12))
     
     return elements
@@ -900,7 +900,7 @@ def build_footer(styles, transfer_data):
 <b>KORE COLLECTIVE PTY LTD</b> | Registration No: {KORE_REGISTRATION}<br/>
 Treasury Operations Division | Citibank Treasury Account<br/>
 This document is digitally signed and blockchain-anchored. Verification available at verify.korenet.cloud<br/>
-Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')} | Document ID: KIP-{transfer_data['identifiers']['trn']}
+Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | Document ID: KIP-{transfer_data['identifiers']['trn']}
 """
     
     elements.append(Paragraph(footer_text, styles['Footer']))

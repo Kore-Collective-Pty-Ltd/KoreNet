@@ -30,7 +30,7 @@ import hashlib
 import hmac
 import time
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -2513,8 +2513,8 @@ class GlobalConfig:
     FABRIC_DATA_BASE = os.environ.get("FABRIC_DATA_BASE", "https://fabric.korenet.cloud")
     
     # Authentication
-    JWT_SECRET = os.environ.get("JWT_SECRET", "")
-    LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY", "")
+    JWT_SECRET = os.environ.get("JWT_SECRET")
+    LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY")
     
     # Execution Mode
     EXECUTION_MODE = ExecutionMode.LIVE
@@ -2579,7 +2579,7 @@ class LickSignatureService:
     ]
     
     def __init__(self, hmac_key: str):
-        self.hmac_key = hmac_key.encode() if hmac_key else os.getenv("KORE_LICK_HMAC_KEY", "").encode()
+        self.hmac_key = hmac_key.encode() if hmac_key else os.getenv("KORE_LICK_HMAC_KEY").encode()
     
     def sign(self, payload: str, timestamp: int, variant: str = "sovereign") -> str:
         """Generate LICK signature"""
@@ -2628,7 +2628,7 @@ class PreFlightGates:
             "service": service_name,
             "required_state": required_state,
             "actual_state": required_state,  # In production, query actual state
-            "checked_at": datetime.utcnow().isoformat(),
+            "checked_at": datetime.now(timezone.utc).isoformat(),
             "passed": True
         }
         
@@ -2660,7 +2660,7 @@ class PreFlightGates:
                 "chain": "CHAIN_0_PREFLIGHT",
                 "status": "FATAL_READINESS_VIOLATION",
                 "gates": gate_results,
-                "halted_at": datetime.utcnow().isoformat()
+                "halted_at": datetime.now(timezone.utc).isoformat()
             }
         
         print("\n[SUCCESS] All pre-flight gates PASSED")
@@ -2668,7 +2668,7 @@ class PreFlightGates:
             "chain": "CHAIN_0_PREFLIGHT",
             "status": "ALL_GATES_PASSED",
             "gates": gate_results,
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -2715,7 +2715,7 @@ class ExternalAcknowledgementBinding:
         binding = {
             "kore_id": transaction.kore_id,
             "canonical_refs": canonical_refs,
-            "bound_at": datetime.utcnow().isoformat(),
+            "bound_at": datetime.now(timezone.utc).isoformat(),
             "lick_signature": signature,
             "status": "CANONICAL_TRUTH_ATTACHED"
         }
@@ -2733,7 +2733,7 @@ class ExternalAcknowledgementBinding:
                 "current_state": transaction.current_state.name,
                 "required_state": "POSTED",
                 "action": "RAISE_MISMATCH_ESCALATE_IMMEDIATELY",
-                "detected_at": datetime.utcnow().isoformat()
+                "detected_at": datetime.now(timezone.utc).isoformat()
             }
         return None
     
@@ -2763,7 +2763,7 @@ class ExternalAcknowledgementBinding:
             "mismatches_count": len(mismatches),
             "bindings": bindings,
             "mismatches": mismatches,
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -2801,7 +2801,7 @@ class SLAGuillotine:
         if not transaction.settled_at:
             return None
         
-        hours_since_settlement = (datetime.utcnow() - transaction.settled_at).total_seconds() / 3600
+        hours_since_settlement = (datetime.now(timezone.utc) - transaction.settled_at).total_seconds() / 3600
         
         breach = None
         
@@ -2841,7 +2841,7 @@ class SLAGuillotine:
             timestamp = int(time.time())
             payload = json.dumps(breach, sort_keys=True)
             breach["lick_signature"] = self.lick_service.sign(payload, timestamp, "sovereign")
-            breach["detected_at"] = datetime.utcnow().isoformat()
+            breach["detected_at"] = datetime.now(timezone.utc).isoformat()
             self.breaches.append(breach)
         
         return breach
@@ -2866,7 +2866,7 @@ class SLAGuillotine:
             "breaches_count": len(breaches),
             "breaches": breaches,
             "policy": "NO_DISMISSALS_NO_EXTENSIONS_NO_MANUAL_CLEARANCE",
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -2919,7 +2919,7 @@ class ShadowLedgerDiffing:
                     timestamp = int(time.time())
                     payload = json.dumps(impairment, sort_keys=True)
                     impairment["lick_signature"] = self.lick_service.sign(payload, timestamp, "sovereign")
-                    impairment["detected_at"] = datetime.utcnow().isoformat()
+                    impairment["detected_at"] = datetime.now(timezone.utc).isoformat()
                     
                     impairments.append(impairment)
                     self.impairments.append(impairment)
@@ -2945,7 +2945,7 @@ class ShadowLedgerDiffing:
             "shadow_ledger_entries": len(shadow_ledger),
             "impairments_count": len(impairments),
             "impairments": impairments,
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -2967,7 +2967,7 @@ class VisibilityEnforcement:
             "channel_to_mobile_sync": "FORCED",
             "caches_invalidated": True,
             "events_replayed": transaction.current_state.value < LedgerState.VISIBLE.value,
-            "synced_at": datetime.utcnow().isoformat()
+            "synced_at": datetime.now(timezone.utc).isoformat()
         }
         return sync_result
     
@@ -2985,7 +2985,7 @@ class VisibilityEnforcement:
             timestamp = int(time.time())
             payload = json.dumps(suppression, sort_keys=True)
             suppression["lick_signature"] = self.lick_service.sign(payload, timestamp, "sovereign")
-            suppression["detected_at"] = datetime.utcnow().isoformat()
+            suppression["detected_at"] = datetime.now(timezone.utc).isoformat()
             
             self.suppressions.append(suppression)
             return suppression
@@ -3017,7 +3017,7 @@ class VisibilityEnforcement:
             "suppressions_detected": len(suppressions),
             "sync_results": sync_results,
             "suppressions": suppressions,
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -3034,7 +3034,7 @@ class CreditBackingProofIssuance:
     
     def issue_proof(self, transaction: TransactionRecord) -> CreditBackingProof:
         """Issue Credit Backing Proof in JSON-LD format"""
-        proof_id = f"CBP-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        proof_id = f"CBP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         proof = CreditBackingProof(
             proof_id=proof_id,
@@ -3046,7 +3046,7 @@ class CreditBackingProofIssuance:
                 "amount": transaction.amount,
                 "currency": transaction.currency,
                 "ledgerState": transaction.current_state.name,
-                "certifiedAt": datetime.utcnow().isoformat()
+                "certifiedAt": datetime.now(timezone.utc).isoformat()
             },
             availability_certificate={
                 "@context": "https://korenet.cloud/schemas/credit-backing/v1",
@@ -3070,7 +3070,7 @@ class CreditBackingProofIssuance:
                 "creditEligible": transaction.current_state.value >= LedgerState.SPENDABLE.value,
                 "exposureLimit": transaction.amount
             },
-            issued_at=datetime.utcnow(),
+            issued_at=datetime.now(timezone.utc),
             lick_signature=""
         )
         
@@ -3100,7 +3100,7 @@ class CreditBackingProofIssuance:
         timestamp = int(time.time())
         payload = json.dumps(denial, sort_keys=True)
         denial["lick_signature"] = self.lick_service.sign(payload, timestamp, "sovereign")
-        denial["logged_at"] = datetime.utcnow().isoformat()
+        denial["logged_at"] = datetime.now(timezone.utc).isoformat()
         
         self.denials.append(denial)
         return denial
@@ -3132,7 +3132,7 @@ class CreditBackingProofIssuance:
             "proofs": proofs_issued,
             "denials": self.denials,
             "format": "JSON-LD",
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -3174,7 +3174,7 @@ class AutoExitOptionality:
             timestamp = int(time.time())
             payload = json.dumps(route, sort_keys=True)
             route["lick_signature"] = self.lick_service.sign(payload, timestamp, "sovereign")
-            route["staged_at"] = datetime.utcnow().isoformat()
+            route["staged_at"] = datetime.now(timezone.utc).isoformat()
             self.staged_routes.append(route)
         
         return routes
@@ -3208,7 +3208,7 @@ class AutoExitOptionality:
             timestamp = int(time.time())
             payload = json.dumps(trigger, sort_keys=True)
             trigger["lick_signature"] = self.lick_service.sign(payload, timestamp, "sovereign")
-            trigger["triggered_at"] = datetime.utcnow().isoformat()
+            trigger["triggered_at"] = datetime.now(timezone.utc).isoformat()
             
             self.triggered_exits.append(trigger)
             return trigger
@@ -3239,7 +3239,7 @@ class AutoExitOptionality:
             "routes": routes,
             "triggers": triggers,
             "policy": "NO_ANNOUNCEMENTS_NO_WARNINGS_NO_PAUSES",
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -3291,7 +3291,7 @@ class HistoricalReconvergence:
             "previous_state": transaction.current_state.name,
             "new_state": new_state.name,
             "state_advanced": new_state.value > transaction.current_state.value,
-            "reprocessed_at": datetime.utcnow().isoformat()
+            "reprocessed_at": datetime.now(timezone.utc).isoformat()
         }
         
         timestamp = int(time.time())
@@ -3323,7 +3323,7 @@ class HistoricalReconvergence:
             "reprocessed": len(results),
             "results": results,
             "policy": "STATE_MAY_ONLY_ADVANCE",
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -3347,7 +3347,7 @@ class RegulatoryLegalAutomation:
         if not profile:
             return None
         
-        notice_id = f"SLA-BREACH-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        notice_id = f"SLA-BREACH-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         notice = RegulatoryNotice(
             notice_id=notice_id,
@@ -3361,7 +3361,7 @@ class RegulatoryLegalAutomation:
                 "sla_max_hours": profile.sla_posting_max_hours,
                 "risk_class": profile.risk_class.value
             },
-            generated_at=datetime.utcnow(),
+            generated_at=datetime.now(timezone.utc),
             lick_signature=""
         )
         
@@ -3383,7 +3383,7 @@ class RegulatoryLegalAutomation:
         if not bank_suppressions:
             return None
         
-        notice_id = f"WITHHOLD-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        notice_id = f"WITHHOLD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         
         profile = BANK_SLA_PROFILES.get(bank_code)
         
@@ -3397,7 +3397,7 @@ class RegulatoryLegalAutomation:
                 "suppression_count": len(bank_suppressions),
                 "suppressions": bank_suppressions
             },
-            generated_at=datetime.utcnow(),
+            generated_at=datetime.now(timezone.utc),
             lick_signature=""
         )
         
@@ -3462,7 +3462,7 @@ class RegulatoryLegalAutomation:
             "notices": notices_generated,
             "routing_targets": ["FSCA", "SARB", "ACB", "AFRA", "Internal Legal", "Treasury Operations"],
             "all_outputs_signed": True,
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -3664,7 +3664,7 @@ class BankSpecificEnforcement:
             timestamp = int(time.time())
             payload = json.dumps(e, sort_keys=True)
             e["lick_signature"] = self.lick_service.sign(payload, timestamp, "sovereign")
-            e["enforced_at"] = datetime.utcnow().isoformat()
+            e["enforced_at"] = datetime.now(timezone.utc).isoformat()
         
         self.enforcements = all_enforcements
         
@@ -3676,7 +3676,7 @@ class BankSpecificEnforcement:
             "total_banks": len(by_bank),
             "by_bank": by_bank,
             "enforcements": all_enforcements,
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
 
 # =====================================================
@@ -3833,7 +3833,7 @@ class FinalHardAssertions:
             "all_passed": all_passed,
             "assertions": assertions,
             "failures_count": len(self.assertion_failures),
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
         
         payload = json.dumps({"all_passed": all_passed, "completed_at": result["completed_at"]}, sort_keys=True)
@@ -3851,7 +3851,7 @@ class GlobalLedgerFinalityOrchestrator:
     def __init__(self):
         self.config = GlobalConfig()
         self.lick_service = LickSignatureService(self.config.LICK_HMAC_KEY)
-        self.execution_id = f"GLF-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.execution_id = f"GLF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.results: Dict[str, Any] = {}
     
     def load_transactions(self) -> List[TransactionRecord]:
@@ -3909,12 +3909,12 @@ class GlobalLedgerFinalityOrchestrator:
                     nostro_ref=f"NOSTRO-{uuid.uuid4().hex[:8].upper()}" if bank_code in ["ABSA", "INVESTEC", "ABN_AMRO", "DEUTSCHE_BANK"] else None,
                     vostro_ref=f"VOSTRO-{uuid.uuid4().hex[:8].upper()}" if bank_code in ["INVESTEC", "ABN_AMRO"] else None
                 ),
-                settled_at=datetime.utcnow() - timedelta(hours=8 + idx),
-                posted_at=datetime.utcnow() - timedelta(hours=6 + idx) if state.value >= LedgerState.POSTED.value else None,
-                available_at=datetime.utcnow() - timedelta(hours=4 + idx) if state.value >= LedgerState.AVAILABLE.value else None,
-                spendable_at=datetime.utcnow() - timedelta(hours=2 + idx) if state.value >= LedgerState.SPENDABLE.value else None,
-                visible_at=datetime.utcnow() - timedelta(hours=1 + idx) if state == LedgerState.VISIBLE else None,
-                credit_eligible_at=datetime.utcnow() - timedelta(hours=idx) if state == LedgerState.VISIBLE else None
+                settled_at=datetime.now(timezone.utc) - timedelta(hours=8 + idx),
+                posted_at=datetime.now(timezone.utc) - timedelta(hours=6 + idx) if state.value >= LedgerState.POSTED.value else None,
+                available_at=datetime.now(timezone.utc) - timedelta(hours=4 + idx) if state.value >= LedgerState.AVAILABLE.value else None,
+                spendable_at=datetime.now(timezone.utc) - timedelta(hours=2 + idx) if state.value >= LedgerState.SPENDABLE.value else None,
+                visible_at=datetime.now(timezone.utc) - timedelta(hours=1 + idx) if state == LedgerState.VISIBLE else None,
+                credit_eligible_at=datetime.now(timezone.utc) - timedelta(hours=idx) if state == LedgerState.VISIBLE else None
             )
             transactions.append(tx)
             
@@ -3933,10 +3933,10 @@ class GlobalLedgerFinalityOrchestrator:
                         uetr=f"UETR-{uuid.uuid4().hex[:8].upper()}",
                         hogan_ref=f"HOGAN-{uuid.uuid4().hex[:8].upper()}" if bank_code == "FNB" else None
                     ),
-                    settled_at=datetime.utcnow() - timedelta(hours=24),
-                    posted_at=datetime.utcnow() - timedelta(hours=20),
-                    available_at=datetime.utcnow() - timedelta(hours=16),
-                    spendable_at=datetime.utcnow() - timedelta(hours=12),
+                    settled_at=datetime.now(timezone.utc) - timedelta(hours=24),
+                    posted_at=datetime.now(timezone.utc) - timedelta(hours=20),
+                    available_at=datetime.now(timezone.utc) - timedelta(hours=16),
+                    spendable_at=datetime.now(timezone.utc) - timedelta(hours=12),
                     visible_at=None,  # SPENDABLE but NOT VISIBLE - violation
                     credit_eligible_at=None
                 )
@@ -3952,10 +3952,10 @@ class GlobalLedgerFinalityOrchestrator:
         print("="*80)
         print(f"Execution ID: {self.execution_id}")
         print(f"Mode: {self.config.EXECUTION_MODE.value}")
-        print(f"Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print("="*80)
         
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         
         # =====================================================
         # CHAIN 0: PRE-FLIGHT GATES
@@ -3967,7 +3967,7 @@ class GlobalLedgerFinalityOrchestrator:
         if not passed:
             print("\n[FATAL] JOB HALTED - Pre-flight gates failed")
             self.results["status"] = "HALTED"
-            self.results["halted_at"] = datetime.utcnow().isoformat()
+            self.results["halted_at"] = datetime.now(timezone.utc).isoformat()
             return self.results
         
         # Load transactions
@@ -4039,7 +4039,7 @@ class GlobalLedgerFinalityOrchestrator:
         # =====================================================
         # FINAL SUMMARY
         # =====================================================
-        end_time = datetime.utcnow()
+        end_time = datetime.now(timezone.utc)
         duration = (end_time - start_time).total_seconds()
         
         # Generate final signature
@@ -4092,7 +4092,7 @@ class GlobalLedgerFinalityOrchestrator:
         if output_dir is None:
             output_dir = os.path.dirname(os.path.abspath(__file__))
         
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         filename = f"global_ledger_finality_results_{timestamp}.json"
         filepath = os.path.join(output_dir, filename)
         

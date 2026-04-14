@@ -312,7 +312,7 @@ INVESTEC_OFFICER = {
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 
 class InvestecOperatingAccountOrchestrator:
@@ -362,7 +362,7 @@ class InvestecOperatingAccountOrchestrator:
 
     def fetch_lick_hmac_key(self) -> bool:
         """Fetch LICK HMAC key for authentication"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -377,12 +377,12 @@ class InvestecOperatingAccountOrchestrator:
 
     def generate_jwt_token(self) -> bool:
         """Generate JWT token for API authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
 
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.getenv("JWT_SECRET")
         if not jwt_secret:
             logger.warning("JWT_SECRET not set, using auto-approval mode")
             self.jwt_token = "AUTO_APPROVAL_INTERNAL_OPERATION"

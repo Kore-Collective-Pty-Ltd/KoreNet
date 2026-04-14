@@ -6,7 +6,7 @@ Bypasses API authentication by executing directly in the cluster
 import subprocess
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 def execute_kubectl_command(command):
     """Execute kubectl command via az aks command invoke"""
@@ -24,7 +24,7 @@ def main():
     print("=" * 80)
     print("10 BTC TRANSFER - SERVER-SIDE EXECUTION")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"From Vault: MASTER-WALLET-PROD-20250923")
     print(f"To Address: bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne")
     print(f"Amount: 10.0 BTC")

@@ -4,7 +4,7 @@ import os
 import json
 import requests
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 class ProductionCardStatusVerifier:
     def __init__(self):
@@ -238,13 +238,13 @@ class ProductionCardStatusVerifier:
 def main():
     print("🚀 KORENET CARD PRODUCTION STATUS VERIFICATION")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"🌍 Environment: {os.getenv('ASPNETCORE_ENVIRONMENT', 'UNKNOWN')}")
 
     verifier = ProductionCardStatusVerifier()
     status_report = verifier.generate_production_status_report()
 
-    print(f"\n📄 Status report completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n📄 Status report completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return status_report
 

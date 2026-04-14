@@ -474,10 +474,10 @@ class BOBTreasuryPaymentExecutor:
     def setup_authentication(self):
         """Setup LICK and JWT authentication"""
         # Try to get JWT from environment
-        self.jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+        self.jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
         
         # Get LICK HMAC key from environment (Devin secrets)
-        self.lick_hmac_key = os.getenv("JWT_SECRET", "")
+        self.lick_hmac_key = os.getenv("JWT_SECRET")
         
         if not self.lick_hmac_key:
             # Fallback to production key

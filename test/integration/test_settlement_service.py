@@ -4,7 +4,7 @@
 import json
 import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import requests
@@ -22,7 +22,7 @@ SAMPLE_TRANSACTION = {
     "currency": "USD",
     "sender_account": "TEST-SENDER-001",
     "receiver_account": "TEST-RECEIVER-001",
-    "timestamp": datetime.utcnow().isoformat(),
+    "timestamp": datetime.now(timezone.utc).isoformat(),
     "reference": f"TEST-REF-{int(time.time())}",
 }
 
@@ -35,7 +35,7 @@ SAMPLE_BATCH = {
             "currency": "USD",
             "sender_account": "TEST-SENDER-001",
             "receiver_account": "TEST-RECEIVER-001",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "reference": f"TEST-REF-{int(time.time())}-1",
         },
         {
@@ -44,7 +44,7 @@ SAMPLE_BATCH = {
             "currency": "USD",
             "sender_account": "TEST-SENDER-002",
             "receiver_account": "TEST-RECEIVER-002",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "reference": f"TEST-REF-{int(time.time())}-2",
         },
         {
@@ -53,7 +53,7 @@ SAMPLE_BATCH = {
             "currency": "USD",
             "sender_account": "TEST-RECEIVER-001",
             "receiver_account": "TEST-SENDER-001",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "reference": f"TEST-REF-{int(time.time())}-3",
         },
     ],
@@ -236,10 +236,10 @@ class TestSettlementEngine:
         headers = get_headers()
 
         # Get settlement report for the last 24 hours
-        yesterday = (datetime.utcnow() - timedelta(days=1)).strftime(
+        yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).strftime(
             "%Y-%m-%dT%H:%M:%SZ"
         )
-        now = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         response = requests.get(
             f"{BASE_URL}/settlement/report?from={yesterday}&to={now}&currency=USD",

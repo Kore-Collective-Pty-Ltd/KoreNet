@@ -9,14 +9,14 @@ import os
 import sys
 import json
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 # Configuration
 FROM_VAULT = "MASTER-WALLET-PROD-20250923"
 TO_ADDRESS = "bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne"
 AMOUNT_BTC = 10.0
-KORE_ID = f"KORE-MASTER-10BTC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+KORE_ID = f"KORE-MASTER-10BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 FEE_RATE = 200  # 200 sat/vB for T+0 settlement
 
 print("=" * 80)
@@ -27,7 +27,7 @@ print(f"To Address: {TO_ADDRESS}")
 print(f"Amount: {AMOUNT_BTC} BTC")
 print(f"KoreID: {KORE_ID}")
 print(f"Fee Rate: {FEE_RATE} sat/vB (T+0 settlement)")
-print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print("=" * 80)
 
 # Execute via kubectl to Bitcoin Core service
@@ -96,7 +96,7 @@ try:
             "fromVault": FROM_VAULT,
             "toAddress": TO_ADDRESS,
             "feeRate": FEE_RATE,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "method": "bitcoin-core-rpc-direct"
         }
         

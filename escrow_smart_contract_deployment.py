@@ -9,7 +9,7 @@ import os
 import sys
 import json
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
@@ -37,7 +37,7 @@ class EscrowSmartContractDeploymentService:
         self.strict_production = strict_production
         self.auth = KoreNetAuth()
         self.deployment_results: List[Dict[str, Any]] = []
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
 
         if self.strict_production and ALLOW_MOCKS:
             raise Exception("STRICT PRODUCTION MODE: Mocks are not allowed")
@@ -54,7 +54,7 @@ class EscrowSmartContractDeploymentService:
         result = {
             "vaultId": vault_id,
             "vaultType": vault_type,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "contractAddress": None,
             "txHash": None,
             "blockchain": None,

@@ -91,9 +91,9 @@ def get_auth_token() -> str:
 
 
 def get_lick_hmac_key() -> bytes:
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
-        lick_key = os.getenv("LICK_SECRET", "")
+        lick_key = os.getenv("LICK_SECRET")
     if not lick_key:
         logger.warning("KORE_LICK_HMAC_KEY not set, using default")
         lick_key = "default-lick-key"

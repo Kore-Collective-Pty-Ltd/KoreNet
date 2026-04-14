@@ -217,7 +217,7 @@ def get_auth_headers(payload: Dict[str, Any], jwt_token: Optional[str] = None) -
     
     if jwt_token is None:
         vault_client = AzureKeyVaultClient()
-        jwt_token = vault_client.get_jwt_api_key() or os.getenv("JWT_BEARER", "")
+        jwt_token = vault_client.get_jwt_api_key() or os.getenv("JWT_BEARER")
     
     headers = {
         "Authorization": f"Bearer {jwt_token}",
@@ -850,7 +850,7 @@ class RollbackModule:
     def _restore_endpoint(self, original_endpoint: str) -> Dict[str, Any]:
         """Restore original KoreChain endpoint"""
         if not original_endpoint:
-            original_endpoint = os.getenv("KORECHAIN_ORIGINAL_ENDPOINT", "")
+            original_endpoint = os.getenv("KORECHAIN_ORIGINAL_ENDPOINT")
         
         return {
             "step": "RESTORE_ENDPOINT",

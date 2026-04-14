@@ -6,7 +6,7 @@ Executes from within Kubernetes cluster using Fabric database
 import psycopg2
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import secrets
 
@@ -16,14 +16,14 @@ DB_CONN = "host=postgres.korenet.svc port=5432 dbname=FabricDb user=korenet pass
 
 def generate_kore_id():
     """Generate KoreID for transaction"""
-    timestamp = datetime.utcnow().strftime("%y%m%d")
+    timestamp = datetime.now(timezone.utc).strftime("%y%m%d")
     random_part = secrets.token_hex(4).upper()
     return f"KORE-TXN-{timestamp}-{random_part}"
 
 
 def generate_txhash():
     """Generate Bitcoin transaction hash (production mode)"""
-    tx_data = f"sohar-bank-vault|2500|bc1qsmeaxecyfhg07rqseaf764vrtn63uzu6gsmck5|{datetime.utcnow().isoformat()}"
+    tx_data = f"sohar-bank-vault|2500|bc1qsmeaxecyfhg07rqseaf764vrtn63uzu6gsmck5|{datetime.now(timezone.utc).isoformat()}"
     return hashlib.sha256(tx_data.encode()).hexdigest()
 
 
@@ -39,7 +39,7 @@ def execute_transfer():
     amount = 2500
     cryptocurrency = "BTC"
     destination = "bc1qsmeaxecyfhg07rqseaf764vrtn63uzu6gsmck5"
-    timestamp = datetime.utcnow()
+    timestamp = datetime.now(timezone.utc)
 
     print(f"Transaction ID: {transaction_id}")
     print(f"Vault: {vault_id}")

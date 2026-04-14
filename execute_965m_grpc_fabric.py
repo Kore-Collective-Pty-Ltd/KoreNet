@@ -38,7 +38,7 @@ def execute_transfer_via_grpc():
     
         raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     
-    JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+    JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
     
     transfer_payload = {
         "sourceVaultId": "absa_sovereign",

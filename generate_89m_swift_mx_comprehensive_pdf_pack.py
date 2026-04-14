@@ -98,7 +98,7 @@ class ComprehensivePDFPackGenerator:
         self.blockchain_hash = hashlib.sha256(f"{TRANSFER_DATA['uetr']}{self.timestamp.isoformat()}".encode()).hexdigest()
 
     def _get_hmac_key(self):
-        key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        key = os.getenv("KORE_LICK_HMAC_KEY")
         if key:
             try:
                 return bytes.fromhex(key)
