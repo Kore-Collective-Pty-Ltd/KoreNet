@@ -445,7 +445,7 @@ def execute_treasury_transfer(session: requests.Session, kore_id: str, uetr: str
         "mt103Fields": mt103,
     }
 
-    auth_token = os.environ.get("JWT_BEARER", "")
+    auth_token = os.environ.get("JWT_BEARER")
     x_type_map = {"samos": "PACS008_SARB_SAMOS_RTGS", "rtc": "PACS008_PASA_RTC", "eft": "PACS008_PASA_EFT"}
     headers = {
         "Content-Type": "application/json",
@@ -1000,7 +1000,7 @@ def post_transfer_completion_workflow(session: requests.Session, transfer_result
     kore_id = transfer_result["kore_id"]
     uetr = transfer_result["uetr"]
     transfer_id = transfer_result["transfer_id"]
-    auth_token = os.environ.get("JWT_BEARER", "")
+    auth_token = os.environ.get("JWT_BEARER")
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {auth_token}", "X-KoreNet-Client": "absa-treasury-259m-post-transfer/v1.0"}
     results = {}
 

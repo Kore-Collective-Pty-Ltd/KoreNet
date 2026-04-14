@@ -59,6 +59,15 @@ namespace KoreCard.Module.Controllers
 
         #region L1: Card Issuance & Product Setup
 
+        /// <summary>
+        /// Create Card Product.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("products")]
         [ProducesResponseType(typeof(CardProduct), 200)]
         public async Task<IActionResult> CreateCardProduct([FromBody] CreateCardProductRequest request)
@@ -74,6 +83,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Issue Virtual Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("issue/virtual")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> IssueVirtualCard([FromBody] IssueVirtualCardRequest request)
@@ -89,6 +107,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Issue Physical Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("issue/physical")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> IssuePhysicalCard([FromBody] IssuePhysicalCardRequest request)
@@ -104,6 +131,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Pair External Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("pair/external")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> PairExternalCard([FromBody] PairExternalCardRequest request)
@@ -119,6 +155,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Configure3D Secure.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/3ds/configure")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> Configure3DSecure(string cardId, [FromBody] Configure3DSecureRequest request)
@@ -134,6 +180,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Register Funding Source.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/funding-source")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> RegisterFundingSource(string cardId, [FromBody] RegisterFundingSourceRequest request)
@@ -153,6 +209,16 @@ namespace KoreCard.Module.Controllers
 
         #region L2: Card Lifecycle Management
 
+        /// <summary>
+        /// Activate Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/activate")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> ActivateCard(string cardId, [FromBody] ActivateCardRequest request)
@@ -169,6 +235,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Update Card Status.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/status")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> UpdateCardStatus(string cardId, [FromBody] UpdateCardStatusRequest request)
@@ -184,6 +260,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Replace Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/replace")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> ReplaceCard(string cardId, [FromBody] ReplaceCardRequest request)
@@ -200,6 +286,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Update Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="updates">The date value.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("{cardId}")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> UpdateCard(string cardId, [FromBody] Dictionary<string, object> updates)
@@ -219,6 +315,16 @@ namespace KoreCard.Module.Controllers
 
         #region L3: Security & Controls
 
+        /// <summary>
+        /// Set Pin.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/pin")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> SetPin(string cardId, [FromBody] SetPinRequest request)
@@ -234,6 +340,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Generate Dynamic Cvv.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/security/dcvv")]
         [ProducesResponseType(typeof(Dictionary<string, string>), 200)]
         public async Task<IActionResult> GenerateDynamicCvv(string cardId)
@@ -249,6 +364,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Set Card Controls.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("{cardId}/controls")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> SetCardControls(string cardId, [FromBody] CardControlsRequest request)
@@ -268,6 +393,15 @@ namespace KoreCard.Module.Controllers
 
         #region L4: Tokenization Services
 
+        /// <summary>
+        /// Provision Token.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("tokens/provision")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> ProvisionToken([FromBody] ProvisionTokenRequest request)
@@ -283,6 +417,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Suspend Token.
+        /// </summary>
+        /// <param name="tokenId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("tokens/{tokenId}/suspend")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> SuspendToken(string tokenId)
@@ -298,6 +441,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Token Transaction.
+        /// </summary>
+        /// <param name="tokenId">The unique identifier.</param>
+        /// <param name="cryptogram">The cryptogram parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("tokens/{tokenId}/transact")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> ValidateTokenTransaction(string tokenId, [FromBody] Dictionary<string, object> cryptogram)
@@ -317,6 +470,15 @@ namespace KoreCard.Module.Controllers
 
         #region L5: Authorization Engine
 
+        /// <summary>
+        /// Authorize Transaction.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("authorizations")]
         [ProducesResponseType(typeof(AuthorizationResponse), 200)]
         public async Task<IActionResult> AuthorizeTransaction([FromBody] AuthorizationRequest request)
@@ -332,6 +494,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Capture Authorization.
+        /// </summary>
+        /// <param name="authId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("authorizations/{authId}")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> CaptureAuthorization(string authId, [FromBody] CaptureAuthorizationRequest request)
@@ -347,6 +519,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Reverse Authorization.
+        /// </summary>
+        /// <param name="authId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpDelete("authorizations/{authId}")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> ReverseAuthorization(string authId)
@@ -366,6 +547,14 @@ namespace KoreCard.Module.Controllers
 
         #region L6: Transaction & Dispute Management
 
+        /// <summary>
+        /// Get Transactions.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("transactions")]
         [ProducesResponseType(typeof(List<CardTransaction>), 200)]
         public async Task<IActionResult> GetTransactions(
@@ -386,6 +575,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Transaction.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("transactions/{transactionId}")]
         [ProducesResponseType(typeof(CardTransaction), 200)]
         public async Task<IActionResult> GetTransaction(string transactionId)
@@ -401,6 +599,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Refund Transaction.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("transactions/{transactionId}/refund")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> RefundTransaction(string transactionId, [FromBody] RefundRequest request)
@@ -416,6 +624,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Dispute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("disputes")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> CreateDispute([FromBody] DisputeRequest request)
@@ -435,6 +652,15 @@ namespace KoreCard.Module.Controllers
 
         #region L7: Balance & Ledger
 
+        /// <summary>
+        /// Get Account Balance.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("accounts/{accountId}/balance")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> GetAccountBalance(string accountId)
@@ -450,6 +676,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Load Account.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("accounts/{accountId}/load")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> LoadAccount(string accountId, [FromBody] LoadAccountRequest request)
@@ -466,6 +702,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Unload Account.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("accounts/{accountId}/unload")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> UnloadAccount(string accountId, [FromBody] UnloadAccountRequest request)
@@ -486,6 +732,15 @@ namespace KoreCard.Module.Controllers
 
         #region L8: Settlement & Clearing
 
+        /// <summary>
+        /// Get Settlement Files.
+        /// </summary>
+        /// <param name="date">The date value.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("settlement/files/{date}")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> GetSettlementFiles(string date)
@@ -501,6 +756,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Reconcile Settlement.
+        /// </summary>
+        /// <param name="reconciliationData">The reconciliationData parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("settlement/reconcile")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> ReconcileSettlement([FromBody] Dictionary<string, object> reconciliationData)
@@ -516,6 +780,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Daily Settlement Report.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("settlement/reports/daily")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> GetDailySettlementReport([FromQuery] string? date = null)
@@ -535,6 +808,15 @@ namespace KoreCard.Module.Controllers
 
         #region L9: KYC, AML & Compliance
 
+        /// <summary>
+        /// Submit Kyc Check.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("kyc/checks")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> SubmitKycCheck([FromBody] KycCheckRequest request)
@@ -550,6 +832,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Kyc Check Status.
+        /// </summary>
+        /// <param name="checkId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("kyc/checks/{checkId}")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> GetKycCheckStatus(string checkId)
@@ -565,6 +856,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Screen Aml.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("aml/screening")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> ScreenAml([FromBody] AmlScreeningRequest request)
@@ -584,6 +884,16 @@ namespace KoreCard.Module.Controllers
 
         #region L10: Cardholder Control API
 
+        /// <summary>
+        /// Freeze Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/freeze")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> FreezeCard(string cardId, [FromBody] FreezeCardRequest request)
@@ -599,6 +909,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Unfreeze Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/unfreeze")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> UnfreezeCard(string cardId)
@@ -614,6 +933,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Set Spend Limits.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/controls/spend-limits")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> SetSpendLimits(string cardId, [FromBody] SpendLimitsRequest request)
@@ -629,6 +958,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Set Channel Controls.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/controls/channels")]
         [ProducesResponseType(200)]
         public async Task<IActionResult> SetChannelControls(string cardId, [FromBody] ChannelControlsRequest request)
@@ -644,6 +983,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Create One Time Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("virtual/one-time")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> CreateOneTimeCard([FromBody] CreateOneTimeCardRequest request)
@@ -663,6 +1011,15 @@ namespace KoreCard.Module.Controllers
 
         #region Card Listing & Search
 
+        /// <summary>
+        /// Import Card.
+        /// </summary>
+        /// <param name="card">The card parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("import")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> ImportCard([FromBody] Card card)
@@ -686,6 +1043,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Cards.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet]
         [ProducesResponseType(typeof(List<Card>), 200)]
         public async Task<IActionResult> GetCards([FromQuery] string? email = null, [FromQuery] string? cardholderEmail = null)
@@ -708,6 +1075,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{cardId}")]
         [ProducesResponseType(typeof(Card), 200)]
         public async Task<IActionResult> GetCard(string cardId)
@@ -727,6 +1103,14 @@ namespace KoreCard.Module.Controllers
 
         #region L11: Reporting & Audit
 
+        /// <summary>
+        /// Get Audit Logs.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("audit/logs")]
         [ProducesResponseType(typeof(List<Dictionary<string, object>>), 200)]
         public async Task<IActionResult> GetAuditLogs(
@@ -747,6 +1131,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Fraud Report.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("reports/fraud")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> GetFraudReport(
@@ -764,6 +1158,16 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Disputes Report.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("reports/disputes")]
         [ProducesResponseType(typeof(Dictionary<string, object>), 200)]
         public async Task<IActionResult> GetDisputesReport(
@@ -785,6 +1189,15 @@ namespace KoreCard.Module.Controllers
 
         #region L12: Admin Maintenance Operations
 
+        /// <summary>
+        /// Global Resync Pairings.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("admin/global-resync-pairings")]
         [ProducesResponseType(typeof(GlobalResyncResult), 200)]
         public async Task<IActionResult> GlobalResyncPairings([FromBody] GlobalResyncRequest request)
@@ -800,6 +1213,15 @@ namespace KoreCard.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Force Release Loads.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("admin/force-release-loads")]
         [ProducesResponseType(typeof(ForceReleaseLoadsResult), 200)]
         public async Task<IActionResult> ForceReleaseLoads([FromBody] ForceReleaseLoadsRequest request)

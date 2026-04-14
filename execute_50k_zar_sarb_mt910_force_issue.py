@@ -11,7 +11,7 @@ import hashlib
 import base64
 import requests
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -110,10 +110,10 @@ def send_mt910_request(hmac_key):
         "branchCode": PAYMENT_DETAILS["branch_code"],
         "senderBic": "KORENETVXXX",
         "receiverBic": PAYMENT_DETAILS["beneficiary_swift"] + "XXX",
-        "valueDate": datetime.utcnow().strftime("%Y%m%d"),
+        "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
         "narrative": f"URGENT MT910 FORCE ISSUE REQUEST - {PAYMENT_DETAILS['currency']} {PAYMENT_DETAILS['amount']:,.2f} - SARB WITHHOLDING RESOLUTION",
         "requestAcknowledgment": True,
-        "requestTimestamp": datetime.utcnow().isoformat() + "Z",
+        "requestTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     body_json = json.dumps(payload, separators=(",", ":"))
@@ -144,7 +144,7 @@ def send_mt910_request(hmac_key):
             "success": response.status_code in [200, 201, 202],
             "status_code": response.status_code,
             "response": response.text,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,
@@ -164,7 +164,7 @@ def send_mt910_request(hmac_key):
             "success": False,
             "error": "CONNECTION_ERROR",
             "error_detail": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,
@@ -175,7 +175,7 @@ def send_mt910_request(hmac_key):
         return {
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,

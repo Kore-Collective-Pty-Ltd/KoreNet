@@ -23,7 +23,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// - Run 2 times sequentially first (warmup)
 /// - Then run 100 times in parallel with 10 concurrency
 /// 
-/// Version: 77.7.7 Omega-Omega-Prime-Infinity+++
+/// Version: 7.7.7 Omega-Omega-Prime-Infinity+++
 /// </summary>
 public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfinityOrchestrationService
 {
@@ -857,11 +857,11 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
         var services = new[]
         {
-            new AIServiceDetail { ServiceName = "KoreAI.Integration", ServiceType = "General AI", ModelVersion = "77.7.7" },
-            new AIServiceDetail { ServiceName = "NvidiaAIFoundry.Integration", ServiceType = "GPU Acceleration", ModelVersion = "77.7.7" },
-            new AIServiceDetail { ServiceName = "DevinAI.Integration", ServiceType = "Code Automation", ModelVersion = "77.7.7" },
-            new AIServiceDetail { ServiceName = "FraudDetection", ServiceType = "Security", ModelVersion = "77.7.7" },
-            new AIServiceDetail { ServiceName = "AnomalyDetection", ServiceType = "Monitoring", ModelVersion = "77.7.7" }
+            new AIServiceDetail { ServiceName = "KoreAI.Integration", ServiceType = "General AI", ModelVersion = "7.7.7" },
+            new AIServiceDetail { ServiceName = "NvidiaAIFoundry.Integration", ServiceType = "GPU Acceleration", ModelVersion = "7.7.7" },
+            new AIServiceDetail { ServiceName = "DevinAI.Integration", ServiceType = "Code Automation", ModelVersion = "7.7.7" },
+            new AIServiceDetail { ServiceName = "FraudDetection", ServiceType = "Security", ModelVersion = "7.7.7" },
+            new AIServiceDetail { ServiceName = "AnomalyDetection", ServiceType = "Monitoring", ModelVersion = "7.7.7" }
         };
 
         foreach (var service in services)
@@ -1148,9 +1148,30 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             CheckTime = DateTime.UtcNow
         };
 
-        // PRODUCTION: Service health requires real monitoring service integration
-        _logger.LogError("PRODUCTION: GetEcosystemHealthAsync requires real monitoring service for health data");
-        Guid.NewGuid().ToString(); // Production: operation guard
+        // PRODUCTION: Check health of all registered modules via HTTP
+        var healthTasks = AllModules.Select(async module =>
+        {
+            var healthInfo = new ServiceHealthInfo { ServiceName = module, Healthy = false };
+            try
+            {
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync($"https://api.korenet.cloud/api/v1/modules/{Uri.EscapeDataString(module)}/health", ct);
+                healthInfo.Healthy = response.IsSuccessStatusCode;
+                healthInfo.ResponseTimeMs = 0;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Health check failed for module {Module}", module);
+                healthInfo.Healthy = false;
+            }
+            return (module, healthInfo);
+        });
+
+        var healthResults = await Task.WhenAll(healthTasks);
+        foreach (var (module, healthInfo) in healthResults)
+        {
+            result.ServiceHealth[module] = healthInfo;
+        }
 
         result.HealthyServices = result.ServiceHealth.Count(s => s.Value.Healthy);
         result.UnhealthyServices = result.ServiceHealth.Count(s => !s.Value.Healthy);
@@ -1158,7 +1179,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         result.Healthy = result.UnhealthyServices == 0;
         result.OverallStatus = result.Healthy ? "HEALTHY" : "DEGRADED";
 
-        return await Task.FromResult(result);
+        return result;
     }
 
     public async Task<QuantumIntegrationResult> ExecuteQuantumSecuredIntegrationAsync(
@@ -1168,15 +1189,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         var stopwatch = Stopwatch.StartNew();
         
         try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Quantum integration health check failed for correlation {CorrelationId}", correlationId);
+        }
 
         return new QuantumIntegrationResult
         {
@@ -1198,15 +1219,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         var stopwatch = Stopwatch.StartNew();
         
         try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Sentinel integration health check failed for correlation {CorrelationId}", correlationId);
+        }
 
         return new SentinelIntegrationResult
         {
@@ -1230,15 +1251,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         var stopwatch = Stopwatch.StartNew();
         
         try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Escrow integration health check failed for correlation {CorrelationId}", correlationId);
+        }
 
         return new EscrowSmartContractResult
         {
@@ -1261,15 +1282,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         var stopwatch = Stopwatch.StartNew();
         
         try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Global audit integration health check failed for correlation {CorrelationId}", correlationId);
+        }
 
         return new GlobalAuditResult(
             AuditId: correlationId,

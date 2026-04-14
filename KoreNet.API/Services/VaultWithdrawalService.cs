@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using System;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
@@ -135,25 +135,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VaultWithdrawalError", new
-                {
-                    transactionId,
-                    vaultId = LogSanitizer.MaskVaultId(vaultId),
-                    amount,
-                    error = LogSanitizer.SanitizeForLog(ex.Message),
-                    stackTrace = "[REDACTED]"
-                });
-
-                return new VaultWithdrawalResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    VaultId = vaultId,
-                    Amount = amount,
-                    Currency = currency,
-                    Error = ex.Message,
-                    Timestamp = timestamp
-                };
+                throw;
             }
         }
 
@@ -302,24 +284,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CryptoWithdrawalError", new
-                {
-                    transactionId,
-                    vaultId = LogSanitizer.MaskVaultId(vaultId),
-                    cryptocurrency,
-                    amount,
-                    error = LogSanitizer.SanitizeForLog(ex.Message),
-                    stackTrace = "[REDACTED]"
-                });
-
-                return new CryptoWithdrawalResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    Status = "error",
-                    ErrorMessage = ex.Message,
-                    ErrorDetails = ex.GetType().Name
-                };
+                throw;
             }
         }
 
@@ -957,15 +922,15 @@ namespace KoreNet.API.Services
 
         public async Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId)
         {
-            // PRODUCTION: Real vault withdrawal operation via service
-            
-            return new WithdrawalStatus
-            {
-                Status = "completed",
-                Confirmations = 6,
-                Timestamp = DateTime.UtcNow.ToString("O"),
-                Details = "Withdrawal processed successfully"
-            };
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL")
+                ?? throw new InvalidOperationException("FABRIC_GRPC_URL is not configured. Cannot query withdrawal status.");
+
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{fabricServiceUrl}/api/blockchain/withdrawal-status/{Uri.EscapeDataString(txId)}");
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<WithdrawalStatus>();
+            return result ?? throw new InvalidOperationException($"Empty withdrawal status response for txId {txId}");
         }
     }
 }

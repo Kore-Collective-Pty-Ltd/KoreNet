@@ -10,15 +10,15 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'Fabric.Data/Protos'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "Fabric.Data/Protos"))
 
 import grpc
 from payments_pb2 import ExecuteTreasuryTransferRequest
 from payments_pb2_grpc import PaymentsStub
 
-FABRIC_ENDPOINTS = ["fabric.korenet.com:443", "fabric.korenet.cloud:443"]
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "")
+FABRIC_ENDPOINTS = ["fabric.korenet.cloud:443"]
+JWT_TOKEN = os.getenv("JWT_BEARER")
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
 
 PAYMENT_34K_ZAR = {
     "name": "R34,000 ZAR to DR LI STRYDOM",
@@ -36,25 +36,29 @@ PAYMENT_34K_ZAR = {
     "risk": "domestic",
 }
 
+
 def generate_lick_signature(body_json: str, timestamp: int, hmac_secret: str) -> str:
-    secret_bytes = hmac_secret.encode('utf-8')
+    secret_bytes = hmac_secret.encode("utf-8")
     canonical_string = f"{body_json}\n{timestamp}"
-    return hmac.new(secret_bytes, canonical_string.encode('utf-8'), hashlib.sha256).hexdigest()
+    return hmac.new(
+        secret_bytes, canonical_string.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+
 
 def main():
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("OMEGA OMEGA PRIME INFINITY++ - R34,000 ZAR PAYMENT EXECUTION")
     print("gRPC Fabric with LICK HMAC Authentication")
-    print("="*80)
-    
+    print("=" * 80)
+
     if not LICK_HMAC_SECRET:
         print("ERROR: KORE_LICK_HMAC_KEY not set")
         sys.exit(1)
-    
+
     payment = PAYMENT_34K_ZAR
     kore_id = f"{datetime.now().strftime('%d%m%y%H')}/{uuid.uuid4().hex[:8]}"
     uetr = str(uuid.uuid4())
-    
+
     print(f"\nPayment Details:")
     print(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
     print(f"   Beneficiary: {payment['account_holder']}")
@@ -63,7 +67,7 @@ def main():
     print(f"   Route: {payment['payout_route']}")
     print(f"   KoreID: {kore_id}")
     print(f"   UETR: {uetr}")
-    
+
     for endpoint in FABRIC_ENDPOINTS:
         print(f"\nConnecting to: {endpoint}")
         try:
@@ -71,9 +75,9 @@ def main():
             channel = grpc.secure_channel(endpoint, credentials)
             grpc.channel_ready_future(channel).result(timeout=10)
             print(f"Channel ready: {endpoint}")
-            
+
             stub = PaymentsStub(channel)
-            
+
             request = ExecuteTreasuryTransferRequest(
                 from_vault_id=payment["from_vault_id"],
                 to_recipient_code=payment["to_recipient_code"],
@@ -91,9 +95,9 @@ def main():
                 signers=["bryan-maiden", "general-benjii"],
                 approved_execution=True,
                 dry_run=False,
-                transfer_type=payment["transfer_type"]
+                transfer_type=payment["transfer_type"],
             )
-            
+
             timestamp = int(time.time())
             request_dict = {
                 "from_vault_id": request.from_vault_id,
@@ -112,27 +116,29 @@ def main():
                 "signers": list(request.signers),
                 "approved_execution": request.approved_execution,
                 "dry_run": request.dry_run,
-                "transfer_type": request.transfer_type
+                "transfer_type": request.transfer_type,
             }
-            body_json = json.dumps(request_dict, separators=(',', ':'), sort_keys=True)
+            body_json = json.dumps(request_dict, separators=(",", ":"), sort_keys=True)
             signature = generate_lick_signature(body_json, timestamp, LICK_HMAC_SECRET)
-            
+
             print(f"\nLICK Authentication:")
             print(f"   Timestamp: {timestamp}")
             print(f"   Signature: {signature[:32]}...")
-            
+
             metadata = [
-                ('authorization', f'Bearer {JWT_TOKEN}'),
-                ('x-lick-ts', str(timestamp)),
-                ('x-lick-sig', signature),
-                ('x-sentinel-trace', str(uuid.uuid4())),
-                ('x-krpt-route', 'sarb-samos'),
-                ('idempotency_key', str(uuid.uuid4())),
+                ("authorization", f"Bearer {JWT_TOKEN}"),
+                ("x-lick-ts", str(timestamp)),
+                ("x-lick-sig", signature),
+                ("x-sentinel-trace", str(uuid.uuid4())),
+                ("x-krpt-route", "sarb-samos"),
+                ("idempotency_key", str(uuid.uuid4())),
             ]
-            
+
             print("\nExecuting gRPC call...")
-            response = stub.ExecuteTreasuryTransfer(request, metadata=metadata, timeout=120)
-            
+            response = stub.ExecuteTreasuryTransfer(
+                request, metadata=metadata, timeout=120
+            )
+
             print(f"\n{'='*80}")
             print("PAYMENT SUCCESSFUL!")
             print(f"{'='*80}")
@@ -140,7 +146,7 @@ def main():
             print(f"   Status: {response.status}")
             print(f"   KoreID: {response.kore_id}")
             print(f"   Provider Reference: {response.provider_reference}")
-            
+
             result = {
                 "success": True,
                 "transfer_id": response.transfer_id,
@@ -153,23 +159,24 @@ def main():
                 "beneficiary": payment["account_holder"],
                 "account": payment["account_number"],
                 "bank": payment["bank_name"],
-                "executed_at": datetime.now(timezone.utc).isoformat()
+                "executed_at": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             output_file = f"/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output/omega_34k_zar_grpc_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(output_file, 'w') as f:
+            with open(output_file, "w") as f:
                 json.dump(result, f, indent=2)
             print(f"\nResults saved to: {output_file}")
-            
+
             channel.close()
             return
-            
+
         except Exception as e:
             print(f"Error: {e}")
             continue
-    
+
     print("\nERROR: Could not connect to any endpoint")
     sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

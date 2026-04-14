@@ -28,7 +28,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud"
-FABRIC_GRPC_URL = "fabric.korenet.com:443"
+FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 
 BANK_OF_CHINA_ESCROW = {
     "bank_name": "Bank of China",

@@ -10,7 +10,7 @@ set -e
 NAMESPACE="default"
 RELEASE_NAME="korenet"
 CHART_PATH="./korenet-umbrella"
-VERSION="77.7.7"
+VERSION="7.7.7"
 ACR="korenetsacr.azurecr.io"
 PARALLEL_CONCURRENCY=50
 

@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Microsoft.Extensions.Logging;
 
 namespace SmartContracts.Module.Services;
@@ -25,7 +25,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         return Task.FromResult(new HealthResponse
         {
             IsHealthy = true,
-            Version = "77.7.7",
+            Version = "7.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         });
     }
@@ -68,7 +68,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating escrow");
-            return new CreateEscrowResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -96,7 +96,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error funding escrow");
-            return new FundEscrowResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -124,7 +124,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error releasing escrow");
-            return new ReleaseEscrowResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -158,7 +158,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting escrow details");
-            return new GetEscrowDetailsResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -190,7 +190,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating multi-sig wallet");
-            return new CreateMultiSigWalletResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -220,7 +220,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error submitting multi-sig transaction");
-            return new SubmitMultiSigTransactionResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -249,7 +249,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error approving multi-sig transaction");
-            return new ApproveMultiSigTransactionResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -276,7 +276,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing multi-sig transaction");
-            return new ExecuteMultiSigTransactionResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -313,7 +313,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating time-lock");
-            return new CreateTimeLockResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -339,7 +339,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error releasing time-lock");
-            return new ReleaseTimeLockResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -366,7 +366,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting time-lock status");
-            return new GetTimeLockStatusResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -407,7 +407,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating vesting schedule");
-            return new CreateVestingScheduleResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -434,7 +434,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error claiming vested tokens");
-            return new ClaimVestedTokensResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -464,7 +464,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting vesting status");
-            return new GetVestingStatusResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -504,7 +504,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initiating atomic swap");
-            return new InitiateAtomicSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -531,7 +531,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error completing atomic swap");
-            return new CompleteAtomicSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -557,7 +557,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error refunding atomic swap");
-            return new RefundAtomicSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -588,7 +588,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting atomic swap status");
-            return new GetAtomicSwapStatusResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -623,7 +623,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deploying contract");
-            return new DeployContractResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -650,7 +650,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting contract info");
-            return new GetContractInfoResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -683,7 +683,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting system statistics");
-            return new GetSystemStatisticsResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 

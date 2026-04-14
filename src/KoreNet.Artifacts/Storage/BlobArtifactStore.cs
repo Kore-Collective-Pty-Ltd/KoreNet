@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.Json;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
@@ -115,12 +115,8 @@ public class BlobArtifactStore : IArtifactStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to store artifact {Name} to blob storage", artifactName);
-            return new ArtifactStorageResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

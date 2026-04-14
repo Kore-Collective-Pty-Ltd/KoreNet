@@ -33,7 +33,7 @@ def get_auth_token() -> Optional[str]:
 
     login_data = {
         "email": os.getenv("KORENET_EMAIL", "settlement.executor@korenet.vip"),
-        "password": os.getenv("KORENET_PASSWORD", ""),
+        "password": os.getenv("KORENET_PASSWORD"),
     }
 
     try:

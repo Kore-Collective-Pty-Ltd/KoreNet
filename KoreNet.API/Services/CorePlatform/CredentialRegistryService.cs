@@ -55,37 +55,49 @@ namespace KoreNet.API.Services.CorePlatform
             _binCache = new Dictionary<string, CardNetworkBin>();
         }
 
-        public async Task StartAsync(CancellationToken cancellationToken)
+        public Task StartAsync(CancellationToken cancellationToken)
         {
-            _logger.LogCritical("[CREDENTIAL-REGISTRY] Starting credential registry population");
+            _logger.LogCritical("[CREDENTIAL-REGISTRY] Starting credential registry population (background)");
 
-            try
+            // Run DB work on a background thread so the startup token doesn't kill long-running
+            // EF queries when Kubernetes probes fire before the HTTP port is bound.
+            _ = Task.Run(async () =>
             {
-                using var scope = _serviceProvider.CreateScope();
-                var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+                // Independent 10-minute timeout — decoupled from the ASP.NET startup CT.
+                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+                var dbToken = cts.Token;
 
-                // Item 1: Load Master Entity Credentials (Treasury, SEC Blockchain, etc.)
-                await LoadMasterEntityCredentialsAsync(dbContext, cancellationToken);
+                try
+                {
+                    using var scope = _serviceProvider.CreateScope();
+                    var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
-                // Item 2: Load Infrastructure Credentials (AP Numbers, SWIFT BIC)
-                await LoadInfrastructureCredentialsAsync(dbContext, cancellationToken);
+                    // Item 1: Load Master Entity Credentials (Treasury, SEC Blockchain, etc.)
+                    await LoadMasterEntityCredentialsAsync(dbContext, dbToken);
 
-                // Item 3: Load Card Network BINs and Processor Credentials
-                await LoadCardCredentialsAsync(dbContext, cancellationToken);
+                    // Item 2: Load Infrastructure Credentials (AP Numbers, SWIFT BIC)
+                    await LoadInfrastructureCredentialsAsync(dbContext, dbToken);
 
-                // Item 4: Populate credential registry cache for runtime access
-                await PopulateCredentialCacheAsync(dbContext, cancellationToken);
+                    // Item 3: Load Card Network BINs and Processor Credentials
+                    await LoadCardCredentialsAsync(dbContext, dbToken);
 
-                // Item 5: Configure entity-to-credential mappings
-                await ConfigureEntityMappingsAsync(dbContext, cancellationToken);
+                    // Item 4: Populate credential registry cache for runtime access
+                    await PopulateCredentialCacheAsync(dbContext, dbToken);
 
-                _logger.LogCritical("[CREDENTIAL-REGISTRY] Credential registry population complete");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[CREDENTIAL-REGISTRY] Failed to populate credential registry");
-                throw;
-            }
+                    // Item 5: Configure entity-to-credential mappings
+                    await ConfigureEntityMappingsAsync(dbContext, dbToken);
+
+                    _logger.LogCritical("[CREDENTIAL-REGISTRY] Credential registry population complete");
+                }
+                catch (Exception ex)
+                {
+                    // Log but do not throw — service continues with empty cache; runtime
+                    // requests fall back to DB reads or return graceful errors.
+                    _logger.LogError(ex, "[CREDENTIAL-REGISTRY] Failed to populate credential registry");
+                }
+            }, CancellationToken.None);
+
+            return Task.CompletedTask;
         }
 
         public Task StopAsync(CancellationToken cancellationToken)

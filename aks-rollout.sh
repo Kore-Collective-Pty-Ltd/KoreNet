@@ -8,8 +8,8 @@ CLIENT_ID="${AZURE_CLIENT_ID:-ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288}"
 CLIENT_SECRET="${AZURE_CLIENT_SECRET:-w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6}"
 
 RESOURCE_GROUP="korenetprod"
-AKS_NAME="akskoreneet"
-LOCATION="eastus"
+AKS_NAME="akskoreneet-australiaeast"
+LOCATION="australiaeast"
 NODE_POOL_NAME="nodepool1"
 
 APP_NAMESPACE="korenet"

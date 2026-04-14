@@ -31,6 +31,15 @@ public class BiometricController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Enroll Biometric.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("enroll")]
     [ProducesResponseType(typeof(BiometricEnrollmentResult), 200)]
     [ProducesResponseType(400)]
@@ -86,6 +95,15 @@ public class BiometricController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Verify Biometric.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("verify")]
     [ProducesResponseType(typeof(BiometricVerificationResult), 200)]
     [ProducesResponseType(400)]
@@ -131,6 +149,15 @@ public class BiometricController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Authenticate With Biometric.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("authenticate")]
     [ProducesResponseType(typeof(BiometricAuthenticationResult), 200)]
     [ProducesResponseType(400)]
@@ -216,6 +243,15 @@ public class BiometricController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Biometric Record.
+    /// </summary>
+    /// <param name="sovereignId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("record/{sovereignId}")]
     [ProducesResponseType(typeof(BiometricEnrollmentRecord), 200)]
     [ProducesResponseType(404)]
@@ -249,6 +285,15 @@ public class BiometricController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get User Biometric Records.
+    /// </summary>
+    /// <param name="userId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("user/{userId}")]
     [ProducesResponseType(typeof(List<BiometricEnrollmentRecord>), 200)]
     public async Task<IActionResult> GetUserBiometricRecords(string userId)
@@ -280,6 +325,15 @@ public class BiometricController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Revoke Biometric.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("revoke")]
     [ProducesResponseType(200)]
     [ProducesResponseType(400)]
@@ -318,6 +372,15 @@ public class BiometricController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate Biometric Kore Id.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-koreid")]
     [ProducesResponseType(200)]
     public async Task<IActionResult> GenerateBiometricKoreId([FromBody] GenerateBiometricKoreIdRequest request)

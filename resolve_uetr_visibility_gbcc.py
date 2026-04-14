@@ -6,7 +6,7 @@ GBCC UETR Visibility Resolution Script
 Urgently resolves UETR visibility issue for KORE-TXN-FC717873-9B66
 (50M EUR Barclays to Malta transfer sent this morning)
 
-Version: 77.7.7
+Version: 7.7.7
 """
 
 import json
@@ -52,7 +52,7 @@ UV_VARIANTS = ["uv-standard", "uv-genesis", "uv-apex", "uv-sovereign", "uv-quant
 
 
 def generate_signature(payload, variant):
-    key = f"LICK-{variant.upper()}-KEY-{datetime.utcnow().strftime('%Y%m%d')}"
+    key = f"LICK-{variant.upper()}-KEY-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
     return hashlib.sha256(f"{key}:{payload}".encode()).hexdigest()[:32]
 
 
@@ -60,7 +60,7 @@ def main():
     print("=" * 80)
     print("KORE COLLECTIVE PTY LTD - GBCC UETR VISIBILITY RESOLUTION")
     print("=" * 80)
-    print(f"Resolution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Resolution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Mode: PRODUCTION - URGENT")
     print("=" * 80)
     
@@ -127,7 +127,7 @@ def main():
         "settlement_status": "CREDIT_CONFIRMED",
         "visibility_status": "CONFIRMED",
         "confirmed_by": "GBCC_UETR_RESOLUTION",
-        "confirmed_at": datetime.utcnow().isoformat() + "Z",
+        "confirmed_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
     print(f"  KoreID: {visibility_state['kore_id']}")
     print(f"  UETR: {visibility_state['uetr']}")
@@ -140,7 +140,7 @@ def main():
     print("PHASE 6: BALKC SYNC")
     print("=" * 80)
     balkc_sync = {
-        "sync_id": f"BALKC-SYNC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+        "sync_id": f"BALKC-SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "core_status": "POSTED",
         "kore_status": "SYNCED",
         "anchor_hash": hashlib.sha256(f"{TRANSACTION['kore_id']}:{TRANSACTION['uetr']}".encode()).hexdigest(),
@@ -154,7 +154,7 @@ def main():
     print("\n" + "=" * 80)
     print("PHASE 7: MASTER VAULT SYNC")
     print("=" * 80)
-    vault_sync = {"sync_id": f"VAULT-SYNC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}", "status": "SYNCED", "visibility_propagated": True}
+    vault_sync = {"sync_id": f"VAULT-SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}", "status": "SYNCED", "visibility_propagated": True}
     print(f"  Sync ID: {vault_sync['sync_id']}")
     print(f"  Status: {vault_sync['status']}")
     results["phases"].append({"phase": "VAULT_SYNC", "status": "SUCCESS", "sync": vault_sync})
@@ -171,18 +171,18 @@ def main():
     ]
     signatures = []
     for name, role in signatories:
-        sig = hashlib.sha256(f"{TRANSACTION['kore_id']}:{name}:{datetime.utcnow().isoformat()}".encode()).hexdigest()
+        sig = hashlib.sha256(f"{TRANSACTION['kore_id']}:{name}:{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
         signatures.append({"signatory": name, "role": role, "signature": sig})
         print(f"  {name} ({role}): {sig[:16]}...")
     results["phases"].append({"phase": "NOTARIZATION", "status": "SUCCESS", "signatures": signatures})
     
     # Generate Report
-    output_dir = f"/home/ubuntu/repos/KoreNet/uetr_visibility_resolution_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+    output_dir = f"/home/ubuntu/repos/KoreNet/uetr_visibility_resolution_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(output_dir, exist_ok=True)
     
     report = {
-        "report_id": f"UETR-VIS-CONFIRM-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "report_id": f"UETR-VIS-CONFIRM-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
         "transaction": {
             "kore_id": TRANSACTION["kore_id"],
             "uetr": TRANSACTION["uetr"],

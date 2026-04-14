@@ -8,7 +8,7 @@ import subprocess
 import json
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def generate_production_jwt_secret():
@@ -99,7 +99,7 @@ def display_secret_for_verification(secret_value):
     print(f"Full Secret:")
     print(f"{secret_value}")
     print("=" * 80)
-    print(f"✅ Secret generated at: {datetime.utcnow().isoformat()}Z")
+    print(f"✅ Secret generated at: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"✅ Cryptographic strength: 512-bit entropy")
     print(f"✅ Algorithm compatibility: HMAC-SHA256")
     print(f"✅ Production grade: Yes")
@@ -109,7 +109,7 @@ def display_secret_for_verification(secret_value):
 def main():
     print("🚀 GENERATING NEW PRODUCTION JWT SECRET FOR KORENET")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     print("🔐 Step 1: Generating new production-grade JWT secret...")
@@ -150,7 +150,7 @@ def main():
     else:
         print("\n⚠️ Some deployment steps failed - check logs above")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return new_jwt_secret, all_success
 

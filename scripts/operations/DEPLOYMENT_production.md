@@ -2,7 +2,7 @@
 **Deployment Date**: 2025-10-21 22:03:14 UTC
 **Environment**: production
 **Namespace**: korenet-prod
-**Version**: 77.7.7
+**Version**: 7.7.7
 
 
 - Operations CLI Pod: `korenet-operations-cli`

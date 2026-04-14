@@ -1,7 +1,7 @@
 import os
 import json
 import tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
 
@@ -12,7 +12,7 @@ def _ctx(bank_style: str) -> PaymentContext:
         trn="TRNTEST",
         amount=1000.0,
         ccy="USD",
-        value_date=datetime.utcnow(),
+        value_date=datetime.now(timezone.utc),
         sender_bank_bic="KORENETVXXX",
         receiver_bank_bic="CITIUS33XXX",
         ordering_customer="Kore Treasury",

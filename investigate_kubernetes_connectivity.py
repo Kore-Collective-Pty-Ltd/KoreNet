@@ -92,7 +92,7 @@ def main():
         "rule",
         "list",
         "--resource-group",
-        "MC_korenet_korenet-cluster_eastus",
+        "MC_korenet_korenet-cluster_australiaeast",
         "--nsg-name",
         "aks-agentpool-30761937-nsg",
         "--output",

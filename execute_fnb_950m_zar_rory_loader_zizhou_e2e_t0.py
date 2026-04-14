@@ -87,11 +87,11 @@ ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 TREASURY_API_URL = os.getenv("TREASURY_API_URL", f"{API_BASE_URL}/api/v1/treasury/transfers")
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # JWT Configuration
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -370,7 +370,7 @@ def generate_jwt_token_manual() -> str:
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
-    secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
+    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
     if not secret:
         secret = JWT_SECRET
     return secret
@@ -1430,7 +1430,7 @@ class FNBInternalE2ET0Transfer:
         # Footer
         footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8,
                                       textColor=colors.HexColor('#666666'), alignment=TA_CENTER)
-        elements.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v77.7.7", footer_style))
+        elements.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v7.7.7", footer_style))
         elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()}", footer_style))
         elements.append(Paragraph(f"Operator: {OPERATOR}", footer_style))
         

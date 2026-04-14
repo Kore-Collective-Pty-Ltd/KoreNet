@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -81,17 +81,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create vault secret: {SecretName}", name);
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "CreateSecretError",
-                ResourceId = name,
-                UserId = "current-user",
-                Success = false,
-                Type = "VaultOperation",
-                Description = $"Failed to create secret: {name} - {ex.Message}",
-                Component = "VaultManagementService"
-            });
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -106,7 +96,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to update vault secret: {SecretName}", name);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -120,7 +110,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to delete vault secret: {SecretName}", name);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -166,17 +156,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate LICK key");
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "GenerateLICKKeyError",
-                ResourceId = "unknown",
-                UserId = "system",
-                Success = false,
-                Type = "CryptographicOperation",
-                Description = $"Failed to generate LICK key - {ex.Message}",
-                Component = "VaultManagementService"
-            });
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -194,7 +174,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to rotate LICK key: {KeyId}", keyId);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -300,7 +280,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create API key");
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -314,7 +294,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to revoke API key: {KeyId}", keyId);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -388,7 +368,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to approve payment: {PaymentId}", paymentId);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -745,15 +725,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to sync vault {VaultId}", vaultId);
-            await _auditLogService.LogVaultOperationAsync("SyncVault", vaultId.ToString(), "system", false, 
-                $"Failed to sync vault: {ex.Message}");
-            
-            return new VaultOperationResult
-            {
-                Success = false,
-                Message = $"Failed to sync vault: {ex.Message}",
-                ErrorCode = "SYNC_FAILED"
-            };
+            throw;
         }
     }
 
@@ -777,15 +749,7 @@ public class VaultManagementService : IVaultManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to sync all vaults");
-            await _auditLogService.LogVaultOperationAsync("SyncAllVaults", "all-vaults", "system", false, 
-                $"Failed to sync all vaults: {ex.Message}");
-            
-            return new VaultOperationResult
-            {
-                Success = false,
-                Message = $"Failed to sync all vaults: {ex.Message}",
-                ErrorCode = "SYNC_ALL_FAILED"
-            };
+            throw;
         }
     }
 }

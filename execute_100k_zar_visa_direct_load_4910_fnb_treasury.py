@@ -199,7 +199,7 @@ def get_production_auth_token():
         try:
             from datetime import timedelta
             import jwt as pyjwt
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc)
             payload = {
                 "sub": "treasury.executor@korenet.vip",
                 "email": "treasury.executor@korenet.vip",
@@ -274,7 +274,7 @@ def make_api_request(method, endpoint, payload, auth_token, operation="default")
     headers = {
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
-        "User-Agent": "KoreNet-VisaDirect-Production/77.7.7",
+        "User-Agent": "KoreNet-VisaDirect-Production/7.7.7",
     }
     headers.update(lick_headers)
     urls = [

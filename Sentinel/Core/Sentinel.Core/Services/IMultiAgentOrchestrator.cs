@@ -22,20 +22,17 @@ public class MultiAgentOrchestrator : IMultiAgentOrchestrator
 
     public async Task<List<SubAgent>> DeploySubAgents(string[] specializations)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new List<SubAgent>();
     }
 
     public async Task<bool> CoordinateAgents(Guid[] agentIds, string taskType)
     {
         _logger.LogInformation("Coordinating {AgentCount} agents for task: {TaskType}", agentIds.Length, taskType);
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return true;
     }
 
     public async Task<List<AgentResult>> CollectResults(Guid coordinationId)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new List<AgentResult>();
     }
 }

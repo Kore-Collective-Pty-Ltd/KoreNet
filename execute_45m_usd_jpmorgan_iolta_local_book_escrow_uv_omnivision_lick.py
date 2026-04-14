@@ -19,7 +19,7 @@ Account: 951273991
 
 Author: Devin AI
 Date: 2025-12-11
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -79,9 +79,9 @@ OMNIVISION_API_URL = os.environ.get("OMNIVISION_API_URL", f"{API_BASE_URL}/api/o
 ESCROW_API_URL = os.environ.get("ESCROW_API_URL", f"{API_BASE_URL}/api/escrow")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
-JWT_SECRET = os.environ.get("JWT_SECRET", os.environ.get("KORENET_JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("JWT_SECRET", os.environ.get("KORENET_JWT_SECRET"))
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -772,8 +772,8 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
             continue
     
     # Check if we're in production mode
-    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
     
     if is_production:
         raise RuntimeError(
@@ -1647,8 +1647,8 @@ class JPMorganIOLTALocalBookOrchestrator:
 def main():
     """Main execution function"""
     # Check for production mode
-    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
     
     if is_production:
         logger.info("PRODUCTION MODE - Executing real transfer")

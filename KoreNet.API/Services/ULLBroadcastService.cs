@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -144,11 +144,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error broadcasting KYC data to ULL");
-                return new ULLBroadcastResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

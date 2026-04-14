@@ -40,8 +40,8 @@ class InvestecNostroKIPWithdrawal:
                 "sub": "investec-nostro-kip-withdrawal",
                 "iss": "korenet-production",
                 "aud": "korenet-api",
-                "exp": datetime.utcnow() + timedelta(hours=24),
-                "iat": datetime.utcnow(),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
                 "roles": [
                     "nostro.transfer",
                     "swift.generate",

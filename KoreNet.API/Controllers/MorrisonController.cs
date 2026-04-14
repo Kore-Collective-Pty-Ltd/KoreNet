@@ -31,6 +31,16 @@ namespace KoreNet.API.Controllers
             _morrisonHandler = morrisonHandler;
         }
 
+        /// <summary>
+        /// Issue Kore Black Card.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/issue-kore-black")]
         public async Task<IActionResult> IssueKoreBlackCard(Guid vaultId, [FromBody] MorrisonCardRequest request)
         {
@@ -53,6 +63,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Issue Ambient Black Card.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/issue-ambient-black")]
         public async Task<IActionResult> IssueAmbientBlackCard(Guid vaultId, [FromBody] MorrisonCardRequest request)
         {
@@ -75,6 +95,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Issued Cards.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{vaultId}/cards")]
         [AllowAnonymous]
         public async Task<IActionResult> GetIssuedCards(Guid vaultId)
@@ -90,6 +119,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Card Details.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("cards/{cardId}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetCardDetails(string cardId)
@@ -105,6 +143,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Card Issuance.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/validate-issuance")]
         [AllowAnonymous]
         public async Task<IActionResult> ValidateCardIssuance(Guid vaultId, [FromBody] ValidateIssuanceRequest request)
@@ -120,6 +168,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Pair Tyme Card.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/pair-tyme-card")]
         [AllowAnonymous]
         public async Task<IActionResult> PairTymeCard(Guid vaultId, [FromBody] PairTymeCardRequest request)
@@ -157,6 +215,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Pair Capitec Card.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/pair-capitec-card")]
         [AllowAnonymous]
         public async Task<IActionResult> PairCapitecCard(string vaultId, [FromBody] PairCapitecCardRequest request)
@@ -197,6 +265,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Update Tyme Card3DS Phone.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cards/update-3ds-phone")]
         [AllowAnonymous]
         public async Task<IActionResult> UpdateTymeCard3DSPhone([FromBody] Update3DSPhoneRequest request)
@@ -231,6 +308,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Resync Tyme Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cards/{cardId}/resync")]
         [AllowAnonymous]
         public async Task<IActionResult> ResyncTymeCard(string cardId, [FromBody] ResyncCardRequest request)
@@ -258,6 +345,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Load Tyme Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cards/{cardId}/load")]
         [AllowAnonymous]
         public async Task<IActionResult> LoadTymeCard(string cardId, [FromBody] LoadCardRequest request)
@@ -292,6 +389,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Card3DS Phone.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("cards/{cardId}/3ds-phone")]
         [AllowAnonymous]
         public async Task<IActionResult> GetCard3DSPhone(string cardId)
@@ -322,6 +428,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Test Morrison Module.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("test")]
         [AllowAnonymous]
         public IActionResult TestMorrisonModule()
@@ -338,6 +452,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -346,12 +468,20 @@ namespace KoreNet.API.Controllers
             {
                 service = "Morrison",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -365,6 +495,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -375,13 +513,22 @@ namespace KoreNet.API.Controllers
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
                 requestCount = 0,
                 errorCount = 0,
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -389,6 +536,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "Morrison", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -396,6 +552,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Morrison", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -403,12 +568,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "Morrison", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Morrison", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {

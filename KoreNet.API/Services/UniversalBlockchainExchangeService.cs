@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -158,24 +158,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing {ExchangeName} transfer: {OperationId}", exchangeName, operationId);
-
-                await _auditTrail.LogAsync($"{exchangeName}_transfer_error", new
-                {
-                    exchange = exchangeName,
-                    operation_id = operationId,
-                    error = ex.Message,
-                    stack_trace = ex.StackTrace
-                });
-
-                return new ExchangeTransferResult
-                {
-                    Success = false,
-                    ExchangeName = exchangeName,
-                    OperationId = operationId,
-                    Message = $"{exchangeName} transfer failed",
-                    Error = ex.Message,
-                    LickAuthenticated = false
-                };
+                throw;
             }
         }
 
@@ -251,15 +234,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching {ExchangeName} balance for {Currency}", exchangeName, currency);
-
-                return new ExchangeBalanceResult
-                {
-                    Success = false,
-                    ExchangeName = exchangeName,
-                    Currency = currency,
-                    Error = ex.Message,
-                    LickAuthenticated = false
-                };
+                throw;
             }
         }
 

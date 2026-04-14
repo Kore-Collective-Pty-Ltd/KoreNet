@@ -463,7 +463,7 @@ For issues or questions:
 
 ## Version History
 
-- **v77.7.7** (2025-01-21): Initial ISO 20022 implementation
+- **v7.7.7** (2025-01-21): Initial ISO 20022 implementation
   - pain.001.001.09 support
   - pacs.008.001.08 support
   - Validation and enrichment services

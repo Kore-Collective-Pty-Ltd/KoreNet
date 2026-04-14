@@ -3,7 +3,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: korenet-cloud-wildcard
-  namespace: {{ .Values.global.namespace }}
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
 spec:
   secretName: {{ .Values.global.tls.certificates.cloud.secretName }}
   issuerRef:
@@ -21,7 +21,7 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: korenet-vip-wildcard
-  namespace: {{ .Values.global.namespace }}
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
 spec:
   secretName: {{ .Values.global.tls.certificates.vip.secretName }}
   issuerRef:

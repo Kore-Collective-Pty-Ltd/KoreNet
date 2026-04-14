@@ -20,7 +20,7 @@ Each bank pack includes:
 - AUTHORISED branding on every page (green stamp, header/footer bars, digital signatures)
 - Passport and CIPC disclosure documents
 
-Pay Pack v77.7.7 Standard | AUTHORISED | LICK Authentication
+Pay Pack v7.7.7 Standard | AUTHORISED | LICK Authentication
 
 Author: Devin AI
 Date: 2026-03-18
@@ -310,7 +310,7 @@ def generate_doc_id(prefix="KC-KYC"):
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "")
+    lick_key = os.getenv("LICK_HMAC_SECRET")
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     if lick_key:

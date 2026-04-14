@@ -27,7 +27,7 @@ BANK_NAME = "ABSA Bank Limited"
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
     

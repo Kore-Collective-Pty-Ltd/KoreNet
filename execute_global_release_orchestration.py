@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Release Orchestration Execution Script
-KoreNet Omega Ultra v77.7.7
+KoreNet Omega Ultra v7.7.7
 
 Executes comprehensive global release and account orchestration with:
 - Global force release and global force final release
@@ -40,8 +40,8 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 KORENET_API_BASE = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 # LICK Variants
 ALL_LICK_VARIANTS = [
@@ -745,7 +745,7 @@ class GlobalReleaseOrchestrator:
 
 def main():
     """Main execution function"""
-    logger.info("KoreNet Global Release Orchestration v77.7.7")
+    logger.info("KoreNet Global Release Orchestration v7.7.7")
     logger.info("=" * 80)
     
     # Initialize orchestrator

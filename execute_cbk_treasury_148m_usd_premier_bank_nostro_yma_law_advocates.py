@@ -102,8 +102,8 @@ class EscalationTier(Enum):
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 TIMEOUT = 120
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -1561,7 +1561,7 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
     
     KoreNet Payment Processing System - Central Bank of Kenya Treasury Services
     KORE COLLECTIVE PTY LTD - Registration: {KORE_COLLECTIVE_REG}
-    KORENET OMEGA ULTRA v77.7.7"""
+    KORENET OMEGA ULTRA v7.7.7"""
     story.append(Paragraph(footer_text, normal_style))
 
     doc.build(story)

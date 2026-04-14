@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -93,7 +93,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var retryItem = JsonSerializer.Deserialize<RetryItem>(retryJson!);
+                var retryItem = JsonSerializer.Deserialize<RetryItem>((string)retryJson!);
                 if (retryItem == null)
                 {
                     return new RetryResult
@@ -142,12 +142,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process retry {RetryId}", retryId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = retryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -167,7 +162,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     var itemJson = await db.StringGetAsync($"retry:{retryId}");
                     if (itemJson.HasValue)
                     {
-                        var item = JsonSerializer.Deserialize<RetryItem>(itemJson!);
+                        var item = JsonSerializer.Deserialize<RetryItem>((string)itemJson!);
                         if (item != null)
                             items.Add(item);
                     }
@@ -201,7 +196,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var retryItem = JsonSerializer.Deserialize<RetryItem>(retryJson!);
+                var retryItem = JsonSerializer.Deserialize<RetryItem>((string)retryJson!);
                 if (retryItem != null)
                 {
                     retryItem.Status = RetryStatus.Cancelled;
@@ -215,12 +210,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cancel retry {RetryId}", retryId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = retryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -244,7 +234,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var retryItem = JsonSerializer.Deserialize<RetryItem>(retryJson!);
+                var retryItem = JsonSerializer.Deserialize<RetryItem>((string)retryJson!);
 
                 var deadLetterItem = new DeadLetterItem
                 {
@@ -276,12 +266,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to move retry {RetryId} to dead letter", retryId);
-                return new DeadLetterResult
-                {
-                    Success = false,
-                    DeadLetterId = deadLetterId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -300,7 +285,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     var itemJson = await db.StringGetAsync($"deadletter:{deadLetterId}");
                     if (itemJson.HasValue)
                     {
-                        var item = JsonSerializer.Deserialize<DeadLetterItem>(itemJson!);
+                        var item = JsonSerializer.Deserialize<DeadLetterItem>((string)itemJson!);
                         if (item != null)
                         {
                             items.Add(item);
@@ -336,7 +321,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var deadLetterItem = JsonSerializer.Deserialize<DeadLetterItem>(itemJson!);
+                var deadLetterItem = JsonSerializer.Deserialize<DeadLetterItem>((string)itemJson!);
                 if (deadLetterItem?.Payload != null)
                 {
                     await ScheduleRetryAsync(
@@ -364,12 +349,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to replay dead letter {DeadLetterId}", deadLetterId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = deadLetterId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -99,7 +99,7 @@ def generate_trn() -> str:
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or default"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             import base64
@@ -136,7 +136,7 @@ def get_jwt_token() -> str:
         return jwt.encode(payload, jwt_secret, algorithm="HS256")
     except Exception as e:
         logger.warning(f"JWT generation failed: {e}")
-        return os.getenv("KORENET_PROD_TOKEN", "")
+        return os.getenv("KORENET_PROD_TOKEN")
 
 def get_auth_headers() -> Dict[str, str]:
     """Get authentication headers"""

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,7 +34,7 @@ namespace KoreNet.Sovereign.Engines
         private readonly ISovereignExemptionEngine _exemptionEngine;
         private readonly IAmendmentEngine _amendmentEngine;
 
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
         private const string OMEGA_STATE = "PARALLEL_40_REPEAT_5_SOVEREIGN_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "OMEGA_ULTRA_PRIME_INFINITY_SOVEREIGN_GENESIS";
         private const int PARALLEL_CONCURRENCY = 40;
@@ -195,10 +195,7 @@ namespace KoreNet.Sovereign.Engines
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize Parallel 40 Repeat 5 Sovereign State");
-                result.Success = false;
-                result.Message = "Parallel 40 Repeat 5 Sovereign initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -259,10 +256,7 @@ namespace KoreNet.Sovereign.Engines
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed Parallel 40 Repeat 5 cross-integration: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"Cross-integration failed: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -540,10 +534,8 @@ namespace KoreNet.Sovereign.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Sovereign cycle {Cycle} initialization failed", cycle);
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -588,10 +580,8 @@ namespace KoreNet.Sovereign.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Sovereign ecosystem cycle {Cycle} failed", cycle);
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

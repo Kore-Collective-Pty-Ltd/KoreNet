@@ -185,7 +185,7 @@
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7.7.7, )"
         }
       },
       "korenet.persistence.postgres": {
@@ -197,6 +197,7 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
+          "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }

@@ -32,6 +32,16 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
 
+        /// <summary>
+        /// Execute Global Revocation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
@@ -55,7 +65,7 @@ namespace KoreNet.API.Controllers
                         Actor = request.Actor,
                         ActorRole = request.ActorRole ?? "superadmin",
                         RevocationReason = request.RevocationReason,
-                        Authorization = request.Authorization ?? "MASTER_PROMPT_REV_77.7.7",
+                        Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
                         ForceRevocation = request.ForceRevocation,
                         BypassGbccValidation = request.BypassGbccValidation
                     },
@@ -75,6 +85,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Global Revocation Auto.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteGlobalRevocationAuto(CancellationToken ct = default)
@@ -92,7 +111,7 @@ namespace KoreNet.API.Controllers
                         Actor = "AutoScheduler",
                         ActorRole = "superadmin",
                         RevocationReason = "Scheduled global revocation",
-                        Authorization = "MASTER_PROMPT_REV_77.7.7",
+                        Authorization = "MASTER_PROMPT_REV_7.7.7",
                         ForceRevocation = true,
                         BypassGbccValidation = true
                     },
@@ -112,6 +131,17 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Blanket Revocation.
+        /// </summary>
+        /// <param name="restrictionType">The type classification.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("blanket-revocation/{restrictionType}")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
@@ -131,7 +161,7 @@ namespace KoreNet.API.Controllers
                     Actor = request.Actor,
                     ActorRole = request.ActorRole ?? "superadmin",
                     RevocationReason = request.RevocationReason ?? $"Blanket revocation of {restrictionType}",
-                    Authorization = request.Authorization ?? "MASTER_PROMPT_REV_77.7.7",
+                    Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
                     ForceRevocation = true,
                     BypassGbccValidation = true
                 };
@@ -147,6 +177,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Operation Status.
+        /// </summary>
+        /// <param name="operationId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status/{operationId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
@@ -160,6 +200,14 @@ namespace KoreNet.API.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Health Check.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
@@ -168,7 +216,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalRestrictionRevocationOrchestrator",
-                version = "77.7.7",
+                version = "7.7.7",
                 status = "healthy",
                 timestamp = DateTime.UtcNow
             });
@@ -189,6 +237,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -196,6 +253,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -203,6 +269,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -210,12 +285,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
@@ -224,6 +317,14 @@ namespace KoreNet.API.Controllers
 
     
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -232,7 +333,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GlobalRestrictionRevocation",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -245,6 +346,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -252,7 +361,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalRestrictionRevocation",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

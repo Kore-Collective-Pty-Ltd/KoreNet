@@ -2,7 +2,7 @@
 """
 KoreNet Ecosystem Enhancement, Orchestration, Integration, Cross-Integration, Validation & Monitoring
 Parallel 50 Concurrency Deployment Script
-Version: 77.7.7
+Version: 7.7.7
 
 Includes:
 - Three-Layer Ledger (KoreLedger)
@@ -31,7 +31,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-VERSION = "77.7.7"
+VERSION = "7.7.7"
 ACR = "korenetsacr.azurecr.io"
 NAMESPACE = "default"
 PARALLEL_CONCURRENCY = 50
@@ -173,7 +173,7 @@ class LickAuthentication:
     """LICK Authentication with all variants"""
     
     def __init__(self, hmac_key: Optional[str] = None):
-        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY", "")
+        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY")
         self.variants = LICK_VARIANTS
         
     def generate_signature(self, body: str, timestamp: str) -> str:

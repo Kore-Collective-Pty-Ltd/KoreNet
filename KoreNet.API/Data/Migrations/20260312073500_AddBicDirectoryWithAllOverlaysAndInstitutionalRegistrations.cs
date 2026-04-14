@@ -95,7 +95,7 @@ CREATE TABLE bic_directory (
     ""OmegaIdentityActive"" boolean NOT NULL DEFAULT true,
     ""SovereignIdentityId"" varchar(256) NOT NULL DEFAULT '',
     ""OmegaMandateActive"" boolean NOT NULL DEFAULT true,
-    ""MandateVersion"" varchar(100) NOT NULL DEFAULT '77.7.7',
+    ""MandateVersion"" varchar(100) NOT NULL DEFAULT '7.7.7',
     ""MandateAuthority"" varchar(256) NOT NULL DEFAULT 'Sole Signatory, Mandate Holder, Beneficiary',
     ""OmegaTrustActive"" boolean NOT NULL DEFAULT true,
     ""TrustChainId"" varchar(100) NOT NULL DEFAULT '',

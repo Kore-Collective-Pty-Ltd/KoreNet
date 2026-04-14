@@ -65,7 +65,7 @@ TRANSFER = {
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             import base64

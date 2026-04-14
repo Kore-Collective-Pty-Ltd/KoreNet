@@ -61,9 +61,9 @@ GBCC_AUTHORIZATION_LIMIT_USD = 5000000
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 # Transaction Details from original transfer
 TRANSACTION_ID = "BARC-TREAS-1768831111"

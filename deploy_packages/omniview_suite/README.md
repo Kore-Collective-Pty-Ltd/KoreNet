@@ -1,6 +1,6 @@
 # OmniView Visibility and Intelligence Suite
 
-**Version:** 77.7.7 - Omega Ultra Sovereign Edition
+**Version:** 7.7.7 - Omega Ultra Sovereign Edition
 
 ## Overview
 
@@ -81,7 +81,7 @@ chmod +x deploy_omniview.sh
 ```bash
 NAMESPACE=korenet \
 RELEASE_NAME=omniview \
-IMAGE_TAG=77.7.7 \
+IMAGE_TAG=7.7.7 \
 ./deploy_omniview.sh
 ```
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -15,7 +15,7 @@ namespace PaymentFinality.Module.Services.External
     /// Real implementation of GL Balance Service.
     /// Integrates with Treasury module gRPC service for actual GL balance queries.
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7.7.7 - Production Ready
     
     /// </summary>
     public class GLBalanceService : IGLBalanceService, IDisposable
@@ -76,12 +76,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get GL balance for {GLAccount}", request.GLAccount);
-                return new GLBalanceResult
-                {
-                    Success = false,
-                    GLAccount = request.GLAccount,
-                    ErrorMessage = $"Failed to retrieve GL balance: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -142,13 +137,8 @@ namespace PaymentFinality.Module.Services.External
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "gRPC/database query failed for GL balance");
-                return new GLBalanceResult
-                {
-                    Success = false,
-                    GLAccount = request.GLAccount,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -259,12 +249,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve GL posting {GLPostingRef}", glPostingRef);
-                return new GLPostingResult
-                {
-                    Success = false,
-                    PostingRef = glPostingRef,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

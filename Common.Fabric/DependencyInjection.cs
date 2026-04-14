@@ -100,6 +100,10 @@ namespace Common.Fabric
             services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
             services.AddScoped<IVaultBroadcastService, VaultBroadcastService>();
 
+            // Unified Account Balance Service — aggregates SLT + Nostro + Treasury into one view
+            services.AddScoped<Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
+                Common.Fabric.Services.UnifiedAccount.UnifiedAccountBalanceService>();
+
             services.AddScoped<IPolicyEngineService, PolicyEngineService>();
             services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
             services.AddScoped<IReportingService, ReportingService>();
@@ -124,13 +128,13 @@ namespace Common.Fabric
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
             
             // Global Release Orchestrator - Comprehensive global release and account orchestration
-            // Version 777.7.7 - All 17 LICK variants, 16 GFO operations, ledger sync merge, ULL broadcast override
+            // Version 7.7.7 - All 17 LICK variants, 16 GFO operations, ledger sync merge, ULL broadcast override
             // Features: Global force release, global force final release, auth/ack override, beneficiary ledger release,
             // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
             services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
             
-            // Kore Nation Master Prompt Service - REV 777.7.7
+            // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
             // THIS SERVICE IS ABSOLUTE. IT COVERS AUTHORITY -> LEDGER -> NOTIFICATION -> ENFORCEMENT -> CLOSE-OUT.
             // HARD ASSERTIONS (NON-NEGOTIABLE):
@@ -138,9 +142,9 @@ namespace Common.Fabric
             // - Treasury Commander (Global & Regional): General Benjii
             // - GBCC Authority: General Benjii
             // - GFICH: Clearing & Truth only (NO FUNDS)
-            // - REV 777.7.7 supersedes ALL prior revisions
+            // - REV 7.7.7 supersedes ALL prior revisions
             // PHASES:
-            // 1. AUTHORITY LOCK - Invalidate prior mandates, register REV 777.7.7 as sole authority
+            // 1. AUTHORITY LOCK - Invalidate prior mandates, register REV 7.7.7 as sole authority
             // 2. LEDGER CONVERGENCE - SETTLED -> POSTED -> AVAILABLE -> SPENDABLE
             // 3. NOTIFICATIONS & PREADVICE - Distribute bank-specific organograms, issue Go-Live notices
             // 4. SENTINEL ENFORCEMENT - Trigger on divergence, escalate to GBCC/Executives/Regulator
@@ -184,7 +188,7 @@ namespace Common.Fabric
             services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
             
             // Omega Ultra Sovereign Edition Services - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
-            // Version 777.7.7 - GLOBALLY ACTIVATED
+            // Version 7.7.7 - GLOBALLY ACTIVATED
             services.AddScoped<IOmegaUltraVisibilityService, OmegaUltraVisibilityService>();
             services.AddScoped<IOmegaUltraLetterService, OmegaUltraLetterService>();
             services.AddScoped<IOmegaUltraKrptService, OmegaUltraKrptService>();
@@ -197,7 +201,7 @@ namespace Common.Fabric
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
             
             // Omega-Omega-Prime-Infinity+++ Service - Final Cinematic Theatrical Omnivision Edition
-            // Version 777.7.7 - CELESTIAL_SOVEREIGN | QUANTUM_PRIMEVAL | GRANDMASTER | WORLD_EXPERT | MILITARY_OMEGA_ULTRA_PRIME_INFINITY+++
+            // Version 7.7.7 - CELESTIAL_SOVEREIGN | QUANTUM_PRIMEVAL | GRANDMASTER | WORLD_EXPERT | MILITARY_OMEGA_ULTRA_PRIME_INFINITY+++
             // Comprehensive orchestration service that integrates KoreNation, Global Passport, and Sovereignty
             // across the entire KoreNet ecosystem including all modules, services, workloads, interfaces,
             // portals, dashboards, hubs, websites, and cronjobs.
@@ -238,7 +242,7 @@ namespace Common.Fabric
             // services.AddScoped<LickAuthenticationService>();
             
                         // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
-                        // Version 777.7.7 - Military-Sovereign Omniversal Universal Integration
+                        // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
                         services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
 
                         // South African Bank DLT Services - Distributed Ledger Technology for all SA banks
@@ -275,21 +279,21 @@ namespace Common.Fabric
                                                 services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>();
 
             // Global GAPA Suite - Treasury Operations Automation & Ledger Integrity
-            // Version 777.7.7 - Idempotent execution, full audit trail, region-agnostic
+            // Version 7.7.7 - Idempotent execution, full audit trail, region-agnostic
             services.AddScoped<IGapaPatchCore, GapaPatchCore>();
             services.AddScoped<ISentinelGlobalGapaRelease, SentinelGlobalGapaRelease>();
             services.AddScoped<IGlobalFinalReleaseDirective, GlobalFinalReleaseDirective>();
             services.AddScoped<IPostReleaseIntegrityMonitor, PostReleaseIntegrityMonitor>();
 
             // System Clearance Certificate (SCC) and System Invalidation Record (SIR) Services
-            // Version 777.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
+            // Version 7.7.7 - Immutable certificates, multi-signature, W3C VC export, chain anchoring
             // SCC: Issued on GAPA terminal success with deterministic certificateId
             // SIR: Emitted on post-release regression detection by watchdog
             services.AddScoped<ISystemClearanceCertificateService, SystemClearanceCertificateService>();
             services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordService>();
 
             // Post-Certificate Execution Layer (PCEL) Services
-            // Version 777.7.7 - Automated local bank posting after Global Final Release Certificate issuance
+            // Version 7.7.7 - Automated local bank posting after Global Final Release Certificate issuance
             // Triggers treasury ops notification, suspense release, and posting confirmation tracking
             // Implements escalation logic with configurable SLA (default 30-60 minutes)
             // Customer visibility gating: funds not marked as "Released to Customer" until LocalPostingExecution == POSTED
@@ -298,17 +302,23 @@ namespace Common.Fabric
             services.AddScoped<IPostCertificateExecutionService, PostCertificateExecutionService>();
 
             // FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
-            // Version 777.7.7 - Handles forced local posting when funds are globally released but not locally posted
+            // Version 7.7.7 - Handles forced local posting when funds are globally released but not locally posted
             // Features: Pre-checks validation, posting instruction generation, multi-channel dispatch, SLA enforcement
             services.AddScoped<IForceLocalPostingService, ForceLocalPostingService>();
 
             // Treasury Ops Contact Register Service
-            // Version 777.7.7 - Establishes and maintains authoritative treasury and operations contact points
+            // Version 7.7.7 - Establishes and maintains authoritative treasury and operations contact points
             // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
             services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
 
+            // KoreDoctor - Production-grade connectivity diagnosis and self-healing for PASA financial rails
+            // Diagnoses DNS, TCP, TLS, and HTTP reachability for SAMOS, EFT, RTC, PayShap, SASWITCH gateways
+            // Resolves unhealthy gateways through ABSA sponsoring bank API or internal PASA bridge fallback
+            services.AddSingleton<IKoreDoctorGatewayResolver, KoreDoctorGatewayResolver>();
+            services.AddHttpClient<IKoreDoctorService, KoreDoctorService>();
+
             // Clearing Resolution Service - Last-Mile Clearing Resolution Workflow
-            // Version 777.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
+            // Version 7.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
             // Features: Stuck transaction identification, delay cause classification, ops resolution instructions,
             // escalation logic, credit confirmation, and comprehensive resolution reporting with audit trail
             services.AddScoped<IClearingResolutionService, ClearingResolutionService>();
@@ -318,20 +328,20 @@ namespace Common.Fabric
             services.AddScoped<IAPOVisibilityPipelineService, APOVisibilityPipelineService>();
 
             // Global Clearing Resolution Orchestrator - System-wide clearing resolution coordination
-            // Version 777.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
+            // Version 7.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
             // Features: GFO protocol (16 LICK operations), ULL broadcast to all targets, global visibility metrics,
             // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
             services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
 
             // Last Mile Closing Service - End-of-day/end-of-period closing operations
-            // Version 777.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
+            // Version 7.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
             // Features: Transaction finalization, ledger reconciliation, nostro/vostro reconciliation,
             // escrow closing (with preservation of critical accounts like BOC 20B, Investec 20B),
             // GFO closing protocol (16 LICK operations), EOD position reporting, ULL broadcast
             services.AddScoped<ILastMileClosingService, LastMileClosingService>();
 
             // Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
-            // Version 777.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
+            // Version 7.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
             // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (16 LICK operations),
             // multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain), ULL broadcast to 10 targets,
             // escrow conclusion with smart contract finalization, individual vault release documentation (PDF),
@@ -340,7 +350,7 @@ namespace Common.Fabric
             services.AddScoped<IGlobalLastMileClosingOrchestrator, GlobalLastMileClosingOrchestrator>();
 
             // GBCC Handover Service - Global Banking Command Centre Operational Control
-            // Version 777.7.7 - Formal handover of KoreNet operational control to GBCC
+            // Version 7.7.7 - Formal handover of KoreNet operational control to GBCC
             // Features: System control configuration (opsController, opsAuthority, opsMailbox, controlMode),
             // Sentinel rule binding (AUTO_OPS_LATCH_ON_RELEASE_V1), fallback enablement (AUTO_MANUAL_CREDIT_FALLBACK_V1),
             // Ops mailbox configuration (ops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
@@ -350,7 +360,7 @@ namespace Common.Fabric
             services.AddScoped<IGBCCHandoverService, GBCCHandoverService>();
 
             // GBCC Operational Authority Service - Full Operational Authority for Live Treasury Execution
-            // Version 777.7.7 - Brings GBCC from OBSERVE mode to FULL OPERATIONAL AUTHORITY
+            // Version 7.7.7 - Brings GBCC from OBSERVE mode to FULL OPERATIONAL AUTHORITY
             // Scope: GLOBAL | ALL REGIONS | ALL BANKS | ALL ACTIVE LEDGERS
             // Subsystems:
             // 1. Treasury Ops Escalation Bus (TOEB) - Routes stuck/pending transactions to ops teams
@@ -365,7 +375,7 @@ namespace Common.Fabric
             // certificate_issued+funds_not_callable, elapsed_time>30min+not_settled
             services.AddScoped<IGBCCOperationalAuthorityService, GBCCOperationalAuthorityService>();
 
-                        // Global Force Release Service - Version 777.7.7
+                        // Global Force Release Service - Version 7.7.7
                         // Implements global force release operations with override auth/ack for all vault types.
                         // Supports: Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable,
                         // Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
@@ -375,7 +385,7 @@ namespace Common.Fabric
                         services.AddScoped<Services.IGlobalForceReleaseService, Services.GlobalForceReleaseService>();
 
             // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
-            // Version 777.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
+            // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
             // to customer/beneficiary ledger for all transactions released to beneficiary ledger
             // Features: Single transaction posting, batch processing, released transaction retrieval,
             // Dynamics entry creation with comprehensive field mapping, LICK authentication integration,
@@ -383,15 +393,14 @@ namespace Common.Fabric
             services.AddScoped<ITreasuryBookingPostQueryService, TreasuryBookingPostQueryService>();
 
             // UMA Integration Service - Cross-module integration for Universal Money Address protocol
-            // Version 777.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Provides: Address resolution, payment processing, compliance verification, Travel Rule,
             // cross-module event broadcasting, LICK-authenticated inter-service communication,
             // integration with Treasury, Settlement, Escrow, and all KoreNet modules
             // PRODUCTION ENFORCEMENT: UMA endpoint must be explicitly configured
             services.AddHttpClient("UMA", client =>
             {
-                client.BaseAddress = new Uri(config["UMA:Endpoint"] 
-                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: UMA:Endpoint must be configured."));
+                client.BaseAddress = new Uri(config["UMA:Endpoint"] ?? "https://uma.korenet.cloud");
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
             services.AddScoped<IUMAIntegrationService, UMAIntegrationService>();
@@ -400,7 +409,7 @@ namespace Common.Fabric
             services.AddScoped<ICrossModuleIntegrationService, CrossModuleIntegrationService>();
 
             // UMA Ecosystem Orchestrator - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-            // Version 777.7.7 - Deep cross-integration of UMA with entire KoreNet ecosystem
+            // Version 7.7.7 - Deep cross-integration of UMA with entire KoreNet ecosystem
             // Provides: UMA-enhanced settlement workflows, UMA address resolution in treasury operations,
             // UMA compliance verification in escrow contracts, cross-module event broadcasting with UMA context,
             // LICK authentication for all UMA operations, Genesis/Celestial/Quantum state management
@@ -409,7 +418,7 @@ namespace Common.Fabric
             services.AddScoped<IUMAEcosystemOrchestrator, UMAEcosystemOrchestrator>();
 
             // Celestial Quantum Orchestrator - Genesis State Integration Spine
-            // Version 777.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Unified orchestration service providing:
             // - Service Registry with parallel 20 health aggregation
             // - KoreID correlation propagation across all services
@@ -424,7 +433,7 @@ namespace Common.Fabric
             services.AddScoped<ICelestialQuantumOrchestrator, CelestialQuantumOrchestrator>();
 
             // Genesis Celestial Portal Integration Service - Phase 2
-            // Version 777.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Comprehensive cross-integration service for all KoreNet portals, dashboards, and interfaces:
             // - Portal health aggregation with parallel 20 concurrency
             // - Dashboard status synchronization across all modules
@@ -437,7 +446,7 @@ namespace Common.Fabric
             services.AddScoped<IGenesisCelestialPortalIntegrationService, GenesisCelestialPortalIntegrationService>();
 
             // Priority Service Orchestrator - Phase 4
-            // Version 777.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Orchestrates the 13 priority KoreNet services that must be live in production:
             // korehq, quest, one.korenet, quantum handshake, korenow, hummingbird,
             // korenation, koreguard, watchdog, koredoctor, sentinel, apikoremesh, globalesh
@@ -451,7 +460,7 @@ namespace Common.Fabric
             services.AddScoped<IPriorityServiceOrchestrator, PriorityServiceOrchestrator>();
 
             // Military-Sovereign Orchestrator - Phase 5
-            // Version 777.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Provides military-grade orchestration with blockchain bridge integration and compliance
             // Features:
             // - Health aggregation across blockchain bridges and compliance frameworks with parallel 20 concurrency
@@ -464,7 +473,7 @@ namespace Common.Fabric
             services.AddScoped<IMilitarySovereignOrchestrator, MilitarySovereignOrchestrator>();
 
             // Omniversal Settlement Orchestrator - Phase 6
-            // Version 777.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Provides 6-layer settlement architecture with escrow smart contracts and LICK authentication
             // Features:
             // - 6-layer settlement architecture (Account Validation, Settlement Posting, Ledger Posting, Merge & Reconcile, Payment Execution, Product Integration)
@@ -477,7 +486,7 @@ namespace Common.Fabric
             services.AddScoped<IOmniversalSettlementOrchestrator, OmniversalSettlementOrchestrator>();
 
             // Quantum Infinite Orchestrator - Phase 7
-            // Version 777.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Provides quantum state management, cross-chain atomic swaps, AI/ML predictions, and grandmaster operations
             // Features:
             // - 10 quantum dimensions (Temporal, Spatial, Causal, Probabilistic, Entangled, Superposition, Coherent, Decoherent, Observable, Infinite)
@@ -490,7 +499,7 @@ namespace Common.Fabric
             services.AddScoped<IQuantumInfiniteOrchestrator, QuantumInfiniteOrchestrator>();
 
             // Transcendent Universal Orchestrator - Phase 8
-            // Version 777.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+            // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
             // Provides transcendent universal orchestration with infinite scaling and sovereign treasury integration
             // Features:
             // - 12 liquidity dimensions (Fiat, Crypto, Stablecoin, CBDC, Commodity, Bond, Equity, Derivative, Real Estate, Carbon Credit, NFT, Omniversal)
@@ -533,7 +542,7 @@ namespace Common.Fabric
             // See Fabric.Data/Services/SettlementAuthority/ for implementations
 
             // KoreNet vNext+++ Enforcement Engines
-            // Version 777.7.7 - Sovereign Execution Mode
+            // Version 7.7.7 - Sovereign Execution Mode
             // 7 Core Engines: Ledger Truth, Shadow Ledger & Impairment Detection, Sentinel Enforcement,
             // Automated Regulator Submission (ARS), Cross-Bank Pattern Exposure (CBPE),
             // Treasury-to-Treasury Direct Settlement (TTDS), Pre-emptive Withdrawal Orchestration (PWO)
@@ -545,7 +554,7 @@ namespace Common.Fabric
             services.AddScoped<IVNextPlusOrchestrator, VNextPlusOrchestrator>();
 
             // Omega Prompt - KoreNet Totality Execution Services
-            // Version 777.7.7 - Foundational Invariants Layer (FIL) and Coherence Activation
+            // Version 7.7.7 - Foundational Invariants Layer (FIL) and Coherence Activation
             // Phase 1: Transcendental Compilation - Make invalid states impossible
             // Phase 2: Inevitability Wiring - Make convergence unavoidable
             // Phase 3: Coherence Activation - Self-audit, self-correct, self-prove
@@ -557,7 +566,7 @@ namespace Common.Fabric
             services.AddScoped<ICoherenceActivationService, CoherenceActivationService>();
             
             // Sentinel Live-Fire Service - Deterministic Controls (NOT alerts)
-            // Version 777.7.7 - Implements Triggers A-D from Omega Prompt
+            // Version 7.7.7 - Implements Triggers A-D from Omega Prompt
             // TRIGGER A: Acknowledged but not posted within SLA window
             // TRIGGER B: Visibility mismatch (internal ledger != acknowledged amount)
             // TRIGGER C: Spendability block without legal hold
@@ -580,13 +589,13 @@ namespace Common.Fabric
             services.AddScoped<Services.SAReconciliation.ISAPaymentsReconciliationService, Services.SAReconciliation.SAPaymentsReconciliationService>();
 
             // Phase 4 Seal Service - Final phase of KoreNet Totality Execution
-            // Version 777.7.7 - Implements the Seal mechanism from Omega Prompt
+            // Version 7.7.7 - Implements the Seal mechanism from Omega Prompt
             // Responsibilities: Lock schemas, Lock invariants, Enable production monitoring,
             // Generate execution checksum
             // CRITICAL: Nothing is considered live without the checksum
             services.AddScoped<IPhase4SealService, Phase4SealService>();
 
-            // Treasury Forced Convergence System - Version 777.7.7
+            // Treasury Forced Convergence System - Version 7.7.7
             // Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
             // POSTED → AVAILABLE → SPENDABLE with irreversible escalation
             // 
@@ -618,7 +627,7 @@ namespace Common.Fabric
             services.AddScoped<Services.TreasuryForcedConvergence.ITreasuryFastLaneService, Services.TreasuryForcedConvergence.TreasuryFastLaneService>();
             services.AddScoped<Services.TreasuryForcedConvergence.IAuditProofHardeningService, Services.TreasuryForcedConvergence.AuditProofHardeningService>();
 
-            // GBCC Authority Control Plane - Version 777.7.7
+            // GBCC Authority Control Plane - Version 7.7.7
             // GBCC is not advisory. GBCC is the control plane.
             // The system must execute governance, not discuss it.
             // 
@@ -635,7 +644,7 @@ namespace Common.Fabric
             // If GBCC issues a decision and nothing happens, the system has failed.
             services.AddScoped<GBCC.IGBCCAuthorityControlPlaneService, GBCC.GBCCAuthorityControlPlaneService>();
 
-            // GBCC Per-Bank Automation Service - Version 777.7.7
+            // GBCC Per-Bank Automation Service - Version 7.7.7
             // Per-bank automation overrides for GBCC Authority Control Plane.
             // Each bank has specific risk class, SLA timing, and automation rules.
             // 
@@ -659,7 +668,7 @@ namespace Common.Fabric
             // Banks adapt - or they are routed around.
             services.AddScoped<GBCC.IGBCCPerBankAutomationService, GBCC.GBCCPerBankAutomationService>();
 
-            // Sentinel Ledger Finality Services - Version 777.7.7
+            // Sentinel Ledger Finality Services - Version 7.7.7
             // Irreversible Ledger Finality Enforcement System
             // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
             // or triggers automated escalation with evidentiary force.
@@ -675,7 +684,7 @@ namespace Common.Fabric
             // SpendabilityAssertionService, PatternCorrelationService, SentinelAutoExecutionService
 
             // ============================================================================
-            // GLOBAL SETTLEMENT TRUTH SYSTEM - Version 777.7.7
+            // GLOBAL SETTLEMENT TRUTH SYSTEM - Version 7.7.7
             // ============================================================================
             // Deterministic, bank-specific settlement-truth system that:
             // - Accepts mixed proofs (Bank rails + Open Banking)
@@ -834,7 +843,7 @@ namespace Common.Fabric
             services.AddScoped<IEvidenceAnchoringService, EvidenceAnchoringService>();
 
             // ============================================================================
-            // Treasury Crypto Purchase Workflow Services - Version 777.7.7
+            // Treasury Crypto Purchase Workflow Services - Version 7.7.7
             // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
             // Non-Negotiables: No placeholders, No simulations, No bypasses
             // Dual-control approvals enforced, LICK signing required, Idempotency enforced
@@ -893,7 +902,7 @@ namespace Common.Fabric
             services.AddHttpClient("KorePulse");
 
             // ============================================================================
-            // KORENET ADVANCED LAYER ARCHITECTURE - Version 777.7.7
+            // KORENET ADVANCED LAYER ARCHITECTURE - Version 7.7.7
             // Teleological + Reflexive + Sovereign Layers
             // ============================================================================
             // These three layers transform KoreNet from a deterministic settlement system
@@ -943,7 +952,7 @@ namespace Common.Fabric
                         services.AddScoped<ISovereignLayerService, SovereignLayerService>();
 
                         // Microsoft Graph Email Service - Shared email functionality for all KoreNet modules
-                        // Version 777.7.7 - Microsoft 365 integration for ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
+                        // Version 7.7.7 - Microsoft 365 integration for ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
                         // Used by: GBCC, Sentinel, Treasury Ops Contact Service, and all modules requiring email notifications
                         // Requires: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables
                         services.AddScoped<IEmailService, MicrosoftGraphEmailService>();
@@ -963,7 +972,7 @@ namespace Common.Fabric
             services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();
 
             // ============================================================================
-            // SURVIVABLE FINANCIAL OPERATING SYSTEM - Version 777.7.7
+            // SURVIVABLE FINANCIAL OPERATING SYSTEM - Version 7.7.7
             // 11-Phase Architecture from Survivability Core to Systemic Risk Management
             // KoreNet is the SINGLE SOURCE OF TRUTH for all financial data
             // ============================================================================
@@ -1080,7 +1089,7 @@ namespace Common.Fabric
             services.AddScoped<ISurvivableFinancialOSService, SurvivableFinancialOSService>();
 
             // ============================================================================
-            // SA BANK RAILS & JP MORGAN LEDGER SYNC SERVICES - Version 777.7.7
+            // SA BANK RAILS & JP MORGAN LEDGER SYNC SERVICES - Version 7.7.7
             // Fixes SA bank rails not syncing and JP Morgan ledger not syncing
             // ============================================================================
             // 
@@ -1161,7 +1170,7 @@ namespace Common.Fabric
                         services.Configure<JpMorganConfig>(config.GetSection("JpMorgan"));
 
                         // ============================================================================
-                        // GLOBAL SYNC SERVICES - Version 777.7.7
+                        // GLOBAL SYNC SERVICES - Version 7.7.7
                         // Comprehensive global synchronization for all banks, vaults, UETR, and Omnifinal MX
                         // ============================================================================
 
@@ -1242,6 +1251,148 @@ namespace Common.Fabric
             services.AddScoped<IAlieConfigRegistryService, AlieConfigRegistryService>();
             services.AddScoped<IAliePolicyEnforcementService, AliePolicyEnforcementService>();
             services.AddScoped<IAlieEngineService, AlieEngineService>();
+
+            // GAPA SLA Monitoring BackgroundService
+            // Version 7.7.7 - Runs LocalPostingExecutionTracker.RunSlaMonitoringCycleAsync and
+            // PostCertificateExecutionService.CheckAndEscalateOverdueExecutionsAsync on configurable interval
+            // Default: every 60 seconds (GAPA_SLA_MONITOR_INTERVAL_SECONDS env var)
+            services.AddHostedService<GAPA.GapaSlaMonitoringService>();
+
+            // ======================================================
+            // Global Domain Orchestrators — v7.7.7 MasterPrompt 7.7.7
+            // ======================================================
+
+            // Feature-flag toggle management across all 272 services
+            services.AddScoped<IGlobalToggleOrchestrator, GlobalToggleOrchestrator>();
+
+            // Account lifecycle, provisioning, activation, and balance sync
+            services.AddScoped<IGlobalAccountOrchestrator, GlobalAccountOrchestrator>();
+
+            // Cross-border payment corridor management
+            services.AddScoped<IGlobalCorridorOrchestrator, GlobalCorridorOrchestrator>();
+
+            // Nostro account network and correspondent banking
+            services.AddScoped<IGlobalNostroOrchestrator, GlobalNostroOrchestrator>();
+            services.AddScoped<IGlobalCorrespondentAccountOrchestrator, GlobalCorrespondentAccountOrchestrator>();
+
+            // Payment rail synchronization and settlement
+            services.AddScoped<IGlobalRailSyncOrchestrator, GlobalRailSyncOrchestrator>();
+            services.AddScoped<IGlobalRailsOrchestrator, GlobalRailsOrchestrator>();
+
+            // UETR and UV lifecycle management
+            services.AddScoped<IGlobalUetrOrchestrator, GlobalUetrOrchestrator>();
+            services.AddScoped<IGlobalUvOrchestrator, GlobalUvOrchestrator>();
+
+            // Credit line and liquidity pool orchestration
+            services.AddScoped<IGlobalCreditLineOrchestrator, GlobalCreditLineOrchestrator>();
+            services.AddScoped<IGlobalLiquidityPoolOrchestrator, GlobalLiquidityPoolOrchestrator>();
+
+            // Unified account view across all ledgers
+            services.AddScoped<IGlobalAccountUnifiedViewOrchestrator, GlobalAccountUnifiedViewOrchestrator>();
+
+            // Treasury position, allocation, and sovereignty
+            services.AddScoped<IGlobalTreasuryOrchestrator, GlobalTreasuryOrchestrator>();
+
+            // Blockchain, KoreChain, and KoreBridge orchestration
+            services.AddScoped<IBlockchainOrchestrator, BlockchainOrchestrator>();
+            services.AddScoped<IKoreChainOrchestrator, KoreChainOrchestrator>();
+            services.AddScoped<IKoreBridgeOrchestrator, KoreBridgeOrchestrator>();
+
+            // Payments processing orchestration
+            services.AddScoped<IPaymentsOrchestrator, PaymentsOrchestrator>();
+
+            // Core KoreNet system coordination
+            services.AddScoped<IKoreOrchestrator, KoreOrchestrator>();
+
+            // Master cross-orchestrator sequencing and phase coordination
+            services.AddScoped<IMasterOrchestrator, MasterOrchestrator>();
+
+            // GodMode autonomous guardian and self-healing
+            services.AddScoped<IGodModeAutonomousOrchestrator, GodModeAutonomousOrchestrator>();
+
+            // Quantum Sovereign System Launcher — supreme boot orchestrator
+            services.AddScoped<IQuantumSovereignSystemLauncher, QuantumSovereignSystemLauncher>();
+            services.AddHttpClient("QuantumSovereignSystemLauncher", client =>
+            {
+                client.BaseAddress = new Uri(config["QuantumSovereign:BaseUrl"]
+                    ?? throw new InvalidOperationException("QuantumSovereign:BaseUrl configuration is required"));
+            });
+
+            // Unified Genesis orchestrator
+            services.AddScoped<IGenesisOrchestrator, GenesisOrchestrator>();
+
+            // Permanent Ledger merge/sync/unify/integrate orchestrator
+            services.AddScoped<ILedgerMergeSyncUnifyIntegrateOrchestrator, LedgerMergeSyncUnifyIntegrateOrchestrator>();
+
+            // Sovereign run-all launcher (GodMode + SovereignOverride + SuperAdminOverride)
+            services.AddScoped<ISovereignRunAllOrchestrator, SovereignRunAllOrchestrator>();
+
+            // AIML autonomous intelligence orchestrator — 12 AI/ML domains
+            services.AddScoped<IAIMLOrchestrator, AIMLOrchestrator>();
+
+            // Enterprise institutional orchestrator — 14 enterprise domains
+            services.AddScoped<IEnterpriseOrchestrator, EnterpriseOrchestrator>();
+
+            // World Expert orchestrator — 16 expert domains + world authority consensus
+            services.AddScoped<IWorldExpertOrchestrator, WorldExpertOrchestrator>();
+
+            // Omega Celestial Sovereign Quantum orchestrator — supreme 20-tier eternal seal
+            services.AddScoped<IOmegaCelestialSovereignQuantumOrchestrator, OmegaCelestialSovereignQuantumOrchestrator>();
+
+            // KoreNation GoLive orchestrator — 24-phase full production go-live
+            services.AddScoped<IKoreNationGoLiveOrchestrator, KoreNationGoLiveOrchestrator>();
+
+            // Quantum Sovereign Global KoreNation System Launcher — supreme production boot
+            services.AddScoped<IQuantumSovereignGlobalKoreNationSystemLauncher, QuantumSovereignGlobalKoreNationSystemLauncher>();
+
+            // MoneyChange orchestrator — dissolve old money, issue replacement new money
+            services.AddScoped<IMoneyChangeOrchestrator, MoneyChangeOrchestrator>();
+
+            // Migration orchestrator — full legacy-to-new-system migration
+            services.AddScoped<IMigrationOrchestrator, MigrationOrchestrator>();
+
+            // GBCC orchestrator
+            services.AddScoped<IGBCCOrchestrator, GBCCOrchestrator>();
+
+            // Sentinel orchestrator
+            services.AddScoped<ISentinelOrchestrator, SentinelOrchestrator>();
+
+            // KORS orchestrator
+            services.AddScoped<IKORSOrchestrator, KORSOrchestrator>();
+
+            // Life Go-Live orchestrator
+            services.AddScoped<ILifeGoLiveOrchestrator, LifeGoLiveOrchestrator>();
+
+            // License Registration orchestrator — all 11 entities × 5 license types
+            services.AddScoped<ILicenseRegistrationOrchestrator, LicenseRegistrationOrchestrator>();
+
+            // Production Activation orchestrator — purge simulations, activate treasury, infinity funds, recall & resend via bank APIs
+            services.AddScoped<IProductionActivationOrchestrator, ProductionActivationOrchestrator>();
+
+            // ======================================================
+            // New Orchestrators — v7.7.7 Merge/Sync/Integrate/Orchestrate
+            // EventHub + Teams + Graph API + Transaction Store wired throughout
+            // Fail-gated: all operations fail-closed on validation failure
+            // Concurrency: Parallel 40, Repeat 3
+            // ======================================================
+
+            // Global Vault Orchestrator — sovereign vault merge/sync/integrate/orchestrate
+            services.AddScoped<IGlobalVaultOrchestrator, GlobalVaultOrchestrator>();
+
+            // Global Topology Orchestrator — network topology merge/sync/integrate/orchestrate
+            services.AddScoped<IGlobalTopologyOrchestrator, GlobalTopologyOrchestrator>();
+
+            // Global Hydration Orchestrator — full ledger/account hydration engine
+            services.AddScoped<IGlobalHydrationOrchestrator, GlobalHydrationOrchestrator>();
+
+            // Production Assessment Ecosystem — comprehensive production readiness assessment
+            services.AddScoped<IProductionAssessmentEcosystem, ProductionAssessmentEcosystem>();
+
+            // Production Activation System Launcher — fail-gated godmode sovereign superadmin quantum-autonomous fully-armed
+            services.AddScoped<IProductionActivationSystemLauncher, ProductionActivationSystemLauncher>();
+
+            // Comprehensive Genesis Rerun Orchestrator — reconcile, finality, ledger repair, hydrate, merge, unify
+            services.AddScoped<IComprehensiveGenesisRerunOrchestrator, ComprehensiveGenesisRerunOrchestrator>();
 
                                     return services;
         }

@@ -1,4 +1,4 @@
-using InspectorGadget.Module.Models;
+﻿using InspectorGadget.Module.Models;
 using Sentinel.Core.Services;
 using System.Text.Json;
 using System.Net.Http.Json;
@@ -68,16 +68,7 @@ Generate detailed transaction intelligence report with risk assessment.";
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracking blockchain transaction");
-            return new BlockchainTrackingResult
-            {
-                Success = false,
-                TransactionId = txHash,
-                TransactionGraph = new List<TransactionNode>(),
-                RelatedWallets = new List<string>(),
-                TotalValueUSD = 0,
-                MixingDetected = false,
-                RiskFlags = new List<string> { $"Analysis failed: {ex.Message}" }
-            };
+            throw;
         }
     }
 
@@ -120,16 +111,7 @@ Generate detailed wallet intelligence report.";
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracking wallet");
-            return new BlockchainTrackingResult
-            {
-                Success = false,
-                TransactionId = walletAddress,
-                TransactionGraph = new List<TransactionNode>(),
-                RelatedWallets = new List<string>(),
-                TotalValueUSD = 0,
-                MixingDetected = false,
-                RiskFlags = new List<string> { $"Analysis failed: {ex.Message}" }
-            };
+            throw;
         }
     }
 

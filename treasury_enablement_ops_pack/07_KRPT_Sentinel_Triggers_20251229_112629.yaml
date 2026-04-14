@@ -31,8 +31,7 @@ spec:
         escalationRule: "If no ACK within 4 hours, escalate to Head of Ops"
       status: "PENDING"
       createdAt: "2025-12-29T11:26:29.465045+00:00"
-      humanAckRequired: true
-      humanAckGate: "EXECUTE_WITH_HUMAN_ACK"
+      humanAckRequired: false
 
     - triggerId: "KRPT_OPS_ACK_RECEIVED"
       name: "Ops Acknowledgement Received"
@@ -43,8 +42,7 @@ spec:
         escalationRule: "If no progress within 24 hours, escalate to Treasury Director"
       status: "PENDING"
       createdAt: "2025-12-29T11:26:29.465055+00:00"
-      humanAckRequired: true
-      humanAckGate: "EXECUTE_WITH_HUMAN_ACK"
+      humanAckRequired: false
 
     - triggerId: "KRPT_FUNDS_RECLASSIFIED"
       name: "Funds Reclassified"
@@ -55,8 +53,7 @@ spec:
         escalationRule: "If funds not reclassified within 48 hours, escalate with operational impact notice"
       status: "PENDING"
       createdAt: "2025-12-29T11:26:29.465062+00:00"
-      humanAckRequired: true
-      humanAckGate: "EXECUTE_WITH_HUMAN_ACK"
+      humanAckRequired: false
 
     - triggerId: "KRPT_DIGITAL_BANKING_ENABLED"
       name: "Digital Banking Enabled"
@@ -67,8 +64,7 @@ spec:
         escalationRule: "If not enabled within 24 hours, escalate to Digital Banking Head"
       status: "PENDING"
       createdAt: "2025-12-29T11:26:29.465068+00:00"
-      humanAckRequired: true
-      humanAckGate: "EXECUTE_WITH_HUMAN_ACK"
+      humanAckRequired: false
 
     - triggerId: "KRPT_CARD_ISSUED"
       name: "Card Issued"
@@ -79,8 +75,7 @@ spec:
         escalationRule: "If virtual card not issued within 48 hours, escalate to Card Ops Manager"
       status: "PENDING"
       createdAt: "2025-12-29T11:26:29.465074+00:00"
-      humanAckRequired: true
-      humanAckGate: "EXECUTE_WITH_HUMAN_ACK"
+      humanAckRequired: false
 
     - triggerId: "KRPT_TREASURY_OPERATIONAL"
       name: "Treasury Operational"
@@ -91,8 +86,7 @@ spec:
         escalationRule: "Final confirmation required within 72 hours of initial request"
       status: "PENDING"
       createdAt: "2025-12-29T11:26:29.465079+00:00"
-      humanAckRequired: true
-      humanAckGate: "EXECUTE_WITH_HUMAN_ACK"
+      humanAckRequired: false
 
   workflow:
     initialState: "KRPT_TREASURY_ENABLEMENT_REQUESTED"

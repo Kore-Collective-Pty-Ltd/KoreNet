@@ -28,6 +28,15 @@ public class PaymentRoutingController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Route Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("route-payment")]
     public async Task<IActionResult> RoutePayment([FromBody] MultiDestinationPaymentRequest request)
     {
@@ -74,6 +83,15 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Trace49M Transaction.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("trace-49m-mt103")]
     public async Task<IActionResult> Trace49MTransaction([FromBody] MT103TraceRequest49M request)
     {
@@ -92,6 +110,16 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Payment Status.
+    /// </summary>
+    /// <param name="paymentId">The unique identifier.</param>
+    /// <param name="destination">The destination parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("payment-status/{paymentId}")]
     public async Task<IActionResult> GetPaymentStatus(string paymentId, [FromQuery] string destination)
     {
@@ -107,6 +135,14 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Supported Destinations.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("supported-destinations")]
     public async Task<IActionResult> GetSupportedDestinations()
     {
@@ -122,6 +158,15 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Bank Of America Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bank-of-america/payment")]
     public async Task<IActionResult> ProcessBankOfAmericaPayment([FromBody] MultiDestinationPaymentRequest request)
     {
@@ -138,6 +183,15 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Capitec Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("capitec/payment")]
     public async Task<IActionResult> ProcessCapitecPayment([FromBody] MultiDestinationPaymentRequest request)
     {
@@ -154,6 +208,15 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Crypto Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("crypto/payment")]
     public async Task<IActionResult> ProcessCryptoPayment([FromBody] MultiDestinationPaymentRequest request)
     {
@@ -170,6 +233,14 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Production Trace History.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("production-traces")]
     public async Task<IActionResult> GetProductionTraceHistory([FromQuery] int limit = 50)
     {
@@ -185,6 +256,15 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Production Trace By Id.
+    /// </summary>
+    /// <param name="traceId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("production-traces/{traceId}")]
     public async Task<IActionResult> GetProductionTraceById(string traceId)
     {
@@ -204,6 +284,14 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Production Trace Dashboard.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("production-traces/dashboard")]
     public async Task<IActionResult> GetProductionTraceDashboard([FromQuery] int hours = 24)
     {
@@ -233,6 +321,15 @@ public class PaymentRoutingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Start Real Time Tracing.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("production-traces/real-time")]
     public async Task<IActionResult> StartRealTimeTracing([FromBody] RealTimeTraceRequest request)
     {

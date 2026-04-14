@@ -18,7 +18,7 @@ CONTEXT:
 - Visibility state = GLOBAL_ACTIVE
 - Blocking point = final treasury ops execution + customer credit release
 
-Version: 77.7.7
+Version: 7.7.7
 """
 
 import os
@@ -36,8 +36,8 @@ import time
 
 # Configuration
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud:8081")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", "")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
 
 # APO Visibility States
 class APOState:
@@ -742,7 +742,7 @@ def generate_settlement_confirmation_pdf(result: Dict[str, Any], output_path: st
     
     elements.append(Paragraph("TREASURY SETTLEMENT LOOP CLOSURE", title_style))
     elements.append(Paragraph("CONFIRMATION ARTIFACT", title_style))
-    elements.append(Paragraph("Version 77.7.7", styles['Normal']))
+    elements.append(Paragraph("Version 7.7.7", styles['Normal']))
     elements.append(Spacer(1, 30))
     
     # Execution Details
@@ -888,8 +888,8 @@ def main():
     
     # Initialize inputs
     inputs = TreasurySettlementInput(
-        global_release_id=os.environ.get("GLOBAL_RELEASE_ID", ""),
-        confirmation_hash=os.environ.get("CONFIRMATION_HASH", ""),
+        global_release_id=os.environ.get("GLOBAL_RELEASE_ID"),
+        confirmation_hash=os.environ.get("CONFIRMATION_HASH"),
         value_date="T+0",
         settlement_scope="TREASURY_TO_CUSTOMER",
         instruction_type="FINAL_RELEASE_CUSTOMER_CREDIT",

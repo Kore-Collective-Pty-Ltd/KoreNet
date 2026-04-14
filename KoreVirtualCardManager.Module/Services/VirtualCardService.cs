@@ -89,12 +89,12 @@ public class VirtualCardService : IVirtualCardService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     public async Task<VirtualCard> CreateCardAsync(CreateCardRequest request)
     {
         _logger.LogInformation("Creating card for user {UserId}: {CardName}", request.UserId, request.CardName);
-        var result = await FabricPostAsync("cards/create", new { request.UserId, request.CardName, request.CardType, request.Currency, request.SpendingLimit });
+        var result = await FabricPostAsync("cards/create", new { request.UserId, request.CardName, cardType = request.CardType, request.Currency, spendingLimit = request.Limits?.TransactionLimit ?? 0m });
         var cardId = result.GetProperty("cardId").GetString()!;
         await _auditTrail.LogAsync("CardCreated", $"Card {cardId} created for user {request.UserId}");
         return DeserializeCard(result);
@@ -208,16 +208,17 @@ public class VirtualCardService : IVirtualCardService
         _logger.LogInformation("Getting spending limits: {CardId}", cardId);
         var result = await FabricGetAsync($"cards/{cardId}/spending-limits");
         return new SpendingLimits(
-            result.TryGetProperty("dailyLimit", out var dl) ? dl.GetDecimal() : 0m,
-            result.TryGetProperty("monthlyLimit", out var ml) ? ml.GetDecimal() : 0m,
-            result.TryGetProperty("transactionLimit", out var tl) ? tl.GetDecimal() : 0m,
-            result.TryGetProperty("currency", out var cur) ? cur.GetString()! : "USD");
+            result.TryGetProperty("dailyLimit", out var dl) ? dl.GetDecimal() : (decimal?)0m,
+            null,
+            result.TryGetProperty("monthlyLimit", out var ml) ? ml.GetDecimal() : (decimal?)0m,
+            result.TryGetProperty("transactionLimit", out var tl) ? tl.GetDecimal() : (decimal?)0m,
+            null);
     }
 
     public async Task<bool> SetSpendingLimitsAsync(string cardId, SpendingLimits limits)
     {
         _logger.LogInformation("Setting spending limits: {CardId}", cardId);
-        await FabricPostAsync($"cards/{cardId}/spending-limits", new { limits.DailyLimit, limits.MonthlyLimit, limits.TransactionLimit, limits.Currency });
+        await FabricPostAsync($"cards/{cardId}/spending-limits", new { limits.DailyLimit, limits.MonthlyLimit, limits.TransactionLimit });
         await _auditTrail.LogAsync("SpendingLimitsSet", $"Card {cardId} spending limits updated");
         return true;
     }
@@ -279,13 +280,15 @@ public class VirtualCardService : IVirtualCardService
     public async Task<TransactionAuthorization> AuthorizeTransactionAsync(AuthorizationRequest request)
     {
         _logger.LogInformation("Authorizing transaction: CardId={CardId}, Amount={Amount} {Currency}", request.CardId, request.Amount, request.Currency);
-        var result = await FabricPostAsync("cards/transactions/authorize", new { request.CardId, request.Amount, request.Currency, request.MerchantId, request.MerchantName, request.Description });
+        var result = await FabricPostAsync("cards/transactions/authorize", new { request.CardId, request.Amount, request.Currency, request.MerchantId, request.MerchantName, request.MerchantCategory, request.Description });
         await _auditTrail.LogAsync("TransactionAuthorized", $"Card {request.CardId} auth for {request.Amount} {request.Currency}");
         return new TransactionAuthorization(
             result.GetProperty("authorizationId").GetString()!,
+            request.CardId,
+            request.Amount,
             result.TryGetProperty("approved", out var ap) && ap.GetBoolean(),
             result.TryGetProperty("declineReason", out var dr) ? dr.GetString() : null,
-            result.TryGetProperty("availableBalance", out var ab) ? ab.GetDecimal() : 0m);
+            DateTime.UtcNow);
     }
 
     public async Task<bool> CaptureTransactionAsync(string authorizationId, decimal amount)
@@ -311,8 +314,10 @@ public class VirtualCardService : IVirtualCardService
         await _auditTrail.LogAsync("TransactionRefunded", $"Transaction {transactionId} refunded: {request.Amount}");
         return new RefundResult(
             result.GetProperty("refundId").GetString()!,
-            result.TryGetProperty("status", out var st) ? st.GetString()! : "Completed",
-            request.Amount, DateTime.UtcNow);
+            transactionId,
+            request.Amount,
+            RefundStatus.Processed,
+            DateTime.UtcNow);
     }
 
     public async Task<CardBalance> GetBalanceAsync(string cardId)
@@ -320,6 +325,7 @@ public class VirtualCardService : IVirtualCardService
         _logger.LogInformation("Getting balance: {CardId}", cardId);
         var result = await FabricGetAsync($"cards/{cardId}/balance");
         return new CardBalance(
+            cardId,
             result.GetProperty("available").GetDecimal(),
             result.TryGetProperty("pending", out var p) ? p.GetDecimal() : 0m,
             result.TryGetProperty("total", out var t) ? t.GetDecimal() : 0m,

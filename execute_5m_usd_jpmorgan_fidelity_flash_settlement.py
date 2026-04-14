@@ -32,7 +32,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud"
-FABRIC_GRPC_URL = "fabric.korenet.com:443"
+FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 
 JP_MORGAN_VAULT_SOURCE = {
     "bank_name": "JPMorgan Chase Bank, N.A.",
@@ -71,7 +71,7 @@ def get_azure_key_vault_secret(secret_name: str) -> str:
         return secret.value
     except Exception as e:
         logger.warning(f"Failed to get secret from Azure Key Vault: {e}")
-        return os.getenv(secret_name, "")
+        return os.getenv(secret_name)
 
 
 def get_production_auth_token():
@@ -90,7 +90,7 @@ def get_production_auth_token():
             "JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade"
         )
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",

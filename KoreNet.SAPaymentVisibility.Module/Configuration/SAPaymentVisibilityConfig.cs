@@ -62,7 +62,7 @@ public sealed class TelemetryConfig
 {
     public string OtlpEndpoint { get; set; } = "http://otel-collector.korenet.svc.cluster.local:4317";
     public string ServiceName { get; set; } = "sa-payment-visibility";
-    public string ServiceVersion { get; set; } = "77.7.7";
+    public string ServiceVersion { get; set; } = "7.7.7";
 }
 
 public sealed class ReconciliationConfig

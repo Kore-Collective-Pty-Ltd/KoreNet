@@ -112,7 +112,7 @@ def method_1_server_side_execution():
                 "-H",
                 "Content-Type: application/json",
                 "-H",
-                f'Authorization: Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                f'Authorization: Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                 "-d",
                 json.dumps(
                     {

@@ -14,14 +14,14 @@ from email import encoders
 from datetime import datetime
 import glob
 
-SMTP_HOST = os.getenv("INVESTEC_SMTP_HOST", "")
+SMTP_HOST = os.getenv("INVESTEC_SMTP_HOST")
 SMTP_PORT = int(os.getenv("INVESTEC_SMTP_PORT", "587"))
 SMTP_USER = os.getenv("INVESTEC_SMTP_USER", "noreply@investec.com")
-SMTP_PASSWORD = os.getenv("INVESTEC_SMTP_PASSWORD", "")
+SMTP_PASSWORD = os.getenv("INVESTEC_SMTP_PASSWORD")
 
 FROM_EMAIL = "noreply@investec.com"
 CC_EMAIL = "bryan@korenet.cloud"
-TO_EMAIL = os.getenv("RECIPIENT_EMAIL", "")
+TO_EMAIL = os.getenv("RECIPIENT_EMAIL")
 
 
 def create_email_body():

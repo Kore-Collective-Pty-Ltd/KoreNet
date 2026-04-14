@@ -18,6 +18,14 @@ public class KoreConXController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Defense Layer Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("defense-status")]
     public async Task<IActionResult> GetDefenseLayerStatus()
     {
@@ -33,6 +41,15 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Truth Layer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-truth-layer")]
     public async Task<IActionResult> ValidateTruthLayer([FromBody] TruthLayerValidationRequest request)
     {
@@ -48,6 +65,15 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Defraud Sniff Analysis.
+    /// </summary>
+    /// <param name="trigger">The trigger parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("defraud-sniff-analysis")]
     public async Task<IActionResult> ExecuteDefraudSniffAnalysis([FromBody] KrptTrigger trigger)
     {
@@ -63,6 +89,14 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Sync With Global Nodes.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sync-global-nodes")]
     public async Task<IActionResult> SyncWithGlobalNodes()
     {
@@ -78,6 +112,15 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Emergency Override.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("emergency-override")]
     [Authorize(Roles = "KoreSafeAdmin,EmergencyOverride")]
     public async Task<IActionResult> ExecuteEmergencyOverride([FromBody] EmergencyOverrideRequest request)
@@ -95,6 +138,15 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate UCC Filing.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-ucc-filing")]
     public async Task<IActionResult> ValidateUCCFiling([FromBody] KoreConXUCCFilingRequest request)
     {
@@ -110,6 +162,15 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Quantum Proof.
+    /// </summary>
+    /// <param name="ledgerEntryId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-quantum-proof")]
     public async Task<IActionResult> ValidateQuantumProof([FromBody] string ledgerEntryId)
     {
@@ -125,6 +186,14 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Active Defense Triggers.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("active-defense-triggers")]
     public async Task<IActionResult> GetActiveDefenseTriggers()
     {
@@ -140,6 +209,15 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Compliance Frameworks.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-compliance")]
     public async Task<IActionResult> ValidateComplianceFrameworks([FromBody] string transactionId)
     {
@@ -155,6 +233,14 @@ public class KoreConXController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Initialize Defense Layers.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("initialize-defense-layers")]
     [Authorize(Roles = "SystemAdmin")]
     public async Task<IActionResult> InitializeDefenseLayers()

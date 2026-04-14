@@ -47,13 +47,13 @@ public class LiquidityCardService : ILiquidityCardService
         try
         {
             var canConnect = await _dbContext.Database.CanConnectAsync();
-            var activeCards = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
-            var linkedPools = await _dbContext.CardVaultPairings.CountAsync(p => p.PairingStatus == "ACTIVE");
-            return new HealthCheckResult(canConnect, "77.7.7", DateTime.UtcNow, activeCards, linkedPools);
+            var activeCards = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
+            var linkedPools = await _dbContext.CardVaultPairings.CountAsync(p => p.Status == "ACTIVE");
+            return new HealthCheckResult(canConnect, "7.7.7", DateTime.UtcNow, activeCards, linkedPools);
         }
         catch
         {
-            return new HealthCheckResult(false, "77.7.7", DateTime.UtcNow, 0, 0);
+            return new HealthCheckResult(false, "7.7.7", DateTime.UtcNow, 0, 0);
         }
     }
 
@@ -135,8 +135,9 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        card.IsActive = true;
-        card.LastModified = DateTime.UtcNow;
+        card.Status = "ACTIVE";
+        card.ActivatedAt ??= DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return true;
     }
@@ -145,10 +146,10 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        card.IsLocked = true;
-        card.LastModified = DateTime.UtcNow;
-        card.AuditTrail = JsonSerializer.Serialize(new { operation = "SUSPEND", reason, timestamp = DateTime.UtcNow });
+        card.BlockedAt = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
+        await _auditTrail.LogAsync("CardSuspended", new { cardId, reason, timestamp = DateTime.UtcNow });
         return true;
     }
 
@@ -156,11 +157,11 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        card.IsActive = false;
-        card.IsLocked = true;
-        card.LastModified = DateTime.UtcNow;
-        card.AuditTrail = JsonSerializer.Serialize(new { operation = "CLOSE", reason, timestamp = DateTime.UtcNow });
+        card.Status = "CLOSED";
+        card.BlockedAt = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
+        await _auditTrail.LogAsync("CardClosed", new { cardId, reason, timestamp = DateTime.UtcNow });
         return true;
     }
 
@@ -168,7 +169,19 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new BalanceInfo(cardId, 0, 0, 0, 0, "ZAR", DateTime.UtcNow);
-        return new BalanceInfo(cardId, (decimal)card.AvailableBalance, (decimal)card.PendingBalance, 0, (decimal)card.Balance, card.Currency, DateTime.UtcNow);
+        // Balance is now tracked via transactions, not on the card record
+        var totalLoads = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && (t.TransactionType == "LOAD" || t.TransactionType == "FUNDING" || t.TransactionType == "REFUND" || t.TransactionType == "REWARDS_REDEMPTION") && t.TransactionStatus == "APPROVED")
+            .SumAsync(t => t.Amount);
+        var totalDebits = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && (t.TransactionType == "WITHDRAWAL" || t.TransactionType == "PURCHASE") && t.TransactionStatus == "APPROVED")
+            .SumAsync(t => t.Amount);
+        var pending = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && t.TransactionStatus == "APPROVED" && t.SettlementStatus == "PENDING")
+            .SumAsync(t => t.Amount);
+        var balance = totalLoads - totalDebits;
+        var available = balance - pending;
+        return new BalanceInfo(cardId, (decimal)available, (decimal)pending, 0, (decimal)balance, card.Currency, DateTime.UtcNow);
     }
 
     public async Task<FundingResult> FundCardAsync(FundCardRequest request)
@@ -177,9 +190,7 @@ public class LiquidityCardService : ILiquidityCardService
         if (card == null) return new FundingResult(false, null, 0, "FAILED", null, "Card not found");
         var fundingId = _koreIdService.GenerateSpecialKoreId("FND", "FUND");
         var transaction = new CardTransaction { Id = fundingId, CardId = request.CardId, VaultId = request.SourceId, TransactionType = "FUNDING", Amount = (double)request.Amount, Currency = card.Currency, Reference = request.Reference, SettlementType = "T0", SettlementStatus = "SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "FUND", sourceType = request.SourceType, timestamp = DateTime.UtcNow }) };
-        card.Balance += (double)request.Amount;
-        card.AvailableBalance += (double)request.Amount;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
         return new FundingResult(true, fundingId, request.Amount, "COMPLETED", DateTime.UtcNow, null);
@@ -192,7 +203,7 @@ public class LiquidityCardService : ILiquidityCardService
         card.AutoTopupEnabled = request.IsEnabled;
         card.AutoTopupThreshold = (double)request.Threshold;
         card.AutoTopupAmount = (double)request.FundAmount;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return new FundingResult(true, _koreIdService.GenerateSpecialKoreId("AFD", "AUTO"), request.FundAmount, "CONFIGURED", DateTime.UtcNow, null);
     }
@@ -201,12 +212,12 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == request.CardId);
         if (card == null) return new WithdrawResult(false, null, 0, "FAILED", "Card not found");
-        if (card.AvailableBalance < (double)request.Amount) return new WithdrawResult(false, null, 0, "FAILED", "Insufficient balance");
+        // Compute available balance from transactions
+        var balanceInfo = await GetBalanceAsync(request.CardId);
+        if (balanceInfo.AvailableBalance < request.Amount) return new WithdrawResult(false, null, 0, "FAILED", "Insufficient balance");
         var withdrawalId = _koreIdService.GenerateSpecialKoreId("WTH", "WDRW");
         var transaction = new CardTransaction { Id = withdrawalId, CardId = request.CardId, VaultId = request.DestinationId, TransactionType = "WITHDRAWAL", Amount = (double)request.Amount, Currency = card.Currency, SettlementType = "T0", SettlementStatus = "SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "WITHDRAW", destinationType = request.DestinationType, timestamp = DateTime.UtcNow }) };
-        card.Balance -= (double)request.Amount;
-        card.AvailableBalance -= (double)request.Amount;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
         return new WithdrawResult(true, withdrawalId, request.Amount, "COMPLETED", null);
@@ -223,7 +234,7 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new PoolLinkResult(false, null, poolId, "Card not found");
         var linkId = _koreIdService.GeneratePairingKoreId();
-        var pairing = new CardVaultPairing { Id = linkId, CardId = cardId, VaultId = poolId, IsPrimaryFunding = true, PairingStatus = "ACTIVE", PairedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "LINK_POOL", timestamp = DateTime.UtcNow }) };
+        var pairing = new CardVaultPairing { Id = Guid.NewGuid(), CardId = cardId, VaultId = poolId, IsPrimaryFunding = true, PairingStatus = "ACTIVE", PairedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "LINK_POOL", timestamp = DateTime.UtcNow }) };
         card.VaultId = poolId;
         card.LastModified = DateTime.UtcNow;
         _dbContext.CardVaultPairings.Add(pairing);
@@ -235,8 +246,8 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
-        if (pairing != null) { pairing.PairingStatus = "DISSOLVED"; pairing.DissolvedAt = DateTime.UtcNow; }
+        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
+        if (pairing != null) { pairing.Status = "DISSOLVED"; pairing.UpdatedAt = DateTime.UtcNow; }
         card.VaultId = null;
         card.LastModified = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
@@ -246,7 +257,7 @@ public class LiquidityCardService : ILiquidityCardService
     public async Task<PoolInfo> GetLinkedPoolAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting linked pool for card {CardId}", cardId);
-        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
+        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
         if (pairing == null) return new PoolInfo("NONE", "No Linked Pool", "ZAR", 0, 0, 0m, "INACTIVE");
         await _auditTrail.LogAsync("PoolInfoQuery", new { cardId, poolId = pairing.VaultId });
         return new PoolInfo(pairing.VaultId ?? "POOL-DEFAULT", "KoreLiquidity Pool", "ZAR", 100000000, 50000000, 5.5m, "ACTIVE");
@@ -265,7 +276,7 @@ public class LiquidityCardService : ILiquidityCardService
         card.DailyLimit = (double)limits.DailyLimit;
         card.WeeklyLimit = (double)limits.WeeklyLimit;
         card.MonthlyLimit = (double)limits.MonthlyLimit;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return true;
     }
@@ -274,7 +285,10 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new SpendingLimits(0, 0, 0, 0, 0);
-        return new SpendingLimits((decimal)card.DailyLimit, (decimal)card.WeeklyLimit, (decimal)card.MonthlyLimit, (decimal)card.DailyLimit, (decimal)card.DailyLimit);
+        var daily = (decimal)(card.DailyLimit ?? 0);
+        var weekly = (decimal)(card.WeeklyLimit ?? 0);
+        var monthly = (decimal)(card.MonthlyLimit ?? 0);
+        return new SpendingLimits(daily, weekly, monthly, daily, daily);
     }
 
     public async Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions)
@@ -300,12 +314,12 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == request.CardId);
         if (card == null) return new TransactionResult(false, null, "FAILED", null, "CARD_NOT_FOUND", "Card not found");
-        if (card.AvailableBalance < (double)request.Amount) return new TransactionResult(false, null, "DECLINED", null, "INSUFFICIENT_FUNDS", "Insufficient balance");
+        // Compute available balance from transactions
+        var balanceInfo = await GetBalanceAsync(request.CardId);
+        if (balanceInfo.AvailableBalance < request.Amount) return new TransactionResult(false, null, "DECLINED", null, "INSUFFICIENT_FUNDS", "Insufficient balance");
         var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-        var transaction = new CardTransaction { Id = transactionId, CardId = request.CardId, TransactionType = "PURCHASE", Amount = (double)request.Amount, Currency = request.Currency, MerchantName = request.MerchantName, MerchantCategory = request.MCC, SettlementType = "T1", SettlementStatus = "PENDING", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "PURCHASE", merchantId = request.MerchantId, timestamp = DateTime.UtcNow }) };
-        card.AvailableBalance -= (double)request.Amount;
-        card.PendingBalance += (double)request.Amount;
-        card.LastModified = DateTime.UtcNow;
+        var transaction = new CardTransaction { Id = transactionId, CardId = request.CardId, TransactionType = "PURCHASE", Amount = (double)request.Amount, Currency = request.Currency, Reference = request.MerchantId, SettlementType = "T1", SettlementStatus = "PENDING", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "PURCHASE", merchantId = request.MerchantId, merchantName = request.MerchantName, mcc = request.MCC, timestamp = DateTime.UtcNow }) };
+        card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
         return new TransactionResult(true, transactionId, "APPROVED", request.Amount, null, null);
@@ -315,7 +329,7 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var t = await _dbContext.CardTransactions.FirstOrDefaultAsync(tx => tx.Id == transactionId);
         if (t == null) return null!; // Production: null-forgiving return
-        return new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.MerchantName ?? "", t.MerchantCategory ?? "", t.TransactionStatus, t.CreatedAt, 0);
+        return new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.Reference ?? "", "", t.TransactionStatus, t.CreatedAt, 0);
     }
 
     public async Task<IEnumerable<TransactionInfo>> GetTransactionsAsync(string cardId, TransactionQueryRequest query)
@@ -325,7 +339,7 @@ public class LiquidityCardService : ILiquidityCardService
         if (query.To.HasValue) q = q.Where(t => t.CreatedAt <= query.To.Value);
         if (!string.IsNullOrEmpty(query.Status)) q = q.Where(t => t.TransactionStatus == query.Status);
         var transactions = await q.OrderByDescending(t => t.CreatedAt).Take(query.Limit).ToListAsync();
-        return transactions.Select(t => new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.MerchantName ?? "", t.MerchantCategory ?? "", t.TransactionStatus, t.CreatedAt, 0));
+        return transactions.Select(t => new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.Reference ?? "", "", t.TransactionStatus, t.CreatedAt, 0));
     }
 
     public async Task<RefundResult> RefundTransactionAsync(string transactionId, decimal? amount = null)
@@ -336,7 +350,7 @@ public class LiquidityCardService : ILiquidityCardService
         var refundAmount = amount ?? (decimal)transaction.Amount;
         var refundTx = new CardTransaction { Id = refundId, CardId = transaction.CardId, VaultId = transaction.VaultId, TransactionType = "REFUND", Amount = (double)refundAmount, Currency = transaction.Currency, Reference = transactionId, TransactionStatus = "REFUNDED", SettlementStatus = "PENDING", CreatedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "REFUND", originalTx = transactionId }) };
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == transaction.CardId);
-        if (card != null) { card.Balance += (double)refundAmount; card.AvailableBalance += (double)refundAmount; card.LastModified = DateTime.UtcNow; }
+        if (card != null) { card.UpdatedAt = DateTime.UtcNow; }
         _dbContext.CardTransactions.Add(refundTx);
         await _dbContext.SaveChangesAsync();
         return new RefundResult(true, refundId, refundAmount, null);
@@ -367,9 +381,7 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card != null)
         {
-            card.Balance += (double)cashValue;
-            card.AvailableBalance += (double)cashValue;
-            card.LastModified = DateTime.UtcNow;
+            card.UpdatedAt = DateTime.UtcNow;
         }
         var redeemTx = new CardTransaction { Id = redemptionId, CardId = cardId, TransactionType = "REWARDS_REDEMPTION", Amount = request.Points, Currency = card?.Currency ?? "ZAR", TransactionStatus = "APPROVED", SettlementStatus = "SETTLED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "REDEEM_REWARDS", points = request.Points, cashValue }) };
         _dbContext.CardTransactions.Add(redeemTx);
@@ -385,7 +397,7 @@ public class LiquidityCardService : ILiquidityCardService
             .OrderByDescending(t => t.CreatedAt)
             .Take(limit)
             .ToListAsync();
-        return transactions.Select(t => new RewardsHistory(t.Id, t.TransactionType == "PURCHASE" ? "EARNED" : "REDEEMED", t.TransactionType == "PURCHASE" ? (int)(t.Amount * 0.01) : (int)t.Amount, t.CreatedAt, t.TransactionType == "PURCHASE" ? $"Purchase at {t.MerchantName}" : "Points Redemption"));
+        return transactions.Select(t => new RewardsHistory(t.Id, t.TransactionType == "PURCHASE" ? "EARNED" : "REDEEMED", t.TransactionType == "PURCHASE" ? (int)(t.Amount * 0.01) : (int)t.Amount, t.CreatedAt, t.TransactionType == "PURCHASE" ? $"Purchase at {t.Reference}" : "Points Redemption"));
     }
 
     public async Task<VirtualCardResult> CreateVirtualCardAsync(string cardId, VirtualCardRequest request)

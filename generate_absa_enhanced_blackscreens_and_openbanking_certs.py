@@ -33,8 +33,14 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    HRFlowable, PageBreak, KeepTogether
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    HRFlowable,
+    PageBreak,
+    KeepTogether,
 )
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -376,34 +382,88 @@ PAIRED_WALLETS = {
 }
 
 DIGITAL_SIGNATORIES = [
-    {"name": "Bryan Wayne Maiden", "title": "Governor & Sovereign Architect", "role": "BW Maiden Governor", "signature_id": "SIG-BWM-001"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Entity", "role": "DAO Cooperative", "signature_id": "SIG-KSSDC-001"},
-    {"name": "General Benjii", "title": "General & Security Officer", "role": "Security Authority", "signature_id": "SIG-GBJ-001"},
-    {"name": "Notary Public", "title": "Certified Notary Public", "role": "Digital Notary Public", "signature_id": "SIG-NP-001"},
+    {
+        "name": "Bryan Wayne Maiden",
+        "title": "Governor & Sovereign Architect",
+        "role": "BW Maiden Governor",
+        "signature_id": "SIG-BWM-001",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Entity",
+        "role": "DAO Cooperative",
+        "signature_id": "SIG-KSSDC-001",
+    },
+    {
+        "name": "General Benjii",
+        "title": "General & Security Officer",
+        "role": "Security Authority",
+        "signature_id": "SIG-GBJ-001",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Certified Notary Public",
+        "role": "Digital Notary Public",
+        "signature_id": "SIG-NP-001",
+    },
 ]
 
 LICK_VARIANTS = [
-    "any", "uv", "omni_view", "omega_celestial", "omega_quantum",
-    "omega_ultra", "omega_omega", "omega_celestial_sovereign",
-    "omega_celestial_sovereign_quantum", "omega777", "infinity_prime",
-    "omega_ultra_prime_infinity", "omega_ultra_prime_infinity_plus",
-    "universal", "sovereign", "omega_ultra_sovereign_universal",
-    "primeval_grandmaster", "global_world_expert", "passport_symbolic",
-    "omniversal_multiversal", "genesis", "celestial_sovereign_quantum",
-    "celestial_ultra", "transcendental", "apex_sovereign",
-    "totality_imax_global_audit", "korenation_koreiso",
+    "any",
+    "uv",
+    "omni_view",
+    "omega_celestial",
+    "omega_quantum",
+    "omega_ultra",
+    "omega_omega",
+    "omega_celestial_sovereign",
+    "omega_celestial_sovereign_quantum",
+    "omega777",
+    "infinity_prime",
+    "omega_ultra_prime_infinity",
+    "omega_ultra_prime_infinity_plus",
+    "universal",
+    "sovereign",
+    "omega_ultra_sovereign_universal",
+    "primeval_grandmaster",
+    "global_world_expert",
+    "passport_symbolic",
+    "omniversal_multiversal",
+    "genesis",
+    "celestial_sovereign_quantum",
+    "celestial_ultra",
+    "transcendental",
+    "apex_sovereign",
+    "totality_imax_global_audit",
+    "korenation_koreiso",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_FORCE_VISIBLE", "UV_OMEGA", "UV_CELESTIAL",
-    "UV_SOVEREIGN", "UV_UNIVERSAL", "UV_QUANTUM", "UV_INFINITY",
-    "UV_OMNIVISION", "UV_DEEP_TRACE", "UV_HUMMINGBIRD",
-    "UV_SNIFFSNIFF", "UV_LEDGER_SYNC", "UV_APEX",
-    "UV_TRANSCENDENTAL", "UV_GENESIS", "UV_PRIMEVAL",
+    "UV_STANDARD",
+    "UV_FORCE_VISIBLE",
+    "UV_OMEGA",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_UNIVERSAL",
+    "UV_QUANTUM",
+    "UV_INFINITY",
+    "UV_OMNIVISION",
+    "UV_DEEP_TRACE",
+    "UV_HUMMINGBIRD",
+    "UV_SNIFFSNIFF",
+    "UV_LEDGER_SYNC",
+    "UV_APEX",
+    "UV_TRANSCENDENTAL",
+    "UV_GENESIS",
+    "UV_PRIMEVAL",
 ]
 
 
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "korenet-production-lick-key")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError(
+        "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+    )
 
 
 def generate_lick_signature(payload: str, variant: str = "omega777") -> Tuple[str, str]:
@@ -424,7 +484,14 @@ def generate_document_hash(content: str) -> str:
 def generate_kore_id(entity_type: str = "confirmation") -> str:
     now = TIMESTAMP
     date_prefix = now.strftime("%d%m%y")
-    type_codes = {"confirmation": "01", "treasury": "02", "ncd": "03", "credit": "04", "vault": "05", "blackscreen": "06"}
+    type_codes = {
+        "confirmation": "01",
+        "treasury": "02",
+        "ncd": "03",
+        "credit": "04",
+        "vault": "05",
+        "blackscreen": "06",
+    }
     type_code = type_codes.get(entity_type, "01")
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
@@ -451,10 +518,18 @@ def format_amount_full(amount: Decimal, currency: str) -> str:
 
 def load_fonts():
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 18)
-        font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 11)
-        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20)
+        font_large = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 18
+        )
+        font_medium = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 11
+        )
+        font_title = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20
+        )
     except OSError:
         font_large = ImageFont.load_default()
         font_medium = ImageFont.load_default()
@@ -481,16 +556,28 @@ def generate_account_blackscreen(account: Dict, output_dir: str) -> str:
 
     draw.text((20, y), "=" * 105, fill=GREEN, font=font_medium)
     y += 20
-    draw.text((20, y), "  ABSA BANK LIMITED - ENHANCED ACCOUNT BLACK SCREEN", fill=CYAN, font=font_title)
+    draw.text(
+        (20, y),
+        "  ABSA BANK LIMITED - ENHANCED ACCOUNT BLACK SCREEN",
+        fill=CYAN,
+        font=font_title,
+    )
     y += 25
-    draw.text((20, y), f"  KORENET CORELEDGER | SOVEREIGN TREASURY SYSTEM | LICK: ALL ACTIVE | UV: OMEGA", fill=CYAN, font=font_medium)
+    draw.text(
+        (20, y),
+        f"  KORENET CORELEDGER | SOVEREIGN TREASURY SYSTEM | LICK: ALL ACTIVE | UV: OMEGA",
+        fill=CYAN,
+        font=font_medium,
+    )
     y += 20
     draw.text((20, y), "=" * 105, fill=GREEN, font=font_medium)
     y += 25
 
     ts = TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")
     kore_id = generate_kore_id("blackscreen")
-    draw.text((20, y), f"  Timestamp: {ts}    KoreID: {kore_id}", fill=AMBER, font=font_medium)
+    draw.text(
+        (20, y), f"  Timestamp: {ts}    KoreID: {kore_id}", fill=AMBER, font=font_medium
+    )
     y += 20
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
     y += 22
@@ -522,17 +609,47 @@ def generate_account_blackscreen(account: Dict, output_dir: str) -> str:
     draw.text((20, y), "  FINANCIAL SUMMARY", fill=YELLOW, font=font_large)
     y += 25
     ccy = account["currency"]
-    draw.text((30, y), f"  Current Balance       : {format_amount_full(account['balance'], ccy)}", fill=BRIGHT_GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Current Balance       : {format_amount_full(account['balance'], ccy)}",
+        fill=BRIGHT_GREEN,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Credit Line           : {format_amount_full(account['credit_line'], ccy)} ({account['credit_line_type']})", fill=WHITE, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Credit Line           : {format_amount_full(account['credit_line'], ccy)} ({account['credit_line_type']})",
+        fill=WHITE,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Total Available       : {format_amount_full(account['balance'] + account['credit_line'], ccy)}", fill=BRIGHT_GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Total Available       : {format_amount_full(account['balance'] + account['credit_line'], ccy)}",
+        fill=BRIGHT_GREEN,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Liquidity Pool        : {account['liquidity_pool']} ({format_amount(account['liquidity_pool_capacity'], ccy)})", fill=WHITE, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Liquidity Pool        : {account['liquidity_pool']} ({format_amount(account['liquidity_pool_capacity'], ccy)})",
+        fill=WHITE,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Vault Pairing         : {account['vault_id']}", fill=WHITE, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Vault Pairing         : {account['vault_id']}",
+        fill=WHITE,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  APO Pipeline State    : {account['apo_state']}", fill=BRIGHT_GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  APO Pipeline State    : {account['apo_state']}",
+        fill=BRIGHT_GREEN,
+        font=font_medium,
+    )
     y += 18
     draw.text((30, y), f"  Holds/Encumbrances    : NONE", fill=WHITE, font=font_medium)
     y += 18
@@ -542,17 +659,44 @@ def generate_account_blackscreen(account: Dict, output_dir: str) -> str:
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
     y += 22
 
-    draw.text((20, y), "  AUTHENTICATION & VISIBILITY STATUS", fill=YELLOW, font=font_large)
+    draw.text(
+        (20, y), "  AUTHENTICATION & VISIBILITY STATUS", fill=YELLOW, font=font_large
+    )
     y += 25
-    draw.text((30, y), f"  LICK Authentication   : ALL {len(LICK_VARIANTS)} VARIANTS ACTIVE", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  LICK Authentication   : ALL {len(LICK_VARIANTS)} VARIANTS ACTIVE",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  UV Broadcasting       : ALL {len(UV_VARIANTS)} MODES ENABLED", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  UV Broadcasting       : ALL {len(UV_VARIANTS)} MODES ENABLED",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  OmniVision            : OMEGA CELESTIAL SOVEREIGN | ACTIVE", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  OmniVision            : OMEGA CELESTIAL SOVEREIGN | ACTIVE",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  Sovereign Level       : INFINITY+++ | APO: {account['apo_state']}", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Sovereign Level       : INFINITY+++ | APO: {account['apo_state']}",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  Force Visible         : ALL SYSTEMS | ALL LEDGERS | ALL NODES", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Force Visible         : ALL SYSTEMS | ALL LEDGERS | ALL NODES",
+        fill=GREEN,
+        font=font_medium,
+    )
 
     y += 12
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
@@ -560,23 +704,47 @@ def generate_account_blackscreen(account: Dict, output_dir: str) -> str:
 
     draw.text((20, y), "  LEDGER SYNCHRONIZATION", fill=YELLOW, font=font_large)
     y += 25
-    ledgers = ["KoreLedger", "CoreLedger", "ULL", "MasterVault", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger"]
+    ledgers = [
+        "KoreLedger",
+        "CoreLedger",
+        "ULL",
+        "MasterVault",
+        "BALKC",
+        "NostroLedger",
+        "EscrowLedger",
+        "SettlementLedger",
+    ]
     for ledger in ledgers:
-        draw.text((30, y), f"  {ledger:<22} [SYNCED] [MERGED] [RECONCILED]", fill=GREEN, font=font_small)
+        draw.text(
+            (30, y),
+            f"  {ledger:<22} [SYNCED] [MERGED] [RECONCILED]",
+            fill=GREEN,
+            font=font_small,
+        )
         y += 15
 
     y += 8
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
     y += 20
     sig, sig_ts = generate_lick_signature(account["account_number"], "omega777")
-    draw.text((20, y), f"  LICK-omega777: {sig[:48]}...  ts:{sig_ts}", fill=AMBER, font=font_small)
+    draw.text(
+        (20, y),
+        f"  LICK-omega777: {sig[:48]}...  ts:{sig_ts}",
+        fill=AMBER,
+        font=font_small,
+    )
     y += 15
     doc_hash = generate_document_hash(f"{account['account_number']}-{TIMESTAMP_STR}")
     draw.text((20, y), f"  DocHash: {doc_hash[:64]}", fill=AMBER, font=font_small)
     y += 20
     draw.text((20, y), "=" * 105, fill=GREEN, font=font_medium)
     y += 18
-    draw.text((20, y), "  END OF ENHANCED BLACK SCREEN | ABSA BANK LIMITED | KORENET SOVEREIGN SYSTEM", fill=CYAN, font=font_medium)
+    draw.text(
+        (20, y),
+        "  END OF ENHANCED BLACK SCREEN | ABSA BANK LIMITED | KORENET SOVEREIGN SYSTEM",
+        fill=CYAN,
+        font=font_medium,
+    )
 
     safe_holder = account["account_holder"].replace(" ", "_").replace("/", "_")
     filename = f"ABSA_BlackScreen_{account['account_number']}_{safe_holder}_{TIMESTAMP_STR}.png"
@@ -595,16 +763,28 @@ def generate_vault_blackscreen(vault: Dict, output_dir: str) -> str:
 
     draw.text((20, y), "=" * 105, fill=GREEN, font=font_medium)
     y += 20
-    draw.text((20, y), "  ABSA BANK LIMITED - ENHANCED VAULT BLACK SCREEN", fill=CYAN, font=font_title)
+    draw.text(
+        (20, y),
+        "  ABSA BANK LIMITED - ENHANCED VAULT BLACK SCREEN",
+        fill=CYAN,
+        font=font_title,
+    )
     y += 25
-    draw.text((20, y), f"  KORENET CORELEDGER | VAULT MANAGEMENT SYSTEM | LICK: ALL ACTIVE | UV: OMEGA", fill=CYAN, font=font_medium)
+    draw.text(
+        (20, y),
+        f"  KORENET CORELEDGER | VAULT MANAGEMENT SYSTEM | LICK: ALL ACTIVE | UV: OMEGA",
+        fill=CYAN,
+        font=font_medium,
+    )
     y += 20
     draw.text((20, y), "=" * 105, fill=GREEN, font=font_medium)
     y += 25
 
     ts = TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")
     kore_id = generate_kore_id("vault")
-    draw.text((20, y), f"  Timestamp: {ts}    KoreID: {kore_id}", fill=AMBER, font=font_medium)
+    draw.text(
+        (20, y), f"  Timestamp: {ts}    KoreID: {kore_id}", fill=AMBER, font=font_medium
+    )
     y += 20
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
     y += 22
@@ -634,23 +814,68 @@ def generate_vault_blackscreen(vault: Dict, output_dir: str) -> str:
     draw.text((20, y), "  VAULT FINANCIAL STATUS", fill=YELLOW, font=font_large)
     y += 25
     ccy = vault["currency"]
-    draw.text((30, y), f"  Vault Capacity        : {format_amount_full(vault['capacity'], ccy)}", fill=WHITE, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Vault Capacity        : {format_amount_full(vault['capacity'], ccy)}",
+        fill=WHITE,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Current Balance       : {format_amount_full(vault['balance'], ccy)}", fill=BRIGHT_GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Current Balance       : {format_amount_full(vault['balance'], ccy)}",
+        fill=BRIGHT_GREEN,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Credit Line           : {format_amount_full(vault['credit_line'], ccy)}", fill=WHITE, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Credit Line           : {format_amount_full(vault['credit_line'], ccy)}",
+        fill=WHITE,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Total Available       : {format_amount_full(vault['balance'] + vault['credit_line'], ccy)}", fill=BRIGHT_GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Total Available       : {format_amount_full(vault['balance'] + vault['credit_line'], ccy)}",
+        fill=BRIGHT_GREEN,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Liquidity Pool        : {vault['liquidity_pool_id']}", fill=WHITE, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Liquidity Pool        : {vault['liquidity_pool_id']}",
+        fill=WHITE,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Pool Capacity         : {format_amount_full(vault['liquidity_pool_capacity'], ccy)}", fill=WHITE, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Pool Capacity         : {format_amount_full(vault['liquidity_pool_capacity'], ccy)}",
+        fill=WHITE,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  APO Pipeline State    : {vault['apo_state']}", fill=BRIGHT_GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  APO Pipeline State    : {vault['apo_state']}",
+        fill=BRIGHT_GREEN,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  OmniVision            : {'ENABLED' if vault['omnivision_enabled'] else 'DISABLED'}", fill=GREEN if vault["omnivision_enabled"] else RED, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  OmniVision            : {'ENABLED' if vault['omnivision_enabled'] else 'DISABLED'}",
+        fill=GREEN if vault["omnivision_enabled"] else RED,
+        font=font_medium,
+    )
     y += 18
-    draw.text((30, y), f"  Treasury Attached     : {'YES' if vault['treasury_attached'] else 'NO'}", fill=GREEN if vault["treasury_attached"] else RED, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Treasury Attached     : {'YES' if vault['treasury_attached'] else 'NO'}",
+        fill=GREEN if vault["treasury_attached"] else RED,
+        font=font_medium,
+    )
 
     y += 12
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
@@ -659,7 +884,12 @@ def generate_vault_blackscreen(vault: Dict, output_dir: str) -> str:
     draw.text((20, y), "  NCD HOLDINGS IN VAULT", fill=YELLOW, font=font_large)
     y += 25
     for ncd in NCD_HOLDINGS:
-        draw.text((30, y), f"  {ncd['ncd_id']}  ISIN:{ncd['isin']}  {format_amount(ncd['principal'], ncd['currency'])}  {ncd['type']}  [{ncd['status']}]", fill=WHITE, font=font_small)
+        draw.text(
+            (30, y),
+            f"  {ncd['ncd_id']}  ISIN:{ncd['isin']}  {format_amount(ncd['principal'], ncd['currency'])}  {ncd['type']}  [{ncd['status']}]",
+            fill=WHITE,
+            font=font_small,
+        )
         y += 15
 
     y += 8
@@ -669,24 +899,56 @@ def generate_vault_blackscreen(vault: Dict, output_dir: str) -> str:
     draw.text((20, y), "  ESCROW FACILITIES", fill=YELLOW, font=font_large)
     y += 25
     for esc in ESCROW_FACILITIES:
-        draw.text((30, y), f"  {esc['escrow_id']}  {format_amount(esc['amount'], esc['currency'])}  {esc['purpose']}  [{esc['status']}]", fill=WHITE, font=font_small)
+        draw.text(
+            (30, y),
+            f"  {esc['escrow_id']}  {format_amount(esc['amount'], esc['currency'])}  {esc['purpose']}  [{esc['status']}]",
+            fill=WHITE,
+            font=font_small,
+        )
         y += 15
 
     y += 8
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
     y += 22
 
-    draw.text((20, y), "  AUTHENTICATION & VISIBILITY STATUS", fill=YELLOW, font=font_large)
+    draw.text(
+        (20, y), "  AUTHENTICATION & VISIBILITY STATUS", fill=YELLOW, font=font_large
+    )
     y += 25
-    draw.text((30, y), f"  LICK Authentication   : ALL {len(LICK_VARIANTS)} VARIANTS ACTIVE", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  LICK Authentication   : ALL {len(LICK_VARIANTS)} VARIANTS ACTIVE",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  UV Broadcasting       : ALL {len(UV_VARIANTS)} MODES ENABLED", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  UV Broadcasting       : ALL {len(UV_VARIANTS)} MODES ENABLED",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  OmniVision            : OMEGA CELESTIAL SOVEREIGN | ACTIVE", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  OmniVision            : OMEGA CELESTIAL SOVEREIGN | ACTIVE",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  Sovereign Level       : INFINITY+++ | APO: {vault['apo_state']}", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Sovereign Level       : INFINITY+++ | APO: {vault['apo_state']}",
+        fill=GREEN,
+        font=font_medium,
+    )
     y += 17
-    draw.text((30, y), f"  Force Visible         : ALL SYSTEMS | ALL LEDGERS | ALL NODES", fill=GREEN, font=font_medium)
+    draw.text(
+        (30, y),
+        f"  Force Visible         : ALL SYSTEMS | ALL LEDGERS | ALL NODES",
+        fill=GREEN,
+        font=font_medium,
+    )
 
     y += 12
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
@@ -694,23 +956,47 @@ def generate_vault_blackscreen(vault: Dict, output_dir: str) -> str:
 
     draw.text((20, y), "  LEDGER SYNCHRONIZATION", fill=YELLOW, font=font_large)
     y += 25
-    ledgers = ["KoreLedger", "CoreLedger", "ULL", "MasterVault", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger"]
+    ledgers = [
+        "KoreLedger",
+        "CoreLedger",
+        "ULL",
+        "MasterVault",
+        "BALKC",
+        "NostroLedger",
+        "EscrowLedger",
+        "SettlementLedger",
+    ]
     for ledger in ledgers:
-        draw.text((30, y), f"  {ledger:<22} [SYNCED] [MERGED] [RECONCILED]", fill=GREEN, font=font_small)
+        draw.text(
+            (30, y),
+            f"  {ledger:<22} [SYNCED] [MERGED] [RECONCILED]",
+            fill=GREEN,
+            font=font_small,
+        )
         y += 15
 
     y += 8
     draw.text((20, y), "-" * 105, fill=GREEN, font=font_medium)
     y += 20
     sig, sig_ts = generate_lick_signature(vault["vault_id"], "omega777")
-    draw.text((20, y), f"  LICK-omega777: {sig[:48]}...  ts:{sig_ts}", fill=AMBER, font=font_small)
+    draw.text(
+        (20, y),
+        f"  LICK-omega777: {sig[:48]}...  ts:{sig_ts}",
+        fill=AMBER,
+        font=font_small,
+    )
     y += 15
     doc_hash = generate_document_hash(f"{vault['vault_id']}-{TIMESTAMP_STR}")
     draw.text((20, y), f"  DocHash: {doc_hash[:64]}", fill=AMBER, font=font_small)
     y += 20
     draw.text((20, y), "=" * 105, fill=GREEN, font=font_medium)
     y += 18
-    draw.text((20, y), "  END OF ENHANCED VAULT BLACK SCREEN | ABSA BANK LIMITED | KORENET VAULT SYSTEM", fill=CYAN, font=font_medium)
+    draw.text(
+        (20, y),
+        "  END OF ENHANCED VAULT BLACK SCREEN | ABSA BANK LIMITED | KORENET VAULT SYSTEM",
+        fill=CYAN,
+        font=font_medium,
+    )
 
     safe_name = vault["vault_id"].replace(" ", "_").replace("/", "_")
     filename = f"ABSA_Vault_BlackScreen_{safe_name}_{TIMESTAMP_STR}.png"
@@ -728,19 +1014,87 @@ class ABSAOpenBankingCertificateGenerator:
 
     def _setup_styles(self):
         absa_red = colors.HexColor("#AF0000")
-        self.styles.add(ParagraphStyle("ABSATitle", parent=self.styles["Title"], fontSize=22, textColor=absa_red, alignment=TA_CENTER, spaceAfter=8, fontName="Helvetica-Bold"))
-        self.styles.add(ParagraphStyle("ABSASubtitle", parent=self.styles["Heading1"], fontSize=13, textColor=colors.HexColor("#333333"), alignment=TA_CENTER, spaceAfter=5, fontName="Helvetica"))
-        self.styles.add(ParagraphStyle("SectionHeader", parent=self.styles["Heading2"], fontSize=12, textColor=colors.HexColor("#8B0000"), spaceBefore=14, spaceAfter=8, fontName="Helvetica-Bold"))
-        self.styles.add(ParagraphStyle("ABSABody", parent=self.styles["Normal"], fontSize=9, textColor=colors.black, alignment=TA_JUSTIFY, spaceAfter=6, leading=13))
-        self.styles.add(ParagraphStyle("ABSASmall", parent=self.styles["Normal"], fontSize=7, textColor=colors.gray, alignment=TA_CENTER))
-        self.styles.add(ParagraphStyle("CertText", parent=self.styles["Normal"], fontSize=9, textColor=colors.black, alignment=TA_CENTER, spaceAfter=4))
+        self.styles.add(
+            ParagraphStyle(
+                "ABSATitle",
+                parent=self.styles["Title"],
+                fontSize=22,
+                textColor=absa_red,
+                alignment=TA_CENTER,
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "ABSASubtitle",
+                parent=self.styles["Heading1"],
+                fontSize=13,
+                textColor=colors.HexColor("#333333"),
+                alignment=TA_CENTER,
+                spaceAfter=5,
+                fontName="Helvetica",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "SectionHeader",
+                parent=self.styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#8B0000"),
+                spaceBefore=14,
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "ABSABody",
+                parent=self.styles["Normal"],
+                fontSize=9,
+                textColor=colors.black,
+                alignment=TA_JUSTIFY,
+                spaceAfter=6,
+                leading=13,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "ABSASmall",
+                parent=self.styles["Normal"],
+                fontSize=7,
+                textColor=colors.gray,
+                alignment=TA_CENTER,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "CertText",
+                parent=self.styles["Normal"],
+                fontSize=9,
+                textColor=colors.black,
+                alignment=TA_CENTER,
+                spaceAfter=4,
+            )
+        )
 
     def _absa_header(self, elements):
         absa_red = colors.HexColor("#AF0000")
         elements.append(Paragraph("ABSA BANK LIMITED", self.styles["ABSATitle"]))
-        elements.append(Paragraph("Corporate and Investment Banking Division", self.styles["ABSASubtitle"]))
-        elements.append(Paragraph(ABSA_BANK["branch_address"], self.styles["ABSASubtitle"]))
-        elements.append(Paragraph(f"SWIFT: {ABSA_BANK['swift_code']} | Tel: {ABSA_BANK['phone']} | Fax: {ABSA_BANK['fax']}", self.styles["ABSASubtitle"]))
+        elements.append(
+            Paragraph(
+                "Corporate and Investment Banking Division", self.styles["ABSASubtitle"]
+            )
+        )
+        elements.append(
+            Paragraph(ABSA_BANK["branch_address"], self.styles["ABSASubtitle"])
+        )
+        elements.append(
+            Paragraph(
+                f"SWIFT: {ABSA_BANK['swift_code']} | Tel: {ABSA_BANK['phone']} | Fax: {ABSA_BANK['fax']}",
+                self.styles["ABSASubtitle"],
+            )
+        )
         elements.append(Spacer(1, 8))
         elements.append(HRFlowable(width="100%", thickness=3, color=absa_red))
         elements.append(Spacer(1, 12))
@@ -757,15 +1111,19 @@ class ABSAOpenBankingCertificateGenerator:
             ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
         ]
         t = Table(ref_data, colWidths=[130, 350])
-        t.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#AF0000")),
-            ("ALIGN", (0, 0), (0, -1), "RIGHT"),
-            ("ALIGN", (1, 0), (1, -1), "LEFT"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#AF0000")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 12))
 
@@ -784,58 +1142,83 @@ class ABSAOpenBankingCertificateGenerator:
             ["APO State:", account["apo_state"]],
         ]
         t = Table(data, colWidths=[130, 350])
-        t.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
+                    ("PADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _balance_section(self, elements, account):
-        elements.append(Paragraph("2. CURRENT BALANCE & CREDIT LINE", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph("2. CURRENT BALANCE & CREDIT LINE", self.styles["SectionHeader"])
+        )
         ccy = account["currency"]
         data = [
             ["Current Balance:", format_amount_full(account["balance"], ccy)],
-            ["Credit Line:", f"{format_amount_full(account['credit_line'], ccy)} ({account['credit_line_type']})"],
-            ["Total Available:", format_amount_full(account["balance"] + account["credit_line"], ccy)],
+            [
+                "Credit Line:",
+                f"{format_amount_full(account['credit_line'], ccy)} ({account['credit_line_type']})",
+            ],
+            [
+                "Total Available:",
+                format_amount_full(account["balance"] + account["credit_line"], ccy),
+            ],
             ["Holds/Encumbrances:", "NONE"],
             ["Pending Transactions:", "NONE"],
         ]
         t = Table(data, colWidths=[130, 350])
-        t.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F0FFF0")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#90EE90")),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F0FFF0")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#90EE90")),
+                    ("PADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _liquidity_pool_section(self, elements, account):
-        elements.append(Paragraph("3. LIQUIDITY POOL ALLOCATION", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph("3. LIQUIDITY POOL ALLOCATION", self.styles["SectionHeader"])
+        )
         ccy = account["currency"]
         data = [
             ["Pool ID:", account["liquidity_pool"]],
-            ["Pool Capacity:", format_amount_full(account["liquidity_pool_capacity"], ccy)],
+            [
+                "Pool Capacity:",
+                format_amount_full(account["liquidity_pool_capacity"], ccy),
+            ],
             ["Vault Pairing:", account["vault_id"]],
             ["OmniVision:", "ENABLED"],
             ["Treasury Attached:", "YES"],
         ]
         t = Table(data, colWidths=[130, 350])
-        t.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F0F8FF")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#87CEEB")),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F0F8FF")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#87CEEB")),
+                    ("PADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
@@ -855,14 +1238,18 @@ class ABSAOpenBankingCertificateGenerator:
                 ["Status:", ncd["status"]],
             ]
             t = Table(data, colWidths=[130, 350])
-            t.setStyle(TableStyle([
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFFAF0")),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#FFD700")),
-                ("PADDING", (0, 0), (-1, -1), 5),
-            ]))
+            t.setStyle(
+                TableStyle(
+                    [
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFFAF0")),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#FFD700")),
+                        ("PADDING", (0, 0), (-1, -1), 5),
+                    ]
+                )
+            )
             elements.append(t)
             elements.append(Spacer(1, 8))
 
@@ -877,93 +1264,143 @@ class ABSAOpenBankingCertificateGenerator:
                 ["Status:", esc["status"]],
             ]
             t = Table(data, colWidths=[130, 350])
-            t.setStyle(TableStyle([
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF0F5")),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DB7093")),
-                ("PADDING", (0, 0), (-1, -1), 5),
-            ]))
+            t.setStyle(
+                TableStyle(
+                    [
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF0F5")),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DB7093")),
+                        ("PADDING", (0, 0), (-1, -1), 5),
+                    ]
+                )
+            )
             elements.append(t)
             elements.append(Spacer(1, 6))
 
     def _wallets_section(self, elements):
-        elements.append(Paragraph("6. PAIRED CRYPTOCURRENCY WALLETS", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph("6. PAIRED CRYPTOCURRENCY WALLETS", self.styles["SectionHeader"])
+        )
         data = [["Blockchain", "Wallet Address", "Status"]]
         for chain, addr in PAIRED_WALLETS.items():
             data.append([chain, addr, "PAIRED"])
         t = Table(data, colWidths=[100, 300, 80])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#AF0000")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#AF0000")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _all_lick_signatures_section(self, elements, account):
         elements.append(PageBreak())
-        elements.append(Paragraph("7. SOVEREIGN LICK AUTHENTICATION - ALL VARIANTS", self.styles["SectionHeader"]))
-        elements.append(Paragraph(
-            f"This certificate has been authenticated with ALL {len(LICK_VARIANTS)} LICK signature variants:",
-            self.styles["ABSABody"],
-        ))
+        elements.append(
+            Paragraph(
+                "7. SOVEREIGN LICK AUTHENTICATION - ALL VARIANTS",
+                self.styles["SectionHeader"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"This certificate has been authenticated with ALL {len(LICK_VARIANTS)} LICK signature variants:",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         sig_data = [["#", "LICK Variant", "Signature (truncated)", "Timestamp"]]
         for i, variant in enumerate(LICK_VARIANTS, 1):
-            sig, ts = generate_lick_signature(f"{account['account_number']}-{self.doc_ref}", variant)
+            sig, ts = generate_lick_signature(
+                f"{account['account_number']}-{self.doc_ref}", variant
+            )
             sig_data.append([str(i), variant, sig[:28] + "...", ts])
 
         t = Table(sig_data, colWidths=[25, 200, 180, 75])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Courier"),
-            ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 3),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F5F5F5"), colors.white]),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Courier"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.HexColor("#F5F5F5"), colors.white],
+                    ),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _all_uv_variants_section(self, elements, account):
-        elements.append(Paragraph("8. UNIVERSAL VISIBILITY (UV) - ALL VARIANTS", self.styles["SectionHeader"]))
-        elements.append(Paragraph(
-            f"This certificate has been broadcast with ALL {len(UV_VARIANTS)} UV visibility modes:",
-            self.styles["ABSABody"],
-        ))
+        elements.append(
+            Paragraph(
+                "8. UNIVERSAL VISIBILITY (UV) - ALL VARIANTS",
+                self.styles["SectionHeader"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"This certificate has been broadcast with ALL {len(UV_VARIANTS)} UV visibility modes:",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         uv_data = [["#", "UV Mode", "Broadcast Hash", "Status"]]
         for i, uv in enumerate(UV_VARIANTS, 1):
-            bh = generate_document_hash(f"{account['account_number']}-{uv}-{TIMESTAMP_STR}")
+            bh = generate_document_hash(
+                f"{account['account_number']}-{uv}-{TIMESTAMP_STR}"
+            )
             uv_data.append([str(i), uv, bh[:28] + "...", "BROADCAST"])
 
         t = Table(uv_data, colWidths=[25, 170, 200, 85])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Courier"),
-            ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 3),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F0FFF0"), colors.white]),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Courier"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.HexColor("#F0FFF0"), colors.white],
+                    ),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _bank_stamp_section(self, elements):
-        elements.append(Paragraph("9. BANK STAMP AND VERIFICATION", self.styles["SectionHeader"]))
-        stamp_ref = f"ABSA-STAMP-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        elements.append(
+            Paragraph("9. BANK STAMP AND VERIFICATION", self.styles["SectionHeader"])
+        )
+        stamp_ref = (
+            f"ABSA-STAMP-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         verify_code = generate_document_hash(self.doc_ref)[:16].upper()
         stamp_text = f"""
         <b>ABSA BANK LIMITED - OFFICIAL BANK STAMP</b><br/><br/>
@@ -974,20 +1411,36 @@ class ABSAOpenBankingCertificateGenerator:
         Date: {TIMESTAMP.strftime('%d %B %Y')}<br/>
         Time: {TIMESTAMP.strftime('%H:%M:%S UTC')}<br/>
         """
-        stamp_para = Paragraph(stamp_text, ParagraphStyle("Stamp", parent=self.styles["ABSABody"], fontSize=9, alignment=TA_CENTER))
+        stamp_para = Paragraph(
+            stamp_text,
+            ParagraphStyle(
+                "Stamp", parent=self.styles["ABSABody"], fontSize=9, alignment=TA_CENTER
+            ),
+        )
         st = Table([[stamp_para]], colWidths=[400])
-        st.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), 3, colors.HexColor("#AF0000")),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF5F5")),
-            ("PADDING", (0, 0), (-1, -1), 15),
-        ]))
+        st.setStyle(
+            TableStyle(
+                [
+                    ("BOX", (0, 0), (-1, -1), 3, colors.HexColor("#AF0000")),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF5F5")),
+                    ("PADDING", (0, 0), (-1, -1), 15),
+                ]
+            )
+        )
         elements.append(st)
         elements.append(Spacer(1, 10))
 
     def _signatories_section(self, elements):
-        elements.append(Paragraph("10. DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                "10. DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES",
+                self.styles["SectionHeader"],
+            )
+        )
         for sig_entry in DIGITAL_SIGNATORIES:
-            sig_hash = generate_document_hash(f"{sig_entry['signature_id']}-{self.doc_ref}")
+            sig_hash = generate_document_hash(
+                f"{sig_entry['signature_id']}-{self.doc_ref}"
+            )
             sig_box = f"""
             <b>{sig_entry['name']}</b><br/>
             Title: {sig_entry['title']}<br/>
@@ -998,26 +1451,49 @@ class ABSAOpenBankingCertificateGenerator:
             ____________________________<br/>
             <i>Authorized Signature</i>
             """
-            sp = Paragraph(sig_box, ParagraphStyle("SigBox", parent=self.styles["ABSABody"], fontSize=8, alignment=TA_CENTER))
+            sp = Paragraph(
+                sig_box,
+                ParagraphStyle(
+                    "SigBox",
+                    parent=self.styles["ABSABody"],
+                    fontSize=8,
+                    alignment=TA_CENTER,
+                ),
+            )
             st = Table([[sp]], colWidths=[230])
-            st.setStyle(TableStyle([
-                ("BOX", (0, 0), (-1, -1), 1, colors.black),
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFAFA")),
-                ("PADDING", (0, 0), (-1, -1), 8),
-            ]))
+            st.setStyle(
+                TableStyle(
+                    [
+                        ("BOX", (0, 0), (-1, -1), 1, colors.black),
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFAFA")),
+                        ("PADDING", (0, 0), (-1, -1), 8),
+                    ]
+                )
+            )
             elements.append(st)
             elements.append(Spacer(1, 6))
 
     def _compliance_section(self, elements, account):
         elements.append(PageBreak())
-        elements.append(Paragraph("11. AML COMPLIANCE & REGULATORY CERTIFICATION", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                "11. AML COMPLIANCE & REGULATORY CERTIFICATION",
+                self.styles["SectionHeader"],
+            )
+        )
         cc_num = f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        cert_hash = generate_document_hash(f"CERT-{account['account_number']}-{TIMESTAMP_STR}")
+        cert_hash = generate_document_hash(
+            f"CERT-{account['account_number']}-{TIMESTAMP_STR}"
+        )
         settlement_id = f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
-        release_id = f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        release_id = (
+            f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         pid_primary = f"PID-{uuid.uuid4().hex[:12].upper()}"
         pid_secondary = f"PID-{uuid.uuid4().hex[:12].upper()}"
-        verification_hash = generate_document_hash(f"VERIFY-{self.doc_ref}-{TIMESTAMP_STR}")
+        verification_hash = generate_document_hash(
+            f"VERIFY-{self.doc_ref}-{TIMESTAMP_STR}"
+        )
 
         compliance_text = f"""
         This account confirmation certificate certifies that:<br/><br/>
@@ -1039,7 +1515,9 @@ class ABSAOpenBankingCertificateGenerator:
         elements.append(Spacer(1, 10))
 
     def _footer(self, elements):
-        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#AF0000")))
+        elements.append(
+            HRFlowable(width="100%", thickness=1, color=colors.HexColor("#AF0000"))
+        )
         elements.append(Spacer(1, 8))
         doc_hash = generate_document_hash(self.doc_ref)
         footer_text = f"""
@@ -1056,22 +1534,49 @@ class ABSAOpenBankingCertificateGenerator:
         filename = f"ABSA_OpenBanking_Cert_{account['account_number']}_{safe_holder}_{TIMESTAMP_STR}.pdf"
         filepath = os.path.join(output_dir, filename)
 
-        doc = SimpleDocTemplate(filepath, pagesize=A4, rightMargin=40, leftMargin=40, topMargin=30, bottomMargin=30)
+        doc = SimpleDocTemplate(
+            filepath,
+            pagesize=A4,
+            rightMargin=40,
+            leftMargin=40,
+            topMargin=30,
+            bottomMargin=30,
+        )
         elements = []
 
-        elements.append(Paragraph("<b>OFFICIAL OPENBANKING ACCOUNT CONFIRMATION CERTIFICATE</b>",
-                                  ParagraphStyle("DocTitle", parent=self.styles["ABSATitle"], fontSize=15, textColor=colors.black)))
-        elements.append(Paragraph("With Credit Lines, Liquidity Pools, All LICK & UV Variants",
-                                  ParagraphStyle("DocSub", parent=self.styles["ABSASubtitle"], fontSize=10, textColor=colors.HexColor("#666666"))))
+        elements.append(
+            Paragraph(
+                "<b>OFFICIAL OPENBANKING ACCOUNT CONFIRMATION CERTIFICATE</b>",
+                ParagraphStyle(
+                    "DocTitle",
+                    parent=self.styles["ABSATitle"],
+                    fontSize=15,
+                    textColor=colors.black,
+                ),
+            )
+        )
+        elements.append(
+            Paragraph(
+                "With Credit Lines, Liquidity Pools, All LICK & UV Variants",
+                ParagraphStyle(
+                    "DocSub",
+                    parent=self.styles["ABSASubtitle"],
+                    fontSize=10,
+                    textColor=colors.HexColor("#666666"),
+                ),
+            )
+        )
         elements.append(Spacer(1, 10))
         self._absa_header(elements)
         self._ref_section(elements, account)
 
-        elements.append(Paragraph(
-            f"ABSA Bank Limited confirms the establishment and current status of the account below. "
-            f"This certificate is authenticated with all LICK signature variants, all UV visibility modes, and OmniVision integration.",
-            self.styles["ABSABody"],
-        ))
+        elements.append(
+            Paragraph(
+                f"ABSA Bank Limited confirms the establishment and current status of the account below. "
+                f"This certificate is authenticated with all LICK signature variants, all UV visibility modes, and OmniVision integration.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 8))
 
         self._account_details(elements, account)
@@ -1134,7 +1639,9 @@ def main():
     print("\n" + "=" * 80)
     print("PHASE 3: PACKAGING BLACK SCREENS INTO ZIP")
     print("=" * 80)
-    zip_path = os.path.join(output_dir, f"ABSA_Enhanced_BlackScreens_{TIMESTAMP_STR}.zip")
+    zip_path = os.path.join(
+        output_dir, f"ABSA_Enhanced_BlackScreens_{TIMESTAMP_STR}.zip"
+    )
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for fpath in blackscreen_files:
             zf.write(fpath, os.path.basename(fpath))

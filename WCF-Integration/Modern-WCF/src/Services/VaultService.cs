@@ -1,4 +1,4 @@
-using CoreWCF;
+﻿using CoreWCF;
 using KoreNet.WCF.Infrastructure;
 using Microsoft.Extensions.Logging;
 
@@ -44,7 +44,7 @@ public class VaultService : IVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating vault");
-            return new VaultResponse { Success = false, Message = ex.Message };
+            throw;
         }
     }
     
@@ -64,7 +64,7 @@ public class VaultService : IVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting vault balance");
-            return new VaultResponse { Success = false, Message = ex.Message };
+            throw;
         }
     }
     
@@ -92,12 +92,7 @@ public class VaultService : IVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing vault transfer");
-            return new VaultTransferResponse
-            {
-                Success = false,
-                Message = ex.Message,
-                ProcessedAt = DateTime.UtcNow
-            };
+            throw;
         }
     }
     

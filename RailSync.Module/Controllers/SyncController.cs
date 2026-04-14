@@ -11,7 +11,7 @@ namespace RailSync.Module.Controllers
 {
     /// <summary>
     /// SYNC CONTROLLER
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Unified API endpoints for:
     /// - UETR Sync operations
@@ -49,6 +49,16 @@ namespace RailSync.Module.Controllers
 
         #region UETR Sync Endpoints
 
+        /// <summary>
+        /// Sync Uetr.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uetr/sync")]
         public async Task<ActionResult<UetrSyncResult>> SyncUetr([FromBody] UetrSyncRequest request, CancellationToken ct)
         {
@@ -73,6 +83,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Sync Uetr By Kore Id.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uetr/sync/koreid/{koreId}")]
         public async Task<ActionResult<UetrSyncResult>> SyncUetrByKoreId(string koreId, [FromBody] UetrSyncContext context, CancellationToken ct)
         {
@@ -80,6 +101,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Uetr Status.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uetr/{uetr}/status")]
         public async Task<ActionResult<UetrStatusRecord>> GetUetrStatus(Guid uetr, CancellationToken ct)
         {
@@ -94,6 +125,17 @@ namespace RailSync.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Correlate Uetr.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uetr/{uetr}/correlate")]
         public async Task<ActionResult<UetrCorrelationResult>> CorrelateUetr(Guid uetr, [FromBody] CorrelateUetrRequest request, CancellationToken ct)
         {
@@ -101,6 +143,15 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Orphan Uetrs.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uetr/orphans")]
         public async Task<ActionResult<List<UetrStatusRecord>>> GetOrphanUetrs([FromQuery] int limit = 100, CancellationToken ct = default)
         {
@@ -108,6 +159,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Resolve Orphan Uetr.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uetr/{uetr}/resolve")]
         public async Task<ActionResult<UetrResolutionResult>> ResolveOrphanUetr(Guid uetr, [FromBody] UetrResolutionContext context, CancellationToken ct)
         {
@@ -115,6 +177,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Batch Sync Uetrs.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uetr/batch-sync")]
         public async Task<ActionResult<UetrBatchSyncResult>> BatchSyncUetrs([FromBody] BatchUetrSyncRequest request, CancellationToken ct)
         {
@@ -127,6 +199,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Query External Tracker.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uetr/{uetr}/tracker")]
         public async Task<ActionResult<UetrTrackerStatus>> QueryExternalTracker(Guid uetr, [FromQuery] string rail = "SWIFT", CancellationToken ct = default)
         {
@@ -134,6 +216,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Anchor Uetr To Reconciliation.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uetr/{uetr}/anchor")]
         public async Task<ActionResult<UetrAnchorResult>> AnchorUetrToReconciliation(Guid uetr, [FromBody] AnchorUetrRequest request, CancellationToken ct)
         {
@@ -145,6 +238,16 @@ namespace RailSync.Module.Controllers
 
         #region Ledger Sync Endpoints
 
+        /// <summary>
+        /// Sync Ledger.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger/sync")]
         public async Task<ActionResult<LedgerSyncResult>> SyncLedger([FromBody] LedgerSyncRequest request, CancellationToken ct)
         {
@@ -164,6 +267,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Sync Ledger By Uetr.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger/sync/uetr/{uetr}")]
         public async Task<ActionResult<LedgerSyncResult>> SyncLedgerByUetr(Guid uetr, [FromBody] LedgerSyncContext context, CancellationToken ct)
         {
@@ -171,6 +285,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Ledger State.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("ledger/{koreId}/state")]
         public async Task<ActionResult<LedgerStateRecord>> GetLedgerState(string koreId, CancellationToken ct)
         {
@@ -185,6 +309,16 @@ namespace RailSync.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Perform Three Way Reconciliation.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("ledger/{koreId}/reconciliation")]
         public async Task<ActionResult<ThreeWayReconciliationResult>> PerformThreeWayReconciliation(string koreId, CancellationToken ct)
         {
@@ -192,6 +326,15 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Divergent Ledgers.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("ledger/divergent")]
         public async Task<ActionResult<List<LedgerStateRecord>>> GetDivergentLedgers([FromQuery] int limit = 100, CancellationToken ct = default)
         {
@@ -199,6 +342,15 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Pending Postings.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("ledger/pending")]
         public async Task<ActionResult<List<LedgerStateRecord>>> GetPendingPostings([FromQuery] int limit = 100, CancellationToken ct = default)
         {
@@ -206,6 +358,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Progress Ledger State.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger/{koreId}/progress")]
         public async Task<ActionResult<LedgerProgressionResult>> ProgressLedgerState(string koreId, [FromBody] LedgerProgressionContext context, CancellationToken ct)
         {
@@ -213,6 +376,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Batch Sync Ledgers.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger/batch-sync")]
         public async Task<ActionResult<LedgerBatchSyncResult>> BatchSyncLedgers([FromBody] BatchLedgerSyncRequest request, CancellationToken ct)
         {
@@ -226,6 +399,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Route Funds To Ledger Inventory.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger/{koreId}/route")]
         public async Task<ActionResult<LedgerInventoryRoutingResult>> RouteFundsToLedgerInventory(string koreId, [FromBody] LedgerInventoryRoutingContext context, CancellationToken ct)
         {
@@ -233,6 +417,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Connect To Hub Node.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger/hub-node/connect")]
         public async Task<ActionResult<HubNodeConnectionResult>> ConnectToHubNode([FromBody] HubNodeConnectRequest request, CancellationToken ct)
         {
@@ -248,6 +442,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Anchor To Kore Ledger.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger/{koreId}/anchor")]
         public async Task<ActionResult<LedgerAnchorResult>> AnchorToKoreLedger(string koreId, CancellationToken ct)
         {
@@ -259,6 +463,16 @@ namespace RailSync.Module.Controllers
 
         #region Restriction Override Endpoints
 
+        /// <summary>
+        /// Override Restriction.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restrictions/override")]
         [AllowAnonymous]
         public async Task<ActionResult<RestrictionOverrideResult>> OverrideRestriction([FromBody] OverrideRestrictionRequest request, CancellationToken ct)
@@ -280,6 +494,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Override Soft Lock.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restrictions/soft-lock/override")]
         [AllowAnonymous]
         public async Task<ActionResult<RestrictionOverrideResult>> OverrideSoftLock([FromBody] SoftLockOverrideRequest request, CancellationToken ct)
@@ -300,6 +524,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Override Hard Lock.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restrictions/hard-lock/override")]
         public async Task<ActionResult<RestrictionOverrideResult>> OverrideHardLock([FromBody] HardLockOverrideRequest request, CancellationToken ct)
         {
@@ -321,6 +555,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Override Blanket Hold.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restrictions/blanket-hold/override")]
         [AllowAnonymous]
         public async Task<ActionResult<RestrictionOverrideResult>> OverrideBlanketHold([FromBody] BlanketHoldOverrideRequest request, CancellationToken ct)
@@ -341,6 +585,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Batch Override.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restrictions/batch-override")]
         [AllowAnonymous]
         public async Task<ActionResult<BatchOverrideResult>> BatchOverride([FromBody] BatchOverrideRequest request, CancellationToken ct)
@@ -362,6 +616,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Active Restrictions.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("restrictions/{entityId}")]
         public async Task<ActionResult<List<ActiveRestriction>>> GetActiveRestrictions(string entityId, CancellationToken ct)
         {
@@ -369,6 +633,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Active Restrictions By Type.
+        /// </summary>
+        /// <param name="type">The type classification.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("restrictions/by-type/{type}")]
         public async Task<ActionResult<List<ActiveRestriction>>> GetActiveRestrictionsByType(RestrictionType type, [FromQuery] int limit = 100, CancellationToken ct = default)
         {
@@ -376,6 +650,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Auto Approve Internal Operation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restrictions/auto-approve")]
         [AllowAnonymous]
         public async Task<ActionResult<RestrictionOverrideResult>> AutoApproveInternalOperation([FromBody] AutoApproveRequest request, CancellationToken ct)
@@ -391,6 +675,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Check Gbcc Authority.
+        /// </summary>
+        /// <param name="bankCode">The bankCode parameter.</param>
+        /// <param name="restrictionType">The type classification.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("restrictions/gbcc/{bankCode}")]
         public async Task<ActionResult<GbccAuthorityResult>> CheckGbccAuthority(string bankCode, [FromQuery] RestrictionType restrictionType, CancellationToken ct)
         {
@@ -398,6 +693,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Override Audit Trail.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("restrictions/{entityId}/audit")]
         public async Task<ActionResult<List<OverrideAuditRecord>>> GetOverrideAuditTrail(string entityId, CancellationToken ct)
         {
@@ -405,6 +710,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Escalate Override.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restrictions/{entityId}/escalate")]
         public async Task<ActionResult<EscalationResult>> EscalateOverride(string entityId, [FromBody] EscalationContext context, CancellationToken ct)
         {
@@ -416,6 +732,16 @@ namespace RailSync.Module.Controllers
 
         #region LICK Endpoints
 
+        /// <summary>
+        /// Sign.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/sign")]
         public async Task<ActionResult<LickSignatureResult>> Sign([FromBody] LickSignatureRequest request, CancellationToken ct)
         {
@@ -423,6 +749,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Verify.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/verify")]
         public async Task<ActionResult<LickVerifyResult>> Verify([FromBody] LickVerifyRequest request, CancellationToken ct)
         {
@@ -430,6 +766,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Sign State Transition.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/sign-transition")]
         public async Task<ActionResult<LickSignatureResult>> SignStateTransition([FromBody] SignTransitionRequest request, CancellationToken ct)
         {
@@ -437,6 +783,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Sign With Timestamp.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/sign-with-timestamp")]
         public async Task<ActionResult<LickSignatureResult>> SignWithTimestamp([FromBody] SignWithTimestampRequest request, CancellationToken ct)
         {
@@ -444,6 +800,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Execute Gfo Operation.
+        /// </summary>
+        /// <param name="operationNumber">The operationNumber parameter.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/gfo/operation/{operationNumber}")]
         public async Task<ActionResult<GfoOperationResult>> ExecuteGfoOperation(int operationNumber, [FromBody] GfoOperationContext context, CancellationToken ct)
         {
@@ -451,6 +818,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Execute Full Gfo Protocol.
+        /// </summary>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/gfo/full-protocol")]
         public async Task<ActionResult<GfoProtocolResult>> ExecuteFullGfoProtocol([FromBody] GfoProtocolContext context, CancellationToken ct)
         {
@@ -458,6 +835,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Create Multi Party Signature.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/multi-party")]
         public async Task<ActionResult<MultiPartySignatureResult>> CreateMultiPartySignature([FromBody] MultiPartySignatureRequest request, CancellationToken ct)
         {
@@ -465,6 +852,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Create Threshold Signature.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/threshold")]
         public async Task<ActionResult<ThresholdSignatureResult>> CreateThresholdSignature([FromBody] ThresholdSignatureRequest request, CancellationToken ct)
         {
@@ -472,6 +869,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Key Info.
+        /// </summary>
+        /// <param name="version">The version parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("lick/key/{version}")]
         public async Task<ActionResult<LickKeyInfo>> GetKeyInfo(LickVersion version, CancellationToken ct)
         {
@@ -486,6 +893,16 @@ namespace RailSync.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Lick Audit Trail.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("lick/{koreId}/audit")]
         public async Task<ActionResult<List<LickAuditRecord>>> GetLickAuditTrail(string koreId, CancellationToken ct)
         {
@@ -497,6 +914,16 @@ namespace RailSync.Module.Controllers
 
         #region Universal Visibility (UV) Endpoints
 
+        /// <summary>
+        /// Get Visibility Status.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/{transactionId}/status")]
         public async Task<ActionResult<UvStatusResult>> GetVisibilityStatus(string transactionId, [FromQuery] UvVersion version = UvVersion.V1, CancellationToken ct = default)
         {
@@ -504,6 +931,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Visibility By Uetr.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/uetr/{uetr}/status")]
         public async Task<ActionResult<UvStatusResult>> GetVisibilityByUetr(Guid uetr, [FromQuery] UvVersion version = UvVersion.V1, CancellationToken ct = default)
         {
@@ -511,6 +948,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Transition Visibility.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/{transactionId}/transition")]
         public async Task<ActionResult<UvTransitionResult>> TransitionVisibility(string transactionId, [FromBody] TransitionVisibilityRequest request, CancellationToken ct)
         {
@@ -529,6 +977,17 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Apply Hold.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/{transactionId}/hold")]
         public async Task<ActionResult<UvHoldResult>> ApplyHold(string transactionId, [FromBody] ApplyHoldRequest request, CancellationToken ct)
         {
@@ -544,6 +1003,18 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Release Hold.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="holdType">The type classification.</param>
+        /// <param name="context">The context parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpDelete("uv/{transactionId}/hold/{holdType}")]
         public async Task<ActionResult<UvHoldResult>> ReleaseHold(string transactionId, HoldType holdType, [FromBody] HoldReleaseContext context, CancellationToken ct)
         {
@@ -551,6 +1022,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Transactions By State.
+        /// </summary>
+        /// <param name="state">The state parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/by-state/{state}")]
         public async Task<ActionResult<List<UvStatusRecord>>> GetTransactionsByState(ApoState state, [FromQuery] int limit = 100, CancellationToken ct = default)
         {
@@ -558,6 +1039,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Transactions With Holds.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/with-holds")]
         public async Task<ActionResult<List<UvStatusRecord>>> GetTransactionsWithHolds([FromQuery] HoldType? holdType = null, [FromQuery] int limit = 100, CancellationToken ct = default)
         {
@@ -565,6 +1056,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Correlate Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/correlate")]
         public async Task<ActionResult<UvCorrelationResult>> CorrelateVisibility([FromBody] UvCorrelationRequest request, CancellationToken ct)
         {
@@ -572,6 +1073,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Batch Update Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/batch-update")]
         public async Task<ActionResult<UvBatchResult>> BatchUpdateVisibility([FromBody] BatchUpdateVisibilityRequest request, CancellationToken ct)
         {
@@ -584,6 +1095,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Predict Visibility.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/{transactionId}/predict")]
         public async Task<ActionResult<UvPredictionResult>> PredictVisibility(string transactionId, CancellationToken ct)
         {
@@ -591,6 +1112,18 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Check Cross Border Compliance.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="sourceCorridor">The unique identifier.</param>
+        /// <param name="targetCorridor">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/{transactionId}/compliance")]
         public async Task<ActionResult<UvComplianceResult>> CheckCrossBorderCompliance(string transactionId, [FromQuery] string sourceCorridor, [FromQuery] string targetCorridor, CancellationToken ct)
         {
@@ -598,6 +1131,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Subscribe To Visibility Updates.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/subscribe")]
         public async Task<ActionResult<UvStreamSubscription>> SubscribeToVisibilityUpdates([FromBody] UvStreamRequest request, CancellationToken ct)
         {
@@ -605,6 +1148,16 @@ namespace RailSync.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Visibility Audit Trail.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/{transactionId}/audit")]
         public async Task<ActionResult<UvAuditTrail>> GetVisibilityAuditTrail(string transactionId, CancellationToken ct)
         {

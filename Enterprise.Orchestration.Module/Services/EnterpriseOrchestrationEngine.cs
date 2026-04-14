@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -177,14 +177,7 @@ namespace Enterprise.Orchestration.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error orchestrating module {Module}", moduleName);
-                
-                return new ModuleOrchestrationResult
-                {
-                    ModuleName = moduleName,
-                    Success = false,
-                    Error = ex.Message,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
             finally
             {

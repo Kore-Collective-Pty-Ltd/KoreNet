@@ -8,6 +8,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import os
 import time
 from requests.exceptions import RequestException
@@ -24,7 +25,7 @@ SPECTROCOIN_API_KEY = (
 
 def generate_correct_jwt_token():
     """Generate JWT token using the correct secret provided by user"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,

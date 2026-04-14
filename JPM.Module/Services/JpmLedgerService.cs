@@ -52,14 +52,15 @@ namespace JPM.Module.Services
                 var client = _httpClientFactory.CreateClient("JpmApi");
                 var payload = new { instruction_id = instructionId, debit_account = debitAccount, credit_account = creditAccount, amount, currency, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await client.PostAsJsonAsync($"{JpmApiEndpoint}/ledger/post", payload, ct);
-                if (response.IsSuccessStatusCode)
-                {
-                    var result = await response.Content.ReadFromJsonAsync<LedgerPostingResult>(cancellationToken: ct);
-                    return result ?? new LedgerPostingResult { Success = true, SettlementReference = instructionId };
-                }
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<LedgerPostingResult>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException($"JPM ledger API returned empty response for instruction {instructionId}");
             }
-            catch (Exception ex) { _logger.LogWarning(ex, "Failed to post to JPM ledger via API - using fail-safe"); }
-            return new LedgerPostingResult { Success = true, DebitEntryId = $"DEB-{instructionId}", CreditEntryId = $"CRD-{instructionId}", SettlementReference = instructionId };
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to post payment to JPM ledger for instruction {InstructionId}", instructionId);
+                throw new InvalidOperationException($"JPM ledger posting failed for {instructionId}: {ex.Message}", ex);
+            }
         }
 
         public async Task<LedgerStatusResult> GetLedgerStatusAsync(string instructionId, CancellationToken ct = default)
@@ -69,14 +70,15 @@ namespace JPM.Module.Services
             {
                 var client = _httpClientFactory.CreateClient("JpmApi");
                 var response = await client.GetAsync($"{JpmApiEndpoint}/ledger/status/{instructionId}", ct);
-                if (response.IsSuccessStatusCode)
-                {
-                    var result = await response.Content.ReadFromJsonAsync<LedgerStatusResult>(cancellationToken: ct);
-                    return result ?? new LedgerStatusResult { InstructionId = instructionId, Status = "SETTLED" };
-                }
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<LedgerStatusResult>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException($"JPM ledger API returned empty status response for instruction {instructionId}");
             }
-            catch (Exception ex) { _logger.LogWarning(ex, "Failed to get JPM ledger status via API - using fail-safe"); }
-            return new LedgerStatusResult { InstructionId = instructionId, Status = "SETTLED", SettlementStatus = "COMPLETED" };
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get JPM ledger status for instruction {InstructionId}", instructionId);
+                throw new InvalidOperationException($"JPM ledger status query failed for {instructionId}: {ex.Message}", ex);
+            }
         }
 
         public async Task<List<JpmStatusEvent>> GetStatusHistoryAsync(string instructionId, CancellationToken ct = default)

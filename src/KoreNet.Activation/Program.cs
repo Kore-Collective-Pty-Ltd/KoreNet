@@ -22,9 +22,18 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KoreNet Activation API",
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "Phase 2: Activation State Machine and Posting Enforcement API"
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 builder.Services.AddScoped<KoreNet.Activation.Services.IActivationService, KoreNet.Activation.Services.ActivationService>();
@@ -65,7 +74,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Activation API v77.7.7");
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Activation API v7.7.7");
     });
 }
 
@@ -81,7 +90,7 @@ app.MapHealthChecks("/healthz");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet.Activation",
-    version = "77.7.7",
+    version = "7.7.7",
     phase = "Phase 2 - Activation + Posting Engine",
     status = "operational",
     endpoints = new[]
@@ -98,7 +107,7 @@ app.MapGet("/", () => Results.Json(new
 }));
 
 Console.WriteLine("===========================================");
-Console.WriteLine("  KoreNet Activation Module v77.7.7");
+Console.WriteLine("  KoreNet Activation Module v7.7.7");
 Console.WriteLine("  Phase 2: Activation + Posting Engine");
 Console.WriteLine("===========================================");
 Console.WriteLine("  HTTP/REST: http://0.0.0.0:8080");

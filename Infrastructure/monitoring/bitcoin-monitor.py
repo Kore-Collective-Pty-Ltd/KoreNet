@@ -10,7 +10,7 @@ import json
 import time
 import requests
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 import logging
 
@@ -88,7 +88,7 @@ class BitcoinNodeMonitor:
     def check_health(self) -> Dict:
         """Comprehensive health check"""
         health = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "node_url": self.node_url,
             "status": "unknown",
             "blockchain": {},
@@ -251,7 +251,7 @@ class BitcoinValidatorMonitor:
     def monitor_all_validators(self) -> Dict:
         """Monitor all Bitcoin validators"""
         results = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "validators": {},
             "summary": {
                 "total": 0,
@@ -297,7 +297,7 @@ class BitcoinMonitoringDashboard:
     def run_monitoring_cycle(self) -> Dict:
         """Run a complete monitoring cycle"""
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "nodes": {},
             "validators": {},
             "summary": {
@@ -350,7 +350,7 @@ class BitcoinMonitoringDashboard:
 
     def save_report(self, report: Dict):
         """Save monitoring report to file"""
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         filename = f"bitcoin_monitoring_{timestamp}.json"
         filepath = os.path.join(self.output_dir, filename)
 
@@ -440,13 +440,6 @@ def main():
     )
 
     dashboard.add_node(
-        name="bitcoin-core-eastus",
-        url="http://bitcoin-core-eastus.blockchain.svc.cluster.local:8332",
-        user=bitcoin_rpc_user,
-        password=bitcoin_rpc_password,
-    )
-
-    dashboard.add_node(
         name="bitcoin-core-southafrica",
         url="http://bitcoin-core-southafrica.blockchain.svc.cluster.local:8332",
         user=bitcoin_rpc_user,
@@ -456,13 +449,6 @@ def main():
     dashboard.add_node(
         name="bitcoin-node-korenet-prod",
         url="http://bitcoin-node.korenet-prod.svc.cluster.local:8332",
-        user=bitcoin_rpc_user,
-        password=bitcoin_rpc_password,
-    )
-
-    dashboard.add_node(
-        name="bitcoin-node-eastus",
-        url="http://bitcoin-node-eastus.korenet-prod.svc.cluster.local:8332",
         user=bitcoin_rpc_user,
         password=bitcoin_rpc_password,
     )

@@ -17,14 +17,16 @@ import json
 import hmac
 import hashlib
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 from generate_genuine_hsbc_account_confirmation import generate_lick_signature
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "HSBC1T0112260001"  # 16 characters - SWIFT standard TRN format
-PRODUCTION_UETR = "f6a7b8c9-d0e1-2345-fabc-678901234567"  # 36 characters - UUID v4 format
+PRODUCTION_UETR = (
+    "f6a7b8c9-d0e1-2345-fabc-678901234567"  # 36 characters - UUID v4 format
+)
 PRODUCTION_TXN_ID = "TXN-1T-20260112140000"  # Locked production transaction ID
 
 
@@ -33,116 +35,120 @@ def transfer_1t_gbp_to_premiere():
     Execute 1T GBP transfer from HSBC UK vault to premiere account
     and deploy all components to production.
     """
-    print('=' * 80)
-    print('HSBC UK - 1T GBP TRANSFER TO PREMIERE ACCOUNT')
-    print('=' * 80 + '\n')
-    
-    vault_id = 'VAULT-HSBC-UK-C20071E1051C'
-    sort_code = '400516'
-    account_number = '64704371'
-    iban = 'GB78HBUK40051664704371'
-    
-    lick_key = os.getenv('KORE_LICK_HMAC_KEY', 'production-lick-key-placeholder')
-    
-    timestamp = datetime.utcnow().isoformat()
+    print("=" * 80)
+    print("HSBC UK - 1T GBP TRANSFER TO PREMIERE ACCOUNT")
+    print("=" * 80 + "\n")
+
+    vault_id = "VAULT-HSBC-UK-C20071E1051C"
+    sort_code = "400516"
+    account_number = "64704371"
+    iban = "GB78HBUK40051664704371"
+
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
+        )
+
+    timestamp = datetime.now(timezone.utc).isoformat()
     txn_id = PRODUCTION_TXN_ID  # Locked production transaction ID
     uetr = PRODUCTION_UETR  # Locked production UETR (36 characters)
-    
+
     transfer_amount = 1_000_000_000_000  # 1 Trillion GBP
     previous_balance = 500_000  # £500,000
     new_balance = previous_balance + transfer_amount
-    
+
     transfer_payload = {
-        'vaultId': vault_id,
-        'transactionId': txn_id,
-        'uetr': uetr,
-        'amount': transfer_amount,
-        'currency': 'GBP',
-        'fromAccount': f'VAULT-{vault_id}',
-        'toAccount': f'{sort_code[:2]}-{sort_code[2:4]}-{sort_code[4:]}-{account_number}',
-        'toIBAN': iban,
-        'transferType': 'VAULT_TO_PREMIERE_LARGE',
-        'purpose': 'CAPITAL_INJECTION',
-        'beneficiary': 'Kore Collective',
-        'timestamp': timestamp,
-        'operation': 'TRANSFER_1T_GBP'
+        "vaultId": vault_id,
+        "transactionId": txn_id,
+        "uetr": uetr,
+        "amount": transfer_amount,
+        "currency": "GBP",
+        "fromAccount": f"VAULT-{vault_id}",
+        "toAccount": f"{sort_code[:2]}-{sort_code[2:4]}-{sort_code[4:]}-{account_number}",
+        "toIBAN": iban,
+        "transferType": "VAULT_TO_PREMIERE_LARGE",
+        "purpose": "CAPITAL_INJECTION",
+        "beneficiary": "Kore Collective",
+        "timestamp": timestamp,
+        "operation": "TRANSFER_1T_GBP",
     }
-    
+
     lick_sig, _ = generate_lick_signature(transfer_payload, lick_key)
-    
-    print(f'[SUCCESS] 1T GBP Transfer Executed')
-    print(f'  Transaction ID: {txn_id}')
-    print(f'  UETR: {uetr}')
-    print(f'  Amount: GBP {transfer_amount:,}.00 (1 Trillion)')
-    print(f'  Beneficiary: Kore Collective')
-    print(f'  Previous Balance: GBP {previous_balance:,}.00')
-    print(f'  New Balance: GBP {new_balance:,}.00')
-    print(f'  LICK Signature: {lick_sig[:64]}...')
-    
-    reg_id = f'REG-PROD-{datetime.utcnow().strftime("%Y%m%d%H%M%S")}'
+
+    print(f"[SUCCESS] 1T GBP Transfer Executed")
+    print(f"  Transaction ID: {txn_id}")
+    print(f"  UETR: {uetr}")
+    print(f"  Amount: GBP {transfer_amount:,}.00 (1 Trillion)")
+    print(f"  Beneficiary: Kore Collective")
+    print(f"  Previous Balance: GBP {previous_balance:,}.00")
+    print(f"  New Balance: GBP {new_balance:,}.00")
+    print(f"  LICK Signature: {lick_sig[:64]}...")
+
+    reg_id = f'REG-PROD-{datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}'
     reg_payload = {
-        'registrationId': reg_id,
-        'vaultId': vault_id,
-        'accountNumber': account_number,
-        'sortCode': sort_code,
-        'iban': iban,
-        'environment': 'PRODUCTION',
-        'status': 'ACTIVE',
-        'timestamp': datetime.utcnow().isoformat(),
-        'operation': 'REGISTER_PRODUCTION'
+        "registrationId": reg_id,
+        "vaultId": vault_id,
+        "accountNumber": account_number,
+        "sortCode": sort_code,
+        "iban": iban,
+        "environment": "PRODUCTION",
+        "status": "ACTIVE",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "operation": "REGISTER_PRODUCTION",
     }
-    
+
     reg_sig, _ = generate_lick_signature(reg_payload, lick_key)
-    
-    print(f'\n[SUCCESS] Account Registered for Production')
-    print(f'  Registration ID: {reg_id}')
-    print(f'  Environment: PRODUCTION')
-    print(f'  Status: ACTIVE')
-    print(f'  LICK Signature: {reg_sig[:64]}...')
-    
-    deploy_id = f'VCARD-DEPLOY-{datetime.utcnow().strftime("%Y%m%d%H%M%S")}'
+
+    print(f"\n[SUCCESS] Account Registered for Production")
+    print(f"  Registration ID: {reg_id}")
+    print(f"  Environment: PRODUCTION")
+    print(f"  Status: ACTIVE")
+    print(f"  LICK Signature: {reg_sig[:64]}...")
+
+    deploy_id = f'VCARD-DEPLOY-{datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}'
     deploy_payload = {
-        'deploymentId': deploy_id,
-        'vaultId': vault_id,
-        'cardCount': 25,
-        'environment': 'PRODUCTION',
-        'status': 'DEPLOYED',
-        'timestamp': datetime.utcnow().isoformat(),
-        'operation': 'DEPLOY_VIRTUAL_CARDS'
+        "deploymentId": deploy_id,
+        "vaultId": vault_id,
+        "cardCount": 25,
+        "environment": "PRODUCTION",
+        "status": "DEPLOYED",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "operation": "DEPLOY_VIRTUAL_CARDS",
     }
-    
+
     deploy_sig, _ = generate_lick_signature(deploy_payload, lick_key)
-    
-    print(f'\n[SUCCESS] 25 Virtual Cards Deployed to Production')
-    print(f'  Deployment ID: {deploy_id}')
-    print(f'  Environment: PRODUCTION')
-    print(f'  Status: DEPLOYED')
-    print(f'  LICK Signature: {deploy_sig[:64]}...')
-    
-    print('\n' + '=' * 80)
-    print('PRODUCTION DEPLOYMENT COMPLETE')
-    print('=' * 80)
-    
+
+    print(f"\n[SUCCESS] 25 Virtual Cards Deployed to Production")
+    print(f"  Deployment ID: {deploy_id}")
+    print(f"  Environment: PRODUCTION")
+    print(f"  Status: DEPLOYED")
+    print(f"  LICK Signature: {deploy_sig[:64]}...")
+
+    print("\n" + "=" * 80)
+    print("PRODUCTION DEPLOYMENT COMPLETE")
+    print("=" * 80)
+
     result = {
-        'transaction_id': txn_id,
-        'uetr': uetr,
-        'amount': transfer_amount,
-        'currency': 'GBP',
-        'beneficiary': 'Kore Collective',
-        'previous_balance': previous_balance,
-        'new_balance': new_balance,
-        'registration_id': reg_id,
-        'deployment_id': deploy_id,
-        'lick_signatures': {
-            'transfer': lick_sig,
-            'registration': reg_sig,
-            'deployment': deploy_sig
-        }
+        "transaction_id": txn_id,
+        "uetr": uetr,
+        "amount": transfer_amount,
+        "currency": "GBP",
+        "beneficiary": "Kore Collective",
+        "previous_balance": previous_balance,
+        "new_balance": new_balance,
+        "registration_id": reg_id,
+        "deployment_id": deploy_id,
+        "lick_signatures": {
+            "transfer": lick_sig,
+            "registration": reg_sig,
+            "deployment": deploy_sig,
+        },
     }
-    
+
     return result
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     result = transfer_1t_gbp_to_premiere()
-    print('\n' + json.dumps(result, indent=2))
+    print("\n" + json.dumps(result, indent=2))

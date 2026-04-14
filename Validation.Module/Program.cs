@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Builder;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 
 using Common.Fabric.Security;
@@ -27,19 +28,19 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => new
 {
     service = "Validation",
-    version = "77.7.7",
+    version = "7.7.7",
     validators = new[] { "Schema", "Business Rules", "Compliance", "Data Integrity", "Cryptographic" }
 });
 
 
 // Comprehensive omniversal health endpoints
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Validation", version = "77.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Validation", version = "77.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Validation", version = "77.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Validation", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "Validation", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Validation", version = "7.7.7" }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "Validation", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -49,7 +50,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -91,7 +92,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "Validation",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

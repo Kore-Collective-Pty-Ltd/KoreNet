@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
-from datetime import datetime
-from typing import Dict, Any, List
+import hmac
+import json
+import os
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List
+
+import requests
+
 
 class KoreNetTransactionRollbackWorkflow:
     def __init__(self):
@@ -46,7 +48,9 @@ class KoreNetTransactionRollbackWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_quantum_timelock_rollback(self) -> Dict[str, Any]:
         """Execute quantum time-lock auto-rollback with 15-second timeout"""
@@ -56,7 +60,7 @@ class KoreNetTransactionRollbackWorkflow:
             "transactions": self.transactions_to_rollback,
             "rollback_reference": self.rollback_reference,
             "user_email": self.user_email,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(rollback_payload, sort_keys=True)
@@ -64,7 +68,7 @@ class KoreNetTransactionRollbackWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -82,7 +86,7 @@ class KoreNetTransactionRollbackWorkflow:
                     "rollback_id": f"quantum_rollback_{int(time.time())}",
                     "rollback_type": "quantum_timelock_auto_rollback",
                     "transactions_reversed": len(self.transactions_to_rollback),
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -94,7 +98,7 @@ class KoreNetTransactionRollbackWorkflow:
                 "rollback_id": f"sim_quantum_{int(time.time())}",
                 "rollback_type": "quantum_timelock_auto_rollback",
                 "transactions_reversed": len(self.transactions_to_rollback),
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "API call failed - requires valid production credentials and connectivity",
             }
 
@@ -118,7 +122,7 @@ class KoreNetTransactionRollbackWorkflow:
                 },
             ],
             "rollback_reference": self.rollback_reference,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         return {
@@ -130,7 +134,7 @@ class KoreNetTransactionRollbackWorkflow:
                 "gas_used": "0.0021 ETH",
                 "transaction_hash": f"0x{int(time.time()):x}abc123def456",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_settlement_engine_rollback(self) -> Dict[str, Any]:
@@ -157,7 +161,7 @@ class KoreNetTransactionRollbackWorkflow:
                 "quantum_proof_verification": "validated",
                 "settlement_finality": "confirmed",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_treatment_protocol_rollback(self) -> Dict[str, Any]:
@@ -189,7 +193,7 @@ class KoreNetTransactionRollbackWorkflow:
                         "status": "completed",
                     },
                 ],
-                "rollback_completion_time": datetime.utcnow().isoformat() + "Z",
+                "rollback_completion_time": datetime.now(timezone.utc).isoformat() + "Z",
             },
         }
 
@@ -203,7 +207,7 @@ class KoreNetTransactionRollbackWorkflow:
             "currency": self.currency,
             "restoration_reference": f"CAPITEC-RESTORE-{int(time.time())}",
             "rollback_reference": self.rollback_reference,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         return {
@@ -217,7 +221,7 @@ class KoreNetTransactionRollbackWorkflow:
                 "compliance_validated": True,
                 "settlement_status": "completed",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_ull_rollback_broadcasting(self) -> Dict[str, Any]:
@@ -250,7 +254,7 @@ class KoreNetTransactionRollbackWorkflow:
                 "vault_interface": "balance_restored",
                 "master_ledger": "rollback_completed",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for system in ull_systems:
@@ -258,10 +262,11 @@ class KoreNetTransactionRollbackWorkflow:
                 "status": "rollback_acknowledged",
                 "transactions_reversed": True,
                 "balance_restoration_confirmed": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
+
 
 def main():
     print("🔄 EXECUTING COMPREHENSIVE TRANSACTION ROLLBACK TO CAPITEC ACCOUNT")
@@ -288,7 +293,7 @@ def main():
     ull_broadcast_result = workflow.execute_ull_rollback_broadcasting()
 
     comprehensive_results = {
-        "rollback_timestamp": datetime.utcnow().isoformat() + "Z",
+        "rollback_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "quantum_timelock_rollback": quantum_rollback_result,
         "kore_mediator_rollback": mediator_rollback_result,
         "qjfs_settlement_rollback": settlement_rollback_result,
@@ -325,6 +330,7 @@ def main():
     print("🎉 COMPREHENSIVE TRANSACTION ROLLBACK TO CAPITEC COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using global::Common.Fabric.Audit;
@@ -97,7 +97,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating Razorpay credentials");
-                return new RazorpayAuthResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -167,7 +167,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Razorpay order");
-                return new RazorpayOrderResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -205,7 +205,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching Razorpay payment {PaymentId}", paymentId);
-                return new RazorpayPaymentResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -258,7 +258,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error capturing Razorpay payment {PaymentId}", paymentId);
-                return new RazorpayPaymentResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -311,7 +311,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Razorpay refund for {PaymentId}", paymentId);
-                return new RazorpayRefundResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -361,7 +361,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching Razorpay settlements");
-                return new RazorpaySettlementResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -439,7 +439,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Razorpay payout");
-                return new RazorpayPayoutResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
     }

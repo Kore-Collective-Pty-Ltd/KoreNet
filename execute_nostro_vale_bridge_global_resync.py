@@ -317,7 +317,7 @@ class NostroValeBridgeGlobalResync:
         headers = {
             "x-uv-timestamp": timestamp,
             "x-uv-nonce": nonce,
-            "x-uv-version": "77.7.7",
+            "x-uv-version": "7.7.7",
             "x-uv-mode": "OMNIVERSAL",
             "x-uv-execution-id": self.execution_id,
         }
@@ -391,7 +391,7 @@ class NostroValeBridgeGlobalResync:
                 "mode": "PRODUCTION",
                 "forceProduction": True,
                 "signers": ["bryan-maiden", "auto-approval"],
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "partnerBanks": [b["name"] for b in self.vale_bridge_config["partner_banks"]],
             }
             
@@ -651,7 +651,7 @@ class NostroValeBridgeGlobalResync:
                 "syncType": "full_resync",
                 "autoApproval": True,
                 "internalOperation": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
             
             headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
@@ -739,7 +739,7 @@ class NostroValeBridgeGlobalResync:
                 "broadcastType": "global_resync",
                 "workflowId": self.workflow_id,
                 "executionId": self.execution_id,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
             
             headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)

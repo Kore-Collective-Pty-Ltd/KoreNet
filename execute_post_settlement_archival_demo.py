@@ -681,7 +681,7 @@ def main():
     print("=" * 80)
     print("")
     
-    demo_ack = os.getenv("KORENET_DEMO_ACK", "").lower()
+    demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
     if demo_ack == "yes":
         print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
         print("")

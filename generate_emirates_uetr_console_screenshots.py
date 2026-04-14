@@ -71,7 +71,7 @@ class UETRConsoleScreenshotGenerator:
 
         draw.text(
             (20, y),
-            "SWIFT gpi UETR Tracker Console - KoreNet Settlement System v77.7.7",
+            "SWIFT gpi UETR Tracker Console - KoreNet Settlement System v7.7.7",
             fill=self.colors["text_white"],
             font=self.font_large,
         )

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -257,24 +257,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing {ProcessorName} payment: {OperationId}", processorName, operationId);
-
-                await _auditTrail.LogAsync($"{processorName}_payment_error", new
-                {
-                    processor = processorName,
-                    operation_id = operationId,
-                    error = ex.Message,
-                    stack_trace = ex.StackTrace
-                });
-
-                return new PaymentProcessorResult
-                {
-                    Success = false,
-                    ProcessorName = processorName,
-                    OperationId = operationId,
-                    Message = $"{processorName} payment failed",
-                    Error = ex.Message,
-                    LickAuthenticated = false
-                };
+                throw;
             }
         }
 
@@ -361,15 +344,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing {ProcessorName} refund: {OperationId}", processorName, operationId);
-
-                return new PaymentProcessorRefundResult
-                {
-                    Success = false,
-                    ProcessorName = processorName,
-                    OperationId = operationId,
-                    Error = ex.Message,
-                    LickAuthenticated = false
-                };
+                throw;
             }
         }
 

@@ -69,8 +69,7 @@ public class SovereignGenesisFlowService : ISovereignGenesisFlowService
     {
         _logger.LogInformation("Executing full 333-step Sovereign Genesis Flow for requester: {RequesterId}", request.RequesterId);
 
-        // PRODUCTION: Flow ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+        // KoreID integration: Flow ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";

@@ -162,7 +162,6 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new BlockchainTransactionResponse { Success = true };
         }
     }

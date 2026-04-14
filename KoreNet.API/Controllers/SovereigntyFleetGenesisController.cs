@@ -27,7 +27,9 @@ namespace KoreNet.API.Controllers
         /// Assert sovereignty across KoreNet.
         /// Called by orchestrator at: POST api/v1/sovereignty/assert
         /// </summary>
-        [HttpPost("api/v1/sovereignty/assert")]
+        // NOTE: api/v1/sovereignty/assert is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
         public Task<IActionResult> SovereigntyAssert([FromBody] SovereigntyRequest request)
         {
             _logger.LogInformation("[Sovereignty] Assert: Mode={Mode}", request.Mode);
@@ -501,29 +503,77 @@ namespace KoreNet.API.Controllers
 
         #region Health Endpoints
 
+        /// <summary>
+        /// Sovereignty Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/sovereignty/health")]
         [AllowAnonymous]
-        public IActionResult SovereigntyHealth() => Ok(new { service = "Sovereignty", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult SovereigntyHealth() => Ok(new { service = "Sovereignty", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Fleet Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/fleet/health")]
         [AllowAnonymous]
-        public IActionResult FleetHealth() => Ok(new { service = "Fleet", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult FleetHealth() => Ok(new { service = "Fleet", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Genesis Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/genesis/health")]
         [AllowAnonymous]
-        public IActionResult GenesisHealth() => Ok(new { service = "Genesis", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult GenesisHealth() => Ok(new { service = "Genesis", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Mesh Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mesh/health")]
         [AllowAnonymous]
-        public IActionResult MeshHealth() => Ok(new { service = "Mesh", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult MeshHealth() => Ok(new { service = "Mesh", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Life Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/life/health")]
         [AllowAnonymous]
-        public IActionResult LifeHealth() => Ok(new { service = "LIFE", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult LifeHealth() => Ok(new { service = "LIFE", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Kors Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/kors/health")]
         [AllowAnonymous]
-        public IActionResult KorsHealth() => Ok(new { service = "KORS", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult KorsHealth() => Ok(new { service = "KORS", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         #endregion
     }

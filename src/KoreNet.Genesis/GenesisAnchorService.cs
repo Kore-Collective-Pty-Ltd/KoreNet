@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using KoreNet.Genesis.Models;
 using Microsoft.Extensions.Logging;
@@ -13,7 +13,7 @@ namespace KoreNet.Genesis;
 /// - Immutable EpochId generation
 /// - Append-only storage (INSERT-only, no updates/deletes)
 /// - Offline verification capability
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7.7.7 - Phase 1 Genesis Anchoring
 /// </summary>
 public interface IGenesisAnchorService
 {
@@ -188,12 +188,8 @@ public class GenesisAnchorService : IGenesisAnchorService
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GENESIS_ANCHOR: Failed to create genesis anchor");
-
-            result.Success = false;
-            result.ErrorCode = "GENESIS_ANCHOR_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

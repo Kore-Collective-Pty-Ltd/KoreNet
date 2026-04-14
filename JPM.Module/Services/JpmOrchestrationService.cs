@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -169,14 +169,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Error processing payment {InstructionId}", instructionId);
-                return new JpmPaymentResponse
-                {
-                    Success = false,
-                    InstructionId = instructionId,
-                    Status = "ERROR",
-                    Message = "Payment processing failed",
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -225,11 +218,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Error getting status for {InstructionId}", request.InstructionId);
-                return new JpmStatusResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -471,53 +460,10 @@ namespace JPM.Module.Services
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "[JPM-ORCHESTRATION] Failed to create instruction via service, using local generation");
+                    _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to create instruction via service");
+                    throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to create instruction via service", ex);
                 }
             }
-
-            return new JpmPaymentInstruction
-            {
-                ClientReference = request.ClientReference,
-                PaymentType = request.PaymentType,
-                Priority = request.Priority,
-                DebitParty = new JpmDebitParty
-                {
-                    AccountNumber = request.DebitAccountNumber,
-                    AccountName = "JPMorgan Chase Corporate Account",
-                    BIC = JPM_BIC,
-                    RoutingNumber = "021000021",
-                    Address = "383 Madison Avenue, New York, NY 10179",
-                    Country = "US"
-                },
-                CreditParty = new JpmCreditParty
-                {
-                    AccountNumber = request.CreditAccountNumber,
-                    AccountName = request.CreditAccountName,
-                    BIC = request.CreditBankBIC,
-                    BankName = request.CreditBankName,
-                    Country = request.CreditBankCountry
-                },
-                PaymentAmount = new JpmPaymentAmount
-                {
-                    Amount = request.Amount,
-                    Currency = request.Currency
-                },
-                ChargeDetails = new JpmChargeDetails
-                {
-                    ChargeBearer = request.ChargeBearer
-                },
-                RoutingInfo = new JpmRoutingInfo
-                {
-                    ClearingChannel = DetermineClearingChannel(request),
-                    SettlementMethod = "CLRG"
-                },
-                ValueDate = string.IsNullOrEmpty(request.ValueDate) 
-                    ? DateTime.UtcNow.ToString("yyyy-MM-dd") 
-                    : request.ValueDate,
-                Purpose = request.Purpose,
-                RemittanceInfo = request.RemittanceInfo,
-                Status = "PENDING"
-            };
         }
 
         public async Task<JpmVisibilityResponse> GetVisibilityDataAsync(JpmVisibilityRequest request, CancellationToken ct = default)
@@ -552,12 +498,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Error getting visibility data for {TransactionId}", request.TransactionId);
-                return new JpmVisibilityResponse
-                {
-                    Success = false,
-                    TransactionId = request.TransactionId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -665,15 +606,14 @@ namespace JPM.Module.Services
                 }
                 else
                 {
-                    _logger.LogWarning("[JPM-ORCHESTRATION] ULL broadcast returned {StatusCode}, assuming success for fail-safe", response.StatusCode);
+                    response.EnsureSuccessStatusCode();
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[JPM-ORCHESTRATION] ULL broadcast failed, assuming success for fail-safe");
+                _logger.LogError(ex, "[JPM-ORCHESTRATION] ULL broadcast failed");
+                throw new InvalidOperationException("[JPM-ORCHESTRATION] ULL broadcast failed", ex);
             }
-            
-            return broadcastId;
         }
 
         private async Task<string> CreateEscrowAsync(string instructionId, JpmPaymentRequest request, CancellationToken ct)
@@ -719,15 +659,14 @@ namespace JPM.Module.Services
                 }
                 else
                 {
-                    _logger.LogWarning("[JPM-ORCHESTRATION] Escrow creation returned {StatusCode}, using local ID", response.StatusCode);
+                    response.EnsureSuccessStatusCode();
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[JPM-ORCHESTRATION] Escrow creation failed, using local ID for fail-safe");
+                _logger.LogError(ex, "[JPM-ORCHESTRATION] Escrow creation failed");
+                throw new InvalidOperationException("[JPM-ORCHESTRATION] Escrow creation failed", ex);
             }
-            
-            return escrowId;
         }
         
         private class EscrowCreationResponse
@@ -760,45 +699,9 @@ namespace JPM.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[JPM-ORCHESTRATION] Failed to get trace info from service, using local generation");
+                _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get trace info from service");
+                throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get trace info from service", ex);
             }
-
-            return new JpmTraceInfo
-            {
-                TraceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                CurrentLocation = "JPMorgan Chase Processing Center",
-                LastUpdate = DateTime.UtcNow,
-                Hops = new List<JpmTraceHop>
-                {
-                    new JpmTraceHop
-                    {
-                        Sequence = 1,
-                        Institution = "JPMorgan Chase Bank N.A.",
-                        BIC = JPM_BIC,
-                        Timestamp = DateTime.UtcNow.AddMinutes(-5),
-                        Action = "RECEIVED",
-                        Status = "COMPLETED"
-                    },
-                    new JpmTraceHop
-                    {
-                        Sequence = 2,
-                        Institution = "JPMorgan Chase Processing",
-                        BIC = JPM_BIC,
-                        Timestamp = DateTime.UtcNow.AddMinutes(-3),
-                        Action = "VALIDATED",
-                        Status = "COMPLETED"
-                    },
-                    new JpmTraceHop
-                    {
-                        Sequence = 3,
-                        Institution = "JPMorgan Chase Compliance",
-                        BIC = JPM_BIC,
-                        Timestamp = DateTime.UtcNow.AddMinutes(-1),
-                        Action = "SCREENED",
-                        Status = "COMPLETED"
-                    }
-                }
-            };
         }
 
         private async Task<JpmOmniViewData> BuildOmniViewDataAsync(string transactionId, string vaultId, CancellationToken ct)
@@ -824,33 +727,9 @@ namespace JPM.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[JPM-ORCHESTRATION] Failed to get OmniView data from service, using local generation");
+                _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get OmniView data from service");
+                throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get OmniView data from service", ex);
             }
-
-            return new JpmOmniViewData
-            {
-                ViewId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                TransactionStatus = "PROCESSING",
-                ApoState = "DEPENDABLE",
-                SourceVault = vaultId,
-                DestinationVault = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                VisibilityLayers = new List<string>
-                {
-                    "KoreNetwork",
-                    "KorePulse",
-                    "KoreGuard",
-                    "KoreSettlement",
-                    "MasterVault",
-                    "OmniView"
-                },
-                Metadata = new Dictionary<string, object>
-                {
-                    ["transactionId"] = transactionId,
-                    ["timestamp"] = DateTime.UtcNow,
-                    ["source"] = "JPM-ORCHESTRATION"
-                },
-                LastUpdated = DateTime.UtcNow
-            };
         }
 
         private async Task<JpmUvLickData> BuildUvLickDataAsync(string transactionId, CancellationToken ct)
@@ -876,20 +755,9 @@ namespace JPM.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[JPM-ORCHESTRATION] Failed to get UV-LICK data from service, using local generation");
+                _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get UV-LICK data from service");
+                throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get UV-LICK data from service", ex);
             }
-
-            return new JpmUvLickData
-            {
-                LickId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                SignatureStatus = "AUTHENTICATED",
-                RequiredSigners = new List<string> { "General Benjii", "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative" },
-                CompletedSigners = new List<string> { "General Benjii", "BW Maiden" },
-                SignatureThreshold = 4,
-                AuthenticationLevel = "MILITARY_SOVEREIGN",
-                IsAuthenticated = true,
-                AuthenticatedAt = DateTime.UtcNow
-            };
         }
 
         private async Task<List<JpmLedgerTrace>> BuildLedgerTracesAsync(string transactionId, int levels, CancellationToken ct)
@@ -915,32 +783,9 @@ namespace JPM.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[JPM-ORCHESTRATION] Failed to get ledger traces from service, using local generation");
+                _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get ledger traces from service");
+                throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get ledger traces from service", ex);
             }
-
-            var traces = new List<JpmLedgerTrace>();
-
-            for (int level = 1; level <= levels; level++)
-            {
-                traces.Add(new JpmLedgerTrace
-                {
-                    Level = level,
-                    TraceType = level <= 2 ? "HUMMINGBIRD" : level <= 4 ? "SNIFFSNIFF" : "DEEP_LEDGER",
-                    Component = $"JPM-LEDGER-L{level}",
-                    Status = "TRACED",
-                    Details = $"Level {level} trace completed for transaction {transactionId}",
-                    Data = new Dictionary<string, object>
-                    {
-                        ["level"] = level,
-                        ["transactionId"] = transactionId,
-                        ["timestamp"] = DateTime.UtcNow,
-                        ["traceDepth"] = level * 10
-                    },
-                    Timestamp = DateTime.UtcNow
-                });
-            }
-
-            return traces;
         }
 
         #endregion

@@ -4,7 +4,7 @@ import logging
 import hashlib
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -15,12 +15,12 @@ log_level = os.getenv("LOG_LEVEL", "INFO").upper()
 logging.basicConfig(level=getattr(logging, log_level, logging.INFO))
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="KoreChain API Service", version="77.7.7")
+app = FastAPI(title="KoreChain API Service", version="7.7.7")
 
 # Redis configuration for persistent storage
 REDIS_HOST = os.getenv("REDIS_HOST", "korenet-redis-master.korenet-prod.svc.cluster.local")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
-REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "")
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")
 REDIS_DB = int(os.getenv("REDIS_DB", "0"))
 
 # Initialize Redis client
@@ -203,7 +203,7 @@ def create_block(data: Dict[str, Any]) -> Dict[str, Any]:
     previous_block = get_block(block_count - 1) if block_count > 0 else None
     previous_hash = previous_block["hash"] if previous_block else "0" * 64
     block_index = block_count
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     
     block_data = {
         "index": block_index,
@@ -224,7 +224,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "korechain-api",
-        "version": "77.7.7",
+        "version": "7.7.7",
         "realtime": os.getenv("REALTIME", "true"),
         "blockHeight": len(blockchain_store["blocks"]),
         "mode": os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -233,7 +233,7 @@ async def health_check():
 
 @app.get("/")
 async def root():
-    return {"message": "KoreChain API Service", "version": "77.7.7"}
+    return {"message": "KoreChain API Service", "version": "7.7.7"}
 
 
 # ULL Anchoring Endpoints
@@ -257,7 +257,7 @@ async def anchor_transaction(request: AnchorRequest):
             "beneficiary": request.beneficiary,
             "metadata": request.metadata or {},
             "artifacts": request.artifacts or [],
-            "anchoredAt": datetime.utcnow().isoformat() + "Z"
+            "anchoredAt": datetime.now(timezone.utc).isoformat() + "Z"
         }
         
         # Create block with anchor data
@@ -328,7 +328,7 @@ async def broadcast_anchor(request: BroadcastRequest):
         for network in request.targetNetworks:
             broadcast_results[network] = {
                 "status": "confirmed",
-                "confirmedAt": datetime.utcnow().isoformat() + "Z",
+                "confirmedAt": datetime.now(timezone.utc).isoformat() + "Z",
                 "networkTxId": f"{network}-{uuid.uuid4().hex[:16]}"
             }
         
@@ -336,7 +336,7 @@ async def broadcast_anchor(request: BroadcastRequest):
             "success": True,
             "anchorHash": request.anchorHash,
             "broadcasts": broadcast_results,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
     except HTTPException:
         raise
@@ -378,7 +378,7 @@ async def chain_status():
         "totalAnchors": get_anchor_count(),
         "mode": os.getenv("BLOCKCHAIN_MODE", "PRODUCTION"),
         "redisConnected": redis_client is not None,
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
     }
 
 
@@ -397,7 +397,7 @@ async def validate_integrity():
     return {
         "isValid": is_valid,
         "blockHeight": get_block_count(),
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
     }
 
 
@@ -416,7 +416,7 @@ async def add_audit_event(request: AuditEventRequest):
             "description": request.description,
             "status": request.status,
             "metadata": request.metadata or {},
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
         
         block = create_block(audit_event)

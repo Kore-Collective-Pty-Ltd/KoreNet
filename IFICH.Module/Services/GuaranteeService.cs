@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Guarantee Service - Version 77.7.7
+    /// IFICH Guarantee Service - Version 7.7.7
     /// 
     /// TREASURY GUARANTEE SYSTEMS AND SYSTEMIC INSURANCE.
     /// 

@@ -55,7 +55,7 @@ class FullLickChainEnforcement:
         
         self.api_base = "https://api.korenet.cloud"
         self.grpc_endpoint = "fabric.korenet.cloud:443"
-        self.bearer_token = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
+        self.bearer_token = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
         
         self.results = {
             "execution_id": self.execution_id,

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,7 +16,7 @@ namespace Common.Fabric.Genesis.Recognition
 {
     /// <summary>
     /// Phase 3: Recognition Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - Ledger Mapping Engine (Vault <-> Bank Account, Internal Ledger <-> Bank GL)
@@ -259,10 +259,7 @@ namespace Common.Fabric.Genesis.Recognition
             catch (Exception ex)
             {
                 _logger.LogError(ex, "POSTING_INSTRUCTION: Failed to generate instructions");
-                result.Success = false;
-                result.ErrorCode = "GENERATION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -590,10 +587,7 @@ namespace Common.Fabric.Genesis.Recognition
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TECHNICIAN_PACK: Failed to generate pack");
-                result.Success = false;
-                result.ErrorCode = "GENERATION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

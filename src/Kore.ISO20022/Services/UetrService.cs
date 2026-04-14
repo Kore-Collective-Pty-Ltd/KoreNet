@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Security.Cryptography;
 
 namespace Kore.ISO20022.Services;
@@ -82,12 +82,7 @@ public class UetrService : IUetrService
         }
         catch (Exception ex)
         {
-            return new UetrTrackingResult
-            {
-                Success = false,
-                Uetr = uetr,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 
@@ -176,12 +171,7 @@ public class UetrService : IUetrService
         }
         catch (Exception ex)
         {
-            return new UetrTrackingResult
-            {
-                Success = false,
-                Uetr = uetr,
-                Error = $"SWIFT gpi tracker query failed: {ex.Message}"
-            };
+            throw;
         }
     }
 }

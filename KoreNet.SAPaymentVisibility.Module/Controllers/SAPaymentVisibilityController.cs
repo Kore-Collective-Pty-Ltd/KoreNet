@@ -41,6 +41,16 @@ public class SAPaymentVisibilityController : ControllerBase
         _auditLogger = auditLogger;
     }
 
+    /// <summary>
+    /// Initiate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("initiate")]
     public async Task<ActionResult<SAPaymentVisibilityEntry>> Initiate([FromBody] SAPaymentInitiationRequest request, CancellationToken ct)
     {
@@ -48,6 +58,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return CreatedAtAction(nameof(GetByKoreId), new { koreId = entry.KoreId }, entry);
     }
 
+    /// <summary>
+    /// Get By Kore Id.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{koreId}")]
     public async Task<ActionResult<SAPaymentVisibilityEntry>> GetByKoreId(string koreId, CancellationToken ct)
     {
@@ -56,6 +76,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(entry);
     }
 
+    /// <summary>
+    /// Transition.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/transition")]
     public async Task<ActionResult<SAPaymentVisibilityEntry>> Transition(
         string koreId,
@@ -66,6 +97,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(entry);
     }
 
+    /// <summary>
+    /// Get History.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{koreId}/history")]
     public async Task<ActionResult<List<SAPaymentStateTransition>>> GetHistory(string koreId, CancellationToken ct)
     {
@@ -73,6 +114,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(history);
     }
 
+    /// <summary>
+    /// Get By State.
+    /// </summary>
+    /// <param name="state">The state parameter.</param>
+    /// <param name="rail">The rail parameter.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("by-state/{state}")]
     public async Task<ActionResult<List<SAPaymentVisibilityEntry>>> GetByState(
         SAPaymentState state,
@@ -84,6 +136,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(entries);
     }
 
+    /// <summary>
+    /// Reconcile Samos.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/samos-reconcile")]
     public async Task<ActionResult<SamosReconciliationRecord>> ReconcileSamos(
         string koreId,
@@ -94,6 +157,15 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(record);
     }
 
+    /// <summary>
+    /// Get Unmatched Samos.
+    /// </summary>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("samos/unmatched")]
     public async Task<ActionResult<List<SamosReconciliationRecord>>> GetUnmatchedSamos(
         [FromQuery] int maxAgeHours = 72,
@@ -103,6 +175,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(records);
     }
 
+    /// <summary>
+    /// Run Batch Samos Reconciliation.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("samos/batch-reconcile")]
     public async Task<ActionResult> RunBatchSamosReconciliation([FromBody] BatchReconcileRequest request, CancellationToken ct)
     {
@@ -110,6 +192,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Accepted();
     }
 
+    /// <summary>
+    /// Verify Posting.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="postingData">The postingData parameter.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/verify-posting")]
     public async Task<ActionResult<LedgerVerificationResult>> VerifyPosting(
         string koreId,
@@ -121,6 +214,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Compliance Screen.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="screeningData">The screeningData parameter.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/compliance-screen")]
     public async Task<ActionResult<ComplianceHoldResult>> ComplianceScreen(
         string koreId,
@@ -131,6 +235,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Release Compliance Hold.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/compliance-release")]
     public async Task<ActionResult<SAPaymentVisibilityEntry>> ReleaseComplianceHold(
         string koreId,
@@ -141,6 +256,15 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(entry);
     }
 
+    /// <summary>
+    /// Get Active Holds.
+    /// </summary>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("compliance/active-holds")]
     public async Task<ActionResult<List<SAPaymentVisibilityEntry>>> GetActiveHolds(CancellationToken ct)
     {
@@ -148,6 +272,15 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(holds);
     }
 
+    /// <summary>
+    /// Get Overdue Holds.
+    /// </summary>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("compliance/overdue-holds")]
     public async Task<ActionResult<List<SAPaymentVisibilityEntry>>> GetOverdueHolds(
         [FromQuery] int thresholdMinutes = 120,
@@ -157,6 +290,15 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(holds);
     }
 
+    /// <summary>
+    /// Validate Value Date.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-value-date")]
     public ActionResult<ValueDateValidationResult> ValidateValueDate([FromBody] ValueDateValidateRequest request)
     {
@@ -164,6 +306,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Validate Channel Sync.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="channelData">The channelData parameter.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/channel-sync")]
     public async Task<ActionResult<ChannelSyncResult>> ValidateChannelSync(
         string koreId,
@@ -174,6 +327,15 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Get Channel Divergences.
+    /// </summary>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("channel-sync/divergences")]
     public async Task<ActionResult<List<ChannelSyncDivergence>>> GetChannelDivergences(
         [FromQuery] int maxAgeHours = 24,
@@ -183,6 +345,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(divergences);
     }
 
+    /// <summary>
+    /// Mark Reconciled.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/mark-reconciled")]
     public async Task<ActionResult<SAPaymentVisibilityEntry>> MarkReconciled(string koreId, CancellationToken ct)
     {
@@ -190,6 +362,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(entry);
     }
 
+    /// <summary>
+    /// Check Suspense.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="checkData">The checkData parameter.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{koreId}/suspense-check")]
     public async Task<ActionResult<SuspenseDetectionResult>> CheckSuspense(
         string koreId,
@@ -200,6 +383,15 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Get Unresolved Suspense.
+    /// </summary>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("suspense/unresolved")]
     public async Task<ActionResult<List<SuspenseDetectionRecord>>> GetUnresolvedSuspense(
         [FromQuery] int maxAgeHours = 72,
@@ -209,6 +401,17 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(records);
     }
 
+    /// <summary>
+    /// Resolve Suspense.
+    /// </summary>
+    /// <param name="detectionId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("suspense/{detectionId}/resolve")]
     public async Task<ActionResult<SuspenseDetectionRecord>> ResolveSuspense(
         long detectionId,
@@ -219,6 +422,15 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(record);
     }
 
+    /// <summary>
+    /// Parse Return Code.
+    /// </summary>
+    /// <param name="code">The code parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("return-code/{code}")]
     public ActionResult<BankservAfricaReturnCode> ParseReturnCode(string code)
     {
@@ -226,6 +438,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Get Audit Trail.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{koreId}/audit-trail")]
     public async Task<ActionResult<List<SAPaymentAuditRecord>>> GetAuditTrail(string koreId, CancellationToken ct)
     {
@@ -233,6 +455,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(trail);
     }
 
+    /// <summary>
+    /// Verify Audit Chain.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{koreId}/verify-audit-chain")]
     public async Task<ActionResult<AuditChainResult>> VerifyAuditChain(string koreId, CancellationToken ct)
     {
@@ -240,6 +472,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(new AuditChainResult { KoreId = koreId, ChainValid = valid });
     }
 
+    /// <summary>
+    /// Verify Full Hash Chain.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{koreId}/verify-full-hash-chain")]
     public async Task<ActionResult<HashChainVerificationReport>> VerifyFullHashChain(string koreId, CancellationToken ct)
     {
@@ -247,8 +489,16 @@ public class SAPaymentVisibilityController : ControllerBase
         return Ok(report);
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public ActionResult Health() => Ok(new { status = "healthy", service = "sa-payment-visibility", version = "77.7.7" });
+    public ActionResult Health() => Ok(new { status = "healthy", service = "sa-payment-visibility", version = "7.7.7" });
 }
 
 public sealed class TransitionRequest

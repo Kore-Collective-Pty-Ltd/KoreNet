@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # LICK-KEY-BRYAN-MAIDEN from Azure Key Vault (hex format)
 LICK_BRYAN_MAIDEN_KEY = (

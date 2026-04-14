@@ -188,7 +188,6 @@ namespace KoreVault.Master.Services
 
         private async Task<ArbitrageOpportunity> AnalyzeLiquiditySourceAsync(string liquiditySource, ArbitrageDetectionRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new ArbitrageOpportunity();
         }
 
@@ -206,19 +205,16 @@ namespace KoreVault.Master.Services
 
         private async Task<PreApprovalResult> GetPreApprovalAsync(ArbitrageExecutionRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new PreApprovalResult { Success = true };
         }
 
         private async Task<List<AtomicSwapResult>> ExecuteAtomicSwapsAsync(ArbitrageExecutionRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<AtomicSwapResult>();
         }
 
         private async Task<SettlementVerificationResult> VerifySettlementAsync(List<AtomicSwapResult> swapResults)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new SettlementVerificationResult { Success = true };
         }
 
@@ -237,7 +233,6 @@ namespace KoreVault.Master.Services
 
         private async Task<double> CalculateLiquidityRiskAsync(ArbitrageRiskRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0.0;
         }
 

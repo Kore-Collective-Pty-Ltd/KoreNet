@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,7 +17,7 @@ namespace Common.Fabric.Services.Sentinel
 {
     /// <summary>
     /// FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Implements the complete workflow for forcing local posting when funds are
     /// globally released but not locally posted to the beneficiary account.
@@ -322,27 +322,8 @@ namespace Common.Fabric.Services.Sentinel
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORCE_LOCAL_POSTING_EXECUTION: Critical failure in execution {ExecutionId}",
-                    executionId);
-
-                result.Success = false;
-                result.State = ForcePostingExecutionState.FAILED;
-                result.ErrorCode = "EXECUTION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.InitiatedAt;
-                AddEvent(result, "EXECUTION_FAILED", result.State, false, $"Execution failed: {ex.Message}");
-
-                await _auditTrail.LogAsync("ForceLocalPosting.Failed", new
-                {
-                    executionId,
-                    request.CertificateId,
-                    error = ex.Message,
-                    userId
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

@@ -26,7 +26,7 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
         private static readonly string[] BroadcastTargets = new[]
         {
             "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "MasterVault", "CoreLedger", "KoreLedger",
+            "KoreSettlement", "MasterVault", "KoreLedger",
             "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger",
             "ULL-GLOBAL-NETWORK", "KoreChain.Validators", "GBCC"
         };
@@ -135,15 +135,8 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
             }
             catch (Exception ex)
             {
-                sw.Stop();
-                _logger.LogError(ex, "ORCHESTRATOR: Failed to post to all layers for transaction {TransactionId}",
-                    request.TransactionId);
-
-                result.Success = false;
-                result.Errors.Add($"Orchestration failed: {ex.Message}");
-                result.TotalProcessingTime = sw.Elapsed;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "ORCHESTRATOR: Failed to post to all layers for transaction {TransactionId}");
+                throw;
             }
         }
 

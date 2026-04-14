@@ -349,8 +349,8 @@ class OptimizedBankAPIClient:
         """Generate realistic mock responses for testing - NOT ALLOWED IN PRODUCTION"""
         
         # PRODUCTION: Mock responses are not allowed in production deployments
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         
         if is_production:
             raise RuntimeError(

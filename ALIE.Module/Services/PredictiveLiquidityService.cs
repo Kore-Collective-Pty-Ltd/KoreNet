@@ -8,7 +8,7 @@ public sealed class PredictiveLiquidityService : IPredictiveLiquidityService
     private readonly ILogger<PredictiveLiquidityService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILiquidityTelemetryService _telemetry;
-    private const string ModelVersion = "ALIE-PRED-77.7.7";
+    private const string ModelVersion = "ALIE-PRED-7.7.7";
 
     public PredictiveLiquidityService(
         ILogger<PredictiveLiquidityService> logger,

@@ -19,6 +19,14 @@ public class HSBCController : ControllerBase
         _hsbcService = hsbcService;
     }
 
+    /// <summary>
+    /// Generate Dissolved Funds Documents.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-dissolved-funds-documents")]
     public async Task<IActionResult> GenerateDissolvedFundsDocuments()
     {
@@ -46,6 +54,16 @@ public class HSBCController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Dissolved Funds Report.
+    /// </summary>
+    /// <param name="fundType">The type classification.</param>
+    /// <param name="amount">The monetary amount.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("dissolved-funds-report/{fundType}")]
     public async Task<IActionResult> GetDissolvedFundsReport(string fundType, [FromQuery] decimal amount)
     {

@@ -49,12 +49,6 @@
           "Npgsql": "10.0.0"
         }
       },
-      "System.Text.Json": {
-        "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "NTUt9DL+maqbgrIYCAmeZUbX0NoXaueySyjW/bdOlFdSUDC1l51XnsbVEuj5tuad12vdq5Sviskp9uMVGgCNLw=="
-      },
       "Azure.Core": {
         "type": "Transitive",
         "resolved": "1.44.1",

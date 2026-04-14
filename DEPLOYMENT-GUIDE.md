@@ -1,8 +1,8 @@
-# KoreNet v77.7.7 Production Deployment Guide
+# KoreNet v7.7.7 Production Deployment Guide
 # Complete step-by-step deployment guide for enterprise Azure integration
 
 ## Overview
-This guide provides step-by-step instructions for deploying the complete KoreNet v77.7.7 enterprise architecture to Azure, including AKS, Azure Functions, Event Grid, monitoring, security, and CI/CD automation.
+This guide provides step-by-step instructions for deploying the complete KoreNet v7.7.7 enterprise architecture to Azure, including AKS, Azure Functions, Event Grid, monitoring, security, and CI/CD automation.
 
 ## Prerequisites
 
@@ -222,7 +222,7 @@ if ($availableServices -contains "ledger-watcher-service") {
 
 ## Phase 3: Azure Functions Deployment (Optional)
 
-> **Note**: Azure Functions are optional for basic KoreNet deployment. Current production (v77.7.7) runs successfully with just the AKS-based transaction processor.
+> **Note**: Azure Functions are optional for basic KoreNet deployment. Current production (v7.7.7) runs successfully with just the AKS-based transaction processor.
 
 ### Step 1: Verify or Create Function App
 
@@ -355,7 +355,7 @@ az servicebus queue create `
 
 ## Phase 5: Monitoring and Observability (Optional)
 
-> **Note**: Advanced monitoring is optional for basic KoreNet deployment. Current production (v77.7.7) includes basic Kubernetes monitoring and operates successfully with minimal observability setup.
+> **Note**: Advanced monitoring is optional for basic KoreNet deployment. Current production (v7.7.7) includes basic Kubernetes monitoring and operates successfully with minimal observability setup.
 
 ### Step 1: Verify or Deploy Application Insights
 
@@ -476,7 +476,7 @@ Write-Host "ℹ️  Current production operates successfully with basic Kubernet
 
 ## Phase 6: Security Implementation (Optional)
 
-> **Note**: Advanced security features are optional for basic KoreNet deployment. Current production (v77.7.7) uses AKS built-in security features and operates securely with default Kubernetes RBAC.
+> **Note**: Advanced security features are optional for basic KoreNet deployment. Current production (v7.7.7) uses AKS built-in security features and operates securely with default Kubernetes RBAC.
 
 ### Step 1: Verify or Deploy Security Components
 
@@ -570,7 +570,7 @@ Write-Host "ℹ️  Current production uses AKS built-in security features and o
 
 ## Phase 7: Backup and Disaster Recovery (Optional)
 
-> **Note**: Advanced backup solutions are optional for basic KoreNet deployment. Current production (v77.7.7) relies on AKS built-in backups and Azure storage redundancy for data protection.
+> **Note**: Advanced backup solutions are optional for basic KoreNet deployment. Current production (v7.7.7) relies on AKS built-in backups and Azure storage redundancy for data protection.
 
 ### Step 1: Verify or Deploy Velero Backup System
 
@@ -690,7 +690,7 @@ Write-Host "ℹ️  Azure provides automatic backups for AKS etcd and managed se
 
 ## Phase 8: CI/CD Pipeline Setup (Optional)
 
-> **Note**: CI/CD pipelines are optional for basic KoreNet deployment. Current production (v77.7.7) can be managed manually or with existing deployment processes.
+> **Note**: CI/CD pipelines are optional for basic KoreNet deployment. Current production (v7.7.7) can be managed manually or with existing deployment processes.
 
 ### Step 1: Verify or Create Azure DevOps Project
 
@@ -723,7 +723,7 @@ if ($devopsExtension) {
             Write-Host "✅ Azure DevOps project 'KoreNet-Production' already exists" -ForegroundColor Green
         } else {
             Write-Host "Creating Azure DevOps project..." -ForegroundColor Yellow
-            az devops project create --name "KoreNet-Production" --description "KoreNet v77.7.7 Production Deployment and Management"
+            az devops project create --name "KoreNet-Production" --description "KoreNet v7.7.7 Production Deployment and Management"
             
             if ($LASTEXITCODE -eq 0) {
                 Write-Host "✅ Azure DevOps project created successfully" -ForegroundColor Green
@@ -763,7 +763,7 @@ if (Test-Path "azure-pipelines-korenet-v777.yml") {
             # Create pipeline from YAML file (requires repository configuration)
             az pipelines create `
                 --name "KoreNet-v777-Production" `
-                --description "Complete CI/CD pipeline for KoreNet v77.7.7" `
+                --description "Complete CI/CD pipeline for KoreNet v7.7.7" `
                 --yaml-path azure-pipelines-korenet-v777.yml `
                 --repository https://github.com/Kore-Collective-Pty-Ltd/korenet `
                 --branch main
@@ -805,7 +805,7 @@ if ($currentDefaults -match "organization" -and $currentDefaults -match "project
             "ACR_NAME" = $acrName
             "KEY_VAULT_NAME" = $keyVaultName
             "NAMESPACE" = "korenet-production"
-            "VERSION" = "77.7.7"
+            "VERSION" = "7.7.7"
         }
         
         foreach ($var in $variables.GetEnumerator()) {
@@ -834,7 +834,7 @@ Write-Host "ℹ️  Current production deployment can be managed manually withou
 
 ## Phase 9: Validation and Testing
 
-> **Current Status**: KoreNet v77.7.7 is LIVE in production with 91.3% validation success rate (21/23 tests passed)
+> **Current Status**: KoreNet v7.7.7 is LIVE in production with 91.3% validation success rate (21/23 tests passed)
 
 ### Step 1: Run Comprehensive Validation
 
@@ -845,7 +845,7 @@ if (Test-Path "validate-korenet-deployment.ps1") {
     
     # Execute validation script with production parameters
     Write-Host "Running comprehensive validation against production environment..." -ForegroundColor Yellow
-    .\validate-korenet-deployment.ps1 -Environment "production" -Namespace "korenet-production" -Version "77.7.7" -VerboseOutput
+    .\validate-korenet-deployment.ps1 -Environment "production" -Namespace "korenet-production" -Version "7.7.7" -VerboseOutput
     
     # Capture validation results
     $validationExitCode = $LASTEXITCODE
@@ -1008,7 +1008,7 @@ Write-Host "ℹ️  Current production operates securely with AKS built-in secur
 
 ## Phase 10: Production Readiness
 
-> **Status**: KoreNet v77.7.7 is PRODUCTION READY and LIVE! Service endpoint: 10.0.93.208:80
+> **Status**: KoreNet v7.7.7 is PRODUCTION READY and LIVE! Service endpoint: 10.0.93.208:80
 
 ### Step 1: Verify or Configure DNS and SSL
 
@@ -1047,10 +1047,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - api.korenet.com
+    - api.korenet.cloud
     secretName: korenet-tls-secret
   rules:
-  - host: api.korenet.com
+  - host: api.korenet.cloud
     http:
       paths:
       - path: /ledger
@@ -1086,7 +1086,7 @@ metadata:
   namespace: korenet-production
 spec:
   rules:
-  - host: api.korenet.com
+  - host: api.korenet.cloud
     http:
       paths:
       - path: /
@@ -1173,18 +1173,18 @@ if ($services) {
 # Final validation using existing script
 if (Test-Path "validate-korenet-deployment.ps1") {
     Write-Host "Running final validation..." -ForegroundColor Yellow
-    .\validate-korenet-deployment.ps1 -Environment "production" -Namespace "korenet-production" -Version "77.7.7" -VerboseOutput
+    .\validate-korenet-deployment.ps1 -Environment "production" -Namespace "korenet-production" -Version "7.7.7" -VerboseOutput
     
     if ($LASTEXITCODE -le 1) {
         Write-Host "🎉 FINAL VALIDATION: SUCCESS" -ForegroundColor Green
-        Write-Host "🎉 KoreNet v77.7.7 IS LIVE AND OPERATIONAL IN PRODUCTION!" -ForegroundColor Green
+        Write-Host "🎉 KoreNet v7.7.7 IS LIVE AND OPERATIONAL IN PRODUCTION!" -ForegroundColor Green
     }
 }
 
 Write-Host ""
 Write-Host "🌟 PRODUCTION DEPLOYMENT COMPLETE 🌟" -ForegroundColor Magenta
 Write-Host "Status: ✅ LIVE AND OPERATIONAL" -ForegroundColor Green
-Write-Host "Version: 77.7.7" -ForegroundColor Green
+Write-Host "Version: 7.7.7" -ForegroundColor Green
 Write-Host "Endpoint: 10.0.93.208:80" -ForegroundColor Green
 Write-Host "Success Rate: 91.3% (21/23 tests passed)" -ForegroundColor Green
 Write-Host "🎉 KoreNet is ready for production use!" -ForegroundColor Green
@@ -1287,14 +1287,14 @@ Write-Host "🎉 KoreNet is ready for production use!" -ForegroundColor Green
 ## Support and Documentation
 
 - **Architecture Documentation**: See architecture diagrams in `docs/architecture/`
-- **API Documentation**: Available at `https://api.korenet.com/swagger`
+- **API Documentation**: Available at `https://api.korenet.cloud/swagger`
 - **Monitoring Dashboards**: Grafana at `https://<grafana-endpoint>`
 - **Application Insights**: Azure Portal > Application Insights > korenet-appinsights-prod
 
 ## Security Contacts
 
-- **Security Team**: security@korenet.com
-- **DevOps Team**: devops@korenet.com
+- **Security Team**: security@korenet.cloud
+- **DevOps Team**: devops@korenet.cloud
 - **Emergency Hotline**: +1-XXX-XXX-XXXX
 
 ---
@@ -1303,7 +1303,7 @@ Write-Host "🎉 KoreNet is ready for production use!" -ForegroundColor Green
 
 **Deployment Status**: ✅ **COMPLETE AND LIVE**  
 **Last Updated**: October 8, 2025  
-**Version**: 77.7.7  
+**Version**: 7.7.7  
 **Environment**: Production  
 
 ### Current Production Configuration:
@@ -1313,7 +1313,7 @@ Write-Host "🎉 KoreNet is ready for production use!" -ForegroundColor Green
 - **Kubernetes Namespace**: `korenet-production`
 - **Active Deployment**: `korenet-transaction-processor` (5/5 replicas ready)
 - **Service Endpoint**: `10.0.93.208:80`
-- **Container Image**: `korenetsacr.azurecr.io/korenet/ledger-watcher:v77.7.7`
+- **Container Image**: `korenetsacr.azurecr.io/korenet/ledger-watcher:v7.7.7`
 
 ### Validation Results:
 - **Total Tests**: 23
@@ -1322,4 +1322,4 @@ Write-Host "🎉 KoreNet is ready for production use!" -ForegroundColor Green
 - **Failed**: 0
 - **Success Rate**: 91.3%
 
-**🎉 KoreNet v77.7.7 is LIVE and operational in production!**
+**🎉 KoreNet v7.7.7 is LIVE and operational in production!**

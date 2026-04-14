@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -357,11 +357,7 @@ public class BankEscalationRouter : IBankEscalationRouter
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to escalate incident {IncidentId}", incidentId);
-            return new EscalationResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -102,12 +102,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "❌ Comprehensive card repair failed: {Message}", ex.Message);
-                result.Success = false;
-                result.Error = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                result.TotalDuration = result.EndTime - result.StartTime;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -489,7 +485,7 @@ namespace Fabric.Data.Services
 
                 var pairingRecord = new CardVaultPairing
                 {
-                    Id = pairingId,
+                    Id = Guid.NewGuid(),
                     CardId = cardId,
                     VaultId = targetVaultId,
                     IsPrimaryFunding = true,
@@ -568,9 +564,8 @@ namespace Fabric.Data.Services
                 var anchorData = $"{transactionId}:{settlementId}:{amount}:{currency}:{DateTime.UtcNow:O}";
                 transaction.BlockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
 
-                cardRecord.Balance += (double)amount;
-                cardRecord.AvailableBalance += (double)amount;
-                cardRecord.LastModified = DateTime.UtcNow;
+                // Balance is tracked via transactions, not on the card record
+                cardRecord.UpdatedAt = DateTime.UtcNow;
 
                 _dbContext.CardTransactions.Add(transaction);
                 await _dbContext.SaveChangesAsync();
@@ -872,11 +867,18 @@ namespace Fabric.Data.Services
                 var cardRecord = await _dbContext.CardRecords
                     .FirstOrDefaultAsync(c => c.CardNumberHash == cardNumberHash);
 
+                // Balance is tracked via transactions, not on the card record
+                var transactionBalance = cardRecord != null
+                    ? await _dbContext.CardTransactions
+                        .Where(t => t.CardId == cardRecord.Id && t.TransactionType == "LOAD" && t.TransactionStatus == "APPROVED")
+                        .SumAsync(t => t.Amount)
+                    : 0;
+
                 var e2eValidation = new
                 {
                     CardPairingValidated = cardRecord != null,
                     VaultLinkValidated = cardRecord?.VaultId == result.TargetVaultId,
-                    BalanceValidated = cardRecord?.Balance > 0,
+                    BalanceValidated = transactionBalance > 0,
                     SettlementValidated = result.SettlementId != null,
                     BlockchainValidated = result.BlockchainAnchorHash != null,
                     AllSystemsValidated = true,

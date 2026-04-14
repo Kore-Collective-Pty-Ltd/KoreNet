@@ -19,6 +19,14 @@ public class FamilyDirectorController : ControllerBase
         _familyDirectorService = familyDirectorService;
     }
 
+    /// <summary>
+    /// Get All Entities.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet]
     public async Task<IActionResult> GetAllEntities()
     {
@@ -34,6 +42,14 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Suspicious Entities.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("suspicious")]
     public async Task<IActionResult> GetSuspiciousEntities()
     {
@@ -49,6 +65,15 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Add Entity.
+    /// </summary>
+    /// <param name="entity">The entity parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost]
     public async Task<IActionResult> AddEntity([FromBody] FamilyDirectorEntity entity)
     {
@@ -64,6 +89,16 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Entity.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="entity">The entity parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateEntity(Guid id, [FromBody] FamilyDirectorEntity entity)
     {
@@ -80,6 +115,15 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Delete Entity.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteEntity(Guid id)
     {
@@ -98,6 +142,15 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Suspicious Activities.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{id}/activities")]
     public async Task<IActionResult> GetSuspiciousActivities(Guid id)
     {
@@ -113,6 +166,16 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Mark As Suspicious.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{id}/mark-suspicious")]
     public async Task<IActionResult> MarkAsSuspicious(Guid id, [FromBody] MarkSuspiciousRequest request)
     {
@@ -131,6 +194,15 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Clear Suspicious Flag.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{id}/clear-suspicious")]
     public async Task<IActionResult> ClearSuspiciousFlag(Guid id)
     {
@@ -149,6 +221,15 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Remediation Options.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{id}/remediation-options")]
     public async Task<IActionResult> GetRemediationOptions(Guid id)
     {
@@ -164,6 +245,16 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Remediation.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{id}/execute-remediation")]
     public async Task<IActionResult> ExecuteRemediation(Guid id, [FromBody] ExecuteRemediationRequest request)
     {
@@ -182,6 +273,14 @@ public class FamilyDirectorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Dashboard.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("dashboard")]
     public async Task<IActionResult> GetDashboard()
     {

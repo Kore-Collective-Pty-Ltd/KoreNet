@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -43,7 +43,7 @@ namespace Common.Fabric.ZkProof
             {
                 _httpClient.DefaultRequestHeaders.Add("X-API-Key", _apiKey);
             }
-            _httpClient.DefaultRequestHeaders.Add("X-KoreNet-Client", "zk-snark-proof/v77.7.7");
+            _httpClient.DefaultRequestHeaders.Add("X-KoreNet-Client", "zk-snark-proof/v7.7.7");
             _httpClient.Timeout = TimeSpan.FromMinutes(5); // ZK proofs can take time
         }
 
@@ -89,11 +89,7 @@ namespace Common.Fabric.ZkProof
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating Groth16 proof for circuit {CircuitType}", request.CircuitType);
-                return new ZkProverProofResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -130,11 +126,7 @@ namespace Common.Fabric.ZkProof
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying Groth16 proof");
-                return new ZkProverVerificationResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -165,11 +157,7 @@ namespace Common.Fabric.ZkProof
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating compliance proof for jurisdiction {JurisdictionCode}", request.JurisdictionCode);
-                return new ZkProverProofResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -200,11 +188,7 @@ namespace Common.Fabric.ZkProof
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating reserve proof for custodian {CustodianId}", request.CustodianId);
-                return new ZkProverProofResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -237,11 +221,7 @@ namespace Common.Fabric.ZkProof
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error aggregating proofs");
-                return new ZkProverProofResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 

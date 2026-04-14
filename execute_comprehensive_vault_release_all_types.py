@@ -9,6 +9,7 @@ Release all crypto and fiat funds from ALL vault types everywhere:
 """
 
 import datetime
+from datetime import timezone
 import hashlib
 import json
 import logging
@@ -36,8 +37,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -308,7 +309,7 @@ def dissolve_all_vault_pairings():
     return {
         "status": "SUCCESS",
         "dissolved_pairings": dissolved_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 def release_vault_funds_comprehensive(vault, endpoint):
@@ -352,7 +353,7 @@ def release_vault_funds_comprehensive(vault, endpoint):
                 "vault_category": vault_category,
                 "release_id": release_id,
                 "status": "REAL_EXECUTION",
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
         except Exception as e:
             logger.error(f"âŒ Failed to parse release response for {vault_id}: {e}")
@@ -495,7 +496,7 @@ def re_add_all_vault_pairings(dissolved_pairings, endpoint):
     return {
         "status": "SUCCESS",
         "reinstated_pairings": reinstated_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 def broadcast_to_all_systems(endpoint):
@@ -508,7 +509,7 @@ def broadcast_to_all_systems(endpoint):
         "operation": "ALL_VAULT_TYPES_FUND_RELEASE",
         "status": "COMPLETED",
         "serverSideExecution": True,
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "broadcastTargets": [
             "KoreNetwork",
             "KorePulse",
@@ -553,7 +554,7 @@ def generate_comprehensive_documentation(
     """Generate comprehensive documentation for all operations"""
     logger.info("ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION")
 
-    timestamp = datetime.datetime.utcnow()
+    timestamp = datetime.datetime.now(timezone.utc)
 
     documentation = {
         "document_id": f"COMPREHENSIVE-VAULT-RELEASE-{timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -625,7 +626,7 @@ def main():
     """Main execution function for comprehensive vault release"""
     print("ðŸš€ COMPREHENSIVE VAULT RELEASE OPERATIONS - ALL TYPES (PRODUCTION MODE)")
     print("=" * 100)
-    print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("Method: REAL production execution - NO PRODUCTION")
     print("Target: ALL vault types everywhere (infinity, exchange, mirror, standard)")
     print(

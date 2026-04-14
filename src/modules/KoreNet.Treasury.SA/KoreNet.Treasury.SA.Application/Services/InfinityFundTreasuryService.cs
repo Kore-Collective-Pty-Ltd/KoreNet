@@ -222,6 +222,40 @@ public sealed class InfinityFundTreasuryService
     }
 
     /// <summary>
+    /// Releases previously allocated funds back from Reserved to Infinity/Available.
+    /// Called when a settlement rail fails or rejects the payment to prevent fund leaks.
+    /// This is the compensating operation for AllocateForPaymentAsync.
+    /// </summary>
+    public async Task ReleaseAllocationAsync(
+        string bankCode,
+        Core.Enums.PasaRailType rail,
+        decimal fromInfinityFunds,
+        decimal fromAvailableFunds,
+        string reason,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(bankCode))
+            throw new ArgumentException("Bank code is required.", nameof(bankCode));
+
+        var totalRelease = fromInfinityFunds + fromAvailableFunds;
+        if (totalRelease <= 0)
+            throw new ArgumentException("Release amount must be positive.");
+
+        var state = await _liquidityRepo.GetByBankAndRailAsync(bankCode, rail, ct);
+        if (state is null)
+            throw new InvalidOperationException(
+                $"No liquidity state found for bank '{bankCode}' rail '{rail}'. Cannot release allocation.");
+
+        state.ReleaseAllocation(fromInfinityFunds, fromAvailableFunds, $"RELEASE:{reason}");
+        await _liquidityRepo.UpdateAsync(state, ct);
+        await _liquidityRepo.SaveChangesAsync(ct);
+
+        _logger.LogInformation(
+            "Released allocation for {Bank}/{Rail}: {Infinity} Infinity + {Available} Available returned from Reserved. Reason: {Reason}",
+            bankCode, rail, fromInfinityFunds, fromAvailableFunds, reason);
+    }
+
+    /// <summary>
     /// Gets the current Infinity fund balance across all banks.
     /// </summary>
     public async Task<IReadOnlyList<InfinityFundBalance>> GetInfinityFundBalancesAsync(

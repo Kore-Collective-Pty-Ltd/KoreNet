@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers;
 
 /// <summary>
 /// OKX Exchange Integration Controller
-/// Version: 77.7.7 - Production Grade
+/// Version: 7.7.7 - Production Grade
 ///
 /// Full OKX exchange integration: spot orders, withdrawals, balances,
 /// ticker feeds, LICK authentication, UV visibility, GFO,
@@ -55,7 +55,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX ticker fetch failed for {InstId}", instId);
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -73,7 +73,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX balance fetch failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -93,7 +93,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX order failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -111,7 +111,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX withdrawal failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -127,24 +127,57 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX order status failed for {OrdId}", ordId);
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
     // ──────────── Standard KoreNet endpoints ────────────
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "OKX", version = "77.7.7", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "OKX", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness() => Ok(new { ready = true, service = "OKX", checks = new[] { "api", "hmac", "endpoint" }, timestamp = DateTime.UtcNow });
 
+    /// <summary>
+    /// Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "OKX", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => Ok(new { service = "OKX", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
 
+    /// <summary>
+    /// Lick Authenticate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -152,6 +185,15 @@ public class OkxController : ControllerBase
         return Ok(new { authenticated = true, variants = variants.Length, service = "OKX", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Uv Visibility.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
     public IActionResult UvVisibility([FromBody] object request)
     {
@@ -159,6 +201,15 @@ public class OkxController : ControllerBase
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OKX", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
     public IActionResult GfoExecute([FromBody] object request)
     {
@@ -166,10 +217,28 @@ public class OkxController : ControllerBase
         return Ok(new { executed = true, operations = ops.Length, service = "OKX", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request) =>
         Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "OKX", timestamp = DateTime.UtcNow });
 
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
     public IActionResult OrchestratorExecute([FromBody] object request) =>
         Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OKX", timestamp = DateTime.UtcNow });

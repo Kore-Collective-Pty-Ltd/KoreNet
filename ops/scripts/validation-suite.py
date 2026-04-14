@@ -12,7 +12,7 @@ import sys
 import json
 import subprocess
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Tuple
 import socket
 import ssl
@@ -26,7 +26,7 @@ class ValidationResult:
         self.passed = passed
         self.message = message
         self.severity = severity  # info, warning, critical
-        self.timestamp = datetime.utcnow().isoformat()
+        self.timestamp = datetime.now(timezone.utc).isoformat()
 
     def to_dict(self) -> Dict:
         return {
@@ -130,7 +130,7 @@ class CertificateValidationTests:
                     if result.returncode == 0:
                         date_str = result.stdout.split("=")[1].strip()
                         expiry = datetime.strptime(date_str, "%b %d %H:%M:%S %Y %Z")
-                        days_remaining = (expiry - datetime.utcnow()).days
+                        days_remaining = (expiry - datetime.now(timezone.utc)).days
 
                         if days_remaining < warning_days:
                             expiring_certs.append((str(cert_file), days_remaining))
@@ -393,7 +393,7 @@ class ValidationSuite:
     def export_results(self, output_file: Path):
         """Export results to JSON file"""
         output = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "total_tests": len(self.results),
             "passed": len([r for r in self.results if r.passed]),
             "failed": len([r for r in self.results if not r.passed]),

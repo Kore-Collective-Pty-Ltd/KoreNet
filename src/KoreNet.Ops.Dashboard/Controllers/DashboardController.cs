@@ -34,6 +34,15 @@ public sealed class DashboardController : ControllerBase
         _certOptions = certOptions.Value;
     }
 
+    /// <summary>
+    /// Get Kpis.
+    /// </summary>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("kpis")]
     [ProducesResponseType(typeof(KpiSummary), 200)]
     public async Task<IActionResult> GetKpis(CancellationToken ct)
@@ -51,6 +60,15 @@ public sealed class DashboardController : ControllerBase
         return Ok(kpi);
     }
 
+    /// <summary>
+    /// Get Queue Health.
+    /// </summary>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("queues")]
     [ProducesResponseType(typeof(List<QueueHealthStatus>), 200)]
     public async Task<IActionResult> GetQueueHealth(CancellationToken ct)
@@ -59,6 +77,16 @@ public sealed class DashboardController : ControllerBase
         return Ok(health);
     }
 
+    /// <summary>
+    /// Get Connector Governance.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("connectors/{connectorId}/governance")]
     [ProducesResponseType(typeof(ConnectorGovernanceStatus), 200)]
     public async Task<IActionResult> GetConnectorGovernance(string connectorId, CancellationToken ct)
@@ -82,6 +110,16 @@ public sealed class DashboardController : ControllerBase
         return Ok(status);
     }
 
+    /// <summary>
+    /// Get Connector Scorecard.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("connectors/{connectorId}/scorecard")]
     [ProducesResponseType(typeof(Domain.Models.ScorecardResult), 200)]
     public async Task<IActionResult> GetConnectorScorecard(string connectorId, CancellationToken ct)

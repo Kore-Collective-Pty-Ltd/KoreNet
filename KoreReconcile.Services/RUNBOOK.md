@@ -37,14 +37,14 @@ az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenan
 az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
 
 # 3. Build and push container image
-docker build -t korenetsacr.azurecr.io/kore-reconcile:77.7.7 -f KoreReconcile.Services/Dockerfile .
-docker push korenetsacr.azurecr.io/kore-reconcile:77.7.7
+docker build -t korenetsacr.azurecr.io/kore-reconcile:7.7.7 -f KoreReconcile.Services/Dockerfile .
+docker push korenetsacr.azurecr.io/kore-reconcile:7.7.7
 
 # 4. Deploy with Helm
 cd Infrastructure/helm/korenet-umbrella
 helm upgrade --install kore-reconcile ./charts/kore-reconcile \
   --namespace default \
-  --set image.tag=77.7.7 \
+  --set image.tag=7.7.7 \
   --wait --timeout 5m
 ```
 

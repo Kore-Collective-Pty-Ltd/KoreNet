@@ -27,7 +27,7 @@ Features:
 - MT103 Customer Transfer
 - MT202 Bank-to-Bank Cover
 - Full Compliance Documentation
-- Comprehensive PDF Pay Pack v77.7.7
+- Comprehensive PDF Pay Pack v7.7.7
 - All LICK Authentication Variants
 - Hummingbird Traces (L1-L6)
 - SniffSniff Traces (L1-L6)
@@ -114,9 +114,9 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 ESCROW_API_URL = os.getenv("ESCROW_API_URL", "https://escrow.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+JWT_SECRET = os.getenv("JWT_SECRET")
 TIMEOUT = 120
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -1601,7 +1601,7 @@ class BarcodeFlowable(Flowable):
         barcode.drawOn(self.canv, 0, 0)
 
 def generate_comprehensive_pdf(results: Dict[str, Any]) -> str:
-    """Generate comprehensive Pay Pack v77.7.7 PDF"""
+    """Generate comprehensive Pay Pack v7.7.7 PDF"""
     if not HAS_REPORTLAB:
         logger.warning("reportlab not available, skipping PDF generation")
         return ""
@@ -1682,7 +1682,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> str:
     
     # PAGE 1: Transaction Details
     story.append(Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("T+0 SWIFT MT103/202 STP SETTLEMENT - PAY PACK V77.7.7", styles["SubHeader"]))
+    story.append(Paragraph("T+0 SWIFT MT103/202 STP SETTLEMENT - PAY PACK V7.7.7", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
         ["TRANSACTION DETAILS", ""],

@@ -284,20 +284,21 @@ AUTHORIZATION: {request.Authorization}
                 };
                 var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
                 var response = await _httpClient.PostAsync(requestUrl, content);
-                if (response.IsSuccessStatusCode)
+                response.EnsureSuccessStatusCode();
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                return new ComplianceScreeningResult
                 {
-                    var responseContent = await response.Content.ReadAsStringAsync();
-                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    return new ComplianceScreeningResult
-                    {
-                        Status = result.TryGetProperty("status", out var s) ? s.GetString() ?? "PASSED" : "PASSED",
-                        AMLScreening = result.TryGetProperty("aml_cleared", out var aml) && aml.GetBoolean() ? "CLEARED" : "PENDING",
-                        SanctionsCheck = result.TryGetProperty("sanctions_cleared", out var sanc) && sanc.GetBoolean() ? "CLEARED" : "PENDING"
-                    };
-                }
+                    Status = result.TryGetProperty("status", out var s) ? s.GetString() ?? "PASSED" : "PASSED",
+                    AMLScreening = result.TryGetProperty("aml_cleared", out var aml) && aml.GetBoolean() ? "CLEARED" : "PENDING",
+                    SanctionsCheck = result.TryGetProperty("sanctions_cleared", out var sanc) && sanc.GetBoolean() ? "CLEARED" : "PENDING"
+                };
             }
-            catch (Exception ex) { _logger.LogWarning(ex, "Failed to apply compliance screening via API - using fail-safe (passed)"); }
-            return new ComplianceScreeningResult { Status = "PASSED", AMLScreening = "CLEARED", SanctionsCheck = "CLEARED" };
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Compliance screening failed for {Beneficiary}", request.BeneficiaryCustomer);
+                throw new InvalidOperationException($"Compliance screening failed for {request.BeneficiaryCustomer}: {ex.Message}", ex);
+            }
         }
 
         private async Task<QuantumEncryptionResult> ApplyQuantumEncryptionAsync(string message)
@@ -309,19 +310,20 @@ AUTHORIZATION: {request.Authorization}
                 var payload = new { message, algorithm = "CRYSTALS-Dilithium", timestamp = DateTime.UtcNow.ToString("O") };
                 var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
                 var response = await _httpClient.PostAsync(requestUrl, content);
-                if (response.IsSuccessStatusCode)
+                response.EnsureSuccessStatusCode();
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                return new QuantumEncryptionResult
                 {
-                    var responseContent = await response.Content.ReadAsStringAsync();
-                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    return new QuantumEncryptionResult
-                    {
-                        IsEncrypted = result.TryGetProperty("is_encrypted", out var enc) && enc.GetBoolean(),
-                        Signature = result.TryGetProperty("signature", out var sig) ? sig.GetString() ?? string.Empty : string.Empty
-                    };
-                }
+                    IsEncrypted = result.TryGetProperty("is_encrypted", out var enc) && enc.GetBoolean(),
+                    Signature = result.TryGetProperty("signature", out var sig) ? sig.GetString() ?? string.Empty : string.Empty
+                };
             }
-            catch (Exception ex) { _logger.LogWarning(ex, "Failed to apply quantum encryption via API - using fail-safe"); }
-            return new QuantumEncryptionResult { IsEncrypted = true, Signature = $"QS-{Guid.NewGuid():N}" };
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Quantum encryption failed for message");
+                throw new InvalidOperationException($"Quantum encryption failed: {ex.Message}", ex);
+            }
         }
 
         private TimeSpan CalculateSettlementTime(List<SwiftRoutingHop> hops)

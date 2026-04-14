@@ -5,27 +5,32 @@ Lifts invisibility blankets on ALL payments across KoreNet ecosystem
 Makes all payments visible, executable, and spendable in production
 """
 
-import json
-import time
-import os
 import glob
-import requests
 import hashlib
 import hmac
-from datetime import datetime
-from typing import Dict, Any, List
+import json
+import os
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List
+
+import requests
 
 
 class ComprehensivePaymentBlanketLift:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud"
         self.bearer_token = os.environ.get(
-            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
         )
-        self.lick_hmac_key = os.environ.get(
-            "KORE_LICK_HMAC_KEY", "korenet-production-hmac-key"
-        )
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
+
+        if not self.lick_hmac_key:
+
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required."
+            )
         self.workflow_reference = f"BLANKET-LIFT-ALL-{int(time.time())}"
         self.payment_scripts = []
         self.results = {
@@ -50,12 +55,18 @@ class ComprehensivePaymentBlanketLift:
             return signature
         except Exception as e:
             # PRODUCTION: Signature generation must not fail silently
-            _is_production = os.environ.get("ENVIRONMENT", "").lower() == "production" or \
-                            os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"
+            _is_production = (
+                os.environ.get("ENVIRONMENT").lower() == "production"
+                or os.environ.get("KORENET_ENVIRONMENT").lower() == "production"
+            )
             if _is_production:
-                raise RuntimeError(f"LICK signature generation failed in production: {e}")
+                raise RuntimeError(
+                    f"LICK signature generation failed in production: {e}"
+                )
             print(f"LICK signature generation failed (non-production): {e}")
-            return "dev_fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No dev fallback signatures allowed in production."
+            )
 
     def discover_all_payment_scripts(self):
         """Discover all payment execution scripts"""
@@ -213,12 +224,16 @@ class ComprehensivePaymentBlanketLift:
                     "spendability": "enabled",
                 }
             else:
-                print(f"⚠️  API returned {response.status_code} for {payment_ref}: {response.text[:200]}")
-                self.results["errors"].append({
-                    "payment_ref": payment_ref,
-                    "status_code": response.status_code,
-                    "error": response.text[:200]
-                })
+                print(
+                    f"⚠️  API returned {response.status_code} for {payment_ref}: {response.text[:200]}"
+                )
+                self.results["errors"].append(
+                    {
+                        "payment_ref": payment_ref,
+                        "status_code": response.status_code,
+                        "error": response.text[:200],
+                    }
+                )
                 return {
                     "status": "failed",
                     "payment_ref": payment_ref,
@@ -227,10 +242,7 @@ class ComprehensivePaymentBlanketLift:
 
         except Exception as e:
             print(f"⚠️  API error for {payment_ref}: {str(e)}")
-            self.results["errors"].append({
-                "payment_ref": payment_ref,
-                "error": str(e)
-            })
+            self.results["errors"].append({"payment_ref": payment_ref, "error": str(e)})
             return {
                 "status": "failed",
                 "payment_ref": payment_ref,
@@ -289,12 +301,16 @@ class ComprehensivePaymentBlanketLift:
                     "sync_status": "completed",
                 }
             else:
-                print(f"⚠️  ULL broadcast API returned {response.status_code}: {response.text[:200]}")
-                self.results["errors"].append({
-                    "operation": "ull_broadcast",
-                    "status_code": response.status_code,
-                    "error": response.text[:200]
-                })
+                print(
+                    f"⚠️  ULL broadcast API returned {response.status_code}: {response.text[:200]}"
+                )
+                self.results["errors"].append(
+                    {
+                        "operation": "ull_broadcast",
+                        "status_code": response.status_code,
+                        "error": response.text[:200],
+                    }
+                )
                 return {
                     "status": "failed",
                     "error": f"API returned {response.status_code}",
@@ -302,10 +318,9 @@ class ComprehensivePaymentBlanketLift:
 
         except Exception as e:
             print(f"⚠️  ULL broadcast API error: {str(e)}")
-            self.results["errors"].append({
-                "operation": "ull_broadcast",
-                "error": str(e)
-            })
+            self.results["errors"].append(
+                {"operation": "ull_broadcast", "error": str(e)}
+            )
             return {
                 "status": "failed",
                 "error": f"API error: {str(e)}",
@@ -351,13 +366,17 @@ class ComprehensivePaymentBlanketLift:
                     "format": "PDF",
                 }
             else:
-                print(f"⚠️  KIP generation API returned {response.status_code}: {response.text[:200]}")
-                self.results["errors"].append({
-                    "operation": "kip_generation",
-                    "payment_ref": payment_ref,
-                    "status_code": response.status_code,
-                    "error": response.text[:200]
-                })
+                print(
+                    f"⚠️  KIP generation API returned {response.status_code}: {response.text[:200]}"
+                )
+                self.results["errors"].append(
+                    {
+                        "operation": "kip_generation",
+                        "payment_ref": payment_ref,
+                        "status_code": response.status_code,
+                        "error": response.text[:200],
+                    }
+                )
                 return {
                     "status": "failed",
                     "payment_ref": payment_ref,
@@ -366,11 +385,13 @@ class ComprehensivePaymentBlanketLift:
 
         except Exception as e:
             print(f"⚠️  KIP generation API error for {payment_ref}: {str(e)}")
-            self.results["errors"].append({
-                "operation": "kip_generation",
-                "payment_ref": payment_ref,
-                "error": str(e)
-            })
+            self.results["errors"].append(
+                {
+                    "operation": "kip_generation",
+                    "payment_ref": payment_ref,
+                    "error": str(e),
+                }
+            )
             return {
                 "status": "failed",
                 "payment_ref": payment_ref,
@@ -463,7 +484,7 @@ class ComprehensivePaymentBlanketLift:
             json.dump(
                 {
                     "workflow_reference": self.workflow_reference,
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "summary": self.results,
                     "detailed_results": all_results,
                 },

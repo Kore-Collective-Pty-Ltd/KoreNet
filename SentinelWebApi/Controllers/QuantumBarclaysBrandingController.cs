@@ -18,6 +18,15 @@ public class QuantumBarclaysBrandingController : ControllerBase
         _quantumBarclaysService = quantumBarclaysService;
     }
 
+    /// <summary>
+    /// Get Branding Config.
+    /// </summary>
+    /// <param name="brandName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("branding/{brandName}")]
     public async Task<IActionResult> GetBrandingConfig(string brandName)
     {
@@ -37,6 +46,15 @@ public class QuantumBarclaysBrandingController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Purge Branding Cache.
+    /// </summary>
+    /// <param name="brandName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("branding/{brandName}/purge-cache")]
     public async Task<IActionResult> PurgeBrandingCache(string brandName)
     {

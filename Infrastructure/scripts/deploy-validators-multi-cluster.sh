@@ -8,8 +8,6 @@ set -e
 #   - Spread them across as many clusters as possible
 
 CLUSTERS=(
-  "akskoreneet:eastus"
-  "akskoreneet-eastus2:eastus2"
   "akskoreneet-westeurope:westeurope"
   "akskoreneet-southafricanorth:southafricanorth"
   "akskoreneet-westus:westus"

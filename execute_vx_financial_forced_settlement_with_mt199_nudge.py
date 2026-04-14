@@ -105,7 +105,9 @@ class VXFinancialForcedSettlementExecutor:
 
         except Exception as e:
             logging.error(f"❌ Failed to generate JWT token: {str(e)}")
-            return "fallback-superadmin-token"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] JWT_BEARER or KORENET_PROD_TOKEN environment variable is required."
+            )
 
     def execute_vault_workflow_step_1_release_funds(self) -> Dict[str, Any]:
         """Step 1: Release funds from vault"""

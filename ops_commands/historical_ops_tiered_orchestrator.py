@@ -14,7 +14,7 @@ and bank ops where action is required using bank-specific directives, auto-promo
 through value tiers only when stability thresholds are met, auto-freezes escalation
 when degradation is detected, and publishes a live ops dashboard with evidence and certificates.
 
-Version: 77.7.7
+Version: 7.7.7
 Author: Kore Collective Pty Ltd (2020/118214/07)
 
 Usage:
@@ -73,7 +73,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("historical-ops-tiered")
 
-__version__ = "77.7.7"
+__version__ = "7.7.7"
 __module_tag__ = "HISTORICAL-OPS-TIERED"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
@@ -672,14 +672,14 @@ class TransactionExtractor:
                 bank_profile=bank_profile,
                 currency=str(item.get("currency") or item.get("ccy") or "USD").upper(),
                 amount=amount,
-                value_date=str(item.get("valueDate") or item.get("value_date") or datetime.utcnow().strftime("%Y-%m-%d")),
-                created_at=str(item.get("createdAt") or item.get("created_at") or datetime.utcnow().isoformat()),
+                value_date=str(item.get("valueDate") or item.get("value_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d")),
+                created_at=str(item.get("createdAt") or item.get("created_at") or datetime.now(timezone.utc).isoformat()),
                 from_account=from_account,
                 to_account=to_account,
                 beneficiary=str(item.get("beneficiaryName") or item.get("beneficiary_name") or "Unknown"),
                 ledger_state=str(item.get("ledgerState") or item.get("ledger_state") or "PENDING"),
                 instruction_state=str(item.get("instructionState") or item.get("instruction_state") or "PENDING"),
-                last_event_at=str(item.get("lastEventAt") or item.get("last_event_at") or datetime.utcnow().isoformat()),
+                last_event_at=str(item.get("lastEventAt") or item.get("last_event_at") or datetime.now(timezone.utc).isoformat()),
                 evidence_pointers={
                     "ledger_ids": item.get("ledgerIds") or item.get("ledger_ids") or [],
                     "message_ids": item.get("messageIds") or item.get("message_ids") or [],

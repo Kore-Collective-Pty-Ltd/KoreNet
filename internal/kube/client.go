@@ -15,12 +15,14 @@ func GetKubeClient(kubeconfigPath, contextName string) (*kubernetes.Clientset, e
 			kubeconfigPath = filepath.Join(home, ".kube", "config")
 		}
 	}
-	config, err := clientcmd.BuildConfigFromFlags("", kubeconfigPath)
+	loadingRules := &clientcmd.ClientConfigLoadingRules{ExplicitPath: kubeconfigPath}
+	overrides := &clientcmd.ConfigOverrides{}
+	if contextName != "" {
+		overrides.CurrentContext = contextName
+	}
+	config, err := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(loadingRules, overrides).ClientConfig()
 	if err != nil {
 		return nil, err
-	}
-	if contextName != "" {
-		config.CurrentContext = contextName
 	}
 	clientset, err := kubernetes.NewForConfig(config)
 	if err != nil {

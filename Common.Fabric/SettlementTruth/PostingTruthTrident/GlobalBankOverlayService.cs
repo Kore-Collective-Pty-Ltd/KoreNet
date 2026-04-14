@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -557,13 +557,8 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL BANK OVERLAY: Failed to generate one-page instruction for KoreId {KoreId}",
-                    koreId);
-
-                instruction.Success = false;
-                instruction.ErrorMessage = ex.Message;
-                return instruction;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

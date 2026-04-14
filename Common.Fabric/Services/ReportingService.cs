@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 using System.Collections.Generic;
 
@@ -137,19 +137,8 @@ namespace Common.Fabric.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error generating transaction report");
-
-                return new ReportResult
-
-                {
-
-                    Success = false,
-
-                    Errors = new List<string> { ex.Message }
-
-                };
-
+                throw;
             }
 
         }
@@ -217,19 +206,8 @@ namespace Common.Fabric.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error generating compliance report");
-
-                return new ReportResult
-
-                {
-
-                    Success = false,
-
-                    Errors = new List<string> { ex.Message }
-
-                };
-
+                throw;
             }
 
         }
@@ -297,19 +275,8 @@ namespace Common.Fabric.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error generating vault status report");
-
-                return new ReportResult
-
-                {
-
-                    Success = false,
-
-                    Errors = new List<string> { ex.Message }
-
-                };
-
+                throw;
             }
 
         }
@@ -377,19 +344,8 @@ namespace Common.Fabric.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error generating audit report");
-
-                return new ReportResult
-
-                {
-
-                    Success = false,
-
-                    Errors = new List<string> { ex.Message }
-
-                };
-
+                throw;
             }
 
         }
@@ -577,21 +533,8 @@ namespace Common.Fabric.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error delivering report");
-
-                return new ReportDeliveryResult
-
-                {
-
-                    ReportId = reportId,
-
-                    Success = false,
-
-                    FailedDeliveries = new List<string> { ex.Message }
-
-                };
-
+                throw;
             }
 
         }

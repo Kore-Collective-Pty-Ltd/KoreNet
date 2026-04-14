@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using KoreISO20022.Module.Models;
 
@@ -179,13 +179,7 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ISO 20022 orchestration failed for {OrchestrationId}", orchestrationId);
-            return new ISO20022OrchestrationResult
-            {
-                OrchestrationId = orchestrationId,
-                Success = false,
-                ErrorMessage = $"Orchestration failed: {ex.Message}",
-                ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-            };
+            throw;
         }
     }
 

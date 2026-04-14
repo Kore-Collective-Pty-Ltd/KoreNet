@@ -12,6 +12,7 @@ Documents generated:
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import hashlib
 import hmac
@@ -69,7 +70,7 @@ ESCROW_DATA = {
 
 def generate_lick_uv_authentication():
     """Generate LICK/UV authentication headers for rollback operation"""
-    timestamp = str(int(datetime.datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.datetime.now(timezone.utc).timestamp()))
     trace_id = str(uuid.uuid4())
     
     # LICK authentication payload
@@ -105,8 +106,8 @@ def generate_lick_uv_authentication():
         "rollbackAuthorization": {
             "authorized": True,
             "authorizedBy": "LICK-UV-SOVEREIGN",
-            "authorizationTimestamp": datetime.datetime.utcnow().isoformat() + "Z",
-            "rollbackId": f"RB-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+            "authorizationTimestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
+            "rollbackId": f"RB-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         }
     }
     
@@ -114,7 +115,7 @@ def generate_lick_uv_authentication():
 
 def generate_swift_credit_confirmation_pdf(output_dir):
     """Generate SWIFT Credit Confirmation (MT910-style) PDF"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"FNB_SWIFT_Credit_Confirmation_{ESCROW_DATA['escrowId']}_{timestamp}.pdf"
     filepath = os.path.join(output_dir, filename)
     
@@ -257,7 +258,7 @@ def generate_swift_credit_confirmation_pdf(output_dir):
     # Footer
     c.setFillColorRGB(*FNB_GREY)
     c.setFont("Helvetica", 8)
-    c.drawString(30, 60, f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    c.drawString(30, 60, f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     c.drawString(30, 48, f"KoreID: {ESCROW_DATA['koreId']}")
     c.drawString(30, 36, "This is a system-generated SWIFT credit confirmation from KoreNet.")
     c.drawString(30, 24, "First National Bank | SWIFT: FIRNZAJJ | Reg No. 1929/001225/06")
@@ -268,7 +269,7 @@ def generate_swift_credit_confirmation_pdf(output_dir):
 
 def generate_delivery_confirmation_pdf(output_dir):
     """Generate Delivery Confirmation (MT199 ACK) PDF"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"FNB_Delivery_Confirmation_{ESCROW_DATA['escrowId']}_{timestamp}.pdf"
     filepath = os.path.join(output_dir, filename)
     
@@ -378,7 +379,7 @@ SETTLEMENT: T+0 SAME DAY - COMPLETED
     # Footer
     c.setFillColorRGB(*FNB_GREY)
     c.setFont("Helvetica", 8)
-    c.drawString(30, 60, f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    c.drawString(30, 60, f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     c.drawString(30, 48, "This is a system-generated delivery confirmation from KoreNet.")
     c.drawString(30, 36, "First National Bank | SWIFT: FIRNZAJJ | Reg No. 1929/001225/06")
     
@@ -388,7 +389,7 @@ SETTLEMENT: T+0 SAME DAY - COMPLETED
 
 def generate_payment_receipt_pdf(output_dir):
     """Generate Basic Payment Receipt PDF"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"FNB_Payment_Receipt_{ESCROW_DATA['escrowId']}_{timestamp}.pdf"
     filepath = os.path.join(output_dir, filename)
     
@@ -421,7 +422,7 @@ def generate_payment_receipt_pdf(output_dir):
     c.setLineWidth(1)
     c.rect(30, y - 35, width - 60, 35, fill=False, stroke=True)
     
-    receipt_no = f"RCP-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    receipt_no = f"RCP-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
     c.setFont("Helvetica-Bold", 10)
     c.setFillColor(colors.black)
     c.drawString(40, y - 15, "Receipt Number:")
@@ -430,7 +431,7 @@ def generate_payment_receipt_pdf(output_dir):
     c.setFont("Helvetica-Bold", 10)
     c.drawString(350, y - 15, "Date:")
     c.setFont("Helvetica", 10)
-    c.drawString(390, y - 15, datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"))
+    c.drawString(390, y - 15, datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
     
     y = y - 55
     
@@ -531,7 +532,7 @@ def generate_payment_receipt_pdf(output_dir):
     # Footer
     c.setFillColorRGB(*FNB_GREY)
     c.setFont("Helvetica", 8)
-    c.drawString(30, 50, f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    c.drawString(30, 50, f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     c.drawString(30, 38, "This is a system-generated payment receipt from KoreNet.")
     c.drawString(30, 26, "First National Bank | A division of FirstRand Bank Limited | Reg No. 1929/001225/06")
     
@@ -541,7 +542,7 @@ def generate_payment_receipt_pdf(output_dir):
 
 def main():
     """Main function to generate all documents"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_dir = "/home/ubuntu/repos/KoreNet"
     
     print("=" * 70)
@@ -587,7 +588,7 @@ def main():
             "deliveryConfirmation": delivery_pdf,
             "paymentReceipt": receipt_pdf
         },
-        "generatedAt": datetime.datetime.utcnow().isoformat() + "Z",
+        "generatedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "rollbackNote": "Document representation rolled back from ABSA Treasury to original FNB Treasury using LICK/UV authentication"
     }
     

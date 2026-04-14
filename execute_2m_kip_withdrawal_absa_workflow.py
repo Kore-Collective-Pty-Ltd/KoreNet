@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
 
 class KoreNet2MKIPWithdrawalABSAWorkflow:
     def __init__(self):
@@ -32,7 +34,9 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_kip_withdrawal_with_blanket_lifting(self) -> Dict[str, Any]:
         """Execute 2M ZAR KIP withdrawal from ABSA with blanket lifting"""
@@ -47,7 +51,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
             "user_email": self.user_email,
             "lift_invisibility_blanket": True,
             "auto_approval": True,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(withdrawal_payload, sort_keys=True)
@@ -55,7 +59,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                 "X-LICK-Signature": lick_signature,
                 "X-Lift-Blanket": "true",
                 "Content-Type": "application/json",
@@ -77,7 +81,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
                     "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
                     "reference": self.kip_reference,
                     "blanket_lifted": True,
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -92,7 +96,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
                 "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
                 "reference": self.kip_reference,
                 "blanket_lifted": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "API call failed - requires valid production credentials and connectivity",
             }
 
@@ -128,7 +132,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
                     "status": "completed",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -153,7 +157,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
                     ],
                     "posting_status": "completed",
                     "absa_notification": "sent",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "pairing_operations": {
                     "dissolution": "completed",
@@ -187,7 +191,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
                 "swift_code": self.swift_code,
                 "blanket_status": "lifted",
                 "visibility_status": "restored",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             screenshot_file = (
@@ -246,7 +250,7 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
                 "balance_verification": "completed",
                 "withdrawal_recorded": True,
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for system in ull_systems:
@@ -257,10 +261,11 @@ class KoreNet2MKIPWithdrawalABSAWorkflow:
                 "withdrawal_confirmed": True,
                 "absa_notified": True,
                 "blanket_lift_acknowledged": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
+
 
 def main():
     print("🚀 EXECUTING 2M ZAR KIP WITHDRAWAL FROM ABSA WORKFLOW")
@@ -286,7 +291,7 @@ def main():
     )
 
     comprehensive_results = {
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kip_withdrawal_with_blanket_lifting": kip_withdrawal_result,
         "kip_resync_workflow": kip_resync_result,
         "release_workflow": release_result,
@@ -325,6 +330,7 @@ def main():
     print("🎉 2M ZAR KIP WITHDRAWAL FROM ABSA COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

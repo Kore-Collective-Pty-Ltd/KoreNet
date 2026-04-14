@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -97,9 +97,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Workflow execution failed: {executionId}");
-                execution.Status = "failed";
-                execution.Error = ex.Message;
-                return new AdvancedOrchestrationResult { Success = false, ExecutionId = executionId, Error = ex.Message };
+                throw;
             }
         }
 

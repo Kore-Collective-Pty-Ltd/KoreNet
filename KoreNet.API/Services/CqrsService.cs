@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using MediatR;
 using System;
 using System.Threading;
@@ -106,11 +106,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create vault");
-                return new CreateVaultCommandResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
     }
@@ -169,7 +165,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get vault balance");
-                return new GetVaultBalanceQueryResult { Success = false };
+                throw;
             }
         }
     }

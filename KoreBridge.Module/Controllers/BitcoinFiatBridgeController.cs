@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreBridge.Module.Services;
 using Common.Fabric.Services;
@@ -32,6 +32,15 @@ namespace KoreBridge.Module.Controllers
             _unifiedAudit = unifiedAudit;
         }
 
+        /// <summary>
+        /// Initiate Bridge Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("transfer")]
         public async Task<IActionResult> InitiateBridgeTransfer([FromBody] BitcoinFiatBridgeTransferRequest request)
         {
@@ -62,14 +71,19 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Transfer Status.
+        /// </summary>
+        /// <param name="transferId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("transfer/{transferId}/status")]
         public async Task<IActionResult> GetTransferStatus(string transferId)
         {
@@ -107,14 +121,18 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Pending Transfers.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("transfers/pending")]
         public async Task<IActionResult> GetPendingTransfers()
         {
@@ -131,14 +149,19 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Generate Iso20022Message.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("iso20022/generate")]
         public async Task<IActionResult> GenerateIso20022Message([FromBody] BitcoinFiatBridgeRequest request)
         {
@@ -158,14 +181,19 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Validate Dual Layer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/dual-layer")]
         public async Task<IActionResult> ValidateDualLayer([FromBody] DualValidationRequest request)
         {
@@ -189,14 +217,19 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Reconcile Utxo To Account.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("reconcile/utxo-to-account")]
         public async Task<IActionResult> ReconcileUtxoToAccount([FromBody] UtxoReconciliationRequest request)
         {
@@ -217,14 +250,19 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Create Audit Entry.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("audit/create")]
         public async Task<IActionResult> CreateAuditEntry([FromBody] UnifiedAuditRequest request)
         {
@@ -243,14 +281,19 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Audit By Txid.
+        /// </summary>
+        /// <param name="txid">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("audit/txid/{txid}")]
         public async Task<IActionResult> GetAuditByTxid(string txid)
         {
@@ -275,14 +318,19 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Audit By Uetr.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("audit/uetr/{uetr}")]
         public async Task<IActionResult> GetAuditByUetr(string uetr)
         {
@@ -307,14 +355,18 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Verify Audit Chain.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("audit/verify-chain")]
         public async Task<IActionResult> VerifyAuditChain()
         {
@@ -333,11 +385,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
     }

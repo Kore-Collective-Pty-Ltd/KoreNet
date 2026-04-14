@@ -10,7 +10,7 @@ import uuid
 import hmac
 import hashlib
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Check for grpcio
 try:
@@ -47,7 +47,7 @@ print(f"Account: {PAYMENT['beneficiary_account']}")
 print(f"Bank: FNB ({PAYMENT['swift_bic']})")
 
 # Get LICK HMAC key from environment
-LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_KEY:
     # Try to get from Devin secrets
     LICK_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
@@ -55,7 +55,7 @@ if not LICK_KEY:
         raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
 
 # Get JWT token
-JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
 
 # Build payload
 payload = {
@@ -94,7 +94,7 @@ print(f"LICK Signature: {signature[:32]}...")
 print(f"Sentinel Trace: {SENTINEL_TRACE}")
 
 # Try to connect to Fabric gRPC service
-FABRIC_HOST = "fabric.korenet.com:443"
+FABRIC_HOST = "fabric.korenet.cloud:443"
 
 print(f"\n{'=' * 60}")
 print(f"Attempting gRPC connection to {FABRIC_HOST}")
@@ -120,7 +120,7 @@ except Exception as e:
 results = {
     "kore_id": KORE_ID,
     "uetr": UETR,
-    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     "payment": PAYMENT,
     "lick_timestamp": timestamp,
     "lick_signature": signature,
@@ -131,7 +131,7 @@ results = {
     "status": "grpc_attempted"
 }
 
-output_file = f"fnb_100k_grpc_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+output_file = f"fnb_100k_grpc_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 with open(output_file, 'w') as f:
     json.dump(results, f, indent=2)
 

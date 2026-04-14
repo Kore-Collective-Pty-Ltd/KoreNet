@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using KoreNet.Forensics.Enums;
@@ -87,11 +87,7 @@ public class ForensicLedgerService : IForensicLedgerService
         catch (Exception ex)
         {
             _logger.LogError(ex, "FORENSIC_LEDGER: Failed to create entry");
-
-            result.Success = false;
-            result.ErrorCode = "ENTRY_CREATION_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 

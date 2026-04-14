@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -32,7 +32,7 @@ namespace JPM.Module.Services
     {
         private readonly ILogger<JpmPdfService> _logger;
         private const string KORE_COLLECTIVE_REG = "2020/118214/07";
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
 
         public JpmPdfService(ILogger<JpmPdfService> logger)
         {
@@ -118,11 +118,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-PDF] Error generating Handbook PDF");
-                return new PdfGenerationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -196,11 +192,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-PDF] Error generating Playbook PDF");
-                return new PdfGenerationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -265,11 +257,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-PDF] Error generating Sandbox Architecture PDF");
-                return new PdfGenerationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -355,11 +343,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-PDF] Error generating Visibility Report PDF");
-                return new PdfGenerationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -519,11 +503,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-PDF] Error generating Consolidated Payment Pack PDF");
-                return new PdfGenerationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -593,11 +573,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-PDF] Error generating Post-Payment Report PDF");
-                return new PdfGenerationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -684,11 +660,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-PDF] Error creating Interactive PDF Binder");
-                return new InteractivePdfBinderResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

@@ -99,6 +99,7 @@ namespace KoreNet.API.Models
         public string Name { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
+        public int ResponseTimeMs { get; set; }
     }
 
     public class MonitoringMetrics
@@ -106,6 +107,7 @@ namespace KoreNet.API.Models
         public Dictionary<string, double> Metrics { get; set; }
         public DateTime Timestamp { get; set; }
         public string MigrationId { get; set; } = string.Empty;
+        public double ProgressPercentage { get; set; }
         public double CpuUsagePercent { get; set; }
         public double MemoryUsageMB { get; set; }
         public double NetworkLatencyMs { get; set; }

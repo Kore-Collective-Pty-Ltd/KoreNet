@@ -2,7 +2,7 @@
   "event_type": "KRPT.SOVEREIGN.VISIBILITY.12MONTH.GODMODE",
   "event_id": "KRPT-SOV-9537291898984D35",
   "generated_at": "2025-12-02T13:30:50.635083",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "tier": "OMNIVIEW_LV_GOD_MODE",
   "authority": "SOVEREIGN",
   "issuer": "Bryan Maiden - KoreNet Operations Director",

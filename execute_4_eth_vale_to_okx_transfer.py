@@ -6,6 +6,7 @@ Direct vault-to-exchange transfer bypassing address verification
 """
 
 import datetime
+from datetime import timezone
 import json
 import os
 import uuid
@@ -24,8 +25,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -49,7 +50,7 @@ def generate_production_jwt_token():
 
 def generate_transfer_id():
     """Generate unique transfer ID for Vale to OKX transfer"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"VALE-OKX-ETH-{timestamp}-{unique_id}"
 
@@ -67,7 +68,7 @@ def execute_vale_to_okx_eth_transfer():
     print("=" * 60)
 
     transfer_id = generate_transfer_id()
-    execution_time = datetime.datetime.utcnow()
+    execution_time = datetime.datetime.now(timezone.utc)
 
     print(f"🆔 Transfer ID: {transfer_id}")
     print(f"⏰ Execution Time: {execution_time.isoformat()}Z")

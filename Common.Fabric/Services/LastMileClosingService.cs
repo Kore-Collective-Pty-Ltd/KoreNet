@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Last Mile Closing Service - End-of-day/end-of-period closing operations
     /// Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
-    /// Version 77.7.7 - Production-ready implementation
+    /// Version 7.7.7 - Production-ready implementation
     /// </summary>
     public interface ILastMileClosingService
     {
@@ -98,7 +98,7 @@ namespace Common.Fabric.Services
 
         private const int GFO_CLOSING_OPERATIONS = 16;
         private const int DEFAULT_CLOSING_HOUR = 17; // 5 PM local time
-        private const string CLOSING_VERSION = "77.7.7";
+        private const string CLOSING_VERSION = "7.7.7";
 
         private static readonly string[] ULL_BROADCAST_TARGETS = new[]
         {
@@ -283,23 +283,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LAST_MILE_CLOSING: Critical failure in closing workflow {ClosingId}",
-                    closingId);
-
-                result.Status = "FAILED";
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("LastMileClosing.Failed", new
-                {
-                    closingId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -359,16 +344,8 @@ var finalizationId = $"FINAL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LAST_MILE_CLOSING: Transaction finalization failed for closing {ClosingId}",
-                    closingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -427,16 +404,8 @@ var reconciliationId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LAST_MILE_CLOSING: Ledger reconciliation failed for closing {ClosingId}",
-                    closingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -582,16 +551,8 @@ var reportId = $"RPT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LAST_MILE_CLOSING: Nostro/Vostro reconciliation failed for closing {ClosingId}",
-                    closingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -675,16 +636,8 @@ var escrowClosingId = $"ESCCLOSE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LAST_MILE_CLOSING: Escrow closing failed for closing {ClosingId}",
-                    closingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -829,16 +782,8 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LAST_MILE_CLOSING: GFO closing protocol failed for closing {ClosingId}",
-                    closingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -914,16 +859,8 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LAST_MILE_CLOSING: ULL broadcast failed for closing {ClosingId}",
-                    closingId);
-
-                broadcastResult.Success = false;
-                broadcastResult.ErrorMessage = ex.Message;
-                broadcastResult.CompletedAt = DateTime.UtcNow;
-                broadcastResult.Duration = broadcastResult.CompletedAt - broadcastResult.StartedAt;
-
-                return broadcastResult;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -958,11 +895,7 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LAST_MILE_CLOSING: Sovereign LICK authentication failed for {ClosingId}", closingId);
-                return new ClosingLickAuthenticationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1017,10 +950,8 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

@@ -1522,7 +1522,7 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
         ),
         (f"{api_base}/api/v1/kip/resync", "sovereign", False),
         (
-            f"{api_base}/api/orchestration/resync",
+            f"{api_base}/api/v1/orchestration/resync",
             "omega-ultra",
             False,
         ),

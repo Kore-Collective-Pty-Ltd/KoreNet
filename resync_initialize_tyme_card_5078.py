@@ -14,7 +14,7 @@ import hashlib
 import base64
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -66,7 +66,7 @@ def generate_lick_signature(body: str, timestamp: str, encoding: str = "hex"):
 def get_lick_headers(body_dict: dict):
     """Get LICK authentication headers for production API calls"""
     body = json.dumps(body_dict, separators=(",", ":"))
-    ts = str(int(datetime.utcnow().timestamp()))
+    ts = str(int(datetime.now(timezone.utc).timestamp()))
 
     sig = generate_lick_signature(body, ts, "hex")
     if not sig:

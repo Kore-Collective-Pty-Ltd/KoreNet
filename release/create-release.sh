@@ -8,7 +8,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 RELEASE_DIR="$SCRIPT_DIR"
-VERSION="77.7.7"
+VERSION="7.7.7"
 TIMESTAMP=$(date -u +%Y%m%d%H%M%S)
 
 echo "=============================================="

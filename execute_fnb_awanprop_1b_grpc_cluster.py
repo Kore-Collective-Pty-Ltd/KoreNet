@@ -8,7 +8,7 @@ import os
 import sys
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def generate_kore_id(prefix="KORE-TXN"):
@@ -263,7 +263,7 @@ def main():
     print("FNB AWANPROP 1 BILLION ZAR PAYMENT EXECUTION")
     print("Cluster-based gRPC Execution")
     print("=" * 80)
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Executor: KoreNet Fabric Data gRPC Services")
     print("=" * 80)
 
@@ -274,7 +274,7 @@ def main():
         json.dump(
             {
                 "settlement": settlement_result,
-                "execution_timestamp": datetime.utcnow().isoformat(),
+                "execution_timestamp": datetime.now(timezone.utc).isoformat(),
                 "payment_details": {
                     "beneficiary": "Awanprop",
                     "account_number": "63099748130",
