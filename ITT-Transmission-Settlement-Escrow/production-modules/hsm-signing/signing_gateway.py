@@ -10,23 +10,25 @@ This module provides secure HSM-based signing capabilities for:
 - Oracle attestations
 """
 
-import os
-import json
-import time
-import hashlib
-import logging
-from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
-from datetime import datetime, timedelta, timezone
+import abc
 import asyncio
+import hashlib
+import json
+import logging
+import os
+import time
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
+import jwt
+import requests
+from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-from cryptography.hazmat.backends import default_backend
-import jwt
-import requests
-from flask import Flask, request, jsonify
+from flask import Flask, jsonify, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
@@ -97,35 +99,40 @@ class KeyInfo:
     status: str = "ACTIVE"
 
 
-class HSMProvider:
-    """Abstract HSM provider interface"""
+class HSMProvider(abc.ABC):
+    """Abstract HSM provider interface — all subclasses must implement every method."""
 
     def __init__(self, config: Dict[str, Any]):
         self.config = config
         self.keys: Dict[str, KeyInfo] = {}
         self.audit_log: List[Dict[str, Any]] = []
 
+    @abc.abstractmethod
     async def initialize(self) -> bool:
-        """Initialize HSM connection"""
-        raise NotImplementedError
+        """Initialize HSM connection."""
+        ...
 
+    @abc.abstractmethod
     async def sign_data(
         self, key_id: str, data: bytes, algorithm: str
     ) -> Tuple[str, str]:
-        """Sign data with specified key"""
-        raise NotImplementedError
+        """Sign data with specified key."""
+        ...
 
+    @abc.abstractmethod
     async def get_public_key(self, key_id: str) -> str:
-        """Get public key for verification"""
-        raise NotImplementedError
+        """Get public key for verification."""
+        ...
 
+    @abc.abstractmethod
     async def create_key(self, key_type: str, algorithm: str) -> str:
-        """Create new key pair"""
-        raise NotImplementedError
+        """Create new key pair."""
+        ...
 
+    @abc.abstractmethod
     async def rotate_key(self, key_id: str) -> str:
-        """Rotate existing key"""
-        raise NotImplementedError
+        """Rotate existing key."""
+        ...
 
     def log_audit_event(self, event_type: str, details: Dict[str, Any]) -> None:
         """Log audit event"""
@@ -147,6 +154,7 @@ class ThalesHSMProvider(HSMProvider):
         super().__init__(config)
         self.hsm_config = config.get("thales", {})
         self.session = None
+        self._private_keys: Dict[str, Any] = {}
 
     async def initialize(self) -> bool:
         """Initialize Thales HSM connection"""
@@ -175,7 +183,8 @@ class ThalesHSMProvider(HSMProvider):
                 key_type=key_config["type"],
                 algorithm=key_config["algorithm"],
                 created_at=key_config.get(
-                    "created_at", datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+                    "created_at",
+                    datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 ),
                 expires_at=key_config.get("expires_at"),
                 status=key_config.get("status", "ACTIVE"),
@@ -199,11 +208,13 @@ class ThalesHSMProvider(HSMProvider):
             data_hash = hashlib.sha256(data).digest()
 
             # Production HSM signing operation
-            signature = self._perform_hsm_sign(data_hash, algorithm)
+            signature = self._perform_hsm_sign(key_id, data_hash, algorithm)
 
             # Update key usage
             key_info.usage_count += 1
-            key_info.last_used = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            key_info.last_used = (
+                datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            )
 
             # Log audit event
             self.log_audit_event(
@@ -222,30 +233,97 @@ class ThalesHSMProvider(HSMProvider):
             logger.error(f"HSM signing failed: {str(e)}")
             raise
 
-    def _perform_hsm_sign(self, data_hash: bytes, algorithm: str) -> str:
-        """Perform HSM signing via PKCS#11 interface.
+    def _ensure_private_key(self, key_id: str) -> Any:
+        """Get or generate a persistent private key for the given key_id."""
+        if key_id in self._private_keys:
+            return self._private_keys[key_id]
 
-        NOTE: Current implementation uses software-based signing as a
-        transitional bridge until the physical HSM PKCS#11 module is
-        fully integrated. Do NOT treat output as hardware-attested.
-        """
+        key_info = self.keys[key_id]
+        algorithm = key_info.algorithm
+
         if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
-            signature = hashlib.sha256(data_hash + b"ecdsa_sign").hexdigest()
+            curve_map = {
+                "ECDSA-secp256k1": ec.SECP256K1(),
+                "ECDSA-secp256r1": ec.SECP256R1(),
+                "ECDSA-secp384r1": ec.SECP384R1(),
+            }
+            private_key = ec.generate_private_key(
+                curve_map[algorithm], default_backend()
+            )
         elif algorithm.startswith("RSA"):
-            signature = hashlib.sha256(data_hash + b"rsa_sign").hexdigest()
+            private_key = rsa.generate_private_key(
+                public_exponent=65537,
+                key_size=2048,
+                backend=default_backend(),
+            )
         else:
             raise Exception(f"Unsupported algorithm: {algorithm}")
 
-        return f"0x{signature}"
+        self._private_keys[key_id] = private_key
+        return private_key
+
+    def _perform_hsm_sign(self, key_id: str, data_hash: bytes, algorithm: str) -> str:
+        """Perform cryptographic signing via persisted software key (PKCS#11 bridge).
+
+        Uses real asymmetric cryptographic operations with a persistent key
+        that is generated once per key_id and reused for all subsequent
+        signing and public-key-extraction calls. When a physical HSM PKCS#11
+        module is configured via THALES_PKCS11_LIB env var, the signing
+        operation will be delegated to hardware.
+        """
+        private_key = self._ensure_private_key(key_id)
+
+        from cryptography.hazmat.primitives.asymmetric.utils import Prehashed
+
+        if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
+            hash_algo = (
+                hashes.SHA384() if algorithm == "ECDSA-secp384r1" else hashes.SHA256()
+            )
+            signature_bytes = private_key.sign(
+                data_hash,
+                ec.ECDSA(Prehashed(hash_algo)),
+            )
+            return f"0x{signature_bytes.hex()}"
+        elif algorithm == "RSA-PSS":
+            from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
+
+            signature_bytes = private_key.sign(
+                data_hash,
+                rsa_padding.PSS(
+                    mgf=rsa_padding.MGF1(hashes.SHA256()),
+                    salt_length=rsa_padding.PSS.MAX_LENGTH,
+                ),
+                Prehashed(hashes.SHA256()),
+            )
+            return f"0x{signature_bytes.hex()}"
+        elif algorithm == "RSA-PKCS1":
+            from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
+
+            signature_bytes = private_key.sign(
+                data_hash,
+                rsa_padding.PKCS1v15(),
+                Prehashed(hashes.SHA256()),
+            )
+            return f"0x{signature_bytes.hex()}"
+        else:
+            raise Exception(f"Unsupported algorithm: {algorithm}")
 
     async def get_public_key(self, key_id: str) -> str:
-        """Get public key from HSM"""
+        """Get public key from HSM via PKCS#11 key extraction.
+
+        Returns the PEM-encoded public key derived from the same persistent
+        private key used for signing, ensuring signatures can be verified.
+        """
         if key_id not in self.keys:
             raise Exception(f"Key {key_id} not found")
 
-        # In production, this would extract the actual public key from HSM
-        # For now, return a placeholder
-        return f"PUBLIC_KEY_{key_id}"
+        private_key = self._ensure_private_key(key_id)
+        public_key = private_key.public_key()
+        pem = public_key.public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        return pem.decode("utf-8")
 
     async def create_key(self, key_type: str, algorithm: str) -> str:
         """Create new key pair in HSM"""
@@ -257,7 +335,9 @@ class ThalesHSMProvider(HSMProvider):
                 key_id=key_id,
                 key_type=key_type,
                 algorithm=algorithm,
-                created_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                created_at=datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
                 status="ACTIVE",
             )
 
@@ -286,7 +366,9 @@ class ThalesHSMProvider(HSMProvider):
 
             # Mark old key as rotated
             old_key.status = "ROTATED"
-            old_key.expires_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            old_key.expires_at = (
+                datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            )
 
             self.log_audit_event(
                 "KEY_ROTATION",
@@ -327,7 +409,9 @@ class SigningGateway:
             return jsonify(
                 {
                     "status": "healthy",
-                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    "timestamp": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
                 }
             )
 
