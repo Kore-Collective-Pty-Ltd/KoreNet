@@ -306,6 +306,8 @@ public class AIMLOrchestrator : IAIMLOrchestrator
 
     private static readonly string[] UvStates = new[] { "INVISIBLE", "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE", "LOCKED", "SETTLED" };
 
+    private HttpClient _createHttpClient() => _httpClientFactory.CreateClient();
+
     /// <summary>
     /// Execute UV state transition for a transaction/entity.
     /// Transitions through the full APO pipeline: INVISIBLE→VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE→LOCKED→SETTLED
@@ -329,7 +331,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         bool transitionSuccess = false;
         try
         {
-            using var resp = await _httpClient.PostAsJsonAsync(
+            using var resp = await _createHttpClient().PostAsJsonAsync(
                 "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
@@ -340,7 +342,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
 
         try
         {
-            using var ehResp = await _httpClient.PostAsJsonAsync(
+            using var ehResp = await _createHttpClient().PostAsJsonAsync(
                 "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "AIMLOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
@@ -399,7 +401,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
             await semaphore.WaitAsync(ct);
             try
             {
-                using var resp = await _httpClient.PostAsJsonAsync(
+                using var resp = await _createHttpClient().PostAsJsonAsync(
                     $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
@@ -424,7 +426,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
 
         try
         {
-            using var qehResp = await _httpClient.PostAsJsonAsync(
+            using var qehResp = await _createHttpClient().PostAsJsonAsync(
                 "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "AIMLOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
@@ -450,7 +452,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
 
         try
         {
-            using var resp = await _httpClient.PostAsJsonAsync(
+            using var resp = await _createHttpClient().PostAsJsonAsync(
                 $"{TransactionStoreEndpoint}/internal/transaction-store/query",
                 new {
                     uetr,
