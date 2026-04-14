@@ -7,13 +7,11 @@ Certifies that YWBN Mutual Bank changed its name to eNL Mutual Bank
 under Section 35 of the Mutual Banks Act 124 of 1993.
 """
 
+import math
 import os
-from datetime import datetime, timezone
 
 from reportlab.lib.colors import HexColor, black, white
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
@@ -56,7 +54,6 @@ def draw_gold_border(c, page_width, page_height, margin=20 * mm):
 
 def draw_sarb_logo_placeholder(c, x, y):
     """Draw a simplified SARB logo placeholder."""
-    gold = HexColor("#C5A44E")
     dark_gold = HexColor("#8B7635")
 
     # Draw a stylised emblem shape
@@ -91,8 +88,6 @@ def draw_seal(c, x, y, radius=30):
     c.saveState()
 
     # Outer serrated edge
-    import math
-
     c.setFillColor(gold)
     num_teeth = 36
     for i in range(num_teeth):
