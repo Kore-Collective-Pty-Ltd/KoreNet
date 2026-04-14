@@ -204,6 +204,8 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
         var bulk = await BulkActivateTogglesAsync(CoreProductionToggles, "GlobalToggleOrchestrator", ct);
         _logger.LogInformation("[GlobalToggleOrchestrator] FULL ORCHESTRATION {OrchId} COMPLETE — {Succeeded}/{Total} activated",
             orchId, bulk.Succeeded, bulk.Requested);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -614,7 +616,4 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
     }
 
 }
-
-}
-
 #endregion

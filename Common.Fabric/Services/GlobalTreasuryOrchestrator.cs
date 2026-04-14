@@ -189,6 +189,8 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         await Task.WhenAll(tasks);
         await ReconcileTreasuryAsync(DateTimeOffset.UtcNow, ct);
         var sovereignty = await AssertTreasurySovereigntyAsync("GlobalTreasuryOrchestrator", ct);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -599,7 +601,4 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
     }
 
 }
-
-}
-
 #endregion
