@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import datetime
+from datetime import timezone
 import json
 
 
@@ -216,7 +217,7 @@ def execute_all_bank_transactions():
     print("=" * 50)
 
     execution_results = {
-        "execution_timestamp": datetime.datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "total_transactions": len(transactions),
         "transactions": transactions,
         "summary": {
@@ -235,7 +236,7 @@ def execute_all_bank_transactions():
 
 
 def generate_stanlib_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -261,7 +262,7 @@ SLIP TRACE 103 - REF 193
 
 
 def generate_hamilton_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -288,7 +289,7 @@ CORRECTED FROM ACCOUNT
 
 
 def generate_fnb_williams_hunt_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -315,7 +316,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 
 def generate_capitec_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -343,7 +344,7 @@ KORE COLLECTIVE TO BW MAIDEN
 
 
 def generate_absa_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -368,7 +369,7 @@ JOHANNESBURG ZA
 
 
 def generate_nedbank_mt103(sequence):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -393,7 +394,7 @@ JOHANNESBURG ZA
 
 
 def generate_hsbc_uk_mt103(hsbc_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -427,7 +428,7 @@ LONDON GB
 
 
 def generate_philippines_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -452,7 +453,7 @@ MANILA PH
 
 
 def generate_uba_mt103(uba_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -477,7 +478,7 @@ ACCRA GH
 
 
 def generate_nela_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -504,7 +505,7 @@ INSTITUTIONAL PAYMENT
 
 
 def generate_cameron_nedbank_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -530,7 +531,7 @@ JOHANNESBURG ZA
 
 
 def generate_hamilton_us_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -557,7 +558,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 
 def generate_barclays_uk_mt103(barclays_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -584,7 +585,7 @@ LONDON GB
 
 
 def generate_middle_east_mt103(bank_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 

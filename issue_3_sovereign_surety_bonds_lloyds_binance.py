@@ -12,6 +12,7 @@ Reference: Kore Collective Pty Ltd (2020/118214/07)
 
 import json
 import datetime
+from datetime import timezone
 import time
 import uuid
 import hashlib
@@ -27,7 +28,7 @@ class SovereignSuretyBondIssuer:
     
     def __init__(self, beneficiary_name, beneficiary_address, beneficiary_email, bond_amount_usd, bond_number):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
         self.bond_amount = Decimal(str(bond_amount_usd))
         self.insurance_coverage = self.bond_amount * Decimal('2.0')  # 200% coverage
         self.bond_number = bond_number
@@ -452,7 +453,7 @@ COMPLIANCE & REGULATORY:
 └─ Correspondent Bank: {escrow_config['pre_execution_validation']['correspondent_bank_confirmation']}
 
 AUDIT TRAIL:
-├─ Creation Timestamp: {datetime.datetime.utcnow().isoformat()}Z
+├─ Creation Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z
 ├─ Creation Method: KoreNet LICK Engine (Liquidity Intelligent Contract Kernel)
 ├─ Validation Status: ✅ VALIDATED
 ├─ Compliance Check: ✅ PASSED

@@ -11,7 +11,7 @@ import os
 import sys
 import json
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont
 
 VAULT_RECORD_FILE = "/tmp/botswana_vault_record.json"
@@ -95,7 +95,7 @@ def generate_blackscreen(vault_data, transfer_data):
     draw.text((50, y), "BANK OF BOTSWANA SOVEREIGN PERPETUAL VAULT", fill=HEADER_COLOR, font=font_large)
     y += 50
     
-    timestamp = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     draw.text((50, y), f"Snapshot Timestamp: {timestamp}", fill=TEXT_COLOR, font=font_medium)
     y += 40
     
@@ -198,7 +198,7 @@ def main():
     print("="*80)
     print("BOTSWANA CENTRAL BANK VAULT - BLACK SCREEN MONITORING DASHBOARD")
     print("="*80)
-    print(f"[INFO] Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"[INFO] Timestamp: {datetime.now(timezone.utc).isoformat()}")
     
     print("\n[INFO] Loading vault record...")
     vault_data = load_vault_record()

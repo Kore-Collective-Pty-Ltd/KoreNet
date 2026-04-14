@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_CREATE_ENDPOINT = f"{KORENET_API_URL}/api/vault/create"
 VAULT_PAIR_ENDPOINT = f"{KORENET_API_URL}/api/vault/{{vault_id}}/pair-bank-account"
-JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")

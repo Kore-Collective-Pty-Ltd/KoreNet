@@ -6,7 +6,7 @@ Sets vault as primary funding source, removes limits, loads 5M ZAR, and syncs
 
 import requests
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 CARD_ID = "44e679c7-30d4-4352-a8d0-cf8a0754f43b"
 VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
@@ -112,7 +112,7 @@ def main():
     print(f"Card ID: {CARD_ID}")
     print(f"Vault ID: {VAULT_ID}")
     print(f"Amount: {AMOUNT:,.2f} {CURRENCY}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
     
     results = {

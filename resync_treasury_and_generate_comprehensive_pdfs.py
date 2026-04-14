@@ -630,10 +630,10 @@ def sync_ncd_to_coreledger(ncd_data):
 
     # Get LICK HMAC key from environment (matches C# LickKeyService behavior)
     # Priority: KORE_LICK_HMAC_KEY env var, then JWT_SECRET as fallback
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET"))
     if not lick_secret:
         print(" WARNING: No LICK HMAC key found in environment")
-        lick_secret = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")
 
         if not lick_secret:
 
@@ -652,7 +652,7 @@ def sync_ncd_to_coreledger(ncd_data):
     lick_signature = compute_lick_signature(canonical_body, lick_timestamp, lick_secret)
 
     # Get production JWT token
-    jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    jwt_token = os.getenv("KORENET_PROD_TOKEN")
     if not jwt_token:
         jwt_token = get_production_jwt_token()
 
@@ -738,7 +738,7 @@ def get_lick_headers(method="GET", path="/", body=""):
 
     # Create signature payload
     payload = f"{method}|{path}|{timestamp}|{body}"
-    secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET", "")
+    secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET")
 
     if not secret:
 

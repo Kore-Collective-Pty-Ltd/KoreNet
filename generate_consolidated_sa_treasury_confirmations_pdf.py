@@ -214,7 +214,7 @@ class ConsolidatedSATreasuryConfirmationGenerator:
         self._setup_styles()
 
     def _get_hmac_key(self):
-        key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        key = os.getenv("KORE_LICK_HMAC_KEY")
         if key:
             try:
                 return bytes.fromhex(key)

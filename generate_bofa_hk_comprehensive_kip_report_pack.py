@@ -20,7 +20,7 @@ import uuid
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 
 # Payment details from execution
 PAYMENTS = [

@@ -9,6 +9,7 @@ import sys
 import time
 import json
 import datetime
+from datetime import timezone
 from execute_bond_calls_cis_cz_global_chase import main as execute_bond_calls
 from execute_bond_release_workflow import BondReleaseWorkflow
 from generate_bond_calls_comprehensive_pdf_pack import BondCallComprehensivePDFGenerator
@@ -138,7 +139,7 @@ def main():
 
         final_summary = {
             "operation": "Complete Bond Calls Workflow with Release",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "phase_1_bond_calls": bond_execution_result,
             "phase_2_arrivals": {"status": "CONFIRMED"},
             "phase_3_releases": {
@@ -154,7 +155,7 @@ def main():
             "status": "COMPLETED_SUCCESSFULLY",
         }
 
-        summary_file = f"complete_bond_calls_workflow_summary_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        summary_file = f"complete_bond_calls_workflow_summary_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(summary_file, "w") as f:
             json.dump(final_summary, f, indent=2, default=str)
 

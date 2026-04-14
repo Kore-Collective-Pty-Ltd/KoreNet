@@ -31,8 +31,8 @@ FABRIC_ENDPOINTS = [
 ]
 
 # Get credentials from environment
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Payment configurations
 PAYMENT_1_ZAR = {

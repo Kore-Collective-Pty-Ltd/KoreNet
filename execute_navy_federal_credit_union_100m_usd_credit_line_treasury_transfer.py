@@ -71,7 +71,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Configuration
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 TRANSFER_AMOUNT = Decimal("100000000.00")
 TRANSFER_CURRENCY = "USD"
 CREDIT_LINE_AMOUNT = Decimal("100000000.00")

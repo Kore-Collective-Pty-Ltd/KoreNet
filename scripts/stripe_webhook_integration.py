@@ -8,7 +8,7 @@ Version: 7.7.7
 import json
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 from dataclasses import dataclass, asdict
 import logging
@@ -122,14 +122,14 @@ class KoreNetIntegration:
                 "module": module_name,
                 "status_code": response.status_code,
                 "response_time_ms": int(response.elapsed.total_seconds() * 1000),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         except Exception as e:
             return {
                 "status": "error",
                 "module": module_name,
                 "error": str(e),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
     def propagate_stripe_event(self, stripe_event: Dict) -> IntegrationEvent:
@@ -149,7 +149,7 @@ class KoreNetIntegration:
             source_module="stripe_webhook",
             target_modules=target_modules,
             payload=stripe_event,
-            timestamp=datetime.utcnow().isoformat(),
+            timestamp=datetime.now(timezone.utc).isoformat(),
             status="pending",
         )
 
@@ -227,7 +227,7 @@ class KoreNetIntegration:
             "customer_id": payment_data.get("customer"),
             "metadata": payment_data.get("metadata", {}),
             "source": "stripe",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -254,7 +254,7 @@ class KoreNetIntegration:
             "currency": payment_data.get("currency"),
             "monitoring_level": "hummingbird:3",
             "tags": ["stripe", "payment", "webhook"],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -280,7 +280,7 @@ class KoreNetIntegration:
             "amount": amount,
             "currency": currency,
             "source": "stripe_payment",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -306,7 +306,7 @@ class KoreNetIntegration:
             "amount": settlement_data.get("amount"),
             "currency": settlement_data.get("currency"),
             "destination": settlement_data.get("destination"),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -336,7 +336,7 @@ class KoreNetIntegration:
             "healthy_modules": healthy_count,
             "total_modules": total_enabled,
             "modules": health_results,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         return overall_health
@@ -345,7 +345,7 @@ class KoreNetIntegration:
         """Generate comprehensive integration report"""
         report = {
             "report_type": "Stripe Webhook Cross-Module Integration Report",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "module_health": self.check_all_modules_health(),
             "integration_events": {
                 "total": len(self.integration_events),

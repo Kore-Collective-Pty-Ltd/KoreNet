@@ -24,7 +24,7 @@ if not LICK_HMAC_KEY:
 
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
-SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def generate_lick_signature(body_json, timestamp_ms):
     """Generate LICK HMAC-SHA256 signature"""

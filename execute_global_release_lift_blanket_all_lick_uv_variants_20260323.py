@@ -132,10 +132,10 @@ logger.info("Initializing authentication...")
 KEYVAULT_LICK_KEY, KEYVAULT_JWT_TOKEN = fetch_credentials_from_keyvault() if AZURE_AVAILABLE else (None, None)
 
 # Authentication
-LICK_HMAC_KEY = KEYVAULT_LICK_KEY or os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = KEYVAULT_JWT_TOKEN or os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
-JWT_BEARER = os.getenv('JWT_BEARER', '')
+LICK_HMAC_KEY = KEYVAULT_LICK_KEY or os.getenv('KORE_LICK_HMAC_KEY')
+JWT_SECRET = KEYVAULT_JWT_TOKEN or os.getenv('JWT_SECRET')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
+JWT_BEARER = os.getenv('JWT_BEARER')
 
 # Use JWT_BEARER if available, otherwise use JWT_SECRET
 BEARER_TOKEN = JWT_BEARER if JWT_BEARER else (JWT_SECRET if JWT_SECRET else KORENET_PROD_TOKEN)

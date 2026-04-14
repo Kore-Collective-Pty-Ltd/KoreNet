@@ -50,8 +50,8 @@ class ABSABlanketLiftKoreRouterWorkflow:
         except Exception as e:
             # PRODUCTION: Fail explicitly instead of using simulated signature
             is_production = (
-                os.getenv("ENVIRONMENT", "").lower() == "production"
-                or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
             )
 
             if is_production:

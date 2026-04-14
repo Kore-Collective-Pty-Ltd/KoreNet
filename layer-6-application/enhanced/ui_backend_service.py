@@ -235,8 +235,8 @@ class Query(graphene.ObjectType):
         import os
 
         is_production = (
-            os.getenv("ENVIRONMENT", "").lower() == "production"
-            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            os.getenv("ENVIRONMENT").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         )
 
         if is_production:
@@ -263,8 +263,8 @@ class Query(graphene.ObjectType):
     def resolve_settlement(self, info, settlement_id):
         # PRODUCTION: Mock data is not allowed in production
         is_production = (
-            os.getenv("ENVIRONMENT", "").lower() == "production"
-            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            os.getenv("ENVIRONMENT").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         )
 
         if is_production:
@@ -683,8 +683,8 @@ class UIBackendService:
             import os
 
             is_production = (
-                os.getenv("ENVIRONMENT", "").lower() == "production"
-                or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
             )
 
             if is_production:
@@ -751,8 +751,8 @@ class UIBackendService:
                 import os
 
                 is_production = (
-                    os.getenv("ENVIRONMENT", "").lower() == "production"
-                    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                    os.getenv("ENVIRONMENT").lower() == "production"
+                    or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
                 )
 
                 if is_production:
@@ -860,8 +860,8 @@ class UIBackendService:
             import os
 
             is_production = (
-                os.getenv("ENVIRONMENT", "").lower() == "production"
-                or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
             )
 
             if is_production:

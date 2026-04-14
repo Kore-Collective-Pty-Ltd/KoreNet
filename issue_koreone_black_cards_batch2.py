@@ -7,10 +7,10 @@ Recipients: Thabiso M Mokoena, Eugene Joubert, Promise Ncube, Lwandisa Princess 
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = "https://korecard.korenet.cloud"
-JWT_TOKEN = os.getenv("JWT_TOKEN", os.getenv("KORENET_PROD_TOKEN", ""))
+JWT_TOKEN = os.getenv("JWT_TOKEN", os.getenv("KORENET_PROD_TOKEN"))
 
 RECIPIENTS = [
     {"name": "Thabiso M Mokoena", "email": "thabiso.mokoena@korenet.cloud"},
@@ -47,7 +47,7 @@ def issue_physical_card(recipient_name, recipient_email, token):
             "cardProduct": "KoreOne Global Black",
             "holderEmail": recipient_email,
             "issuedBy": "KoreNet Production System",
-            "issuedAt": datetime.utcnow().isoformat(),
+            "issuedAt": datetime.now(timezone.utc).isoformat(),
             "productionMode": "true"
         }
     }
@@ -108,9 +108,9 @@ def main():
                 print(f"  • {result['recipient']}: {result['error']}")
     
     # Save results
-    output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/koreone_black_series_batch2_issuance_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/koreone_black_series_batch2_issuance_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     output_data = {
-        "issuance_date": datetime.utcnow().isoformat(),
+        "issuance_date": datetime.now(timezone.utc).isoformat(),
         "product": "KoreOne Global Black Card (Black Series)",
         "batch": 2,
         "total_recipients": len(RECIPIENTS),

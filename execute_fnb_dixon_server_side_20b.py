@@ -62,7 +62,7 @@ class FNBDixonServerSideExecutor:
         logger.info(f"Endpoint: {endpoint}")
         logger.info(f"Payload: {json.dumps(payload, indent=2)}")
 
-        jwt_token = os.environ.get("KORENET_PROD_TOKEN", "")
+        jwt_token = os.environ.get("KORENET_PROD_TOKEN")
         if not jwt_token:
             logger.error("❌ KORENET_PROD_TOKEN not found in environment")
             return {"status": "FAILED", "error": "Missing KORENET_PROD_TOKEN"}
@@ -75,7 +75,7 @@ class FNBDixonServerSideExecutor:
                     json=payload,
                     headers={
                         "Content-Type": "application/json",
-                        "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN', '')}",
+                        "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN')}",
                     },
                     timeout=30,
                 )
@@ -250,7 +250,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(signoff_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN", "")
+        token = os.getenv("KORENET_PROD_TOKEN")
 
         return self.execute_api_request(
             "/api/AutoApproval/force-execute-approved-payments",
@@ -316,7 +316,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(force_credit_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN", "")
+        token = os.getenv("KORENET_PROD_TOKEN")
 
         result = self.execute_api_request(
             "/api/BankRegistration/register-bank-account",
@@ -364,7 +364,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(release_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN", "")
+        token = os.getenv("KORENET_PROD_TOKEN")
 
         return self.execute_api_request(
             "/api/AutoApproval/process-bryan-benjii-approvals",
@@ -414,7 +414,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(broadcast_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN", "")
+        token = os.getenv("KORENET_PROD_TOKEN")
 
         return self.execute_api_request(
             "/api/AutoApproval/pending-summary", broadcast_payload, "ULL Broadcast"
@@ -512,7 +512,7 @@ class FNBDixonServerSideExecutor:
         logger.info(f"Reference: {self.dixon_account['reference']}")
         logger.info("=" * 80)
 
-        token = os.getenv("KORENET_PROD_TOKEN", "")
+        token = os.getenv("KORENET_PROD_TOKEN")
         if not token:
             logger.error("❌ KORENET_PROD_TOKEN not found - aborting workflow")
             return {

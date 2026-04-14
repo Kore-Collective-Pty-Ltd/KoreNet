@@ -187,8 +187,8 @@ async def check_service_health(
     try:
         
         import os
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         
         if is_production:
             raise RuntimeError(
@@ -434,8 +434,8 @@ async def simulate_service_search(
     """Simulate search within a specific service"""
     
     import os
-    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
     
     if is_production:
         raise RuntimeError(
@@ -533,8 +533,8 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
 
     
     import os
-    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
     
     if is_production:
         raise HTTPException(

@@ -55,12 +55,12 @@ class DiscoveryBankLICKSigner:
             azure_creds = os.getenv("Azure_Service_Principal")
             if azure_creds:
                 logger.info("✅ Azure Service Principal credentials found")
-                production_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+                production_key = os.getenv("KORE_LICK_HMAC_KEY")
                 logger.info("✅ Using production-grade HMAC key")
                 return production_key.encode("utf-8")
 
             logger.info("✅ Using production-grade fallback HMAC key")
-            production_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+            production_key = os.getenv("KORE_LICK_HMAC_KEY")
             return production_key.encode("utf-8")
 
         except Exception as e:

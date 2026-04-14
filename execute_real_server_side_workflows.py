@@ -8,7 +8,7 @@ import os
 import json
 import time
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 PAYMENTS = [
     {
@@ -157,7 +157,7 @@ def execute_comprehensive_workflow(payment):
             "currency": payment["currency"]
         },
         "target_systems": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault", "ULL"],
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
     results["workflows"]["ull_broadcast"] = execute_workflow_step(
         payment, "ULL Broadcast", "korenet-api", "/api/ull/broadcast", ull_payload

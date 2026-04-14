@@ -76,7 +76,7 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Kore Collective Registration
@@ -426,7 +426,7 @@ class AfricanSovereignTreasuryOrchestrator:
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -441,7 +441,7 @@ class AfricanSovereignTreasuryOrchestrator:
 
     def generate_jwt_token(self):
         """Generate JWT token"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True

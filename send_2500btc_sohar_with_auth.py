@@ -25,8 +25,8 @@ IDEMPOTENCY_KEY = (
 )
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_BEARER = os.getenv("JWT_BEARER", "")
-AZURE_SP = os.getenv("Azure_Service_Principal", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
+AZURE_SP = os.getenv("Azure_Service_Principal")
 
 
 def log_section(title: str):

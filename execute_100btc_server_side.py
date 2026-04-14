@@ -7,11 +7,11 @@ Runs inside KoreNet API pod to bypass authentication
 import sys
 import json
 import http.client
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
-TIMESTAMP = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{TIMESTAMP}"
 
 

@@ -20,7 +20,7 @@ import json
 import hashlib
 import uuid
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any
 
 # Configuration
@@ -185,12 +185,12 @@ KOREONE_CONFIG = {
 def generate_lick_signature(data: str, variant: str = "standard") -> str:
     """Generate LICK authentication signature"""
     secret = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-default-hmac-key-2026")
-    message = f"{variant}:{data}:{datetime.utcnow().isoformat()}"
+    message = f"{variant}:{data}:{datetime.now(timezone.utc).isoformat()}"
     return hashlib.sha256(f"{secret}:{message}".encode()).hexdigest()
 
 def get_lick_headers() -> Dict[str, str]:
     """Get all LICK authentication headers"""
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
     headers = {
         "X-KoreNet-Timestamp": timestamp,
         "X-KoreNet-Production": "true",
@@ -255,8 +255,8 @@ def generate_cvv(card_number: str) -> str:
 
 def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
     """Create sovereign treasury for a bank"""
-    treasury_id = f"{datetime.utcnow().strftime('%m%d%y%H')}/{uuid.uuid4().hex[:8].upper()}"
-    vault_id = f"{datetime.utcnow().strftime('%m%d%y%H')}/{uuid.uuid4().hex[:8].upper()}"
+    treasury_id = f"{datetime.now(timezone.utc).strftime('%m%d%y%H')}/{uuid.uuid4().hex[:8].upper()}"
+    vault_id = f"{datetime.now(timezone.utc).strftime('%m%d%y%H')}/{uuid.uuid4().hex[:8].upper()}"
     
     accounts = []
     for account_type in ACCOUNT_TYPES:
@@ -273,7 +273,7 @@ def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
             "currency": bank_config["currency"],
             "secondary_currencies": bank_config.get("secondary_currencies", []),
             "status": "ACTIVE",
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
         
         if bank_config.get("sort_code"):
@@ -341,7 +341,7 @@ def create_treasury(bank_code: str, bank_config: Dict) -> Dict[str, Any]:
         },
         "production_mode": PRODUCTION_MODE,
         "simulation_disabled": SIMULATION_DISABLED,
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
     return treasury
@@ -363,7 +363,7 @@ def sync_to_koreledger(treasury: Dict) -> Dict:
             }
             for acc in treasury["accounts"]
         ],
-        "sync_timestamp": datetime.utcnow().isoformat(),
+        "sync_timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "COMPLETED",
     }
     return ledger_entry
@@ -385,9 +385,9 @@ def sync_to_globalledger(treasury: Dict) -> Dict:
                 {"hub": "ULL-OCEANIA", "status": "DELIVERED"},
                 {"hub": "ULL-GLOBAL", "status": "DELIVERED"},
             ],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         },
-        "sync_timestamp": datetime.utcnow().isoformat(),
+        "sync_timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "COMPLETED",
     }
     return global_entry
@@ -407,7 +407,7 @@ def execute_vault_release_workflow(treasury: Dict) -> Dict:
             {"step": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
             {"step": "PRODUCTION_DEPLOYMENT", "status": "COMPLETED"},
         ],
-        "completed_at": datetime.utcnow().isoformat(),
+        "completed_at": datetime.now(timezone.utc).isoformat(),
         "status": "COMPLETED",
     }
     return workflow
@@ -418,14 +418,14 @@ def main():
     print("KORE COLLECTIVE PTY LTD - SOVEREIGN TREASURY CREATION")
     print("Banks: Xapo Bank, Wise, Revolut")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print(f"Production Mode: {PRODUCTION_MODE}")
     print(f"Simulation: {'DISABLED' if SIMULATION_DISABLED else 'ENABLED'}")
     print("=" * 80)
     
     results = {
         "execution_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "entity": ENTITY,
         "primary_contact": PRIMARY_CONTACT,
         "account_opener": ACCOUNT_OPENER,
@@ -472,7 +472,7 @@ def main():
         "all_syncs_completed": True,
     }
     
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_file = f"xapo_wise_revolut_sovereign_treasuries_result_{timestamp}.json"
     
     with open(output_file, "w") as f:

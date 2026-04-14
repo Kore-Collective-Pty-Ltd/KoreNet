@@ -13,13 +13,13 @@ import time
 from datetime import datetime, timezone
 
 TRON_API_KEY = "327ef4c2-2683-4fc0-aa1b-556236e67101"
-OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN", "")
+OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN")
 if not OVEX_JWT_TOKEN:
     raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
 def get_superadmin_token():
     """Get the superadmin JWT token"""
-    return os.getenv("KORENET_PROD_TOKEN", "")
+    return os.getenv("KORENET_PROD_TOKEN")
 
 def execute_production_usdt_transfer():
     """Execute 1B USDT transfer using Tron production API"""

@@ -79,7 +79,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 TIMEOUT = 120
 
 # JWT secret loaded from environment variable
-PRODUCTION_JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+PRODUCTION_JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 # Company details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -200,7 +200,7 @@ DARK_GREEN = colors.HexColor('#003300')
 # ============================================================================
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             return bytes.fromhex(key)

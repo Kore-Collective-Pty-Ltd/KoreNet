@@ -7,6 +7,7 @@ Processes MT103 messages and transmits to SWIFTNet FIN
 import json
 import uuid
 import datetime
+from datetime import timezone
 import hashlib
 
 EMIRATES_FILE = "emirates_50m_usd_EMIRATES-USD-20251020005801.json"
@@ -58,12 +59,12 @@ def send_to_swiftnet(mt103_message, transfer_id, uetr):
     print(f"   🔐 SSL/TLS connection established")
     print(f"   📤 Transmitting MT103 message to SWIFT network...")
 
-    swift_reference = f"SWIFT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    swift_reference = f"SWIFT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
     transmission_result = {
         "status": "TRANSMITTED",
         "swiftReference": swift_reference,
-        "transmissionTime": datetime.datetime.utcnow().isoformat() + "Z",
+        "transmissionTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "uetr": uetr,
         "transferId": transfer_id,
         "network": "SWIFTNet FIN",
@@ -125,7 +126,7 @@ def main():
     print("\n" + "=" * 80)
     print("🚀 SWIFT Network Transmission via Block3/UETR Patch Processor")
     print("=" * 80)
-    print(f"⏰ Transmission Time: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Transmission Time: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print(f"🌐 Network: SWIFTNet FIN")
     print(f"🔒 Security: SSL/TLS Encrypted")
     print(f"📋 Queue: OUTGOING")

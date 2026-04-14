@@ -4,7 +4,7 @@ import os
 import json
 import requests
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class KoreNetProductionCardFunding:
@@ -103,7 +103,7 @@ class KoreNetProductionCardFunding:
 
         print("🚀 SARAH BETH THOMPSON PRODUCTION FUNDING VIA KORENET")
         print("=" * 80)
-        print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+        print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
         print(f"🌍 Environment: {os.getenv('ASPNETCORE_ENVIRONMENT', 'UNKNOWN')}")
         print(f"🔗 Blockchain Mode: {os.getenv('BLOCKCHAIN_MODE', 'UNKNOWN')}")
 

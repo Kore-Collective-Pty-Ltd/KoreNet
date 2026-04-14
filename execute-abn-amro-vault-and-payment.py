@@ -33,7 +33,7 @@ def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
     login_data = {
         "email": os.getenv("KORENET_EMAIL", "eddy@korenet.vip"),
-        "password": os.getenv("KORENET_PASSWORD", ""),
+        "password": os.getenv("KORENET_PASSWORD"),
     }
 
     headers = {"Content-Type": "application/json"}

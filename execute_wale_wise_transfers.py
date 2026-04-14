@@ -9,7 +9,7 @@ import json
 import os
 from datetime import datetime, timezone
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 
 def execute_wale_wise_transfers():

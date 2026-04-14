@@ -814,8 +814,8 @@ class MultiChainConnector:
                 if btc_config
                 else os.getenv("BITCOIN_RPC_URL", "http://localhost:8332")
             )
-            rpc_user = os.getenv("BITCOIN_RPC_USER", "")
-            rpc_pass = os.getenv("BITCOIN_RPC_PASSWORD", "")
+            rpc_user = os.getenv("BITCOIN_RPC_USER")
+            rpc_pass = os.getenv("BITCOIN_RPC_PASSWORD")
 
             if not rpc_user or not rpc_pass:
                 raise RuntimeError(
