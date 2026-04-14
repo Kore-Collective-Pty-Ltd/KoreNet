@@ -2,10 +2,10 @@
 CHOICE FINANCIAL GROUP — CREDIT ADVICE / DEPOSIT CONFIRMATION
 ================================================================================
 
-Date:                  April 14, 2026 22:04:02 UTC
-Credit Reference:      REG-CR-7F1850C7
+Date:                  April 14, 2026 22:10:21 UTC
+Credit Reference:      REG-CR-944223A9
 Originating Bank:      Wells Fargo Bank, N.A. (WFBIUS6S)
-Fedwire IMAD:             121000244136821
+Fedwire IMAD:             121000244515371
 
 CREDITED TO:
   Account Holder:      Indistry Media, Inc.
