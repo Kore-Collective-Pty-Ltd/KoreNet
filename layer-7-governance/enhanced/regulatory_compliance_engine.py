@@ -871,23 +871,67 @@ class RegulatoryComplianceEngine:
     async def _evaluate_generic_rule(
         self, entity_data: Dict[str, Any], rule: ComplianceRule
     ) -> Tuple[bool, str]:
-        """Evaluate generic compliance rule."""
-        try:
-            # Execute rule logic as Python expression
-            # This is a simplified implementation - in production, use a secure sandboxed environment
-            rule_context = {
-                "entity_data": entity_data,
-                "parameters": rule.parameters,
-                "datetime": datetime,
-                "timedelta": timedelta,
-            }
+        """Evaluate generic compliance rule using safe field-based checks.
 
-            try:
-                result = eval(rule.rule_logic, {"__builtins__": {}}, rule_context)
-                if result:
-                    return True, f"Rule violation: {rule.description}"
-            except Exception as e:
-                logger.error(f"Error executing rule logic for {rule.rule_id}: {str(e)}")
+        Rules are evaluated by comparing entity_data fields against
+        rule parameters using a declarative approach. No arbitrary code
+        execution is permitted.
+        """
+        try:
+            # Safe declarative rule evaluation — no eval() / exec()
+            # Rule parameters define: field, operator, threshold
+            field = rule.parameters.get("field")
+            operator = rule.parameters.get("operator")
+            threshold = rule.parameters.get("threshold")
+
+            if not field or not operator:
+                logger.warning(
+                    f"Rule {rule.rule_id} missing 'field' or 'operator' in parameters, skipping"
+                )
+                return False, ""
+
+            value = entity_data.get(field)
+            if value is None:
+                return False, ""
+
+            violation = False
+            if operator in ("gt", "lt", "gte", "lte") and not isinstance(
+                threshold, (int, float)
+            ):
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a numeric 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
+
+            if operator == "gt" and isinstance(value, (int, float)):
+                violation = value > threshold
+            elif operator == "lt" and isinstance(value, (int, float)):
+                violation = value < threshold
+            elif operator == "gte" and isinstance(value, (int, float)):
+                violation = value >= threshold
+            elif operator == "lte" and isinstance(value, (int, float)):
+                violation = value <= threshold
+            elif operator in ("eq", "neq") and threshold is None:
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
+            elif operator == "eq":
+                violation = value == threshold
+            elif operator == "neq":
+                violation = value != threshold
+            elif operator == "is_false":
+                violation = not value
+            elif operator == "is_true":
+                violation = bool(value)
+            else:
+                logger.warning(
+                    f"Rule {rule.rule_id} has unsupported operator '{operator}', skipping"
+                )
+                return False, ""
+
+            if violation:
+                return True, f"Rule violation: {rule.description}"
 
             return False, ""
 
