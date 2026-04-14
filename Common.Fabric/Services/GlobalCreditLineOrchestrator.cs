@@ -450,8 +450,6 @@ public class GlobalCreditLineOrchestrator : IGlobalCreditLineOrchestrator
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
     
-    }
-
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
@@ -572,4 +570,5 @@ public class GlobalCreditLineOrchestrator : IGlobalCreditLineOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

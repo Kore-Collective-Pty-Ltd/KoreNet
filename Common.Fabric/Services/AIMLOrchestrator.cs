@@ -295,8 +295,6 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         _logger.LogWarning("[AIMLOrchestrator] ╚══════════════════════════════════════════════════╝");
         _logger.LogWarning("[AIMLOrchestrator] Domains={Executed}/{Total} Confidence={Confidence:P1} Duration={Duration}",
             results.Count, AIDomains.Length, meanConfidence, sw.Elapsed);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -711,4 +709,5 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

@@ -173,8 +173,6 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         await _auditTrail.LogAsync("ProductionLaunch:" + launchId, new { status = "COMPLETED_ALL_PHASES" });
         await PublishLaunchEventAsync("PRODUCTION_LAUNCH_COMPLETE", new { launchId, phases = phaseResults.Count, godmode = true, sovereign = true }, ct);
         await NotifyLaunchTeamsAsync("production-launch", $"PRODUCTION LAUNCH {launchId} COMPLETE - ALL {phaseResults.Count} PHASES EXECUTED - FULLY ARMED AND OPERATIONAL", ct);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -698,4 +696,5 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

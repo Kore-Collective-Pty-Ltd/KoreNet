@@ -212,8 +212,6 @@ public class GenesisOrchestrator : IGenesisOrchestrator
         _phaseResults[phaseNumber] = result;
         _logger.LogInformation("[GenesisOrchestrator] ✓ PHASE {PhaseNumber:00} {Status} — {Init}/{Total} services ({Ms}ms)",
             phaseNumber, "COMPLETE", initialized, targets.Length, sw.ElapsedMilliseconds);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -759,4 +757,5 @@ public class GenesisOrchestrator : IGenesisOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}
