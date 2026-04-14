@@ -91,7 +91,12 @@ function CardPairingTab() {
         throw new Error(errData.error || `Vault creation failed (${vaultRes.status})`)
       }
       const vaultData = await vaultRes.json().catch(() => ({}))
-      const vaultId = vaultData.vaultId || vaultData.VaultId || vaultData.id || `KORE-VLT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
+      const vaultId = vaultData.vaultId || vaultData.VaultId || vaultData.id
+      if (!vaultId) {
+        steps = doUpdateStep(steps, 0, 'error', 'Vault created but no vaultId returned')
+        setWorkflowSteps([...steps])
+        throw new Error('Vault creation response missing vaultId')
+      }
       steps = doUpdateStep(steps, 0, 'done', `Vault ${effectiveVaultName} (${vaultId}) created with ${(loadAmount / 100).toLocaleString()} ${currency}`)
       setWorkflowSteps([...steps])
 
@@ -122,7 +127,7 @@ function CardPairingTab() {
         throw new Error(errMsg)
       }
       const cardId = prodData.cardId || prodData.CardId || `card-${cardLast4}`
-      const stepsCompleted = prodData.steps?.length || 9
+      const stepsCompleted = prodData.steps?.length ?? 9
       steps = doUpdateStep(steps, 1, 'done',
         `Card ****${cardLast4} paired to vault ${vaultId} — ${stepsCompleted} production steps completed. ` +
         `Pairing: ${prodData.pairingId || 'OK'}, Funding: ${prodData.fundingConfigId || 'OK'}`)
