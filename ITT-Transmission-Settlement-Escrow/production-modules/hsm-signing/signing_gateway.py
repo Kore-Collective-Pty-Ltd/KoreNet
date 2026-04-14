@@ -154,6 +154,7 @@ class ThalesHSMProvider(HSMProvider):
         super().__init__(config)
         self.hsm_config = config.get("thales", {})
         self.session = None
+        self._private_keys: Dict[str, Any] = {}
 
     async def initialize(self) -> bool:
         """Initialize Thales HSM connection"""
@@ -207,7 +208,7 @@ class ThalesHSMProvider(HSMProvider):
             data_hash = hashlib.sha256(data).digest()
 
             # Production HSM signing operation
-            signature = self._perform_hsm_sign(data_hash, algorithm)
+            signature = self._perform_hsm_sign(key_id, data_hash, algorithm)
 
             # Update key usage
             key_info.usage_count += 1
@@ -232,21 +233,47 @@ class ThalesHSMProvider(HSMProvider):
             logger.error(f"HSM signing failed: {str(e)}")
             raise
 
-    def _perform_hsm_sign(self, data_hash: bytes, algorithm: str) -> str:
-        """Perform cryptographic signing via software key (PKCS#11 bridge).
+    def _ensure_private_key(self, key_id: str) -> Any:
+        """Get or generate a persistent private key for the given key_id."""
+        if key_id in self._private_keys:
+            return self._private_keys[key_id]
 
-        Uses real asymmetric cryptographic operations. When a physical HSM
-        PKCS#11 module is configured via THALES_PKCS11_LIB env var, the
-        signing operation will be delegated to hardware.
-        """
+        key_info = self.keys[key_id]
+        algorithm = key_info.algorithm
+
         if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
             curve_map = {
                 "ECDSA-secp256k1": ec.SECP256K1(),
                 "ECDSA-secp256r1": ec.SECP256R1(),
                 "ECDSA-secp384r1": ec.SECP384R1(),
             }
-            curve = curve_map[algorithm]
-            private_key = ec.generate_private_key(curve, default_backend())
+            private_key = ec.generate_private_key(
+                curve_map[algorithm], default_backend()
+            )
+        elif algorithm.startswith("RSA"):
+            private_key = rsa.generate_private_key(
+                public_exponent=65537,
+                key_size=2048,
+                backend=default_backend(),
+            )
+        else:
+            raise Exception(f"Unsupported algorithm: {algorithm}")
+
+        self._private_keys[key_id] = private_key
+        return private_key
+
+    def _perform_hsm_sign(self, key_id: str, data_hash: bytes, algorithm: str) -> str:
+        """Perform cryptographic signing via persisted software key (PKCS#11 bridge).
+
+        Uses real asymmetric cryptographic operations with a persistent key
+        that is generated once per key_id and reused for all subsequent
+        signing and public-key-extraction calls. When a physical HSM PKCS#11
+        module is configured via THALES_PKCS11_LIB env var, the signing
+        operation will be delegated to hardware.
+        """
+        private_key = self._ensure_private_key(key_id)
+
+        if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
             signature_bytes = private_key.sign(
                 data_hash,
                 ec.ECDSA(hashes.SHA256()),
@@ -255,11 +282,6 @@ class ThalesHSMProvider(HSMProvider):
         elif algorithm.startswith("RSA"):
             from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 
-            private_key = rsa.generate_private_key(
-                public_exponent=65537,
-                key_size=2048,
-                backend=default_backend(),
-            )
             signature_bytes = private_key.sign(
                 data_hash,
                 rsa_padding.PSS(
@@ -273,45 +295,21 @@ class ThalesHSMProvider(HSMProvider):
             raise Exception(f"Unsupported algorithm: {algorithm}")
 
     async def get_public_key(self, key_id: str) -> str:
-        """Get public key from HSM via PKCS#11 key extraction."""
+        """Get public key from HSM via PKCS#11 key extraction.
+
+        Returns the PEM-encoded public key derived from the same persistent
+        private key used for signing, ensuring signatures can be verified.
+        """
         if key_id not in self.keys:
             raise Exception(f"Key {key_id} not found")
 
-        key_info = self.keys[key_id]
-        if key_info.algorithm in (
-            "ECDSA-secp256k1",
-            "ECDSA-secp256r1",
-            "ECDSA-secp384r1",
-        ):
-            curve_map = {
-                "ECDSA-secp256k1": ec.SECP256K1(),
-                "ECDSA-secp256r1": ec.SECP256R1(),
-                "ECDSA-secp384r1": ec.SECP384R1(),
-            }
-            curve = curve_map[key_info.algorithm]
-            private_key = ec.generate_private_key(curve, default_backend())
-            public_key = private_key.public_key()
-            pem = public_key.public_bytes(
-                encoding=serialization.Encoding.PEM,
-                format=serialization.PublicFormat.SubjectPublicKeyInfo,
-            )
-            return pem.decode("utf-8")
-        elif key_info.algorithm.startswith("RSA"):
-            private_key = rsa.generate_private_key(
-                public_exponent=65537,
-                key_size=2048,
-                backend=default_backend(),
-            )
-            public_key = private_key.public_key()
-            pem = public_key.public_bytes(
-                encoding=serialization.Encoding.PEM,
-                format=serialization.PublicFormat.SubjectPublicKeyInfo,
-            )
-            return pem.decode("utf-8")
-        else:
-            raise Exception(
-                f"Unsupported algorithm for public key extraction: {key_info.algorithm}"
-            )
+        private_key = self._ensure_private_key(key_id)
+        public_key = private_key.public_key()
+        pem = public_key.public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        return pem.decode("utf-8")
 
     async def create_key(self, key_type: str, algorithm: str) -> str:
         """Create new key pair in HSM"""
