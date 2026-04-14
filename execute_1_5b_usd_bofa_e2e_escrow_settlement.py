@@ -70,7 +70,7 @@ ULL_ENDPOINT = "https://ull.korenet.cloud/api/v1"
 ORCHESTRATOR_ENDPOINT = "https://orchestrator.korenet.cloud/api/v1"
 ROUTER_ENDPOINT = "https://router.korenet.cloud/api/v1"
 VISIBILITY_ENDPOINT = "https://visibility.korenet.cloud/api/v1"
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 
 # Azure Key Vault Configuration
 VAULT_NAME = "koreconfigsa"

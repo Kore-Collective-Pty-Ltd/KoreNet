@@ -10,14 +10,14 @@ import json
 import hashlib
 import requests
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 API_ENDPOINT = os.environ.get("KORENET_API_ENDPOINT", "https://api.korenet.cloud")
 SWIFT_CODE_PLACEHOLDER = "NEDSZAJJ"
 BRANCH_CODE_PLACEHOLDER = "198765"
 
 def get_jwt_token():
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable not set")
     
@@ -33,8 +33,8 @@ def get_jwt_token():
         "permissions": "vault:create,vault:read,transfer:execute",
         "bank": "Nedbank",
         "swift_code": "NEDSZAJJ",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=2),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=2),
     }
     
     return jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -72,7 +72,7 @@ def create_vault(jwt_token):
 def pair_account(vault_id, jwt_token):
     print("Pairing bank account...")
     
-    account_number = os.environ.get("NEDBANK_ACCOUNT_NUMBER", "")
+    account_number = os.environ.get("NEDBANK_ACCOUNT_NUMBER")
     
     pairing_data = {
         "vaultId": vault_id,

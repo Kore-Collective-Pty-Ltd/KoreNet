@@ -6,6 +6,7 @@ import yaml
 import subprocess
 import json
 import datetime
+from datetime import timezone
 import os
 import sys
 
@@ -16,7 +17,7 @@ LOG_FILE = os.path.join(LOG_DIR, "backlog_healer.jsonl")
 
 
 def now_iso():
-    return datetime.datetime.utcnow().isoformat() + "Z"
+    return datetime.datetime.now(timezone.utc).isoformat() + "Z"
 
 
 def log(action, cluster, target, status, message=""):

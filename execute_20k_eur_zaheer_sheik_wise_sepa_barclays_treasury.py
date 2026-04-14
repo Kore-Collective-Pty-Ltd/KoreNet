@@ -44,9 +44,9 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 # Configuration from environment
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 

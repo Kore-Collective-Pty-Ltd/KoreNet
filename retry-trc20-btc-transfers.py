@@ -12,7 +12,7 @@ Executes the original transfers requested by Bryan using existing validator infr
 import json
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -323,7 +323,7 @@ def main():
                     "transfer": transfer,
                     "result": result,
                     "status": "SUCCESS",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -334,7 +334,7 @@ def main():
                     "transfer": transfer,
                     "result": None,
                     "status": "FAILED",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -398,7 +398,7 @@ def main():
 
     print(f"🏁 Transfer Retry Complete!")
 
-    print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     print(f"   Total Processed: {len(results)}")
 
@@ -737,7 +737,7 @@ def main():
                     "transfer": transfer,
                     "result": result,
                     "status": "SUCCESS",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -748,7 +748,7 @@ def main():
                     "transfer": transfer,
                     "result": None,
                     "status": "FAILED",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -812,7 +812,7 @@ def main():
 
     print(f"🏁 Transfer Retry Complete!")
 
-    print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     print(f"   Total Processed: {len(results)}")
 

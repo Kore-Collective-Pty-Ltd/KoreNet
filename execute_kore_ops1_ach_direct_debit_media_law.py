@@ -59,11 +59,11 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 CORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/coreledger"
 WF_ACH_API_URL = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
-WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 PRODUCTION_MODE = True
 
 TRANSFER_AMOUNT = Decimal("100000000.00")

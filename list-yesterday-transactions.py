@@ -31,7 +31,7 @@ def get_yesterday_date_range():
 
 def get_auth_headers():
     """Get authentication headers for API requests"""
-    token = os.getenv("KORENET_BEARER_TOKEN", "")
+    token = os.getenv("KORENET_BEARER_TOKEN")
     return {
         "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",

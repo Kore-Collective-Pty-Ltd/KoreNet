@@ -5,20 +5,19 @@ From 12 South African Banks via Universal Settlement API
 Approved amounts: 8.4 Trillion EUR or 160 Trillion ZAR per bank
 """
 
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
+import json
+import logging
+import hmac
+import hashlib
 import time
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-
 import requests
-from azure.identity import DefaultAzureCredential
+from datetime import datetime, timezone
+from typing import Dict, Any, Optional, List
 from azure.keyvault.secrets import SecretClient
+from azure.identity import DefaultAzureCredential
 
 logging.basicConfig(
     level=logging.INFO,
@@ -205,7 +204,9 @@ class KoreCollectiveSSIGenerator:
 
             except Exception as vault_error:
                 logger.warning(f"⚠️ Azure Key Vault access failed: {vault_error}")
-                hmac_key = os.getenv("LICK_HMAC_SECRET", "default-hmac-key-for-testing")
+                hmac_key = os.getenv("LICK_HMAC_SECRET") or os.getenv(
+                    "KORE_LICK_HMAC_KEY", ""
+                )
                 self.hmac_key_bytes = hmac_key.encode("utf-8")
                 logger.info("✅ Using fallback HMAC key from environment")
 
@@ -416,9 +417,6 @@ class KoreCollectiveSSIGenerator:
         signature = self.generate_lick_signature(api_payload, timestamp)
 
         if not signature:
-            logger.warning(
-                f"⚠️ Failed to generate LICK signature, using local generation mode"
-            )
             raise RuntimeError(
                 "Production enforcement: API call is required. No local generation fallback allowed in production."
             )
@@ -445,17 +443,17 @@ class KoreCollectiveSSIGenerator:
                 logger.info(f"✅ SSI registered successfully via API for {bank_name}")
                 return True, response.json()
             else:
-                logger.warning(
-                    f"⚠️ API returned {response.status_code}, using local generation mode"
-                )
                 raise RuntimeError(
-                    "Production enforcement: API call is required. No local generation fallback allowed in production."
+                    f"Production enforcement: API returned {response.status_code}. "
+                    "No local generation fallback allowed in production."
                 )
 
+        except RuntimeError:
+            raise
         except Exception as e:
-            logger.warning(f"⚠️ API call failed: {e}, using local generation mode")
             raise RuntimeError(
-                "Production enforcement: API call is required. No local generation fallback allowed in production."
+                f"Production enforcement: API call failed: {e}. "
+                "No local generation fallback allowed in production."
             )
 
     def generate_all_ssi_instructions(self) -> List[Dict[str, Any]]:

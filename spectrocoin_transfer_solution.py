@@ -5,7 +5,7 @@ Working JWT token and endpoint recommendations
 """
 import hashlib
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -21,8 +21,8 @@ def generate_working_jwt_token():
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": int((datetime.utcnow() + timedelta(hours=24)).timestamp()),
-        "iat": int(datetime.utcnow().timestamp()),
+        "exp": int((datetime.now(timezone.utc) + timedelta(hours=24)).timestamp()),
+        "iat": int(datetime.now(timezone.utc).timestamp()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",

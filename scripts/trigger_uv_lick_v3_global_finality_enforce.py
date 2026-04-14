@@ -65,7 +65,7 @@ OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.clou
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 
 # LICK Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET", ""))
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET"))
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [

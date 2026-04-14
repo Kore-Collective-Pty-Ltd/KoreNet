@@ -27,7 +27,7 @@ from typing import Dict, Any, List, Optional
 # Configuration - Production API
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LICK_SECRET = os.getenv("LICK_SECRET", "kore-lick-universal-secret-key-2024")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"

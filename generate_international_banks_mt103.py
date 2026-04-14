@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 import datetime
+from datetime import timezone
 
 
 def generate_hamilton_reserve_us_mt103():
     """Generate Hamilton Reserve US transaction with IRVTUS3N SWIFT code"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -34,7 +35,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_barclays_uk_reserve_mt103():
     """Generate Barclays UK 10B GBP reserve vault transaction"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -64,7 +65,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_barclays_uk_perpetual_mt103():
     """Generate Barclays UK 100B GBP perpetual sovereign vault transaction"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -94,7 +95,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_abn_amro_netherlands_mt103():
     """Generate ABN AMRO Netherlands 10M EUR to EM SWART transaction"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -124,7 +125,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_dubai_nbd_emirates_mt103():
     """Generate Dubai NBD Emirates transaction with AED currency"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -154,7 +155,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_sohar_bank_oman_mt103():
     """Generate Sohar Bank Oman transaction with OMR currency"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -184,7 +185,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_uba_ghana_mt103():
     """Generate UBA Ghana transaction with USD currency"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -214,7 +215,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_ecobank_ghana_mt103():
     """Generate Ecobank Ghana transaction with USD currency"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -244,7 +245,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 def generate_hsbc_uk_500b_dissolution_mt103():
     """Generate HSBC UK 500B EUR vault dissolution"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -274,7 +275,7 @@ INSTITUTIONAL VAULT DISSOLUTION
 
 def generate_hsbc_uk_600b_dissolution_mt103():
     """Generate HSBC UK 600B EUR vault dissolution"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -304,7 +305,7 @@ INSTITUTIONAL VAULT DISSOLUTION
 
 def generate_philippines_central_bank_mt103():
     """Generate Philippines Central Bank transaction with PHP currency"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 

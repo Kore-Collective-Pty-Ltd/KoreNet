@@ -7,6 +7,7 @@ Creates comprehensive documentation with full trace details, bank-side reference
 import os
 import json
 import datetime
+from datetime import timezone
 import logging
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -30,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 def generate_kore_id():
     """Generate unique KoreID for tracking"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     return f"KORE-20B-ENHANCED-{timestamp}"
 
 
@@ -41,7 +42,7 @@ def create_enhanced_20b_comprehensive_pdf():
         results_data = json.load(f)
 
     kore_id = generate_kore_id()
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = (
         f"REMAINING_20B_OPERATIONS_895M_ZAR_ENHANCED_COMPREHENSIVE_PACK_{timestamp}.pdf"
     )
@@ -91,7 +92,7 @@ def create_enhanced_20b_comprehensive_pdf():
     story.append(Paragraph(f"KoreID: {kore_id}", styles["Normal"]))
     story.append(
         Paragraph(
-            f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             styles["Normal"],
         )
     )
@@ -602,7 +603,7 @@ def create_enhanced_20b_comprehensive_pdf():
     )
     story.append(
         Paragraph(
-            f"Document Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Document Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             styles["Normal"],
         )
     )

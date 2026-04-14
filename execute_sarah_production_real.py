@@ -19,12 +19,12 @@ KORENET_API_BASE = "https://api.korenet.cloud/api/v1"
 BITCOIN_RPC_URL = "http://bitcoin-core.korenet.cloud:8332"
 WISE_API_BASE = "https://api.transferwise.com"
 
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "")
+LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY")
+JWT_SECRET = os.getenv("JWT_SECRET")
+WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = "Infinitepowersystemsllc"
-BTC_RPC_USER = os.getenv("BITCOIN_RPC_USER", "")
-BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD", "")
+BTC_RPC_USER = os.getenv("BITCOIN_RPC_USER")
+BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
 
 PAYMENTS = [
     {"payment_id": "SARAH-001", "priority": "RED", "beneficiary": "Sarah B Thompson", "bank": "Fidelity Crypto", "address": "3696XiiWCSGm76H8SYEdLFuVbL5L2FTApz", "amount": 2500.0, "currency": "BTC", "note": "2,500 BTC correction", "ssi": True},

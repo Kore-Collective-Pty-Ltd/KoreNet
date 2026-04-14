@@ -195,8 +195,8 @@ SOURCE_TREASURY_PRESETS = {
         "branch_code": "470010",
         "account_name": "Kore Collective Business Treasury",
         "treasury_label": "Capitec Business Treasury (linked)",
-        "account_number": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_NUMBER", ""),
-        "account_holder": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_HOLDER", ""),
+        "account_number": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_NUMBER"),
+        "account_holder": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_HOLDER"),
     },
     "standard_bank": {
         "bank_name": "Standard Bank",
@@ -204,8 +204,8 @@ SOURCE_TREASURY_PRESETS = {
         "branch_code": "051001",
         "account_name": "Kore Collective Operational",
         "treasury_label": "Standard Bank Operational Account",
-        "account_number": os.environ.get("STANDARD_BANK_ACCOUNT_NUMBER", ""),
-        "account_holder": os.environ.get("STANDARD_BANK_ACCOUNT_HOLDER", ""),
+        "account_number": os.environ.get("STANDARD_BANK_ACCOUNT_NUMBER"),
+        "account_holder": os.environ.get("STANDARD_BANK_ACCOUNT_HOLDER"),
     },
 }
 
@@ -220,13 +220,13 @@ _preset = SOURCE_TREASURY_PRESETS[_treasury_type]
 # Source Treasury - loaded from environment with preset defaults
 # Override any field via its env var; preset provides sensible defaults
 SOURCE_TREASURY = {
-    "vault_id": os.environ.get("SOURCE_VAULT_ID", ""),
+    "vault_id": os.environ.get("SOURCE_VAULT_ID"),
     "bank_name": os.environ.get("SOURCE_BANK_NAME", _preset["bank_name"]),
     "swift_bic": os.environ.get("SOURCE_SWIFT_BIC", _preset["swift_bic"]),
     "branch_code": os.environ.get("SOURCE_BRANCH_CODE", _preset["branch_code"]),
-    "account_number": os.environ.get("SOURCE_ACCOUNT_NUMBER", ""),
+    "account_number": os.environ.get("SOURCE_ACCOUNT_NUMBER"),
     "account_name": os.environ.get("SOURCE_ACCOUNT_NAME", _preset["account_name"]),
-    "account_holder": os.environ.get("SOURCE_ACCOUNT_HOLDER", ""),
+    "account_holder": os.environ.get("SOURCE_ACCOUNT_HOLDER"),
     "eft_participant": True,
     "treasury_type": "T0_SETTLEMENT",
     "treasury_label": _preset["treasury_label"],
@@ -379,7 +379,7 @@ PAYMENT_5_CONFIG = {
         "bank_name": "First National Bank",
         "swift_bic": "FIRNZAJJ",
         "branch_code": "250655",
-        "account_number": os.environ.get("PAYMENT_5_ACCOUNT_NUMBER", ""),
+        "account_number": os.environ.get("PAYMENT_5_ACCOUNT_NUMBER"),
         "account_type": "CHEQUES",
         "country": "ZA",
     },
@@ -393,12 +393,12 @@ PAYMENT_1_CONFIG = {
     "rail": PasaRail.PayShap,
     "settlement_type": "T+0",
     "beneficiary": {
-        "proxy": os.environ.get("PAYMENT_1_PROXY", ""),
+        "proxy": os.environ.get("PAYMENT_1_PROXY"),
         "proxy_type": os.environ.get("PAYMENT_1_PROXY_TYPE", "MOBILE"),
-        "bank_name": os.environ.get("PAYMENT_1_BANK_NAME", ""),
-        "swift_bic": os.environ.get("PAYMENT_1_SWIFT_BIC", ""),
+        "bank_name": os.environ.get("PAYMENT_1_BANK_NAME"),
+        "swift_bic": os.environ.get("PAYMENT_1_SWIFT_BIC"),
         "country": os.environ.get("PAYMENT_1_COUNTRY", "ZA"),
-        "name": os.environ.get("PAYMENT_1_BENEFICIARY_NAME", ""),
+        "name": os.environ.get("PAYMENT_1_BENEFICIARY_NAME"),
     },
     "reference": os.environ.get("PAYMENT_1_REFERENCE", "KORENET-PAYSHAP-FNB"),
 }
@@ -410,11 +410,11 @@ PAYMENT_2_CONFIG = {
     "rail": PasaRail.RTC,
     "settlement_type": "T+0",
     "beneficiary": {
-        "name": os.environ.get("PAYMENT_2_BENEFICIARY_NAME", ""),
-        "bank_name": os.environ.get("PAYMENT_2_BANK_NAME", ""),
-        "swift_bic": os.environ.get("PAYMENT_2_SWIFT_BIC", ""),
-        "branch_code": os.environ.get("PAYMENT_2_BRANCH_CODE", ""),
-        "account_number": os.environ.get("PAYMENT_2_ACCOUNT_NUMBER", ""),
+        "name": os.environ.get("PAYMENT_2_BENEFICIARY_NAME"),
+        "bank_name": os.environ.get("PAYMENT_2_BANK_NAME"),
+        "swift_bic": os.environ.get("PAYMENT_2_SWIFT_BIC"),
+        "branch_code": os.environ.get("PAYMENT_2_BRANCH_CODE"),
+        "account_number": os.environ.get("PAYMENT_2_ACCOUNT_NUMBER"),
         "account_type": os.environ.get("PAYMENT_2_ACCOUNT_TYPE", "CHEQUES"),
         "country": os.environ.get("PAYMENT_2_COUNTRY", "ZA"),
     },
@@ -2615,7 +2615,7 @@ def generate_validator_authorization() -> Dict[str, Any]:
     # Send approval email via Graph API
     email_payload = {
         "action": "SEND_VALIDATOR_EMAIL",
-        "to": os.environ.get("VALIDATOR_EMAIL", ""),
+        "to": os.environ.get("VALIDATOR_EMAIL"),
         "from": os.environ.get("OPS_EMAIL", "ops@korenet.cloud"),
         "subject": "[KORS Go-Live] Release & Go-Live Validation Required — Lara",
         "body": f"""
@@ -2697,7 +2697,7 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
         )
 
         # Dissolve vault pairings
-        preserve_accounts_str = os.environ.get("PRESERVE_ACCOUNTS", "")
+        preserve_accounts_str = os.environ.get("PRESERVE_ACCOUNTS")
         preserve_accounts = (
             [a.strip() for a in preserve_accounts_str.split(",") if a.strip()]
             if preserve_accounts_str

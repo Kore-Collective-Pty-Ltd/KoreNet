@@ -14,7 +14,13 @@ import jwt
 import requests
 
 API_BASE = "https://api.korenet.cloud"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required. "
+        "No hardcoded keys allowed."
+    )
 
 
 def generate_jwt_token():
@@ -67,7 +73,7 @@ def get_lick_secret():
     except:
         pass
     raise RuntimeError(
-        "[PRODUCTION ENFORCEMENT] Azure Key Vault KORE-LICK-HMAC-KEY is required. No hardcoded keys allowed."
+        "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY must be set via environment variable or Azure Key Vault."
     )
 
 
@@ -87,14 +93,12 @@ def execute_payment(pfile, token, lick_secret):
         }
 
         payload = json.dumps(req, separators=(",", ":"))
-        ts, sig = (
-            str(int(time.time() * 1000)),
-            hmac.new(
-                lick_secret.encode(),
-                (payload + "\n" + str(int(time.time() * 1000))).encode(),
-                hashlib.sha256,
-            ).hexdigest(),
-        )
+        ts = str(int(time.time() * 1000))
+        sig = hmac.new(
+            lick_secret.encode(),
+            (payload + "\n" + ts).encode(),
+            hashlib.sha256,
+        ).hexdigest()
 
         r = requests.post(
             f"{API_BASE}/api/kip/execute-payment",

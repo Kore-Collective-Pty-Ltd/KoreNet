@@ -46,7 +46,7 @@ class CapitecCardTopUp5MZAR:
                 import json
 
                 sp_data = json.loads(azure_sp)
-                os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId", "")
+                os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId")
                 os.environ["AZURE_CLIENT_SECRET"] = sp_data.get("clientSecret", "")
                 os.environ["AZURE_TENANT_ID"] = sp_data.get("tenantId", "")
 
@@ -87,7 +87,7 @@ class CapitecCardTopUp5MZAR:
         signature = self.generate_lick_signature(payload_json, hmac_key, timestamp)
 
         return {
-            "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+            "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
             "Content-Type": "application/json",
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
@@ -112,7 +112,7 @@ class CapitecCardTopUp5MZAR:
 
     def log_operation(self, operation_type, status, details):
         log_entry = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "operation_type": operation_type,
             "status": status,
             "details": details,
@@ -783,7 +783,7 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
     def execute_comprehensive_workflow(self):
         print("🚀 CAPITEC CARD TOP-UP 5M ZAR COMPREHENSIVE WORKFLOW")
         print("=" * 80)
-        print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+        print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
         print(f"💳 Card: 4916000013075456 (****5456)")
         print(f"🏦 Cardholder: KORE COLLECTIVE (PTY)LTD")
         print(f"💰 Amount: 5,000,000 ZAR")
@@ -791,7 +791,7 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
         print("=" * 80)
 
         workflow_results = {
-            "start_time": datetime.utcnow().isoformat(),
+            "start_time": datetime.now(timezone.utc).isoformat(),
             "steps": {},
             "overall_status": "IN_PROGRESS",
         }
@@ -834,7 +834,7 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
         )
         workflow_results["steps"]["comprehensive_documentation"] = doc_result
 
-        workflow_results["end_time"] = datetime.utcnow().isoformat()
+        workflow_results["end_time"] = datetime.now(timezone.utc).isoformat()
         workflow_results["overall_status"] = "COMPLETED"
 
         print("\n" + "=" * 80)

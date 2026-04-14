@@ -116,7 +116,7 @@ FOUR_SIGNATORIES = [
 
 EXISTING_ISIN = "ZANCDABS3503"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 
 def calculate_isin_check_digit(isin_without_check: str) -> str:

@@ -113,11 +113,11 @@ STANBIC_API_URL = "https://api.stanbicbank.co.ug/corporate/v2"
 STANBIC_ACH_ENDPOINT = f"{STANBIC_API_URL}/payments/ach/direct-debits"
 STANBIC_MX_ENDPOINT = f"{STANBIC_API_URL}/payments/mx/pacs008"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")
-MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
+MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
 PRODUCTION_MODE = True
 

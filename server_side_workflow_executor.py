@@ -19,9 +19,9 @@ KORESETTLEMENT_SERVICE = "koresettlement.korenet-prod.svc.cluster.local:50051"
 API_BASE_URL = "https://api.korenet.cloud/api"
 
 # Get JWT from environment
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 PAYMENTS = [
     {

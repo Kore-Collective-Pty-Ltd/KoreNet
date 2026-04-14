@@ -12,7 +12,7 @@ import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 import requests
@@ -22,9 +22,9 @@ class ComprehensivePaymentBlanketLift:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud"
         self.bearer_token = os.environ.get(
-            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
         )
-        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
 
         if not self.lick_hmac_key:
 
@@ -56,8 +56,8 @@ class ComprehensivePaymentBlanketLift:
         except Exception as e:
             # PRODUCTION: Signature generation must not fail silently
             _is_production = (
-                os.environ.get("ENVIRONMENT", "").lower() == "production"
-                or os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"
+                os.environ.get("ENVIRONMENT").lower() == "production"
+                or os.environ.get("KORENET_ENVIRONMENT").lower() == "production"
             )
             if _is_production:
                 raise RuntimeError(
@@ -484,7 +484,7 @@ class ComprehensivePaymentBlanketLift:
             json.dump(
                 {
                     "workflow_reference": self.workflow_reference,
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "summary": self.results,
                     "detailed_results": all_results,
                 },

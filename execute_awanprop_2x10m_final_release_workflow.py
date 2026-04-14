@@ -171,13 +171,13 @@ class LICKAuthenticator:
     
     def _get_hmac_key(self) -> bytes:
         """Get HMAC key from environment or Azure Key Vault"""
-        env_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        env_key = os.environ.get("KORE_LICK_HMAC_KEY")
         if env_key:
             return env_key.encode('utf-8')
         
         # Try to fetch from Azure Key Vault
         try:
-            azure_sp = os.environ.get("Azure_Service_Principal", "")
+            azure_sp = os.environ.get("Azure_Service_Principal")
             if azure_sp:
                 sp_config = json.loads(azure_sp)
                 from azure.identity import ClientSecretCredential

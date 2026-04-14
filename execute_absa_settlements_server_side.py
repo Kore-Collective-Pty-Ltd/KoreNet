@@ -7,7 +7,7 @@ Executes 3 ABSA payments (133M, 30M, 2.5M ZAR) directly from inside the KoreNet 
 import subprocess
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def run_kubectl_command(command):
@@ -119,7 +119,7 @@ def main():
             and ("HTTP_CODE:200" in stdout or "HTTP_CODE:201" in stdout),
             "response": stdout,
             "error": stderr,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if result["success"]:
@@ -170,7 +170,7 @@ def main():
         json.dump(
             {
                 "execution_method": "server-side-kubectl-exec",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "pod_used": pod_name,
                 "total_transfers": len(payments),
                 "successful": len(successful),
@@ -183,7 +183,7 @@ def main():
         )
 
     print(f"\n📁 Results saved to: {output_file}")
-    print(f"🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
+    print(f"🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 All transfers executed server-side via kubectl exec")
 
 

@@ -7,7 +7,7 @@ import subprocess
 import hmac
 import hashlib
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 import jwt
 
 VAULT_NAME = "koreconfigsa"
@@ -192,7 +192,7 @@ def execute_blackstone_transfer(jwt_token, lick_secret):
     }
 
     body_str = json.dumps(payload, separators=(",", ":"))
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
 
     lick_signature = sign_lick_request(lick_secret.encode(), body_str, timestamp, "hex")
 

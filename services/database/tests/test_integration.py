@@ -8,7 +8,7 @@ import asyncio
 import json
 import uuid
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 import docker
 import redis
 import asyncpg
@@ -372,7 +372,7 @@ class TestDatabaseServiceIntegration:
             "trigger_id": str(uuid.uuid4()),
             "type": "settlement_trigger",
             "settlement_id": "settlement_123",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         channel.basic_publish(
@@ -406,7 +406,7 @@ class TestDatabaseServiceIntegration:
             "event_type": "transaction_created",
             "entity_id": "transaction_123",
             "user_id": "user_456",
-            "timestamp": datetime.utcnow(),
+            "timestamp": datetime.now(timezone.utc),
             "details": {"amount": "1000.00", "currency": "USD"},
         }
 
@@ -462,7 +462,7 @@ class TestDatabaseServiceIntegration:
         message = {
             "operation": "transaction_created",
             "transaction_id": transaction_id,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         channel.basic_publish(
@@ -479,7 +479,7 @@ class TestDatabaseServiceIntegration:
             "event_id": str(uuid.uuid4()),
             "event_type": "transaction_created",
             "entity_id": transaction_id,
-            "timestamp": datetime.utcnow(),
+            "timestamp": datetime.now(timezone.utc),
             "details": transaction_data,
         }
 
@@ -534,7 +534,7 @@ class TestDatabaseServiceIntegration:
             "operation": "transaction_status_updated",
             "transaction_id": transaction_id,
             "new_status": new_status,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         channel.basic_publish(
@@ -548,7 +548,7 @@ class TestDatabaseServiceIntegration:
             "event_id": str(uuid.uuid4()),
             "event_type": "transaction_status_updated",
             "entity_id": transaction_id,
-            "timestamp": datetime.utcnow(),
+            "timestamp": datetime.now(timezone.utc),
             "details": {"old_status": "pending", "new_status": new_status},
         }
 

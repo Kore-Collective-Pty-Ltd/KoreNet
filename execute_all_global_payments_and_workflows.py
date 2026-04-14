@@ -11,7 +11,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 import requests
@@ -32,7 +32,7 @@ class GlobalPaymentExecutor:
             "global_release": {},
             "global_resync": {},
             "card_operations": {},
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def initialize_auth(self):
@@ -107,8 +107,8 @@ class GlobalPaymentExecutor:
                 "global:execute",
                 "emergency:override",
             ],
-            "iat": datetime.utcnow(),
-            "exp": datetime.utcnow() + timedelta(hours=24),
+            "iat": datetime.now(timezone.utc),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         }
 
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -269,7 +269,7 @@ class GlobalPaymentExecutor:
                     {
                         "payment": payment,
                         "result": result,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
                 print(f"[+] Payment executed successfully")
@@ -278,7 +278,7 @@ class GlobalPaymentExecutor:
                     {
                         "payment": payment,
                         "error": result.get("error", "Unknown error"),
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
                 print(f"[!] Payment failed: {result.get('error')}")
@@ -432,7 +432,7 @@ class GlobalPaymentExecutor:
         """Execute complete global workflow"""
         print(f"\n{'#'*80}")
         print("KORENET GLOBAL PAYMENT EXECUTION AND WORKFLOW")
-        print(f"Started: {datetime.utcnow().isoformat()}")
+        print(f"Started: {datetime.now(timezone.utc).isoformat()}")
         print(f"{'#'*80}\n")
 
         try:

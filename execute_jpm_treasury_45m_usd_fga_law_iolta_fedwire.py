@@ -175,7 +175,7 @@ UV_MODES = [
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or Azure Key Vault"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if not key and AZURE_AVAILABLE:
         try:
             credential = DefaultAzureCredential()
@@ -1194,7 +1194,7 @@ def execute_api_transfer(transfer_record: Dict[str, Any]) -> Dict[str, Any]:
         
         headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
             "X-KoreID": KORE_ID,
             "X-UETR": UETR,
             **lick_sig

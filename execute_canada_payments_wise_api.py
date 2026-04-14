@@ -28,8 +28,8 @@ WISE_API_BASE = "https://api.wise.com"
 
 class CanadaPaymentsWiseWorkflow:
     def __init__(self):
-        self.wise_api_token = os.getenv("WISE_API", "")
-        self.wise_profile_id = os.getenv("WISE_PROFILEID", "")
+        self.wise_api_token = os.getenv("WISE_API")
+        self.wise_profile_id = os.getenv("WISE_PROFILEID")
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
         if not self.lick_key:
             raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")

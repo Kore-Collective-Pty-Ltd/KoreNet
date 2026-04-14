@@ -5,6 +5,7 @@ Decode the user-provided JWT token to understand its structure and use it with t
 
 import json
 import datetime
+from datetime import timezone
 import os
 
 import jwt
@@ -13,7 +14,7 @@ import requests
 
 def decode_user_jwt():
     """Decode the user-provided JWT token"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
 
     try:
         decoded = jwt.decode(token, options={"verify_signature": False})
@@ -22,7 +23,7 @@ def decode_user_jwt():
 
         exp_time = datetime.datetime.fromtimestamp(decoded["exp"])
         iat_time = datetime.datetime.fromtimestamp(decoded["iat"])
-        now = datetime.datetime.utcnow()
+        now = datetime.datetime.now(timezone.utc)
 
         print(f"\n⏰ Token timing:")
         print(f"   Issued at: {iat_time.isoformat()}Z")
@@ -38,7 +39,7 @@ def decode_user_jwt():
 
 def test_with_working_payload():
     """Test the user token with the exact payload from working 1B USDT script"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
 
     headers = {
         "Authorization": f"Bearer {token}",
@@ -59,7 +60,7 @@ def test_with_working_payload():
         "priority": "High",
         "instruction_type": "crypto_transfer",
         "signers": ["Bryan Wayne Maiden", "General Benjii"],
-        "reference": f"SPECTROCOIN-USDT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "reference": f"SPECTROCOIN-USDT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "blockchain_mode": "PRODUCTION",
         "bridge_mode": True,
         "spectrocoin_api_key": "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77",

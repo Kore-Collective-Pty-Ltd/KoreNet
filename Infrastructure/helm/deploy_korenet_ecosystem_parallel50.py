@@ -173,7 +173,7 @@ class LickAuthentication:
     """LICK Authentication with all variants"""
     
     def __init__(self, hmac_key: Optional[str] = None):
-        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY", "")
+        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY")
         self.variants = LICK_VARIANTS
         
     def generate_signature(self, body: str, timestamp: str) -> str:

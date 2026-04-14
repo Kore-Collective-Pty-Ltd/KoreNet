@@ -88,7 +88,7 @@ RMB_COMMERCIAL_TREASURY_CONFIG = {
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
     
@@ -114,7 +114,7 @@ def get_lick_headers(body_dict):
 
 def get_production_jwt_token():
     """Generate production JWT token for KoreNet API"""
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
