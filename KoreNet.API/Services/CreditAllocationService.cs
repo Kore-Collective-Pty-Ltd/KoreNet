@@ -453,10 +453,17 @@ namespace KoreNet.API.Services
 
         private async Task AuditLogAsync(string action, object data)
         {
-            using (var scope = _scopeFactory.CreateScope())
+            try
             {
-                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                await auditTrail.LogAsync(action, data);
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                    await auditTrail.LogAsync(action, data);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to write audit log for action {Action}", action);
             }
         }
 
