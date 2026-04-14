@@ -3,11 +3,11 @@ RECEIVER REPLY — CHOICE FINANCIAL GROUP
 (Branded as Sender: Wells Fargo Bank, N.A.)
 ================================================================================
 
-Date:                  April 14, 2026 22:04:02 UTC
-Reply Reference:       REPLY-FCCA268F
-Original Transaction:  TXN-FW-100M-CFG-20260414220216
-Fedwire IMAD:             121000244136821
-UETR:                  1ebd912b-f28a-474f-bae3-0b4521e8f299
+Date:                  April 14, 2026 22:10:21 UTC
+Reply Reference:       REPLY-44E14C09
+Original Transaction:  TXN-FW-100M-CFG-20260414220835
+Fedwire IMAD:             121000244515371
+UETR:                  d8095355-1a52-46f6-bbc9-662701d03e67
 
 STATUS: ACCEPTED AND CREDITED
 
