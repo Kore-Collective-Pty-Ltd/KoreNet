@@ -23,6 +23,7 @@ Version: 2.0.0 (Enhanced)
 License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
+import abc
 import asyncio
 import gzip
 import hashlib
@@ -280,16 +281,18 @@ class SagaExecution:
     error_message: Optional[str] = None
 
 
-class EventHandler:
-    """Base event handler interface"""
+class EventHandler(abc.ABC):
+    """Base event handler interface — subclasses must implement handle() and can_handle()."""
 
+    @abc.abstractmethod
     async def handle(self, event: DomainEvent) -> bool:
-        """Handle event - returns True if handled successfully"""
-        raise NotImplementedError
+        """Handle event - returns True if handled successfully."""
+        ...
 
+    @abc.abstractmethod
     def can_handle(self, event_type: EventType) -> bool:
-        """Check if handler can handle event type"""
-        raise NotImplementedError
+        """Check if handler can handle event type."""
+        ...
 
 
 class EventStore:
@@ -1036,9 +1039,7 @@ class EventCoordinator:
                     try:
                         await self._process_saga_execution(execution)
                     except Exception as e:
-                        logger.error(
-                            f"Error processing saga {execution_id}: {str(e)}"
-                        )
+                        logger.error(f"Error processing saga {execution_id}: {str(e)}")
 
                 await asyncio.sleep(5)  # Process sagas every 5 seconds
 
