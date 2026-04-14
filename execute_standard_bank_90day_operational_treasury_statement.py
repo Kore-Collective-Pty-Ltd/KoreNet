@@ -205,7 +205,7 @@ class StandardBankTreasuryStatementExecutor:
                 logger.warning("Azure Key Vault not available: %s", ex)
 
         if not self.hmac_key_bytes:
-            raw = os.getenv("KORE_LICK_HMAC_KEY", "")
+            raw = os.getenv("KORE_LICK_HMAC_KEY")
             if raw:
                 if raw.startswith("base64:"):
                     self.hmac_key_bytes = base64.b64decode(raw[7:])
