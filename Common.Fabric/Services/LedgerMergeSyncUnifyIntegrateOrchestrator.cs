@@ -196,8 +196,6 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
 
         _logger.LogInformation("[LedgerMergeOrchestrator] ✓ STAGE {StageName} COMPLETE — entries={Entries} hash={Hash} ({Ms}ms)",
             stageName, entries, stateHash.Substring(0, 16), sw.ElapsedMilliseconds);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -789,4 +787,5 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

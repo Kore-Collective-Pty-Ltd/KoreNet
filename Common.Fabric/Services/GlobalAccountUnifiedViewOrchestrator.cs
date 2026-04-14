@@ -257,8 +257,6 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
         {
             sw.Stop();
             _logger.LogError(ex, "[UnifiedView] ExecuteFullUnifiedViewOrchestration failed");
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -670,4 +668,5 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

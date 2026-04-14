@@ -196,8 +196,6 @@ public class GlobalCorrespondentAccountOrchestrator : IGlobalCorrespondentAccoun
         });
         await Task.WhenAll(tasks);
         var sync = await SyncAllCorrespondentAccountsAsync(ct);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -607,4 +605,5 @@ public class GlobalCorrespondentAccountOrchestrator : IGlobalCorrespondentAccoun
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

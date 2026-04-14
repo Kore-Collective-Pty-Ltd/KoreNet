@@ -172,8 +172,6 @@ public class GlobalUvOrchestrator : IGlobalUvOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "Global UV sync orchestration failed");
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -585,4 +583,5 @@ public class GlobalUvOrchestrator : IGlobalUvOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

@@ -257,8 +257,6 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
         var sig = _lickSigner.Sign($"VAULT_FULL:{orchId}:{stageResults.Count}", DateTime.UtcNow.Ticks);
         await PublishVaultEventToEventHubAsync("VAULT_FULL_ORCHESTRATION_COMPLETE", new { orchId, stages = stageResults.Count }, ct);
         await NotifyVaultTeamsChannelAsync("vault-ops", $"FULL Vault Orchestration {orchId} COMPLETE", ct);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -712,4 +710,5 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

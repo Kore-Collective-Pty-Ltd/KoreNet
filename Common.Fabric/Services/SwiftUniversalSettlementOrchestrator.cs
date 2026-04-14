@@ -2034,5 +2034,3 @@ public class SwiftUniversalHealthResult
     public bool OverallHealthy { get; set; }
     public int ParallelConcurrency { get; set; }
 }
-
-#endregion

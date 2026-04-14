@@ -175,8 +175,6 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -651,4 +649,5 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}
