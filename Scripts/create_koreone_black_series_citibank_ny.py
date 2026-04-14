@@ -23,7 +23,7 @@ import requests
 # Production API configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 VAULT_API_URL = os.getenv("KORENET_VAULT_URL", "https://vault.korenet.cloud/v1")
-PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Citibank NY configuration
 CITIBANK_NY_CONFIG = {

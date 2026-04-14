@@ -164,8 +164,8 @@ class MilitaryOrchestrator(EnterpriseOrchestrator):
             Encrypted credentials package
         """
         try:
-            api_key = os.getenv(f"{processor_id.upper()}_SECRET_KEY", "")
-            publishable_key = os.getenv(f"{processor_id.upper()}_PUBLISHABLE_KEY", "")
+            api_key = os.getenv(f"{processor_id.upper()}_SECRET_KEY")
+            publishable_key = os.getenv(f"{processor_id.upper()}_PUBLISHABLE_KEY")
 
             if not api_key:
                 self.logger.warning(f"No credentials found for {processor_id}")

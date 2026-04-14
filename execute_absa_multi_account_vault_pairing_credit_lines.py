@@ -55,7 +55,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 ABSA_ACCOUNTS = [
     {

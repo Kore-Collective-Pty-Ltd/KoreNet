@@ -44,7 +44,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 # LICK Authentication - must be set via environment variable
-LICK_SECRET = os.environ.get("JWT_SECRET", "")
+LICK_SECRET = os.environ.get("JWT_SECRET")
 
 # Kore Collective Registration
 KORE_REGISTRATION = "2020/118214/07"

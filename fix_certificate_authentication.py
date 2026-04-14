@@ -27,7 +27,7 @@ class CertificateAuthenticationFixer:
         """Authenticate with Azure using service principal"""
         logger.info("🔐 AUTHENTICATING WITH AZURE")
 
-        sp_json = os.environ.get("Azure_Service_Principal", "")
+        sp_json = os.environ.get("Azure_Service_Principal")
         if not sp_json:
             logger.error("❌ No Azure Service Principal found in environment")
             return False

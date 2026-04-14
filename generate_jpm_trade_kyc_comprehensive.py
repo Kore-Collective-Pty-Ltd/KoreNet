@@ -108,7 +108,7 @@ AUTHORIZED_SIGNATORY = {
 
 def generate_lick_signatures() -> dict:
     """Generate LICK authentication signatures"""
-    secret_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    secret_key = os.getenv("KORE_LICK_HMAC_KEY")
     signatures = {}
     variants = ["any", "uv", "omniView", "omegaCelestial", "universal", "sovereign", 
                 "apex", "quantum", "celestial", "transcendent", "military", 
@@ -124,7 +124,7 @@ def generate_lick_signatures() -> dict:
 
 def generate_uv_signatures() -> dict:
     """Generate UV (Ultra Visibility) authentication signatures"""
-    secret_key = os.getenv("KORE_UV_HMAC_KEY", os.getenv("KORE_UV_KEY", ""))
+    secret_key = os.getenv("KORE_UV_HMAC_KEY", os.getenv("KORE_UV_KEY"))
     signatures = {}
     modes = ["realTime", "deepTrace", "ledgerView", "omniversal", 
              "crossBorder", "compliance", "audit", "sovereign"]

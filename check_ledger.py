@@ -1,6 +1,6 @@
 import os as _os, psycopg2
 
-_cs = _os.environ.get("POSTGRES_CONNECTION_STRING", "")
+_cs = _os.environ.get("POSTGRES_CONNECTION_STRING")
 _p = {k: v for part in _cs.split(";") if "=" in part for k, v in [part.split("=", 1)]}
 if not _p.get("Password", _p.get("password")):
     raise RuntimeError("Set POSTGRES_CONNECTION_STRING before running this script.")

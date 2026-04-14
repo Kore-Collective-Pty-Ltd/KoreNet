@@ -15,7 +15,7 @@ import os
 import time
 import uuid
 import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, List, Optional
 
 # PDF Generation
@@ -47,7 +47,7 @@ class CitibankTreasuryTransferExecutor:
     """Execute SWIFT MT103 transfers from Citibank Treasury with comprehensive documentation"""
 
     def __init__(self):
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
         self.date_str = self.timestamp.strftime("%Y%m%d")
         self.time_str = self.timestamp.strftime("%H%M%S")
         self.execution_id = f"CITI-TREASURY-{self.date_str}-{self.time_str}"

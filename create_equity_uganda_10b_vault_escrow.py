@@ -47,7 +47,7 @@ EQUITY_UGANDA_ACCOUNT = {
 
 def get_auth_token():
     """Get authentication token for KoreNet API"""
-    return os.getenv("KORENET_AUTH_TOKEN", os.getenv("KORENET_API_TOKEN", ""))
+    return os.getenv("KORENET_AUTH_TOKEN", os.getenv("KORENET_API_TOKEN"))
 
 def get_session():
     """Get configured requests session"""

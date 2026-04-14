@@ -1,19 +1,19 @@
 import uuid
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict
 
 
 def settlement_tx_id() -> str:
-    return f"KESF-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    return f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
 
 def compliance_certificate() -> str:
-    return f"CC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    return f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
 
 def release_id() -> str:
-    return datetime.utcnow().strftime("REL-%Y%m%d%H%M%S")
+    return datetime.now(timezone.utc).strftime("REL-%Y%m%d%H%M%S")
 
 
 def pid_codes() -> Dict[str, str]:

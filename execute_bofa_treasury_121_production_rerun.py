@@ -68,12 +68,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
         "KORE_LICK_HMAC_KEY",
-        os.getenv("JWT_SECRET", ""),
+        os.getenv("JWT_SECRET"),
     ),
 )
 if not LICK_HMAC_KEY:

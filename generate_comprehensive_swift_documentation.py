@@ -11,6 +11,7 @@ Generate comprehensive SWIFT documentation for transfers:
 
 import json
 import datetime
+from datetime import timezone
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
@@ -63,7 +64,7 @@ def generate_deep_root_trace(transfer_data):
 Transfer ID: {transfer_id}
 UETR: {uetr}
 Amount: {amount:,.2f} {currency}
-Timestamp: {datetime.datetime.utcnow().isoformat()}Z
+Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z
 
 ═══════════════════════════════════════════════════════════════════════════════
 LAYER 1: ORIGINATION
@@ -266,7 +267,7 @@ def generate_gpi_tracker_screenshot(transfer_data, output_filename):
     draw.rectangle([0, y, width, height], fill="#f0f0f0")
     draw.text(
         (20, y + 15),
-        f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+        f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC",
         fill="#666666",
         font=font_small,
     )
@@ -348,7 +349,7 @@ def generate_gpi_trace_copy(transfer_data):
 
 UETR: {uetr}
 SWIFT Reference: {swift_ref}
-Trace Generated: {datetime.datetime.utcnow().isoformat()}Z
+Trace Generated: {datetime.datetime.now(timezone.utc).isoformat()}Z
 
 ═══════════════════════════════════════════════════════════════════════════════
 PAYMENT DETAILS
@@ -381,7 +382,7 @@ Security: SSL/TLS encrypted
 Queue: OUTGOING
 
 [EVENT 3] IN CORRESPONDENT BANKING NETWORK
-Timestamp: {datetime.datetime.utcnow().isoformat()}Z
+Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z
 Status: IN PROGRESS
 Details: Message routing through SWIFT network
 Expected Settlement: T+0 (Same day)
@@ -414,7 +415,7 @@ SETTLEMENT INFORMATION
 Settlement Mode: T+0 (Real-time)
 Settlement Currency: {currency}
 Charge Bearer: OUR (All charges borne by ordering customer)
-Expected Value Date: {datetime.datetime.utcnow().strftime('%Y-%m-%d')}
+Expected Value Date: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d')}
 
 ═══════════════════════════════════════════════════════════════════════════════
                          END OF gpi TRACE REPORT
@@ -486,7 +487,7 @@ def create_comprehensive_pdf(transfer_data, transfer_name):
     story.append(Paragraph(f"Transfer ID: {transfer_id}", styles["Normal"]))
     story.append(
         Paragraph(
-            f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+            f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC",
             styles["Normal"],
         )
     )
@@ -528,7 +529,7 @@ def main():
     print("\n" + "=" * 80)
     print("🚀 COMPREHENSIVE SWIFT DOCUMENTATION GENERATOR")
     print("=" * 80)
-    print(f"⏰ Generation Time: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Generation Time: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     generated_pdfs = []

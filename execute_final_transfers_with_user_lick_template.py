@@ -16,7 +16,7 @@ import uuid
 import time
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
+from datetime import datetime, timezone
 
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -54,7 +54,7 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
 def call_api(body_dict, api_url):
     """Call API using user's exact LICK authentication template"""
     body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
-    ts = str(int(datetime.utcnow().timestamp()))  # current UNIX ts
+    ts = str(int(datetime.now(timezone.utc).timestamp()))  # current UNIX ts
 
     sentinel_trace = str(uuid.uuid4())
     krpt_route = "fabric-prod-route-01"
@@ -239,7 +239,7 @@ def main():
     """Main execution function using user's LICK template"""
     print("🎯 EXECUTING ALL TRANSFERS WITH USER'S LICK AUTHENTICATION TEMPLATE")
     print("=" * 100)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"🔐 Authentication: Azure Key Vault LICK HMAC ({VAULT_NAME})")
     print(f"🔑 Secret Name: {SECRET_NAME}")
     print("=" * 100)
@@ -288,7 +288,7 @@ def main():
     print(f"✅ Successful transfers: {successful_transfers}")
     print(f"❌ Failed transfers: {failed_transfers}")
     print(f"🔐 Authentication Method: User's LICK Template with Azure Key Vault HMAC")
-    print(f"📅 Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"📅 Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
 
     print(f"\n📋 DETAILED RESULTS:")
     for result in results:

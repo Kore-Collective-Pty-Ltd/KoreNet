@@ -15,8 +15,8 @@ class AuthHelper:
     """Helper class for KoreNet authentication"""
 
     def __init__(self):
-        self.jwt_token = os.getenv("JWT_SECRET", "")
-        self.lick_hmac_key = os.getenv("LICK_HMAC_KEY", "")
+        self.jwt_token = os.getenv("JWT_SECRET")
+        self.lick_hmac_key = os.getenv("LICK_HMAC_KEY")
 
     def get_auth_headers(self, body: Dict = None) -> Dict[str, str]:
         """

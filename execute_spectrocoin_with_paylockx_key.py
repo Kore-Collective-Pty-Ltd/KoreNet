@@ -7,6 +7,7 @@ Direct API approach focusing on completing financial operations
 import requests
 import json
 import datetime
+from datetime import timezone
 import os
 
 
@@ -44,13 +45,13 @@ def execute_transfers_with_paylockx():
             "name": "5M USDT Transfer",
             "amount": 5000000.0,
             "currency": "USDT",
-            "reference": f"SPECTROCOIN-USDT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "reference": f"SPECTROCOIN-USDT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         },
         {
             "name": "5M USD Transfer",
             "amount": 5000000.0,
             "currency": "USDT",  # USD converted to USDT
-            "reference": f"SPECTROCOIN-USD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "reference": f"SPECTROCOIN-USD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         },
     ]
 
@@ -115,7 +116,7 @@ def execute_transfers_with_paylockx():
                         )
 
                         audit_entry = {
-                            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                             "operation": transfer["name"],
                             "amount": transfer["amount"],
                             "currency": transfer["currency"],

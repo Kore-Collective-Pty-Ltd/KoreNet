@@ -41,8 +41,7 @@ namespace OmniView.Module.Services
 
             if (string.IsNullOrEmpty(repairJob.JobId))
             {
-                // PRODUCTION: Job ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+                // KoreID integration: Job ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";

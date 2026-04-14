@@ -57,7 +57,7 @@ VAULT_API_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/v1")
 SETTLEMENT_API_URL = os.getenv("SETTLEMENT_API_URL", "https://settlement.korenet.cloud/api/v1")
 
 # LICK Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET", ""))
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET"))
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [

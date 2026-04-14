@@ -12,7 +12,7 @@ def get_lick_signature(body_json, timestamp, secret):
 
 def execute_treasury_transfer():
     print("="*80); print("PRODUCTION SWIFT DISPATCH: $2B USD Wire to JPMorgan Chase"); print("="*80); print()
-    FABRIC_GRPC_ENDPOINT, LICK_HMAC_KEY, BEARER_TOKEN = "fabric.korenet.cloud:443", os.getenv("KORE_LICK_HMAC_KEY", ""), os.getenv("KORENET_PROD_TOKEN", "")
+    FABRIC_GRPC_ENDPOINT, LICK_HMAC_KEY, BEARER_TOKEN = "fabric.korenet.cloud:443", os.getenv("KORE_LICK_HMAC_KEY"), os.getenv("KORENET_PROD_TOKEN")
     if not LICK_HMAC_KEY or not BEARER_TOKEN: print("ERROR: Missing KORE_LICK_HMAC_KEY or KORENET_PROD_TOKEN"); return False
     
     transfer_request = {"from_vault_id": "KORENET-TREASURY-PRIMARY", "to_recipient_code": "JPMORGAN-CHASE-US", "account_holder": "JPMorgan Chase Bank N.A.", "account_number": "JPMORGAN-TREASURY-ACCOUNT", "swift_bic": "CHASUS33", "bank_name": "JPMorgan Chase Bank", "currency": "USD", "amount": 2000000000.00, "reference": "$2B USD Treasury Transfer to JPMorgan Chase - Production Execution", "flash_settle": True, "anchoring": True, "source_bridge": "korenet-treasury", "payout_route": "treasury->jpmorgan-swift", "signers": ["bryan-maiden", "general-benjii"], "approved_execution": True, "dry_run": False, "transfer_type": "SWIFT_MT103"}

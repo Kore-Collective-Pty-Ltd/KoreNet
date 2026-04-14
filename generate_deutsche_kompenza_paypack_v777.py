@@ -92,7 +92,7 @@ except ImportError:
 # ============================================================================
 
 KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_BEARER_TOKEN = os.environ.get("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.environ.get("JWT_BEARER")
 LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 TIMESTAMP = datetime.now(timezone.utc)

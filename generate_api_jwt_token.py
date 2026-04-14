@@ -3,6 +3,7 @@
 
 import jwt
 import datetime
+from datetime import timezone
 import sys
 
 # JWT secret from Azure Key Vault
@@ -16,8 +17,8 @@ payload = {
     "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access,vault:create,transfer:execute",
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",
-    "iat": datetime.datetime.utcnow(),
-    "exp": datetime.datetime.utcnow() + datetime.timedelta(days=365)
+    "iat": datetime.datetime.now(timezone.utc),
+    "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(days=365)
 }
 
 # Generate token

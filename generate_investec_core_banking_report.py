@@ -1432,14 +1432,14 @@ def main():
         print("  LICK HMAC Key: retrieved")
     except Exception as e:
         print(f"  LICK HMAC Key retrieval failed: {e}")
-        lick_key = os.getenv("LICK_HMAC_SECRET", "")
+        lick_key = os.getenv("LICK_HMAC_SECRET")
 
     try:
         jwt_secret = get_secret("JWT-API-KEY")
         print("  JWT Secret: retrieved")
     except Exception as e:
         print(f"  JWT Secret retrieval failed: {e}")
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.getenv("JWT_SECRET")
 
     # Investec API creds
     try:
@@ -1459,7 +1459,7 @@ def main():
         jwt_token = generate_jwt_token(jwt_secret)
         print("  JWT token: generated")
     else:
-        jwt_token = os.getenv("JWT_BEARER", "")
+        jwt_token = os.getenv("JWT_BEARER")
         print("  Using JWT_BEARER from environment")
 
     # 3. Authenticate with Investec directly

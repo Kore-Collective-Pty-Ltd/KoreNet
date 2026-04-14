@@ -16,6 +16,7 @@ import hashlib
 import secrets
 import uuid
 import datetime
+from datetime import timezone
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
@@ -142,7 +143,7 @@ class WellsFargoConfig:
     compliance_status:  str     = "CERTIFIED"
     payment_rails:      List[str] = field(default_factory=lambda: ["FEDWIRE", "ACH", "SWIFT", "CHIPS"])
     regulators:         List[str] = field(default_factory=lambda: list(_REGULATORS))
-    created_at:         str     = field(default_factory=lambda: datetime.datetime.utcnow().isoformat())
+    created_at:         str     = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
 
 
 # ===========================================================================
@@ -209,7 +210,7 @@ class WellsFargoService:
             "narrative":     narrative,
             "status":        "COMPLETED",
             "compliance":    "SCREENED_CLEAR",
-            "timestamp":     datetime.datetime.utcnow().isoformat(),
+            "timestamp":     datetime.datetime.now(timezone.utc).isoformat(),
         }
         if extra:
             txn.update(extra)
@@ -371,7 +372,7 @@ class WellsFargoService:
             "currency":            "USD",
             "balance":             str(_VAULT_BALANCE),
             "status":              "ACTIVE",
-            "last_reconciled":     datetime.datetime.utcnow().isoformat(),
+            "last_reconciled":     datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     # ------------------------------------------------------------------
@@ -418,7 +419,7 @@ class WellsFargoService:
             "aba":       _ABA,
             "lei":       _LEI,
             "status":    "ACTIVATED",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     # ------------------------------------------------------------------ #
@@ -435,7 +436,7 @@ class WellsFargoService:
             "bank":       "Wells Fargo Bank, N.A.",
             "bic":        _BIC,
             "status":     "ACTIVE",
-            "timestamp":  datetime.datetime.utcnow().isoformat(),
+            "timestamp":  datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     # ------------------------------------------------------------------ #
@@ -452,7 +453,7 @@ class WellsFargoService:
             "bank":      "Wells Fargo Bank, N.A.",
             "bic":       _BIC,
             "status":    "ACTIVE",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     # ------------------------------------------------------------------ #
@@ -467,7 +468,7 @@ class WellsFargoService:
             "ops1_balance":  str(_OPS1_BALANCE),
             "ncd_amount":    str(_NCD_AMOUNT),
             "currency":      "USD",
-            "as_of":         datetime.datetime.utcnow().isoformat(),
+            "as_of":         datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     # ------------------------------------------------------------------ #
@@ -484,7 +485,7 @@ class WellsFargoService:
             "vault_status": "FUNDED",
             "vault_id":     _VAULT_ID,
             "compliance":   self._config.compliance_status,
-            "checked_at":   datetime.datetime.utcnow().isoformat(),
+            "checked_at":   datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     # ------------------------------------------------------------------ #
@@ -505,5 +506,5 @@ class WellsFargoService:
             "aml_check":    "CLEAR",
             "frameworks":   COMPLIANCE_FRAMEWORKS,
             "status":       "APPROVED",
-            "screened_at":  datetime.datetime.utcnow().isoformat(),
+            "screened_at":  datetime.datetime.now(timezone.utc).isoformat(),
         }

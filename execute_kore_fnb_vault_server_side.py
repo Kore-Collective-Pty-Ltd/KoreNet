@@ -10,7 +10,7 @@ import time
 import uuid
 import os
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def run_kubectl_command(command):
@@ -110,7 +110,7 @@ def execute_operation_server_side(
 def main():
     print("🏦 KORE_FNB VAULT OPERATIONS - SERVER-SIDE EXECUTION")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()} UTC")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 Executing via kubectl exec to bypass API authentication")
     print("=" * 80)
 
@@ -325,7 +325,7 @@ def main():
             "success": code == 0,
             "response": stdout,
             "error": stderr,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if code == 0:
@@ -404,7 +404,7 @@ def main():
                 "success": code == 0,
                 "response": stdout,
                 "error": stderr,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             if code == 0:
@@ -534,7 +534,7 @@ def main():
                 "success": code == 0,
                 "response": stdout,
                 "error": stderr,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             if code == 0:
@@ -598,7 +598,7 @@ def main():
                 "success": code == 0,
                 "response": stdout,
                 "error": stderr,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             if code == 0:
@@ -634,7 +634,7 @@ def main():
         for result in failed:
             print(f"  • {result['name']}: {result['error']}")
 
-    print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
+    print(f"\n🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 All operations executed server-side via kubectl exec")
 
     return len(successful) > len(failed)

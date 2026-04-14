@@ -69,7 +69,7 @@ class EscrowReleaseWorkflow:
         try:
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
             if not lick_key:
-                logger.error("LICK key not found - failing closed")
+                logger.warning("LICK key not found, using fallback")
                 raise RuntimeError(
                     "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
                 )

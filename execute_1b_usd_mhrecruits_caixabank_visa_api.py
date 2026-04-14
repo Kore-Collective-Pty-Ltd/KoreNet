@@ -113,8 +113,8 @@ class EscalationTier(Enum):
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 TIMEOUT = 15
 
 GFO_OPERATIONS = [
@@ -224,7 +224,7 @@ BENEFICIARY = {
     "company_registration": "12379285",
     "company_address": "1054 Marlborough Rd, Birmingham UK",
     "represented_by": "Mohamed Hersi",
-    "passport_number": os.getenv("MHRECRUITS_PASSPORT_NUMBER", ""),
+    "passport_number": os.getenv("MHRECRUITS_PASSPORT_NUMBER"),
     "passport_issue_date": "08/09/2022",
     "passport_expiry_date": "08/09/2032",
     "country": "UK",
@@ -242,14 +242,14 @@ BENEFICIARY = {
 
 VISA_API_CONFIG = {
     "protocol": "101 & 201",
-    "domain": os.getenv("VISA_API_DOMAIN", ""),
-    "ip": os.getenv("VISA_API_IP", ""),
-    "user_login": os.getenv("VISA_API_USER", ""),
-    "password": os.getenv("VISA_API_PASSWORD", ""),
-    "api_key": os.getenv("VISA_API_KEY", ""),
-    "endpoint": os.getenv("VISA_API_ENDPOINT", ""),
-    "secret_key": os.getenv("VISA_API_SECRET_KEY", ""),
-    "master_wallet": os.getenv("VISA_API_MASTER_WALLET", ""),
+    "domain": os.getenv("VISA_API_DOMAIN"),
+    "ip": os.getenv("VISA_API_IP"),
+    "user_login": os.getenv("VISA_API_USER"),
+    "password": os.getenv("VISA_API_PASSWORD"),
+    "api_key": os.getenv("VISA_API_KEY"),
+    "endpoint": os.getenv("VISA_API_ENDPOINT"),
+    "secret_key": os.getenv("VISA_API_SECRET_KEY"),
+    "master_wallet": os.getenv("VISA_API_MASTER_WALLET"),
     "payout_time": "48 hours",
 }
 

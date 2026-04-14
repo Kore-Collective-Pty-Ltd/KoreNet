@@ -33,7 +33,7 @@ OPERATION_ID = (
 
 # API Configuration
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
-LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY", "")
+LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")
 
 if not LICK_SECRET:
 

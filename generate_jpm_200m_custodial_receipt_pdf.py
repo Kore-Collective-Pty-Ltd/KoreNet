@@ -5,7 +5,7 @@ Generate JPM 200M USD NCD Custodial Receipt PDF
 
 import json
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -19,7 +19,7 @@ def generate_blockchain_anchor(data):
     return hashlib.sha256(data_str.encode()).hexdigest()
 
 def create_custodial_receipt_pdf():
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_path = f"/home/ubuntu/repos/KoreNet/JPM_200M_USD_NCD_Custodial_Receipt_{timestamp}.pdf"
     
     doc = SimpleDocTemplate(
@@ -124,8 +124,8 @@ def create_custodial_receipt_pdf():
     story.append(Spacer(1, 15))
     
     # Document Reference
-    story.append(Paragraph(f"<b>Receipt Reference:</b> CUST-REC-JPM-200M-{datetime.utcnow().strftime('%Y%m%d')}", center_style))
-    story.append(Paragraph(f"<b>Generated:</b> {datetime.utcnow().strftime('%d %B %Y %H:%M:%S UTC')}", center_style))
+    story.append(Paragraph(f"<b>Receipt Reference:</b> CUST-REC-JPM-200M-{datetime.now(timezone.utc).strftime('%Y%m%d')}", center_style))
+    story.append(Paragraph(f"<b>Generated:</b> {datetime.now(timezone.utc).strftime('%d %B %Y %H:%M:%S UTC')}", center_style))
     story.append(Spacer(1, 20))
     
     # Section 1: NCD Details
@@ -282,10 +282,10 @@ def create_custodial_receipt_pdf():
     
     sig_table_data = [
         ["Signatory", "Title", "Organization", "Timestamp"],
-        ["BW Maiden", "Governor", "Kore Collective Pty Ltd", datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")],
-        ["Kore Society Sovereign DAO", "Sovereign Authority", "Kore Society", datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")],
-        ["General Benjii", "Operations Director", "KoreNet Operations", datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")],
-        ["Notary Public", "Digital Notary", "KoreNet Notary Services", datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")]
+        ["BW Maiden", "Governor", "Kore Collective Pty Ltd", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")],
+        ["Kore Society Sovereign DAO", "Sovereign Authority", "Kore Society", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")],
+        ["General Benjii", "Operations Director", "KoreNet Operations", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")],
+        ["Notary Public", "Digital Notary", "KoreNet Notary Services", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")]
     ]
     
     sig_table = Table(sig_table_data, colWidths=[120, 100, 140, 120])

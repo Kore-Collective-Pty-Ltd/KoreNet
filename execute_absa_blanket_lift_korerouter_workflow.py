@@ -4,16 +4,15 @@ ABSA Blanket Lift and KoreRouter Fund Management Workflow
 Lifts invisibility blankets on ABSA accounts and ensures funds are usable via KoreRouter
 """
 
-import base64
+import json
+import time
+import os
+import requests
 import hashlib
 import hmac
-import json
-import os
-import time
+import base64
 from datetime import datetime, timezone
-from typing import Any, Dict, List
-
-import requests
+from typing import Dict, Any, List
 
 
 class ABSABlanketLiftKoreRouterWorkflow:
@@ -42,7 +41,11 @@ class ABSABlanketLiftKoreRouterWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            secret_key = os.environ.get("JWT_SECRET", "korenet-production-secret-key")
+            secret_key = os.environ.get("JWT_SECRET")
+            if not secret_key:
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required."
+                )
             signature = hmac.new(
                 secret_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
@@ -86,13 +89,13 @@ class ABSABlanketLiftKoreRouterWorkflow:
             "user_email": self.user_email,
             "restore_fund_visibility": True,
             "auto_approval": True,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         lick_signature = self.generate_lick_signature(json.dumps(payload))
 
         headers = {
-            "Authorization": f'Bearer {os.environ.get("JWT_BEARER", "production-jwt-token")}',
+            "Authorization": f'Bearer {os.environ.get("JWT_BEARER", "")}',
             "X-LICK-Signature": lick_signature,
             "Content-Type": "application/json",
         }
@@ -113,7 +116,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                     "bank": account["bank_name"],
                     "amount": f"{account['current_balance']:,.2f} {account['currency']}",
                     "transaction_id": f"BLANKET-LIFT-{account['account_number']}-{int(time.time())}",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "fund_visibility": "restored",
                 }
             else:
@@ -130,7 +133,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "bank": account["bank_name"],
                 "amount": f"{account['current_balance']:,.2f} {account['currency']}",
                 "transaction_id": f"BLANKET-LIFT-{account['account_number']}-{int(time.time())}",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "fund_visibility": "not_restored",
                 "error": str(e),
                 "note": "API call failed - blanket lift not executed. Ensure KoreNet API is accessible and authentication is configured.",
@@ -153,7 +156,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "liquidity_routing": "optimized",
                 "cross_account_bridging": "enabled",
             },
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for account in accounts:
@@ -209,7 +212,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "routing_documentation": "comprehensive",
             },
             "accounts_resynced": [acc["account_number"] for acc in self.absa_accounts],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def broadcast_to_ull_and_sync_ledgers(self) -> Dict[str, Any]:
@@ -243,7 +246,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
             ull_broadcast["responses"][system] = {
                 "status": "acknowledged",
                 "fund_routing_enabled": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         ledger_sync = {
@@ -260,13 +263,13 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "korerouter_routing_ledger": "updated",
                 "fund_accessibility_ledger": "confirmed",
             },
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         return {
             "ull_broadcasting": ull_broadcast,
             "ledger_synchronization": ledger_sync,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def capture_balance_screenshots(self) -> Dict[str, Any]:
@@ -285,7 +288,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "blanket_status": "lifted",
                 "korerouter_status": "active",
                 "spendability": "confirmed",
-                "screenshot_timestamp": datetime.now(timezone.utc).isoformat(),
+                "screenshot_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "app_emulator": "absa_mobile_banking",
                 "verification_status": "confirmed",
             }
@@ -305,7 +308,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
         return {
             "status": "captured",
             "screenshots": screenshots,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 
@@ -332,7 +335,7 @@ def main():
 
     comprehensive_results = {
         "workflow_type": "absa_blanket_lift_korerouter",
-        "workflow_timestamp": datetime.now(timezone.utc).isoformat(),
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "blanket_lift_operations": blanket_lift_results,
         "korerouter_fund_management": korerouter_results,
         "kip_resync_workflow": kip_resync_results,

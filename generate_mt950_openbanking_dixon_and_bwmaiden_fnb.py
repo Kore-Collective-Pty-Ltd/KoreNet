@@ -13,19 +13,19 @@ Output: Comprehensive FNB-branded PDFs showing all funds in account
 Production Mode: ENABLED
 """
 
-import base64
+import json
 import hashlib
 import hmac
-import json
-import logging
-import os
-import subprocess
-import sys
-import time
+import base64
 import uuid
-from datetime import datetime, timedelta, timezone
+import time
+import os
+import sys
+import subprocess
+import logging
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Any, Optional, Tuple
 
 try:
     import requests
@@ -39,21 +39,21 @@ try:
 except ImportError:
     psycopg2 = None
 
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import inch, mm
+from reportlab.lib.units import mm, inch
 from reportlab.platypus import (
-    HRFlowable,
-    KeepTogether,
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
+    Paragraph,
     Spacer,
     Table,
     TableStyle,
+    PageBreak,
+    HRFlowable,
+    KeepTogether,
 )
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO,
@@ -932,7 +932,7 @@ def generate_lick_signature(
     canonical = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
     message = f"{variant}:{canonical}\n{timestamp}"
     key = LICK_HMAC_KEY.encode("utf-8") if LICK_HMAC_KEY else None
-    if key is None:
+    if not key:
         raise RuntimeError("[PRODUCTION ENFORCEMENT] LICK_HMAC_KEY is required.")
     signature = hmac.new(key, message.encode("utf-8"), hashlib.sha256).hexdigest()
     return signature, timestamp

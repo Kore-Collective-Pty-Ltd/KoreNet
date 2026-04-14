@@ -10,7 +10,7 @@ import sys
 import json
 import requests
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE = "https://api.korenet.cloud/api"
 
@@ -267,7 +267,7 @@ def verify_transfer_in_database():
 
 def main():
     print("\n🚀 STARTING 3000 ZAR NOMFC TRANSFER EXECUTION")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z\n")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z\n")
 
     api_success = execute_nomfc_capitec_transfer()
 

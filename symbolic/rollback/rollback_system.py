@@ -969,7 +969,7 @@ class PatentedLedgerSystem:
         logger = logging.getLogger("SYMBOLIC.Ledger")
 
         api_base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-        jwt_token = os.environ.get("JWT_BEARER", "")
+        jwt_token = os.environ.get("JWT_BEARER")
 
         if not jwt_token:
             raise RuntimeError(

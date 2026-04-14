@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN", "")
+PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN")
 if not PRODUCTION_JWT:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 

@@ -3,7 +3,7 @@
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 
@@ -17,7 +17,7 @@ def attempt_emergency_transfers():
     print("Lara USD Transfer: $150,000 to Bank of America IOLTA")
     print("=" * 70)
 
-    jwt_bearer = os.environ.get("JWT_BEARER", "")
+    jwt_bearer = os.environ.get("JWT_BEARER")
     if not jwt_bearer:
         print("❌ No JWT_BEARER token available")
         return False
@@ -69,7 +69,7 @@ def attempt_emergency_transfers():
                 "status": result.get("status", "UNKNOWN"),
                 "amount": result.get("amount", 0),
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "endpoint_used": "nostro-transfer",
                 "auth_method": "JWT_BEARER",
                 "real_execution": True,
@@ -135,7 +135,7 @@ def attempt_emergency_transfers():
                 "status": result.get("status", "UNKNOWN"),
                 "amount": result.get("amount", 0),
                 "currency": "USD",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "endpoint_used": "nostro-transfer",
                 "auth_method": "JWT_BEARER",
                 "real_execution": True,

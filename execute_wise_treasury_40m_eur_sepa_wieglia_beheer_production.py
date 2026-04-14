@@ -90,8 +90,8 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Wise API Configuration - PRODUCTION
 WISE_API_URL = "https://api.wise.com"
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 
 # Entity Configuration
 KORE_COLLECTIVE = {
@@ -631,7 +631,7 @@ class WiseTreasury40MEURProductionExecutor:
         
         # KoreNet API Configuration
         korenet_api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        korenet_token = os.getenv("KORENET_PROD_TOKEN", "")
+        korenet_token = os.getenv("KORENET_PROD_TOKEN")
         
         # Build transfer payload for KoreNet API
         transfer_payload = {

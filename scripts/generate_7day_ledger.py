@@ -13,7 +13,7 @@ import sys
 import json
 import hashlib
 import hmac
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -33,7 +33,7 @@ VAULT_RECORD_FILE = "/tmp/hsbc_uk_vault_record.json"
 WITHDRAWAL_RECORDS_FILE = "/tmp/hsbc_uk_fund_withdrawals.json"
 CREST_IMAGE_PATH = "/tmp/kore_collective_crest.png"
 OUTPUT_DIR = "/tmp"
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_KEY:
     raise RuntimeError(
         "KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
@@ -112,7 +112,7 @@ def create_kore_header_footer(canvas, doc, vault_data):
     canvas.drawString(
         0.75 * inch,
         0.5 * inch,
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
     )
     canvas.drawString(
         0.75 * inch,
@@ -196,7 +196,7 @@ def generate_7day_ledger(vault_data, withdrawal_data):
     story = []
     styles = setup_styles()
 
-    end_date = datetime.utcnow()
+    end_date = datetime.now(timezone.utc)
     start_date = end_date - timedelta(days=7)
 
     story.append(Paragraph("7-DAY BANK-VERIFIABLE LEDGER", styles["CustomTitle"]))
@@ -569,7 +569,7 @@ def generate_7day_ledger(vault_data, withdrawal_data):
 
     story.append(
         Paragraph(
-            f"<b>Notarization Timestamp:</b> {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"<b>Notarization Timestamp:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             styles["CustomBody"],
         )
     )
@@ -590,17 +590,17 @@ def generate_7day_ledger(vault_data, withdrawal_data):
     story.append(Spacer(1, 0.3 * inch))
 
     signatories = [
-        ("BW Maiden", "Governor", datetime.utcnow().strftime("%Y-%m-%d")),
-        ("General Benjii", "Director", datetime.utcnow().strftime("%Y-%m-%d")),
+        ("BW Maiden", "Governor", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
+        ("General Benjii", "Director", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
         (
             "Kore Society Sovereign DAO Cooperative",
             "Authorized Representative",
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         ),
         (
             "Notary Public",
             "Digital Notarization",
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         ),
     ]
 
@@ -646,7 +646,7 @@ def main():
     print("=" * 80)
     print("7-DAY BANK-VERIFIABLE LEDGER GENERATOR")
     print("=" * 80)
-    print(f"[INFO] Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"[INFO] Timestamp: {datetime.now(timezone.utc).isoformat()}")
 
     print("\n[INFO] Loading vault record...")
     vault_data = load_vault_record()

@@ -529,7 +529,7 @@ class SAPaymentReexecutor:
             return token
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
 
     def _setup_pdf_styles(self):
         styles = getSampleStyleSheet()

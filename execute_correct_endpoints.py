@@ -7,6 +7,7 @@ import os
 import json
 import requests
 import datetime
+from datetime import timezone
 
 
 def get_azure_access_token():
@@ -337,4 +338,4 @@ if __name__ == "__main__":
         print("❌ MISSION FAILED - No transfers completed")
         print("Both transfers failed to execute")
 
-    print(f"\n🕐 Execution completed at: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"\n🕐 Execution completed at: {datetime.datetime.now(timezone.utc).isoformat()}Z")

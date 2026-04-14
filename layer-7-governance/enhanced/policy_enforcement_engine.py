@@ -28,7 +28,7 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 import asyncio
 import logging
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Union, Tuple, Callable
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -238,8 +238,8 @@ class Policy:
     approver: Optional[str] = None
     tags: List[str] = field(default_factory=list)
     metadata: Dict[str, Any] = field(default_factory=dict)
-    created_at: datetime = field(default_factory=datetime.utcnow)
-    updated_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 @dataclass
 class PolicyEvaluation:
@@ -374,8 +374,8 @@ class PolicyEnforcementEngine:
                 Column("approver", String),
                 Column("tags", JSON),
                 Column("metadata", JSON),
-                Column("created_at", DateTime, default=datetime.utcnow),
-                Column("updated_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
+                Column("updated_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             # Policy evaluations table
@@ -682,7 +682,7 @@ class PolicyEnforcementEngine:
                 span.set_attribute("entity.id", entity_id)
                 span.set_attribute("entity.type", entity_type)
 
-                start_time = datetime.utcnow()
+                start_time = datetime.now(timezone.utc)
 
                 # Get policy
                 policy = await self._get_policy(policy_id)
@@ -694,7 +694,7 @@ class PolicyEnforcementEngine:
                     raise ValueError(f"Policy is not active: {policy_id}")
 
                 # Check effective dates
-                now = datetime.utcnow()
+                now = datetime.now(timezone.utc)
                 if now < policy.effective_date:
                     raise ValueError(f"Policy not yet effective: {policy_id}")
 
@@ -742,7 +742,7 @@ class PolicyEnforcementEngine:
                             overall_result = PolicyActionType.WARN
 
                 # Calculate evaluation time
-                end_time = datetime.utcnow()
+                end_time = datetime.now(timezone.utc)
                 evaluation_time_ms = int((end_time - start_time).total_seconds() * 1000)
 
                 # Create evaluation result
@@ -1093,7 +1093,7 @@ async def main():
             version="1.0",
             status=PolicyStatus.ACTIVE,
             rules=[transaction_rule],
-            effective_date=datetime.utcnow(),
+            effective_date=datetime.now(timezone.utc),
             owner="compliance_team",
             jurisdiction="US",
         )

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import datetime
+from datetime import timezone
 import random
 import uuid
 
@@ -20,7 +21,7 @@ def validator_health():
             "ethereum_node": "http://localhost:8545",
             "bitcoin_node": "http://localhost:8332",
             "tron_node": "http://localhost:8090",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
     )
 
@@ -36,13 +37,13 @@ def ethereum_transfer():
                     {
                         "success": False,
                         "error": "Invalid transfer parameters",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     }
                 ),
                 400,
             )
 
-        tx_hash = f"0x{uuid.uuid4().hex}{hex(int(datetime.datetime.utcnow().timestamp()))[2:]}"[
+        tx_hash = f"0x{uuid.uuid4().hex}{hex(int(datetime.datetime.now(timezone.utc).timestamp()))[2:]}"[
             :66
         ]
 
@@ -59,7 +60,7 @@ def ethereum_transfer():
             ),
             "blockchain": "Ethereum",
             "nodeUrl": "http://localhost:8545",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
         print(
@@ -75,7 +76,7 @@ def ethereum_transfer():
                 {
                     "success": False,
                     "error": f"Ethereum transfer failed: {str(e)}",
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             ),
             500,
@@ -93,7 +94,7 @@ def tron_transfer():
                     {
                         "success": False,
                         "error": "Invalid transfer parameters",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     }
                 ),
                 400,
@@ -109,7 +110,7 @@ def tron_transfer():
             "toAddress": data.get("ToAddress"),
             "blockchain": "Tron",
             "nodeUrl": "http://localhost:8090",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
         return jsonify(result)
@@ -120,7 +121,7 @@ def tron_transfer():
                 {
                     "success": False,
                     "error": f"Tron transfer failed: {str(e)}",
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             ),
             500,

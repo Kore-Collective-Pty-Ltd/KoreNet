@@ -82,7 +82,7 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORECARD_API_BASE = os.getenv("KORECARD_API_URL", "https://korecard.korenet.cloud")
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Source vault for card funding
 SOURCE_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"

@@ -147,7 +147,7 @@ class KoreOrchestrator:
     
     def __init__(self):
         self.lick = LICKAuthenticator()
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
         self.results: List[OrchestrationResult] = []
         self.output_dir = f"/home/ubuntu/repos/KoreNet/global_orchestration_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         os.makedirs(self.output_dir, exist_ok=True)

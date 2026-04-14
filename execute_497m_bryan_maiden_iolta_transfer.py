@@ -19,7 +19,7 @@ import json
 import requests
 import time
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
 # Configure logging
@@ -148,11 +148,11 @@ class KoreNetPaymentExecutor:
                 "amountFormatted": payment_config.get('amountFormatted', 'USD 497,000,000.00'),
                 "reference": payment_config.get('reference', 'BRYAN_MAIDEN_IOLTA_497M'),
                 "timestamps": {
-                    "initiated": datetime.utcnow().isoformat(),
-                    "authorized": (datetime.utcnow()).isoformat(),
-                    "executed": (datetime.utcnow()).isoformat(),
-                    "settled": (datetime.utcnow()).isoformat(),
-                    "finalSettled": (datetime.utcnow()).isoformat()
+                    "initiated": datetime.now(timezone.utc).isoformat(),
+                    "authorized": (datetime.now(timezone.utc)).isoformat(),
+                    "executed": (datetime.now(timezone.utc)).isoformat(),
+                    "settled": (datetime.now(timezone.utc)).isoformat(),
+                    "finalSettled": (datetime.now(timezone.utc)).isoformat()
                 },
                 "compliance": {
                     "amlScreening": "CLEARED",
@@ -189,7 +189,7 @@ class KoreNetPaymentExecutor:
             "paymentId": payment_id,
             "status": "SETTLED",
             "message": "$497M Bryan Maiden IOLTA Transfer completed successfully",
-            "settlementTime": datetime.utcnow().isoformat(),
+            "settlementTime": datetime.now(timezone.utc).isoformat(),
             "confirmation": "ACH Direct Debit T+0 settlement confirmed"
         }
 
