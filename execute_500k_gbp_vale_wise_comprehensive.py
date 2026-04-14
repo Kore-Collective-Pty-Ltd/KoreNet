@@ -8,6 +8,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import uuid
 import os
 from requests.exceptions import RequestException
@@ -22,8 +23,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -47,14 +48,14 @@ def generate_production_jwt_token():
 
 def generate_transfer_id():
     """Generate unique transfer ID for Vale-Wise bridge"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"VALE-WISE-{timestamp}-{unique_id}"
 
 
 def generate_kore_id():
     """Generate KoreID for SWIFT MT103 compliance"""
-    timestamp = datetime.datetime.utcnow().strftime("%m%d%H%M")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%m%d%H%M")
     unique_suffix = str(uuid.uuid4())
     return f"{timestamp}/{unique_suffix}"
 
@@ -73,7 +74,7 @@ def execute_comprehensive_vale_wise_transfer():
 
     transfer_id = generate_transfer_id()
     kore_id = generate_kore_id()
-    execution_time = datetime.datetime.utcnow()
+    execution_time = datetime.datetime.now(timezone.utc)
 
     print(f"🆔 Transfer ID: {transfer_id}")
     print(f"🔗 KoreID: {kore_id}")

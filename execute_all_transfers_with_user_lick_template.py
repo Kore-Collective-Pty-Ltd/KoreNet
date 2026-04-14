@@ -3,7 +3,7 @@
 import hmac, hashlib, base64, subprocess, json, uuid
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
+from datetime import datetime, timezone
 
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -45,7 +45,7 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
 
 def call_api(api_url, body_dict, description):
     body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
-    ts = str(int(datetime.utcnow().timestamp()))  # current UNIX ts
+    ts = str(int(datetime.now(timezone.utc).timestamp()))  # current UNIX ts
 
     sentinel_trace = str(uuid.uuid4())
     krpt_route = "fabric-prod-route-01"
@@ -112,7 +112,7 @@ def call_api(api_url, body_dict, description):
 def execute_5m_usdt_spectrocoin_transfer():
     """Execute 5M USDT transfer to SpectroCoin via Vale liquidity bridge"""
 
-    reference_id = f"SPEC-USDT-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
+    reference_id = f"SPEC-USDT-{int(datetime.now(timezone.utc).timestamp())}-{str(uuid.uuid4())[:8].upper()}"
 
     payload = {
         "amount": 5000000,
@@ -155,7 +155,7 @@ def execute_5m_usd_spectrocoin_transfer():
     """Execute 5M USD transfer to SpectroCoin (converted to USDT) via Vale liquidity bridge"""
 
     reference_id = (
-        f"SPEC-USD-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
+        f"SPEC-USD-{int(datetime.now(timezone.utc).timestamp())}-{str(uuid.uuid4())[:8].upper()}"
     )
 
     payload = {
@@ -201,7 +201,7 @@ def execute_250k_gbp_blackstone_transfer():
     """Execute 250k GBP transfer to Blackstone UK Investigations via Wise"""
 
     reference_id = (
-        f"BLCK-GBP-{int(datetime.utcnow().timestamp())}-{str(uuid.uuid4())[:8].upper()}"
+        f"BLCK-GBP-{int(datetime.now(timezone.utc).timestamp())}-{str(uuid.uuid4())[:8].upper()}"
     )
 
     payload = {
@@ -242,7 +242,7 @@ def execute_250k_gbp_blackstone_transfer():
 def main():
     print("🎯 EXECUTING ALL TRANSFERS WITH LICK AUTHENTICATION")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     print("🔐 Testing Azure Key Vault LICK HMAC key retrieval...")
@@ -282,7 +282,7 @@ def main():
         print("\n💥 SOME TRANSFERS FAILED!")
         print("❌ Check authentication or endpoint issues")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

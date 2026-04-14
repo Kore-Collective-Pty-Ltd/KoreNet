@@ -23,7 +23,7 @@ class BankOfChina100MResyncWithKIP:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
         )
-        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.jwt_token = os.getenv("JWT_BEARER")
 
         self.headers = {
             "Authorization": f"Bearer {self.jwt_token}",

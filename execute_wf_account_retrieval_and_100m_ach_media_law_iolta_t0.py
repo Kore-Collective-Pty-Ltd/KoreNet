@@ -93,15 +93,15 @@ WF_API_BASE_URL = "https://api.wellsfargo.com"
 WF_ACCOUNTS_ENDPOINT = f"{WF_API_BASE_URL}/accounts/v1"
 WF_ACH_API_URL = f"{WF_API_BASE_URL}/ach/v2/payments/direct-debits"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")
-WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
+WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
 
 MTLS_CERT_FILE = "korenet-client-cert.pem"
 MTLS_KEY_FILE = "korenet-client-key.pem"
-MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
 PRODUCTION_MODE = True
 TRANSFER_AMOUNT = Decimal("100000000.00")
@@ -1114,7 +1114,7 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             "entityId": KORE_COLLECTIVE["registrationNumber"],
             "region": "US",
             "fromDate": "2025-01-01T00:00:00Z",
-            "toDate": datetime.utcnow().isoformat() + "Z",
+            "toDate": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         headers = get_all_auth_headers(payload, "openbanking-account-retrieval")

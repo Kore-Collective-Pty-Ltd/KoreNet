@@ -46,7 +46,7 @@ logging.basicConfig(
 logger = logging.getLogger("KRPT.Governance")
 
 # Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud/api/v1")
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")

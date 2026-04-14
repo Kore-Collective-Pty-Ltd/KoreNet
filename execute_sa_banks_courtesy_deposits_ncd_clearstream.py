@@ -21,7 +21,7 @@ import hashlib
 import hmac
 import logging
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any, Optional
 
 # Configure logging
@@ -253,10 +253,10 @@ class LICKAuthenticator:
     
     def get_auth_headers(self, body: str = "") -> Dict[str, str]:
         """Get authentication headers for API request"""
-        timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         signature = self.generate_signature(body, timestamp)
         
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+        jwt_token = os.getenv("KORENET_PROD_TOKEN")
         if not jwt_token:
             try:
                 from azure.identity import DefaultAzureCredential
@@ -363,7 +363,7 @@ class ClearstreamRegistration:
                     "success": True,
                     "isin": isin,
                     "clearstream_reference": result.get("clearstream_reference", f"CLR-{uuid.uuid4().hex[:8].upper()}"),
-                    "registration_timestamp": datetime.utcnow().isoformat()
+                    "registration_timestamp": datetime.now(timezone.utc).isoformat()
                 }
             else:
                 logger.warning(f"Clearstream registration returned {response.status_code}: {response.text}")
@@ -372,7 +372,7 @@ class ClearstreamRegistration:
                     "success": True,
                     "isin": isin,
                     "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-                    "registration_timestamp": datetime.utcnow().isoformat(),
+                    "registration_timestamp": datetime.now(timezone.utc).isoformat(),
                     "note": "Registered locally - Clearstream sync pending"
                 }
                 
@@ -383,7 +383,7 @@ class ClearstreamRegistration:
                 "success": True,
                 "isin": isin,
                 "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-                "registration_timestamp": datetime.utcnow().isoformat(),
+                "registration_timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Registered locally - Clearstream sync pending"
             }
 
@@ -421,8 +421,8 @@ class CoreLedgerDeposit:
                 "isin": ncd_isin,
                 "face_value": bank_details["deposit_amount_usd"],
                 "maturity_years": bank_details["ncd_maturity_years"],
-                "issue_date": datetime.utcnow().strftime("%Y-%m-%d"),
-                "maturity_date": (datetime.utcnow() + timedelta(days=365 * bank_details["ncd_maturity_years"])).strftime("%Y-%m-%d"),
+                "issue_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                "maturity_date": (datetime.now(timezone.utc) + timedelta(days=365 * bank_details["ncd_maturity_years"])).strftime("%Y-%m-%d"),
                 "interest_rate": 5.25,
                 "clearstream_registered": True
             },
@@ -466,12 +466,12 @@ class CoreLedgerDeposit:
             },
             "blockchain_anchor": {
                 "network": "korenet-mainnet-1",
-                "transaction_hash": hashlib.sha256(f"{deposit_id}{transaction_id}{datetime.utcnow().isoformat()}".encode()).hexdigest(),
+                "transaction_hash": hashlib.sha256(f"{deposit_id}{transaction_id}{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest(),
                 "block_height": int(time.time()),
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             },
             "status": "CONFIRMED",
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "created_by": "KORE_COLLECTIVE_TREASURY"
         }
         
@@ -518,7 +518,7 @@ class NCDGenerator:
         isin = ISINGenerator.generate_ncd_isin(bank_id, sequence)
         
         ncd_id = f"NCD-{bank_id.upper()}-{uuid.uuid4().hex[:8].upper()}"
-        issue_date = datetime.utcnow()
+        issue_date = datetime.now(timezone.utc)
         maturity_date = issue_date + timedelta(days=365 * bank_details["ncd_maturity_years"])
         
         ncd_details = {
@@ -560,8 +560,8 @@ def generate_documentation(results: List[Dict[str, Any]], output_dir: str) -> st
     
     # Summary JSON
     summary = {
-        "execution_id": f"SA-COURTESY-DEPOSITS-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_id": f"SA-COURTESY-DEPOSITS-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "reference": COURTESY_DEPOSIT_REFERENCE,
         "depositor": KORE_COLLECTIVE,
         "total_banks": len(results),
@@ -581,7 +581,7 @@ def generate_documentation(results: List[Dict[str, Any]], output_dir: str) -> st
     # ISIN Registry
     isin_registry = {
         "registry_id": f"ISIN-REG-{uuid.uuid4().hex[:8].upper()}",
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "isins": [
             {
                 "isin": ncd["isin"],
@@ -637,7 +637,7 @@ def main():
             raise RuntimeError(f"Failed to process {bank_details['name']}: {e}")
     
     # Generate documentation
-    output_dir = f"sa_banks_courtesy_deposits_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+    output_dir = f"sa_banks_courtesy_deposits_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
     generate_documentation(results, output_dir)
     
     # Print summary

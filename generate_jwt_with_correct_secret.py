@@ -5,6 +5,7 @@ Generate JWT token using the exact secret key from appsettings.json
 
 import jwt
 import datetime
+from datetime import timezone
 
 
 def generate_jwt_token():
@@ -14,9 +15,9 @@ def generate_jwt_token():
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "exp": int(
-            (datetime.datetime.utcnow() + datetime.timedelta(hours=24)).timestamp()
+            (datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24)).timestamp()
         ),
-        "iat": int(datetime.datetime.utcnow().timestamp()),
+        "iat": int(datetime.datetime.now(timezone.utc).timestamp()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",

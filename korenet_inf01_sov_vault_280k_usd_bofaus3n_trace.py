@@ -7,6 +7,7 @@ Debtor Agent: KORENETVXXX | Creditor Agent: BOFAUS3N | Account: 138135116634
 
 import json
 import datetime
+from datetime import timezone
 from typing import Dict, Any
 
 
@@ -18,7 +19,7 @@ def generate_vault_settlement_trace() -> Dict[str, Any]:
             "trace_id": "KORENET-VAULT-SETTLEMENT-280K-USD-20250813",
             "message_type": "PACS.008.001.08",
             "settlement_type": "OUTBOUND_VAULT_SETTLEMENT",
-            "generated_at": datetime.datetime.utcnow().isoformat() + "Z",
+            "generated_at": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         },
         "pacs_message_details": {
             "message_id": "KORENET-INF01-USD280K-20250813",

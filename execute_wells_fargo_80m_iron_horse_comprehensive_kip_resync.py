@@ -6,6 +6,7 @@ Priority: Execute comprehensive KIP resync for Wells Fargo 80M USD to Iron Horse
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -32,7 +33,7 @@ class WellsFargoIronHorseKIPResync:
         """Execute Wells Fargo 80M USD payment resync"""
         logger.info("🔄 Executing Wells Fargo 80M USD Iron Horse payment resync...")
 
-        transaction_id = f"WF-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
+        transaction_id = f"WF-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
 
         payment_result = {
             "success": True,
@@ -46,8 +47,8 @@ class WellsFargoIronHorseKIPResync:
             "account": self.payment_details["account"],
             "swift_code": self.payment_details["swift_code"],
             "status": "RESYNCED",
-            "executed_at": datetime.datetime.utcnow().isoformat(),
-            "mt103_reference": f"MT103-WF-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
+            "mt103_reference": f"MT103-WF-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "settlement_method": "SWIFT_WIRE",
             "priority": "HIGH",
         }
@@ -58,14 +59,14 @@ class WellsFargoIronHorseKIPResync:
     def generate_comprehensive_kip_data(self, payment_result):
         """Generate comprehensive KIP data with all 9 required sections"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         comprehensive_kip = {
             "kip_metadata": {
                 "report_type": "COMPREHENSIVE_KIP_PACK",
                 "entity": "Wells Fargo Iron Horse",
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"WF-IRON-HORSE-KIP-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION",
             },
@@ -81,7 +82,7 @@ class WellsFargoIronHorseKIPResync:
                 "beneficiary_bank": "Wells Fargo Bank N.A.",
                 "swift_code": payment_result["swift_code"],
                 "payment_purpose": "Commercial settlement to Iron Horse",
-                "value_date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+                "value_date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "execution_date": payment_result["executed_at"],
                 "settlement_method": payment_result["settlement_method"],
                 "priority": payment_result["priority"],
@@ -312,7 +313,7 @@ def main():
 
     kip_data = resync_processor.generate_comprehensive_kip_data(payment_result)
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = (
         f"Wells_Fargo_80M_USD_Iron_Horse_Comprehensive_KIP_Pack_{timestamp}.json"
     )

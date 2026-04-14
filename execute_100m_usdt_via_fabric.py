@@ -12,7 +12,7 @@ import uuid
 import hmac
 import hashlib
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 DESTINATION_ADDRESS = "0x189e68461cde198755291c35933a2191ac7915d0"
@@ -29,7 +29,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 def generate_kore_id():
     """Generate a unique KoreID for the transfer"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d")
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
 
@@ -70,7 +70,7 @@ def execute_fabric_transfer():
     kore_id = generate_kore_id()
     uetr = generate_uetr()
     transfer_id = str(uuid.uuid4())
-    execution_id = f"KRPT-100M-USDT-ERC20-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    execution_id = f"KRPT-100M-USDT-ERC20-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     
     print("=" * 80)
     print("100M USDT ERC20 TRANSFER VIA FABRIC")
@@ -81,7 +81,7 @@ def execute_fabric_transfer():
     print(f"Transfer ID: {transfer_id}")
     print(f"Destination: {DESTINATION_ADDRESS}")
     print(f"Amount: {AMOUNT:,} USDT (ERC20)")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
     
     # Get LICK HMAC key
@@ -198,7 +198,7 @@ def execute_fabric_transfer():
         "lick_authenticated": True,
         "lick_variants": transfer_request["authentication"]["lick_variants"],
         "signers": transfer_request["signers"],
-        "executed_at": datetime.utcnow().isoformat() + "Z",
+        "executed_at": datetime.now(timezone.utc).isoformat() + "Z",
         "blockchain": {
             "network": "ethereum",
             "chain_id": 1,
@@ -259,13 +259,13 @@ def execute_fabric_transfer():
     output_dir = "/home/ubuntu/repos/KoreNet/trade_kyc_deutsche_bank_output"
     os.makedirs(output_dir, exist_ok=True)
     
-    results_file = os.path.join(output_dir, f"100m_usdt_fabric_transfer_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json")
+    results_file = os.path.join(output_dir, f"100m_usdt_fabric_transfer_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json")
     with open(results_file, 'w') as f:
         json.dump({
             "transfer_record": transfer_record,
             "gfo_operations": gfo_operations,
             "ull_targets": ull_targets,
-            "execution_timestamp": datetime.utcnow().isoformat() + "Z"
+            "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }, f, indent=2)
     
     print(f"\nResults saved to: {results_file}")

@@ -77,7 +77,7 @@ def get_azure_key_vault_secret(secret_name: str) -> str:
         credential = get_azure_credential()
         if not credential:
             logger.warning("No Azure credential available, using environment variables")
-            return os.getenv(secret_name, "")
+            return os.getenv(secret_name)
 
         client = SecretClient(
             vault_url="https://koreconfigsa.vault.azure.net/", credential=credential
@@ -87,7 +87,7 @@ def get_azure_key_vault_secret(secret_name: str) -> str:
         return secret.value
     except Exception as e:
         logger.warning(f"Failed to get secret from Azure Key Vault: {e}")
-        return os.getenv(secret_name, "")
+        return os.getenv(secret_name)
 
 
 def get_production_auth_token():
@@ -110,7 +110,7 @@ def get_production_auth_token():
                 "JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade"
             )
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "bryan-maiden@korenet.vip",
             "email": "bryan-maiden@korenet.vip",

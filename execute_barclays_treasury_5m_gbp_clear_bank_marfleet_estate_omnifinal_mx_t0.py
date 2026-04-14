@@ -78,8 +78,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 WISE_API_URL = "https://api.wise.com"
-WISE_API_TOKEN = os.environ.get("WISE_API", "")
-WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.environ.get("WISE_API")
+WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")

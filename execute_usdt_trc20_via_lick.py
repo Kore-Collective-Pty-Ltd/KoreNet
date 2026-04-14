@@ -6,7 +6,7 @@ import time
 import uuid
 import os
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 print("=" * 80)
 print("🚀 USDT TRC20 TRANSFER VIA LICK LIQUIDITY API - PRODUCTION MODE")
@@ -18,7 +18,7 @@ DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_AMOUNT = 100
 USDT_AMOUNT = BTC_AMOUNT * 95000  # Approximate 100 BTC in USDT
 TRACE_ID = str(uuid.uuid4())
-TRANSACTION_REF = f"USDT-TRC20-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = f"USDT-TRC20-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 print("Transfer Details:")
 print(f"  Original Request: {BTC_AMOUNT} BTC")
@@ -202,7 +202,7 @@ if http_status in ["200", "201", "202"]:
 
             # Save production record
             production_record = {
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "transfer_reference": TRANSACTION_REF,
                 "trace_id": TRACE_ID,
                 "original_request": f"{BTC_AMOUNT} BTC",

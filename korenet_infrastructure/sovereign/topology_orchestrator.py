@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import uuid
 import datetime
+from datetime import timezone
 from dataclasses import dataclass, field
 from typing import Dict, List, Any, Optional
 
@@ -32,7 +33,7 @@ class DeploymentRecord:
     currency: str = "USD"
     rtgs_system: str = ""
     status: str = "PENDING"
-    deployed_at: str = field(default_factory=lambda: datetime.datetime.utcnow().isoformat())
+    deployed_at: str = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
 
 
 @dataclass
@@ -44,7 +45,7 @@ class HydrationRecord:
     total_liquidity: float = 0.0
     currency: str = "USD"
     status: str = "PENDING"
-    hydrated_at: str = field(default_factory=lambda: datetime.datetime.utcnow().isoformat())
+    hydrated_at: str = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
 
 
 # ============================================================
@@ -289,7 +290,7 @@ class TopologyOrchestrator:
             "action": "SYNC_TOPOLOGY",
             "total_nodes": total_nodes,
             "total_regulators": total_regulators,
-            "ts": datetime.datetime.utcnow().isoformat(),
+            "ts": datetime.datetime.now(timezone.utc).isoformat(),
         })
 
         return {
@@ -308,7 +309,7 @@ class TopologyOrchestrator:
         self._audit_log.append({
             "action": "BROADCAST_ULL",
             "total_corridors": total_corridors,
-            "ts": datetime.datetime.utcnow().isoformat(),
+            "ts": datetime.datetime.now(timezone.utc).isoformat(),
         })
 
         return {
@@ -330,7 +331,7 @@ class TopologyOrchestrator:
             "sync": sync,
             "ull_broadcast": ull,
             "overall_status": "FULLY_OPERATIONAL",
-            "completed_at": datetime.datetime.utcnow().isoformat(),
+            "completed_at": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     def get_dashboard(self) -> Dict[str, Any]:

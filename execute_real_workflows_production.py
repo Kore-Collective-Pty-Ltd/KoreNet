@@ -17,15 +17,15 @@ import os
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 
 import jwt as pyjwt
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_TOKEN = os.getenv("KORENET_JWT_TOKEN", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_TOKEN = os.getenv("KORENET_JWT_TOKEN")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 PAYMENTS = [
     {
@@ -196,7 +196,7 @@ def execute_escrow_settlement(payment: Dict[str, Any]) -> Dict[str, Any]:
         "amount": payment["amount"],
         "currency": payment["currency"],
         "purpose": "PAYMENT_SETTLEMENT",
-        "valueDate": datetime.utcnow().isoformat(),
+        "valueDate": datetime.now(timezone.utc).isoformat(),
         "beneficiary": {
             "vaultId": payment["vault_id"],
             "accountNumber": payment["beneficiary"]["account"],
@@ -292,8 +292,8 @@ def execute_kip_resync(payment: Dict[str, Any]) -> Dict[str, Any]:
     payload = {
         "mode": "swift",
         "bankStyle": "CORRESPONDENT",
-        "fromDate": (datetime.utcnow() - timedelta(days=7)).isoformat(),
-        "toDate": datetime.utcnow().isoformat(),
+        "fromDate": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
+        "toDate": datetime.now(timezone.utc).isoformat(),
         "idempotencyKey": f"KIPR-{payment['uetr'][:8]}",
     }
 
@@ -480,7 +480,7 @@ def execute_comprehensive_workflow(payment: Dict[str, Any]) -> Dict[str, Any]:
         "payment": payment["name"],
         "koreId": payment["koreId"],
         "uetr": payment["uetr"],
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "workflows": {},
     }
 
@@ -556,7 +556,7 @@ def main():
     execution_time = time.time() - start_time
 
     summary = {
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "execution_time_seconds": round(execution_time, 2),
         "total_payments": len(PAYMENTS),
         "successful_payments": len(

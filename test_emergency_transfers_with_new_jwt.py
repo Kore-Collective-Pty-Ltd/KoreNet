@@ -5,7 +5,7 @@ import json
 import os
 import jwt
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from azure.keyvault.secrets import SecretClient
 from azure.identity import DefaultAzureCredential
 
@@ -58,9 +58,9 @@ def generate_superadmin_jwt(secret, issuer, audience):
             ],
             "superadmin": True,
             "multi_signature_override": True,
-            "iat": datetime.utcnow(),
-            "exp": datetime.utcnow() + timedelta(hours=1),
-            "nbf": datetime.utcnow(),
+            "iat": datetime.now(timezone.utc),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+            "nbf": datetime.now(timezone.utc),
             "jti": str(uuid.uuid4()),
         }
 
@@ -161,7 +161,7 @@ def test_emergency_transfers():
                 "status": result.get("status", "UNKNOWN"),
                 "amount": result.get("amount", 0),
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "endpoint_used": "nostro-transfer",
                 "auth_method": "New JWT Secret from Azure",
                 "real_execution": True,
@@ -209,7 +209,7 @@ def test_emergency_transfers():
                 "status": result.get("status", "UNKNOWN"),
                 "amount": result.get("amount", 0),
                 "currency": "USD",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "endpoint_used": "nostro-transfer",
                 "auth_method": "New JWT Secret from Azure",
                 "real_execution": True,

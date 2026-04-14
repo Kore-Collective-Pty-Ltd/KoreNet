@@ -772,7 +772,7 @@ def create_app(
         rail_dispatcher.initialize(
             credentials={
                 "client_id": os.environ.get("KORENET_CLIENT_ID", "korenet-api"),
-                "client_secret": os.environ.get("KORENET_CLIENT_SECRET", ""),
+                "client_secret": os.environ.get("KORENET_CLIENT_SECRET"),
             },
             lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
             uv_variants=["UV-CORE", "UV-UNIVERSAL"],
@@ -804,7 +804,7 @@ def create_app(
 
     # Feature 8: Authentication & Authorization
     auth_engine = KoreNetAuth(
-        secret_key=os.environ.get("KORENET_JWT_SECRET", ""),
+        secret_key=os.environ.get("KORENET_JWT_SECRET"),
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
@@ -862,7 +862,7 @@ def create_app(
     # Feature R3-3: gRPC client SDK
     grpc_client = KoreNetClient(config=GrpcClientConfig(
         api_base_url=os.environ.get("KORENET_API_URL", "http://localhost:8000"),
-        auth_token=os.environ.get("KORENET_API_TOKEN", ""),
+        auth_token=os.environ.get("KORENET_API_TOKEN"),
     ))
 
     # ── Round 4 Feature Services (8 features) ──────────────────────
@@ -875,7 +875,7 @@ def create_app(
 
     # R4-3: Redis Rate Limiter (distributed rate limiting)
     redis_rate_limiter = RedisRateLimiter(
-        redis_url=os.environ.get("KORENET_REDIS_URL", ""),
+        redis_url=os.environ.get("KORENET_REDIS_URL"),
     )
 
     # R4-4: Webhook Delivery Engine (dispatch to registered URLs with retry)
@@ -930,17 +930,17 @@ def create_app(
         environment=os.environ.get("KORENET_AZURE_ENV", "PRODUCTION"),
         resource_group=os.environ.get("KORENET_AZURE_RG", "korenet-sa-production"),
         location=os.environ.get("KORENET_AZURE_LOCATION", "southafricanorth"),
-        key_vault_url=os.environ.get("KORENET_KEY_VAULT_URL", ""),
+        key_vault_url=os.environ.get("KORENET_KEY_VAULT_URL"),
     )
 
     # R6-2: Redis Message Queue (rate limiting, pub/sub, async task queue)
     redis_mq = RedisMessageQueue(
-        redis_url=os.environ.get("KORENET_REDIS_URL", ""),
+        redis_url=os.environ.get("KORENET_REDIS_URL"),
     )
 
     # R6-3: Security Hardening Manager (SSRF, sanitization, signing, mTLS)
     security_mgr = SecurityHardeningManager(
-        signing_key=os.environ.get("KORENET_SIGNING_KEY", ""),
+        signing_key=os.environ.get("KORENET_SIGNING_KEY"),
     )
 
     # R6-4: Observability Manager (Prometheus, Grafana, alerting, OpenTelemetry)
@@ -955,7 +955,7 @@ def create_app(
     # R6-7: SARB/PASA Certification Manager (regulatory certification lifecycle)
     sarb_pasa = SARBPASACertificationManager(
         entity_name=os.environ.get("KORENET_ENTITY_NAME", "KoreNet Pty Ltd"),
-        entity_reg=os.environ.get("KORENET_ENTITY_REG", ""),
+        entity_reg=os.environ.get("KORENET_ENTITY_REG"),
     )
 
     # ── Round 7 Feature Services (8 features) ──────────────────────
@@ -3095,7 +3095,7 @@ def create_app(
     _redis_client: Any = None
     _redis_channel = "korenet:ws:broadcast"
 
-    redis_url = os.environ.get("KORENET_REDIS_URL", "")
+    redis_url = os.environ.get("KORENET_REDIS_URL")
     if redis_url:
         try:
             import redis.asyncio as aioredis

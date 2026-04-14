@@ -26,7 +26,7 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -164,8 +164,8 @@ class DeutscheBankSovereignVaultCreator:
                     "blockchain:production",
                     "vault_admin:access",
                 ],
-                "exp": datetime.utcnow() + timedelta(hours=24),
-                "iat": datetime.utcnow(),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
                 "iss": "korenet-deutsche-sovereign-creator",
             }
 
@@ -176,7 +176,7 @@ class DeutscheBankSovereignVaultCreator:
         except Exception as e:
             print(f"[AUTH] Azure Key Vault access failed: {e}")
             # Fallback to environment token
-            fallback_token = os.getenv("KORENET_PROD_TOKEN", "")
+            fallback_token = os.getenv("KORENET_PROD_TOKEN")
             if fallback_token:
                 return fallback_token
             print("[AUTH] WARNING: No valid token available, operations may fail")
@@ -367,7 +367,7 @@ class DeutscheBankSovereignVaultCreator:
                 "account_number": account_number,
                 "balance": SOVEREIGN_VAULT_CONFIG["balance"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -380,7 +380,7 @@ class DeutscheBankSovereignVaultCreator:
                 "account_number": account_number,
                 "balance": SOVEREIGN_VAULT_CONFIG["balance"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -478,7 +478,7 @@ class DeutscheBankSovereignVaultCreator:
                 "limit": CORPORATE_ACCOUNT_CONFIG["account_limit"],
                 "credit_line": CORPORATE_ACCOUNT_CONFIG["credit_line"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -491,7 +491,7 @@ class DeutscheBankSovereignVaultCreator:
                 "limit": CORPORATE_ACCOUNT_CONFIG["account_limit"],
                 "credit_line": CORPORATE_ACCOUNT_CONFIG["credit_line"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -593,7 +593,7 @@ class DeutscheBankSovereignVaultCreator:
                 "type": "sovereign",
                 "level": "PERPETUAL",
             },
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -658,7 +658,7 @@ class DeutscheBankSovereignVaultCreator:
             "integration_level": "FULL_PRODUCTION",
             "vault_registered": True,
             "corporate_account_registered": True,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -740,7 +740,7 @@ class DeutscheBankSovereignVaultCreator:
             "source_vault": self.vault_id,
             "destination_account": self.corporate_account_id,
             "settlement_mode": "T0_REAL_TIME",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -795,7 +795,7 @@ class DeutscheBankSovereignVaultCreator:
             "account_id": self.corporate_account_id,
             "pairing_type": "sovereign_corporate",
             "primary_funding_source": True,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -982,7 +982,7 @@ class DeutscheBankSovereignVaultCreator:
                 "KoreSettlement",
                 "BALKC",
             ],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -1048,7 +1048,7 @@ class DeutscheBankSovereignVaultCreator:
 
         report = {
             "operation_kore_id": self.operation_kore_id,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "bank": DEUTSCHE_BANK_CONFIG,
             "sovereign_vault": {
                 "vault_id": self.vault_id,
@@ -1126,7 +1126,7 @@ class DeutscheBankSovereignVaultCreator:
         print("#" + " " * 98 + "#")
         print("#" * 100)
         print(f"\nOperation KoreID: {self.operation_kore_id}")
-        print(f"Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print(f"Production Mode: {PRODUCTION_MODE}")
         print(f"API Base URL: {API_BASE_URL}")
 

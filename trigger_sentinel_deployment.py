@@ -2,7 +2,7 @@ import requests
 import json
 import sys
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from requests.exceptions import RequestException
 import requests
 import json
@@ -45,7 +45,7 @@ def trigger_sentinel_deployment():
         "Signature": "AQID",  # Base64 encoded demo signature
         "SignerId": "87654321-4321-8765-dcba-210987654321",
         "Payload": deployment_config,
-        "Timestamp": datetime.utcnow().isoformat() + "Z",
+        "Timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print(f"KrptTrigger payload: {json.dumps(krpt_trigger, indent=2)}")

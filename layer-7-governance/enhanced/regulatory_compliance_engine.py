@@ -178,7 +178,7 @@ class ComplianceRule:
     rule_logic: str  # Python expression or SQL query
     severity: ViolationSeverity
     enabled: bool = True
-    effective_date: datetime = field(default_factory=datetime.utcnow)
+    effective_date: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     expiry_date: Optional[datetime] = None
     parameters: Dict[str, Any] = field(default_factory=dict)
     remediation_guidance: str = ""
@@ -308,8 +308,8 @@ class RegulatoryComplianceEngine:
                 Column("parameters", JSON),
                 Column("remediation_guidance", Text),
                 Column("regulatory_reference", String),
-                Column("created_at", DateTime, default=datetime.utcnow),
-                Column("updated_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
+                Column("updated_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             # Compliance violations table
@@ -365,7 +365,7 @@ class RegulatoryComplianceEngine:
                 Column("priority", String),
                 Column("source", String),
                 Column("published_at", DateTime),
-                Column("processed_at", DateTime, default=datetime.utcnow),
+                Column("processed_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             self.metadata.create_all(self.engine)
@@ -1103,7 +1103,7 @@ class RegulatoryComplianceEngine:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 try:
                     import aiohttp
@@ -1135,7 +1135,7 @@ class RegulatoryComplianceEngine:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 try:
                     import aiohttp

@@ -133,9 +133,9 @@ OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.clou
 SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 
 # LICK HMAC Key - from environment or Azure Key Vault
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
+JWT_SECRET = os.getenv('JWT_SECRET')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
 
 # NCD Terms
 NCD_TERM_YEARS = 5

@@ -51,7 +51,7 @@ BENEFICIARY_ADDRESS = "EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE"
 def generate_lick_signature(payload: dict, lick_type: str) -> dict:
     """Generate LICK signature"""
     timestamp = datetime.now(timezone.utc)
-    secret = os.environ.get("KORE_LICK_HMAC_KEY", "")
+    secret = os.environ.get("KORE_LICK_HMAC_KEY")
 
     if not secret:
 

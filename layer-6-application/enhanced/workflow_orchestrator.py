@@ -31,7 +31,7 @@ import os
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Union
 
@@ -609,7 +609,7 @@ class WorkflowOrchestrator:
                     if workflow_definition.steps
                     else None
                 ),
-                started_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
                 completed_at=None,
                 error_message=None,
                 priority=priority,
@@ -665,7 +665,7 @@ class WorkflowOrchestrator:
                     {
                         "step_id": current_step.step_id,
                         "step_name": current_step.name,
-                        "executed_at": datetime.utcnow().isoformat(),
+                        "executed_at": datetime.now(timezone.utc).isoformat(),
                         "success": step_result.success,
                         "execution_time": step_result.execution_time_seconds,
                         "error": step_result.error_message,
@@ -699,7 +699,7 @@ class WorkflowOrchestrator:
                 execution.current_step = current_step_id
 
             # Complete execution
-            execution.completed_at = datetime.utcnow()
+            execution.completed_at = datetime.now(timezone.utc)
             duration = time.time() - start_time
 
             # Update metrics
@@ -728,7 +728,7 @@ class WorkflowOrchestrator:
         except Exception as e:
             execution.status = WorkflowStatus.FAILED
             execution.error_message = str(e)
-            execution.completed_at = datetime.utcnow()
+            execution.completed_at = datetime.now(timezone.utc)
 
             workflow_executions_total.labels(
                 workflow_type=execution.workflow_id, status="failed"
@@ -1042,7 +1042,7 @@ class WorkflowOrchestrator:
         return {
             "validation_status": result["status"],
             "validated_amount": amount,
-            "validation_timestamp": datetime.utcnow().isoformat(),
+            "validation_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _perform_kyc_check(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -1061,7 +1061,7 @@ class WorkflowOrchestrator:
         return {
             "kyc_status": result["status"],
             "risk_score": result["risk_score"],
-            "kyc_timestamp": datetime.utcnow().isoformat(),
+            "kyc_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _analyze_fraud_risk(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -1078,7 +1078,7 @@ class WorkflowOrchestrator:
         return {
             "fraud_score": result["fraud_score"],
             "fraud_status": result["status"],
-            "analysis_timestamp": datetime.utcnow().isoformat(),
+            "analysis_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _reserve_settlement_funds(
@@ -1097,7 +1097,7 @@ class WorkflowOrchestrator:
         return {
             "reservation_id": result["reservation_id"],
             "reserved_amount": input_data["validated_amount"],
-            "reservation_timestamp": datetime.utcnow().isoformat(),
+            "reservation_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _execute_settlement_transaction(
@@ -1131,7 +1131,7 @@ class WorkflowOrchestrator:
         return {
             "settlement_id": result["settlement_id"],
             "transaction_hash": result["transaction_hash"],
-            "settlement_timestamp": datetime.utcnow().isoformat(),
+            "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _record_blockchain_transaction(
@@ -1142,7 +1142,7 @@ class WorkflowOrchestrator:
         return {
             "blockchain_hash": result["blockchain_hash"],
             "block_number": result["block_number"],
-            "blockchain_timestamp": datetime.utcnow().isoformat(),
+            "blockchain_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _send_settlement_notifications(
@@ -1159,7 +1159,7 @@ class WorkflowOrchestrator:
         )
         return {
             "notifications_sent": result["channels_sent"],
-            "notification_timestamp": datetime.utcnow().isoformat(),
+            "notification_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _verify_identity_documents(
@@ -1335,7 +1335,7 @@ class WorkflowOrchestrator:
             execution = self.active_executions.get(execution_id)
             if execution and execution.status == WorkflowStatus.RUNNING:
                 execution.status = WorkflowStatus.CANCELLED
-                execution.completed_at = datetime.utcnow()
+                execution.completed_at = datetime.now(timezone.utc)
 
                 active_workflows_count.labels(workflow_type=execution.workflow_id).dec()
 
@@ -1381,7 +1381,7 @@ class WorkflowOrchestrator:
             )
 
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "workflow_definitions": len(self.workflow_definitions),
                 "active_executions": active_count,
                 "completed_executions": completed_count,

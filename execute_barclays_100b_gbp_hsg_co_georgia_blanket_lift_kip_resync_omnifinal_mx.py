@@ -77,7 +77,7 @@ SETTLEMENT_ENDPOINT = os.getenv("SETTLEMENT_ENDPOINT", f"{API_BASE_URL}/api/sett
 LEDGER_ENDPOINT = os.getenv("LEDGER_ENDPOINT", f"{API_BASE_URL}/api/v1/ledger")
 CHAIN_ENDPOINT = os.getenv("CHAIN_ENDPOINT", f"{API_BASE_URL}/api/v1/chain")
 
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY",
     os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"),

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 
 # Configuration
 API_BASE = "https://api.korenet.cloud"
-LICK_KEY = os.environ.get("LICK_KEY", "")
+LICK_KEY = os.environ.get("LICK_KEY")
 OUTPUT_DIR = os.environ.get("OUTPUT_DIR", ".")
 
 # Load real transfer data

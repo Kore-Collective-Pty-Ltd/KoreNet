@@ -6,6 +6,7 @@ Based on patterns found in fix_jwt_authentication_final.py and other scripts
 
 import jwt
 import datetime
+from datetime import timezone
 import hashlib
 import base64
 import os
@@ -28,8 +29,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",  # Production user
         "name": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",

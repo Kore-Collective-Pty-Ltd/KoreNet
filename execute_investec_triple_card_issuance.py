@@ -30,8 +30,8 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 ENDPOINT_PATH  = "/api/investec/InvestecOnboarding/issue-card"
 ENDPOINT_URL   = f"{KORENET_API_URL}{ENDPOINT_PATH}"
 
-JWT_BEARER     = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY  = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_BEARER     = os.getenv("JWT_BEARER")
+LICK_HMAC_KEY  = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
 
 INPUT_FILE  = os.path.join(os.path.dirname(__file__), "investec_34_accounts_with_cards_20260404_132212.json")
 TIMESTAMP   = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")

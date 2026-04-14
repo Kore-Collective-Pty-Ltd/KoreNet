@@ -117,7 +117,7 @@ class RevolutLickAuthenticator:
     """
     
     def __init__(self, hmac_key: Optional[str] = None):
-        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY", "")
+        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY")
         self.bwm_key = os.getenv("LICK_KEY_BWM", self.hmac_key or "bwm-default-key")
         self.benjii_key = os.getenv("LICK_KEY_BENJII", self.hmac_key or "benjii-default-key")
         
@@ -513,8 +513,8 @@ class RevolutLickOperations:
         envelope = self.authenticator.create_lick_envelope(payload, "FxExchange")
         
         # PRODUCTION: Mock exchange rates are not allowed in production
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         
         if is_production:
             raise RuntimeError(
@@ -584,8 +584,8 @@ class RevolutLickOperations:
         sovereign_sig = self.authenticator.generate_sovereign_signature(payload_json)
         
         # PRODUCTION: Mock accounts are not allowed in production
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         
         if is_production:
             raise RuntimeError(

@@ -1,6 +1,6 @@
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional
 
 try:
@@ -26,7 +26,7 @@ def _disabled_response(uetr: str, levels: List[str], tags: List[str]) -> Dict[st
         "uetr": uetr,
         "levels": levels,
         "tags": tags,
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -47,7 +47,7 @@ def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any
     if not bearer:
         return _disabled_response(uetr, levels, tags)
     if mode == "mock":
-        now = datetime.utcnow().isoformat() + "Z"
+        now = datetime.now(timezone.utc).isoformat() + "Z"
         return {
             "status": "ok",
             "mode": "mock",
