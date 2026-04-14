@@ -27,6 +27,7 @@ global:
     hooks: "hooks.korenet.cloud"
   azure:
     vaultUri: "https://koreconfigsa.vault.azure.net"
+    hsmSigningKeyName: "korenet-hsm-signing-key"
   paylockx:
     baseUrl: "https://api.korenet.cloud"
     threadingEnabled: true
