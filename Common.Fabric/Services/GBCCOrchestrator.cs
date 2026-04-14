@@ -163,35 +163,6 @@ namespace Common.Fabric.Services
                     Status = "FAILED",
                     Detail = ex.Message
                 });
-        // ═══════════════════════════════════════════════════════════════
-        // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
-        // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
-        try
-        {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
-            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
-            _logger.LogInformation("[GBCCOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
-
-            // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
-            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[GBCCOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
-
-            // 3. Query Transaction Store
-            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
-            _logger.LogInformation("[GBCCOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
-
-            // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[GBCCOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
-        }
-        catch (Exception _orchEx)
-        {
-            _logger.LogError(_orchEx, "[GBCCOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
-        }
-
-
                 return new GBCCResult(
                     Success: false,
                     Phase: "FAILED",
@@ -884,5 +855,5 @@ namespace Common.Fabric.Services
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
-}
+    }
 }
