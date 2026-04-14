@@ -176,6 +176,8 @@ jobs:
             --from-literal=bitcoin-rpc-user="${{ secrets.BITCOIN_RPC_USER }}" \
             --from-literal=bitcoin-rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
             --from-literal=OVEX_JWT_TOKEN="${OVEX_JWT_TOKEN}" \
+            --from-literal=jwt-bearer="${{ secrets.JWT_BEARER }}" \
+            --from-literal=hsm-signing-key-name="${{ secrets.HSM_SIGNING_KEY_NAME }}" \
             --dry-run=client -o yaml | kubectl apply -f -
           
           # Create Wise business secrets
