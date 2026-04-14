@@ -2,8 +2,8 @@
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
     <GrpHdr>
-      <MsgId>PAY-20260414-0216</MsgId>
-      <CreDtTm>2026-04-14T22:02:31.971Z</CreDtTm>
+      <MsgId>PAY-20260414-0835</MsgId>
+      <CreDtTm>2026-04-14T22:08:50.505Z</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <SttlmInf>
         <SttlmMtd>CLRG</SttlmMtd>
@@ -14,10 +14,10 @@
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
-        <InstrId>PAY-20260414-0216</InstrId>
-        <EndToEndId>1ebd912b-f28a-474f-bae3-0b4521e8f299</EndToEndId>
-        <TxId>TXN-FW-100M-CFG-20260414220216</TxId>
-        <UETR>1ebd912b-f28a-474f-bae3-0b4521e8f299</UETR>
+        <InstrId>PAY-20260414-0835</InstrId>
+        <EndToEndId>d8095355-1a52-46f6-bbc9-662701d03e67</EndToEndId>
+        <TxId>TXN-FW-100M-CFG-20260414220835</TxId>
+        <UETR>d8095355-1a52-46f6-bbc9-662701d03e67</UETR>
       </PmtId>
       <PmtTpInf>
         <SvcLvl>
@@ -89,7 +89,7 @@
         </Id>
       </CdtrAcct>
       <RmtInf>
-        <Ustrd>/KORE/KORE-FW-04142616/6ED6-E971/UETR/1ebd912b-f28a-474f-bae3-0b4521e8f299/REF/Indistry Media, Inc.</Ustrd>
+        <Ustrd>/KORE/KORE-FW-04142635/5E52-EDA6/UETR/d8095355-1a52-46f6-bbc9-662701d03e67/REF/Indistry Media, Inc.</Ustrd>
       </RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
