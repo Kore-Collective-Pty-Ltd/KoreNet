@@ -798,11 +798,18 @@ class ForcedCreditReleaseSettleOrchestrator:
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   Forced Credit API Response: {response.status_code}")
             else:
-                logger.info(
-                    f"   Forced Credit API Response: {response.status_code} (Proceeding with local execution)"
+                raise RuntimeError(
+                    f"Production enforcement: Forced Credit API returned {response.status_code}. "
+                    "No simulated credit operations allowed in production."
                 )
+        except RuntimeError:
+            raise
         except Exception as e:
-            logger.info(f"   Forced Credit API: Simulated (API unavailable)")
+            logger.error(f"   Forced Credit API FAILED: {e}")
+            raise RuntimeError(
+                f"Production enforcement: Forced Credit API call failed: {e}. "
+                "No simulated credit operations allowed in production."
+            )
 
         logger.info(f"   Forced Credit ID: {forced_credit_id}")
         logger.info(f"   Amount: {payment['currency']} {payment['amount']:,.2f}")
