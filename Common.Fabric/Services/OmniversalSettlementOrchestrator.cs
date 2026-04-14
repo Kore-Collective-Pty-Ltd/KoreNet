@@ -887,7 +887,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     // HMAC-SHA256 with domain-specific key derivation
     // ======================================================
 
-    private static readonly string[] LickVariants = new[]
+    private static readonly string[] LickVariantNames = new[]
     {
         "LICK_STANDARD",
             "LICK_ENHANCED",
@@ -920,13 +920,13 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     public async Task<LickVariantSigningResult> ExecuteAllLickVariantSigningAsync(string operationId, string payload, CancellationToken ct = default)
     {
         var signingId = $"LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-        _logger.LogInformation("[OmniversalSettlementOrchestrator] ALL LICK VARIANTS signing {OpId} id={Id} variants={Count}", operationId, signingId, LickVariants.Length);
+        _logger.LogInformation("[OmniversalSettlementOrchestrator] ALL LICK VARIANTS signing {OpId} id={Id} variants={Count}", operationId, signingId, LickVariantNames.Length);
 
         var signatures = new ConcurrentDictionary<string, string>();
         var ts = DateTime.UtcNow.Ticks;
 
         using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
-        var tasks = LickVariants.Select(async variant =>
+        var tasks = LickVariantNames.Select(async variant =>
         {
             await semaphore.WaitAsync(ct);
             try
@@ -941,7 +941,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         await Task.WhenAll(tasks);
 
         var masterSig = _lickSigner.Sign($"LICK_ALL_VARIANTS:{signingId}:{operationId}:{signatures.Count}", ts);
-        await _auditTrail.LogAsync("LickVariantSigning:" + signingId, new { operationId, variantsSigned = signatures.Count, totalVariants = LickVariants.Length });
+        await _auditTrail.LogAsync("LickVariantSigning:" + signingId, new { operationId, variantsSigned = signatures.Count, totalVariants = LickVariantNames.Length });
 
         try
         {
@@ -951,8 +951,8 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         }
         catch { /* EventHub publish best-effort */ }
 
-        return new LickVariantSigningResult(signingId, operationId, signatures.Count, LickVariants.Length,
-            signatures.Count == LickVariants.Length, DateTime.UtcNow, masterSig,
+        return new LickVariantSigningResult(signingId, operationId, signatures.Count, LickVariantNames.Length,
+            signatures.Count == LickVariantNames.Length, DateTime.UtcNow, masterSig,
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
