@@ -711,4 +711,5 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
+#endregion
 }
