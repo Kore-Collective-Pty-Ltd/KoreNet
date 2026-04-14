@@ -468,8 +468,6 @@ namespace KoreNet.API.Services
 
             if (released)
             {
-                allocation.Status = "REVOKED";
-
                 // Recompute overdraft from remaining active allocations for this SWIFT code
                 if (allocation.OverdraftEnabled
                     && allocation.Metadata != null
@@ -481,6 +479,9 @@ namespace KoreNet.API.Services
                     await semaphore.WaitAsync(ct);
                     try
                     {
+                        // Set REVOKED inside semaphore so concurrent AllocateAsync sees correct status
+                        allocation.Status = "REVOKED";
+
                         var remainingOverdraft = _allocations.Values
                             .Where(a => a.Status == "ALLOCATED"
                                 && a.OverdraftEnabled
@@ -496,6 +497,10 @@ namespace KoreNet.API.Services
                     {
                         semaphore.Release();
                     }
+                }
+                else
+                {
+                    allocation.Status = "REVOKED";
                 }
 
                 await AuditLogAsync("CreditAllocationRevoked", new
