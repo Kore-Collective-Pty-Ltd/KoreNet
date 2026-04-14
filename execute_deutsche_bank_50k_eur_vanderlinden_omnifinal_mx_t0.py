@@ -66,8 +66,8 @@ AKS_CLUSTER = "akskoreneet"
 AKS_RESOURCE_GROUP = "korenetprod"
 AKS_NAMESPACE = "default"
 
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET", "")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 
 DEUTSCHE_BANK_SOURCE = {
     "bank_name": "Deutsche Bank AG",
@@ -211,7 +211,7 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
 
 def generate_jwt_token() -> str:
-    jwt_secret = JWT_SECRET or os.environ.get("JWT_BEARER", "")
+    jwt_secret = JWT_SECRET or os.environ.get("JWT_BEARER")
     if not jwt_secret:
         raise ValueError(
             "JWT secret not available. Set JWT_SECRET or JWT_BEARER environment variable."

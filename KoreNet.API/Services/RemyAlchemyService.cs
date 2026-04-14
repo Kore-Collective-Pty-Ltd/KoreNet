@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
@@ -195,13 +195,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RemyAlchemy ERC20 transfer error: {OperationId}", operationId);
-                await _auditTrail.LogAsync("RemyAlchemyErc20TransferException", new { operationId, error = ex.Message });
-                return new AlchemyTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    OperationId = operationId
-                };
+                throw;
             }
         }
 
@@ -292,12 +286,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RemyAlchemy ETH transfer error: {OperationId}", operationId);
-                return new AlchemyTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    OperationId = operationId
-                };
+                throw;
             }
         }
 
@@ -396,12 +385,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RemyAlchemy Vale bridge error: {OperationId}", operationId);
-                return new AlchemyTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    OperationId = operationId
-                };
+                throw;
             }
         }
 
@@ -456,12 +440,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RemyAlchemy ERC20 balance check error");
-                return new AlchemyBalanceResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = address
-                };
+                throw;
             }
         }
 
@@ -510,12 +489,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RemyAlchemy ETH balance check error");
-                return new AlchemyBalanceResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = address
-                };
+                throw;
             }
         }
 
@@ -560,11 +534,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RemyAlchemy gas price check error");
-                return new AlchemyGasPriceResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -617,12 +587,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RemyAlchemy transaction status check error");
-                return new AlchemyTransactionStatusResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = txHash
-                };
+                throw;
             }
         }
 
@@ -721,11 +686,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                return new AlchemyRpcResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

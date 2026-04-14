@@ -21,6 +21,14 @@ public class AdminController : ControllerBase
         _auditLogService = auditLogService;
     }
 
+    /// <summary>
+    /// Get Users.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers()
     {
@@ -42,6 +50,14 @@ public class AdminController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get System Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("system-metrics")]
     public async Task<IActionResult> GetSystemMetrics()
     {
@@ -72,6 +88,14 @@ public class AdminController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Security Permissions.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("security-permissions")]
     public async Task<IActionResult> GetSecurityPermissions()
     {
@@ -96,6 +120,14 @@ public class AdminController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Service Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("service-status")]
     public async Task<IActionResult> GetServiceStatus()
     {
@@ -122,6 +154,15 @@ public class AdminController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create User.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("create-user")]
     public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request)
     {

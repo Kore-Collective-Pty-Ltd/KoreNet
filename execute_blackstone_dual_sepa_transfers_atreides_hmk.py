@@ -70,10 +70,10 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 WISE_API_BASE = "https://api.transferwise.com"
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER", ""))
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
+JWT_SECRET = os.getenv("JWT_SECRET")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER"))
 
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_sepa"
 
@@ -163,7 +163,7 @@ class BlackstoneDualSEPAWorkflow:
     def generate_jwt_token(self) -> str:
         """Generate JWT token for API authentication"""
         if not pyjwt or not JWT_SECRET:
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
         payload = {
             "sub": "treasury@blackstone.com",
             "email": "treasury@blackstone.com",

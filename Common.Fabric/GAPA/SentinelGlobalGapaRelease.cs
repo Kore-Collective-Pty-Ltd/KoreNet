@@ -13,7 +13,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// SENTINEL_GLOBAL_GAPA_RELEASE_V1 - Single-shot trigger wrapper for GAPA release operations.
     /// Implements idempotent execution with no double-fire protection.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface ISentinelGlobalGapaRelease
     {

@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -102,11 +102,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting transaction {TransactionId}", request.TransactionId);
-                return new GetTransactionResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -136,11 +132,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting transaction by UETR {Uetr}", request.Uetr);
-                return new GetTransactionResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -175,11 +167,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error forcing poll for transaction {TransactionId}", request.TransactionId);
-                return new ForcePollResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -230,11 +218,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing open incidents");
-                return new ListOpenIncidentsResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -262,11 +246,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting incident {IncidentId}", request.IncidentId);
-                return new GetIncidentResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -303,11 +283,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error acknowledging incident {IncidentId}", request.IncidentId);
-                return new AcknowledgeIncidentResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -371,11 +347,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting instruction payload for incident {IncidentId}", request.IncidentId);
-                return new GetInstructionPayloadResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -551,11 +523,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating reconcile transaction via gRPC");
-                return new CreateTransactionResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -605,11 +573,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reconciliation stats via gRPC");
-                return new GetStatsResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -678,11 +642,7 @@ namespace KoreReconcile.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error triggering state transition for transaction {TransactionId}", request.TransactionId);
-                return new TriggerStateTransitionResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

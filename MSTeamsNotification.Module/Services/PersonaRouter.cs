@@ -329,6 +329,50 @@ public class PersonaRouter
                 new PersonaCommand("status", "Get banking system status"),
                 new PersonaCommand("help", "Show available commands")
             });
+
+        Register(
+            "4e87a6ca-db47-4fbe-ad55-f8633d2c1823",
+            "General Benjii",
+            "Supreme Commander & Strategic Operations",
+            "#2C3E50",
+            "I am **General Benjii**, Supreme Commander of KoreNet operations. I coordinate multi-bot deployments and strategic directives.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("command", "Issue strategic command"),
+                new PersonaCommand("deploy", "Coordinate multi-bot deployment"),
+                new PersonaCommand("status", "Get operational status"),
+                new PersonaCommand("health", "Check all service health endpoints"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+            "The Tart",
+            "Creative Intelligence & Content Generation",
+            "#E91E8C",
+            "I am **The Tart**, bringing creative flair and sharp wit to KoreNet's communications. I craft compelling content and sharp analysis.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("create", "Generate creative content"),
+                new PersonaCommand("analyse", "Sharp analytical breakdown"),
+                new PersonaCommand("style", "Apply creative styling"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f",
+            "The Scribe",
+            "Documentation & Knowledge Management",
+            "#5C6BC0",
+            "I am **The Scribe**, keeper of KoreNet's knowledge. I document, archive, and retrieve operational intelligence with precision.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("document", "Create formal documentation"),
+                new PersonaCommand("archive", "Archive operational data"),
+                new PersonaCommand("retrieve", "Retrieve knowledge records"),
+                new PersonaCommand("summarise", "Summarise complex information"),
+                new PersonaCommand("help", "Show available commands")
+            });
     }
 }
 

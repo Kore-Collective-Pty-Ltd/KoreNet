@@ -11,7 +11,7 @@ import json
 import yaml
 import subprocess
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
@@ -199,7 +199,7 @@ def apply_feature_flags(dry_run: bool = False) -> Dict[str, Any]:
     if dry_run:
         print("\n⚠️  DRY RUN MODE - No changes will be made\n")
     
-    timestamp = datetime.utcnow()
+    timestamp = datetime.now(timezone.utc)
     
     config = load_config()
     print(f"\n✅ Loaded configuration from vault_feature_flags.yaml")
@@ -291,7 +291,7 @@ def save_report(report: Dict[str, Any]):
     """Save apply report to files"""
     os.makedirs("artifacts/feature_flags", exist_ok=True)
     
-    timestamp_str = datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+    timestamp_str = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
     dry_run_suffix = "_dryrun" if report["dry_run"] else ""
     
     json_path = f"artifacts/feature_flags/apply_feature_flags{dry_run_suffix}_{timestamp_str}.json"

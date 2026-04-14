@@ -14,7 +14,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// PROOF ACCEPTANCE ENGINE (Section 3)
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// GLOBAL TRUTH PRINCIPLE:
     /// Settlement is PROVEN when:

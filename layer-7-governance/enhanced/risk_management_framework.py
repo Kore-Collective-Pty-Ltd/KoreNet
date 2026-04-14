@@ -30,7 +30,7 @@ import logging
 import json
 import numpy as np
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Union, Tuple, Callable
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -314,7 +314,7 @@ class RiskManagementFramework:
                 Column("timestamp", DateTime, index=True),
                 Column("expires_at", DateTime),
                 Column("metadata", JSON),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             # Risk alerts table
@@ -353,7 +353,7 @@ class RiskManagementFramework:
                 Column("cost_basis", Numeric(20, 2)),
                 Column("currency", String),
                 Column("last_updated", DateTime, index=True),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             # Stress test results table
@@ -370,7 +370,7 @@ class RiskManagementFramework:
                 Column("scenario_parameters", JSON),
                 Column("risk_breakdown", JSON),
                 Column("timestamp", DateTime, index=True),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             # Risk factors table
@@ -389,7 +389,7 @@ class RiskManagementFramework:
                 Column("threshold_high", Float),
                 Column("threshold_critical", Float),
                 Column("last_updated", DateTime),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             # Risk limits table
@@ -408,7 +408,7 @@ class RiskManagementFramework:
                 Column("breach_count", Integer, default=0),
                 Column("last_breach", DateTime),
                 Column("active", Boolean, default=True),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             self.metadata.create_all(self.engine)
@@ -633,8 +633,8 @@ class RiskManagementFramework:
                 confidence=confidence,
                 factors=factors,
                 recommendations=recommendations,
-                timestamp=datetime.utcnow(),
-                expires_at=datetime.utcnow() + timedelta(hours=24),
+                timestamp=datetime.now(timezone.utc),
+                expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             )
 
             return assessment
@@ -820,7 +820,7 @@ class RiskManagementFramework:
         try:
             import os
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             if api_token:
                 try:
@@ -914,7 +914,7 @@ class RiskManagementFramework:
             # Use historical operational metrics to detect anomalies
             import os
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             operational_metrics = None
 
             if api_token:
@@ -1172,7 +1172,7 @@ class RiskManagementFramework:
                         risk_score=assessment.risk_score,
                         threshold_breached=limit["limit_type"],
                         recommendations=assessment.recommendations,
-                        created_at=datetime.utcnow(),
+                        created_at=datetime.now(timezone.utc),
                     )
 
                     await self._store_risk_alert(alert)
@@ -1283,7 +1283,7 @@ class RiskManagementFramework:
                     expected_shortfall=expected_shortfall,
                     scenario_parameters=parameters or {},
                     risk_breakdown=risk_breakdown,
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                 )
 
                 # Store result

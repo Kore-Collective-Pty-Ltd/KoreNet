@@ -1,0 +1,44 @@
+{
+  "kore_id": "KORE-BCPAYSHAP-20260402165517-997137A2",
+  "uetr": "023ba96d-fdaf-4907-83ab-afbf157ac2c0",
+  "amount": "3000.00",
+  "currency": "ZAR",
+  "source": "4700101203143202",
+  "beneficiary": "0607430003@FNB",
+  "timestamp": "20260402_165517",
+  "steps": [
+    {
+      "step": 0,
+      "label": "health_check",
+      "status": 401,
+      "body": {
+        "raw": "LICK authentication failed: invalid signature"
+      },
+      "ok": false
+    },
+    {
+      "step": 1,
+      "label": "pasa_bridge_submit_path",
+      "status": 401,
+      "body": {
+        "raw": "LICK authentication failed: invalid signature"
+      },
+      "ok": false
+    },
+    {
+      "step": "1b",
+      "label": "pasa_bridge_submit_body",
+      "status": 401,
+      "body": {
+        "raw": "LICK authentication failed: invalid signature"
+      },
+      "ok": false
+    }
+  ],
+  "summary": {
+    "bridge_accepted": false,
+    "gateway": "https://payshap.bankservafrica.com/api/v1/rapid",
+    "rail": "PayShap",
+    "status_text": "\u26a0\ufe0f  CONNECTOR UNREACHABLE \u2014 CHECK CREDENTIALS / NETWORK"
+  }
+}

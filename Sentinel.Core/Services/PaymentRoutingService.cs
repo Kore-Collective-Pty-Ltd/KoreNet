@@ -64,8 +64,7 @@ public class PaymentRoutingService : IPaymentRoutingService
                 }),
                 "crypto" or "cryptocurrency" or "usdt" => await ProcessCryptoPayment(request),
                 "barclays" or "barclays_quantum" => await ProcessBarclaysPayment(request),
-                _ => _logger.LogWarning("Destination {Destination} not in primary routes, using KoreRouter fallback", request.Destination);
-                return await RouteViaKoreRouterAsync(request)
+                _ => throw new NotSupportedException($"Payment destination '{request.Destination}' is not supported")
             };
         }
         catch (Exception ex)
@@ -82,8 +81,7 @@ public class PaymentRoutingService : IPaymentRoutingService
             "bank_of_america" or "boa" => await _bankOfAmericaService.GetPaymentStatus(paymentId),
             "capitec" => await _capitecService.GetPaymentStatus(paymentId),
             "crypto" or "cryptocurrency" => await _nowPaymentsService.GetPaymentStatus(paymentId),
-            _ => _logger.LogWarning("Destination {Destination} not supported, using generic SWIFT route", destination);
-            return "swift_generic"
+            _ => new PaymentStatus { PaymentId = paymentId, Status = "unknown" }
         };
     }
 

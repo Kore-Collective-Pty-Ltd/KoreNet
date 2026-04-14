@@ -251,10 +251,10 @@ public class ExtensionService : IExtensionService
     {
         var systemExtensions = new[]
         {
-            new ExtensionInfo("sys-core-validation", "Core Validation", "77.7.7", "Core validation engine", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>()),
-            new ExtensionInfo("sys-core-compliance", "Core Compliance", "77.7.7", "Core compliance engine", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>()),
-            new ExtensionInfo("sys-core-messaging", "Core Messaging", "77.7.7", "Core messaging engine", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>()),
-            new ExtensionInfo("sys-core-blockchain", "Core Blockchain", "77.7.7", "Core blockchain integration", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>())
+            new ExtensionInfo("sys-core-validation", "Core Validation", "7.7.7", "Core validation engine", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>()),
+            new ExtensionInfo("sys-core-compliance", "Core Compliance", "7.7.7", "Core compliance engine", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>()),
+            new ExtensionInfo("sys-core-messaging", "Core Messaging", "7.7.7", "Core messaging engine", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>()),
+            new ExtensionInfo("sys-core-blockchain", "Core Blockchain", "7.7.7", "Core blockchain integration", "KoreNet", "System", true, true, DateTime.UtcNow.AddYears(-1), DateTime.UtcNow, new Dictionary<string, string>())
         };
 
         foreach (var ext in systemExtensions)

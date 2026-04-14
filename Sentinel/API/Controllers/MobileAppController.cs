@@ -15,6 +15,14 @@ public class MobileAppController : ControllerBase
         _environment = environment;
     }
 
+    /// <summary>
+    /// Get Latest APK.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("latest-apk")]
     public IActionResult GetLatestAPK()
     {
@@ -52,6 +60,15 @@ public class MobileAppController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Download APK.
+    /// </summary>
+    /// <param name="fileName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("download/{fileName}")]
     public IActionResult DownloadAPK(string fileName)
     {

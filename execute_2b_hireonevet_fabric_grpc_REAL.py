@@ -23,10 +23,10 @@ import payments_pb2_grpc
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_KEY:
     raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 
 # Fabric gRPC endpoint
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 
 ESCROW_CONFIG = {
     "amount": 2000000000.00,

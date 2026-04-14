@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Services;
@@ -557,15 +557,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fix forced credit {Id}", id);
-                return new ForcedCreditFixResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    ForcedCreditId = id,
-                    Operation = "AUTO_FIX",
-                    PreviousClassification = entity.Classification ?? "UNKNOWN",
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -682,9 +674,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to push forced credit {Id} to Universal Settlement", id);
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -802,9 +792,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release forced credit {Id} from suspense", id);
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -929,9 +917,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trigger posting authority for forced credit {Id}", id);
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -1061,9 +1047,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to sync visibility for forced credit {Id}", id);
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -1171,9 +1155,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to apply LICK signatures for forced credit {Id}", id);
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                throw;
             }
         }
 

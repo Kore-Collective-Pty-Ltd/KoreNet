@@ -1,4 +1,4 @@
-using InspectorGadget.Module.Models;
+﻿using InspectorGadget.Module.Models;
 
 namespace InspectorGadget.Module.Services;
 
@@ -118,13 +118,7 @@ public class OrchestrationService : IOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Orchestration execution failed: {OperationId}", operationId);
-            return new OrchestrationExecuteResult
-            {
-                Success = false,
-                OperationId = operationId,
-                Status = "FAILED",
-                Message = $"Orchestration failed: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -190,7 +184,7 @@ public class OrchestrationService : IOrchestrationService
                 Status = response.IsSuccessStatusCode ? "HEALTHY" : $"HTTP_{(int)response.StatusCode}",
                 LatencyMs = sw.Elapsed.TotalMilliseconds,
                 Healthy = response.IsSuccessStatusCode,
-                Version = "77.7.7"
+                Version = "7.7.7"
             };
         }
         catch (Exception ex)

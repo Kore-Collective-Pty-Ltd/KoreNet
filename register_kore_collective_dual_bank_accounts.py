@@ -23,7 +23,7 @@ import hashlib
 import base64
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List, Tuple
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch, mm
@@ -68,7 +68,7 @@ COO_TITLE = "Chief Operating Officer"
 BARCLAYS_BANK_NAME = "Barclays Plc London"
 BARCLAYS_SWIFT_CODE = "BARCGB22"
 BARCLAYS_SORT_CODE = "20-00-00"
-BARCLAYS_ACCOUNT_NUMBER = f"7{datetime.utcnow().strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
+BARCLAYS_ACCOUNT_NUMBER = f"7{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
 BARCLAYS_IBAN = f"GB29BARC{BARCLAYS_SORT_CODE.replace('-', '')}{BARCLAYS_ACCOUNT_NUMBER}"
 BARCLAYS_BRANCH = "1 Churchill Place, London E14 5HP"
 BARCLAYS_ACCOUNT_TYPE = "Elite Corporate"
@@ -91,7 +91,7 @@ BARCLAYS_OFFICER_LEVEL = 27
 JPMORGAN_BANK_NAME = "JP Morgan Private Bank"
 JPMORGAN_SWIFT_CODE = "CHASUS33"
 JPMORGAN_ROUTING = "021000021"
-JPMORGAN_ACCOUNT_NUMBER = f"8{datetime.utcnow().strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
+JPMORGAN_ACCOUNT_NUMBER = f"8{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
 JPMORGAN_BRANCH = "383 Madison Avenue, New York, NY 10179"
 JPMORGAN_ACCOUNT_TYPE = "Private Corporate"
 JPMORGAN_LIMIT = 2_000_000_000_000.0  # 2T USD
@@ -217,8 +217,8 @@ class KoreCollectiveBankRegistration:
                     "card:issue",
                     "kyc:update"
                 ],
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24)
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24)
             }
             
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -433,9 +433,9 @@ class KoreCollectiveBankRegistration:
         story.append(Paragraph(branch, ParagraphStyle("BranchStyle", parent=styles["Normal"], fontSize=9, alignment=TA_CENTER, spaceAfter=20)))
         story.append(Spacer(1, 0.3 * inch))
         
-        story.append(Paragraph(f"Date: {datetime.utcnow().strftime('%B %d, %Y')}", date_style))
+        story.append(Paragraph(f"Date: {datetime.now(timezone.utc).strftime('%B %d, %Y')}", date_style))
         
-        ref_number = f"{bank_name.replace(' ', '-').upper()}-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        ref_number = f"{bank_name.replace(' ', '-').upper()}-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         story.append(Paragraph(f"<b>Reference:</b> {ref_number}", body_style))
         story.append(Spacer(1, 0.2 * inch))
         
@@ -561,7 +561,7 @@ class KoreCollectiveBankRegistration:
         for the addressee.
         <br/><br/>
         {bank_name} | {branch}<br/>
-        Reference: {ref_number} | Date: {datetime.utcnow().strftime('%B %d, %Y')}
+        Reference: {ref_number} | Date: {datetime.now(timezone.utc).strftime('%B %d, %Y')}
         </font>
         """
         story.append(Paragraph(footer_text, body_style))
@@ -708,7 +708,7 @@ class KoreCollectiveBankRegistration:
         footer_text = f"""
         <br/><br/>
         This profile is issued by {bank_name} for the purpose of client relationship documentation.
-        All information is accurate as of {datetime.utcnow().strftime('%B %d, %Y')}.
+        All information is accurate as of {datetime.now(timezone.utc).strftime('%B %d, %Y')}.
         <br/><br/>
         <b>{bank_name}</b><br/>
         Corporate Banking Division
@@ -1091,7 +1091,7 @@ class KoreCollectiveBankRegistration:
             ],
             "virtual_cards": self.results["virtual_cards"],
             "authorized_signers": AUTHORIZED_SIGNERS,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "lick_authenticated": self.lick_hmac_key is not None
         }
         

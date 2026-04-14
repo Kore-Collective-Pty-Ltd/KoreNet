@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Threading.Tasks;
@@ -27,6 +27,15 @@ namespace KoreNet.API.Controllers
             _koreIdService = koreIdService;
         }
 
+        /// <summary>
+        /// Withdraw Crypto.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("crypto/withdraw")]
         [HttpPost("vaults/withdraw/crypto")]
         [HttpPost("transfer/crypto-withdraw")]
@@ -119,15 +128,19 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Exception during crypto withdrawal");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = "Internal server error during withdrawal",
-                    details = ex.Message
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Withdrawal Status.
+        /// </summary>
+        /// <param name="txId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("crypto/withdrawal/{txId}/status")]
         public async Task<IActionResult> GetWithdrawalStatus(string txId)
         {
@@ -152,6 +165,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -159,6 +181,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -166,6 +197,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -173,29 +213,77 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "CryptoWithdrawal", timestamp = DateTime.UtcNow });
         }
 
-        [HttpGet("health")]
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        // NOTE: api/v1/health is handled by V1CompatibilityController.
+        // Route renamed to avoid AmbiguousMatchException.
+        [HttpGet("crypto-withdrawal/health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "CryptoWithdrawal", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "CryptoWithdrawal", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
-        [HttpGet("readiness")]
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        // NOTE: api/v1/readiness is handled by V1CompatibilityController.
+        // Route renamed to avoid AmbiguousMatchException.
+        [HttpGet("crypto-withdrawal/readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "CryptoWithdrawal", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "CryptoWithdrawal", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
-        [HttpGet("metrics")]
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        // NOTE: api/v1/metrics is handled by V1CompatibilityController.
+        // Route renamed to avoid AmbiguousMatchException.
+        [HttpGet("crypto-withdrawal/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "CryptoWithdrawal", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "CryptoWithdrawal", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

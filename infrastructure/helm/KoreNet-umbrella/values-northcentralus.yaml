@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "northcentralus"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-northcentralus.korenet.cloud"
+    command: "command-northcentralus.korenet.cloud"
+    treasury: "treasury-northcentralus.korenet.cloud"
+    vault: "vault-northcentralus.korenet.cloud"
+    settlement: "settlement-northcentralus.korenet.cloud"
+    openbanking: "openbanking-northcentralus.korenet.cloud"
+    bond: "bond-northcentralus.korenet.cloud"
+    crypto: "crypto-northcentralus.korenet.cloud"
+    one: "one-northcentralus.korenet.cloud"
+    globalmesh: "globalmesh-northcentralus.korenet.cloud"
+    governance: "governance-northcentralus.korenet.cloud"
+    compliance: "compliance-northcentralus.korenet.cloud"
+    security: "security-northcentralus.korenet.cloud"

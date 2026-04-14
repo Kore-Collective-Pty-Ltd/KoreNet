@@ -28,7 +28,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud"
-FABRIC_GRPC_URL = "fabric.korenet.com:443"
+FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 
 CITIBANK_DESTINATION = {
     "bank_name": "Citibank N.A.",
@@ -66,7 +66,7 @@ def get_production_auth_token():
 
         jwt_secret = os.getenv("JWT_SECRET", "default-dev-secret")
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",

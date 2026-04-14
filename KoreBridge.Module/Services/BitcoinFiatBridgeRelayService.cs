@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -157,22 +157,7 @@ namespace KoreBridge.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error initiating bridge transfer for Bitcoin TX {TxId}", request.BitcoinTxId);
-
-                await _auditTrail.LogAsync("BridgeTransferFailed", new
-                {
-                    transferId,
-                    bitcoinTxId = request.BitcoinTxId,
-                    error = ex.Message,
-                    processingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                });
-
-                return new BridgeTransferResult
-                {
-                    TransferId = transferId,
-                    Success = false,
-                    Message = $"Bridge transfer failed: {ex.Message}",
-                    ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                };
+                throw;
             }
         }
 

@@ -17,7 +17,7 @@ namespace KoreNet.Treasury.SA.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.3")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -48,8 +48,19 @@ namespace KoreNet.Treasury.SA.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("created_by");
 
-                    b.Property<int>("Rail")
-                        .HasColumnType("integer")
+                    b.Property<decimal>("InfinityFunds")
+                        .HasColumnType("numeric")
+                        .HasColumnName("infinity_funds");
+
+                    b.Property<string>("InfinitySourceAccount")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("infinity_source_account");
+
+                    b.Property<string>("Rail")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("rail");
 
                     b.Property<decimal>("Reserved")
@@ -59,6 +70,11 @@ namespace KoreNet.Treasury.SA.Infrastructure.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
+
+                    b.Property<string>("TreasuryAccountId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("treasury_account_id");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -102,8 +118,10 @@ namespace KoreNet.Treasury.SA.Infrastructure.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("evidence_json");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("status");
 
                     b.Property<Guid>("TenantId")

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -194,18 +194,7 @@ namespace Common.Fabric.GBCC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC HANDOVER: Critical failure in handover {HandoverId}", result.HandoverId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("GBCCHandoverFailed", new
-                {
-                    result.HandoverId,
-                    Error = ex.Message
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -304,9 +293,7 @@ namespace Common.Fabric.GBCC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC REVOKE: Critical failure in revoke {RevokeId}", result.RevokeId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                return result;
+                throw;
             }
         }
 

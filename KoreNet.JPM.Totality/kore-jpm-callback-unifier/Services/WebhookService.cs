@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -55,7 +55,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<WebhookResult> RegisterWebhookAsync(WebhookRegistration registration, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var webhookId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Registering webhook {WebhookId}: {Url}", webhookId, registration.Url);
 
             try
@@ -98,12 +98,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to register webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -126,7 +121,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var webhook = JsonSerializer.Deserialize<Webhook>(webhookJson!);
+                var webhook = JsonSerializer.Deserialize<Webhook>((string)webhookJson!);
                 return new WebhookResult
                 {
                     Success = true,
@@ -137,12 +132,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -190,12 +180,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -225,12 +210,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to delete webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -250,7 +230,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     var webhookJson = await db.StringGetAsync($"webhook:{webhookId}");
                     if (webhookJson.HasValue)
                     {
-                        var webhook = JsonSerializer.Deserialize<Webhook>(webhookJson!);
+                        var webhook = JsonSerializer.Deserialize<Webhook>((string)webhookJson!);
                         if (webhook != null)
                         {
                             summaries.Add(new WebhookSummary
@@ -277,7 +257,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<WebhookDeliveryResult> DeliverWebhookAsync(string webhookId, WebhookPayload payload, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var deliveryId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Delivering webhook {WebhookId}, delivery {DeliveryId}", webhookId, deliveryId);
 
             try
@@ -363,12 +343,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to deliver webhook {WebhookId}", webhookId);
-                return new WebhookDeliveryResult
-                {
-                    Success = false,
-                    DeliveryId = deliveryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -405,12 +380,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to test webhook {WebhookId}", webhookId);
-                return new WebhookTestResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -34,13 +34,15 @@ namespace KoreNet.API.Models
         public bool IncludeOmniVision { get; set; } = true;
 
         public bool IncludeBranding { get; set; } = true;
+
+        public bool IncludeQuantumHandshake { get; set; } = true;
     }
 
     public class ComprehensiveBankStatement
     {
         public string StatementId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; }
-        public string GeneratedBy { get; set; } = "KoreNet Open Banking Engine v77.7.7";
+        public string GeneratedBy { get; set; } = "KoreNet Open Banking Engine v7.7.7";
 
         public BankStatementAccountInfo Account { get; set; } = new();
         public BankStatementPeriod Period { get; set; } = new();
@@ -52,6 +54,7 @@ namespace KoreNet.API.Models
         public UvAuthenticationBlock UvAuthentication { get; set; } = new();
         public OmniVisionBlock OmniVision { get; set; } = new();
         public ExtendedAuthenticationBlock ExtendedAuthentication { get; set; } = new();
+        public QuantumHandshakeBlock QuantumHandshake { get; set; } = new();
 
         public BankStatementBranding Branding { get; set; } = new();
         public BankStatementCompliance Compliance { get; set; } = new();
@@ -216,7 +219,7 @@ namespace KoreNet.API.Models
         public string EntityName { get; set; } = "Kore Collective (Pty) Ltd";
         public string RegistrationNumber { get; set; } = "2020/118214/07";
         public string Platform { get; set; } = "KoreNet Open Banking Platform";
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public string BankBranding { get; set; } = string.Empty;
         public string StatementTitle { get; set; } = "Comprehensive Bank Statement";
         public string ConfidentialityNotice { get; set; } = "CONFIDENTIAL - This bank statement is generated via KoreNet Open Banking with sovereign-grade LICK authentication. Unauthorized access or distribution is strictly prohibited.";
@@ -252,5 +255,30 @@ namespace KoreNet.API.Models
         public List<string> AuthenticationVariantsUsed { get; set; } = new();
         public string BlockchainAnchorHash { get; set; } = string.Empty;
         public int RetentionDays { get; set; } = 2555;
+    }
+
+    public class QuantumHandshakeBlock
+    {
+        public bool Enabled { get; set; }
+        public DateTime Timestamp { get; set; }
+        public string HandshakeId { get; set; } = string.Empty;
+        public string PublicKey { get; set; } = string.Empty;
+        public string Algorithm { get; set; } = string.Empty;
+        public int KeyStrength { get; set; }
+        public string SharedSecretHash { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime ValidUntil { get; set; }
+        public List<QuantumHandshakeSession> Sessions { get; set; } = new();
+    }
+
+    public class QuantumHandshakeSession
+    {
+        public string SessionId { get; set; } = string.Empty;
+        public string SourceNode { get; set; } = string.Empty;
+        public string TargetNode { get; set; } = string.Empty;
+        public string Protocol { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public DateTime InitiatedAt { get; set; }
     }
 }

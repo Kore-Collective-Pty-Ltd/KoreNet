@@ -229,7 +229,7 @@ public class OutboxDispatcherWorker : BackgroundService
                             <tr><td><b>Subject</b></td><td>{System.Net.WebUtility.HtmlEncode(notification.Subject)}</td></tr>
                             <tr><td><b>Timestamp</b></td><td>{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC</td></tr>
                             </table>
-                            <p>{System.Net.WebUtility.HtmlEncode(notification.Body)}</p>
+                            <p>{System.Net.WebUtility.HtmlEncode(notification.Subject)}</p>
                             </body></html>"
                     },
                     toRecipients = new[]
@@ -343,7 +343,7 @@ public class OutboxDispatcherWorker : BackgroundService
                 notificationType = notification.NotificationType,
                 channel = notification.Channel,
                 subject = notification.Subject,
-                body = notification.Body,
+                body = notification.Subject,
                 timestamp = DateTime.UtcNow.ToString("o"),
                 source = "KoreNet.Sentinel"
             };

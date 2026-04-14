@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -25,6 +25,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Get Tier Definitions.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("tiers")]
     [Authorize(Roles = "core.read")]
     public async Task<ActionResult<TierDefinitionsResponse>> GetTierDefinitions()
@@ -67,7 +75,7 @@ public partial class OmniversalIntegrationController : ControllerBase
             return Ok(new TierDefinitionsResponse
             {
                 Success = true,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 Tiers = tiers,
                 Timestamp = DateTime.UtcNow
             });
@@ -75,11 +83,18 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving tier definitions");
-            await _auditTrail.LogAsync("Omniversal.GetTierDefinitions", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to retrieve tier definitions" });
+            throw;
         }
     }
 
+    /// <summary>
+    /// Get Capability Matrix.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("capabilities")]
     [Authorize(Roles = "core.read")]
     public async Task<ActionResult<CapabilityMatrixResponse>> GetCapabilityMatrix()
@@ -112,7 +127,7 @@ public partial class OmniversalIntegrationController : ControllerBase
             return Ok(new CapabilityMatrixResponse
             {
                 Success = true,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 Modules = modules,
                 TotalModules = modules.Count,
                 DeployedModules = modules.Count(m => m.Status == "Deployed"),
@@ -123,11 +138,19 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving capability matrix");
-            await _auditTrail.LogAsync("Omniversal.GetCapabilityMatrix", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to retrieve capability matrix" });
+            throw;
         }
     }
 
+    /// <summary>
+    /// Execute Vertical Slice.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-vertical-slice")]
     [Authorize(Roles = "settlement.execute,compliance.execute")]
     public async Task<ActionResult<VerticalSliceResponse>> ExecuteVerticalSlice([FromBody] VerticalSliceRequest request)
@@ -176,11 +199,18 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing vertical slice");
-            await _auditTrail.LogAsync("Omniversal.ExecuteVerticalSlice", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to execute vertical slice" });
+            throw;
         }
     }
 
+    /// <summary>
+    /// Get Integration Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health/integration-matrix")]
     [Authorize(Roles = "core.read")]
     public async Task<ActionResult<IntegrationHealthResponse>> GetIntegrationHealth()
@@ -206,7 +236,7 @@ public partial class OmniversalIntegrationController : ControllerBase
             return Ok(new IntegrationHealthResponse
             {
                 Success = true,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 Integrations = integrations,
                 HealthyCount = integrations.Count(i => i.Status == "Healthy"),
                 TotalCount = integrations.Count,
@@ -216,11 +246,19 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving integration health");
-            await _auditTrail.LogAsync("Omniversal.GetIntegrationHealth", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to retrieve integration health" });
+            throw;
         }
     }
 
+    /// <summary>
+    /// Execute Omniversal.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-omniversal")]
     [Authorize(Roles = "superadmin,governance.override,omniversal.full")]
     public async Task<ActionResult<OmniversalExecutionResponse>> ExecuteOmniversal([FromBody] OmniversalExecutionRequest request)
@@ -263,12 +301,20 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing omniversal operation");
-            await _auditTrail.LogAsync("Omniversal.ExecuteOmniversal", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to execute omniversal operation" });
+            throw;
         }
     }
 
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -276,6 +322,15 @@ public partial class OmniversalIntegrationController : ControllerBase
         return Ok(new { authenticated = true, variants = variants.Length, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -283,6 +338,15 @@ public partial class OmniversalIntegrationController : ControllerBase
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -290,12 +354,30 @@ public partial class OmniversalIntegrationController : ControllerBase
         return Ok(new { executed = true, operations = ops.Length, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
@@ -303,6 +385,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
 
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -311,12 +401,20 @@ public partial class OmniversalIntegrationController : ControllerBase
             {
                 service = "OmniversalIntegration",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -325,7 +423,7 @@ public partial class OmniversalIntegrationController : ControllerBase
             {
                 ready = true,
                 service = "OmniversalIntegration",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -338,6 +436,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -345,7 +451,7 @@ public partial class OmniversalIntegrationController : ControllerBase
             return Ok(new
             {
                 service = "OmniversalIntegration",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
@@ -360,7 +466,7 @@ public partial class OmniversalIntegrationController : ControllerBase
 public class TierDefinitionsResponse
 {
     public bool Success { get; set; }
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public Dictionary<string, TierInfo> Tiers { get; set; } = new();
     public DateTime Timestamp { get; set; }
 }
@@ -375,7 +481,7 @@ public class TierInfo
 public class CapabilityMatrixResponse
 {
     public bool Success { get; set; }
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public List<ModuleCapability> Modules { get; set; } = new();
     public int TotalModules { get; set; }
     public int DeployedModules { get; set; }
@@ -420,7 +526,7 @@ public class StageResult
 public class IntegrationHealthResponse
 {
     public bool Success { get; set; }
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public List<IntegrationHealth> Integrations { get; set; } = new();
     public int HealthyCount { get; set; }
     public int TotalCount { get; set; }

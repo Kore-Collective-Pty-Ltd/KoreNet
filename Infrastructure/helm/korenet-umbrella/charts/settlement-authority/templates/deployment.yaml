@@ -43,12 +43,85 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: korenet-topology-hydration
+            - configMapRef:
+                name: korenet-uv-hydration
+          {{- if .Values.envFrom }}
+            {{- toYaml .Values.envFrom | nindent 12 }}
+          {{- end }}
           {{- if .Values.env }}
           {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__ServiceBus
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
           {{- end }}
+          volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+            {{- if .Values.volumeMounts }}
+            {{- toYaml .Values.volumeMounts | nindent 12 }}
+            {{- end }}
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
@@ -67,3 +140,13 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
+        {{- if .Values.volumes }}
+        {{- toYaml .Values.volumes | nindent 8 }}
+        {{- end }}

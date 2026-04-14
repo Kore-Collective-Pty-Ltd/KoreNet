@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -98,23 +98,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error starting ledger watch for vault {VaultId}", request.VaultId);
-                
-                await _auditTrail.LogAsync("LedgerWatchStartFailed", new
-                {
-                    VaultId = request.VaultId,
-                    Error = ex.Message,
-                    CorrelationId = correlationId,
-                    Timestamp = DateTime.UtcNow
-                });
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = correlationId,
-                    Message = $"Failed to start ledger watch: {ex.Message}",
-                    CorrelationId = correlationId,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
         
@@ -169,23 +153,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error stopping ledger watch {WatchId}", watchId);
-                
-                await _auditTrail.LogAsync("LedgerWatchStopFailed", new
-                {
-                    WatchId = watchId,
-                    Error = ex.Message,
-                    CorrelationId = correlationId,
-                    Timestamp = DateTime.UtcNow
-                });
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = correlationId,
-                    Message = $"Failed to stop ledger watch: {ex.Message}",
-                    CorrelationId = correlationId,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
         
@@ -256,24 +224,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing ledger event {EventId}", request.EventId);
-                
-                await _auditTrail.LogAsync("LedgerEventProcessFailed", new
-                {
-                    EventId = request.EventId,
-                    WatchId = request.WatchId,
-                    Error = ex.Message,
-                    CorrelationId = correlationId,
-                    Timestamp = DateTime.UtcNow
-                });
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = correlationId,
-                    Message = $"Failed to process ledger event: {ex.Message}",
-                    CorrelationId = correlationId,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
     }

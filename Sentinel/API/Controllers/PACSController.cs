@@ -22,6 +22,15 @@ public class PACSController : ControllerBase
         _messageIngestor = messageIngestor;
     }
 
+    /// <summary>
+    /// Process PACS008.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("process-pacs008")]
     public async Task<IActionResult> ProcessPACS008([FromBody] PACSMessageRequest request)
     {
@@ -56,6 +65,15 @@ public class PACSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process PACS002.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("process-pacs002")]
     public async Task<IActionResult> ProcessPACS002([FromBody] PACSMessageRequest request)
     {
@@ -90,6 +108,15 @@ public class PACSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute PACS Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-transfer")]
     public async Task<IActionResult> ExecutePACSTransfer([FromBody] PACSTransferRequest request)
     {
@@ -109,6 +136,15 @@ public class PACSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Status Report.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status-report/{transactionId}")]
     public async Task<IActionResult> GetStatusReport(string transactionId)
     {

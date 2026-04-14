@@ -47,7 +47,7 @@ public sealed class GSSCOrchestratorService : IGSSCOrchestratorService
 
         return new GSSCHealthResponse(
             true,
-            "77.7.7",
+            "7.7.7",
             "GSSC",
             currentMode.Mode,
             currentSRI?.OverallScore ?? 0,

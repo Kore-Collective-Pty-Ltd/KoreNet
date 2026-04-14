@@ -30,6 +30,15 @@ namespace OmniView.Module.Controllers
             _reportService = reportService;
         }
 
+        /// <summary>
+        /// Get Omni View Dashboard.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("dashboard")]
         public async Task<ActionResult<VisibilityDashboard>> GetOmniViewDashboard(CancellationToken ct)
         {
@@ -38,6 +47,15 @@ namespace OmniView.Module.Controllers
             return Ok(dashboard);
         }
 
+        /// <summary>
+        /// Get Bank By Bank Dashboard.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("dashboard/banks")]
         public async Task<ActionResult<BankVisibilitySummary>> GetBankByBankDashboard(CancellationToken ct)
         {
@@ -46,6 +64,15 @@ namespace OmniView.Module.Controllers
             return Ok(summary);
         }
 
+        /// <summary>
+        /// Get Vault By Vault Dashboard.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("dashboard/vaults")]
         public async Task<ActionResult<VaultVisibilitySummary>> GetVaultByVaultDashboard(CancellationToken ct)
         {
@@ -54,6 +81,15 @@ namespace OmniView.Module.Controllers
             return Ok(summary);
         }
 
+        /// <summary>
+        /// Get KRPT Control Panel.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("krpt-control")]
         public async Task<ActionResult<List<KRPTTrigger>>> GetKRPTControlPanel(CancellationToken ct)
         {
@@ -62,6 +98,17 @@ namespace OmniView.Module.Controllers
             return Ok(triggers);
         }
 
+        /// <summary>
+        /// Execute KRPT Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="parameters">The parameters parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("krpt-control/{triggerId}/execute")]
         public async Task<ActionResult<bool>> ExecuteKRPTTrigger(
             string triggerId,
@@ -73,6 +120,15 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Active Alerts.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("alerts")]
         public async Task<ActionResult<List<OperatorAlert>>> GetActiveAlerts(CancellationToken ct)
         {
@@ -81,6 +137,17 @@ namespace OmniView.Module.Controllers
             return Ok(alerts);
         }
 
+        /// <summary>
+        /// Acknowledge Alert.
+        /// </summary>
+        /// <param name="alertId">The unique identifier.</param>
+        /// <param name="operatorId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("alerts/{alertId}/acknowledge")]
         public async Task<ActionResult<bool>> AcknowledgeAlert(
             string alertId,
@@ -92,6 +159,17 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Resolve Alert.
+        /// </summary>
+        /// <param name="alertId">The unique identifier.</param>
+        /// <param name="operatorId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("alerts/{alertId}/resolve")]
         public async Task<ActionResult<bool>> ResolveAlert(
             string alertId,
@@ -103,6 +181,15 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Console Summary.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("summary")]
         public async Task<ActionResult<ConsoleSummary>> GetConsoleSummary(CancellationToken ct)
         {
@@ -111,6 +198,15 @@ namespace OmniView.Module.Controllers
             return Ok(summary);
         }
 
+        /// <summary>
+        /// Refresh All Dashboards.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("refresh")]
         public async Task<ActionResult<bool>> RefreshAllDashboards(CancellationToken ct)
         {
@@ -119,6 +215,17 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Generate Compliance Report.
+        /// </summary>
+        /// <param name="fromDate">The date value.</param>
+        /// <param name="toDate">The date value.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("reports/compliance")]
         public async Task<ActionResult<OmniViewReport>> GenerateComplianceReport(
             [FromQuery] DateTime fromDate,
@@ -130,6 +237,17 @@ namespace OmniView.Module.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Generate Visibility Report.
+        /// </summary>
+        /// <param name="fromDate">The date value.</param>
+        /// <param name="toDate">The date value.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("reports/visibility")]
         public async Task<ActionResult<OmniViewReport>> GenerateVisibilityReport(
             [FromQuery] DateTime fromDate,
@@ -141,6 +259,17 @@ namespace OmniView.Module.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Generate Beneficiary Report.
+        /// </summary>
+        /// <param name="fromDate">The date value.</param>
+        /// <param name="toDate">The date value.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("reports/beneficiary")]
         public async Task<ActionResult<OmniViewReport>> GenerateBeneficiaryReport(
             [FromQuery] DateTime fromDate,
@@ -152,6 +281,14 @@ namespace OmniView.Module.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Generate Vault Bank Trace Report.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("reports/vault-bank-trace")]
         public async Task<ActionResult<OmniViewReport>> GenerateVaultBankTraceReport(
             [FromQuery] string vaultId,
@@ -165,6 +302,16 @@ namespace OmniView.Module.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Download Report Pdf.
+        /// </summary>
+        /// <param name="reportId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("reports/{reportId}/pdf")]
         public async Task<IActionResult> DownloadReportPdf(
             string reportId,

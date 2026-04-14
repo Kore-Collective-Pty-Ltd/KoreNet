@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 
 namespace SentinelMobileApp.Services;
@@ -134,11 +134,7 @@ public class MonitorService : IMonitorService
         }
         catch (Exception ex)
         {
-            return new MonitorConfigResult 
-            { 
-                Success = false, 
-                Message = $"Monitor configuration failed: {ex.Message}" 
-            };
+            throw;
         }
     }
 

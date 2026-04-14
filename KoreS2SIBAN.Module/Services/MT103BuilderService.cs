@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Common.Fabric.Compliance;
 using Common.Fabric.Logging;
 using KoreS2SIBAN.Module.Models;
@@ -101,11 +101,7 @@ public class MT103BuilderService : IMT103BuilderService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error building MT103 message");
-            return new MT103BuildResponse
-            {
-                Success = false,
-                Message = $"MT103 build failed: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -137,11 +133,7 @@ public class MT103BuilderService : IMT103BuilderService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error building MT103 from transfer request");
-            return new MT103BuildResponse
-            {
-                Success = false,
-                Message = $"MT103 build failed: {ex.Message}"
-            };
+            throw;
         }
     }
 }

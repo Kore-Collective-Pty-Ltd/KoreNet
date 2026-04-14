@@ -1,4 +1,4 @@
-using InspectorGadget.Module.Models;
+﻿using InspectorGadget.Module.Models;
 using Sentinel.Core.Services;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -55,16 +55,7 @@ Generate a technical report on cellular geolocation capabilities and limitations
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error analyzing cellular network data");
-            return new GeolocationResult
-            {
-                Success = false,
-                Latitude = 0,
-                Longitude = 0,
-                AccuracyMeters = 0,
-                LocationDescription = $"Analysis failed: {ex.Message}",
-                BaseStations = new List<string>(),
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 
@@ -105,16 +96,7 @@ Generate precision geolocation methodology report.";
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error performing triangulation analysis");
-            return new GeolocationResult
-            {
-                Success = false,
-                Latitude = 0,
-                Longitude = 0,
-                AccuracyMeters = 0,
-                LocationDescription = $"Triangulation failed: {ex.Message}",
-                BaseStations = baseStations.ToList(),
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 
@@ -144,16 +126,7 @@ Generate movement intelligence report.";
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error analyzing movement patterns");
-            return new[] { new GeolocationResult
-            {
-                Success = false,
-                Latitude = 0,
-                Longitude = 0,
-                AccuracyMeters = 0,
-                LocationDescription = $"Movement analysis failed: {ex.Message}",
-                BaseStations = new List<string>(),
-                Timestamp = DateTime.UtcNow
-            }};
+            throw;
         }
     }
 

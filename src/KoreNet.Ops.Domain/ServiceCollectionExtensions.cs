@@ -18,7 +18,14 @@ public static class ServiceCollectionExtensions
         services.Configure<ScorecardWeights>(configuration.GetSection(ScorecardWeights.SectionName));
 
         services.AddHttpClient<IKoreOrchestratorClient, KoreOrchestratorClient>();
-        services.AddSingleton<IConnectorTelemetryStore, InMemoryConnectorTelemetryStore>();
+        services.AddSingleton<IConnectorTelemetryStore>(sp =>
+        {
+            var connStr = configuration.GetConnectionString("TelemetryDb")
+                ?? Environment.GetEnvironmentVariable("TELEMETRY_DB_CONNECTION_STRING")
+                ?? throw new InvalidOperationException(
+                    "[PRODUCTION ENFORCEMENT] TelemetryDb connection string is required. No InMemory fallback allowed.");
+            return new PostgresConnectorTelemetryStore(connStr);
+        });
         services.AddTransient<IConnectorCertificationGate, ConnectorCertificationGate>();
         services.AddTransient<IConnectorScorecardEngine, ConnectorScorecardEngine>();
         services.AddTransient<IRollingSlaEngine, RollingSlaEngine>();

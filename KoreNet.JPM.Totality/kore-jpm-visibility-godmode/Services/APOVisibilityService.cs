@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -59,7 +59,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
                 if (stateJson.HasValue)
                 {
-                    var state = JsonSerializer.Deserialize<APOStateRecord>(stateJson!);
+                    var state = JsonSerializer.Deserialize<APOStateRecord>((string)stateJson!);
                     return new APOStateResult
                     {
                         Success = true,
@@ -86,12 +86,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get APO state for {TransactionId}", transactionId);
-                return new APOStateResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -169,12 +164,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get APO pipeline for {TransactionId}", transactionId);
-                return new APOPipelineResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -242,12 +232,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to transition APO state for {TransactionId}", transactionId);
-                return new APOTransitionResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -294,12 +279,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get APO metrics for {AccountId}", accountId);
-                return new APOMetricsResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -344,12 +324,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to forecast APO transitions for {TransactionId}", transactionId);
-                return new APOForecastResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

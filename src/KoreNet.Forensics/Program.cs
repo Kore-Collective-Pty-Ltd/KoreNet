@@ -18,9 +18,18 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KoreNet Forensics API",
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "Phase 4-5: Append-only forensic ledger and evidence bundle generation. Generates forensics-report.pdf, event-timeline.json, and hash-proof.txt."
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 builder.Services.AddGrpc();
@@ -36,7 +45,7 @@ builder.Services.AddHttpClient("FabricData", client =>
 {
     client.BaseAddress = new Uri(fabricDataUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Forensics/77.7.7");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Forensics/7.7.7");
 });
 
 builder.Services.AddSingleton<IForensicLedgerRepository>(sp =>
@@ -80,7 +89,7 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 app.MapGrpcReflectionService();
 
-app.Logger.LogInformation("KoreNet Forensics v77.7.7 starting...");
+app.Logger.LogInformation("KoreNet Forensics v7.7.7 starting...");
 app.Logger.LogInformation("Phase 4-5: Append-only forensic ledger and evidence bundle generation");
 app.Logger.LogInformation("Outputs: forensics-report.pdf, event-timeline.json, hash-proof.txt");
 

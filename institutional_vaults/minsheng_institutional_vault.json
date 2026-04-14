@@ -2,12 +2,24 @@
   "bank": {
     "name": "CHINA MINSHENG BANKING CORP., LTD. SUZHOU BRANCH",
     "address": "CMBC TOWER, HARMONY TIMES SQUARE, HUACHI STREET, SUZHOU INDUSTRIAL PARK SUZHOU, CHINA",
-    "swift": "MSBCCNBJ026"
+    "swift": "MSBCCNBJ026",
+    "country": "CN",
+    "jurisdiction": "CHINA"
   },
   "account": {
     "name": "GONGGU CAPITAL INTERNATIONAL ASSET MANAGEMENT CO., LTD.",
     "number": null,
     "currency": ["CNY", "USD", "EUR"]
+  },
+  "nostro_account": {
+    "bank_name": "CHINA MINSHENG BANKING CORP., LTD. SUZHOU BRANCH",
+    "swift_code": "MSBCCNBJ026",
+    "account_number": null,
+    "currencies": ["CNY", "USD", "EUR"],
+    "jurisdiction": "CHINA",
+    "nostro_reference": null,
+    "is_active": false,
+    "pending_activation_reason": "Account number not yet assigned by Minsheng"
   },
   "vault": {
     "type": "institutional",

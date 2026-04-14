@@ -31,6 +31,15 @@ public class BitcoinSwiftBridgeController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Process Bridge Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("process-bridge-transfer")]
     public async Task<IActionResult> ProcessBridgeTransfer([FromBody] BitcoinSwiftBridgeRequest request)
     {
@@ -123,6 +132,15 @@ public class BitcoinSwiftBridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate PACS008.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-pacs008")]
     public async Task<IActionResult> GeneratePACS008([FromBody] PACS008Request request)
     {
@@ -193,6 +211,15 @@ public class BitcoinSwiftBridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Bridge.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-bridge")]
     public async Task<IActionResult> ValidateBridge([FromBody] BridgeValidationRequest request)
     {
@@ -248,6 +275,14 @@ public class BitcoinSwiftBridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Pending Reconciliations.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("pending-reconciliations")]
     public async Task<IActionResult> GetPendingReconciliations()
     {
@@ -281,6 +316,15 @@ public class BitcoinSwiftBridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Reconcile Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("reconcile-transfer")]
     public async Task<IActionResult> ReconcileTransfer([FromBody] ReconciliationRequest request)
     {
@@ -361,16 +405,49 @@ public class ReconciliationRequest
     public string Uetr { get; set; } = string.Empty;
 }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "BitcoinSwiftBridge", timestamp = DateTime.UtcNow, version = "77.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "BitcoinSwiftBridge", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "BitcoinSwiftBridge", checks = new[] { "database", "cache", "messaging" } });
 
+    /// <summary>
+    /// Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "BitcoinSwiftBridge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    /// <summary>
+    /// Lick Authenticate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -378,6 +455,15 @@ public class ReconciliationRequest
         return Ok(new { authenticated = true, variants = variants.Length, service = "BitcoinSwiftBridge", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Uv Visibility.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
     public IActionResult UvVisibility([FromBody] object request)
     {
@@ -385,6 +471,15 @@ public class ReconciliationRequest
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BitcoinSwiftBridge", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
     public IActionResult GfoExecute([FromBody] object request)
     {
@@ -393,12 +488,30 @@ public class ReconciliationRequest
     }
 
 
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "BitcoinSwiftBridge", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
     public IActionResult OrchestratorExecute([FromBody] object request)
     {

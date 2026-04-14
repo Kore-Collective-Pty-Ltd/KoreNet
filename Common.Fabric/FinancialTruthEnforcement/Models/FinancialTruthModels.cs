@@ -1,5 +1,5 @@
 // FinancialTruthModels.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement
 // Invariant: No money exists unless it is survivable, settled, posted, reconciled, and legally owned
 
@@ -364,7 +364,7 @@ public class APOStateRequirements
 public class FinancialTruthState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     public DateTime AssessmentTimestamp { get; set; } = DateTime.UtcNow;
     
     public SettlementTruthStatus SettlementTruth { get; set; } = new();

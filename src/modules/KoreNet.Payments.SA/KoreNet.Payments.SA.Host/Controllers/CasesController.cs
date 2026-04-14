@@ -21,6 +21,16 @@ public sealed class CasesController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Create.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("create")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create([FromBody] CreateCaseRequest request, CancellationToken ct)
@@ -33,6 +43,16 @@ public sealed class CasesController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = result.Id }, new { result.Id, CaseType = result.CaseType.ToString(), Severity = result.Severity.ToString(), Status = result.Status.ToString() });
     }
 
+    /// <summary>
+    /// Get.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
@@ -42,6 +62,18 @@ public sealed class CasesController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Search.
+    /// </summary>
+    /// <param name="caseType">The type classification.</param>
+    /// <param name="status">The status value.</param>
+    /// <param name="severity">The severity parameter.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Search(
@@ -54,6 +86,16 @@ public sealed class CasesController : ControllerBase
         return Ok(new { Items = results, Total = results.Count, Limit = limit, Offset = offset });
     }
 
+    /// <summary>
+    /// Generate Evidence Pack.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{id:guid}/evidence-pack")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GenerateEvidencePack(Guid id, CancellationToken ct)
@@ -66,6 +108,16 @@ public sealed class CasesController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Escalate Bank Posting.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{id:guid}/escalate/bank-posting")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> EscalateBankPosting(Guid id, CancellationToken ct)

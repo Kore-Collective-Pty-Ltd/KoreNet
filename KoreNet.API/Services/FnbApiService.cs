@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 
 using System.Text.Json;
 
@@ -157,19 +157,8 @@ namespace KoreNet.API.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error during FNB vault to account transfer");
-
-                return new FnbTransferResult
-
-                {
-
-                    Success = false,
-
-                    Error = ex.Message
-
-                };
-
+                throw;
             }
 
         }
@@ -299,19 +288,8 @@ namespace KoreNet.API.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error during FNB account to account transfer");
-
-                return new FnbTransferResult
-
-                {
-
-                    Success = false,
-
-                    Error = ex.Message
-
-                };
-
+                throw;
             }
 
         }

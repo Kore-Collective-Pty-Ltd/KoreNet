@@ -13,7 +13,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -84,7 +94,7 @@ app.MapGrpcReflectionService();
 app.MapGet("/", () => new
 {
     service = "GlobalMesh.Module",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "PRODUCTION",
     mode = "MILITARY_GRADE",
     description = "Global mesh dashboard and topology visualization service"
@@ -95,25 +105,25 @@ app.MapGet("/", () => new
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "GlobalMesh", 
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "GlobalMesh", 
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "GlobalMesh", 
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "GlobalMesh", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -132,7 +142,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "GlobalMesh",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -141,7 +151,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "GlobalMesh",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -151,7 +161,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async ([FromServices] ILickSigner lickSigner, [FromServices] IAuditTrail auditTrail, HttpContext context) => {
+app.MapGet("/health/lick", async (ILickSigner lickSigner, IAuditTrail auditTrail, HttpContext context) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -193,7 +203,7 @@ app.MapGet("/health/lick", async ([FromServices] ILickSigner lickSigner, [FromSe
         authMessage,
         traceId,
         module = "GlobalMesh",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

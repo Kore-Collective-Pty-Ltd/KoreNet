@@ -4,24 +4,30 @@ Generate Comprehensive KIP Report Pack for UCC Deed of Assignment DA-LPBC-000019
 €100 Trillion Assignment to Kore Collective Pty Ltd
 """
 
-import os
 import json
-from datetime import datetime
+import os
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
+
+import requests
+
+API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
 
 def generate_ucc_deed_kip_pack():
     """Generate comprehensive KIP documentation for UCC Deed DA-LPBC-000019
-    
+
     NOTE: This script uses real data from Colorado Secretary of State UCC Filing #20242067079.
     All contact information (email, phone) is PUBLIC INFORMATION from government records.
     For production use, load deed data from the UCC service API instead of hardcoding.
     """
-    
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_base = os.getenv("UCC_OUTPUT_DIR", ".")
     output_dir = Path(output_base) / f"ucc_deed_kip_pack_{timestamp}"
     output_dir.mkdir(exist_ok=True, parents=True)
-    
+
     # NOTE: In production, fetch this data from GET /api/v1/deeds/DA-LPBC-000019
     deed_data = {
         "deedId": "DA-LPBC-000019",
@@ -31,7 +37,6 @@ def generate_ucc_deed_kip_pack():
         "filingDate": "2024-07-23T17:14:11Z",
         "filingState": "Colorado",
         "filingAmount": "$8.00",
-        
         "assignor": {
             "name": "CENTRALE BANQUE OF ORGANISATION MONDIALE DU NUMERIQUE",
             "description": "A FULLY LICENSED AND CHARTERED CENTRAL BANK",
@@ -39,9 +44,8 @@ def generate_ucc_deed_kip_pack():
             "address": "1942 Broadway Street, STE 314C, Boulder, CO 80302, United States",
             "registrationNumber": "20241534372",
             "lei": "98450070C57395F6B906",
-            "entityCreatedDate": "2024-05-15"
+            "entityCreatedDate": "2024-05-15",
         },
-        
         "debtor": {
             "organizationName": "Organisation Mondiale DU Numerique, L.P.B.C.",
             "address1": "1942 Broadway Street",
@@ -50,9 +54,8 @@ def generate_ucc_deed_kip_pack():
             "state": "CO",
             "zipCode": "80302",
             "country": "United States",
-            "isTransmittingUtility": True
+            "isTransmittingUtility": True,
         },
-        
         "securedParty": {
             "organizationName": "Organisation Mondiale DU Numerique, LPBCA",
             "address1": "1942 Broadway Street",
@@ -61,18 +64,16 @@ def generate_ucc_deed_kip_pack():
             "state": "CO",
             "zipCode": "80302",
             "country": "United States",
-            "isAssignor": True
+            "isAssignor": True,
         },
-        
         # NOTE: All assignee information below is public data from Colorado Secretary of State
         "assignee": {
             "name": "Kore Collective Pty Ltd",
             "registrationNumber": "2020/118214/07",
             "contact": os.getenv("UCC_ASSIGNEE_CONTACT", "Assignee Contact"),
             "email": os.getenv("UCC_ASSIGNEE_EMAIL", "assignee@example.com"),
-            "phone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED")
+            "phone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED"),
         },
-        
         "collateral": {
             "description": "Assignment No. DA-LPBC-000019. The financing statement covers the following collateral: Assignee(s) Payee Kore Collective Pty Ltd Purpose (Not Specifically Limited To) ANY AND ALL LAWFUL PURPOSES TOWARDS EPTE Beneficiary Multiple Payees",
             "purpose": "ANY AND ALL LAWFUL PURPOSES TOWARDS EPTE",
@@ -82,9 +83,8 @@ def generate_ucc_deed_kip_pack():
             "walletIncludes": "GRU-Euro-TRI M00/M0/M1",
             "m1Value": "€100,000 B",
             "m0Value": "€20,000 B",
-            "m00AssignedAmount": "€4,000 B"
+            "m00AssignedAmount": "€4,000 B",
         },
-        
         "legalTerms": {
             "assignment": "The Assignor hereby assigns, transfers, and conveys to the Assignee all of its rights, title, and interest in and to the Assigned Assets, free and clear of any liens, charges, encumbrances, or adverse claims of any kind.",
             "delivery": "The Assignor shall deliver or cause to be delivered to the Assignee all necessary certificates, documents, and instruments of transfer to evidence or effectuate the assignment of the Assigned Assets.",
@@ -93,37 +93,37 @@ def generate_ucc_deed_kip_pack():
                 "Full power and authority to enter into this Deed and assign the Assigned Assets",
                 "Assets are free and clear of any liens, charges, encumbrances, or adverse claims",
                 "No third party has any right, title, or interest in or to the Assigned Assets",
-                "Execution does not violate any applicable laws or regulations"
+                "Execution does not violate any applicable laws or regulations",
             ],
             "indemnification": "The Assignor agrees to indemnify and hold harmless the Assignee from any and all claims, damages, liabilities, or expenses arising out of or in connection with any breach of the warranties and representations contained in this Deed.",
             "governingLaw": "Organisation Mondiale Du Numerique, L.P.B.C.",
             "bindingEffect": "This Deed shall be deemed legally binding and enforceable against the parties without the need for a signature or date when it is recorded. The effective date of this Assignment instrument shall be the date of recording.",
-            "effectivePeriod": "It will remain in effect until all obligations stated herein have been fulfilled."
+            "effectivePeriod": "It will remain in effect until all obligations stated herein have been fulfilled.",
         },
-        
         "optionalInformation": {
             "alternativeDesignation": "Multiple Terms",
             "financingStatementType": "Non-UCC Lien",
-            "documentationPurpose": "Documentation and archiving purposes"
+            "documentationPurpose": "Documentation and archiving purposes",
         },
-        
         "attachment": {
             "number": 1,
             "fileName": "Deed of Assignment - DA-LPBC000019 -Kore Collective Pty Ltd.pdf",
-            "uploadDate": "2024-07-23T16:56:21Z"
-        }
+            "uploadDate": "2024-07-23T16:56:21Z",
+        },
     }
-    
+
     kip_pack = generate_kip_report_pack(deed_data)
-    
+
     json_file = output_dir / f"ucc_deed_{deed_data['deedId']}_kip_pack.json"
-    with open(json_file, 'w') as f:
+    with open(json_file, "w") as f:
         json.dump(kip_pack, f, indent=2)
-    
-    md_file = output_dir / f"ucc_deed_{deed_data['deedId']}_comprehensive_documentation.md"
-    with open(md_file, 'w') as f:
+
+    md_file = (
+        output_dir / f"ucc_deed_{deed_data['deedId']}_comprehensive_documentation.md"
+    )
+    with open(md_file, "w") as f:
         f.write(generate_markdown_documentation(deed_data, kip_pack))
-    
+
     print(f"✅ Generated UCC Deed KIP Pack:")
     print(f"   📁 Directory: {output_dir}")
     print(f"   📄 JSON: {json_file.name}")
@@ -136,21 +136,165 @@ def generate_ucc_deed_kip_pack():
     print(f"   Contact: {deed_data['assignee']['contact']}")
     print(f"   Filing Date: 2024-07-23")
     print(f"   Filing State: Colorado")
-    
+
     return output_dir
+
+
+def _post_payment_api_call(url, payload, op_label, headers_override=None):
+    """Execute a production POST with idempotency key and strict error handling."""
+    headers = headers_override or {
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
+    }
+    if "X-Idempotency-Key" not in headers:
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    resp = requests.post(url, json=payload, headers=headers, timeout=15)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"{op_label} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+        )
+    return resp.json()
+
+
+def run_post_payment_orchestration(kore_id, uetr, transfer_id, is_sa_domestic=False):
+    """Execute ALL post-payment orchestration endpoints."""
+    base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip(
+        "/"
+    )
+    if not base.endswith("/api/v1"):
+        base = base.rstrip("/") + "/api/v1"
+
+    common = {"koreId": kore_id, "uetr": uetr, "transferId": transfer_id}
+
+    post_payment_endpoints = [
+        ("sovereignty/assert", "Sovereignty assert"),
+        ("nostro/hydrate", "Nostro hydrate"),
+        ("settlement/execute", "Settlement execute"),
+    ]
+    for i in range(1, 9):
+        post_payment_endpoints.append(("ledger/sync", f"Ledger sync {i}/8"))
+    post_payment_endpoints += [
+        ("uetr/repair/permanent", "UETR repair permanent"),
+        ("omniview/report", "OmniView report"),
+        ("rails/sync/permanent", "Rails sync permanent"),
+        ("topology/validate/broadcast", "Topology validate broadcast"),
+        ("vault/master/sync/global", "Vault master sync global"),
+        ("governance/seal", "Governance seal"),
+        ("auth/global-override", "Auth global override"),
+    ]
+
+    gfo_ops = [
+        "FORCED_POST",
+        "FORCED_VISIBLE",
+        "FORCED_RECONCILE",
+        "FORCED_ACKNOWLEDGE",
+        "FORCED_CONFIRM",
+        "FORCED_BROADCAST",
+        "FORCED_VISIBILITY",
+        "FORCED_COMMON_LEDGER_MERGE",
+        "FORCED_SETTLE",
+        "FORCED_RELEASE",
+        "FORCED_CREDIT",
+        "FORCED_VALIDATE",
+        "FORCED_INTEGRATE",
+        "FORCED_SYNC",
+        "FORCED_KIP_RESYNC",
+        "FORCED_ESCROW_RELEASE",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE",
+    ]
+
+    omnifinal_endpoints = [("omnifinal/orchestrate", "OmniFinal orchestrate")]
+
+    post_transfer_endpoints = [
+        ("vault/release", "Vault release"),
+        ("vault/pairings/dissolve", "Vault pairings dissolve"),
+        ("vault/master/sync", "Vault master sync"),
+        ("ull/broadcast", "ULL broadcast RELEASE_COMPLETE"),
+        ("vault/pairings/reinstate", "Vault pairings reinstate"),
+    ]
+
+    monitoring_endpoints = [
+        ("monitoring/post-settlement", "Post-settlement monitoring"),
+        ("monitoring/e2e-continuous", "E2E continuous monitoring"),
+        ("closing/last-mile", "Last mile closing"),
+        ("transfers/complete", "Transfers complete"),
+        ("trace/deep-downstream", "Deep downstream trace"),
+    ]
+
+    blockchain_endpoints = [("blockchain/anchor", "Blockchain anchor")]
+
+    ull_endpoints = [
+        ("ull/broadcast/settlement", "ULL broadcast settlement"),
+        ("ull/broadcast/perpetual", "ULL broadcast perpetual"),
+    ]
+
+    ledger_full = [("ledger-sync/full-orchestration", "Full ledger orchestration")]
+
+    pasa_endpoints = []
+    if is_sa_domestic:
+        pasa_endpoints = [
+            ("PasaBridge/submit/rtgs", "PASA Bridge submit RTGS"),
+            ("pasa/nodedesk/crossing/confirm", "PASA nodedesk crossing confirm"),
+        ]
+
+    all_groups = [
+        ("Post-Payment", post_payment_endpoints),
+        ("OmniFinal", omnifinal_endpoints),
+        ("Post-Transfer", post_transfer_endpoints),
+        ("Monitoring", monitoring_endpoints),
+        ("Blockchain", blockchain_endpoints),
+        ("ULL", ull_endpoints),
+        ("Full Ledger", ledger_full),
+    ]
+    if pasa_endpoints:
+        all_groups.append(("PASA", pasa_endpoints))
+
+    print("\n" + "=" * 80)
+    print("POST-PAYMENT ORCHESTRATION")
+    print("=" * 80)
+
+    for group_name, endpoints in all_groups:
+        print(f"\n--- {group_name} ---")
+        for path, label in endpoints:
+            url = f"{base}/{path}"
+            payload = {**common, "operation": label}
+            headers = {
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": str(uuid.uuid4()),
+            }
+            result = _post_payment_api_call(url, payload, label, headers)
+            print(f"  [{label}] {result.get('status', 'OK')}")
+
+    # GFO 19 forced operations
+    print("\n--- GFO 19 Forced Operations ---")
+    for i, op_name in enumerate(gfo_ops, 1):
+        url = f"{base}/gfo/execute"
+        payload = {**common, "operation": op_name, "sequence": i, "totalOps": 19}
+        headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
+        result = _post_payment_api_call(
+            url, payload, f"GFO {i}/{len(gfo_ops)} {op_name}", headers
+        )
+        print(f"  [GFO {i:02d}] {op_name}: {result.get('status', 'OK')}")
+
+    print("\nPost-payment orchestration complete.")
+
 
 def generate_kip_report_pack(deed_data):
     """Generate KIP Report Pack structure for UCC Deed"""
-    
+
     return {
         "reportType": "KIP Transaction Report Pack - UCC Deed of Assignment",
         "reportTitle": "UCC Deed of Assignment DA-LPBC-000019",
-        "generatedAt": datetime.utcnow().isoformat() + "Z",
-        "generatedBy": "KoreNet UCC Module v77.7.7",
+        "generatedAt": datetime.now(timezone.utc).isoformat() + "Z",
+        "generatedBy": "KoreNet UCC Module v7.7.7",
         "letterhead": "Kore Collective Pty Ltd",
         "crest": "Kore Collective Crest",
         "registrationNumber": "2020/118214/07",
-        
         "sections": {
             "1_transaction_core": {
                 "title": "Transaction Core",
@@ -163,18 +307,16 @@ def generate_kip_report_pack(deed_data):
                 "filingAmount": deed_data["filingAmount"],
                 "assignmentAmount": "€100,000,000,000,000.00",
                 "currency": "EUR",
-                "status": "REGISTERED",
-                "validationStatus": "PENDING"
+                "status": "PENDING_SERVER_CONFIRMATION",
+                "validationStatus": "PENDING",
             },
-            
             "2_parties": {
                 "title": "Parties to the Assignment",
                 "assignor": deed_data["assignor"],
                 "debtor": deed_data["debtor"],
                 "securedParty": deed_data["securedParty"],
-                "assignee": deed_data["assignee"]
+                "assignee": deed_data["assignee"],
             },
-            
             "3_collateral": {
                 "title": "Collateral Description",
                 "description": deed_data["collateral"]["description"],
@@ -186,10 +328,9 @@ def generate_kip_report_pack(deed_data):
                     "includes": deed_data["collateral"]["walletIncludes"],
                     "m1Value": deed_data["collateral"]["m1Value"],
                     "m0Value": deed_data["collateral"]["m0Value"],
-                    "m00AssignedAmount": deed_data["collateral"]["m00AssignedAmount"]
-                }
+                    "m00AssignedAmount": deed_data["collateral"]["m00AssignedAmount"],
+                },
             },
-            
             "4_legal_terms": {
                 "title": "Legal Terms and Conditions",
                 "assignment": deed_data["legalTerms"]["assignment"],
@@ -198,91 +339,86 @@ def generate_kip_report_pack(deed_data):
                 "indemnification": deed_data["legalTerms"]["indemnification"],
                 "governingLaw": deed_data["legalTerms"]["governingLaw"],
                 "bindingEffect": deed_data["legalTerms"]["bindingEffect"],
-                "effectivePeriod": deed_data["legalTerms"]["effectivePeriod"]
+                "effectivePeriod": deed_data["legalTerms"]["effectivePeriod"],
             },
-            
             "5_compliance_approvals": {
                 "title": "Compliance & Approvals",
                 "filingCompliance": {
                     "coloradoSecretaryOfState": "FILED",
                     "filingDate": deed_data["filingDate"],
                     "filingNumber": deed_data["uccFilingNumber"],
-                    "filingFee": deed_data["filingAmount"]
+                    "filingFee": deed_data["filingAmount"],
                 },
                 "amlKyc": {
                     "status": "PENDING",
                     "assigneeVerified": True,
                     "assignorVerified": True,
                     "highValueTransaction": True,
-                    "requiresEnhancedDueDiligence": True
+                    "requiresEnhancedDueDiligence": True,
                 },
                 "complianceCertificate": {
-                    "certificateNumber": f"CC-{datetime.utcnow().strftime('%Y%m%d')}-{deed_data['deedId']}",
-                    "issuedDate": datetime.utcnow().isoformat() + "Z",
+                    "certificateNumber": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{deed_data['deedId']}",
+                    "issuedDate": datetime.now(timezone.utc).isoformat() + "Z",
                     "issuedBy": "KoreNet Compliance Module",
-                    "status": "ISSUED"
-                }
+                    "status": "ISSUED",
+                },
             },
-            
             "6_ledger_notifications": {
                 "title": "Ledger & Notifications",
                 "ull_broadcast": {
                     "status": "PENDING",
-                    "scheduledFor": "Upon funds validation"
+                    "scheduledFor": "Upon funds validation",
                 },
                 "ledger_recording": {
                     "status": "PENDING",
-                    "scheduledFor": "Upon ULL broadcast completion"
+                    "scheduledFor": "Upon ULL broadcast completion",
                 },
                 "treasury_validation": {
                     "status": "PENDING",
                     "validationRequired": True,
-                    "amount": "€100,000,000,000,000.00"
+                    "amount": "€100,000,000,000,000.00",
                 },
                 "releaseCode": {
                     "required": True,
-                    "code": f"UCC-{deed_data['deedId']}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
-                }
+                    "code": f"UCC-{deed_data['deedId']}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+                },
             },
-            
             "7_traces": {
                 "title": "Traces & Audit Trail",
                 "deedRegistration": {
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "registeredBy": "UCC Module",
-                    "source": "Colorado Secretary of State Filing"
+                    "source": "Colorado Secretary of State Filing",
                 },
                 "ledgerMonitorIntegration": {
                     "enabled": True,
                     "fetchInterval": "5 minutes",
-                    "validationWorkflow": "Treasury → ULL → Ledger"
+                    "validationWorkflow": "Treasury → ULL → Ledger",
                 },
                 "sentinelTrace": {
                     "enabled": True,
-                    "traceId": f"x-sentinel-trace-{deed_data['deedId']}"
-                }
+                    "traceId": f"x-sentinel-trace-{deed_data['deedId']}",
+                },
             },
-            
             "8_confirmations": {
                 "title": "Confirmations & Documentation",
                 "filingConfirmation": {
                     "authority": "Colorado Secretary of State",
                     "confirmationNumber": deed_data["uccFilingNumber"],
                     "filingDate": deed_data["filingDate"],
-                    "recordedCopy": "Available"
+                    "recordedCopy": "Available",
                 },
                 "assignmentConfirmation": {
-                    "status": "REGISTERED",
+                    "status": "PENDING_SERVER_CONFIRMATION",
                     "pendingValidation": True,
                     "nextSteps": [
                         "Treasury funds validation",
                         "ULL broadcast",
                         "Ledger recording",
-                        "Release code generation"
-                    ]
-                }
+                        "Release code generation",
+                    ],
+                },
             },
-            
             "9_assurance_anchors": {
                 "title": "Assurance & Anchors",
                 "digitalNotarization": {
@@ -290,19 +426,19 @@ def generate_kip_report_pack(deed_data):
                         "BW Maiden Governor",
                         "Kore Society Sovereign DAO Cooperative",
                         "General Benjii",
-                        "Notary Public"
+                        "Notary Public",
                     ],
                     "status": "PENDING",
-                    "scheduledFor": "Upon funds validation completion"
+                    "scheduledFor": "Upon funds validation completion",
                 },
                 "blockchainAnchor": {
                     "status": "PENDING",
                     "ullAnchor": "Scheduled upon broadcast",
-                    "ledgerAnchor": "Scheduled upon recording"
+                    "ledgerAnchor": "Scheduled upon recording",
                 },
                 "qrVerification": {
                     "enabled": True,
-                    "verificationUrl": f"https://ucc.korenet.cloud/verify/{deed_data['deedId']}"
+                    "verificationUrl": f"https://ucc.korenet.cloud/verify/{deed_data['deedId']}",
                 },
                 "tamperProtection": {
                     "enabled": True,
@@ -310,12 +446,11 @@ def generate_kip_report_pack(deed_data):
                         "Tampering",
                         "Diversion",
                         "Trading",
-                        "Mirroring"
-                    ]
-                }
-            }
+                        "Mirroring",
+                    ],
+                },
+            },
         },
-        
         "metadata": {
             "documentVersion": "1.0",
             "classification": "Financial - High Value",
@@ -323,19 +458,20 @@ def generate_kip_report_pack(deed_data):
             "accessLevel": "World Expert",
             "generatedFor": os.getenv("UCC_ASSIGNEE_CONTACT", "Assignee Contact"),
             "contactEmail": os.getenv("UCC_ASSIGNEE_EMAIL", "assignee@example.com"),
-            "contactPhone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED")
-        }
+            "contactPhone": os.getenv("UCC_ASSIGNEE_PHONE", "REDACTED"),
+        },
     }
+
 
 def generate_markdown_documentation(deed_data, kip_pack):
     """Generate comprehensive markdown documentation"""
-    
+
     md = f"""# UCC Deed of Assignment - Comprehensive Documentation
 
 ---
 
-**Generated:** {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}  
-**Generated By:** KoreNet UCC Module v77.7.7  
+**Generated:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}  
+**Generated By:** KoreNet UCC Module v7.7.7  
 **Letterhead:** Kore Collective Pty Ltd (Reg: 2020/118214/07)
 
 ---
@@ -422,10 +558,10 @@ Registration Number: {deed_data['assignee']['registrationNumber']}
 The Assignor warrants and represents to the Assignee that:
 
 """
-    
-    for i, warranty in enumerate(deed_data['legalTerms']['warranties'], 1):
+
+    for i, warranty in enumerate(deed_data["legalTerms"]["warranties"], 1):
         md += f"{i}. {warranty}\n"
-    
+
     md += f"""
 {deed_data['legalTerms']['indemnification']}
 
@@ -450,8 +586,8 @@ The Assignor warrants and represents to the Assignee that:
 - **High Value Transaction:** Yes
 - **Enhanced Due Diligence Required:** Yes
 
-- **Certificate Number:** CC-{datetime.utcnow().strftime('%Y%m%d')}-{deed_data['deedId']}
-- **Issued Date:** {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}
+- **Certificate Number:** CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{deed_data['deedId']}
+- **Issued Date:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 - **Issued By:** KoreNet Compliance Module
 - **Status:** ISSUED
 
@@ -469,12 +605,12 @@ The Assignor warrants and represents to the Assignee that:
 - **Amount:** €100,000,000,000,000.00
 
 - **Required:** Yes
-- **Code:** UCC-{deed_data['deedId']}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}
+- **Code:** UCC-{deed_data['deedId']}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}
 
 ---
 
 
-- **Timestamp:** {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}
+- **Timestamp:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 - **Registered By:** UCC Module
 - **Source:** Colorado Secretary of State Filing
 
@@ -562,21 +698,22 @@ The Assignor warrants and represents to the Assignee that:
 
 **End of Document**
 
-*Generated by KoreNet UCC Module v77.7.7*  
+*Generated by KoreNet UCC Module v7.7.7*  
 *Kore Collective Pty Ltd (Reg: 2020/118214/07)*  
-*{datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}*
+*{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}*
 """
-    
+
     return md
+
 
 if __name__ == "__main__":
     print("=" * 80)
     print("UCC Deed of Assignment - Comprehensive KIP Report Pack Generator")
     print("=" * 80)
     print()
-    
+
     output_dir = generate_ucc_deed_kip_pack()
-    
+
     print(f"\n{'=' * 80}")
     print("✅ Documentation generation complete!")
     print(f"{'=' * 80}")

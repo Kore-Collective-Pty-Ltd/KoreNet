@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -134,23 +134,7 @@ public class SovereignBiometricService : ISovereignBiometricService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Biometric enrollment failed for user: {UserId}", request.UserId);
-            
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "BIOMETRIC_ENROLLMENT",
-                ResourceId = "unknown",
-                UserId = request.UserId,
-                Success = false,
-                Type = "BiometricEnrollment",
-                Description = $"Failed biometric enrollment: {ex.Message}",
-                Component = "SovereignBiometricService"
-            });
-
-            return new BiometricEnrollmentResult
-            {
-                Success = false,
-                Message = $"Enrollment failed: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -209,25 +193,7 @@ public class SovereignBiometricService : ISovereignBiometricService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Biometric verification failed for user: {UserId}", request.UserId);
-            
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "BIOMETRIC_VERIFICATION",
-                ResourceId = "unknown",
-                UserId = request.UserId,
-                Success = false,
-                Type = "BiometricVerification",
-                Description = $"Verification error: {ex.Message}",
-                Component = "SovereignBiometricService"
-            });
-
-            return new BiometricVerificationResult
-            {
-                Verified = false,
-                Confidence = 0.0,
-                Reason = $"Verification failed: {ex.Message}",
-                SovereignId = null
-            };
+            throw;
         }
     }
 
@@ -449,11 +415,7 @@ public class SovereignBiometricService : ISovereignBiometricService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to revoke biometric enrollment: {SovereignId}", sovereignId);
-            return new VaultOperationResult
-            {
-                Success = false,
-                Message = $"Revocation failed: {ex.Message}"
-            };
+            throw;
         }
     }
 }

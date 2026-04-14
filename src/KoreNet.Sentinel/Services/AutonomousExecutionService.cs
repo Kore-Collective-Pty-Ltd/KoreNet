@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using KoreNet.Sentinel.Enums;
@@ -130,11 +130,7 @@ public class AutonomousExecutionService : IAutonomousExecutionService
         catch (Exception ex)
         {
             _logger.LogError(ex, "SENTINEL_AUTONOMOUS: Failed to execute autonomous actions for anomaly {AnomalyId}", anomalyId);
-
-            result.Success = false;
-            result.ErrorCode = "EXECUTION_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 
@@ -220,11 +216,7 @@ public class AutonomousExecutionService : IAutonomousExecutionService
         catch (Exception ex)
         {
             _logger.LogError(ex, "SENTINEL_AUTONOMOUS: Failed to auto-escalate anomaly {AnomalyId}", anomalyId);
-
-            result.Success = false;
-            result.ErrorCode = "ESCALATION_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 

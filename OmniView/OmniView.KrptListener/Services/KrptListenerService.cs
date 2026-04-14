@@ -103,6 +103,7 @@ namespace OmniView.KrptListener.Services
         {
             var messageBody = args.Message.Body.ToString();
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var correlationId = args.Message.CorrelationId ?? generatedId;
 
             _logger.LogInformation("Received KRPT message. CorrelationId: {CorrelationId}", correlationId);
 

@@ -20,7 +20,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v2", new OpenApiInfo
     {
         Title = "KoreNet JPM Gateway V2 - Totality Edition",
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "JPMorgan Chase Integration Gateway with OmniView God Mode and UV-LICK Sovereign Enforcement",
         Contact = new OpenApiContact
         {
@@ -28,6 +28,15 @@ builder.Services.AddSwaggerGen(c =>
             Email = "sovereign@korenet.cloud"
         }
     });
+
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme",
@@ -198,7 +207,7 @@ app.MapHealthChecks("/health/live");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Gateway V2 - Totality Edition",
-    version = "77.7.7",
+    version = "7.7.7",
     edition = "Omega Ultra Sovereign",
     features = new[]
     {

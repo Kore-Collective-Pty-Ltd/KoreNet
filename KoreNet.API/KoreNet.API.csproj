@@ -4,6 +4,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>896d56a1-8a87-41f7-b3a5-4b3888c69bcc</UserSecretsId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Handlers/MorrisonHandler.cs" />
@@ -23,7 +25,6 @@
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.3" />
     <PackageReference Include="AspNetCore.HealthChecks.Npgsql" Version="8.*" />
     <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="8.*" />
-    <PackageReference Include="AspNetCore.HealthChecks.Rabbitmq" Version="8.*" />
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="8.*" />
     <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
     <PackageReference Include="QuestPDF" Version="2024.12.2" />
@@ -105,6 +106,10 @@
     <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj" />
     <ProjectReference Include="../KoreNet.Teams/KoreNet.Teams.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Application/KoreNet.Treasury.SA.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Core/KoreNet.Treasury.SA.Core.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj" />
+    <ProjectReference Include="../src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">

@@ -11,14 +11,15 @@ Transaction Details:
 - Amount: 80M USD to Iron Horse
 """
 
-import json
-import requests
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import os
-from datetime import datetime, timezone
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 
 class WellsFargoIronHorseResyncProcessor:
@@ -51,7 +52,13 @@ class WellsFargoIronHorseResyncProcessor:
     def get_production_token(self):
         """Get production authentication token"""
         try:
-            jwt_secret = os.getenv("JWT_SECRET", "fallback-secret-key")
+            jwt_secret = os.environ.get("JWT_SECRET")
+
+            if not jwt_secret:
+
+                raise RuntimeError(
+                    "Production enforcement: JWT_SECRET env var is required. No fallback keys allowed."
+                )
 
             payload = {
                 "sub": "wells-fargo-resync",

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -171,12 +171,7 @@ namespace KoreVault.CreditReconciliation.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify ledger for {TransactionId}", transactionId);
-                return new VerificationResult
-                {
-                    Success = false,
-                    Message = $"Verification failed: {ex.Message}",
-                    TransactionId = transactionId
-                };
+                throw;
             }
         }
 

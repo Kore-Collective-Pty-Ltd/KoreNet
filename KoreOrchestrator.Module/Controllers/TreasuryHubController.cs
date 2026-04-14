@@ -26,6 +26,16 @@ public class TreasuryHubController : ControllerBase
         _treasuryHubService = treasuryHubService;
     }
 
+    /// <summary>
+    /// Execute Treasury Operation.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ExecuteTreasuryOperation(
         [FromBody] TreasuryHubOrchestrationRequest request,
@@ -46,6 +56,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Allocate Funds.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("allocate")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> AllocateFunds(
         [FromBody] TreasuryAllocationRequest request,
@@ -66,6 +86,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Multi Vault Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("multi-vault-transfer")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ExecuteMultiVaultTransfer(
         [FromBody] MultiVaultTransferRequest request,
@@ -86,6 +116,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Manage Liquidity Pool.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("liquidity-pool")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ManageLiquidityPool(
         [FromBody] LiquidityPoolManagementRequest request,
@@ -106,6 +146,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Escrow Settlement.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("escrow-settlement")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ExecuteEscrowSettlement(
         [FromBody] EscrowSettlementRequest request,
@@ -126,6 +176,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Reserve Operation.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("reserve-operation")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ProcessReserveOperation(
         [FromBody] ReserveOperationRequest request,
@@ -146,6 +206,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate Treasury Report.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-report")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> GenerateTreasuryReport(
         [FromBody] TreasuryReportGenerationRequest request,
@@ -166,6 +236,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Treasury Compliance.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-compliance")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ValidateTreasuryCompliance(
         [FromBody] TreasuryComplianceValidationRequest request,
@@ -186,6 +266,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Sync With Master Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sync-master-vault")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> SyncWithMasterVault(
         [FromBody] TreasurySyncRequest request,
@@ -206,6 +296,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Broadcast To ULL.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast-ull")]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> BroadcastToULL(
         [FromBody] ULLBroadcastRequest request,
@@ -233,6 +333,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Aggregated Balance.
+    /// </summary>
+    /// <param name="treasuryId">The unique identifier.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/{treasuryId}")]
     public async Task<ActionResult<TreasuryHubBalanceResponse>> GetAggregatedBalance(
         string treasuryId,
@@ -252,6 +362,15 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Treasury Hub Health.
+    /// </summary>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public async Task<ActionResult<TreasuryHubHealthResponse>> GetTreasuryHubHealth(CancellationToken cancellationToken)
@@ -268,6 +387,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Treasury Operation Auto Approve.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("auto-approve/execute")]
     [AllowAnonymous]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ExecuteTreasuryOperationAutoApprove(
@@ -290,6 +419,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Allocate Funds Auto Approve.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("auto-approve/allocate")]
     [AllowAnonymous]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> AllocateFundsAutoApprove(
@@ -312,6 +451,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Multi Vault Transfer Auto Approve.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("auto-approve/multi-vault-transfer")]
     [AllowAnonymous]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ExecuteMultiVaultTransferAutoApprove(
@@ -334,6 +483,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Escrow Settlement Auto Approve.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("auto-approve/escrow-settlement")]
     [AllowAnonymous]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ExecuteEscrowSettlementAutoApprove(
@@ -356,6 +515,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Reserve Operation Auto Approve.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("auto-approve/reserve-operation")]
     [AllowAnonymous]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ProcessReserveOperationAutoApprove(
@@ -378,6 +547,16 @@ public class TreasuryHubController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Manage Liquidity Pool Auto Approve.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("auto-approve/liquidity-pool")]
     [AllowAnonymous]
     public async Task<ActionResult<TreasuryHubOrchestrationResponse>> ManageLiquidityPoolAutoApprove(

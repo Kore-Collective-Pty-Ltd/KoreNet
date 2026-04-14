@@ -13,7 +13,7 @@ namespace KoreNet.API.Services;
 /// from Sentinel, GBCC, KORS, and Genesis. No hardcoded stubs — all state is derived
 /// from actual running services registered in the DI container.
 /// Go-Live FAILS CLOSED if any service is unavailable or returns unhealthy state.
-/// Version 77.7.7 — Full production governance wiring.
+/// Version 7.7.7 — Full production governance wiring.
 /// </summary>
 public sealed class GovernanceStatusProvider : IGovernanceStatusProvider
 {

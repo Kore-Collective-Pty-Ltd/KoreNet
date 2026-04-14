@@ -18,7 +18,7 @@ echo ""
 echo "=== Checking AKS clusters for PostgreSQL ==="
 
 # Try the main cluster first
-for cluster in "akskoreneet" "akskoreneet-eastus"; do
+for cluster in "akskoreneet" "akskoreneet-australiaeast"; do
     echo ""
     echo "Checking cluster: $cluster in korenetprod..."
     az aks get-credentials --resource-group korenetprod --name "$cluster" --overwrite-existing 2>/dev/null || continue

@@ -23,7 +23,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_INTERNAL_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080/api"
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 
 TRANSFERS = [
     {

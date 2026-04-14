@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Gating;
 
@@ -246,13 +246,7 @@ public class ModeEnforcer : IModeEnforcer
         catch (Exception ex)
         {
             _logger.LogError(ex, "Action {ActionType} execution failed", actionType);
-            return new ExecutionResult
-            {
-                Success = false,
-                ActionId = decision?.ActionId,
-                Decision = decision,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 
@@ -303,13 +297,7 @@ public class ModeEnforcer : IModeEnforcer
         catch (Exception ex)
         {
             _logger.LogError(ex, "ACK failed for {ActionId}", actionId);
-            return new ExecutionResult
-            {
-                Success = false,
-                ActionId = actionId,
-                Decision = decision,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 

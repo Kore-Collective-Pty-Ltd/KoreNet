@@ -342,12 +342,12 @@ spec:
     metadata:
       labels:
         app: postpaymentreport
-        version: "77.7.7"
+        version: "7.7.7"
     spec:
       serviceAccountName: Korenet-deploy
       containers:
       - name: postpaymentreport
-        image: korenetsacr.azurecr.io/postpaymentreport:77.7.7
+        image: korenetsacr.azurecr.io/postpaymentreport:7.7.7
         ports:
         - containerPort: 50051
           name: grpc

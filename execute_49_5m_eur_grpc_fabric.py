@@ -16,7 +16,7 @@ import hmac
 import hashlib
 import uuid
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 
 import payments_pb2
 import payments_pb2_grpc
@@ -175,7 +175,7 @@ def execute_payment_via_grpc():
             "metadata": {
                 "execution_method": "gRPC Fabric with LICK Authentication",
                 "orchestration": "KoreOrchestrator + KoreRouter + Escrow",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "lick_authenticated": True
             }
         }

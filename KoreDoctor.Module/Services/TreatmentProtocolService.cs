@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
@@ -156,18 +156,7 @@ namespace KoreDoctor.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error executing treatment {treatmentPlan.TreatmentId}");
-
-                
-                return new TreatmentResult
-                {
-                    TreatmentId = treatmentPlan.TreatmentId,
-                    ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Status = "ERROR",
-                    Success = false,
-                    FailureReason = ex.Message,
-                    CompletedAt = DateTime.UtcNow,
-                    ExecutionTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                };
+                throw;
             }
         }
 
@@ -482,17 +471,7 @@ namespace KoreDoctor.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error executing treatment step {step.StepId}");
-
-                
-                return new TreatmentStepResult
-                {
-                    StepId = step.StepId,
-                    StartedAt = startTime,
-                    CompletedAt = DateTime.UtcNow,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    ExecutionTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                };
+                throw;
             }
         }
 

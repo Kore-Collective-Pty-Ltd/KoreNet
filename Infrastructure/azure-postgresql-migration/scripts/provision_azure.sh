@@ -27,7 +27,7 @@ DRY_RUN=false
 
 # Default values (override via config file or environment variables)
 RG_NAME="${RG_NAME:-korenet-pg-migration-rg}"
-LOCATION="${LOCATION:-eastus}"
+LOCATION="${LOCATION:-australiaeast}"
 PG_NAME="${PG_NAME:-korenet-pg-flex}"
 ADMIN_USER="${ADMIN_USER:-pgadmin}"
 ADMIN_PW="${ADMIN_PW:-}"

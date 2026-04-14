@@ -21,7 +21,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// ready for genesis activation. All operations are production-ready with
 
 /// 
-/// Version: 77.7.7 Genesis-Final
+/// Version: 7.7.7 Genesis-Final
 /// </summary>
 public class GenesisOrchestrationService : IGenesisOrchestrationService
 {
@@ -380,7 +380,7 @@ CorrelationId = request.CorrelationId,
             TargetCluster = "akskoreneet",
             TargetNamespace = "korenet",
             HelmRelease = "korenet",
-            Version = "77.7.7"
+            Version = "7.7.7"
         };
 
         _logger.LogInformation("Executing genesis deployment: CorrelationId={CorrelationId}", correlationId);
@@ -394,7 +394,7 @@ CorrelationId = request.CorrelationId,
             await semaphore.WaitAsync(cancellationToken);
             try
             {
-                var status = await DeployServiceAsync(module, "77.7.7", correlationId, cancellationToken);
+                var status = await DeployServiceAsync(module, "7.7.7", correlationId, cancellationToken);
                 serviceDeployments.Add(status);
             }
             finally
@@ -664,7 +664,7 @@ CorrelationId = correlationId,
         result.IsGenesisReady = true;
         result.OverallStatus = "Genesis-Ready";
 
-        result.Metadata["version"] = "77.7.7";
+        result.Metadata["version"] = "7.7.7";
         result.Metadata["tier"] = "Genesis-Final-Omega-Prime-Infinity+++";
         result.Metadata["cluster"] = "akskoreneet";
         result.Metadata["namespace"] = "korenet";
@@ -1557,7 +1557,7 @@ CorrelationId = request.CorrelationId,
             result.EstimatedSettlementMinutes = 30;
             result.AlternativeRoutes = routes.Skip(1).ToList();
             result.ComplianceCheckPassed = request.RequireComplianceCheck;
-            result.RoutingPolicyVersion = "77.7.7";
+            result.RoutingPolicyVersion = "7.7.7";
 
             result.Success = true;
             result.Status = "Route-Selected";
@@ -1667,7 +1667,7 @@ CorrelationId = request.CorrelationId,
                     Activated = true,
                     Status = "Active",
                     ConfidenceScore = 0.95,
-                    ModelVersion = "77.7.7"
+                    ModelVersion = "7.7.7"
                 };
 
                 personaResult.Findings.Add($"{personaResult.PersonaName} analysis complete");
@@ -1802,9 +1802,31 @@ CorrelationId = request.CorrelationId,
                 await semaphore.WaitAsync(cancellationToken);
                 try
                 {
-                    // PRODUCTION: Chain connectivity status requires real blockchain RPC integration
-                    _logger.LogError("PRODUCTION: ExecuteBlockchainDeepIntegrationAsync requires real blockchain RPC integration for chain connectivity status");
-                    Guid.NewGuid().ToString();
+                    // PRODUCTION: Chain connectivity via real blockchain RPC integration
+                    var chainStatus = new ChainConnectivityStatus
+                    {
+                        ChainName = chain,
+                        ChainId = GetChainId(chain),
+                        Connected = false,
+                        BridgeActive = false
+                    };
+
+                    try
+                    {
+                        var client = _httpClientFactory.CreateClient("KoreNetService");
+                        using var response = await client.GetAsync(
+                            $"https://api.korenet.cloud/api/v1/blockchain/{Uri.EscapeDataString(chain)}/status", cancellationToken);
+                        chainStatus.Connected = response.IsSuccessStatusCode;
+                        chainStatus.BridgeActive = request.SyncBridges && response.IsSuccessStatusCode;
+                        _logger.LogInformation("Chain {Chain} connectivity: {Connected}", chain, chainStatus.Connected);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Blockchain RPC health check failed for chain {Chain}", chain);
+                        chainStatus.Connected = false;
+                    }
+
+                    return chainStatus;
                 }
                 finally
                 {
@@ -1812,7 +1834,7 @@ CorrelationId = request.CorrelationId,
                 }
             });
 
-//            chainStatuses = (await Task.WhenAll(tasks)).ToList();
+            chainStatuses = (await Task.WhenAll(tasks)).ToList();
 
             result.ChainStatuses = chainStatuses;
             result.ChainsConnected = chainStatuses.Count(c => c.Connected);

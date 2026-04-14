@@ -14,7 +14,7 @@ echo ""
 
 NAMESPACE="korenet"
 REGISTRY="korenetsacr.azurecr.io"
-VERSION="77.7.7"
+VERSION="7.7.7"
 
 echo "🔐 Fetching production secrets..."
 JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || echo "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")

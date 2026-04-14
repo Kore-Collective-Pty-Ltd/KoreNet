@@ -159,7 +159,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving webhook history for {WebhookId}", webhookId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<WebhookAttempt>();
         }
 

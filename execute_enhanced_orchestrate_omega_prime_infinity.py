@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Enhanced Orchestrate - Omega-Omega-Prime-Infinity+++ Integration
-Version: 77.7.7
+Version: 7.7.7
 Classification: Celestial Sovereign Quantum Primeval Grandmaster World Expert Military Omega Ultra Prime Infinity+++
 
 This script provides comprehensive cross-integration of all KoreNet modules, services,
@@ -45,10 +45,10 @@ logger = logging.getLogger("KoreNet.EnhancedOrchestrate")
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_URL = os.getenv("KORENET_FABRIC_URL", "https://fabric.korenet.cloud")
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 BLOCKCHAIN_MODE = "PRODUCTION"
 BRIDGE_MODE = "production"
-VERSION = "77.7.7"
+VERSION = "7.7.7"
 
 class IntegrationLevel(Enum):
     """Integration capability levels"""

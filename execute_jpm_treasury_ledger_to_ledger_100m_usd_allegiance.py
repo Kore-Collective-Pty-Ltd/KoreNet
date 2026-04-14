@@ -39,7 +39,7 @@ This script implements:
 
 Author: Devin AI
 Date: 2025-12-16
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 Contract Reference: KORE-ZAH-JPM-001
 """
 
@@ -102,9 +102,9 @@ ROUTER_API_URL = os.environ.get("ROUTER_API_URL", f"{API_BASE_URL}/api/router")
 UV_API_URL = os.environ.get("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
-JWT_SECRET = os.environ.get("JWT_SECRET", os.environ.get("KORENET_JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("JWT_SECRET", os.environ.get("KORENET_JWT_SECRET"))
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

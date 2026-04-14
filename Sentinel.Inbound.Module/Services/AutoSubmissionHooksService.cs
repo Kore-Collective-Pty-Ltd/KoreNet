@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -261,11 +261,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to prepare submission kit for incident {IncidentId}", incidentId);
-            return new SubmissionKitResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -369,16 +365,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Submission failed for incident {IncidentId}", incidentId);
-
-            submission.Status = SubmissionStatus.Failed;
-            submission.LastError = ex.Message;
-            await _dbContext.SaveChangesAsync();
-
-            return new SubmissionKitResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

@@ -30,7 +30,7 @@ API_BASE_URL = "http://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 VAULT_ENDPOINT = f"{API_BASE_URL}/api/vault"
 
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_SECRET:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")

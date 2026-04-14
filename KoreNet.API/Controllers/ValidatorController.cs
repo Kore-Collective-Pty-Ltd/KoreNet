@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -35,6 +35,14 @@ namespace KoreNet.API.Controllers
             _blockchainService = blockchainService;
         }
 
+        /// <summary>
+        /// Get Validator Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         public async Task<IActionResult> GetValidatorHealth()
         {
@@ -67,16 +75,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error checking validator health",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Simple Validator Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health/simple")]
         public async Task<IActionResult> GetSimpleValidatorHealth()
         {
@@ -97,17 +108,20 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    healthy = false,
-                    message = "Error checking validator health",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
+        /// <summary>
+        /// Test Transaction.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("test-transaction")]
         public async Task<IActionResult> TestTransaction([FromBody] TestTransactionRequest request)
         {
@@ -168,27 +182,26 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new
-                    {
-                        success = false,
-                        error = $"Test transaction failed: {ex.Message}",
-                        network = request.Network,
-                        timestamp = DateTime.UtcNow
-                    });
+                    _logger.LogError(ex, "Operation failed.");
+                    throw;
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error executing test transaction",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
+        /// <summary>
+        /// Execute Tron Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("tron/transfer")]
         public async Task<IActionResult> ExecuteTronTransfer([FromBody] ValidatorTransferRequest request)
         {
@@ -285,27 +298,26 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new
-                    {
-                        success = false,
-                        error = $"Tron transfer failed: {ex.Message}",
-                        note = "No mock hashes generated - real blockchain execution required",
-                        timestamp = DateTime.UtcNow
-                    });
+                    _logger.LogError(ex, "Operation failed.");
+                    throw;
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error executing Tron transfer",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
+        /// <summary>
+        /// Execute Ethereum Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ethereum/transfer")]
         public async Task<IActionResult> ExecuteEthereumTransfer([FromBody] ValidatorTransferRequest request)
         {
@@ -436,28 +448,27 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new
-                    {
-                        success = false,
-                        error = $"Ethereum transfer failed: {ex.Message}",
-                        note = "No mock hashes generated - real blockchain execution required",
-                        timestamp = DateTime.UtcNow
-                    });
+                    _logger.LogError(ex, "Operation failed.");
+                    throw;
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error executing Ethereum transfer",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -465,6 +476,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "Validator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -472,6 +492,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Validator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -479,18 +508,44 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "Validator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Validator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Validator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -499,7 +554,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "Validator",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -511,6 +566,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -518,7 +581,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "Validator",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

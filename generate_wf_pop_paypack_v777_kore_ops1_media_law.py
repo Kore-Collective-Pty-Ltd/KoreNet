@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ============================================================================
- PAY PACK V77.7.7 — OFFICIAL WELLS FARGO PROOF OF PAYMENT
+ PAY PACK V7.7.7 — OFFICIAL WELLS FARGO PROOF OF PAYMENT
  KORE NATIONS BRANDING
  ============================================================================
  Transaction: ACH Direct Debit — USD 100,000,000.00
@@ -10,7 +10,7 @@
  Reference:  Kore Collective
  ============================================================================
  Retrieves POP from Wells Fargo ACH API v2 (production)
- Generates Pay Pack v77.7.7 PDF with Kore Nations branding
+ Generates Pay Pack v7.7.7 PDF with Kore Nations branding
  ============================================================================
 """
 
@@ -99,7 +99,7 @@ REFERENCE = "Kore Collective"
 
 # Wells Fargo ACH API
 WF_API_ENDPOINT = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
-WF_API_KEY = os.environ.get("WELLSFARGO_ACH_API_KEY", "")
+WF_API_KEY = os.environ.get("WELLSFARGO_ACH_API_KEY")
 
 # mTLS
 MTLS_CERT = os.environ.get(
@@ -540,7 +540,7 @@ def kore_nations_page_template(canvas_obj, doc_obj, tx_data=None):
 
     c.setFillColor(white)
     c.setFont("Helvetica-Bold", 7)
-    c.drawString(18 * mm, 8.5 * mm, "KORE NATION  |  CONFIDENTIAL  |  PAY PACK V77.7.7")
+    c.drawString(18 * mm, 8.5 * mm, "KORE NATION  |  CONFIDENTIAL  |  PAY PACK V7.7.7")
 
     uetr = (tx_data or {}).get("uetr", "")
     kore_id = (tx_data or {}).get("koreId", "")
@@ -673,7 +673,7 @@ def generate_blackscreen(pop_data: dict) -> str:
 
     # Header
     draw.text((20, y), "=" * 110, fill=gold, font=font_medium); y += 18
-    draw.text((20, y), "  KORE NATION  |  SOVEREIGN FINANCIAL INFRASTRUCTURE  |  PAY PACK V77.7.7", fill=cyan, font=font_large); y += 22
+    draw.text((20, y), "  KORE NATION  |  SOVEREIGN FINANCIAL INFRASTRUCTURE  |  PAY PACK V7.7.7", fill=cyan, font=font_large); y += 22
     draw.text((20, y), "  OFFICIAL WELLS FARGO PROOF OF PAYMENT — ACH DIRECT DEBIT", fill=amber, font=font_large); y += 22
     draw.text((20, y), "=" * 110, fill=gold, font=font_medium); y += 20
 
@@ -774,7 +774,7 @@ def generate_blackscreen(pop_data: dict) -> str:
     draw.text((20, height - 35), "=" * 110, fill=gold, font=font_medium)
     draw.text(
         (20, height - 18),
-        f"  KORE NATION | LICK: {LICK_PACK_SIG[:16].upper()} | AUTHORISED | {TIMESTAMP_DISPLAY} | Pay Pack v77.7.7",
+        f"  KORE NATION | LICK: {LICK_PACK_SIG[:16].upper()} | AUTHORISED | {TIMESTAMP_DISPLAY} | Pay Pack v7.7.7",
         fill=green, font=font_small,
     )
 
@@ -785,7 +785,7 @@ def generate_blackscreen(pop_data: dict) -> str:
 
 
 # ===========================================================================
-# PAY PACK V77.7.7 PDF GENERATOR — KORE NATIONS BRANDING
+# PAY PACK V7.7.7 PDF GENERATOR — KORE NATIONS BRANDING
 # ===========================================================================
 def generate_pop_pdf(pop_data: dict) -> str:
     if not REPORTLAB_AVAILABLE:
@@ -837,7 +837,7 @@ def generate_pop_pdf(pop_data: dict) -> str:
     # ===================================================================
     story.append(Spacer(1, 5 * mm))
     story.append(Paragraph("OFFICIAL PROOF OF PAYMENT", styles["KNTitle"]))
-    story.append(Paragraph("Wells Fargo ACH Direct Debit — Pay Pack v77.7.7", styles["KNSubtitle"]))
+    story.append(Paragraph("Wells Fargo ACH Direct Debit — Pay Pack v7.7.7", styles["KNSubtitle"]))
     story.append(Spacer(1, 3 * mm))
 
     cover_data = [
@@ -873,7 +873,7 @@ def generate_pop_pdf(pop_data: dict) -> str:
     story.append(table)
     story.append(Spacer(1, 3 * mm))
     story.append(Paragraph(f"POP Reference: {wfp.get('popReference', '')}", styles["KNSmall"]))
-    story.append(Paragraph(f"Generated: {TIMESTAMP_ISO} | KoreNet Omega Ultra v77.7.7", styles["KNSmall"]))
+    story.append(Paragraph(f"Generated: {TIMESTAMP_ISO} | KoreNet Omega Ultra v7.7.7", styles["KNSmall"]))
     story.append(PageBreak())
 
     # ===================================================================
@@ -1270,7 +1270,7 @@ def generate_pop_pdf(pop_data: dict) -> str:
 # ===========================================================================
 def main():
     print("=" * 80)
-    print("  KORE NATION — PAY PACK V77.7.7 — OFFICIAL WELLS FARGO POP")
+    print("  KORE NATION — PAY PACK V7.7.7 — OFFICIAL WELLS FARGO POP")
     print("  ACH Direct Debit: USD 100,000,000.00")
     print("  Kore ops1 -> Media Law Group IOLTA (2861998850)")
     print("  Reference: Kore Collective")
@@ -1297,14 +1297,14 @@ def main():
     print("\n[3/5] Generating blackscreen...")
     bs_path = generate_blackscreen(pop_data)
 
-    # 4. Generate Pay Pack v77.7.7 PDF
-    print("\n[4/5] Generating Pay Pack v77.7.7 PDF with Kore Nations branding...")
+    # 4. Generate Pay Pack v7.7.7 PDF
+    print("\n[4/5] Generating Pay Pack v7.7.7 PDF with Kore Nations branding...")
     pdf_path = generate_pop_pdf(pop_data)
 
     # 5. Generate manifest
     print("\n[5/5] Generating manifest...")
     manifest = {
-        "manifestVersion": "77.7.7",
+        "manifestVersion": "7.7.7",
         "documentType": "PROOF_OF_PAYMENT",
         "branding": "KORE NATION",
         "generatedAt": TIMESTAMP_ISO,
@@ -1360,7 +1360,7 @@ def main():
     print(f"  [OK] Manifest: {manifest_path}")
 
     print("\n" + "=" * 80)
-    print("  PAY PACK V77.7.7 GENERATION COMPLETE")
+    print("  PAY PACK V7.7.7 GENERATION COMPLETE")
     print(f"  Output directory: {OUTPUT_DIR}")
     print(f"  PDF:              {os.path.basename(pdf_path) if pdf_path else 'N/A'}")
     print(f"  Blackscreen:      {os.path.basename(bs_path) if bs_path else 'N/A'}")

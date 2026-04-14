@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -108,11 +108,7 @@ public class EvidenceBundleGeneratorService : IEvidenceBundleGeneratorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "FORENSICS: Failed to generate evidence bundle");
-
-            result.Success = false;
-            result.ErrorCode = "BUNDLE_GENERATION_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 

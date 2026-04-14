@@ -20,7 +20,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName }}
+      secretName: wildcardcloudcert
     {{- end }}
   {{- end }}
   rules:
@@ -62,7 +62,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName }}
+      secretName: wildcardcloudcert
     {{- end }}
   {{- end }}
   rules:

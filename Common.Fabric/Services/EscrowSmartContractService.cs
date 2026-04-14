@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -152,11 +152,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create escrow smart contract");
-                return new SmartContractEscrowCreationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -221,12 +217,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fund escrow {EscrowId}", escrowId);
-                return new EscrowFundingResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -286,12 +277,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify condition for escrow {EscrowId}", escrowId);
-                return new SmartContractEscrowConditionResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -351,12 +337,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify compliance for escrow {EscrowId}", escrowId);
-                return new EscrowComplianceResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -445,12 +426,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release escrow {EscrowId}", escrowId);
-                return new SmartContractEscrowReleaseResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

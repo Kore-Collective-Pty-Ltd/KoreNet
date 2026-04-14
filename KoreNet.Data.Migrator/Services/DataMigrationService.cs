@@ -308,9 +308,10 @@ public class DataMigrationService
             var result = await cmd.ExecuteScalarAsync(ct);
             return Convert.ToInt64(result);
         }
-        catch
+        catch (Exception ex)
         {
-            return 0;
+            _logger.LogError(ex, "Failed to get row count for table {TableName}", tableName);
+            throw;
         }
     }
 

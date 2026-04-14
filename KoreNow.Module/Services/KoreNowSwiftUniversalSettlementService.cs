@@ -1,5 +1,5 @@
-// KoreNowSwiftUniversalSettlementService.cs
-// Version 77.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
+﻿// KoreNowSwiftUniversalSettlementService.cs
+// Version 7.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
 // Parallel 15 Concurrency for all operations
 
 
@@ -19,7 +19,7 @@ namespace KoreNow.Module.Services
 {
     /// <summary>
     /// KoreNow SWIFT Universal Settlement Service Interface
-    /// Version 77.7.7 - Genesis Celestial Quantum State
+    /// Version 7.7.7 - Genesis Celestial Quantum State
     /// 
     /// Provides comprehensive SWIFT universal settlement for KoreNow real-time payment operations with:
     /// - 18 Global Settlement Rails integration
@@ -60,7 +60,7 @@ namespace KoreNow.Module.Services
         private readonly string _apiUrl;
 
         private const int PARALLEL_CONCURRENCY = 15;
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -253,10 +253,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KoreNow SWIFT settlement failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -310,14 +307,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KoreNow instant payment failed", koreId);
-                return new KoreNowInstantPaymentResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -402,14 +392,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KoreNow cross-chain transfer failed", koreId);
-                return new KoreNowCrossChainResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -461,14 +444,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KoreNow QR payment failed", koreId);
-                return new KoreNowQRPaymentResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -519,14 +495,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KoreNow recurring payment failed", koreId);
-                return new KoreNowRecurringPaymentResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

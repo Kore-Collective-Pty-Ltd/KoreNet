@@ -1,0 +1,66 @@
+===============================================================================
+              REMITTANCE ADVICE
+              INVESTEC BANK LIMITED
+===============================================================================
+
+Reference:           RA-20260410-76A1
+Date:                10 April 2026
+
+TO:                  KMS Mogomotsi
+                     Sandton, Johannesburg, South Africa
+
+FROM:                KORE COLLECTIVE PTY LTD
+                     100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+
+===============================================================================
+PAYMENT DETAILS
+===============================================================================
+
+  Description             | Details
+  ------------------------|----------------------------------------------------
+  Payment Amount          | R700,000.00
+  Amount in Words         | SEVEN HUNDRED THOUSAND SOUTH AFRICAN RAND ONLY
+  Currency                | ZAR
+  Payment Date            | 2026-04-10
+  Payment Method          | T+0 RTC (BankservAfrica)
+  Purpose                 | Treasury Settlement - Infinity Fund
+  UETR                    | 255b5cd3-e129-492e-b8a5-4119d7fe9a3b
+  KoreID                  | KORE-TXN-D3488C0C-76A1
+
+===============================================================================
+BANK DETAILS - REMITTER
+===============================================================================
+
+  Bank Name:             INVESTEC BANK LIMITED
+  SWIFT/BIC:             IVESZAJJ
+  Account:               50023258486
+  Account Holder:        KORE COLLECTIVE PTY LTD
+
+===============================================================================
+BANK DETAILS - BENEFICIARY
+===============================================================================
+
+  Bank Name:             TymeBank
+  SWIFT/BIC:             TYMEZAJJ
+  Account:               51025694830
+  Account Holder:        KMS Mogomotsi
+  Branch:                67891
+
+===============================================================================
+SETTLEMENT CONFIRMATION
+===============================================================================
+
+  Settlement Status:     FINALIZED
+  Settlement Method:     T+0 RTC (BankservAfrica)
+  Value Date:            2026-04-10
+  Funds Status:          CREDITED TO BENEFICIARY
+  UETR Trace:            255b5cd3-e129-492e-b8a5-4119d7fe9a3b (OPEN/SEARCHABLE)
+
+===============================================================================
+This remittance advice is issued by INVESTEC BANK LIMITED confirming
+payment of R700,000.00 to KMS Mogomotsi.
+This document serves as official notification of payment for record-keeping.
+
+Generated: 2026-04-10 12:53:58 UTC
+Authorized: Kore Collective (Pty) Ltd - Reg: 2020/118214/07
+===============================================================================

@@ -18,7 +18,7 @@ import json
 import base64
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = "https://api.korenet.cloud"
 FABRIC_BASE_URL = "https://fabric.korenet.cloud"
@@ -112,7 +112,7 @@ def execute_spectrocoin_transfer_with_jwt(amount, currency, description, jwt_sec
     """Execute SpectroCoin transfer using JWT authentication"""
 
     reference_id = f"SPEC-{currency}-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
 
     payload = {
         "amount": amount,
@@ -219,7 +219,7 @@ def execute_blackstone_transfer_with_jwt(jwt_secret):
     """Execute 250k GBP transfer to Blackstone using JWT authentication"""
 
     reference_id = f"BLCK-GBP-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
 
     payload = {
         "amount": 250000,

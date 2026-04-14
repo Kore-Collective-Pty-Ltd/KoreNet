@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -94,12 +94,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to post ledger entry {EntryId}", entryId);
-                return new LedgerEntryResult
-                {
-                    Success = false,
-                    EntryId = entryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -164,12 +159,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to post dual entry {DualEntryId}", dualEntryId);
-                return new DualEntryResult
-                {
-                    Success = false,
-                    DualEntryId = dualEntryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -188,7 +178,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     var entryJson = await db.StringGetAsync($"ledger:entry:{entryId}");
                     if (entryJson.HasValue)
                     {
-                        var entry = JsonSerializer.Deserialize<LedgerEntry>(entryJson!);
+                        var entry = JsonSerializer.Deserialize<LedgerEntry>((string)entryJson!);
                         if (entry != null)
                         {
                             if (query.FromDate.HasValue && entry.PostedAt < query.FromDate.Value) continue;
@@ -220,12 +210,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query ledger for account {AccountId}", query.AccountId);
-                return new LedgerQueryResult
-                {
-                    Success = false,
-                    AccountId = query.AccountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -241,7 +226,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
                 if (balanceJson.HasValue)
                 {
-                    var balance = JsonSerializer.Deserialize<AccountBalance>(balanceJson!);
+                    var balance = JsonSerializer.Deserialize<Models.AccountBalance>((string)balanceJson!);
                     return new LedgerBalanceResult
                     {
                         Success = true,
@@ -256,7 +241,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     Success = true,
                     AccountId = accountId,
                     Currency = currency,
-                    Balance = new AccountBalance
+                    Balance = new Models.AccountBalance
                     {
                         AccountId = accountId,
                         Currency = currency,
@@ -271,12 +256,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get balance for account {AccountId}", accountId);
-                return new LedgerBalanceResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -331,12 +311,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate statement {StatementId}", statementId);
-                return new LedgerStatementResult
-                {
-                    Success = false,
-                    StatementId = statementId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -384,12 +359,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to place hold {HoldId}", holdId);
-                return new LedgerHoldResult
-                {
-                    Success = false,
-                    HoldId = holdId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -412,7 +382,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     };
                 }
 
-                var hold = JsonSerializer.Deserialize<LedgerHold>(holdJson!);
+                var hold = JsonSerializer.Deserialize<LedgerHold>((string)holdJson!);
                 if (hold == null)
                 {
                     return new LedgerHoldResult
@@ -443,12 +413,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release hold {HoldId}", holdId);
-                return new LedgerHoldResult
-                {
-                    Success = false,
-                    HoldId = holdId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -467,7 +432,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     var entryJson = await db.StringGetAsync($"ledger:entry:{entryId}");
                     if (entryJson.HasValue)
                     {
-                        var entry = JsonSerializer.Deserialize<LedgerEntry>(entryJson!);
+                        var entry = JsonSerializer.Deserialize<LedgerEntry>((string)entryJson!);
                         if (entry != null)
                         {
                             entries.Add(entry);
@@ -491,8 +456,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
             var balanceJson = await db.StringGetAsync(balanceKey);
 
             var balance = balanceJson.HasValue
-                ? JsonSerializer.Deserialize<AccountBalance>(balanceJson!) ?? new AccountBalance()
-                : new AccountBalance { AccountId = accountId, Currency = currency };
+                ? JsonSerializer.Deserialize<Models.AccountBalance>((string)balanceJson!) ?? new Models.AccountBalance()
+                : new Models.AccountBalance { AccountId = accountId, Currency = currency };
 
             balance.TotalBalance += delta;
             balance.AvailableBalance = balance.TotalBalance - balance.HeldBalance - balance.PendingBalance;
@@ -508,8 +473,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
             var balanceJson = await db.StringGetAsync(balanceKey);
 
             var balance = balanceJson.HasValue
-                ? JsonSerializer.Deserialize<AccountBalance>(balanceJson!) ?? new AccountBalance()
-                : new AccountBalance { AccountId = accountId, Currency = currency };
+                ? JsonSerializer.Deserialize<Models.AccountBalance>((string)balanceJson!) ?? new Models.AccountBalance()
+                : new Models.AccountBalance { AccountId = accountId, Currency = currency };
 
             balance.HeldBalance += delta;
             balance.AvailableBalance = balance.TotalBalance - balance.HeldBalance - balance.PendingBalance;
@@ -536,6 +501,5 @@ namespace KoreNet.JPM.LedgerOracle.Services
         public decimal Balance { get; set; }
         public DateTime Date { get; set; }
         public string Currency { get; set; } = string.Empty;
-    }
     }
 }

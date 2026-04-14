@@ -14,7 +14,7 @@ public class AliePolicyEnforcementService : IAliePolicyEnforcementService
 {
     private readonly ILogger<AliePolicyEnforcementService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     public AliePolicyEnforcementService(
         ILogger<AliePolicyEnforcementService> logger,

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
@@ -159,12 +159,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge crypto exchange error: {OperationId}", operationId);
-                return new ValeBridgeTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -226,12 +221,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge card network error: {OperationId}", operationId);
-                return new ValeBridgeTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -292,12 +282,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge bank transfer error: {OperationId}", operationId);
-                return new ValeBridgeTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -359,12 +344,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge payment processor error: {OperationId}", operationId);
-                return new ValeBridgeTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -420,12 +400,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge external service error: {OperationId}", operationId);
-                return new ValeBridgeTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -479,13 +454,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge status check error");
-                return new ValeBridgeStatusResult
-                {
-                    Success = false,
-                    BridgeTransactionId = bridgeTransactionId,
-                    Status = "error",
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -536,12 +505,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge health check error");
-                return new ValeBridgeHealthResult
-                {
-                    Success = false,
-                    Status = "error",
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -595,12 +559,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vale bridge request execution error");
-                return new ValeBridgeTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
     }

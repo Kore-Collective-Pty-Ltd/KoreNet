@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,7 +16,7 @@ namespace Common.Fabric.Genesis.Forensics
 {
     /// <summary>
     /// Phase 5: Forensics & Immunity Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - Forensic ledger (append-only): Arrival timestamp, Posting timestamp, Internal movement detection
@@ -227,11 +227,7 @@ namespace Common.Fabric.Genesis.Forensics
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FORENSIC_LEDGER: Failed to create entry for transaction {TransactionId}", request.TransactionId);
-
-                result.Success = false;
-                result.ErrorCode = "ENTRY_CREATION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -417,11 +413,7 @@ namespace Common.Fabric.Genesis.Forensics
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EVIDENCE_BUNDLE: Failed to generate bundle for case {CaseReference}", request.CaseReference);
-
-                result.Success = false;
-                result.ErrorCode = "BUNDLE_GENERATION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Numerics;
@@ -110,21 +110,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("EthereumValidatorError", new
-                {
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace,
-                    toAddress,
-                    amount,
-                    currency,
-                    message = "Exception caught in CreateEthereumTransactionAsync"
-                });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
+                throw;
             }
         }
 
@@ -221,13 +207,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("EthereumValidatorValidationError", new { error = ex.Message, txHash });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = txHash
-                };
+                throw;
             }
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult

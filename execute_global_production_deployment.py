@@ -8,7 +8,7 @@ Deploys full KoreNet to global production with:
 - Full authority activation
 - gBCC launch and go-live
 
-Version: 77.7.7
+Version: 7.7.7
 """
 
 import os
@@ -18,7 +18,7 @@ import hashlib
 import hmac
 import time
 import base64
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, List, Optional
 
 # Configuration
@@ -102,12 +102,12 @@ class GlobalProductionDeployer:
     def __init__(self):
         self.lick = LICKAuthenticator(LICK_HMAC_KEY)
         self.ull = UniversalLiquidityIntegration()
-        self.deployment_id = f"GLOBAL-PROD-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        self.deployment_id = f"GLOBAL-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         self.results = {}
     
     def log(self, message: str, level: str = "INFO"):
         """Log deployment messages"""
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
         print(f"[{timestamp}] [{level}] {message}")
     
     def execute_phase_1_lick_authentication(self) -> Dict[str, Any]:
@@ -120,7 +120,7 @@ class GlobalProductionDeployer:
             "deployment_id": self.deployment_id,
             "action": "GLOBAL_PRODUCTION_ACTIVATION",
             "authority": "FULL",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         })
         
         signatures = self.lick.generate_all_variant_signatures(payload)
@@ -205,7 +205,7 @@ class GlobalProductionDeployer:
                 "mode": mode["name"],
                 "duration": mode["duration"],
                 "status": "ACTIVE",
-                "activated_at": datetime.utcnow().isoformat()
+                "activated_at": datetime.now(timezone.utc).isoformat()
             })
         
         return {
@@ -259,7 +259,7 @@ class GlobalProductionDeployer:
             "handover_complete": True,
             "handover_target": "KoreSocietySovereignDAOCooperative",
             "go_live": True,
-            "go_live_timestamp": datetime.utcnow().isoformat()
+            "go_live_timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     def execute_phase_7_broadcast(self) -> Dict[str, Any]:
@@ -292,7 +292,7 @@ class GlobalProductionDeployer:
         self.log("=" * 80)
         self.log("KORENET GLOBAL PRODUCTION DEPLOYMENT")
         self.log(f"Deployment ID: {self.deployment_id}")
-        self.log(f"Started: {datetime.utcnow().isoformat()}")
+        self.log(f"Started: {datetime.now(timezone.utc).isoformat()}")
         self.log("=" * 80)
         
         phases = [
@@ -320,7 +320,7 @@ class GlobalProductionDeployer:
         
         final_result = {
             "deployment_id": self.deployment_id,
-            "completed_at": datetime.utcnow().isoformat(),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
             "total_phases": len(phases),
             "successful_phases": successful_phases,
             "status": "SUCCESS" if successful_phases == len(phases) else "PARTIAL",
@@ -341,7 +341,7 @@ def main():
     """Main entry point"""
     print("\n" + "=" * 80)
     print("KORENET GLOBAL PRODUCTION DEPLOYMENT ORCHESTRATOR")
-    print("Version: 77.7.7 - Full Authority Mode")
+    print("Version: 7.7.7 - Full Authority Mode")
     print("=" * 80 + "\n")
     
     deployer = GlobalProductionDeployer()
@@ -352,7 +352,7 @@ def main():
     
     output_file = os.path.join(
         output_dir,
-        f"global_production_deployment_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        f"global_production_deployment_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     )
     
     with open(output_file, 'w') as f:

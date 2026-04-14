@@ -8,14 +8,14 @@ import json
 import time
 import requests
 import jwt as pyjwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 # Generate JWT token with Devin secrets JWT_SECRET
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 def generate_jwt_token():
     """Generate superadmin JWT token"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": "superadmin",
         "email": "bryan@korechain.cloud",

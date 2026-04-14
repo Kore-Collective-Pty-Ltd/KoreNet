@@ -24,7 +24,7 @@ import json
 import logging
 import argparse
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any, Optional, Set, Tuple
 from dataclasses import dataclass, asdict, field
 from enum import Enum
@@ -165,7 +165,7 @@ class ChangeOperation:
     target_id: str
     changes: Dict[str, Any]
     inverse_changes: Dict[str, Any]
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     applied: bool = False
     error: Optional[str] = None
 
@@ -202,7 +202,7 @@ class KoreNetAPIClient:
     def get_transactions(self, time_window_hours: int) -> List[Dict[str, Any]]:
         """Fetch transactions from KoreLedger within time window"""
         try:
-            cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
+            cutoff = datetime.now(timezone.utc) - timedelta(hours=time_window_hours)
             params = {
                 'from_date': cutoff.isoformat(),
                 'include_metadata': 'true'
@@ -232,7 +232,7 @@ class KoreNetAPIClient:
     def get_treasury_transfers(self, time_window_hours: int) -> List[Dict[str, Any]]:
         """Fetch transfers from KoreTreasury"""
         try:
-            cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
+            cutoff = datetime.now(timezone.utc) - timedelta(hours=time_window_hours)
             params = {'from_date': cutoff.isoformat()}
             response = self.session.get(
                 f'{self.base_url}/api/v1/treasury/transfers',
@@ -666,7 +666,7 @@ class ULLBroadcaster:
         
         payload = {
             'batch_id': batch_id,
-            'timestamp': datetime.utcnow().isoformat(),
+            'timestamp': datetime.now(timezone.utc).isoformat(),
             'operation': 'GLOBAL_DEAL_REALIGNMENT',
             'deal_count': len(deals),
             'deals': [
@@ -914,13 +914,13 @@ class GlobalDealRealignmentSystem:
         """Generate comprehensive output reports"""
         
         os.makedirs(self.params.output_dir, exist_ok=True)
-        timestamp = datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+        timestamp = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
         batch_dir = os.path.join(self.params.output_dir, f"{self.batch_id}_{timestamp}")
         os.makedirs(batch_dir, exist_ok=True)
         
         result = RealignmentResult(
             batch_id=self.batch_id,
-            execution_timestamp=datetime.utcnow(),
+            execution_timestamp=datetime.now(timezone.utc),
             mode='dry_run' if self.params.dry_run else 'live',
             parameters=self.params,
             statistics=self.stats,
@@ -963,7 +963,7 @@ class GlobalDealRealignmentSystem:
         with open(summary_file, 'w') as f:
             summary = {
                 'batch_id': self.batch_id,
-                'execution_timestamp': datetime.utcnow().isoformat(),
+                'execution_timestamp': datetime.now(timezone.utc).isoformat(),
                 'mode': 'dry_run' if self.params.dry_run else 'live',
                 'parameters': asdict(self.params),
                 'statistics': self.stats,
@@ -992,7 +992,7 @@ def main():
     args = parser.parse_args()
     
     api_url = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
-    api_token = os.getenv('KORENET_API_TOKEN', os.getenv('JWT_BEARER', ''))
+    api_token = os.getenv('KORENET_API_TOKEN', os.getenv('JWT_BEARER'))
     
     if not api_token:
         logger.error("KORENET_API_TOKEN or JWT_BEARER environment variable required")

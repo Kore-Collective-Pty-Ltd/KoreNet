@@ -46,7 +46,7 @@ import requests
 
 # KoreNet Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_API_URL = "https://fabric.korenet.com:443"
+FABRIC_API_URL = "https://fabric.korenet.cloud:443"
 
 # Try to import reportlab for PDF generation
 try:
@@ -148,7 +148,7 @@ KORENET_SERVER = {
     "server_id": "KORENET-PROD-001",
     "server_hostname": "korenet.cloud",
     "server_signature": "KORE-SIG-7777777777",
-    "server_version": "77.7.7",
+    "server_version": "7.7.7",
     "server_type": "KoreNet Omega Ultra Prime Settlement Node",
     "server_region": "Global Multi-Region",
     "server_status": "PRODUCTION_ACTIVE"
@@ -286,7 +286,7 @@ def transmit_to_korenet_api(
     
     # Prepare headers with all LICK variants
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_signature,

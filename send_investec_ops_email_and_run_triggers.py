@@ -26,9 +26,9 @@ try:
     AZURE_SP = json.loads(_AZURE_SP_RAW)
 except (json.JSONDecodeError, TypeError):
     AZURE_SP = {}
-TENANT_ID = AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-CLIENT_ID = AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-CLIENT_SECRET = AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+TENANT_ID = AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+CLIENT_ID = AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+CLIENT_SECRET = AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
 # Email configuration
 FROM_EMAIL = "ops@korenet.cloud"  # M365 mailbox as per user notes

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -248,13 +248,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Muntaha full deposit lifecycle error");
-                return new MuntahaDepositResult
-                {
-                    Success = false,
-                    KoreId = koreId,
-                    Uetr = uetr,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -318,11 +312,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Muntaha record receipt error");
-                return new MuntahaReceiptResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -392,14 +382,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Muntaha {Stage} error", stage);
-                return new MuntahaStageResult
-                {
-                    Success = false,
-                    Operation = stage,
-                    Uetr = uetr,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -443,12 +426,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Muntaha balance check error");
-                return new MuntahaBalanceResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -506,13 +484,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Muntaha entry status error");
-                return new MuntahaEntryStatusResult
-                {
-                    Success = false,
-                    Uetr = uetr,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
     }

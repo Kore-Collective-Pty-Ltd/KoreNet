@@ -280,7 +280,7 @@ KAIROS_PAYMENTS = [
 # AUTHENTICATION & CRYPTO
 # ============================================================================
 def get_hmac_key() -> bytes:
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         return key.encode()
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
@@ -765,10 +765,10 @@ def build_mt103(ctx: PaymentContext) -> str:
 
 
 # ============================================================================
-# PDF GENERATION - COMPREHENSIVE PAY PACK v77.7.7
+# PDF GENERATION - COMPREHENSIVE PAY PACK v7.7.7
 # ============================================================================
 def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, Any]) -> str:
-    """Generate comprehensive Pay Pack PDF v77.7.7 with force post confirmation."""
+    """Generate comprehensive Pay Pack PDF v7.7.7 with force post confirmation."""
 
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
     time_str = TIMESTAMP.strftime("%H:%M:%S")
@@ -861,7 +861,7 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     story = []
 
     # ──────────── PAGE 1: COVER ────────────
-    story.append(Paragraph("PAY PACK PDF v77.7.7 - KIP RESYNC + FORCE LOCAL POST", section_style))
+    story.append(Paragraph("PAY PACK PDF v7.7.7 - KIP RESYNC + FORCE LOCAL POST", section_style))
     story.append(Paragraph(f"SENDER BRANDED: {ctx.source_bank.upper()}", body_style))
     story.append(Spacer(1, 3 * mm))
     # UETR banner
@@ -1600,9 +1600,9 @@ def main():
             f.write(build_mt103(ctx))
         logger.info(f"MT103 saved: {mt103_path}")
 
-        # Generate Pay Pack PDF v77.7.7
+        # Generate Pay Pack PDF v7.7.7
         pdf_path = generate_pay_pack_pdf(ctx, results)
-        logger.info(f"Pay Pack PDF v77.7.7: {pdf_path}")
+        logger.info(f"Pay Pack PDF v7.7.7: {pdf_path}")
 
         # Save JSON results
         json_path = str(OUTPUT_DIR / f"RESULTS_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json")

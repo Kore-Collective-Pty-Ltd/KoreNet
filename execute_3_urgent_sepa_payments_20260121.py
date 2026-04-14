@@ -43,11 +43,11 @@ except ImportError:
     print("Warning: reportlab not available, PDF generation will be skipped")
 
 # Configuration from environment
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 WISE_API_BASE = "https://api.transferwise.com"
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 # Transfer Configuration
 VALUE_DATE = datetime.now(timezone.utc).strftime("%Y%m%d")

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -287,10 +287,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL FORCE RELEASE failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -358,10 +355,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL FORCE FINAL RELEASE failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -434,10 +428,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Master vault sync failed for {KoreId}", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -500,10 +491,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ULL broadcast failed for {KoreId}", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -609,11 +597,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to release vault {VaultId}", vault.VaultId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -656,11 +641,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to dissolve pairings");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -702,11 +684,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to reinstate pairings");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -751,11 +730,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to conclude escrow contract");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -801,11 +777,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to verify available balance");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -849,11 +822,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to mark funds spendable");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -898,11 +868,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to execute final ULL sync");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1157,10 +1124,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL OVERRIDE AUTH/ACK failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1303,10 +1267,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL LIFT INVISIBILITY BLANK failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1403,10 +1364,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL RELEASE TO BENEFICIARY LEDGER failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1477,11 +1435,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Beneficiary credit failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1521,11 +1476,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Beneficiary ledger update failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1563,11 +1515,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Settlement reconciliation failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1605,11 +1554,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "ULL smart contract sync failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1647,11 +1593,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Governance ledger record failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1690,11 +1633,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Compliance ledger record failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1829,10 +1769,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL FINAL RELEASE WORKFLOW failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1957,10 +1894,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "US BANK LEDGER MERGE SYNC failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -2006,11 +1940,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Bank ledger sync failed for {BankName}", bankName);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -2050,11 +1981,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "US bank ledger merge failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -2178,10 +2106,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL SYNC WITH MASTER VAULT failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

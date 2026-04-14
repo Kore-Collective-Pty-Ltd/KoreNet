@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
@@ -24,6 +24,15 @@ public class KoreNetController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Validate Formula.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     [AllowAnonymous]
     public async Task<IActionResult> ValidateFormula([FromBody] FormulaValidationRequest request)
@@ -69,26 +78,19 @@ public class KoreNetController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error validating KoreNet formula");
-            
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "ValidateFormula",
-                ResourceId = request.CircuitId,
-                UserId = User?.Identity?.Name ?? "anonymous",
-                Success = false,
-                Type = "FormulaValidation",
-                Description = $"KoreNet formula validation failed: {ex.Message}",
-                Component = "KoreNetController",
-                ComplianceLevel = "ZKP",
-                IsImmutable = true,
-                RequiresBlockchainAnchor = true,
-                Duration = DateTime.UtcNow - startTime
-            });
-
-            return StatusCode(500, new { error = "Validation failed", details = ex.Message });
+            throw;
         }
     }
 
+    /// <summary>
+    /// Execute Formula.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("internal/execute")]
     [Authorize(Policy = "HSM-MFA")]
     public async Task<IActionResult> ExecuteFormula([FromBody] FormulaExecutionRequest request)
@@ -133,23 +135,7 @@ public class KoreNetController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing KoreNet formula");
-            
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "ExecuteFormula",
-                ResourceId = request.FormulaId,
-                UserId = User?.Identity?.Name ?? "system",
-                Success = false,
-                Type = "FormulaExecution",
-                Description = $"KoreNet formula execution failed: {ex.Message}",
-                Component = "KoreNetController",
-                ComplianceLevel = "HSM-MFA",
-                IsImmutable = true,
-                RequiresBlockchainAnchor = true,
-                Duration = DateTime.UtcNow - startTime
-            });
-
-            return StatusCode(500, new { error = "Execution failed", details = ex.Message });
+            throw;
         }
     }
 

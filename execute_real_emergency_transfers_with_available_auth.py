@@ -13,8 +13,8 @@ import uuid
 import requests
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-AZURE_SP = os.getenv("Azure_Service_Principal", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
+AZURE_SP = os.getenv("Azure_Service_Principal")
 
 
 def execute_luke_eur_transfer():

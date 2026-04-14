@@ -16,7 +16,7 @@ import json
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 import sys
 
@@ -35,8 +35,8 @@ def get_auth_token():
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
         # PRODUCTION: Fail explicitly instead of using placeholder token
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         
         if is_production:
             raise RuntimeError(
@@ -72,7 +72,7 @@ def release_funds_from_escrow():
         },
         "reference": "4ONE7-UGANDA-RTGS-20250810",
         "transaction_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print("📋 Escrow Release Details:")
@@ -126,7 +126,7 @@ def pair_uganda_bank_account():
         "currency": "USD",
         "services": ["RTGS", "STP", "LEDGER_SYNC", "ESCROW"],
         "pairing_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print("📋 Bank Pairing Details:")
@@ -184,7 +184,7 @@ def execute_rtgs_transfer(pairing_id):
         "reference": "4ONE7-MOVEMENT-UGANDA-RTGS-TRANSFER",
         "purpose": "Escrow Release - 4one7 Movement to Uganda",
         "transfer_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print("📋 RTGS Transfer Details:")

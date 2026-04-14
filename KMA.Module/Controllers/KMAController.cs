@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,7 +15,7 @@ namespace KMA.Module.Controllers
     /// KMA (Kore Money Access) API Controller
     /// Universal Money Address System for KoreNet - Similar to UMA.me
     /// Provides money visibility, infinity/treasury pulls, and crypto conversion
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -2004,13 +2004,7 @@ namespace KMA.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get Celestial State for {KmaAddress}", kmaAddress);
-                return Ok(new CelestialStateReport
-                {
-                    Success = false,
-                    KmaAddress = kmaAddress,
-                    ErrorMessage = "Failed to retrieve celestial state",
-                    GeneratedAt = DateTime.UtcNow
-                });
+                throw;
             }
         }
 
@@ -2047,13 +2041,7 @@ namespace KMA.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get Universal Visibility for {KmaAddress}", kmaAddress);
-                return Ok(new UniversalVisibilityState
-                {
-                    Success = false,
-                    KmaAddress = kmaAddress,
-                    ErrorMessage = "Failed to retrieve universal visibility",
-                    SnapshotAt = DateTime.UtcNow
-                });
+                throw;
             }
         }
 
@@ -2101,12 +2089,7 @@ namespace KMA.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate LICK signatures");
-                return Ok(new CelestialLickSignatureResult
-                {
-                    Success = false,
-                    ErrorMessage = "Failed to generate LICK signatures",
-                    GeneratedAt = DateTime.UtcNow
-                });
+                throw;
             }
         }
 
@@ -2144,12 +2127,7 @@ namespace KMA.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to validate LICK signatures");
-                return Ok(new CelestialLickValidationResult
-                {
-                    Success = false,
-                    ErrorMessage = "Failed to validate LICK signatures",
-                    ValidatedAt = DateTime.UtcNow
-                });
+                throw;
             }
         }
 
@@ -2189,12 +2167,7 @@ namespace KMA.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute Celestial Transfer");
-                return Ok(new CelestialTransferResult
-                {
-                    Success = false,
-                    ErrorMessage = "Failed to execute celestial transfer",
-                    InitiatedAt = DateTime.UtcNow
-                });
+                throw;
             }
         }
 

@@ -24,6 +24,14 @@ public class KoreNetVaultController : ControllerBase
         _auditLogService = auditLogService;
     }
 
+    /// <summary>
+    /// Get User Vaults.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("user-vaults")]
     public async Task<IActionResult> GetUserVaults()
     {
@@ -46,6 +54,15 @@ public class KoreNetVaultController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("create-vault")]
     public async Task<IActionResult> CreateVault([FromBody] CreateVaultRequest request)
     {
@@ -77,6 +94,14 @@ public class KoreNetVaultController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get All Vaults.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("admin-vaults")]
     [Authorize(Roles = "Administrator,SuperAdmin")]
     public async Task<IActionResult> GetAllVaults()
@@ -100,6 +125,15 @@ public class KoreNetVaultController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Institutional Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("institutional-vault")]
     [Authorize(Roles = "Administrator,SuperAdmin")]
     public async Task<IActionResult> CreateInstitutionalVault([FromBody] CreateInstitutionalVaultRequest request)

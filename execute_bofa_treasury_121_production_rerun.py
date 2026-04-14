@@ -68,12 +68,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
         "KORE_LICK_HMAC_KEY",
-        os.getenv("JWT_SECRET", ""),
+        os.getenv("JWT_SECRET"),
     ),
 )
 if not LICK_HMAC_KEY:
@@ -273,7 +273,7 @@ def get_auth_headers(body=""):
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77.7.7",
+        "X-KoreNet-Version": "7.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -784,7 +784,7 @@ def execute_single_transfer(transfer, transfer_dir):
                 "uetr": ids["uetr"],
             }
             api_call("post", endpoint, step_payload, f"RELEASE-{step_name}")
-    logger.info(f"  Release 77.7.7: COMPLETED")
+    logger.info(f"  Release 7.7.7: COMPLETED")
 
     blanket_payload = {
         "kore_id": ids["kore_id"],
@@ -1452,7 +1452,7 @@ def main():
     print(f"UETR: VISIBLE | CLEAR | SEARCHABLE by recipient and their bank")
     print(f"UIP: OPEN | VISIBLE | SSI DISPLAYED")
     print(f"APO: SPENDABLE")
-    print(f"Release 77.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
+    print(f"Release 7.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
     print(f"PDF: {pdf_path}")
     print(f"Output: {OUTPUT_DIR}")
     print("=" * 80)

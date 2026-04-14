@@ -2,7 +2,7 @@
 """
 Standard Bank GoLive Orchestrator — 3x US PACS.008 T+0 Payments
 ================================================================
-KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v77.7.7
+KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v7.7.7
 
 Payments:
   1) USD 25,000,000.00 → Archangel Group, LLC @ Bank of America (BOFAUS3N)
@@ -64,7 +64,7 @@ except ImportError:
 # ============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -225,7 +225,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77.7.7",
+        "X-KoreNet-Version": "7.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -1340,7 +1340,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
 def main() -> None:
     print("=" * 80)
     print("  STANDARD BANK GOLIVE ORCHESTRATOR — 3x US PACS.008 T+0 PAYMENTS")
-    print("  KoreNet Omega Ultra v77.7.7 — Production Execution")
+    print("  KoreNet Omega Ultra v7.7.7 — Production Execution")
     print("=" * 80)
     print(f"  Timestamp:  {TIMESTAMP_ISO}")
     print(f"  Source:     {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})")
@@ -1379,7 +1379,7 @@ def main() -> None:
         "execution": {
             "timestamp": TIMESTAMP_ISO,
             "orchestrator": "GoLiveOrchestrator",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "total_amount": "USD 150,000,000.00",
             "payment_count": 3,
             "status": "ALL EXECUTED — ALL SETTLED",

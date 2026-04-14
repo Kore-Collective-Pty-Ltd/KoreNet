@@ -14,7 +14,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "KoreNet JPM Liquidity Turbine",
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "JPMorgan Chase Liquidity Turbine - Real-time liquidity management, optimization, and ULL broadcasting",
         Contact = new OpenApiContact
         {
@@ -22,6 +22,14 @@ builder.Services.AddSwaggerGen(c =>
             Email = "sovereign@korenet.cloud"
         }
     });
+
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
 });
 
 builder.Services.AddGrpc();
@@ -72,7 +80,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Liquidity Turbine",
-    version = "77.7.7",
+    version = "7.7.7",
     features = new[]
     {
         "Real-time Liquidity Management",

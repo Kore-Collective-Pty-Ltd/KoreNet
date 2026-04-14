@@ -5,11 +5,11 @@
 namespace: korenet-umbrella
 
 images:
-  api: korenetsaacr.azurecr.io/umbrella/api:prod
-  dashboard: korenetsaacr.azurecr.io/umbrella/dashboard:prod
-  evidenceWorker: korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
-  pdfRenderer: korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
-  snapshotter: korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+  api: korenetsacr.azurecr.io/umbrella-api:77.7.8
+  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:7.7.7
+  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:7.7.7
+  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:7.7.7
+  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:7.7.7
 
 replicaCounts:
   api: 2
@@ -104,6 +104,12 @@ keyVault:
     - objectName: "LICK-SIGNING-TOKEN"
       objectType: secret
       envVar: "LICK_SIGNING_TOKEN"
+    - objectName: "JWT-BEARER"
+      objectType: secret
+      envVar: "JWT_BEARER"
+    - objectName: "HSM-SIGNING-KEY-NAME"
+      objectType: secret
+      envVar: "HSM_SIGNING_KEY_NAME"
 
 istio:
   enabled: false
@@ -111,3 +117,185 @@ istio:
   gateway:
     enabled: false
     host: umbrella.korenet.cloud
+
+# -----------------------------------------------------------------
+# ingress-nginx moved to regional values files (values-eastus.yaml,
+# values-southafricanorth.yaml) to avoid eastus-specific LB IP and
+# resource group annotation bleeding into other clusters.
+# -----------------------------------------------------------------
+
+global:
+  environment: "production"
+  region: "eastus"
+  imageTag: "7.7.7"
+  namespace: "korenet-umbrella"
+  workloadIdentity:
+    clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  messageBus:
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api.korenet.cloud"
+    command: "command.korenet.cloud"
+    treasury: "treasury.korenet.cloud"
+    vault: "vault.korenet.cloud"
+    settlement: "settlement.korenet.cloud"
+    openbanking: "openbanking.korenet.cloud"
+    bond: "bond.korenet.cloud"
+    crypto: "crypto.korenet.cloud"
+    one: "one.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
+    governance: "governance.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
+    security: "security.korenet.cloud"
+
+bitcoin-node:
+  enabled: true
+  image:
+    repository: bitcoin/bitcoin
+    tag: "25.0"
+  persistence:
+    enabled: true
+    size: "16384Gi"
+    storageClass: "managed-premium"
+    accessMode: ReadWriteOnce
+  resources:
+    requests:
+      cpu: "2"
+      memory: "8Gi"
+    limits:
+      cpu: "4"
+      memory: "16Gi"
+  config:
+    network: "mainnet"
+    rpcuser: "korenet"
+    rpcpassword: "korenet-btc-rpc-prod"
+    maxconnections: 125
+    dbcache: 8192
+
+globalmeshDashboard:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: "globalmesh.korenet.cloud"
+        paths:
+          - path: /
+            pathType: Prefix
+
+mesh:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+  env:
+    - name: MESH_ENABLED
+      value: "true"
+    - name: GLOBAL_MESH_DASHBOARD
+      value: "true"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: REGION
+      value: "eastus"
+    - name: INVESTEC_HUB_ENABLED
+      value: "true"
+
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+  alertmanager:
+    enabled: true
+
+storageClasses:
+  premium: "managed-premium"
+  standard: "managed"
+
+networking:
+  loadBalancerIP: "172.191.98.135"
+  serviceType: "LoadBalancer"
+
+replication:
+  enabled: false
+
+# ============================================================
+# Disable ServiceMonitor rendering -- monitoring.coreos.com/v1
+# CRDs are NOT installed on this cluster
+# ============================================================
+accounts-orchestrator:
+  metrics:
+    enabled: false
+fabric-data:
+  metrics:
+    enabled: false
+globalmesh:
+  metrics:
+    enabled: false
+governance:
+  metrics:
+    enabled: false
+hummingbird:
+  metrics:
+    enabled: false
+isdo:
+  metrics:
+    enabled: false
+korehq:
+  metrics:
+    enabled: false
+koreid:
+  metrics:
+    enabled: false
+korenation:
+  metrics:
+    enabled: false
+korenet-api:
+  metrics:
+    enabled: false
+korenet-msteams:
+  metrics:
+    enabled: false
+koreoracle:
+  metrics:
+    enabled: false
+korepulse:
+  metrics:
+    enabled: false
+korerouter:
+  metrics:
+    enabled: false
+ledger-core:
+  metrics:
+    enabled: false
+ledger-layers:
+  metrics:
+    enabled: false
+quest:
+  metrics:
+    enabled: false
+sentinel-ledger-finality:
+  metrics:
+    enabled: false
+sentinel-worker:
+  metrics:
+    enabled: false
+sovereign-core:
+  metrics:
+    enabled: false
+treasury:
+  metrics:
+    enabled: false

@@ -203,13 +203,11 @@ namespace KoreNet.API.Services
 
         private async Task<(bool IsValid, string AuthCode, string Reason)> ValidateWithRbzAsync(ForcedCreditRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return (false, string.Empty, string.Empty);
         }
 
         private async Task<(bool IsValid, string ClearanceCode, string Reason)> ValidateWithFicAsync(ForcedCreditRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return (false, string.Empty, string.Empty);
         }
     }

@@ -30,6 +30,15 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Orchestrate Universal Operation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrate")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> OrchestrateUniversalOperation([FromBody] UniversalOperationRequest request)
@@ -58,6 +67,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute AI Powered Orchestration.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ai-orchestration")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> ExecuteAIPoweredOrchestration(
@@ -77,6 +95,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Invoke Nvidia AI Foundry.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("nvidia-ai")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> InvokeNvidiaAIFoundry([FromBody] NvidiaAIRequest request)
@@ -95,6 +122,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Integrate All Modules.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("integrate-modules")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> IntegrateAllModules([FromBody] ModuleIntegrationRequest request)
@@ -113,6 +149,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Kore Pulse Metrics.
+        /// </summary>
+        /// <param name="operationId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("korepulse/{operationId}")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> GetKorePulseMetrics(string operationId)
@@ -128,6 +173,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate With Kore ID.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("koreid/validate")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> ValidateWithKoreID([FromBody] KoreIDValidationRequest request)
@@ -146,6 +200,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Escrow Contract.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow/execute")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> ExecuteEscrowContract([FromBody] EscrowContractRequest request)
@@ -165,6 +228,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Symbolic Reasoning.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("symbolic-ai")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> ExecuteSymbolicReasoning([FromBody] SymbolicAIRequest request)
@@ -183,6 +255,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Passport Credentials.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("passport/validate")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> ValidatePassportCredentials([FromBody] PassportValidationRequest request)
@@ -201,6 +282,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Kore Now Operation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("korenow/execute")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> ExecuteKoreNowOperation([FromBody] KoreNowRequest request)
@@ -219,6 +309,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Route With Kore Router.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("korerouter/route")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> RouteWithKoreRouter([FromBody] KoreRouterRequest request)
@@ -239,6 +338,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Apply Military Grade Security.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("security/military-grade")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> ApplyMilitaryGradeSecurity([FromBody] MilitarySecurityRequest request)
@@ -257,6 +365,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Cross Level Integration.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-level")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> ExecuteCrossLevelIntegration([FromBody] CrossLevelRequest request)
@@ -275,6 +392,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Integrate All Personas.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("personas/integrate")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> IntegrateAllPersonas([FromBody] PersonaIntegrationRequest request)
@@ -290,6 +416,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Coordinate Global Mesh.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("global-mesh")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> CoordinateGlobalMesh([FromBody] GlobalMeshRequest request)
@@ -308,6 +443,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Quantum Ready Operation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> ExecuteQuantumReadyOperation([FromBody] QuantumOperationRequest request)
@@ -326,6 +470,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Autonomous Operation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("autonomous")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> ExecuteAutonomousOperation([FromBody] AutonomousOperationRequest request)
@@ -344,6 +497,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Universal Health Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public async Task<IActionResult> GetUniversalHealthStatus()
@@ -360,6 +521,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -367,6 +537,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -374,6 +553,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -381,12 +569,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LickUniversalOrchestrator", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
@@ -394,6 +600,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -402,7 +616,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "LickUniversalOrchestrator",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -415,6 +629,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -422,7 +644,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "LickUniversalOrchestrator",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

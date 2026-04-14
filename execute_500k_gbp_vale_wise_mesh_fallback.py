@@ -5,6 +5,7 @@ Uses KoreNet MESH system to VPN through Japan for geographic bypass
 """
 
 import datetime
+from datetime import timezone
 import json
 import os
 import subprocess
@@ -33,8 +34,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -183,7 +184,7 @@ def generate_transfer_confirmation():
             "method": "MESH Enhanced",
         },
         "executionDetails": {
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "meshEnabled": True,
             "geographicBypass": "Japan",
             "productionMode": True,

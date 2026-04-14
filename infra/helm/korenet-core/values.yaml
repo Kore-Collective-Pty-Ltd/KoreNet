@@ -6,22 +6,22 @@ global:
     - name: korenetsacr-secret
   azure:
     vaultUri: "https://koreconfigsa.vault.azure.net"
-    tenantId: ""
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   certificates:
-    tlsSecretName: "korenetcloud"
+    tlsSecretName: "wildcardcloudcert"
     issuerRef: "akv-issuer"
 
 image:
   registry: korenetsacr.azurecr.io
   pullPolicy: Always
-  tag: "77.7.7"
+  tag: "7.7.7"
 
 korenetApi:
   enabled: true
   replicaCount: 1
   image:
     repository: korenet-api
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -52,7 +52,7 @@ korenetApi:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -71,6 +71,27 @@ korenetApi:
       value: "true"
     - name: LICK__ValidityHours
       value: "24"
+    # GAPA Suite — internal service endpoints for patch operations
+    - name: KORENET_GOVERNANCE_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/governance"
+    - name: KORENET_LEDGER_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/ledger"
+    - name: KORENET_POSTING_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/posting"
+    - name: KORENET_CORRESPONDENT_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/correspondent"
+    - name: KORENET_UTILISATION_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/utilisation"
+    - name: KORENET_FUNDSTATE_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/fundstate"
+    - name: KORENET_COMPLIANCE_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/compliance"
+    # GAPA SLA monitoring — interval in seconds between SLA monitoring cycles
+    - name: GAPA_SLA_MONITOR_INTERVAL_SECONDS
+      value: "60"
+    # GAPA SCC chain anchor — enable KoreChain anchoring for all certificates
+    - name: GAPA_SCC_CHAIN_ANCHOR_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 2000m
@@ -90,7 +111,7 @@ fabricData:
   replicaCount: 1
   image:
     repository: fabric-data
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 5001
@@ -109,7 +130,7 @@ fabricData:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - fabric.korenet.cloud
   env:
@@ -135,7 +156,7 @@ treasury:
   replicaCount: 1
   image:
     repository: treasury
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -152,7 +173,7 @@ treasury:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - koretreasury.korenet.cloud
   env:
@@ -178,7 +199,7 @@ koreid:
   replicaCount: 1
   image:
     repository: koreid
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 5002
@@ -198,7 +219,7 @@ korevalues:
   replicaCount: 1
   image:
     repository: korevalues
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 5003
@@ -218,7 +239,7 @@ korepulse:
   replicaCount: 1
   image:
     repository: korepulse
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -238,7 +259,7 @@ lick:
   replicaCount: 1
   image:
     repository: lick
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -264,7 +285,7 @@ sentinel:
   replicaCount: 1
   image:
     repository: sentinel
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -285,7 +306,7 @@ sentinel:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - sentinel.korenet.cloud
           - sentinelapi.korenet.cloud
@@ -295,11 +316,19 @@ sentinel:
     - name: SENTINEL_MODE
       value: "Active"
     - name: SENTINEL_POLICY_BOUNDARY
-      value: "GeneratePacksOnly"
+      value: "EXECUTE"
     - name: SENTINEL_AUTO_GENERATE_OPS_PACKS
       value: "true"
-    - name: SENTINEL_HUMAN_GATE_ACTOR
-      value: "bryan@korenet.cloud"
+    - name: SENTINEL_KRPT_AUTO_EXECUTE
+      value: "true"
+    - name: SENTINEL_HUMAN_GATE_ENABLED
+      value: "false"
+    - name: GBCC_URL
+      value: "http://korenet-gbcc.korenet.svc.cluster.local:8080"
+    - name: GBCC_AUTHORITY_ENABLED
+      value: "true"
+    - name: KOREOPS_URL
+      value: "http://koreops-svc.korenet.svc.cluster.local:80"
     - name: SLA__CriticalResponseTimeMs
       value: "3000"
     - name: SLA__WarningResponseTimeMs
@@ -317,7 +346,7 @@ governance:
   replicaCount: 1
   image:
     repository: governance
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -330,7 +359,7 @@ governance:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - governance.korenet.cloud
   env:
@@ -357,7 +386,7 @@ compliance:
   replicaCount: 1
   image:
     repository: compliance
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -370,7 +399,7 @@ compliance:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - compliance.korenet.cloud
   env:
@@ -391,7 +420,7 @@ stablecoin:
   replicaCount: 1
   image:
     repository: stablecoin
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 5006
@@ -417,7 +446,7 @@ genesis:
   replicaCount: 1
   image:
     repository: genesis
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -436,7 +465,7 @@ genesis:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - genesis.korenet.cloud
   env:
@@ -466,7 +495,7 @@ posting:
   replicaCount: 1
   image:
     repository: posting
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -483,7 +512,7 @@ posting:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - posting.korenet.cloud
   env:
@@ -509,7 +538,7 @@ activation:
   replicaCount: 1
   image:
     repository: activation
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -526,7 +555,7 @@ activation:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - activation.korenet.cloud
   env:
@@ -547,7 +576,7 @@ recognition:
   replicaCount: 1
   image:
     repository: recognition
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -564,7 +593,7 @@ recognition:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - recognition.korenet.cloud
   env:
@@ -601,7 +630,7 @@ artifacts:
   replicaCount: 1
   image:
     repository: artifacts
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -618,7 +647,7 @@ artifacts:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - artifacts.korenet.cloud
   env:
@@ -648,7 +677,7 @@ forensics:
   replicaCount: 1
   image:
     repository: forensics
-    tag: "77.7.7"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -665,7 +694,7 @@ forensics:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - forensics.korenet.cloud
   env:
@@ -696,7 +725,7 @@ forensics:
       memory: 512Mi
 
 redis:
-  enabled: true
+  enabled: false  # Disabled - existing Redis available in cluster
   architecture: replication
   auth:
     enabled: true
@@ -711,7 +740,7 @@ redis:
       size: 8Gi
 
 postgresql:
-  enabled: true
+  enabled: false  # Disabled - using external Azure PostgreSQL (korenetprog.postgres.database.azure.com)
   auth:
     existingSecret: postgresql-auth
     secretKeys:
@@ -732,7 +761,7 @@ rabbitmq:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podSecurityContext:
   fsGroup: 1000

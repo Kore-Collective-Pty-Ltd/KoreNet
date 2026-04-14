@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -72,11 +72,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating escrow");
-                return new EscrowCreationResult
-                {
-                    Success = false,
-                    Errors = new List<string> { ex.Message }
-                };
+                throw;
             }
         }
 
@@ -125,12 +121,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error releasing escrow");
-                return new EscrowReleaseResult
-                {
-                    EscrowId = request.EscrowId,
-                    Success = false,
-                    Errors = new List<string> { ex.Message }
-                };
+                throw;
             }
         }
 

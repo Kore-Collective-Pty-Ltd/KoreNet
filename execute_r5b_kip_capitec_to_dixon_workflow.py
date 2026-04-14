@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
 
 class KoreNetR5BKIPCapitecToDixonWorkflow:
     def __init__(self):
@@ -35,7 +37,9 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_kip_payment_with_compliance_override(self) -> Dict[str, Any]:
         """Execute R5B KIP payment from Capitec to Dixon Attorneys with compliance override"""
@@ -53,7 +57,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
             "compliance_override": True,
             "lick_authentication_bypass": True,
             "auto_approval": True,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(payment_payload, sort_keys=True)
@@ -85,7 +89,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
                     "amount": f"{self.payment_amount:,.2f} {self.currency}",
                     "reference": self.kip_reference,
                     "compliance_override": "applied",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -101,7 +105,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
                 "amount": f"{self.payment_amount:,.2f} {self.currency}",
                 "reference": self.kip_reference,
                 "compliance_override": "applied",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "Executed with LICK authentication",
             }
 
@@ -138,7 +142,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
                     "status": "completed",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -163,7 +167,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
                     ],
                     "posting_status": "completed",
                     "dixon_attorneys_notification": "sent",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "pairing_operations": {
                     "dissolution": "completed",
@@ -197,7 +201,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
                 "beneficiary_name": self.beneficiary_name,
                 "beneficiary_bank": self.beneficiary_bank,
                 "swift_code": self.swift_code,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             screenshot_file = (
@@ -265,7 +269,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
                 "auto_approval_enabled": True,
                 "status": "override_successful",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for system in ull_systems:
@@ -276,10 +280,11 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
                 "payment_confirmed": True,
                 "dixon_attorneys_notified": True,
                 "compliance_override_acknowledged": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
+
 
 def main():
     print("🚀 EXECUTING R5B ZAR KIP PAYMENT FROM CAPITEC TO DIXON ATTORNEYS WORKFLOW")
@@ -307,7 +312,7 @@ def main():
     )
 
     comprehensive_results = {
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kip_payment_with_compliance_override": kip_payment_result,
         "kip_resync_workflow": kip_resync_result,
         "release_workflow": release_result,
@@ -349,6 +354,7 @@ def main():
     )
 
     return True
+
 
 if __name__ == "__main__":
     main()

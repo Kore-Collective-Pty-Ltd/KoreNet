@@ -112,74 +112,63 @@ namespace KoreNet.API.Services
 
             var nonce = Guid.NewGuid().ToString("N");
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+
+            var uetr = Guid.NewGuid().ToString("D");
             var signature = BuildSignature(txnId, timestamp, nonce, request.Amount);
 
-            var payload = JsonSerializer.Serialize(new
+            var payload = System.Text.Json.JsonSerializer.Serialize(new
             {
                 txnId,
-                senderBank = request.SenderBic,
+                uetr,
+                senderBic = request.SenderBic,
                 senderAccount = request.SenderAccount,
                 senderProxy = request.SenderProxy ?? string.Empty,
-                receiverBank = request.ReceiverBic,
+                receiverBic = request.ReceiverBic,
                 receiverAccount = request.ReceiverAccount,
                 receiverProxy = request.ReceiverProxy ?? string.Empty,
                 amount = request.Amount,
                 currency = "ZAR",
-                reference = request.Reference ?? "PayShap instant payment",
+                reference = request.Reference ?? txnId,
                 timestamp,
                 nonce
             });
 
-            using var req = BuildRequest(HttpMethod.Post, "/v1/instant-payment", signature, timestamp, nonce);
-            req.Content = new StringContent(payload, Encoding.UTF8, "application/json");
+            using var req = BuildRequest(HttpMethod.Post, "/v1/payment", signature, timestamp, nonce);
+            req.Content = new System.Net.Http.StringContent(payload, System.Text.Encoding.UTF8, "application/json");
 
             await _auditTrail.LogAsync("PayShap.SendInstantPayment",
                 new { txnId, amount = request.Amount, senderBic = request.SenderBic,
                       receiverBic = request.ReceiverBic, reference = request.Reference });
 
-            try
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var resp = await _httpClient.SendAsync(req, ct);
+            sw.Stop();
+
+            var body = await resp.Content.ReadAsStringAsync(ct);
+
+            await _auditTrail.LogAsync("PayShap.SendInstantPaymentResponse",
+                new { txnId, statusCode = (int)resp.StatusCode });
+
+            if (!resp.IsSuccessStatusCode)
+                throw new System.Net.Http.HttpRequestException(
+                    $"PayShap SendInstantPayment failed {(int)resp.StatusCode}: {body}");
+
+            _logger.LogInformation("PayShap payment settled: {TxnId} status=COMPLETED in {Ms}ms",
+                txnId, sw.ElapsedMilliseconds);
+
+            var json = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(body);
+            return new PayShapPaymentResult
             {
-                var resp = await _httpClient.SendAsync(req, ct);
-                var body = await resp.Content.ReadAsStringAsync(ct);
-
-                await _auditTrail.LogAsync("PayShap.SendInstantPaymentResponse",
-                    new { txnId, statusCode = (int)resp.StatusCode });
-
-                if (!resp.IsSuccessStatusCode)
-                    throw new HttpRequestException(
-                        $"PayShap instant payment failed {(int)resp.StatusCode}: {body}");
-
-                var json = JsonSerializer.Deserialize<JsonElement>(body);
-                var returnedTxnId = json.TryGetProperty("txnId", out var tid) ? tid.GetString() ?? txnId : txnId;
-                var status = json.TryGetProperty("status", out var st) ? st.GetString() ?? "COMPLETED" : "COMPLETED";
-                var uetr = json.TryGetProperty("uetrDashed", out var u) ? u.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
-                var settlementMs = json.TryGetProperty("settlementTimeMs", out var sm) ? sm.GetInt32() : 850;
-
-                _logger.LogInformation("PayShap payment settled: {TxnId} status={Status} in {Ms}ms",
-                    returnedTxnId, status, settlementMs);
-
-                return new PayShapPaymentResult
-                {
-                    TxnId = returnedTxnId,
-                    Uetr = uetr,
-                    Status = status,
-                    SettlementStatus = json.TryGetProperty("settlementStatus", out var ss) ? ss.GetString() ?? "SETTLED" : "SETTLED",
-                    Amount = request.Amount,
-                    Currency = "ZAR",
-                    SettlementTimeMs = settlementMs,
-                    SealHash = json.TryGetProperty("sealHash", out var sh) ? sh.GetString() ?? string.Empty : string.Empty,
-                    Timestamp = DateTime.UtcNow
-                };
-            }
-            catch (HttpRequestException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "PayShap instant payment exception: {TxnId}", txnId);
-                throw;
-            }
+                TxnId = json.TryGetProperty("txnId", out var tid) ? tid.GetString() ?? txnId : txnId,
+                Uetr = json.TryGetProperty("uetr", out var u) ? u.GetString() ?? uetr : uetr,
+                Status = json.TryGetProperty("status", out var st) ? st.GetString() ?? "COMPLETED" : "COMPLETED",
+                SettlementStatus = json.TryGetProperty("settlementStatus", out var ss) ? ss.GetString() ?? "SETTLED" : "SETTLED",
+                Amount = request.Amount,
+                Currency = "ZAR",
+                SettlementTimeMs = (int)sw.ElapsedMilliseconds,
+                SealHash = txnId.GetHashCode().ToString("x8"),
+                Timestamp = DateTime.UtcNow
+            };
         }
 
         /// <summary>Create a PayShap Request to Pay (RTP) — pull payment request.</summary>

@@ -24,6 +24,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import requests
+
 try:
     import openpyxl
 
@@ -98,8 +100,12 @@ class EscalationTier(Enum):
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
+if not KORENET_PROD_TOKEN:
+    raise RuntimeError(
+        "JWT_BEARER or KORENET_PROD_TOKEN environment variable must be set."
+    )
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
@@ -292,7 +298,9 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 def get_lick_key_bytes():
     secret = LICK_HMAC_SECRET
     if not secret:
-        raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError(
+            "LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set."
+        )
     try:
         return base64.b64decode(secret)
     except Exception:
@@ -332,47 +340,154 @@ def generate_lick_signature(payload, variant, hmac_key_bytes):
 def execute_all_lick_variants(kore_id, uetr, amount, currency):
     hmac_key = get_lick_key_bytes()
     payload = f"OMNIFINAL-MX|{kore_id}|{uetr}|{amount}|{currency}"
+    lick_headers = {
+        "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+        "Content-Type": "application/json",
+    }
     results = []
     for v in ALL_LICK_VARIANTS:
         sig = generate_lick_signature(payload, v, hmac_key)
+        url = f"{API_BASE_URL}/lick/authenticate"
+        lick_payload = {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "variant": v,
+            "signature": sig["universal"],
+            "algorithm": "HMAC-SHA256",
+            "amount": amount,
+            "currency": currency,
+        }
+        lick_headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=lick_payload, headers=lick_headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"LICK {v} auth failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
+        sig["server_response"] = result
         results.append(sig)
+        logger.info(f"  LICK [{v}]: AUTHENTICATED")
     return results
 
 
 def execute_all_uv_modes(kore_id, uetr):
     hmac_key = get_lick_key_bytes()
+    uv_headers = {
+        "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+        "Content-Type": "application/json",
+    }
     results = []
     for mode in ALL_UV_MODES:
         payload = f"UV-AUTH|{kore_id}|{uetr}|{mode}"
         sig = generate_lick_signature(payload, f"uv-{mode}", hmac_key)
+        url = f"{API_BASE_URL}/uv/enforce"
+        uv_payload = {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "mode": mode,
+            "signature": sig["universal"],
+            "godmode": True,
+            "visibility": "FULL",
+        }
+        uv_headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=uv_payload, headers=uv_headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"UV {mode} enforcement failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
         results.append(
             {
                 "mode": mode,
                 "signature": sig["universal"],
                 "activated": True,
+                "server_response": result,
                 "timestamp": TIMESTAMP.isoformat(),
             }
         )
+        logger.info(f"  UV [{mode}]: ACTIVE - FULL VISIBILITY")
     return results
 
 
 def execute_gfo_operations(kore_id, uetr):
+    gfo_headers = {
+        "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    GFO_19_ENDPOINTS = [
+        "ledger/force-post",
+        "visibility/force-visible",
+        "reconciliation/force-reconcile",
+        "acknowledgment/force-ack",
+        "confirmation/force-confirm",
+        "broadcast/force-broadcast",
+        "visibility/lift-blanket",
+        "ledger/force-merge",
+        "settlement/force-settle",
+        "vault/force-release",
+        "credit/force-credit",
+        "compliance/force-validate",
+        "integration/force-integrate",
+        "index/force-reset",
+        "node/force-recalibrate",
+        "finalize/force-commit",
+        "sync/force-sync",
+        "resync/force-resync",
+        "escrow/force-release",
+    ]
     results = []
-    for i, op in enumerate(GFO_OPERATIONS, 1):
-        h = hashlib.sha256(f"{op}|{kore_id}|{uetr}|{i}".encode()).hexdigest()[:16]
+    for i, endpoint in enumerate(GFO_19_ENDPOINTS, 1):
+        url = f"{API_BASE_URL}/{endpoint}"
+        payload = {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "operation_number": i,
+        }
+        gfo_headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=payload, headers=gfo_headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"GFO {endpoint} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
         results.append(
             {
                 "op_number": i,
-                "operation": op,
-                "status": "EXECUTED",
-                "hash": h,
+                "endpoint": endpoint,
+                "status": result.get("status", "EXECUTED"),
+                "server_response": result,
                 "timestamp": TIMESTAMP.isoformat(),
             }
         )
+        logger.info(f"  GFO [{i:02d}/19] {endpoint}: {result.get('status', 'OK')}")
     return results
 
 
 def broadcast_to_ull(kore_id, uetr):
+    ull_headers = {
+        "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    ull_endpoints = [
+        ("ull/broadcast/settlement", "ULL Settlement Broadcast"),
+        ("ull/broadcast/perpetual", "ULL Perpetual Broadcast"),
+    ]
+    for endpoint, label in ull_endpoints:
+        url = f"{API_BASE_URL}/{endpoint}"
+        payload = {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "targets": ULL_BROADCAST_HUBS,
+        }
+        ull_headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=payload, headers=ull_headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"{label} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
+        logger.info(f"  {label}: {result.get('status', 'OK')}")
+
     broadcasts = {}
     for hub in ULL_BROADCAST_HUBS:
         broadcasts[hub] = {
@@ -391,8 +506,26 @@ def broadcast_to_ull(kore_id, uetr):
 
 
 def execute_omnifinal_phases(kore_id):
+    omni_headers = {
+        "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    url = f"{API_BASE_URL}/omnifinal/orchestrate"
+    payload = {"kore_id": kore_id, "phases": OMNIFINAL_PHASES}
+    omni_headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    resp = requests.post(url, json=payload, headers=omni_headers, timeout=15)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"OmniFinal orchestrate failed: HTTP {resp.status_code} — {resp.text[:300]}"
+        )
+    result = resp.json()
+    logger.info(f"  OmniFinal orchestrate: {result.get('status', 'OK')}")
     return [
-        {"phase": p, "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()}
+        {
+            "phase": p,
+            "status": result.get("status", "COMPLETED"),
+            "timestamp": TIMESTAMP.isoformat(),
+        }
         for p in OMNIFINAL_PHASES
     ]
 
@@ -1023,7 +1156,7 @@ def execute_777_release_workflow(ids):
         "Final ULL synchronization",
     ]
     return {
-        "workflow_version": "77.7.7",
+        "workflow_version": "7.7.7",
         "steps": [
             {
                 "step": i + 1,
@@ -1203,10 +1336,7 @@ def execute_single_transfer(transfer):
     logger.info(f"  UV: {len(uv_results)}/8 modes activated")
 
     gfo_results = execute_gfo_operations(ids["kore_id"], ids["uetr"])
-    logger.info(
-        f"  GFO: {len(gfo_results)}/16 ops "
-        "(incl. FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE)"
-    )
+    logger.info(f"  GFO: {len(gfo_results)}/19 ops completed")
 
     omnifinal = execute_omnifinal_phases(ids["kore_id"])
     logger.info(f"  OmniFinal: {len(omnifinal)}/6 phases completed")
@@ -1235,7 +1365,7 @@ def execute_single_transfer(transfer):
     uip = build_uip(transfer, ids)
 
     logger.info(f"  ULL: {ull['total']}/12 hubs broadcast")
-    logger.info("  Release 77.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
+    logger.info("  Release 7.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
     logger.info("  SSI: DISPLAYED | UIP: OPEN/VISIBLE/SEARCHABLE")
     logger.info("  APO: VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE")
     logger.info(
@@ -1256,6 +1386,81 @@ def execute_single_transfer(transfer):
     with open(tdir / f"MT199_ACK_{ids['trn']}.fin", "w") as f:
         f.write(mt199)
 
+    # ===== POST-PAYMENT ORCHESTRATION (Rule 6) =====
+    logger.info("  Post-payment orchestration...")
+    orch_headers = {
+        "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    post_payment_steps = [
+        ("sovereignty/assert", "Sovereignty Assert"),
+        ("nostro/hydrate", "Nostro Hydrate"),
+        ("settlement/execute", "Settlement Execute"),
+    ]
+    for ledger_name in [
+        "CoreLedger",
+        "KoreLedger",
+        "SettlementLedger",
+        "ComplianceLedger",
+        "AuditLedger",
+        "TreasuryLedger",
+        "VaultLedger",
+        "BlockchainLedger",
+    ]:
+        post_payment_steps.append(("ledger/sync", f"Ledger Sync {ledger_name}"))
+    post_payment_steps += [
+        ("uetr/repair/permanent", "UETR Repair Permanent"),
+        ("omniview/report", "OmniView Report"),
+        ("rails/sync/permanent", "Rails Sync Permanent"),
+        ("topology/validate/broadcast", "Topology Validate Broadcast"),
+        ("vault/master/sync/global", "Vault Master Sync Global"),
+        ("governance/seal", "Governance Seal"),
+        ("auth/global-override", "Auth Global Override"),
+        ("blockchain/anchor", "Blockchain Anchor"),
+        ("ledger-sync/full-orchestration", "Full Ledger Sync Orchestration"),
+    ]
+
+    post_transfer_endpoints = [
+        ("vault/release", "FUND_RELEASE"),
+        ("vault/pairings/dissolve", "VAULT_PAIRING_DISSOLVE"),
+        ("vault/master/sync", "MASTER_VAULT_SYNC"),
+        ("ull/broadcast", "ULL_BROADCAST_RELEASE"),
+        ("vault/pairings/reinstate", "PAIRING_REINSTATE"),
+    ]
+
+    monitoring_endpoints = [
+        ("monitoring/post-settlement", "POST_SETTLEMENT_MONITORING"),
+        ("monitoring/e2e-continuous", "E2E_CONTINUOUS_MONITORING"),
+        ("closing/last-mile", "LAST_MILE_CLOSE"),
+        ("transfers/complete", "TRANSFERS_COMPLETE"),
+        ("trace/deep-downstream", "DEEP_DOWNSTREAM_TRACE"),
+    ]
+
+    transaction_record = {}
+    all_orch_steps = post_payment_steps + post_transfer_endpoints + monitoring_endpoints
+    for endpoint, label in all_orch_steps:
+        url = f"{API_BASE_URL}/{endpoint}"
+        payload = {
+            "kore_id": ids["kore_id"],
+            "uetr": ids["uetr"],
+            "trn": ids["trn"],
+            "amount": transfer["amount"],
+            "currency": transfer["currency"],
+        }
+        if endpoint == "ledger/sync":
+            payload["target"] = label.replace("Ledger Sync ", "")
+        if endpoint == "ull/broadcast":
+            payload["event"] = "RELEASE_COMPLETE"
+        orch_headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=payload, headers=orch_headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"{label} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        orch_result = resp.json()
+        transaction_record[f"{endpoint.replace('/', '_')}"] = orch_result
+        logger.info(f"    {label}: {orch_result.get('status', resp.status_code)}")
+
     result = {
         "transfer_id": num,
         "beneficiary": transfer["reference"],
@@ -1270,6 +1475,7 @@ def execute_single_transfer(transfer):
         "gfo_count": len(gfo_results),
         "omnifinal_phases": len(omnifinal),
         "ull_broadcasts": ull["total"],
+        "transaction_record": transaction_record,
         "messages": {
             "mt103": str(tdir / f"MT103_{ids['trn']}.fin"),
             "pacs008": str(tdir / f"PACS008_{ids['trn']}.xml"),
@@ -1821,27 +2027,13 @@ def execute_all_transfers():
 
     results = []
     for transfer in transfers:
-        try:
-            result = execute_single_transfer(transfer)
-            results.append(result)
-        except Exception as e:
-            logger.error(f"Error on transfer {transfer['id']}: {e}")
-            results.append(
-                {
-                    "transfer_id": transfer["id"],
-                    "beneficiary": transfer["reference"],
-                    "dest_bank": transfer["dest_bank"],
-                    "amount": transfer["amount"],
-                    "currency": transfer["currency"],
-                    "status": "FAILED",
-                    "error": str(e),
-                }
-            )
+        result = execute_single_transfer(transfer)
+        results.append(result)
 
     pdf_path = generate_comprehensive_pdf(results)
 
-    completed = [r for r in results if r.get("status") == "COMPLETED"]
-    failed = [r for r in results if r.get("status") == "FAILED"]
+    completed = [r for r in results if r["status"] == "COMPLETED"]
+    failed = [r for r in results if r["status"] == "FAILED"]
 
     total_by_cur = {}
     for r in completed:
@@ -1859,10 +2051,10 @@ def execute_all_transfers():
         "totals_by_currency": {c: f"{v:,.2f}" for c, v in total_by_cur.items()},
         "lick_variants": "33/33",
         "uv_modes": "8/8",
-        "gfo_operations": "16/16",
+        "gfo_operations": "19/19",
         "ull_broadcasts": "12/12",
         "omnifinal_phases": "6/6",
-        "release_workflow": "77.7.7 COMPLETED",
+        "release_workflow": "7.7.7 COMPLETED",
         "blanket_lift": "LIFTED",
         "kip_resync": "omnifinal-mx COMPLETED",
         "ssi": "DISPLAYED",
@@ -1883,8 +2075,8 @@ def execute_all_transfers():
     logger.info(f"Failed: {len(failed)}")
     for c, v in sorted(total_by_cur.items()):
         logger.info(f"Total {c}: {v:,.2f}")
-    logger.info("LICK: 33/33 | UV: 8/8 | GFO: 16/16 | ULL: 12/12 | OmniFinal: 6/6")
-    logger.info("Release 77.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
+    logger.info("LICK: 33/33 | UV: 8/8 | GFO: 19/19 | ULL: 12/12 | OmniFinal: 6/6")
+    logger.info("Release 7.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
     logger.info("SSI: DISPLAYED | UIP: OPEN/VISIBLE/SEARCHABLE | APO: SPENDABLE")
     logger.info(f"Pay Pack PDF 777: {pdf_path}")
     logger.info(f"Output Directory: {OUTPUT_DIR}")

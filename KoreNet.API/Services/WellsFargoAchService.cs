@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -273,11 +273,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[WF-ACH] Failed to submit direct debit");
-                return new WellsFargoAchDirectDebitResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -362,13 +358,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[WF-ACH] Failed to query payment status");
-                return new WellsFargoAchPaymentStatusResult
-                {
-                    Success = false,
-                    PaymentId = request.PaymentId,
-                    Error = ex.Message,
-                    QueriedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -457,11 +447,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[WF-ACH] Failed to submit batch payment");
-                return new WellsFargoAchBatchResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -586,11 +572,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[WF-ACH] Failed vault-to-account transfer");
-                return new WellsFargoVaultToAccountResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

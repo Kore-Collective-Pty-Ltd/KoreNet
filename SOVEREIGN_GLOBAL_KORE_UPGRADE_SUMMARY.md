@@ -1,7 +1,7 @@
 
 This upgrade enables Sovereign Global Kore capabilities across all KoreNet personas and infrastructure.
 
-77.7.7
+7.7.7
 
 
 ✅ Updated PersonaTraining/personas.json with Sovereign Global Kore training modules
@@ -128,5 +128,5 @@ For issues or questions:
 ---
 
 Generated: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
-Upgrade Version: 77.7.7
+Upgrade Version: 7.7.7
 Status: COMPLETED

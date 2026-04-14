@@ -2,10 +2,10 @@
 """
 DEUTSCHE BANK AG TREASURY -> CIS PROJECT HOLDING AS (DNB NORWAY)
 EUR 49,000,000.00 | FORCE RELEASE | ANCHOR | GFO | FORCE FINAL RELEASE | POST-TRANSFER COMPLETION
-Pay Pack PDF v77.7.7 Sender Branded (Deutsche Bank AG)
+Pay Pack PDF v7.7.7 Sender Branded (Deutsche Bank AG)
 
 Global Forced Operation (GFO) Protocol: 16 LICK Operations
-Force Release -> Anchor -> GFO (16 ops) -> Force Final Release -> Post-Transfer Completion -> Pay Pack PDF v77.7.7
+Force Release -> Anchor -> GFO (16 ops) -> Force Final Release -> Post-Transfer Completion -> Pay Pack PDF v7.7.7
 """
 
 import base64
@@ -34,7 +34,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET", "")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET")
 
 PAYMENT_AMOUNT = 49_000_000.00
 PAYMENT_CURRENCY = "EUR"
@@ -870,7 +870,7 @@ def main():
     }
 
     logger.info("=" * 80)
-    logger.info("GENERATING PAY PACK PDF v77.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
+    logger.info("GENERATING PAY PACK PDF v7.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
     logger.info("=" * 80)
 
     from generate_deutsche_bank_49m_eur_cis_project_holding_pay_pack_v777 import (

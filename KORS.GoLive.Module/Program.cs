@@ -42,10 +42,19 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KORS Global Autonomy Go-Live API",
-        Version = "v77.7.7",
+        Version = "v7.7.7",
         Description = "16-Section Go-Live Execution Pipeline for the Kore Ecosystem. " +
                       "LICK-signed, audit-anchored, FAIL CLOSED on any validation failure."
     });
+
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme.",
@@ -84,7 +93,7 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KORS Go-Live API v77.7.7");
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KORS Go-Live API v7.7.7");
     options.RoutePrefix = "swagger";
     options.DocumentTitle = "KORS Global Autonomy Go-Live";
 });
@@ -94,6 +103,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
-Log.Information("KORS Global Autonomy Go-Live v77.7.7 starting...");
+Log.Information("KORS Global Autonomy Go-Live v7.7.7 starting...");
 
 app.Run();

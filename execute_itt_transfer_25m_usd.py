@@ -7,6 +7,7 @@ Using Enhanced ITT Framework with Military-Grade Orchestration
 import json
 import uuid
 import datetime
+from datetime import timezone
 import hashlib
 import time
 import sys
@@ -21,7 +22,7 @@ def execute_complete_itt_transfer():
     print("\n" + "=" * 80)
     print("🚀 EXECUTING 25M USD ITT TRANSFER - EMIRATES ISLAMIC BANK")
     print("=" * 80)
-    print(f"⏰ Execution Time: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Execution Time: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
     print()
 
@@ -118,11 +119,11 @@ def execute_complete_itt_transfer():
     )
     time.sleep(0.3)
 
-    swift_ref = f"SWIFT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    swift_ref = f"SWIFT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     transfer_data["swiftTransmission"] = {
         "status": "TRANSMITTED",
         "swiftReference": swift_ref,
-        "transmissionTime": datetime.datetime.utcnow().isoformat() + "Z",
+        "transmissionTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "uetr": transfer_data.get("transferExecution", {}).get("uetr"),
         "transferId": transfer_id,
         "network": "SWIFTNet FIN",

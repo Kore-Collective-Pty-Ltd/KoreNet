@@ -170,7 +170,7 @@ def generate_final_pack_pdf():
     story.append(Paragraph("Registration Number: 2020/118214/07", styles['KoreFooter']))
     story.append(Spacer(1, 0.3*inch))
     story.append(Paragraph("KoreNet Settlement Authority", styles['KoreHeader']))
-    story.append(Paragraph("Omega Ultra v77.7.7", styles['KoreFooter']))
+    story.append(Paragraph("Omega Ultra v7.7.7", styles['KoreFooter']))
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("=" * 60, styles['KoreFooter']))
     story.append(Spacer(1, 0.3*inch))
@@ -833,7 +833,7 @@ def generate_final_pack_pdf():
     story.append(Paragraph(f"Document ID: FINAL-PACK-{UETR}", styles['KoreFooter']))
     story.append(Paragraph(f"Generated: {TIMESTAMP.isoformat()}", styles['KoreFooter']))
     story.append(Paragraph("KORE COLLECTIVE (PTY) LTD - Registration: 2020/118214/07", styles['KoreFooter']))
-    story.append(Paragraph("KoreNet Settlement Authority - Omega Ultra v77.7.7", styles['KoreFooter']))
+    story.append(Paragraph("KoreNet Settlement Authority - Omega Ultra v7.7.7", styles['KoreFooter']))
     story.append(Paragraph("Classification: CONFIDENTIAL - INSTITUTIONAL SETTLEMENT", styles['KoreFooter']))
     
     doc.build(story)

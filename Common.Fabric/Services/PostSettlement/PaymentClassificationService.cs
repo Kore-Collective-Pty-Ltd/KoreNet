@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -68,12 +68,7 @@ namespace Common.Fabric.Services.PostSettlement
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to classify payment {PaymentId}", context.PaymentId);
-                return new PaymentClassificationResult
-                {
-                    Success = false,
-                    PaymentId = context.PaymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

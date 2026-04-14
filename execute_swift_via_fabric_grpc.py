@@ -26,7 +26,7 @@ if not JWT_SECRET:
     raise RuntimeError("KORENET_JWT_SECRET environment variable must be set.")
 
 # Fabric gRPC endpoint
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 
 
 def generate_lick_signature(payload_dict: dict, timestamp: str) -> str:

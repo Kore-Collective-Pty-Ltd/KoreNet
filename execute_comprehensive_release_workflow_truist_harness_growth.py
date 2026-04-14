@@ -10,7 +10,7 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 import requests
 import hashlib
@@ -41,7 +41,7 @@ def generate_kore_id():
 def get_production_auth_token():
     """Generate production JWT token with enhanced permissions"""
     try:
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         payload = {
             "sub": "devin-ai-integration",

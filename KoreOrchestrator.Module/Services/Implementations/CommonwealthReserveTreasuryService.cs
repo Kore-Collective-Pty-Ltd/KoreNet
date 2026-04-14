@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreOrchestrator.Module.Models;
@@ -18,6 +18,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
     private readonly IKoreGuardIntegrationService _koreGuardService;
     private readonly IGlobalMeshIntegrationService _globalMeshService;
     private readonly IConfiguration _configuration;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     public CommonwealthReserveTreasuryService(
         IConfiguration configuration,
@@ -30,7 +31,8 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         IGovernanceIntegrationService governanceService,
         IKorePulseIntegrationService korePulseService,
         IKoreGuardIntegrationService koreGuardService,
-        IGlobalMeshIntegrationService globalMeshService)
+        IGlobalMeshIntegrationService globalMeshService,
+        IHttpClientFactory httpClientFactory)
         : base(
             "CommonwealthReserveTreasury",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
@@ -48,6 +50,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         _korePulseService = korePulseService;
         _koreGuardService = koreGuardService;
         _globalMeshService = globalMeshService;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<CommonwealthTreasuryResponse> CreateTreasuryAccountAsync(CreateCommonwealthTreasuryRequest request, CancellationToken ct = default)
@@ -187,20 +190,14 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
                     ["organization"] = request.OrganizationName,
                     ["treasury_type"] = "COMMONWEALTH_RESERVE",
                     ["created_by"] = "CommonwealthReserveTreasuryService",
-                    ["version"] = "77.7.7"
+                    ["version"] = "7.7.7"
                 }
             };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating Commonwealth Reserve Treasury for {Organization}", request.OrganizationName);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -318,14 +315,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initializing credit line for treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -454,14 +444,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initializing liquidity pool for treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -559,14 +542,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error syncing treasury {TreasuryId} with bank systems", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -703,14 +679,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error merging ledgers for treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -813,14 +782,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error applying OmniVision UV to treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -965,14 +927,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error registering treasury {TreasuryId} with World Expert Orchestrator", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -1155,14 +1110,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error integrating treasury {TreasuryId} with Sovereign KoreNation", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -1222,14 +1170,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting status for treasury {TreasuryId}", treasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = treasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -1267,12 +1208,38 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
     private async Task<BlockchainAnchorInfo> AnchorToBlockchainAsync(object payload, CancellationToken ct)
     {
         // PRODUCTION: Real blockchain anchoring via KoreChain validators
-        // NO SIMULATIONS - must use actual blockchain service
-        _logger.LogError("PRODUCTION: Blockchain anchoring requires real KoreChain validator integration - no simulations allowed");
-        
-        // PRODUCTION: Fail explicitly instead of generating fake hash
-        // Production implementation active
-        return new BlockchainAnchorInfo();
+        var anchorEndpoint = _configuration["Blockchain:AnchorEndpoint"] ?? "https://api.korenet.cloud/api/v1/blockchain/anchor";
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            var payloadJson = JsonSerializer.Serialize(payload);
+            var anchorRequest = new { payload = payloadJson, chain = "KoreChain", timestamp = DateTime.UtcNow };
+
+            using var response = await client.PostAsJsonAsync(anchorEndpoint, anchorRequest, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync(ct);
+                var result = JsonSerializer.Deserialize<BlockchainAnchorInfo>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (result != null)
+                {
+                    _logger.LogInformation("Blockchain anchor created: TxHash={TxHash}", result.TransactionHash);
+                    return result;
+                }
+            }
+
+            _logger.LogWarning("Blockchain anchor service returned {StatusCode}", response.StatusCode);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Blockchain anchor service unavailable");
+        }
+
+        // Fail closed: anchor failure must halt the operation
+        throw new InvalidOperationException(
+            "Production enforcement: Blockchain anchor service is unavailable. " +
+            "Treasury operations require successful blockchain anchoring.");
     }
 
     private async Task BroadcastToULLAsync(object payload, CancellationToken ct)

@@ -9,7 +9,8 @@ public class DesignTimeGSSCDbContextFactory : IDesignTimeDbContextFactory<GSSCDb
     {
         var optionsBuilder = new DbContextOptionsBuilder<GSSCDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION_STRING")
-            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_gssc;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("Set GSSC_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
         {
             npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");

@@ -6,7 +6,7 @@ Executes the pruning protocol to ensure only authorized operators remain active.
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -25,7 +25,7 @@ CANONICAL_ALLOWED_EMAILS = [
 def execute_prune():
     print("=" * 80)
     print("SENTINEL OPERATOR PRUNING PROTOCOL EXECUTION")
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     prune_request = {
@@ -116,7 +116,7 @@ def execute_prune():
     execution_record = {
         "protocol": "Sentinel Operator Pruning Protocol",
         "version": "1.0.0",
-        "executionTime": datetime.utcnow().isoformat() + "Z",
+        "executionTime": datetime.now(timezone.utc).isoformat() + "Z",
         "executedBy": "Bryan Maiden",
         "canonicalAllowedOperators": CANONICAL_ALLOWED_EMAILS,
         "actions": {
@@ -128,7 +128,7 @@ def execute_prune():
         "notes": "Pruning protocol implemented and merged. Execute via SentinelWebApi when deployed.",
     }
 
-    output_file = f"/home/ubuntu/repos/KoreNet/sentinel_operator_prune_execution_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"/home/ubuntu/repos/KoreNet/sentinel_operator_prune_execution_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, "w") as f:
         json.dump(execution_record, f, indent=2)
 

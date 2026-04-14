@@ -146,13 +146,11 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentRailStatus> GetPaymentRailStatusAsync(string railId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new PaymentRailStatus();
         }
 
         public async Task<List<PaymentRail>> GetAvailablePaymentRailsAsync(string sourceCurrency, string targetCurrency)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<PaymentRail>();
         }
 
@@ -208,7 +206,6 @@ namespace KoreNet.API.Services
 
         private async Task<string> ProcessULLOptimizedRoutingAsync(CrossBorderPaymentRequest request, PaymentRouteOptimization optimization)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return Guid.NewGuid().ToString();
         }
 

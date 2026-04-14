@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace KMA.Module.Services
 {
     /// <summary>
     /// Parallel 20 Repeat 5 Omega Celestial Sovereign Quantum Orchestrator for KMA
-    /// Version: 77.7.7 - Genesis Celestial Quantum State with Parallel 20 and 5 Repetition Cycles
+    /// Version: 7.7.7 - Genesis Celestial Quantum State with Parallel 20 and 5 Repetition Cycles
     /// 
     /// Provides comprehensive cross-integration with the entire KoreNet ecosystem
     /// with parallel 20 concurrency and 5 repetition cycles for optimized orchestration:
@@ -65,7 +65,7 @@ namespace KMA.Module.Services
         private readonly IGenesisCelestialOrchestrationService _genesisService;
         private readonly IOmegaCelestialSovereignQuantumOrchestrator _omegaOrchestrator;
 
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
         private const string OMEGA_STATE = "PARALLEL_20_REPEAT_5_CELESTIAL_SOVEREIGN_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "PARALLEL_20_REPEAT_5_OMEGA_ULTRA_PRIME_INFINITY_PLUS_PLUS_PLUS";
         private const int PARALLEL_CONCURRENCY = 20;
@@ -261,10 +261,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize Parallel 20 Repeat 5 Omega State");
-                result.Success = false;
-                result.Message = "Parallel 20 Repeat 5 Omega initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -335,10 +332,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate Parallel 20 Repeat 5 ecosystem operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"Parallel 20 Repeat 5 ecosystem {operation} failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -678,10 +672,8 @@ namespace KMA.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Cycle {Cycle} initialization failed", cycle);
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -726,10 +718,8 @@ namespace KMA.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Cycle {Cycle} ecosystem operation failed", cycle);
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

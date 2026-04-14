@@ -20,7 +20,7 @@ import hmac
 import hashlib
 import base64
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -456,10 +456,10 @@ def generate_primary_notice_html(bank: BankContact) -> str:
     
     <div class="section">
         <h2>NOTICE: Treasury Operations Control, ACK Requirements & Authorized Domains</h2>
-        <p><strong>Date:</strong> {datetime.utcnow().strftime("%B %d, %Y")}</p>
+        <p><strong>Date:</strong> {datetime.now(timezone.utc).strftime("%B %d, %Y")}</p>
         <p><strong>To:</strong> {bank.bank_name} - Treasury Operations</p>
         <p><strong>From:</strong> GBCC Operations ({GBCC_OPS_MAILBOX})</p>
-        <p><strong>Reference:</strong> GBCC-NOTICE-{datetime.utcnow().strftime("%Y%m%d")}-{bank.bank_code}</p>
+        <p><strong>Reference:</strong> GBCC-NOTICE-{datetime.now(timezone.utc).strftime("%Y%m%d")}-{bank.bank_code}</p>
     </div>
     
     <div class="section">
@@ -565,10 +565,10 @@ Treasury Operations Control Notice
 --------------------------------------------------------------------------------
 NOTICE: Treasury Operations Control, ACK Requirements & Authorized Domains
 
-Date: {datetime.utcnow().strftime("%B %d, %Y")}
+Date: {datetime.now(timezone.utc).strftime("%B %d, %Y")}
 To: {bank.bank_name} - Treasury Operations
 From: GBCC Operations ({GBCC_OPS_MAILBOX})
-Reference: GBCC-NOTICE-{datetime.utcnow().strftime("%Y%m%d")}-{bank.bank_code}
+Reference: GBCC-NOTICE-{datetime.now(timezone.utc).strftime("%Y%m%d")}-{bank.bank_code}
 
 --------------------------------------------------------------------------------
 1. PURPOSE
@@ -685,7 +685,7 @@ def generate_short_notice_html(bank: BankContact) -> str:
     </div>
     <div class="content">
         <p><strong>To:</strong> {bank.bank_name} Treasury Operations</p>
-        <p><strong>Reference:</strong> GBCC-SHORT-{datetime.utcnow().strftime("%Y%m%d")}-{bank.bank_code}</p>
+        <p><strong>Reference:</strong> GBCC-SHORT-{datetime.now(timezone.utc).strftime("%Y%m%d")}-{bank.bank_code}</p>
         
         <p>ACK Format Required:</p>
         <div class="ack-format">
@@ -711,7 +711,7 @@ def generate_short_notice_plaintext(bank: BankContact) -> str:
     return f"""GBCC Treasury Ops Notice
 ------------------------
 To: {bank.bank_name} Treasury Operations
-Reference: GBCC-SHORT-{datetime.utcnow().strftime("%Y%m%d")}-{bank.bank_code}
+Reference: GBCC-SHORT-{datetime.now(timezone.utc).strftime("%Y%m%d")}-{bank.bank_code}
 
 ACK Format Required:
   ACK|<DEMAND_ID>|<TRANSACTION_REF>|QUEUED_FOR_POSTING|<POSTING_METHOD>|<BANK_TICKET_REF>
@@ -761,7 +761,7 @@ def generate_lick_signature(payload: str, timestamp: int) -> Tuple[str, str, str
         hashlib.sha256
     ).hexdigest()
     
-    signed_at = datetime.utcnow().isoformat() + "Z"
+    signed_at = datetime.now(timezone.utc).isoformat() + "Z"
     
     return signature, key_id, signed_at
 
@@ -774,7 +774,7 @@ def sign_audit_record(audit_record: NoticeAuditRecord) -> NoticeAuditRecord:
     recipients_str = ",".join(audit_record.recipients_to + audit_record.recipients_cc)
     sign_payload = f"Notice {audit_record.notice_id} issued to {audit_record.bank_name} recipients {recipients_str} at {audit_record.timestamp_utc} with contentHash {audit_record.content_hash}"
     
-    timestamp = int(datetime.utcnow().timestamp() * 1000)
+    timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
     signature, key_id, signed_at = generate_lick_signature(sign_payload, timestamp)
     
     audit_record.lick_signature = signature
@@ -812,9 +812,9 @@ def send_via_microsoft_graph(
     try:
         # Parse Azure credentials
         creds = json.loads(azure_creds)
-        tenant_id = creds.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-        client_id = creds.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-        client_secret = creds.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+        tenant_id = creds.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+        client_id = creds.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+        client_secret = creds.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
         
         if not all([tenant_id, client_id, client_secret]):
             return False, "Incomplete Azure credentials", "microsoft_graph"
@@ -915,7 +915,7 @@ class AuditLogger:
     def __init__(self, audit_dir: str = "/home/ubuntu/repos/KoreNet/gbcc_audit"):
         self.audit_dir = Path(audit_dir)
         self.audit_dir.mkdir(parents=True, exist_ok=True)
-        self.audit_file = self.audit_dir / f"gbcc_notice_audit_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        self.audit_file = self.audit_dir / f"gbcc_notice_audit_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         self.sent_notices_file = self.audit_dir / "sent_notices_registry.json"
         self.records: List[Dict] = []
     
@@ -944,7 +944,7 @@ class AuditLogger:
         
         if key in registry:
             last_sent = datetime.fromisoformat(registry[key]["timestamp"].replace("Z", ""))
-            if datetime.utcnow() - last_sent < timedelta(days=IDEMPOTENCY_WINDOW_DAYS):
+            if datetime.now(timezone.utc) - last_sent < timedelta(days=IDEMPOTENCY_WINDOW_DAYS):
                 return True
         return False
     
@@ -954,7 +954,7 @@ class AuditLogger:
         key = f"{bank_code}:{','.join(sorted(recipients))}"
         registry[key] = {
             "notice_id": notice_id,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "recipients": recipients
         }
         self.save_sent_notices(registry)
@@ -971,7 +971,7 @@ class AuditLogger:
         with open(self.audit_file, "w") as f:
             json.dump({
                 "audit_type": "GBCC_TREASURY_OPS_NOTICE",
-                "generated_at": datetime.utcnow().isoformat() + "Z",
+                "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
                 "records": self.records
             }, f, indent=2)
         
@@ -1004,7 +1004,7 @@ class OutboxQueue:
             "swift_code": bank.swift_code,
             "country": bank.country,
             "status": "PENDING_CONTACTS",
-            "queued_at": datetime.utcnow().isoformat() + "Z",
+            "queued_at": datetime.now(timezone.utc).isoformat() + "Z",
             "whitelisted_domains": bank.whitelisted_domains or GLOBAL_DEFAULT_WHITELISTED_DOMAINS
         })
         self.save_queue(queue)
@@ -1046,7 +1046,7 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
     """
     Main execution function for GBCC Treasury Operations Notice.
     """
-    execution_id = f"GBCC-EXEC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    execution_id = f"GBCC-EXEC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     
     print("\n" + "=" * 80)
     print("GBCC TREASURY OPERATIONS CONTROL NOTICE EXECUTION")
@@ -1054,14 +1054,14 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
     print(f"Execution ID: {execution_id}")
     print(f"Controller: {GBCC_CONTROLLER}")
     print(f"Ops Mailbox: {GBCC_OPS_MAILBOX}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80 + "\n")
     
     # Initialize components
     audit_logger = AuditLogger()
     outbox_queue = OutboxQueue()
     summary = ExecutionSummary(
-        execution_timestamp=datetime.utcnow().isoformat() + "Z",
+        execution_timestamp=datetime.now(timezone.utc).isoformat() + "Z",
         execution_id=execution_id
     )
     
@@ -1079,7 +1079,7 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
     
     for bank in banks:
         summary.total_banks_processed += 1
-        notice_id = f"GBCC-NOTICE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{bank.bank_code}-{uuid.uuid4().hex[:8].upper()}"
+        notice_id = f"GBCC-NOTICE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{bank.bank_code}-{uuid.uuid4().hex[:8].upper()}"
         
         print(f"\n[BANK] {bank.bank_name} ({bank.bank_code})")
         print(f"       SWIFT: {bank.swift_code} | Country: {bank.country}")
@@ -1128,7 +1128,7 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
                 recipients_to=bank.treasury_ops_emails,
                 recipients_cc=bank.escalation_emails,
                 template_version=TEMPLATE_VERSION_PRIMARY,
-                timestamp_utc=datetime.utcnow().isoformat() + "Z",
+                timestamp_utc=datetime.now(timezone.utc).isoformat() + "Z",
                 mail_provider_used=provider,
                 delivery_response={
                     "message_id": message_id_or_error,
@@ -1154,7 +1154,7 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
                 recipients_to=bank.treasury_ops_emails,
                 recipients_cc=bank.escalation_emails,
                 template_version=TEMPLATE_VERSION_PRIMARY,
-                timestamp_utc=datetime.utcnow().isoformat() + "Z",
+                timestamp_utc=datetime.now(timezone.utc).isoformat() + "Z",
                 mail_provider_used=provider or "none",
                 delivery_response={
                     "status": "rejected",

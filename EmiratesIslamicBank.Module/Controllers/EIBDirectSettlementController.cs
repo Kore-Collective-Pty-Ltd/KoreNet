@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -80,12 +80,7 @@ namespace EmiratesIslamicBank.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EIB API: Direct settlement failed");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = "Internal server error",
-                    message = ex.Message
-                });
+                throw;
             }
         }
 
@@ -117,12 +112,7 @@ namespace EmiratesIslamicBank.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EIB API: Failed to get settlement status for {TransactionId}", transactionId);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = "Internal server error",
-                    message = ex.Message
-                });
+                throw;
             }
         }
 
@@ -166,12 +156,7 @@ namespace EmiratesIslamicBank.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EIB API: Failed to get vault config for {VaultId}", vaultId);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = "Internal server error",
-                    message = ex.Message
-                });
+                throw;
             }
         }
 
@@ -250,12 +235,7 @@ namespace EmiratesIslamicBank.Module.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EIB Webhook: Error processing webhook");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = "Internal server error",
-                    message = ex.Message
-                });
+                throw;
             }
         }
 

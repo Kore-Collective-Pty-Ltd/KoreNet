@@ -8,7 +8,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// Post-Certificate Execution Layer (PCEL) Models
     /// Implements automated local bank posting actions after Global Final Release Certificate issuance.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
 
     #region Enums

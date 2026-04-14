@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -22,7 +22,7 @@ namespace KoreNet.Posting.Services;
 
 /// <summary>
 /// Posting engine implementation for Phase 2 ledger posting operations
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// Posting only allowed in ACTIVE state
 /// All postings auditable with hash chaining
@@ -227,22 +227,7 @@ public class PostingEngine : IPostingEngine
         catch (Exception ex)
         {
             _logger.LogError(ex, "POSTING: Failed to apply posting for vault {VaultId}", request.VaultId);
-
-            response.Success = false;
-            response.Admissibility = LocalPostingAdmissibility.REJECTED;
-            response.ErrorCode = "POSTING_FAILED";
-            response.ErrorMessage = ex.Message;
-
-            await _auditTrail.LogAsync("Posting.Failed", new
-            {
-                request.VaultId,
-                request.EpochId,
-                request.TransactionId,
-                error = ex.Message,
-                timestamp = DateTime.UtcNow
-            });
-
-            return response;
+            throw;
         }
     }
 
@@ -517,13 +502,7 @@ public class PostingEngine : IPostingEngine
         catch (Exception ex)
         {
             _logger.LogError(ex, "POSTING: Failed to reconcile vault {VaultId}", request.VaultId);
-
-            response.Success = false;
-            response.Status = LocalReconciliationStatus.RECONCILIATION_ERROR;
-            response.ErrorCode = "RECONCILIATION_FAILED";
-            response.ErrorMessage = ex.Message;
-
-            return response;
+            throw;
         }
     }
 

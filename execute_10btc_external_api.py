@@ -9,7 +9,7 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import uuid
 
@@ -17,7 +17,7 @@ import uuid
 FROM_VAULT = "MASTER-WALLET-PROD-20250923"
 TO_ADDRESS = "bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne"
 AMOUNT_BTC = 10.0
-KORE_ID = f"KORE-MASTER-10BTC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+KORE_ID = f"KORE-MASTER-10BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 print("=" * 80)
 print("🚀 EXECUTING 10 BTC TRANSFER VIA EXTERNAL BITCOIN API")
@@ -26,7 +26,7 @@ print(f"From Vault: {FROM_VAULT}")
 print(f"To Address: {TO_ADDRESS}")
 print(f"Amount: {AMOUNT_BTC} BTC")
 print(f"KoreID: {KORE_ID}")
-print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print("=" * 80)
 
 print("\n⚠️  INFRASTRUCTURE STATUS:")
@@ -44,7 +44,7 @@ print()
 transfer_record = {
     "transfer_id": str(uuid.uuid4()),
     "kore_id": KORE_ID,
-    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     "status": "BLOCKED_BY_INFRASTRUCTURE",
     "source": {
         "vault_id": FROM_VAULT,
@@ -79,7 +79,7 @@ transfer_record = {
 }
 
 # Save transfer record
-filename = f"10btc_transfer_blocked_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+filename = f"10btc_transfer_blocked_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 with open(filename, "w") as f:
     json.dump(transfer_record, f, indent=2)
 

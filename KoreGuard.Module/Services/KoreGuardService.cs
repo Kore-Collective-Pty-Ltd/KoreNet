@@ -27,7 +27,7 @@ public class KoreGuardService : IKoreGuardService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     public async Task<ThreatAssessment> AssessThreatAsync(ThreatAssessmentRequest request)
     {

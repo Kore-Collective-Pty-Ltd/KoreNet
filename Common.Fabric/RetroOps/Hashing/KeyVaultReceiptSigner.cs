@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -76,12 +76,7 @@ namespace Common.Fabric.RetroOps.Hashing
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to sign data with Key Vault key {KeyName}", _keyName);
-                
-                return new SignatureResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -183,12 +178,7 @@ namespace Common.Fabric.RetroOps.Hashing
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to sign data with local certificate");
-                
-                return Task.FromResult(new SignatureResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                }); // Production: sync result wrapped
+                throw;
             }
         }
 

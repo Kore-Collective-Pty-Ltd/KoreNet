@@ -55,6 +55,15 @@ public class ComplianceWebhookController : ControllerBase
         return _complianceService.VerifyWebhookSignature(body, signature);
     }
 
+    /// <summary>
+    /// Approval Callback.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("approval/callback")]
     [ProducesResponseType(typeof(ApprovalCallbackResponse), 200)]
     [ProducesResponseType(400)]
@@ -101,6 +110,15 @@ public class ComplianceWebhookController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Incident Notify.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("incident/notify")]
     [ProducesResponseType(typeof(IncidentNotifyResponse), 201)]
     [ProducesResponseType(400)]
@@ -146,6 +164,14 @@ public class ComplianceWebhookController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health Check.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [ProducesResponseType(typeof(ComplianceHealthStatus), 200)]
     public async Task<IActionResult> HealthCheck()
@@ -165,6 +191,15 @@ public class ComplianceWebhookController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Approval State.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("approval/{transactionId}")]
     [ProducesResponseType(typeof(ApprovalState), 200)]
     [ProducesResponseType(404)]
@@ -188,6 +223,16 @@ public class ComplianceWebhookController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Incidents.
+    /// </summary>
+    /// <param name="null">The null parameter.</param>
+    /// <param name="null">The null parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("incidents")]
     [ProducesResponseType(typeof(IncidentsListResponse), 200)]
     public IActionResult GetIncidents([FromQuery] string? severity = null, [FromQuery] string? status = null)

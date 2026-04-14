@@ -32,7 +32,7 @@ public class KoreDoctorService : IKoreDoctorService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Diagnostics
     public async Task<DiagnosticReport> RunDiagnosticsAsync(DiagnosticRequest request)
@@ -301,7 +301,7 @@ public class KoreDoctorService : IKoreDoctorService
         _logger.LogInformation("PRODUCTION: Configuring alert via diagnostics API");
         var client = _httpClientFactory.CreateClient();
         var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/alerts/config", config);
-        await _auditTrail.LogAsync("AlertConfigured", new { config.AlertType });
+        await _auditTrail.LogAsync("AlertConfigured", new { config.Threshold });
         return response.IsSuccessStatusCode;
     }
 

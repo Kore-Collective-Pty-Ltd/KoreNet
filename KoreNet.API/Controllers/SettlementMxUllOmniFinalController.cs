@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -159,7 +159,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[Settlement] Execute failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "Settlement" });
+                throw;
             }
         }
 
@@ -260,7 +260,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[MX] PACS.008 generation failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "MX-ISO20022" });
+                throw;
             }
         }
 
@@ -329,7 +329,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[UV] Broadcast failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "UV" });
+                throw;
             }
         }
 
@@ -342,8 +342,10 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ull/broadcast/settlement
         /// Note: api/v1/ull/broadcast is already registered in ULLBroadcastController.
         /// </summary>
-        [HttpPost("api/v1/ull/broadcast/settlement")]
-        public async Task<IActionResult> UllBroadcast([FromBody] UllBroadcastRequest request, CancellationToken ct)
+        // NOTE: api/v1/ull/broadcast/settlement is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
+        public async Task<IActionResult> UllBroadcast([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
                 return BadRequest(new { error = "KoreId is required" });
@@ -393,7 +395,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[ULL] Settlement broadcast failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "ULL" });
+                throw;
             }
         }
 
@@ -401,8 +403,10 @@ namespace KoreNet.API.Controllers
         /// Perpetual ULL broadcast — continuous ledger synchronization.
         /// Called by orchestrator at: POST api/v1/ull/broadcast/perpetual
         /// </summary>
-        [HttpPost("api/v1/ull/broadcast/perpetual")]
-        public async Task<IActionResult> UllBroadcastPerpetual([FromBody] UllBroadcastRequest request, CancellationToken ct)
+        // NOTE: api/v1/ull/broadcast/perpetual is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
+        public async Task<IActionResult> UllBroadcastPerpetual([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
                 return BadRequest(new { error = "KoreId is required" });
@@ -450,7 +454,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[ULL] Perpetual broadcast failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "ULL" });
+                throw;
             }
         }
 
@@ -597,23 +601,47 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[OmniFinal] Orchestration failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "OmniFinal", orchestrationId });
+                throw;
             }
         }
 
         #endregion
 
+        /// <summary>
+        /// Settlement Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/settlement/health")]
         [AllowAnonymous]
-        public IActionResult SettlementHealth() => Ok(new { service = "SettlementExecution", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult SettlementHealth() => Ok(new { service = "SettlementExecution", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Mx Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mx/health")]
         [AllowAnonymous]
-        public IActionResult MxHealth() => Ok(new { service = "MX-ISO20022", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult MxHealth() => Ok(new { service = "MX-ISO20022", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Omni Final Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/omnifinal/health")]
         [AllowAnonymous]
-        public IActionResult OmniFinalHealth() => Ok(new { service = "OmniFinal", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult OmniFinalHealth() => Ok(new { service = "OmniFinal", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
     }
 
     public class SettlementExecuteRequest
@@ -664,7 +692,7 @@ namespace KoreNet.API.Controllers
         public bool SovereignOverride { get; set; }
     }
 
-    public class UllBroadcastRequest
+    public class SettlementUllBroadcastRequest
     {
         [Required]
         public string KoreId { get; set; } = string.Empty;

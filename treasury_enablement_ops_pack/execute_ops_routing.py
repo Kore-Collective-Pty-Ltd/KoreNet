@@ -141,7 +141,7 @@ class OpsRoutingExecutor:
         nonce = str(uuid.uuid4())
         
         # Get HMAC key from environment or use default
-        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
         if hmac_key:
             try:
                 key_bytes = base64.b64decode(hmac_key)

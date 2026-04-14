@@ -459,7 +459,7 @@ def generate_pdf_certificate(results: Dict[str, Any], output_dir: str) -> str:
     ))
     elements.append(Spacer(1, 10))
     elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
-    elements.append(Paragraph("KoreNet Infrastructure v77.7.7", styles['Normal']))
+    elements.append(Paragraph("KoreNet Infrastructure v7.7.7", styles['Normal']))
     
     doc.build(elements)
     print(f"  [PDF] Certificate generated: {pdf_filename}")

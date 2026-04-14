@@ -71,7 +71,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Configuration
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 TRANSFER_AMOUNT = Decimal("100000000.00")
 TRANSFER_CURRENCY = "USD"
 CREDIT_LINE_AMOUNT = Decimal("100000000.00")
@@ -1197,7 +1197,7 @@ NAVY FEDERAL CREDIT UNION TREASURY
         # Footer
         footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8,
             textColor=colors.HexColor('#666666'), alignment=TA_CENTER)
-        story.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v77.7.7", footer_style))
+        story.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v7.7.7", footer_style))
         story.append(Paragraph(f"Generated: {transfer_data['timestamp']}", footer_style))
         story.append(Paragraph(f"Session: {self.session_id}", footer_style))
         

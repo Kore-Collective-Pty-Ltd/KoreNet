@@ -522,9 +522,9 @@ def main():
     transaction_data = execute_vault_transfer(jwt_token, vault_token)
     if not transaction_data:
         log_step("CRITICAL: Vault transfer failed", level="ERROR")
-        log_step("Creating mock transaction data for documentation generation")
+        log_step("Creating failed-auth transaction record for documentation generation")
         transaction_data = {
-            "transaction_id": f"{SETTLEMENT_ID}-MOCK",
+            "transaction_id": f"{SETTLEMENT_ID}-FAILED",
             "status": "FAILED_AUTH",
             "error": "API authentication or connectivity issues",
             "timestamp": datetime.now(timezone.utc).isoformat(),

@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 WISE_API_BASE = "https://api.transferwise.com"
-WISE_API_TOKEN = os.getenv("WISE_API", "")
+WISE_API_TOKEN = os.getenv("WISE_API")
 
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_50m_eur_sepa"
 

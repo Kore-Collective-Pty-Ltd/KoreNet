@@ -199,7 +199,7 @@ class TonyVaultRegistrationOrchestrator:
 
         except Exception as e:
             logger.warning(f"JWT generation failed: {e}, using environment token")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
 
     def _get_lick_hmac_key(self) -> bytes:
         """Get LICK HMAC key for authentication"""
@@ -451,7 +451,7 @@ class TonyVaultRegistrationOrchestrator:
             "integrations": {
                 "omega777": {
                     "enabled": True,
-                    "version": "77.7.7",
+                    "version": "7.7.7",
                     "alphaOmegaMode": True,
                 },
                 "omniversal": {
@@ -915,7 +915,7 @@ def main():
     print(f"Vale Bridge: {VALE_BRIDGE['bridge_id']}")
     print(f"Advanced Features: {len(ADVANCED_FEATURES)} enabled")
     print("\nFeatures Enabled:")
-    print("  - Omega777 (AlphaOmega v77.7.7)")
+    print("  - Omega777 (AlphaOmega v7.7.7)")
     print("  - Military Sovereign Mode")
     print("  - Omniversal Workload Expert")
     print("  - Enhanced Integration")

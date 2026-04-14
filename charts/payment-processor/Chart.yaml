@@ -1,0 +1,6 @@
+apiVersion: v2
+name: payment-processor
+description: KoreNet Payment Processor (stub — provision chart contents separately)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"

@@ -27,7 +27,7 @@ Execution Flow (Real API Calls):
 10. KIP Resync (11 phases)
 11. Post-Transfer Release (8 steps + APO pipeline)
 12. Last Mile Closing (9 steps)
-13. Generate Pay Pack PDF v77.7.7
+13. Generate Pay Pack PDF v7.7.7
 14. Generate MT103, PACS.008, MT199 SWIFT artifacts
 
 Authentication:
@@ -73,12 +73,12 @@ OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/deutsche_120m_eur_attijariwafa_pr
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 WISE_API_URL = "https://api.wise.com"
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 KORE_COLLECTIVE = {
     "name": "Kore Collective Pty Ltd",
@@ -199,7 +199,7 @@ class Deutsche120MEURProductionExecutor:
     def __init__(self):
         self.wise_api_token = WISE_API_TOKEN
         self.wise_profile_id = None
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = f"DEUTSCHE-120M-EUR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         self.audit_trail: List[Dict[str, Any]] = []
@@ -1263,11 +1263,11 @@ SETTLEMENT: T+0 COMPLETED
             return ""
 
         logger.info("=" * 80)
-        logger.info("GENERATING PAY PACK PDF v77.7.7")
+        logger.info("GENERATING PAY PACK PDF v7.7.7")
         logger.info("=" * 80)
 
         now = datetime.now(timezone.utc)
-        pdf_filename = f"PAY_PACK_PDF_77.7.7_DEUTSCHE_GENOMIA_MDATA_120M_EUR_PRODUCTION_{now.strftime('%Y%m%d_%H%M%S')}.pdf"
+        pdf_filename = f"PAY_PACK_PDF_7.7.7_DEUTSCHE_GENOMIA_MDATA_120M_EUR_PRODUCTION_{now.strftime('%Y%m%d_%H%M%S')}.pdf"
         pdf_path = str(OUTPUT_DIR / pdf_filename)
 
         doc = SimpleDocTemplate(
@@ -1290,13 +1290,13 @@ SETTLEMENT: T+0 COMPLETED
 
         # PAGE 1: COVER
         elements.append(Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", title_style))
-        elements.append(Paragraph("PAY PACK PDF v77.7.7 - PRODUCTION", title_style))
+        elements.append(Paragraph("PAY PACK PDF v7.7.7 - PRODUCTION", title_style))
         elements.append(Paragraph("DEUTSCHE BANK AG TREASURY EUR 120,000,000.00", title_style))
         elements.append(Paragraph("SWIFT GPI T+0 OmniFinal-MX", title_style))
         elements.append(Spacer(1, 0.3*inch))
 
         cover_data = [
-            ["Document Type:", "Pay Pack PDF v77.7.7 - PRODUCTION REAL"],
+            ["Document Type:", "Pay Pack PDF v7.7.7 - PRODUCTION REAL"],
             ["Execution ID:", self.execution_id],
             ["Generated:", now.strftime('%Y-%m-%d %H:%M:%S UTC')],
             ["Mode:", "PRODUCTION - REAL WISE API CALLS"],
