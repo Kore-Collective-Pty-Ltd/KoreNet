@@ -417,13 +417,9 @@ class KoreCollectiveSSIGenerator:
         signature = self.generate_lick_signature(api_payload, timestamp)
 
         if not signature:
-            logger.warning(
-                f"⚠️ Failed to generate LICK signature, using local generation mode"
+            raise RuntimeError(
+                "Production enforcement: API call is required. No local generation fallback allowed in production."
             )
-            return True, {
-                "status": "local_generation",
-                "ssi_number": ssi_instruction["ssi_number"],
-            }
 
         headers = {
             "Authorization": f"Bearer {self.production_token}",
@@ -447,20 +443,18 @@ class KoreCollectiveSSIGenerator:
                 logger.info(f"✅ SSI registered successfully via API for {bank_name}")
                 return True, response.json()
             else:
-                logger.warning(
-                    f"⚠️ API returned {response.status_code}, using local generation mode"
+                raise RuntimeError(
+                    f"Production enforcement: API returned {response.status_code}. "
+                    "No local generation fallback allowed in production."
                 )
-                return True, {
-                    "status": "local_generation",
-                    "ssi_number": ssi_instruction["ssi_number"],
-                }
 
+        except RuntimeError:
+            raise
         except Exception as e:
-            logger.warning(f"⚠️ API call failed: {e}, using local generation mode")
-            return True, {
-                "status": "local_generation",
-                "ssi_number": ssi_instruction["ssi_number"],
-            }
+            raise RuntimeError(
+                f"Production enforcement: API call failed: {e}. "
+                "No local generation fallback allowed in production."
+            )
 
     def generate_all_ssi_instructions(self) -> List[Dict[str, Any]]:
         """Generate SSI instructions for all banks"""
