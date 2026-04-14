@@ -92,7 +92,7 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
-        _httpClient = _httpClientFactory.CreateClient("GodModeAutonomousOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("GodModeAutonomousOrchestrator");
         _logger = logger;
         _messageBus = messageBus;
         _logger.LogInformation("[GodModeAutonomousOrchestrator] v{Version} MasterPrompt={MasterPromptRev} initialized — {Capabilities} capabilities, {Systems} systems monitored",
@@ -560,8 +560,11 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)

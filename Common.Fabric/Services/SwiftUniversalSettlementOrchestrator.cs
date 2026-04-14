@@ -206,7 +206,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         ILickSigner lickSigner)
     {
         _lickSigner = lickSigner;
-        _httpClient = _httpClientFactory.CreateClient("SwiftUniversalSettlementOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("SwiftUniversalSettlementOrchestrator");
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _auditTrail = auditTrail;
@@ -1944,8 +1944,11 @@ public class SwiftUniversalHealthResult
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)

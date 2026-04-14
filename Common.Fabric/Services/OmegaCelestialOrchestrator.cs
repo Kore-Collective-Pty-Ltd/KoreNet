@@ -542,19 +542,19 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
-            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
+            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, cancellationToken);
             _logger.LogInformation("[OmegaCelestialOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
 
             // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
-            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
+            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", cancellationToken);
             _logger.LogInformation("[OmegaCelestialOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
 
             // 3. Query Transaction Store
-            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
+            var txResult = await QueryTransactionStoreAsync(_orchEntityId, cancellationToken);
             _logger.LogInformation("[OmegaCelestialOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
 
             // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
+            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", cancellationToken);
             _logger.LogInformation("[OmegaCelestialOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
         }
         catch (Exception _orchEx)
@@ -1058,7 +1058,8 @@ public class GenesisPhase9Result
     public int ParallelConcurrency { get; set; }
     public double ExecutionTimeMs { get; set; }
     public DateTime Timestamp { get; set; }
-    public string Status { get; set; 
+    public string Status { get; set; } = string.Empty;
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
@@ -1091,8 +1092,11 @@ public class GenesisPhase9Result
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)
@@ -1177,7 +1181,6 @@ public class GenesisPhase9Result
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
-} = string.Empty;
 }
 
 #endregion
