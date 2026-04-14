@@ -248,7 +248,7 @@ MIIC{key_id.replace('-', '')[:32]}...
             old_config = self.keys[key_id]
             new_config = {
                 "algorithm": old_config["algorithm"],
-                "created_at": datetime.now(timezone.utc).isoformat() + "Z",
+                "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 "status": "ACTIVE",
                 "usage_count": 0,
             }
@@ -257,7 +257,7 @@ MIIC{key_id.replace('-', '')[:32]}...
 
             # Mark old key as archived
             old_config["status"] = "ARCHIVED"
-            old_config["archived_at"] = datetime.now(timezone.utc).isoformat() + "Z"
+            old_config["archived_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
             # Copy purpose mapping
             if key_id in self.key_purposes:
@@ -282,7 +282,7 @@ MIIC{key_id.replace('-', '')[:32]}...
     def _log_audit_event(self, event_type: str, details: Dict[str, Any]) -> None:
         """Log audit event"""
         audit_entry = {
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "event_type": event_type,
             "details": details,
             "request_id": details.get("audit_ref"),
