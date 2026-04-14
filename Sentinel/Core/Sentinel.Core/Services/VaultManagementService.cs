@@ -324,9 +324,10 @@ public class VaultManagementService : IVaultManagementService
         try
         {
             
+            var ackEnvVar = Environment.GetEnvironmentVariable("KORENET_PRODUCTION_MODE");
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogInformation("Querying approval database for production vault operation via Fabric gRPC endpoint.");
+                _logger.LogWarning("Production approval query blocked: KORENET_PRODUCTION_MODE not set to 'yes'.");
                 throw new InvalidOperationException(
                     "Production approval queries require explicit acknowledgement. " +
                     "Set KORENET_PRODUCTION_MODE=yes environment variable to enable simulation mode, " +
@@ -349,7 +350,7 @@ public class VaultManagementService : IVaultManagementService
                     ExpiryDate = DateTime.UtcNow.AddHours(23)
                 }
             };
-            return simulatedApprovals;
+            return result;
         }
         catch (Exception ex)
         {
