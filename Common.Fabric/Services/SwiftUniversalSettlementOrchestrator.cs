@@ -1911,7 +1911,8 @@ public class SwiftUniversalHealthResult
     public int HealthyBridges { get; set; }
     public int TotalBridges { get; set; }
     public bool OverallHealthy { get; set; }
-    public int ParallelConcurrency { get; set; 
+    public int ParallelConcurrency { get; set; }
+}
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
