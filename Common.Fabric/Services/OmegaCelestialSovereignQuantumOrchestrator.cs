@@ -219,6 +219,8 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         _tierResults[tierNumber] = result;
         _logger.LogInformation("[OCSQ] ✓ TIER {TierNumber:00} {TierName} COMPLETE — activated={Activated}/{Total} hash={Hash} ({Ms}ms)",
             tierNumber, tierName, activated, services.Length, tierHash.Substring(0, 16), sw.ElapsedMilliseconds);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -775,7 +777,4 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
     }
 
 }
-
-}
-
 #endregion

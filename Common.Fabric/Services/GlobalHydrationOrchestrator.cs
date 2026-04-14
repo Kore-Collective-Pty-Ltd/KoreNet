@@ -220,6 +220,8 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         var sig = _lickSigner.Sign($"HYDRATION_FULL:{orchId}:{stageResults.Count}", DateTime.UtcNow.Ticks);
         await PublishHydrationEventAsync("HYDRATION_FULL_COMPLETE", new { orchId, stages = stageResults.Count }, ct);
         await NotifyHydrationTeamsAsync("hydration-ops", $"FULL Hydration {orchId} COMPLETE - {stageResults.Count} stages", ct);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -665,7 +667,4 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
     }
 
 }
-
-}
-
 #endregion

@@ -279,6 +279,8 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         {
             _logger.LogError(ex, "[ProductionActivation] CRITICAL FAILURE");
             errors.Add(ex.Message);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -1146,7 +1148,5 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-
-}
 
 }

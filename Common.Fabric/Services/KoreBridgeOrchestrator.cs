@@ -112,6 +112,8 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreBridgeOrchestrator] ExecuteBridgeTransfer failed bridge={BridgeId}", bridgeId);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -604,7 +606,4 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
     }
 
 }
-
-}
-
 #endregion

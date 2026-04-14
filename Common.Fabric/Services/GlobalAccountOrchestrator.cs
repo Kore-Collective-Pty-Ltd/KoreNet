@@ -238,6 +238,8 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
         var reconcileResult = await ReconcileAllAccountsAsync(ct);
         _logger.LogInformation("[GlobalAccountOrchestrator] FULL ORCHESTRATION {OrchId} COMPLETE — total={Total}, reconciled={Reconciled}, discrepancies={Discrepancies}",
             orchId, reconcileResult.TotalAccounts, reconcileResult.Reconciled, reconcileResult.Discrepancies);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -648,7 +650,4 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
     }
 
 }
-
-}
-
 #endregion
