@@ -7,9 +7,13 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["GSSC.Module/GSSC.Module.csproj", "GSSC.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "GSSC.Module/GSSC.Module.csproj"
 COPY GSSC.Module/ GSSC.Module/
 COPY Common.Fabric/ Common.Fabric/
+COPY Fabric.Data/ Fabric.Data/
+COPY KoreNet.Common/ KoreNet.Common/
 WORKDIR "/src/GSSC.Module"
 RUN dotnet build "GSSC.Module.csproj" -c Release -o /app/build
 
