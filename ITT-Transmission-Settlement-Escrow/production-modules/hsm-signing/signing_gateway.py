@@ -130,7 +130,7 @@ class HSMProvider:
     def log_audit_event(self, event_type: str, details: Dict[str, Any]) -> None:
         """Log audit event"""
         audit_entry = {
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "event_type": event_type,
             "details": details,
             "request_id": details.get("request_id"),
@@ -175,7 +175,7 @@ class ThalesHSMProvider(HSMProvider):
                 key_type=key_config["type"],
                 algorithm=key_config["algorithm"],
                 created_at=key_config.get(
-                    "created_at", datetime.now(timezone.utc).isoformat() + "Z"
+                    "created_at", datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
                 ),
                 expires_at=key_config.get("expires_at"),
                 status=key_config.get("status", "ACTIVE"),
@@ -203,7 +203,7 @@ class ThalesHSMProvider(HSMProvider):
 
             # Update key usage
             key_info.usage_count += 1
-            key_info.last_used = datetime.now(timezone.utc).isoformat() + "Z"
+            key_info.last_used = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
             # Log audit event
             self.log_audit_event(
@@ -257,7 +257,7 @@ class ThalesHSMProvider(HSMProvider):
                 key_id=key_id,
                 key_type=key_type,
                 algorithm=algorithm,
-                created_at=datetime.now(timezone.utc).isoformat() + "Z",
+                created_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 status="ACTIVE",
             )
 
@@ -286,7 +286,7 @@ class ThalesHSMProvider(HSMProvider):
 
             # Mark old key as rotated
             old_key.status = "ROTATED"
-            old_key.expires_at = datetime.now(timezone.utc).isoformat() + "Z"
+            old_key.expires_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
             self.log_audit_event(
                 "KEY_ROTATION",
@@ -327,7 +327,7 @@ class SigningGateway:
             return jsonify(
                 {
                     "status": "healthy",
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 }
             )
 
@@ -501,7 +501,7 @@ class SigningGateway:
                 signature=signature,
                 key_id=used_key_id,
                 algorithm=request.algorithm,
-                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+                timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 status="SUCCESS",
             )
 
@@ -517,7 +517,7 @@ class SigningGateway:
                 signature="",
                 key_id="",
                 algorithm=request.algorithm,
-                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+                timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 status="ERROR",
                 error_message=str(e),
             )
