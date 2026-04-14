@@ -11,7 +11,7 @@ import argparse
 import requests
 import time
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 from azure.identity import DefaultAzureCredential, ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
@@ -204,7 +204,7 @@ class StripeWebhookInjector:
                     "strategy": "rolling",
                     "status": "success",
                     "webhook_id": webhook_id,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
         else:
@@ -214,7 +214,7 @@ class StripeWebhookInjector:
                     "environment": environment,
                     "strategy": "rolling",
                     "status": "failed",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -265,7 +265,7 @@ class StripeWebhookInjector:
                     "strategy": "blue_green",
                     "status": "success",
                     "webhook_id": webhook_id,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
         else:
@@ -279,7 +279,7 @@ class StripeWebhookInjector:
                     "environment": environment,
                     "strategy": "blue_green",
                     "status": "rolled_back",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -367,7 +367,7 @@ class StripeWebhookInjector:
                             "strategy": "canary",
                             "status": "rolled_back",
                             "max_traffic_percentage": current_percentage - increment,
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     )
                     return
@@ -381,7 +381,7 @@ class StripeWebhookInjector:
                 "strategy": "canary",
                 "status": "success",
                 "webhook_id": webhook_id,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -412,7 +412,7 @@ class StripeWebhookInjector:
         report = {
             "deployment_pipeline": "KoreNet Stripe Webhook Auto-Injection",
             "version": self.config.get("version", "7.7.7"),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "azure_key_vault": self.azure_vault_name,
             "environments_deployed": len(self.deployment_results),
             "results": self.deployment_results,
@@ -443,7 +443,7 @@ def run_pipeline(
 {'='*80}
 Version: 7.7.7
 Azure Key Vault: {vault_name}
-Timestamp: {datetime.utcnow().isoformat()}
+Timestamp: {datetime.now(timezone.utc).isoformat()}
 {'='*80}
 """
     )

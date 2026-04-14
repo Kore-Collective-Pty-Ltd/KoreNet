@@ -6,7 +6,7 @@ Handles comprehensive KIP documentation generation
 from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 import hashlib
 import hmac
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["KIP Documentation"])
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 
 class KIPGenerateRequest(BaseModel):
@@ -101,12 +101,12 @@ def generate_kip_documentation(
     """
     
     kip_pack = {
-        "kip_pack_id": f"KIP-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
+        "kip_pack_id": f"KIP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
         "kore_id": kore_id,
         "payment_reference": payment_reference,
         "amount": amount,
         "currency": currency,
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
         "sections": {},
     }
     
@@ -118,7 +118,7 @@ def generate_kip_documentation(
             "currency": currency,
             "status": "COMPLETED",
             "uetr": str(uuid4()),
-            "trn": f"TRN-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
+            "trn": f"TRN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
         }
     
     if "messaging_evidence" in sections:
@@ -129,11 +129,11 @@ def generate_kip_documentation(
                 "receiver": "BENEFICIARYXXX",
                 "amount": f"{amount:.2f}",
                 "currency": currency,
-                "value_date": datetime.utcnow().strftime("%y%m%d"),
+                "value_date": datetime.now(timezone.utc).strftime("%y%m%d"),
             },
             "pacs008": {
                 "message_id": f"PACS-{uuid4().hex[:16].upper()}",
-                "creation_date_time": datetime.utcnow().isoformat() + "Z",
+                "creation_date_time": datetime.now(timezone.utc).isoformat() + "Z",
                 "instructed_amount": amount,
                 "currency": currency,
             },
@@ -151,16 +151,16 @@ def generate_kip_documentation(
             "aml_status": "CLEARED",
             "kyc_status": "VERIFIED",
             "sanctions_check": "PASSED",
-            "compliance_certificate": f"CC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
+            "compliance_certificate": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}",
             "approvals": [
                 {
                     "approver": "Treasury Authority",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "status": "APPROVED",
                 },
                 {
                     "approver": "Compliance Authority",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "status": "APPROVED",
                 },
             ],
@@ -202,7 +202,7 @@ def generate_kip_documentation(
         }
     
     if "assurance_anchors" in sections:
-        anchor_data = f"{kore_id}:{amount}:{currency}:{datetime.utcnow().isoformat()}"
+        anchor_data = f"{kore_id}:{amount}:{currency}:{datetime.now(timezone.utc).isoformat()}"
         kip_pack["sections"]["assurance_anchors"] = {
             "lick_signature": hashlib.sha256(f"LICK:{anchor_data}".encode()).hexdigest(),
             "benjii_notarization": hashlib.sha256(f"BENJII:{anchor_data}".encode()).hexdigest(),
@@ -277,6 +277,6 @@ async def get_kip_pack(kip_pack_id: str):
         "status": "AVAILABLE",
         "format": "PDF",
         "size_bytes": 2457600,  # ~2.4 MB
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
         "download_url": f"/kip/packs/{kip_pack_id}/download",
     }

@@ -29,15 +29,15 @@ REPORT_PATH = os.getenv(
     "OPERATION_REPORT_PATH", "./operation_report_156btc_flashloan_ovex.json"
 )
 
-FLASHLOAN_INITIATE_PATH = os.getenv("FLASHLOAN_INITIATE_PATH", "")
-FLASHLOAN_SETTLE_PATH = os.getenv("FLASHLOAN_SETTLE_PATH", "")
-FLASHLOAN_HOST_HEADER = os.getenv("FLASHLOAN_HOST_HEADER", "")
+FLASHLOAN_INITIATE_PATH = os.getenv("FLASHLOAN_INITIATE_PATH")
+FLASHLOAN_SETTLE_PATH = os.getenv("FLASHLOAN_SETTLE_PATH")
+FLASHLOAN_HOST_HEADER = os.getenv("FLASHLOAN_HOST_HEADER")
 SKIP_TLS_VERIFY = os.getenv("SKIP_TLS_VERIFY", "false").lower() in ("1", "true", "yes")
 VERIFY_SSL = not SKIP_TLS_VERIFY
 
 
 def auth_headers(url=None):
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
         raise RuntimeError("KORENET_PROD_TOKEN not set")
     headers = {

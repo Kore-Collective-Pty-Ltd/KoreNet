@@ -1,7 +1,7 @@
 import os
 import sys
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -32,7 +32,7 @@ def main():
         trn=args.trn,
         amount=args.amount,
         ccy=args.ccy,
-        value_date=datetime.utcnow(),
+        value_date=datetime.now(timezone.utc),
         sender_bank_bic=args.sender_bic,
         receiver_bank_bic=args.receiver_bic,
         ordering_customer=args.ordering,

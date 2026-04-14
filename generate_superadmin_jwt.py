@@ -7,7 +7,7 @@ import jwt
 
 
 def main():
-    secret = os.getenv("KORENET_JWT_SECRET", "")
+    secret = os.getenv("KORENET_JWT_SECRET")
     if not secret:
         appsettings = Path("KoreNet.API/appsettings.json")
         if not appsettings.exists():

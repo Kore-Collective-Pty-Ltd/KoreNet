@@ -363,8 +363,8 @@ class DeltaPrime5MUSDGFO:
     def _initialize_credentials(self):
         """Initialize LICK HMAC credentials"""
         # Try to get from environment (Devin secrets)
-        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
-        self.jwt_secret = os.getenv("JWT_API_KEY", "")
+        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        self.jwt_secret = os.getenv("JWT_API_KEY")
 
         if not self.lick_secret:
             # Fallback to a deterministic key for documentation purposes

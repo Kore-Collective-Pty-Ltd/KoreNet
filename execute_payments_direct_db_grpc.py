@@ -10,7 +10,7 @@ import json
 import time
 import psycopg2
 import grpc
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Dict
 
@@ -244,7 +244,7 @@ def main():
     """Main execution"""
     print(f"\n{'#'*80}")
     print("KORENET DIRECT DATABASE & gRPC PAYMENT EXECUTION")
-    print(f"Started: {datetime.utcnow().isoformat()}")
+    print(f"Started: {datetime.now(timezone.utc).isoformat()}")
     print(f"Database: {DB_CONN_STRING.split('@')[1]}")
     print(f"{'#'*80}")
 
@@ -253,7 +253,7 @@ def main():
     verification = verify_payments_in_db()
 
     report = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "execution_method": "direct_database_grpc",
         "payments": payment_results,
         "verification": verification,

@@ -51,7 +51,7 @@ def setup_azure_authentication():
 
         sp_data = json.loads(azure_sp)
 
-        os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId", "")
+        os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId")
         os.environ["AZURE_CLIENT_SECRET"] = sp_data.get("clientSecret", "")
         os.environ["AZURE_TENANT_ID"] = sp_data.get("tenantId", "")
         os.environ["AZURE_SUBSCRIPTION_ID"] = sp_data.get("subscriptionId", "")

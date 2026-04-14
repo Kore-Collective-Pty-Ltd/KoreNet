@@ -7,7 +7,7 @@ Kore Nation Branded PDF
 
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from fpdf import FPDF
 
 KORE_NAVY = (0, 21, 63)
@@ -162,7 +162,7 @@ def build_handbook():
     pdf.set_font("Helvetica", "", 11)
     pdf.set_text_color(*KORE_GOLD)
     pdf.cell(210, 8, "Version 7.7.7  |  Omega Ultra Sovereign Edition", 0, 1, "C")
-    pdf.cell(210, 8, f"Published: {datetime.utcnow().strftime('%d %B %Y')}", 0, 1, "C")
+    pdf.cell(210, 8, f"Published: {datetime.now(timezone.utc).strftime('%d %B %Y')}", 0, 1, "C")
 
     pdf.set_xy(0, 210)
     pdf.set_font("Helvetica", "", 9)

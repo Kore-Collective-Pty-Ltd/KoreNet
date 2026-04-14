@@ -53,7 +53,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
 TIMEOUT = 120
 
-PRODUCTION_JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+PRODUCTION_JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = str(int(TIMESTAMP.timestamp()))
@@ -105,7 +105,7 @@ OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/jpm_treasury_10m_media_law_group_
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if not key:
         key = "default-hmac-key-for-local-testing"
     return key.encode('utf-8')

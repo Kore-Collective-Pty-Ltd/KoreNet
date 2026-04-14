@@ -5,7 +5,7 @@ Creates official confirmation letters for all 7 registered accounts
 """
 
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 INVESTEC_LETTERHEAD = """
 ================================================================================
@@ -30,7 +30,7 @@ def generate_confirmation_letter(account_data: dict, output_dir: str):
     has_physical_card = account_data.get("has_physical_card", False)
     has_virtual_card = account_data.get("has_virtual_card", False)
     
-    date_str = datetime.utcnow().strftime("%d %B %Y")
+    date_str = datetime.now(timezone.utc).strftime("%d %B %Y")
     
     content = f"""{INVESTEC_LETTERHEAD}
 
@@ -166,8 +166,8 @@ Investec Bank Limited
 
 ================================================================================
 This is an official document from Investec Bank Limited.
-Generated: {datetime.utcnow().isoformat()}Z
-Document ID: INV-CONF-{account_number}-{datetime.utcnow().strftime('%Y%m%d')}
+Generated: {datetime.now(timezone.utc).isoformat()}Z
+Document ID: INV-CONF-{account_number}-{datetime.now(timezone.utc).strftime('%Y%m%d')}
 ================================================================================
 
 Investec Bank Limited is an Authorised Financial Services Provider (FSP 11750)

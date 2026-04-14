@@ -121,7 +121,7 @@ def generate_lick_signature(payload: str, timestamp: str, lick_key: str) -> str:
 
 def get_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
     """Get authentication headers with JWT and LICK signature"""
-    jwt_token = os.getenv('JWT_BEARER', os.getenv('KORENET_PROD_TOKEN', ''))
+    jwt_token = os.getenv('JWT_BEARER', os.getenv('KORENET_PROD_TOKEN'))
     lick_key = get_lick_key()
     timestamp = get_unix_timestamp()
     

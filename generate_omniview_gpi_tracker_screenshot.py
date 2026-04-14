@@ -46,7 +46,7 @@ BENEFICIARY_SWIFT = "MEBLAEADXXX"
 
 def generate_lick_signature(lick_type: str) -> str:
     """Generate LICK signature"""
-    secret = os.environ.get("KORE_LICK_HMAC_KEY", "")
+    secret = os.environ.get("KORE_LICK_HMAC_KEY")
 
     if not secret:
 

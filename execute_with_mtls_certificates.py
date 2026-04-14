@@ -11,7 +11,7 @@ import hashlib
 import requests
 import subprocess
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import jwt
 
 # Azure credentials
@@ -124,9 +124,9 @@ def generate_production_jwt():
         "roles": "superadmin,vault:create,transfer:execute,blockchain:production,korevault.write,transfers.read,transfers.write",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
-        "nbf": datetime.utcnow(),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+        "nbf": datetime.now(timezone.utc),
         "jti": f"prod-mtls-{int(time.time())}",
     }
 

@@ -13,7 +13,7 @@ This script implements the proper LICK authentication with:
 import hmac, hashlib, base64, subprocess, json, uuid
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
+from datetime import datetime, timezone
 import time
 
 VAULT_NAME = "koreconfigsa"
@@ -247,7 +247,7 @@ def main():
     """Main execution function using correct LICK authentication with dual signatures"""
     print("🎯 EXECUTING ALL TRANSFERS WITH CORRECT DUAL LICK SIGNATURES")
     print("=" * 100)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print("🔐 Authentication: Dual LICK Signatures (BWM + BENJII)")
     print("🔑 Algorithm: HMACSHA512")
     print("🗝️ Key Source: Azure Key Vault (KORE-LICK-HMAC-KEY)")
@@ -312,7 +312,7 @@ def main():
     print(f"✅ Successful transfers: {successful_transfers}")
     print(f"❌ Failed transfers: {total_transfers - successful_transfers}")
     print("🔐 Authentication Method: Dual LICK Signatures (HMACSHA512)")
-    print(f"📅 Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"📅 Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
 
     print("\n📋 DETAILED RESULTS:")
     for transfer_name, success, response in results:

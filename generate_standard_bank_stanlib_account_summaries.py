@@ -332,7 +332,7 @@ ALL_ACCOUNTS = STANDARD_BANK_ACCOUNTS + STANLIB_ACCOUNTS
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or fallback"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             return bytes.fromhex(key)

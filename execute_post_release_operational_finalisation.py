@@ -46,8 +46,8 @@ import time
 
 # Configuration
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud:8081")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", "")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
 
 # Global Operation ID
 GLOBAL_OPERATION_ID = "GLOBAL-FINAL-RELEASE-20251219205710-C7A6EC1D99CB"

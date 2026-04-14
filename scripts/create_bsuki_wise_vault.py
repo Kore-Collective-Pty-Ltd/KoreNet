@@ -81,7 +81,7 @@ class BSUKIWiseVaultCreator:
             "bridge_access": True,
         }
 
-        jwt_secret = self.jwt_secret or os.getenv("JWT_SECRET", "")
+        jwt_secret = self.jwt_secret or os.getenv("JWT_SECRET")
         if not jwt_secret:
             raise ValueError("JWT_SECRET environment variable is required")
         return jwt.encode(payload, jwt_secret, algorithm="HS256")

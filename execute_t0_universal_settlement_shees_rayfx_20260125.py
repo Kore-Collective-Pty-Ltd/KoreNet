@@ -47,7 +47,7 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER")
 
 # Source Nostro Account Configuration
 SOURCE_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"

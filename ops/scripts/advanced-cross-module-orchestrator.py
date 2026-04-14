@@ -20,7 +20,7 @@ import time
 import asyncio
 import subprocess
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, asdict
@@ -219,7 +219,7 @@ class AdvancedCrossModuleOrchestrator:
                 memory_usage=memory_usage,
                 error_rate=0.0,
                 latency_p95=0.0,
-                last_check=datetime.utcnow(),
+                last_check=datetime.now(timezone.utc),
                 issues=issues,
                 recommendations=recommendations,
             )
@@ -412,7 +412,7 @@ class AdvancedCrossModuleOrchestrator:
         logger.info("🏢 Running enterprise deployment automation...")
 
         deployment_plan = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": self.namespace,
             "strategy": "rolling_update",
             "phases": [],
@@ -499,7 +499,7 @@ class AdvancedCrossModuleOrchestrator:
             "orchestration_level": self.level.value,
             "namespace": self.namespace,
             "execution_time": f"{execution_time:.2f}s",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "module_health": {
                 name: asdict(health) for name, health in self.module_health.items()
             },

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 import jwt
 import datetime
+from datetime import timezone
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
 
-now = datetime.datetime.utcnow()
+now = datetime.datetime.now(timezone.utc)
 payload = {
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",

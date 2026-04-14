@@ -6,7 +6,7 @@ Generate comprehensive audit reports and verification ledgers for Sasfin Bank an
 import json
 import hashlib
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any
 import requests
 
@@ -15,7 +15,7 @@ class AuditReportGenerator:
     def __init__(self):
         self.korenet_api_base = "https://api.korenet.cloud/api"
 
-        self.report_timestamp = datetime.utcnow()
+        self.report_timestamp = datetime.now(timezone.utc)
 
     def generate_sasfin_bank_audit_report(self) -> Dict[str, Any]:
         """Generate comprehensive Sasfin Bank audit report with ledger verification"""
@@ -222,7 +222,7 @@ class AuditReportGenerator:
             "ledger_hash": self.generate_sasfin_ledger_hash(
                 vault_id, transaction_id, amount
             ),
-            "verification_timestamp": datetime.utcnow().isoformat(),
+            "verification_timestamp": datetime.now(timezone.utc).isoformat(),
             "bank_system_response": "VERIFIED",
             "compliance_status": "SARB_COMPLIANT",
             "verification_method": "Cryptographic Hash Verification",
@@ -241,7 +241,7 @@ class AuditReportGenerator:
             "ledger_hash": self.generate_standard_bank_ledger_hash(
                 vault_id, transaction_id, amount
             ),
-            "verification_timestamp": datetime.utcnow().isoformat(),
+            "verification_timestamp": datetime.now(timezone.utc).isoformat(),
             "bank_system_response": "VERIFIED",
             "compliance_status": "SARB_COMPLIANT",
             "verification_method": "Cryptographic Hash Verification",
@@ -252,14 +252,14 @@ class AuditReportGenerator:
         self, vault_id: str, transaction_id: str, amount: float
     ) -> str:
         """Generate cryptographic hash for Sasfin Bank ledger verification"""
-        input_string = f"SASFIN_{vault_id}_{transaction_id}_{amount}_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        input_string = f"SASFIN_{vault_id}_{transaction_id}_{amount}_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         return hashlib.sha256(input_string.encode()).hexdigest()
 
     def generate_standard_bank_ledger_hash(
         self, vault_id: str, transaction_id: str, amount: float
     ) -> str:
         """Generate cryptographic hash for Standard Bank ledger verification"""
-        input_string = f"STANDARD_BANK_{vault_id}_{transaction_id}_{amount}_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        input_string = f"STANDARD_BANK_{vault_id}_{transaction_id}_{amount}_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         return hashlib.sha256(input_string.encode()).hexdigest()
 
     def generate_audit_hash(self, transactions: List[Dict[str, Any]]) -> str:

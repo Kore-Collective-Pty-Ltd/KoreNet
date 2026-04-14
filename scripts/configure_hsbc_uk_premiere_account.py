@@ -10,7 +10,7 @@ import hmac
 import hashlib
 import uuid
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from generate_genuine_hsbc_account_confirmation import (
     generate_valid_uk_account_number,
     calculate_iban_check_digits,
@@ -53,13 +53,13 @@ def configure_account_limit(
 
     print(f"\n[INFO] Configuring Account Limit: {currency} {limit_amount:,.2f}")
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     limit_payload = {
         "vaultId": vault_id,
@@ -100,13 +100,13 @@ def activate_credit_line(
 
     print(f"\n[INFO] Activating Credit Line: {currency} {credit_amount:,.2f}")
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     credit_payload = {
         "vaultId": vault_id,
@@ -148,14 +148,14 @@ def transfer_gbp_from_vault(
         f"\n[INFO] Transferring {currency} {amount:,.2f} from vault to premiere account"
     )
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
-    transaction_id = f"TXN-HSBC-UK-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    timestamp = datetime.now(timezone.utc).isoformat()
+    transaction_id = f"TXN-HSBC-UK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     uetr = str(uuid.uuid4())
 
     transfer_payload = {
@@ -209,13 +209,13 @@ def assign_relationship_manager(
 
     print(f"\n[INFO] Assigning Relationship Manager: {rm_name}")
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     rm_payload = {
         "operation": "ASSIGN_RELATIONSHIP_MANAGER",
@@ -266,20 +266,20 @@ def issue_virtual_card(
 
     print(f"\n[INFO] Issuing Virtual Card for: {cardholder_name}")
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     card_number = generate_virtual_card_number("454638")  # HSBC UK BIN
     cvv = "".join([str(random.randint(0, 9)) for _ in range(3)])
-    expiry_date = (datetime.utcnow() + timedelta(days=1095)).strftime(
+    expiry_date = (datetime.now(timezone.utc) + timedelta(days=1095)).strftime(
         "%m/%y"
     )  # 3 years
-    card_id = f"VCARD-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{random.randint(1000, 9999)}"
+    card_id = f"VCARD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{random.randint(1000, 9999)}"
 
     card_payload = {
         "operation": "ISSUE_VIRTUAL_CARD",
@@ -345,13 +345,13 @@ def assign_bank_officer(
 
     print(f"\n[INFO] Assigning Bank Officer (Level {officer_level}): {officer_name}")
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     permissions = [
         "approve_credit_line",

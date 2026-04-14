@@ -135,7 +135,7 @@ class CardNetworkManager:
         import os
 
         return {
-            "Authorization": f"Basic {os.getenv('VISA_API_KEY', '')}",
+            "Authorization": f"Basic {os.getenv('VISA_API_KEY')}",
             "ex-correlation-id": f"korenet-{datetime.now().timestamp()}",
         }
 
@@ -144,7 +144,7 @@ class CardNetworkManager:
         import os
 
         return {
-            "Authorization": f"Bearer {os.getenv('MASTERCARD_API_KEY', '')}",
+            "Authorization": f"Bearer {os.getenv('MASTERCARD_API_KEY')}",
             "X-MC-Correlation-ID": f"korenet-{datetime.now().timestamp()}",
         }
 
@@ -153,7 +153,7 @@ class CardNetworkManager:
         import os
 
         return {
-            "Authorization": f"Bearer {os.getenv('UNIONPAY_API_KEY', '')}",
+            "Authorization": f"Bearer {os.getenv('UNIONPAY_API_KEY')}",
             "X-UP-Request-ID": f"korenet-{datetime.now().timestamp()}",
         }
 
@@ -162,8 +162,8 @@ class CardNetworkManager:
         import os
 
         return {
-            "X-API-Key": os.getenv("EAGLEFLYCARD_API_KEY", ""),
-            "X-Client-ID": os.getenv("EAGLEFLYCARD_CLIENT_ID", ""),
+            "X-API-Key": os.getenv("EAGLEFLYCARD_API_KEY"),
+            "X-Client-ID": os.getenv("EAGLEFLYCARD_CLIENT_ID"),
             "X-Request-ID": f"korenet-{datetime.now().timestamp()}",
         }
 
@@ -172,8 +172,8 @@ class CardNetworkManager:
         import os
 
         return {
-            "X-API-Key": os.getenv("ULTRACARD_API_KEY", ""),
-            "X-Client-Secret": os.getenv("ULTRACARD_CLIENT_SECRET", ""),
+            "X-API-Key": os.getenv("ULTRACARD_API_KEY"),
+            "X-Client-Secret": os.getenv("ULTRACARD_CLIENT_SECRET"),
             "X-Request-ID": f"korenet-{datetime.now().timestamp()}",
         }
 

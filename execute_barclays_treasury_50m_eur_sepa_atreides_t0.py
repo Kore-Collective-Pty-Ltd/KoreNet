@@ -119,9 +119,9 @@ SEPA_API_URL = os.environ.get("SEPA_API_URL", f"{API_BASE_URL}/api/v1/sepa")
 SENTINEL_API_URL = os.environ.get("SENTINEL_API_URL", f"{API_BASE_URL}/api/v1/sentinel")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Azure Key Vault Configuration
 AZURE_VAULT_NAME = "koreconfigsa"
@@ -357,7 +357,7 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
         logger.info(f"Fetching LICK HMAC key from Azure Key Vault {AZURE_VAULT_NAME}...")
         
         # Try with service principal from environment
-        azure_sp = os.environ.get("Azure_Service_Principal", "")
+        azure_sp = os.environ.get("Azure_Service_Principal")
         if azure_sp:
             try:
                 sp_config = json.loads(azure_sp)

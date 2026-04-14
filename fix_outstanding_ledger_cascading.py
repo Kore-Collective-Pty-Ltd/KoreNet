@@ -59,7 +59,7 @@ JWT_SECRET_KEY = os.getenv("JWT_SECRET")
 if not JWT_SECRET_KEY:
     raise EnvironmentError("JWT_SECRET environment variable is required but not set")
 LICK_HMAC_KEY = JWT_SECRET_KEY
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
 
 AMOUNT_FORMATTED = "EUR 500,000,000,000.00"

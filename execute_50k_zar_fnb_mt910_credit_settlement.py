@@ -14,7 +14,7 @@ import hashlib
 import base64
 import requests
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -116,7 +116,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
             "transactionReference": PAYMENT_DETAILS["transfer_id"],
             "relatedReference": PAYMENT_DETAILS["koreid"],
             "accountIdentification": PAYMENT_DETAILS["beneficiary_account"],
-            "valueDate": datetime.utcnow().strftime("%Y%m%d"),
+            "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
             "currency": PAYMENT_DETAILS["currency"],
             "amount": PAYMENT_DETAILS["amount"],
             "narrative": f"CREDIT ADVICE - {PAYMENT_DETAILS['currency']} {PAYMENT_DETAILS['amount']:,.2f} - {PAYMENT_DETAILS['beneficiary_name']}",
@@ -128,7 +128,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
             "amount": PAYMENT_DETAILS["amount"],
             "currency": PAYMENT_DETAILS["currency"],
             "branchCode": PAYMENT_DETAILS["branch_code"],
-            "valueDate": datetime.utcnow().strftime("%Y%m%d"),
+            "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
             "reference": PAYMENT_DETAILS["transfer_id"],
             "narrative": f"SETTLEMENT CREDIT - {PAYMENT_DETAILS['koreid']}",
         },
@@ -137,14 +137,14 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
             "settlementStatus": "COMPLETED",
             "settlementType": "RTGS",
             "clearingHouse": "SARB_SAMOS",
-            "settlementTimestamp": datetime.utcnow().isoformat() + "Z",
+            "settlementTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "finalStatus": "SETTLED",
         },
         "forceCredit": True,
         "nudgeAccount": True,
         "priority": "URGENT",
         "requestAcknowledgment": True,
-        "requestTimestamp": datetime.utcnow().isoformat() + "Z",
+        "requestTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     body_json = json.dumps(payload, separators=(",", ":"))
@@ -182,7 +182,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
             "success": response.status_code in [200, 201, 202],
             "status_code": response.status_code,
             "response": response.text,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,
@@ -203,7 +203,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
             "success": False,
             "error": "CONNECTION_ERROR",
             "error_detail": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,
@@ -215,7 +215,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
         return {
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "lick_timestamp": timestamp,
             "lick_signature": signature,

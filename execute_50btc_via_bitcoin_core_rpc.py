@@ -24,7 +24,7 @@ IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H
 BITCOIN_POD_NAME = "bitcoin-core-69db899b5b-gqt27"
 BITCOIN_NAMESPACE = "blockchain"
 BITCOIN_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME", "bitcoinrpc")
-BITCOIN_RPC_PASS = os.getenv("BITCOIN_RPC_PASSWORD", "")
+BITCOIN_RPC_PASS = os.getenv("BITCOIN_RPC_PASSWORD")
 
 
 def log_section(title: str):

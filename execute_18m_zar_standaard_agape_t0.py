@@ -163,7 +163,7 @@ class StandardBankAgape18MZART0Transfer:
         self.jwt_token = None
         self.lick_secret = None
         self.hmac_key_bytes = None
-        self.dry_run = os.getenv("KORENET_DRY_RUN", "").lower() in (
+        self.dry_run = os.getenv("KORENET_DRY_RUN").lower() in (
             "true",
             "1",
             "yes",

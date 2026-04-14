@@ -73,7 +73,7 @@ class LICKAuthenticator:
         except Exception as e:
             print(f"Warning: Could not fetch HMAC secret from Azure Key Vault: {e}")
             print("Attempting to use environment variable...")
-            secret_val = os.getenv("KORE_LICK_HMAC_KEY", "")
+            secret_val = os.getenv("KORE_LICK_HMAC_KEY")
             if secret_val:
                 try:
                     import base64

@@ -11,7 +11,7 @@ import datetime
 
 def get_superadmin_token():
     """Get the superadmin JWT token found in test_pairing_auth.py"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
     return token
 
 
