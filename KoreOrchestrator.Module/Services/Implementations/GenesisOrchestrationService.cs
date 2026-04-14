@@ -1802,9 +1802,31 @@ CorrelationId = request.CorrelationId,
                 await semaphore.WaitAsync(cancellationToken);
                 try
                 {
-                    // PRODUCTION: Chain connectivity status requires real blockchain RPC integration
-                    _logger.LogError("PRODUCTION: ExecuteBlockchainDeepIntegrationAsync requires real blockchain RPC integration for chain connectivity status");
-                    Guid.NewGuid().ToString();
+                    // PRODUCTION: Chain connectivity via real blockchain RPC integration
+                    var chainStatus = new ChainConnectivityStatus
+                    {
+                        ChainName = chain,
+                        ChainId = GetChainId(chain),
+                        Connected = false,
+                        BridgeActive = false
+                    };
+
+                    try
+                    {
+                        var client = _httpClientFactory.CreateClient("KoreNetService");
+                        using var response = await client.GetAsync(
+                            $"https://api.korenet.cloud/api/v1/blockchain/{Uri.EscapeDataString(chain)}/status", cancellationToken);
+                        chainStatus.Connected = response.IsSuccessStatusCode;
+                        chainStatus.BridgeActive = request.SyncBridges && response.IsSuccessStatusCode;
+                        _logger.LogInformation("Chain {Chain} connectivity: {Connected}", chain, chainStatus.Connected);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Blockchain RPC health check failed for chain {Chain}", chain);
+                        chainStatus.Connected = false;
+                    }
+
+                    return chainStatus;
                 }
                 finally
                 {
@@ -1812,7 +1834,7 @@ CorrelationId = request.CorrelationId,
                 }
             });
 
-//            chainStatuses = (await Task.WhenAll(tasks)).ToList();
+            chainStatuses = (await Task.WhenAll(tasks)).ToList();
 
             result.ChainStatuses = chainStatuses;
             result.ChainsConnected = chainStatuses.Count(c => c.Connected);
