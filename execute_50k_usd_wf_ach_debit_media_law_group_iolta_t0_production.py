@@ -1059,13 +1059,15 @@ class GoLiveOrchestratorService:
                     f"HTTP {response.status_code} — {response.text[:300]}"
                 )
 
-        # Retrieve receiver reply from API
-        branded_reply_url = f"{self.base_url}/documents/receiver-reply/{transaction_id}"
+        # Retrieve branded receiver reply from API
+        branded_reply_url = (
+            f"{self.base_url}/documents/receiver-reply-branded/{transaction_id}"
+        )
         branded_resp = session.get(
             branded_reply_url, headers=headers, timeout=self.timeout
         )
         if branded_resp.status_code in [200, 201]:
-            documents["receiver_reply"] = {
+            documents["receiver_reply_branded"] = {
                 "status": "RETRIEVED",
                 "content_type": branded_resp.headers.get(
                     "Content-Type", "application/json"
@@ -1077,10 +1079,10 @@ class GoLiveOrchestratorService:
                 ),
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
             }
-            logger.info("  Retrieved receiver_reply: SUCCESS")
+            logger.info("  Retrieved receiver_reply_branded: SUCCESS")
         else:
             raise RuntimeError(
-                f"Receiver reply retrieval failed: "
+                f"Branded receiver reply retrieval failed: "
                 f"HTTP {branded_resp.status_code} — {branded_resp.text[:300]}"
             )
 
