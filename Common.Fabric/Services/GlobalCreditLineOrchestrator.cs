@@ -449,6 +449,8 @@ public class GlobalCreditLineOrchestrator : IGlobalCreditLineOrchestrator
             signatures.Count == LickVariants.Length, DateTime.UtcNow, masterSig,
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     
+    }
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
@@ -571,7 +573,4 @@ public class GlobalCreditLineOrchestrator : IGlobalCreditLineOrchestrator
     }
 
 }
-
-}
-
 #endregion

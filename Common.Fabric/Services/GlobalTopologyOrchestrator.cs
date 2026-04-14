@@ -234,6 +234,8 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
 
         var sig = _lickSigner.Sign($"TOPOLOGY_FULL:{orchId}:{stageResults.Count}", DateTime.UtcNow.Ticks);
         await PublishTopologyEventAsync("TOPOLOGY_FULL_ORCHESTRATION_COMPLETE", new { orchId, stages = stageResults.Count }, ct);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -683,7 +685,4 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
     }
 
 }
-
-}
-
 #endregion

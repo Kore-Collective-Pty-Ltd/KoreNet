@@ -196,6 +196,8 @@ public class GlobalCorrespondentAccountOrchestrator : IGlobalCorrespondentAccoun
         });
         await Task.WhenAll(tasks);
         var sync = await SyncAllCorrespondentAccountsAsync(ct);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -606,7 +608,4 @@ public class GlobalCorrespondentAccountOrchestrator : IGlobalCorrespondentAccoun
     }
 
 }
-
-}
-
 #endregion

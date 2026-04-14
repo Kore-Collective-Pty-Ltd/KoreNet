@@ -198,6 +198,8 @@ public class GlobalNostroOrchestrator : IGlobalNostroOrchestrator
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -608,7 +610,4 @@ public class GlobalNostroOrchestrator : IGlobalNostroOrchestrator
     }
 
 }
-
-}
-
 #endregion
