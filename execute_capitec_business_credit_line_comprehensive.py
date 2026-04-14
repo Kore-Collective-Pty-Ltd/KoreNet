@@ -23,27 +23,26 @@ Includes:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
-import base64
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
+import json
 import time
+import hmac
+import hashlib
+import base64
 import uuid
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List
-
 import requests
-from azure.identity import ClientSecretCredential, DefaultAzureCredential
+from datetime import datetime, timezone, timedelta
+from azure.identity import DefaultAzureCredential, ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
+from typing import Dict, Any, List
+import logging
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import inch
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Configure logging
 logging.basicConfig(
@@ -63,7 +62,7 @@ VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"  # Global LICK key (server uses this for credit-facility-orchestrator)
 
 # Production JWT token (generated from appsettings.Production.json secret)
-PRODUCTION_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+PRODUCTION_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 JWT_SECRET_NAME = "jwt-secret"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -366,7 +365,7 @@ class CapitecBusinessCreditLineOrchestrator:
                     "x-sentinel-trace": str(uuid.uuid4()),
                 }
 
-                # Note: Pending integration with bank KYC update endpoints
+                # Note: Bank KYC update endpoints — integration pending
                 # In production, each bank would have its own specific endpoint
                 logger.info(f"   📋 Updating KYC for {bank}...")
 

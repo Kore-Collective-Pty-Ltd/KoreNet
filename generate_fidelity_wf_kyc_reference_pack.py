@@ -10,29 +10,29 @@ No section of this document constitutes a bank-issued statement,
 certification, or confirmation.
 """
 
-import datetime
-import hashlib
-import hmac
 import os
 import uuid
-from datetime import timezone
+import hmac
+import hashlib
+import datetime
 from decimal import Decimal
+from datetime import timezone
 
 try:
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import cm, mm
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm, cm
     from reportlab.platypus import (
-        HRFlowable,
-        KeepTogether,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        HRFlowable,
+        KeepTogether,
     )
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
     REPORTLAB_AVAILABLE = True
 except ImportError:

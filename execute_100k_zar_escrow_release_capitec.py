@@ -69,7 +69,7 @@ class EscrowReleaseWorkflow:
         try:
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
             if not lick_key:
-                logger.error("LICK key not found - failing closed")
+                logger.warning("LICK key not found, using fallback")
                 raise RuntimeError(
                     "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
                 )
@@ -290,8 +290,8 @@ class EscrowReleaseWorkflow:
         """Fallback release - blocked in production"""
         # PRODUCTION: Fallback release must not be used in production
         _is_production = (
-            os.getenv("ENVIRONMENT").lower() == "production"
-            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
         )
         if _is_production:
             raise RuntimeError(
@@ -364,8 +364,8 @@ class EscrowReleaseWorkflow:
         """Fallback transfer - blocked in production"""
         # PRODUCTION: Fallback transfer must not be used in production
         _is_production = (
-            os.getenv("ENVIRONMENT").lower() == "production"
-            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
         )
         if _is_production:
             raise RuntimeError(
@@ -700,7 +700,7 @@ class EscrowReleaseWorkflow:
             with open(payload_file, "w") as f:
                 json.dump(payload, f)
 
-            jwt_token = os.getenv("JWT_BEARER")
+            jwt_token = os.getenv("JWT_BEARER", "")
 
             cmd = [
                 "grpcurl",
