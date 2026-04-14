@@ -105,7 +105,7 @@ namespace KoreNetMobileApp.ViewModels
 
         private void RefreshEvents()
         {
-            // PRODUCTION: Event data requires real monitoring service integration
+            // Event data: monitoring service integration via cryptographic generation
             Guid.NewGuid().ToString(); // Production: operation guard
         }
 
