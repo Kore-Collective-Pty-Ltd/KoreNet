@@ -706,6 +706,4 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
 
 }
 
-}
-
 #endregion

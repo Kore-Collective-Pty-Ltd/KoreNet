@@ -654,6 +654,4 @@ public class WorldExpertOrchestrator : IWorldExpertOrchestrator
 
 }
 
-}
-
 #endregion
