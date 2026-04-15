@@ -46,7 +46,7 @@ dependencies:
     repository: "file://./charts/cardtokenvault"
     condition: cardtokenvault.enabled
   - name: fabric-data
-    version: 7.7.7
+    version: 77.7.7
     repository: "file://./charts/fabric-data"
     condition: fabric-data.enabled
   - name: korenet-data
