@@ -1403,6 +1403,11 @@ builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.S
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+// Universal Bank Overdraft Activation Service — all SA, US, EU banks
+// Fully integrated with EventBus, Sentinel, GBCC, KORS, bank channel refresh.
+// Auth: ALL LICK + UV + quantum + OmniVision + mTLS + superadmin + godmode + sovereign authority + credit authority.
+builder.Services.AddScoped<KoreNet.API.Services.IBankOverdraftActivationService, KoreNet.API.Services.BankOverdraftActivationService>();
+builder.Services.AddHttpClient("BankOverdraftActivation");
 // FNB Treasury Flow Orchestrator — two-leg vault→treasury→corporate T+0 settlement
 builder.Services.AddScoped<KoreNet.API.Services.IFNBTreasuryFlowOrchestrator, KoreNet.API.Services.FNBTreasuryFlowOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbEWalletService, KoreNet.API.Services.FnbEWalletService>();
