@@ -14,6 +14,7 @@ using Common.Fabric.ULL;
 using Common.Fabric.Clients;
 using KoreNet.Common.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using KoreOrchestrator.Module.Services.Implementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -115,6 +116,21 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
+
+// Register "KoreNetService" named HttpClient with configurable base URL + JWT bearer token
+// This fixes 401 errors when calling cloud endpoints (no auth was being sent)
+// and makes the base URL configurable instead of hardcoded
+var koreNetApiBaseUrl = builder.Configuration["KoreNet:ApiBaseUrl"]
+    ?? Environment.GetEnvironmentVariable("KORENET_API_BASE_URL")
+    ?? "https://api.korenet.cloud";
+builder.Services.AddTransient<ServiceJwtTokenHandler>();
+builder.Services.AddHttpClient("KoreNetService", client =>
+{
+    client.BaseAddress = new Uri(koreNetApiBaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+    client.DefaultRequestHeaders.Add("X-Service-Origin", "KoreOrchestrator/7.7.7");
+}).AddHttpMessageHandler<ServiceJwtTokenHandler>();
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
