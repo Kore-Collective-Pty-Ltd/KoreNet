@@ -249,7 +249,7 @@ def release_single_vault_funds(vault):
                 "release_id": None,
                 "error": "API connectivity failed",
                 "status": "FAILED",
-                "amount_released": "FULL_BALANCE",
+                "amount_released": 0,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
