@@ -83,9 +83,15 @@ metadata:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     {{- end }}
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    {{- if $entry.websocket }}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/websocket-services: {{ $entry.serviceName | quote }}
+    {{- else }}
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    {{- end }}
     {{- if $entry.cors }}
     nginx.ingress.kubernetes.io/enable-cors: "true"
     nginx.ingress.kubernetes.io/cors-allow-origin: "*"
@@ -95,11 +101,6 @@ metadata:
     {{- if $entry.rateLimit }}
     nginx.ingress.kubernetes.io/limit-connections: "{{ $entry.rateLimit.connections | default 20 }}"
     nginx.ingress.kubernetes.io/limit-rpm: "{{ $entry.rateLimit.rpm | default 300 }}"
-    {{- end }}
-    {{- if $entry.websocket }}
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
-    nginx.ingress.kubernetes.io/websocket-services: {{ $entry.serviceName | quote }}
     {{- end }}
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
