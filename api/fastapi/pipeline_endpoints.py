@@ -1,6 +1,6 @@
 """
 KoreNet Pipeline Endpoints - FULL PRODUCTION IMPLEMENTATION
-============================================================
+------------------------------------------------------------
 Handles all orchestration pipeline routes for the 15-step Visa Direct load flow
 with complete LICK authentication (7 variants), UV verification (4 modes),
 Quantum Handshake, Passport, Genesis, Global validators, OmniVision 360-degree
