@@ -97,10 +97,21 @@ public class NostroManagementService : INostroManagementService, IDisposable
         var positions = new List<PositionResult>();
         foreach (var acct in accounts)
         {
-            var pos = await GetPositionAsync(acct.NostroId, ct);
+            var pos = await GetPositionForAccountAsync(acct, ct);
             positions.Add(pos);
         }
         return positions;
+    }
+
+    private async Task<PositionResult> GetPositionForAccountAsync(NostroEntity account, CancellationToken ct)
+    {
+        var posResponse = await _httpClient.GetAsync($"{_koreChainEndpoint}/nostro/{account.NostroId}/position", ct);
+        posResponse.EnsureSuccessStatusCode();
+        var pos = await posResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        var available = decimal.TryParse(pos?.GetValueOrDefault("available_balance")?.ToString(), out var ab) ? ab : account.Balance;
+        var pendingIn = decimal.TryParse(pos?.GetValueOrDefault("pending_in")?.ToString(), out var pi) ? pi : 0m;
+        var pendingOut = decimal.TryParse(pos?.GetValueOrDefault("pending_out")?.ToString(), out var po) ? po : 0m;
+        return new PositionResult(true, account.NostroId, account.Currency, account.Balance, available, pendingIn, pendingOut, DateTime.UtcNow, null);
     }
 
     public async Task<ReconciliationResult> ReconcileNostroAsync(string nostroId, string lickSignature, CancellationToken ct = default)
