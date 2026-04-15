@@ -3,6 +3,7 @@ using Common.Fabric.Logging;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Collections.Concurrent;
 using System.Text;
 
 namespace ChainDeployment.Module.Services;
@@ -47,7 +48,7 @@ public class ChainDeploymentService : IChainDeploymentService, IDisposable
     public async Task<ChainDeployResult> DeployAllChainNodesAsync(string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("ChainDeploy: Deploying ALL chain nodes across {ChainCount} chains", SupportedChains.Length);
-        var batchId = GenerateKoreId("CHBATCH"); var chainNodes = new Dictionary<string, string>();
+        var batchId = GenerateKoreId("CHBATCH"); var chainNodes = new ConcurrentDictionary<string, string>();
         var tasks = SupportedChains.Select(async chain => {
             var req = new ChainNodeDeployRequest(chain, "FullNode", "global", null, lickSignature);
             var result = await DeployChainNodeAsync(req, ct);
