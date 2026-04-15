@@ -22,14 +22,14 @@ Create a default fully qualified app name.
 {{- end }}
 
 {{- define "corridor-management.labels" -}}
-helm.sh/chart: {{- include "corridor-management.name" . }}
-app.kubernetes.io/name: {{- include "corridor-management.name" . }}
+helm.sh/chart: {{ include "corridor-management.name" . }}
+app.kubernetes.io/name: {{ include "corridor-management.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{- define "corridor-management.selectorLabels" -}}
-app.kubernetes.io/name: {{- include "corridor-management.name" . }}
+app.kubernetes.io/name: {{ include "corridor-management.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
