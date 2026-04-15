@@ -6,6 +6,7 @@ using System.Text.Json;
 using KoreOrchestrator.Module.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using AuditEntry = KoreOrchestrator.Module.Models.AuditEntry;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOrchestrator.Module.Services.Implementations;
