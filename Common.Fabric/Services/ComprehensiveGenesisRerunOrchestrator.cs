@@ -84,23 +84,6 @@ public record GenesisSignalVerificationResult(string VerificationId, bool Ledger
 #endregion
 
 
-// ═══════════════════════════════════════════════════════════════
-// Sovereign Authority + Supervising Override + Supervising Universal
-// ═══════════════════════════════════════════════════════════════
-
-public record SovereignAuthorityResult(
-    string AuthorityId, string Issuer, string Scope, bool Asserted,
-    bool OverrideActive, bool UniversalMode, DateTime Timestamp, string LickSignature);
-
-public record SupervisingOverrideResult(
-    string OverrideId, string Supervisor, string Reason, bool Applied,
-    int ServicesOverridden, int FailedOverrides, DateTime Timestamp, string LickSignature);
-
-public record SupervisingUniversalResult(
-    string UniversalId, string Mode, bool Engaged,
-    int NodesEnrolled, int TotalNodes, bool FullCoverage,
-    DateTime Timestamp, string LickSignature);
-
 #region Implementation
 
 public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunOrchestrator
@@ -1064,11 +1047,6 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
     // LICK-signed, audit-logged, EventHub-published, Teams-notified.
     // ═══════════════════════════════════════════════════════════════
 
-    private static readonly string[] SupervisorRoles = new[]
-    {
-        "SOVEREIGN_SUPERVISOR", "APEX_SUPERVISOR", "QUANTUM_SUPERVISOR",
-        "GODMODE_SUPERVISOR", "PRODUCTION_SUPERVISOR", "EMERGENCY_SUPERVISOR"
-    };
 
     /// <summary>
     /// Apply supervising override across all services in this orchestrator's domain.
@@ -1153,11 +1131,6 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
     // LICK-signed, audit-logged, EventHub-published, Teams-notified.
     // ═══════════════════════════════════════════════════════════════
 
-    private static readonly string[] UniversalModes = new[]
-    {
-        "FULL_SUPERVISION", "SOVEREIGN_WATCH", "QUANTUM_OVERSIGHT",
-        "AUTONOMOUS_GUARD", "APEX_MONITOR", "CELESTIAL_OVERSIGHT"
-    };
 
     /// <summary>
     /// Engage supervising universal mode across all mesh nodes.
@@ -1225,7 +1198,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
             await _httpClient.PostAsJsonAsync(
                 "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
                 new { channel = "universal-supervision",
-                    message = $"SUPERVISING UNIVERSAL {universalId}: mode={mode} — {enrolled}/{meshNodes.Length} nodes enrolled — coverage={{(fullCoverage ? "FULL" : "PARTIAL")}}",
+                    message = $"SUPERVISING UNIVERSAL {universalId}: mode={mode} — {enrolled}/{meshNodes.Length} nodes enrolled — coverage={(fullCoverage ? "FULL" : "PARTIAL")}",
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* best-effort */ }
@@ -1412,7 +1385,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
             await _httpClient.PostAsJsonAsync(
                 "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
                 new { channel = "enhanced-orchestration",
-                    message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} phases — SA={{(sovereignAuthority ? "ON" : "OFF")}} SO={{(supervisingOverride ? "ON" : "OFF")}} SU={{(supervisingUniversal ? "ON" : "OFF")}}",
+                    message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} phases — SA={(sovereignAuthority ? "ON" : "OFF")} SO={(supervisingOverride ? "ON" : "OFF")} SU={(supervisingUniversal ? "ON" : "OFF")}",
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* best-effort */ }
