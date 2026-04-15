@@ -152,10 +152,7 @@ try:
     print(f"\nHTTP Status: {response.status_code}")
 
     if response.status_code == 200:
-        if (
-            "dry_run" in result.get("message", "").lower()
-            or "dry_run" in result.get("message", "").lower()
-        ):
+        if "dry_run" in result.get("message", "").lower():
             # Dry run response detected — email was not actually sent
             print(f"⚠️  Dry run response detected")
             print(f"Response: {json.dumps(result, indent=2)}")
