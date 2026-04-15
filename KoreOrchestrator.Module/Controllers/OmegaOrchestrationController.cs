@@ -455,6 +455,11 @@ public class OmegaOrchestrationController : ControllerBase
         [FromQuery] int repeatCount = 5,
         CancellationToken cancellationToken = default)
     {
+        if (parallelRuns < 1 || parallelRuns > 200)
+            return BadRequest(new { error = "parallelRuns must be between 1 and 200" });
+        if (repeatCount < 1 || repeatCount > 50)
+            return BadRequest(new { error = "repeatCount must be between 1 and 50" });
+
         _logger.LogInformation(
             "Starting Repeating Parallel Pattern: {ParallelRuns} parallel x {RepeatCount} repeats",
             parallelRuns, repeatCount);
