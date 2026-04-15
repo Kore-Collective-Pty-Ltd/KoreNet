@@ -47,7 +47,13 @@ namespace Common.Fabric.Auth
                 RequireExpirationTime = true,
                 ValidateLifetime = true,
                 RequireSignedTokens = true,
-                ClockSkew = TimeSpan.FromMinutes(5)
+                ClockSkew = TimeSpan.FromMinutes(5),
+                // Try all configured signing keys regardless of the token's kid header.
+                // Without this, tokens with a kid that doesn't match the SymmetricSecurityKey's
+                // KeyId (which is empty for HMAC keys) are rejected with IDX10503/IDX10517,
+                // even though the key itself is correct. This is required for service-to-service
+                // JWT auth where the ServiceJwtTokenHandler issues tokens.
+                TryAllIssuerSigningKeys = true
             };
         }
 
