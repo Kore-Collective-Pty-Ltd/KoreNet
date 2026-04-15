@@ -475,6 +475,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
         {
             // Fetch settlement batches
             var batchQueryParams = new List<string> { "limit=1000" };
+            if (!string.IsNullOrEmpty(request.BankId))
+                batchQueryParams.Add($"bank_id={Uri.EscapeDataString(request.BankId)}");
             if (!string.IsNullOrEmpty(request.Currency))
                 batchQueryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
 
@@ -516,6 +518,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             if (request.CorrectHistorical)
             {
                 var paymentQueryParams = new List<string> { "limit=1000" };
+                if (!string.IsNullOrEmpty(request.BankId))
+                    paymentQueryParams.Add($"bank_id={Uri.EscapeDataString(request.BankId)}");
                 if (!string.IsNullOrEmpty(request.Currency))
                     paymentQueryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
                 if (request.HistoricalCutoff.HasValue)
@@ -951,6 +955,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 runId, batchId, entries.Count);
 
             // Add entries to the batch
+            var batchTotalAmount = 0m;
+            var batchEntryCount = 0;
             foreach (var entry in entries)
             {
                 var entryPayload = new
@@ -988,8 +994,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", fabricEntry, ct);
                 }
 
-                result.TotalAmount += entry.Amount;
-                result.SettledCount++;
+                batchTotalAmount += entry.Amount;
+                batchEntryCount++;
             }
 
             // Execute the settlement
@@ -1034,6 +1040,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             {
                 result.Error = "Settlement execution failed: neither primary nor fallback returned a transaction hash";
                 result.SettledCount = 0;
+                result.TotalAmount = 0m;
 
                 // Mark batch as Failed in fabric-data
                 await CreateHttpClient().PutAsJsonAsync(
@@ -1042,6 +1049,9 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             }
             else
             {
+                result.SettledCount = batchEntryCount;
+                result.TotalAmount = batchTotalAmount;
+
                 // Update batch status to Settled
                 await CreateHttpClient().PutAsJsonAsync(
                     $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}",
