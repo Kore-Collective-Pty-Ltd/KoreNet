@@ -72,7 +72,7 @@ env:
   - name: ASPNETCORE_URLS
     value: http://+:8080;http://+:50051
   - name: GrpcServices__FabricData
-    value: http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051
+    value: http://fabric-data.korenet.svc:50051
   - name: GrpcServices__KorePulse
     value: http://korepulse.korenet.svc:50051
   - name: GrpcServices__KoreRouter
