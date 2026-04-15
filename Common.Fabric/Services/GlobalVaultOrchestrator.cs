@@ -785,11 +785,6 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
     // LICK-signed, audit-logged, EventHub-published, Teams-notified.
     // ═══════════════════════════════════════════════════════════════
 
-    private static readonly string[] SupervisorRoles = new[]
-    {
-        "SOVEREIGN_SUPERVISOR", "APEX_SUPERVISOR", "QUANTUM_SUPERVISOR",
-        "GODMODE_SUPERVISOR", "PRODUCTION_SUPERVISOR", "EMERGENCY_SUPERVISOR"
-    };
 
     /// <summary>
     /// Apply supervising override across all services in this orchestrator's domain.
@@ -874,11 +869,6 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
     // LICK-signed, audit-logged, EventHub-published, Teams-notified.
     // ═══════════════════════════════════════════════════════════════
 
-    private static readonly string[] UniversalModes = new[]
-    {
-        "FULL_SUPERVISION", "SOVEREIGN_WATCH", "QUANTUM_OVERSIGHT",
-        "AUTONOMOUS_GUARD", "APEX_MONITOR", "CELESTIAL_OVERSIGHT"
-    };
 
     /// <summary>
     /// Engage supervising universal mode across all mesh nodes.
@@ -946,7 +936,7 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
             await _httpClient.PostAsJsonAsync(
                 "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
                 new { channel = "universal-supervision",
-                    message = $"SUPERVISING UNIVERSAL {universalId}: mode={mode} — {enrolled}/{meshNodes.Length} nodes enrolled — coverage={{(fullCoverage ? "FULL" : "PARTIAL")}}",
+                    message = $"SUPERVISING UNIVERSAL {universalId}: mode={mode} — {enrolled}/{meshNodes.Length} nodes enrolled — coverage={(fullCoverage ? "FULL" : "PARTIAL")}",
                     source = "GlobalVaultOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* best-effort */ }
@@ -1133,7 +1123,7 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
             await _httpClient.PostAsJsonAsync(
                 "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
                 new { channel = "enhanced-orchestration",
-                    message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} phases — SA={{(sovereignAuthority ? "ON" : "OFF")}} SO={{(supervisingOverride ? "ON" : "OFF")}} SU={{(supervisingUniversal ? "ON" : "OFF")}}",
+                    message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} phases — SA={(sovereignAuthority ? "ON" : "OFF")} SO={(supervisingOverride ? "ON" : "OFF")} SU={(supervisingUniversal ? "ON" : "OFF")}",
                     source = "GlobalVaultOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* best-effort */ }
