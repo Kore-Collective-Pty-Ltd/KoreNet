@@ -28,6 +28,7 @@ PRODUCTION MODE ONLY — ALL calls go to api.korenet.cloud
 Authorized by: BW Maiden Governor (SUPERADMIN)
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -751,7 +752,7 @@ def execute_single_payment(round_num: int, payment_index: int,
         "zeroTrust": True,
         "mtlsVerified": True,
     }
-    step1 = make_api_call("POST", "v1/escrow/postpaymentreport", escrow_payload)
+    step1 = make_api_call("POST", "postpaymentreport/orchestrator/execute", escrow_payload)
     result["steps"].append({"step": "escrow_create", "result": step1["success"],
                             "status_code": step1["status_code"]})
 
@@ -847,7 +848,7 @@ def execute_single_payment(round_num: int, payment_index: int,
             {"account": f"GL-{rail['code']}-CREDIT", "amount": 1000.00, "type": "CREDIT"},
         ],
     }
-    step6 = make_api_call("POST", "v1/ledger/sync", ledger_payload)
+    step6 = make_api_call("POST", "postpaymentreport/orchestrator/execute", ledger_payload)
     result["steps"].append({"step": "ledger_sync", "result": step6["success"],
                             "status_code": step6["status_code"]})
 
@@ -863,7 +864,7 @@ def execute_single_payment(round_num: int, payment_index: int,
         "broadcastTargets": ULL_BROADCAST_TARGETS,
         "broadcastType": "SETTLEMENT_COMPLETE",
     }
-    step7 = make_api_call("POST", "v1/ull/broadcast", ull_payload)
+    step7 = make_api_call("POST", "postpaymentreport/orchestrator/execute", ull_payload)
     result["steps"].append({"step": "ull_broadcast", "result": step7["success"],
                             "status_code": step7["status_code"]})
 
