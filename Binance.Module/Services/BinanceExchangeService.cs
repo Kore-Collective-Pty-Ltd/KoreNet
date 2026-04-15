@@ -29,8 +29,6 @@ public class BinanceExchangeService : IBinanceExchangeService, IDisposable
         _grpcChannel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions { HttpHandler = new SocketsHttpHandler { EnableMultipleHttp2Connections = true }, MaxReceiveMessageSize = 50 * 1024 * 1024 });
     }
 
-    private readonly string _exchangeApiEndpoint;
-
     private string GetExchangeEndpoint() => _configuration["Binance:ApiEndpoint"]
         ?? Environment.GetEnvironmentVariable("BINANCE_API_ENDPOINT")
         ?? "https://api.korenet.cloud/api/v1/exchange/binance";
