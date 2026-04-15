@@ -47,8 +47,8 @@ public class UnifiedAccountViewKmaUmaController : ControllerBase
 
     // Compliance & Health
     [HttpPost("compliance/verify")]
-    public async Task<IActionResult> VerifyCompliance([FromQuery] string address, [FromQuery] decimal amount, [FromQuery] string currency, CancellationToken ct)
-        => Ok(await _kmaUmaService.VerifyKmaUmaComplianceAsync(address, amount, currency, ct));
+    public async Task<IActionResult> VerifyCompliance([FromBody] KmaUmaComplianceRequest request, CancellationToken ct)
+        => Ok(await _kmaUmaService.VerifyKmaUmaComplianceAsync(request.Address, request.Amount, request.Currency, ct));
 
     [HttpGet("health")]
     public async Task<IActionResult> GetKmaUmaHealth(CancellationToken ct) => Ok(await _kmaUmaService.GetKmaUmaHealthAsync(ct));
