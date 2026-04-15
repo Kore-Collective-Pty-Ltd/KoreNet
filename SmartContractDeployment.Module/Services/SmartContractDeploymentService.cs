@@ -27,7 +27,7 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
         _koreChainEndpoint = configuration["KoreChain:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/korechain";
         var grpcEndpoint = configuration["FabricData:GrpcEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_GRPC_ENDPOINT") ?? "https://fabric.korenet.cloud:443";
-        _grpcChannel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions { HttpHandler = new SocketsHttpHandler { EnableMultipleHttp2Connections = true }, MaxReceiveMessageSize = 50 * 1024 * 1024 });
+        _grpcChannel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions { HttpHandler = new SocketsHttpHandler { EnableMultipleHttp2Connections = true }, DisposeHttpClient = true, MaxReceiveMessageSize = 50 * 1024 * 1024 });
     }
 
     private static readonly string[] SupportedChains = { "ethereum", "bitcoin", "tron", "polygon", "bsc", "avalanche", "arbitrum", "optimism", "base", "solana" };
@@ -94,15 +94,22 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
         return results.Select(d => new ContractInfo(d.GetValueOrDefault("contract_address")?.ToString() ?? "", d.GetValueOrDefault("contract_type")?.ToString() ?? "", d.GetValueOrDefault("contract_name")?.ToString() ?? "", chain ?? "", "Deployed", "", false, DateTime.UtcNow)).ToList();
     }
 
+    private static readonly SemaphoreSlim _deploySemaphore = new(20, 20);
+
     public async Task<SCDeployResult> DeployAllSmartContractsAsync(string lickSignature, CancellationToken ct = default)
     {
-        _logger.LogInformation("SC: Deploying ALL smart contract types across ALL chains — PARALLEL 50");
+        _logger.LogInformation("SC: Deploying ALL smart contract types across ALL chains — max concurrency 20");
         var masterOpId = GenerateKoreId("SCMASTER"); var allContracts = new ConcurrentDictionary<string, string>();
         var deployTasks = ContractTypes.SelectMany(contractType =>
             SupportedChains.Select(async chain => {
-                var req = new SCDeployRequest(chain, contractType, $"Kore{contractType}", "0x" + GenerateSecureHex(100), null, "0x" + GenerateSecureHex(40), lickSignature);
-                var result = await DeployContractAsync(req, ct);
-                if (result.Success && result.ContractAddress != null) allContracts[$"{chain}:{contractType}"] = result.ContractAddress;
+                await _deploySemaphore.WaitAsync(ct);
+                try
+                {
+                    var req = new SCDeployRequest(chain, contractType, $"Kore{contractType}", "0x" + GenerateSecureHex(100), null, "0x" + GenerateSecureHex(40), lickSignature);
+                    var result = await DeployContractAsync(req, ct);
+                    if (result.Success && result.ContractAddress != null) allContracts[$"{chain}:{contractType}"] = result.ContractAddress;
+                }
+                finally { _deploySemaphore.Release(); }
             }));
         await Task.WhenAll(deployTasks);
         await _auditTrail.LogAsync("SC.AllDeployed", new { masterOpId, totalContracts = allContracts.Count, contractTypes = ContractTypes.Length, chains = SupportedChains.Length });
@@ -113,7 +120,7 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
-    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY"; using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
+    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
     private Task AddLickAuthHeaders(HttpClient c) { var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); var sig = ComputeLickSignature($"\n{ts}"); c.DefaultRequestHeaders.Remove("x-lick-ts"); c.DefaultRequestHeaders.Remove("x-lick-sig"); c.DefaultRequestHeaders.Remove("x-sentinel-trace"); c.DefaultRequestHeaders.Add("x-lick-ts", ts); c.DefaultRequestHeaders.Add("x-lick-sig", sig); c.DefaultRequestHeaders.Add("x-sentinel-trace", $"SCDEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}"); return Task.CompletedTask; }
     public void Dispose() => _grpcChannel?.Dispose();
