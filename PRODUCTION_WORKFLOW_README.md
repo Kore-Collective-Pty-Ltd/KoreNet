@@ -85,7 +85,7 @@ python manage_production_workflows.py health
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `KORENET_API_BASE_URL` | KoreNet API base URL | `https://api.kore.network` |
+| `KORENET_API_BASE_URL` | KoreNet API base URL | `https://api.kore.korenet.cloud` |
 | `KORENET_API_VERSION` | API version | `v7.7.7` |
 | `MAX_CONCURRENT_WORKFLOWS` | Max concurrent workflows | `10` |
 | `WORKFLOW_TIMEOUT_SECONDS` | Workflow timeout | `300` |
@@ -113,7 +113,7 @@ import requests
 
 # Start workflow
 response = requests.post(
-    "https://workflow.kore.network/workflow/execute",
+    "https://workflow.kore.korenet.cloud/workflow/execute",
     headers={"Authorization": "Bearer PRODUCTION_TOKEN"},
     json={
         "transfers": [
@@ -136,7 +136,7 @@ workflow_id = response.json()["workflow_id"]
 
 # Monitor progress
 status_response = requests.get(
-    f"https://workflow.kore.network/workflow/{workflow_id}/status",
+    f"https://workflow.kore.korenet.cloud/workflow/{workflow_id}/status",
     headers={"Authorization": "Bearer PRODUCTION_TOKEN"}
 )
 ```

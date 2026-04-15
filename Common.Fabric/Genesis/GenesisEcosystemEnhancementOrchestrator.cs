@@ -1719,7 +1719,7 @@ namespace Common.Fabric.Genesis
                 {
                     ("BW Maiden", "bw.maiden@korenet.cloud"),
                     ("Governor", "governor@korenet.cloud"),
-                    ("Kore Society Sovereign DAO Cooperative", "dao@koresociety.org"),
+                    ("Kore Society Sovereign DAO Cooperative", "dao@koresociety.korenet.cloud"),
                     ("General Benjii", "general.benjii@korenet.cloud")
                 };
 

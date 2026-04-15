@@ -27,7 +27,7 @@ class KoreNetProductionClient:
 
     def __init__(self, base_url: str = None, auth_token: str = None):
         self.base_url = base_url or os.getenv(
-            "KORENET_WORKFLOW_API_URL", "https://workflow.kore.network"
+            "KORENET_WORKFLOW_API_URL", "https://workflow.kore.korenet.cloud"
         )
         self.auth_token = auth_token or os.getenv(
             "KORENET_AUTH_TOKEN", "PRODUCTION_SERVICE_TOKEN"
