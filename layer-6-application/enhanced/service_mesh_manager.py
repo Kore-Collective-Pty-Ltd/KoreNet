@@ -385,7 +385,7 @@ class ServiceMeshManager:
         if labels.get("app.kubernetes.io/part-of") == "korenet":
             return True
 
-        if labels.get("korenet.io/managed") == "true":
+        if labels.get("korenet.cloud/managed") == "true":
             return True
 
         # Include settlement network services

@@ -99,10 +99,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - vale-bridge.korenet.io
+    - vale-bridge.korenet.cloud
     secretName: vale-bridge-tls
   rules:
-  - host: vale-bridge.korenet.io
+  - host: vale-bridge.korenet.cloud
     http:
       paths:
       - path: /
