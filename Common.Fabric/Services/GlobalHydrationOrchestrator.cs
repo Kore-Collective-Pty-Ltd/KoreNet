@@ -878,7 +878,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         }
         catch { /* best-effort */ }
 
-        return new SupervisingUniversalResult(universalId, mode, true, enrolled, meshNodes.Length, fullCoverage, DateTime.UtcNow, sig);
+        return new SupervisingUniversalResult(universalId, mode, fullCoverage, enrolled, meshNodes.Length, fullCoverage, DateTime.UtcNow, sig);
     }
 
 
@@ -1072,7 +1072,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         _logger.LogWarning("[GlobalHydrationOrchestrator] ╚══════════════════════════════════════════════════════════════╝");
 
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, totalPhases,
-            completedPhases == totalPhases, sovereignAuthority, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
+            completedPhases == totalPhases, supervisingOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
 #endregion
