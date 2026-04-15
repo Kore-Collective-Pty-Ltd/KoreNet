@@ -3,6 +3,7 @@ using Common.Fabric.Logging;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Collections.Concurrent;
 using System.Text;
 
 namespace BridgeDeployment.Module.Services;
@@ -93,7 +94,7 @@ public class BridgeDeploymentService : IBridgeDeploymentService, IDisposable
     public async Task<BridgeResult> DeployAllBridgesAsync(string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("Bridge: Deploying ALL bridges across all chains in parallel");
-        var deployedBridges = new Dictionary<string, string>();
+        var deployedBridges = new ConcurrentDictionary<string, string>();
         var bridgePairs = new List<(string src, string dst)>();
         for (int i = 0; i < SupportedChains.Length; i++)
             for (int j = i + 1; j < SupportedChains.Length; j++)
