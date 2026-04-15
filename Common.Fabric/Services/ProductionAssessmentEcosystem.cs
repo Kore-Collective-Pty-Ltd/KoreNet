@@ -335,8 +335,8 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         try { await _httpClient.PostAsJsonAsync($"{TeamsWebhookEndpoint}/api/teams/notify", new { channel, message, source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct); }
         catch (Exception ex) { _logger.LogError(ex, "[ProductionAssessmentEcosystem] Teams notify failed"); }
     }
-}
 
+    private const int REPEAT_COUNT = 5;
 
     // ═══════════════════════════════════════════════════════════════
     // SOVEREIGN AUTHORITY
@@ -549,7 +549,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         }
         catch { /* best-effort */ }
 
-        return new SupervisingUniversalResult(universalId, mode, true, enrolled, meshNodes.Length, fullCoverage, DateTime.UtcNow, sig);
+        return new SupervisingUniversalResult(universalId, mode, fullCoverage, enrolled, meshNodes.Length, fullCoverage, DateTime.UtcNow, sig);
     }
 
 
@@ -743,7 +743,8 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         _logger.LogWarning("[ProductionAssessmentEcosystem] ╚══════════════════════════════════════════════════════════════╝");
 
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, totalPhases,
-            completedPhases == totalPhases, sovereignAuthority, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
+            completedPhases == totalPhases, supervisingOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
+}
 
 #endregion
