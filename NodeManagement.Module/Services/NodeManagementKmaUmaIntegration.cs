@@ -275,7 +275,7 @@ public class NodeManagementKmaUmaIntegration : INodeManagementKmaUmaIntegration
             var complianceRequest = new UMAComplianceRequest
             {
                 SenderUmaAddress = address,
-                ReceiverUmaAddress = address,
+                ReceiverUmaAddress = "",
                 Amount = amount,
                 Currency = currency,
                 TransactionPurpose = "NodeManagement compliance verification"

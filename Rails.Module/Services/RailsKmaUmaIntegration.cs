@@ -275,7 +275,7 @@ public class RailsKmaUmaIntegration : IRailsKmaUmaIntegration
             var complianceRequest = new UMAComplianceRequest
             {
                 SenderUmaAddress = address,
-                ReceiverUmaAddress = address,
+                ReceiverUmaAddress = "",
                 Amount = amount,
                 Currency = currency,
                 TransactionPurpose = "Rails compliance verification"
