@@ -276,29 +276,38 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
 
             var entries = new List<LedgerEntry>();
 
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                using var doc = JsonDocument.Parse(responseBody);
-                var root = doc.RootElement;
+                _logger.LogWarning("Kraken API returned {StatusCode} for ledger query", response.StatusCode);
+                return new LedgerResult(false, entries, 0, $"Kraken API error: {response.StatusCode}");
+            }
 
-                if (root.TryGetProperty("result", out var result) && result.TryGetProperty("ledger", out var ledger))
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
+
+            if (root.TryGetProperty("error", out var errors) && errors.GetArrayLength() > 0)
+            {
+                var errorMsg = errors[0].GetString();
+                return new LedgerResult(false, entries, 0, $"Kraken error: {errorMsg}");
+            }
+
+            if (root.TryGetProperty("result", out var result) && result.TryGetProperty("ledger", out var ledger))
+            {
+                foreach (var entry in ledger.EnumerateObject())
                 {
-                    foreach (var entry in ledger.EnumerateObject())
-                    {
-                        var entryVal = entry.Value;
-                        decimal.TryParse(entryVal.GetProperty("amount").GetString(), out var amount);
-                        decimal.TryParse(entryVal.GetProperty("fee").GetString(), out var fee);
-                        decimal.TryParse(entryVal.GetProperty("balance").GetString(), out var balance);
+                    var entryVal = entry.Value;
+                    decimal.TryParse(entryVal.GetProperty("amount").GetString(), out var amount);
+                    decimal.TryParse(entryVal.GetProperty("fee").GetString(), out var fee);
+                    decimal.TryParse(entryVal.GetProperty("balance").GetString(), out var balance);
 
-                        entries.Add(new LedgerEntry(
-                            entry.Name,
-                            entryVal.GetProperty("asset").GetString() ?? asset,
-                            amount, fee, balance,
-                            entryVal.GetProperty("type").GetString() ?? ledgerType,
-                            DateTime.UtcNow));
+                    entries.Add(new LedgerEntry(
+                        entry.Name,
+                        entryVal.GetProperty("asset").GetString() ?? asset,
+                        amount, fee, balance,
+                        entryVal.GetProperty("type").GetString() ?? ledgerType,
+                        DateTime.UtcNow));
 
-                        if (entries.Count >= limit) break;
-                    }
+                    if (entries.Count >= limit) break;
                 }
             }
 
@@ -355,29 +364,33 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
 
             await _auditTrail.LogAsync("BybitBalanceQueried", new { coin, accountType });
 
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Bybit API returned {StatusCode} for balance query", response.StatusCode);
+                return new ExchangeBalanceResult(false, coin, 0, 0, 0, DateTime.UtcNow,
+                    $"Bybit API error: {response.StatusCode}");
+            }
+
             decimal available = 0;
             decimal wallet = 0;
 
-            if (response.IsSuccessStatusCode)
-            {
-                using var doc = JsonDocument.Parse(responseBody);
-                var root = doc.RootElement;
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
 
-                if (root.TryGetProperty("result", out var result) &&
-                    result.TryGetProperty("list", out var list) &&
-                    list.GetArrayLength() > 0)
+            if (root.TryGetProperty("result", out var result) &&
+                result.TryGetProperty("list", out var list) &&
+                list.GetArrayLength() > 0)
+            {
+                var account = list[0];
+                if (account.TryGetProperty("coin", out var coins))
                 {
-                    var account = list[0];
-                    if (account.TryGetProperty("coin", out var coins))
+                    foreach (var c in coins.EnumerateArray())
                     {
-                        foreach (var c in coins.EnumerateArray())
+                        if (c.GetProperty("coin").GetString() == coin)
                         {
-                            if (c.GetProperty("coin").GetString() == coin)
-                            {
-                                decimal.TryParse(c.GetProperty("availableToWithdraw").GetString(), out available);
-                                decimal.TryParse(c.GetProperty("walletBalance").GetString(), out wallet);
-                                break;
-                            }
+                            decimal.TryParse(c.GetProperty("availableToWithdraw").GetString(), out available);
+                            decimal.TryParse(c.GetProperty("walletBalance").GetString(), out wallet);
+                            break;
                         }
                     }
                 }
@@ -454,28 +467,32 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
 
             await _koreChainClient.BroadcastAsync(orderId, koreId, pid, anchorResult.TxId, ct);
 
-            var status = "NEW";
             string? returnedOrderId = orderId;
 
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                using var doc = JsonDocument.Parse(responseBody);
-                var root = doc.RootElement;
+                _logger.LogWarning("Bybit API returned {StatusCode} for order placement", response.StatusCode);
+                await _auditTrail.LogAsync("BybitOrderFailed", new { orderId, statusCode = response.StatusCode });
+                return new OrderResult(false, orderId, orderLinkId, "FAILED", 0, 0, $"Bybit API error: {response.StatusCode}");
+            }
 
-                if (root.TryGetProperty("result", out var result))
-                {
-                    if (result.TryGetProperty("orderId", out var oid))
-                        returnedOrderId = oid.GetString();
-                }
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
 
-                var retCode = root.GetProperty("retCode").GetInt32();
-                if (retCode != 0)
-                {
-                    var retMsg = root.GetProperty("retMsg").GetString();
-                    status = "REJECTED";
-                    await _auditTrail.LogAsync("BybitOrderRejected", new { orderId, retCode, retMsg });
-                    return new OrderResult(false, returnedOrderId, orderLinkId, status, 0, 0, retMsg);
-                }
+            if (root.TryGetProperty("result", out var result))
+            {
+                if (result.TryGetProperty("orderId", out var oid))
+                    returnedOrderId = oid.GetString();
+            }
+
+            var retCode = root.GetProperty("retCode").GetInt32();
+            var status = "NEW";
+            if (retCode != 0)
+            {
+                var retMsg = root.GetProperty("retMsg").GetString();
+                status = "REJECTED";
+                await _auditTrail.LogAsync("BybitOrderRejected", new { orderId, retCode, retMsg });
+                return new OrderResult(false, returnedOrderId, orderLinkId, status, 0, 0, retMsg);
             }
 
             await _auditTrail.LogAsync("BybitOrderPlaced", new
@@ -530,24 +547,28 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
 
             await _auditTrail.LogAsync("BybitOrderStatusQueried", new { orderId, symbol });
 
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Bybit API returned {StatusCode} for order status query", response.StatusCode);
+                return new OrderStatusResult(false, orderId, "UNKNOWN", 0, 0, 0, DateTime.UtcNow,
+                    $"Bybit API error: {response.StatusCode}");
+            }
+
             var status = "UNKNOWN";
             decimal filled = 0, remaining = 0, avgPrice = 0;
 
-            if (response.IsSuccessStatusCode)
-            {
-                using var doc = JsonDocument.Parse(responseBody);
-                var root = doc.RootElement;
+            using var doc = JsonDocument.Parse(responseBody);
+            var root = doc.RootElement;
 
-                if (root.TryGetProperty("result", out var result) &&
-                    result.TryGetProperty("list", out var list) &&
-                    list.GetArrayLength() > 0)
-                {
-                    var order = list[0];
-                    status = order.GetProperty("orderStatus").GetString() ?? "UNKNOWN";
-                    decimal.TryParse(order.GetProperty("cumExecQty").GetString(), out filled);
-                    decimal.TryParse(order.GetProperty("leavesQty").GetString(), out remaining);
-                    decimal.TryParse(order.GetProperty("avgPrice").GetString(), out avgPrice);
-                }
+            if (root.TryGetProperty("result", out var result) &&
+                result.TryGetProperty("list", out var list) &&
+                list.GetArrayLength() > 0)
+            {
+                var order = list[0];
+                status = order.GetProperty("orderStatus").GetString() ?? "UNKNOWN";
+                decimal.TryParse(order.GetProperty("cumExecQty").GetString(), out filled);
+                decimal.TryParse(order.GetProperty("leavesQty").GetString(), out remaining);
+                decimal.TryParse(order.GetProperty("avgPrice").GetString(), out avgPrice);
             }
 
             return new OrderStatusResult(true, orderId, status, filled, remaining, avgPrice, DateTime.UtcNow, null);
