@@ -367,8 +367,6 @@ namespace KoreNet.API.Services
                 }
             };
 
-            _allocations.TryAdd(allocationId, result);
-
             if (_poolRegistry is LiquidityPoolRegistry registry)
             {
                 registry.AddAllocationRecord(poolId, new CreditAllocationRecord
@@ -401,6 +399,10 @@ namespace KoreNet.API.Services
                             && sc is string s
                             && s.Equals(request.SwiftCode, StringComparison.OrdinalIgnoreCase))
                         .Sum(a => a.EffectiveLimit);
+
+                    // Include the current allocation which hasn't been added to _allocations yet
+                    if (result.OverdraftEnabled)
+                        totalOverdraft += request.CreditLineAmount;
 
                     overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, totalOverdraft, allocationId, request.AccountNumber, ct);
                 }
@@ -470,7 +472,7 @@ namespace KoreNet.API.Services
                 }
             }
 
-            // Store bank activation result in metadata
+            // Store bank activation result in metadata before exposing to concurrent readers
             if (bankActivationResult != null)
             {
                 result.Metadata["bankActivationId"] = bankActivationResult.ActivationId;
@@ -483,6 +485,8 @@ namespace KoreNet.API.Services
                 result.Metadata["korsMonitored"] = bankActivationResult.KorsMonitored;
                 result.Metadata["channelRefreshed"] = bankActivationResult.ChannelRefreshed;
             }
+
+            _allocations.TryAdd(allocationId, result);
 
             await AuditLogAsync("CreditAllocationCompleted", new
             {
