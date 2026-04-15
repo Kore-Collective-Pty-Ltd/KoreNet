@@ -1443,3 +1443,23 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/korenet-msteams"
     condition: korenet-msteams.enabled
+  # Genesis Block 07 - Sovereign Foundation Day Zero Anchor
+  - name: genesisblock07
+    version: 7.7.7
+    repository: "file://./charts/genesisblock07"
+    condition: genesisblock07.enabled
+  # Unified Money Supply (M0-M4) with Great Wall.AI Liquidity Sculpting
+  - name: moneysupply
+    version: 7.7.7
+    repository: "file://./charts/moneysupply"
+    condition: moneysupply.enabled
+  # M1 Token Deployment Lifecycle - Ethereum Mainnet
+  - name: m1tokendeployment
+    version: 7.7.7
+    repository: "file://./charts/m1tokendeployment"
+    condition: m1tokendeployment.enabled
+  # Exchange Liquidity Integration - Kraken/Bybit USDT/BTC/ETH Operations
+  - name: exchangeliquidity
+    version: 7.7.7
+    repository: "file://./charts/exchangeliquidity"
+    condition: exchangeliquidity.enabled
