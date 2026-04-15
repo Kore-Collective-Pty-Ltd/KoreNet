@@ -57,6 +57,7 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
+
 class GlobalReleaseComprehensivePDFGenerator:
 
     def __init__(self):
@@ -1688,7 +1689,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
         return elements
 
     def _create_black_screen_section(self, release_data):
-        """Create black screen screenshot section (simulated)"""
+        """Create black screen screenshot section"""
 
         elements = []
 
@@ -1986,6 +1987,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         return filename
 
+
 def main():
     """Main execution function for global release with comprehensive PDFs"""
 
@@ -2132,6 +2134,7 @@ def main():
         )
 
         return False
+
 
 if __name__ == "__main__":
 

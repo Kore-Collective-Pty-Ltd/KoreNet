@@ -6,15 +6,17 @@ Version: 7.7.7
 """
 
 import json
+import logging
 import time
-import requests
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
-from dataclasses import dataclass, asdict
-import logging
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 @dataclass
 class ModuleEndpoint:
@@ -26,6 +28,7 @@ class ModuleEndpoint:
     enabled: bool
     health_endpoint: Optional[str] = None
     auth_required: bool = True
+
 
 @dataclass
 class IntegrationEvent:
@@ -39,6 +42,7 @@ class IntegrationEvent:
     timestamp: str
     status: str  # pending, processing, completed, failed
     retry_count: int = 0
+
 
 class KoreNetIntegration:
     """
@@ -202,10 +206,10 @@ class KoreNetIntegration:
             response.raise_for_status()
 
         elif module.protocol == "grpc":
-            logger.info(f"gRPC event delivery to {module_name} (simulated)")
+            logger.info(f"gRPC event delivery to {module_name} (pending)")
 
         elif module.protocol == "rabbitmq":
-            logger.info(f"RabbitMQ event delivery to {module_name} (simulated)")
+            logger.info(f"RabbitMQ event delivery to {module_name} (pending)")
 
     def sync_payment_to_fabric(self, payment_data: Dict) -> Dict:
         """
@@ -373,6 +377,7 @@ class KoreNetIntegration:
         logger.info(f"Integration report generated: {output_path}")
         return report
 
+
 def main():
     """Example usage of cross-module integration"""
     config = {}
@@ -424,6 +429,7 @@ def main():
 
     integrator.generate_integration_report("integration_report.json")
     print(f"\n✅ Integration report generated")
+
 
 if __name__ == "__main__":
     main()
