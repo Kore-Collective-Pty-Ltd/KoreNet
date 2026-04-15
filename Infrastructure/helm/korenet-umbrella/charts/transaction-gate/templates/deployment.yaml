@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "transaction-gate.fullname" . }}
-  labels:
-    {{- include "transaction-gate.labels" . | nindent 4 }}
+  labels: {{ include "transaction-gate.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "transaction-gate.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "transaction-gate.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "transaction-gate.selectorLabels" . | nindent 8 }}
+      labels: {{ include "transaction-gate.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

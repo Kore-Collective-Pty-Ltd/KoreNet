@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "koreid.fullname" . }}
-  labels:
-    {{- include "koreid.labels" . | nindent 4 }}
+  labels: {{ include "koreid.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "koreid.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "koreid.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "koreid.selectorLabels" . | nindent 8 }}
+      labels: {{ include "koreid.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:

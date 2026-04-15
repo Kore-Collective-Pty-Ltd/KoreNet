@@ -2,21 +2,18 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "kraken.fullname" . }}
-  labels:
-    {{- include "kraken.labels" . | nindent 4 }}
+  labels: {{ include "kraken.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
-    matchLabels:
-      {{- include "kraken.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "kraken.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-      labels:
-        {{- include "kraken.labels" . | nindent 8 }}
+      labels: {{ include "kraken.labels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

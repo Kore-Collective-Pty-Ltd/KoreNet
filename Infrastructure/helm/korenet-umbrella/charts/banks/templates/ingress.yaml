@@ -2,9 +2,8 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{- include "banks.fullname" . }}
-  labels:
-    {{- include "banks.labels" . | nindent 4 }}
+  name: {{ include "banks.fullname" . }}
+  labels: {{ include "banks.labels" . | nindent 4 }}
   annotations:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
@@ -29,7 +28,7 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{- include "banks.fullname" $ }}
+                name: {{ include "banks.fullname" $ }}
                 port:
                   number: {{ $.Values.service.port }}
           {{- end }}

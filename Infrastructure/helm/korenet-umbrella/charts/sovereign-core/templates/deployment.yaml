@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "sovereign-core.fullname" . }}
-  labels:
-    {{- include "sovereign-core.labels" . | nindent 4 }}
+  labels: {{ include "sovereign-core.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "sovereign-core.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sovereign-core.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "sovereign-core.selectorLabels" . | nindent 8 }}
+      labels: {{ include "sovereign-core.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

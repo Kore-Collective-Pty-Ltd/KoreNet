@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "azureaifoundry.fullname" . }}
-  labels:
-    {{- include "azureaifoundry.labels" . | nindent 4 }}
+  labels: {{ include "azureaifoundry.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "azureaifoundry.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "azureaifoundry.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "azureaifoundry.selectorLabels" . | nindent 8 }}
+      labels: {{ include "azureaifoundry.selectorLabels" . | nindent 8 }}
     spec:
       containers:
       - name: {{ .Chart.Name }}

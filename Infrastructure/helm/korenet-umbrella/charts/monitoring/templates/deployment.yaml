@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "monitoring.fullname" . }}
-  labels:
-    {{- include "monitoring.labels" . | nindent 4 }}
+  labels: {{ include "monitoring.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "monitoring.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "monitoring.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "monitoring.selectorLabels" . | nindent 8 }}
+      labels: {{ include "monitoring.selectorLabels" . | nindent 8 }}
     spec:
       containers:
       - name: {{ .Chart.Name }}
