@@ -997,7 +997,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 ["issuesDetected"] = result.FixEverythingSweep?.IssuesDetected ?? 0,
                 ["issuesFixed"] = result.FixEverythingSweep?.IssuesFixed ?? 0,
                 ["ecosystemHealthy"] = result.FinalHealthStatus?.Healthy ?? false,
-                ["sentinelArmed"] = result.SentinelIntegration?.SentinelActive ?? false,
+                ["sentinelActive"] = result.SentinelIntegration?.SentinelActive ?? false,
                 ["globalAutonomyActive"] = result.FixEverythingSweep?.GlobalAutonomyActiveVerified ?? false
             };
 
