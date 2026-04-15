@@ -15,35 +15,36 @@ This script executes:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import time
-import hmac
-import hashlib
-import base64
-import uuid
-import requests
-import logging
 import threading
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field, asdict
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 logging.basicConfig(
     level=logging.INFO,
@@ -231,8 +232,8 @@ class ForcedCreditReleaseSettleOrchestrator:
             # Try Azure Key Vault
             try:
                 from azure.identity import (
-                    DefaultAzureCredential,
                     ClientSecretCredential,
+                    DefaultAzureCredential,
                 )
                 from azure.keyvault.secrets import SecretClient
 
@@ -787,7 +788,7 @@ class ForcedCreditReleaseSettleOrchestrator:
             else:
                 raise RuntimeError(
                     f"Production enforcement: Forced Credit API returned {response.status_code}. "
-                    "No simulated credit operations allowed in production."
+                    "No non-production credit operations allowed."
                 )
         except RuntimeError:
             raise
@@ -795,7 +796,7 @@ class ForcedCreditReleaseSettleOrchestrator:
             logger.error(f"   Forced Credit API FAILED: {e}")
             raise RuntimeError(
                 f"Production enforcement: Forced Credit API call failed: {e}. "
-                "No simulated credit operations allowed in production."
+                "No non-production credit operations allowed."
             )
 
         logger.info(f"   Forced Credit ID: {forced_credit_id}")
