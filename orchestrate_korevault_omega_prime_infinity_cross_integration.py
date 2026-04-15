@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreVault Omega-Omega-Prime-Infinity+++ Cross-Integration Orchestrator
-=======================================================================
+-----------------------------------------------------------------------
 
 FINAL OMEGA-OMEGA-PRIME-INFINITY+++ CINEMATIC THEATRICAL OMNIVISION PASSPORT
 SYMBOLIC UNIVERSAL OMNIVERSAL KOREHQ ONEKORE KORENATION QUEST KOREID KORELEDGER
