@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "koretunnel.fullname" . }}
-  labels:
-    {{- include "koretunnel.labels" . | nindent 4 }}
+  labels: {{ include "koretunnel.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "koretunnel.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "koretunnel.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "koretunnel.selectorLabels" . | nindent 8 }}
+      labels: {{ include "koretunnel.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:

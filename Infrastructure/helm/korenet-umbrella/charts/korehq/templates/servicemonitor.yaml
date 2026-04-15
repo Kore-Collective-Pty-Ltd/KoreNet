@@ -3,12 +3,10 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "korehq.fullname" . }}
-  labels:
-    {{- include "korehq.labels" . | nindent 4 }}
+  labels: {{ include "korehq.labels" . | nindent 4 }}
 spec:
   selector:
-    matchLabels:
-      {{- include "korehq.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korehq.selectorLabels" . | nindent 6 }}
   endpoints:
   - port: metrics
     interval: 30s

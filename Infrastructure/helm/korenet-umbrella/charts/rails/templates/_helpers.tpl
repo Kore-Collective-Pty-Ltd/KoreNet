@@ -21,15 +21,29 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "rails.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
 {{- define "rails.labels" -}}
-helm.sh/chart: {{- include "rails.name" . }}
-app.kubernetes.io/name: {{- include "rails.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+helm.sh/chart: {{ include "rails.chart" . }}
+{{ include "rails.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
+{{/*
+Selector labels
+*/}}
 {{- define "rails.selectorLabels" -}}
-app.kubernetes.io/name: {{- include "rails.name" . }}
+app.kubernetes.io/name: {{ include "rails.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}

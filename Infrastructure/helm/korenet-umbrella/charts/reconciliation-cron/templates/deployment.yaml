@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "reconciliation-cron.fullname" . }}
-  labels:
-    {{- include "reconciliation-cron.labels" . | nindent 4 }}
+  labels: {{ include "reconciliation-cron.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "reconciliation-cron.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "reconciliation-cron.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "reconciliation-cron.selectorLabels" . | nindent 8 }}
+      labels: {{ include "reconciliation-cron.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

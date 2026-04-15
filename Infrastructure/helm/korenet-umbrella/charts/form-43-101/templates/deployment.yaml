@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "form-43-101.fullname" . }}
-  labels:
-    {{- include "form-43-101.labels" . | nindent 4 }}
+  labels: {{ include "form-43-101.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "form-43-101.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "form-43-101.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "form-43-101.selectorLabels" . | nindent 8 }}
+      labels: {{ include "form-43-101.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}
