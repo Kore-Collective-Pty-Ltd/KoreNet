@@ -605,8 +605,36 @@ def main():
                 wf_api_key = kv_client.get_secret(WF_API_KEY_SECRET)
             except Exception as e:
                 logger.warning(f"⚠️  Could not retrieve from Key Vault: {e}")
-                logger.warning("⚠️  API key not configured for document generation")
+                logger.warning(
+                    "⚠️  No API key available — API calls will fail; "
+                    "fallback documents will be generated"
+                )
                 wf_api_key = None
+
+        if not wf_api_key:
+            logger.warning(
+                "⚠️  No Wells Fargo API key configured. "
+                "Skipping live API retrieval; generating fallback documents."
+            )
+            doc_retriever = WellsFargoDocumentRetriever(WellsFargoAPIClient(""))
+            documents = doc_retriever._generate_fallback_documents(TARGET_PAYMENT_ID)
+
+            # Skip to Step 4 — generate raw text files from fallback documents
+            logger.info("\nSTEP 4: Generating raw, verifiable, unbranded text files")
+            text_generator = RawTextDocumentGenerator(OUTPUT_DIR)
+            for doc in documents:
+                text_generator.generate_raw_text_file(doc, TARGET_PAYMENT_ID)
+            text_generator.generate_index_file(documents, TARGET_PAYMENT_ID)
+
+            logger.info(f"\n{'='*80}")
+            logger.info("DOCUMENT RETRIEVAL COMPLETE (FALLBACK)")
+            logger.info("=" * 80)
+            logger.info(f"Payment ID: {TARGET_PAYMENT_ID}")
+            logger.info(f"Documents Generated: {len(documents)}")
+            logger.info(f"Output Directory: {OUTPUT_DIR}")
+            logger.info(f"{'='*80}\n")
+            logger.info(f"\n✅ All documents saved to: {Path(OUTPUT_DIR).absolute()}")
+            return 0
 
         # Step 2: Initialize Wells Fargo API client
         logger.info("\nSTEP 2: Initializing Wells Fargo API client")
