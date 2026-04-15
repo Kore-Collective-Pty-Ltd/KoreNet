@@ -49,12 +49,12 @@ public class ConfigurationServiceTests
             ServiceName = "KoreAudit", Environment = "Production", Version = "1.0.0",
             DependencyEndpoints = new[]
             {
-                new EndpointConfiguration { Name = "LICK", Url = "https://lick.kore.net" },
-                new EndpointConfiguration { Name = "Toggle", Url = "https://toggles.kore.net" }
+                new EndpointConfiguration { Name = "LICK", Url = "https://lick.kore.korenet.cloud" },
+                new EndpointConfiguration { Name = "Toggle", Url = "https://toggles.kore.korenet.cloud" }
             }
         });
         var ep = svc.GetEndpoint("KoreAudit", "Production", "LICK");
         Assert.NotNull(ep);
-        Assert.Equal("https://lick.kore.net", ep!.Url);
+        Assert.Equal("https://lick.kore.korenet.cloud", ep!.Url);
     }
 }

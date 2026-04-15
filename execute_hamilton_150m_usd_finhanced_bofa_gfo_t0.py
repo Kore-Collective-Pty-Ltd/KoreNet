@@ -179,7 +179,7 @@ AUTHORIZED_SIGNATORIES = [
     {
         "name": "Kore Society Sovereign DAO Cooperative",
         "role": "DAO Authority",
-        "email": "dao@koresociety.org",
+        "email": "dao@koresociety.korenet.cloud",
         "signature_id": "SIG-DAO-003",
     },
     {

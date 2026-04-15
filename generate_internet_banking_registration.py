@@ -20,12 +20,12 @@ KORE_COLLECTIVE = {
     "name": "Kore Collective Pty Ltd",
     "registration": "2020/118214/07",
     "address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
-    "email": "corporate@korecollective.com",
+    "email": "corporate@korecollective.korenet.cloud",
     "phone": "+1-212-555-0199",
     "authorized_signatories": [
         {"name": "BW Maiden", "role": "Governor", "email": "bryan@korechain.cloud"},
         {"name": "General Benjii", "role": "Military Signatory", "email": "benjii@korenet.cloud"},
-        {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "email": "dao@koresociety.org"},
+        {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "email": "dao@koresociety.korenet.cloud"},
         {"name": "Notary Public", "role": "Legal Witness", "email": "notary@korenet.cloud"}
     ]
 }
