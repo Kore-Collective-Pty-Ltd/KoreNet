@@ -653,8 +653,8 @@ namespace KoreNet.API.Services
                     new PlatformAccess
                     {
                         PlatformName = "KoreConex",
-                        PlatformUrl = "https://koreconex.com",
-                        ApiEndpoint = "https://api.koreconex.com",
+                        PlatformUrl = "https://koreconex.korenet.cloud",
+                        ApiEndpoint = "https://api.koreconex.korenet.cloud",
                         AccessToken = GenerateAccessToken(),
                         EnabledFeatures = new List<string> { "settlement", "ledger_reconciliation", "live_operations", "fund_management" },
                         AccessGrantedAt = DateTime.UtcNow,

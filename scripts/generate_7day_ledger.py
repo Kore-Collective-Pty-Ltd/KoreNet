@@ -625,7 +625,7 @@ def generate_7day_ledger(vault_data, withdrawal_data):
     story.append(Spacer(1, 0.2 * inch))
     story.append(
         Paragraph(
-            "For verification inquiries, please contact: treasury@korecollective.com",
+            "For verification inquiries, please contact: treasury@korecollective.korenet.cloud",
             styles["CustomBody"],
         )
     )

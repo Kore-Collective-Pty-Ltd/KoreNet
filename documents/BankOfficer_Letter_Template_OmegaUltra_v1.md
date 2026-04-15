@@ -189,7 +189,7 @@ Signature
 For verification or inquiries regarding this document, please contact:
 
 **Kore Collective Pty Ltd**  
-Email: compliance@korecollective.com  
+Email: compliance@korecollective.korenet.cloud  
 Website: https://korenet.cloud
 
 **Omega Ultra Support**  

@@ -317,7 +317,7 @@ class CitibankCorporateAccountOrchestrator:
                 "corporateAccount": {
                     "entityName": "Kore Collective Pty Ltd",
                     "tradingAs": "Kore Collective",
-                    "email": "corporate@korecollective.com",
+                    "email": "corporate@korecollective.korenet.cloud",
                     "phoneNumber": "+1-212-555-0199",
                     "address": {
                         "street": "550 Hunts Point Ave.",
