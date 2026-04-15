@@ -319,7 +319,7 @@ public class ComprehensiveSettlementOrchestratorService : IComprehensiveSettleme
 
         try
         {
-            var response = await httpClient.GetAsync($"{endpoint}/stages/{stageId}/status", ct);
+            var response = await httpClient.GetAsync($"{endpoint}/stages/{Uri.EscapeDataString(stageId)}/status", ct);
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Settlement stage status check failed: HTTP {StatusCode}", response.StatusCode);
