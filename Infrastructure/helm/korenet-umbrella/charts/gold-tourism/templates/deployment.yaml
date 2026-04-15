@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "gold-tourism.fullname" . }}
-  labels:
-    {{- include "gold-tourism.labels" . | nindent 4 }}
+  labels: {{ include "gold-tourism.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "gold-tourism.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "gold-tourism.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "gold-tourism.selectorLabels" . | nindent 8 }}
+      labels: {{ include "gold-tourism.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}

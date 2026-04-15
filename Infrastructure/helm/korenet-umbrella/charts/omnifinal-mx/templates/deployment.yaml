@@ -3,19 +3,16 @@ kind: Deployment
 metadata:
   name: {{ include "omnifinal-mx.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "omnifinal-mx.labels" . | nindent 4 }}
+  labels: {{ include "omnifinal-mx.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "omnifinal-mx.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "omnifinal-mx.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "omnifinal-mx.selectorLabels" . | nindent 8 }}
+      labels: {{ include "omnifinal-mx.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

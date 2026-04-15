@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "sentinel-krpt-api.fullname" . }}
-  labels:
-    {{- include "sentinel-krpt-api.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-krpt-api.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -11,5 +10,4 @@ spec:
       targetPort: {{ .Values.service.targetPort }}
       protocol: TCP
       name: http
-  selector:
-    {{- include "sentinel-krpt-api.selectorLabels" . | nindent 4 }}
+  selector: {{ include "sentinel-krpt-api.selectorLabels" . | nindent 4 }}

@@ -3,8 +3,7 @@ kind: Service
 metadata:
   name: {{ include "acquisition-bond.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "acquisition-bond.labels" . | nindent 4 }}
+  labels: {{ include "acquisition-bond.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -16,5 +15,4 @@ spec:
       targetPort: grpc
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "acquisition-bond.selectorLabels" . | nindent 4 }}
+  selector: {{ include "acquisition-bond.selectorLabels" . | nindent 4 }}

@@ -3,8 +3,7 @@ kind: Service
 metadata:
   name: {{ include "kores2siban.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "kores2siban.labels" . | nindent 4 }}
+  labels: {{ include "kores2siban.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -16,5 +15,4 @@ spec:
     targetPort: grpc
     protocol: TCP
     name: grpc
-  selector:
-    {{- include "kores2siban.selectorLabels" . | nindent 4 }}
+  selector: {{ include "kores2siban.selectorLabels" . | nindent 4 }}

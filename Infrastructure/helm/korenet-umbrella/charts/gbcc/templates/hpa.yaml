@@ -3,8 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "gbcc.fullname" . }}
-  labels:
-    {{- include "gbcc.labels" . | nindent 4 }}
+  labels: {{ include "gbcc.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

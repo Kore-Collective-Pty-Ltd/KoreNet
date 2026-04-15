@@ -3,8 +3,7 @@ kind: Service
 metadata:
   name: {{ include "omnifinal-mx.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "omnifinal-mx.labels" . | nindent 4 }}
+  labels: {{ include "omnifinal-mx.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -16,5 +15,4 @@ spec:
       targetPort: {{ .Values.service.grpc.targetPort }}
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "omnifinal-mx.selectorLabels" . | nindent 4 }}
+  selector: {{ include "omnifinal-mx.selectorLabels" . | nindent 4 }}

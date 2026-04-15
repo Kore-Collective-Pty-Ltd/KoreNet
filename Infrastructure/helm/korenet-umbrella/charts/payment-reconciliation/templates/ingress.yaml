@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "payment-reconciliation.fullname" . }}
-  labels:
-    {{- include "payment-reconciliation.labels" . | nindent 4 }}
+  labels: {{ include "payment-reconciliation.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

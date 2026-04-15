@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "bullion-backed-carbon.fullname" . }}
-  labels:
-    {{- include "bullion-backed-carbon.labels" . | nindent 4 }}
+  labels: {{ include "bullion-backed-carbon.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "bullion-backed-carbon.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "bullion-backed-carbon.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "bullion-backed-carbon.selectorLabels" . | nindent 8 }}
+      labels: {{ include "bullion-backed-carbon.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}
