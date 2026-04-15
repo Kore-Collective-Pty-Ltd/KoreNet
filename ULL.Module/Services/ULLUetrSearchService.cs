@@ -263,7 +263,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
         await _eventPublisher.PublishAsync(resultEvent, cancellationToken);
 
         // Audit trail
-        await _auditTrail.LogAsync(new AuditEntry
+        await _auditTrail.LogAsync(new Common.Fabric.Audit.AuditEntry
         {
             Action = "SearchByUetr",
             Entity = "Transaction",
