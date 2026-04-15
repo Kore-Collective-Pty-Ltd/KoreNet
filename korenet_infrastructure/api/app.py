@@ -56839,3 +56839,283 @@ async def ftp_list_bridges():
 async def ftp_audit_log():
     """Get FTP provisioning audit log."""
     return _ftp_provisioning_engine.get_audit_log()
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CREDIT RATING ORCHESTRATOR - S&P Global, Moody's, Fitch, Bloomberg
+# ═══════════════════════════════════════════════════════════════════════════════
+
+from korenet_infrastructure.services.sp_global_ratings_connect import SPGlobalRatingsConnect
+from korenet_infrastructure.services.moodys_ratings_connect import MoodysRatingsConnect
+from korenet_infrastructure.services.fitch_ratings_connect import FitchRatingsConnect
+from korenet_infrastructure.services.bloomberg_ratings_connect import BloombergRatingsConnect
+from korenet_infrastructure.services.credit_rating_orchestrator import CreditRatingOrchestrator
+
+_sp_global_client = SPGlobalRatingsConnect()
+_moodys_client = MoodysRatingsConnect()
+_fitch_client = FitchRatingsConnect()
+_bloomberg_client = BloombergRatingsConnect()
+_credit_rating_orchestrator = CreditRatingOrchestrator(
+    sp_client=_sp_global_client,
+    moodys_client=_moodys_client,
+    fitch_client=_fitch_client,
+    bloomberg_client=_bloomberg_client,
+)
+
+
+# ─── Orchestrator (Unified) ──────────────────────────────────────────────────
+
+@app.get("/api/v1/credit-ratings/korenet")
+async def get_korenet_credit_profile():
+    """Get KoreNet consolidated credit profile across all rating agencies."""
+    return _credit_rating_orchestrator.get_korenet_credit_profile()
+
+
+@app.get("/api/v1/credit-ratings/dashboard")
+async def credit_rating_dashboard():
+    """Get full credit rating orchestrator dashboard."""
+    return _credit_rating_orchestrator.get_dashboard()
+
+
+@app.get("/api/v1/credit-ratings/counterparty/{name}")
+async def get_counterparty_ratings(name: str):
+    """Get credit ratings for a counterparty from all agencies."""
+    return _credit_rating_orchestrator.get_counterparty_ratings(name)
+
+
+@app.get("/api/v1/credit-ratings/sovereign/{country_code}")
+async def get_sovereign_ratings_all(country_code: str):
+    """Get sovereign credit ratings from all agencies for a country."""
+    return _credit_rating_orchestrator.get_sovereign_ratings(country_code.upper())
+
+
+@app.get("/api/v1/credit-ratings/equivalence/{rating}")
+async def get_rating_equivalence(rating: str, source: str = "sp"):
+    """Map a rating from one agency to equivalent ratings at other agencies."""
+    return _credit_rating_orchestrator.get_rating_equivalence(rating, source)
+
+
+@app.get("/api/v1/credit-ratings/health")
+async def credit_rating_health_check():
+    """Run health checks against all rating agency APIs."""
+    return _credit_rating_orchestrator.health_check_all()
+
+
+# ─── S&P Global Ratings ─────────────────────────────────────────────────────
+
+@app.get("/api/v1/credit-ratings/sp/korenet")
+async def sp_korenet_rating():
+    """Get KoreNet S&P Global credit rating."""
+    rating = _sp_global_client.get_korenet_rating()
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_rated", "agency": "S&P Global Ratings", "entity": "Kore Collective Pty Ltd"}
+
+
+@app.get("/api/v1/credit-ratings/sp/entity/{entity_id}")
+async def sp_entity_rating(entity_id: str, rating_type: str = "long_term_issuer_credit"):
+    """Get S&P Global credit rating for any entity."""
+    rating = _sp_global_client.get_entity_rating(entity_id, rating_type)
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_found", "entity_id": entity_id}
+
+
+@app.get("/api/v1/credit-ratings/sp/search")
+async def sp_search_ratings(
+    entity_name: str = "", country: str = "", sector: str = "", min_rating: str = ""
+):
+    """Search S&P Global ratings."""
+    return [
+        r.to_dict()
+        for r in _sp_global_client.search_ratings(
+            entity_name=entity_name or None,
+            country=country or None,
+            sector=sector or None,
+            min_rating=min_rating or None,
+        )
+    ]
+
+
+@app.get("/api/v1/credit-ratings/sp/sovereign/{country_code}")
+async def sp_sovereign_ratings(country_code: str):
+    """Get S&P sovereign ratings for a country."""
+    return [r.to_dict() for r in _sp_global_client.get_sovereign_ratings(country_code.upper())]
+
+
+@app.get("/api/v1/credit-ratings/sp/history/{entity_id}")
+async def sp_rating_history(entity_id: str, from_date: str = "", to_date: str = ""):
+    """Get S&P rating history for an entity."""
+    return [
+        r.to_dict()
+        for r in _sp_global_client.get_rating_history(
+            entity_id, from_date=from_date or None, to_date=to_date or None
+        )
+    ]
+
+
+@app.get("/api/v1/credit-ratings/sp/health")
+async def sp_health_check():
+    """Check S&P Global API connectivity."""
+    return _sp_global_client.health_check()
+
+
+# ─── Moody's Ratings ─────────────────────────────────────────────────────────
+
+@app.get("/api/v1/credit-ratings/moodys/korenet")
+async def moodys_korenet_rating():
+    """Get KoreNet Moody's credit rating."""
+    rating = _moodys_client.get_korenet_rating()
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_rated", "agency": "Moody's Investors Service", "entity": "Kore Collective Pty Ltd"}
+
+
+@app.get("/api/v1/credit-ratings/moodys/entity/{entity_id}")
+async def moodys_entity_rating(entity_id: str, rating_type: str = "long_term_issuer"):
+    """Get Moody's credit rating for any entity."""
+    rating = _moodys_client.get_entity_rating(entity_id, rating_type)
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_found", "entity_id": entity_id}
+
+
+@app.get("/api/v1/credit-ratings/moodys/search")
+async def moodys_search_ratings(
+    entity_name: str = "", country: str = "", sector: str = "", min_rating: str = ""
+):
+    """Search Moody's ratings."""
+    return [
+        r.to_dict()
+        for r in _moodys_client.search_ratings(
+            entity_name=entity_name or None,
+            country=country or None,
+            sector=sector or None,
+            min_rating=min_rating or None,
+        )
+    ]
+
+
+@app.get("/api/v1/credit-ratings/moodys/sovereign/{country_code}")
+async def moodys_sovereign_ratings(country_code: str):
+    """Get Moody's sovereign ratings for a country."""
+    return [r.to_dict() for r in _moodys_client.get_sovereign_ratings(country_code.upper())]
+
+
+@app.get("/api/v1/credit-ratings/moodys/history/{entity_id}")
+async def moodys_rating_history(entity_id: str, from_date: str = "", to_date: str = ""):
+    """Get Moody's rating history for an entity."""
+    return [
+        r.to_dict()
+        for r in _moodys_client.get_rating_history(
+            entity_id, from_date=from_date or None, to_date=to_date or None
+        )
+    ]
+
+
+@app.get("/api/v1/credit-ratings/moodys/health")
+async def moodys_health_check():
+    """Check Moody's API connectivity."""
+    return _moodys_client.health_check()
+
+
+# ─── Fitch Ratings ───────────────────────────────────────────────────────────
+
+@app.get("/api/v1/credit-ratings/fitch/korenet")
+async def fitch_korenet_rating():
+    """Get KoreNet Fitch credit rating."""
+    rating = _fitch_client.get_korenet_rating()
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_rated", "agency": "Fitch Ratings", "entity": "Kore Collective Pty Ltd"}
+
+
+@app.get("/api/v1/credit-ratings/fitch/entity/{entity_id}")
+async def fitch_entity_rating(entity_id: str, rating_type: str = "long_term_issuer_default"):
+    """Get Fitch credit rating for any entity."""
+    rating = _fitch_client.get_entity_rating(entity_id, rating_type)
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_found", "entity_id": entity_id}
+
+
+@app.get("/api/v1/credit-ratings/fitch/search")
+async def fitch_search_ratings(
+    entity_name: str = "", country: str = "", sector: str = "", min_rating: str = ""
+):
+    """Search Fitch ratings."""
+    return [
+        r.to_dict()
+        for r in _fitch_client.search_ratings(
+            entity_name=entity_name or None,
+            country=country or None,
+            sector=sector or None,
+            min_rating=min_rating or None,
+        )
+    ]
+
+
+@app.get("/api/v1/credit-ratings/fitch/sovereign/{country_code}")
+async def fitch_sovereign_ratings(country_code: str):
+    """Get Fitch sovereign ratings for a country."""
+    return [r.to_dict() for r in _fitch_client.get_sovereign_ratings(country_code.upper())]
+
+
+@app.get("/api/v1/credit-ratings/fitch/health")
+async def fitch_health_check():
+    """Check Fitch API connectivity."""
+    return _fitch_client.health_check()
+
+
+# ─── Bloomberg Ratings ───────────────────────────────────────────────────────
+
+@app.get("/api/v1/credit-ratings/bloomberg/korenet")
+async def bloomberg_korenet_rating():
+    """Get KoreNet Bloomberg composite credit rating."""
+    rating = _bloomberg_client.get_korenet_rating()
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_rated", "agency": "Bloomberg Terminal", "entity": "Kore Collective Pty Ltd"}
+
+
+@app.get("/api/v1/credit-ratings/bloomberg/entity/{entity_id}")
+async def bloomberg_entity_rating(entity_id: str, identifier_type: str = "TICKER"):
+    """Get Bloomberg composite credit rating for any entity."""
+    rating = _bloomberg_client.get_entity_rating(entity_id, identifier_type)
+    if rating:
+        return rating.to_dict()
+    return {"status": "not_found", "entity_id": entity_id}
+
+
+@app.get("/api/v1/credit-ratings/bloomberg/search")
+async def bloomberg_search_ratings(
+    entity_name: str = "", country: str = "", sector: str = "", min_rating: str = ""
+):
+    """Search Bloomberg ratings."""
+    return [
+        r.to_dict()
+        for r in _bloomberg_client.search_ratings(
+            entity_name=entity_name or None,
+            country=country or None,
+            sector=sector or None,
+            min_composite_rating=min_rating or None,
+        )
+    ]
+
+
+@app.get("/api/v1/credit-ratings/bloomberg/sovereign/{country_code}")
+async def bloomberg_sovereign_ratings(country_code: str):
+    """Get Bloomberg sovereign ratings for a country."""
+    return [r.to_dict() for r in _bloomberg_client.get_sovereign_ratings(country_code.upper())]
+
+
+@app.get("/api/v1/credit-ratings/bloomberg/drsk/{entity_id}")
+async def bloomberg_drsk_analysis(entity_id: str):
+    """Get Bloomberg DRSK (Default Risk) analysis for an entity."""
+    return _bloomberg_client.get_drsk_analysis(entity_id)
+
+
+@app.get("/api/v1/credit-ratings/bloomberg/health")
+async def bloomberg_health_check():
+    """Check Bloomberg API connectivity."""
+    return _bloomberg_client.health_check()

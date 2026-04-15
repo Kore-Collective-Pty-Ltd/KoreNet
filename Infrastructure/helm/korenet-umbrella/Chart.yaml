@@ -1463,3 +1463,72 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/exchangeliquidity"
     condition: exchangeliquidity.enabled
+  # === NEW MODULES: Sovereign Escrow, Benjii, Exchanges, DeFi, Deployment ===
+  - name: sovereign-escrow
+    version: 7.7.7
+    repository: "file://./charts/sovereign-escrow"
+    condition: sovereign-escrow.enabled
+  - name: benjii-allocation
+    version: 7.7.7
+    repository: "file://./charts/benjii-allocation"
+    condition: benjii-allocation.enabled
+  - name: benjii-commandcenter
+    version: 7.7.7
+    repository: "file://./charts/benjii-commandcenter"
+    condition: benjii-commandcenter.enabled
+  - name: usa
+    version: 7.7.7
+    repository: "file://./charts/usa"
+    condition: usa.enabled
+  - name: korechain-orchestration
+    version: 7.7.7
+    repository: "file://./charts/korechain-orchestration"
+    condition: korechain-orchestration.enabled
+  - name: okx
+    version: 7.7.7
+    repository: "file://./charts/okx"
+    condition: okx.enabled
+  - name: binance
+    version: 7.7.7
+    repository: "file://./charts/binance"
+    condition: binance.enabled
+  - name: kraken
+    version: 7.7.7
+    repository: "file://./charts/kraken"
+    condition: kraken.enabled
+  - name: nft
+    version: 7.7.7
+    repository: "file://./charts/nft"
+    condition: nft.enabled
+  - name: flashmint
+    version: 7.7.7
+    repository: "file://./charts/flashmint"
+    condition: flashmint.enabled
+  - name: flashloan-service
+    version: 7.7.7
+    repository: "file://./charts/flashloan-service"
+    condition: flashloan-service.enabled
+  - name: token-launch
+    version: 7.7.7
+    repository: "file://./charts/token-launch"
+    condition: token-launch.enabled
+  - name: bridge-deployment
+    version: 7.7.7
+    repository: "file://./charts/bridge-deployment"
+    condition: bridge-deployment.enabled
+  - name: atomic-settlement-service
+    version: 7.7.7
+    repository: "file://./charts/atomic-settlement-service"
+    condition: atomic-settlement-service.enabled
+  - name: supersonic
+    version: 7.7.7
+    repository: "file://./charts/supersonic"
+    condition: supersonic.enabled
+  - name: chain-deployment
+    version: 7.7.7
+    repository: "file://./charts/chain-deployment"
+    condition: chain-deployment.enabled
+  - name: smart-contract-deployment
+    version: 7.7.7
+    repository: "file://./charts/smart-contract-deployment"
+    condition: smart-contract-deployment.enabled
