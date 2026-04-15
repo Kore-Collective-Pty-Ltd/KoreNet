@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "smartcontracts.fullname" . }}
-  labels:
-    {{- include "smartcontracts.labels" . | nindent 4 }}
+  labels: {{ include "smartcontracts.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "smartcontracts.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "smartcontracts.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "smartcontracts.selectorLabels" . | nindent 8 }}
+      labels: {{ include "smartcontracts.selectorLabels" . | nindent 8 }}
     spec:
       containers:
       - name: {{ .Chart.Name }}

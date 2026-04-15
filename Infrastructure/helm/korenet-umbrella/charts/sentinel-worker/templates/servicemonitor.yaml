@@ -3,12 +3,10 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "sentinel-worker.fullname" . }}
-  labels:
-    {{- include "sentinel-worker.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-worker.labels" . | nindent 4 }}
 spec:
   selector:
-    matchLabels:
-      {{- include "sentinel-worker.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sentinel-worker.selectorLabels" . | nindent 6 }}
   endpoints:
     - port: http
       path: {{ .Values.metrics.path }}

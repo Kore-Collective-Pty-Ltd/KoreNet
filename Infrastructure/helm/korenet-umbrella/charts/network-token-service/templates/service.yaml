@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "network-token-service.fullname" . }}
-  labels:
-    {{- include "network-token-service.labels" . | nindent 4 }}
+  labels: {{ include "network-token-service.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
     targetPort: grpc
     protocol: TCP
     name: grpc
-  selector:
-    {{- include "network-token-service.selectorLabels" . | nindent 4 }}
+  selector: {{ include "network-token-service.selectorLabels" . | nindent 4 }}

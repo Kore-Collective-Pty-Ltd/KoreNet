@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "koresshdelivery.fullname" . }}
-  labels:
-    {{- include "koresshdelivery.labels" . | nindent 4 }}
+  labels: {{ include "koresshdelivery.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "delivery" }}
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "koresshdelivery.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "koresshdelivery.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "koresshdelivery.selectorLabels" . | nindent 8 }}
+      labels: {{ include "koresshdelivery.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:

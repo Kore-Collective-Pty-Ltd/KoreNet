@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "koredex.fullname" . }}
-  labels:
-    {{- include "koredex.labels" . | nindent 4 }}
+  labels: {{ include "koredex.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "koredex.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "koredex.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "koredex.selectorLabels" . | nindent 8 }}
+      labels: {{ include "koredex.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

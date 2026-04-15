@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "controlcenter.fullname" . }}-frontend
-  labels:
-    {{- include "controlcenter.labels" . | nindent 4 }}
+  labels: {{ include "controlcenter.labels" . | nindent 4 }}
     app: controlcenter-frontend
 spec:
   {{- if not .Values.autoscaling.enabled }}

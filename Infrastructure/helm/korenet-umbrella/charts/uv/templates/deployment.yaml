@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "uv.fullname" . }}
-  labels:
-    {{- include "uv.labels" . | nindent 4 }}
+  labels: {{ include "uv.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "uv.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "uv.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "uv.selectorLabels" . | nindent 8 }}
+      labels: {{ include "uv.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

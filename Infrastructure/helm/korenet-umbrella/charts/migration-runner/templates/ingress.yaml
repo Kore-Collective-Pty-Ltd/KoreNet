@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "migration-runner.fullname" . }}
-  labels:
-    {{- include "migration-runner.labels" . | nindent 4 }}
+  labels: {{ include "migration-runner.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
