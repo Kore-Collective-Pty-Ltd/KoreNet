@@ -21,7 +21,7 @@ namespace KoreOrchestrator.Module.Services;
 /// - Then run 40 times in parallel, repeating 5 times (200 total parallel runs)
 /// - Final ecosystem health check + ULL broadcast
 /// 
-/// Version: 77.7.7 Omega-Omega-Prime-Infinity+++ Master
+/// Version: 7.7.7 Omega-Omega-Prime-Infinity+++ Master
 /// </summary>
 public interface IOmegaOmegaPrimeInfinityOrchestrationService
 {
