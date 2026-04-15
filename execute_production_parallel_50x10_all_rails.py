@@ -28,7 +28,6 @@ PRODUCTION MODE ONLY — ALL calls go to api.korenet.cloud
 Authorized by: BW Maiden Governor (SUPERADMIN)
 """
 
-import base64
 import hashlib
 import hmac
 import json
@@ -485,39 +484,40 @@ ULL_BROADCAST_TARGETS = [
 # Security Stack — LICK, JWT, Quantum Handshake, mTLS
 # ===========================================================================
 
-def generate_lick_signature(body_str: str, timestamp_epoch: int) -> str:
-    """Generate LICK HMAC-SHA256 signature over sorted JSON body + timestamp."""
-    try:
-        hmac_key_bytes = base64.b64decode(LICK_HMAC_KEY, validate=True)
-    except Exception:
-        hmac_key_bytes = LICK_HMAC_KEY.encode("utf-8")
-    message = f"{body_str}{timestamp_epoch}".encode("utf-8")
-    return hmac.new(hmac_key_bytes, message, hashlib.sha256).hexdigest()
+def generate_lick_signature(payload: dict) -> Tuple[str, str]:
+    """Generate LICK HMAC-SHA256 signature matching server middleware.
+    Returns (signature, timestamp).
+    """
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    payload_json = json.dumps(payload, separators=(",", ":"))
+    canonical_string = payload_json + "\n" + timestamp
+    signature = hmac.new(
+        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
+    ).hexdigest()
+    return signature, timestamp
 
 
-def generate_all_lick_signatures(body_str: str, timestamp_epoch: int) -> Dict[str, str]:
+def generate_all_lick_signatures(payload: dict, timestamp: str) -> Dict[str, str]:
     """Generate LICK signatures for ALL variants."""
-    try:
-        hmac_key_bytes = base64.b64decode(LICK_HMAC_KEY, validate=True)
-    except Exception:
-        hmac_key_bytes = LICK_HMAC_KEY.encode("utf-8")
+    payload_json = json.dumps(payload, separators=(",", ":"))
     sigs = {}
     for variant in LICK_VARIANTS:
-        msg = f"{variant}:{body_str}{timestamp_epoch}".encode("utf-8")
-        sigs[variant] = hmac.new(hmac_key_bytes, msg, hashlib.sha256).hexdigest()
+        canonical = f"{variant}:{payload_json}\n{timestamp}"
+        sigs[variant] = hmac.new(
+            LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha256
+        ).hexdigest()
     return sigs
 
 
-def generate_uv_signatures(body_str: str, timestamp_epoch: int) -> Dict[str, str]:
+def generate_uv_signatures(payload: dict, timestamp: str) -> Dict[str, str]:
     """Generate UV signatures for ALL variants."""
-    try:
-        hmac_key_bytes = base64.b64decode(LICK_HMAC_KEY, validate=True)
-    except Exception:
-        hmac_key_bytes = LICK_HMAC_KEY.encode("utf-8")
+    payload_json = json.dumps(payload, separators=(",", ":"))
     sigs = {}
     for variant in UV_VARIANTS:
-        msg = f"{variant}:{body_str}{timestamp_epoch}".encode("utf-8")
-        sigs[variant] = hmac.new(hmac_key_bytes, msg, hashlib.sha512).hexdigest()
+        canonical = f"{variant}:{payload_json}\n{timestamp}"
+        sigs[variant] = hmac.new(
+            LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha512
+        ).hexdigest()
     return sigs
 
 
@@ -569,20 +569,22 @@ def generate_jwt_token() -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
-def get_authenticated_headers(body: Optional[Dict] = None) -> Dict[str, str]:
-    """Build production headers with JWT + LICK (all variants) + UV + quantum."""
+def get_authenticated_headers(payload: Optional[Dict] = None,
+                              needs_lick: bool = True) -> Tuple[Dict[str, str], bytes]:
+    """Build production headers with JWT + LICK (all variants) + UV + quantum.
+    
+    For v1/* endpoints: include LICK headers (needs_lick=True).
+    For global-payment-escrow/* endpoints: strip LICK headers (needs_lick=False).
+    
+    Returns (headers, body_bytes) tuple.
+    """
     token = generate_jwt_token()
-    ts = int(time.time())
-    body_str = json.dumps(body, sort_keys=True, separators=(",", ":")) if body else ""
-    sig = generate_lick_signature(body_str, ts)
-    all_lick = generate_all_lick_signatures(body_str, ts)
-    all_uv = generate_uv_signatures(body_str, ts)
+    body = payload or {}
+    body_bytes = json.dumps(body, separators=(",", ":")).encode()
 
-    headers = {
+    headers: Dict[str, str] = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "x-lick-signature": sig,
-        "x-lick-timestamp": str(ts),
         "x-lick-tier": "TotalityGrandmaster",
         "x-sentinel-trace": f"TRACE-{uuid.uuid4().hex[:16].upper()}",
         "x-krpt-route": "celestial-quantum-imax",
@@ -593,21 +595,28 @@ def get_authenticated_headers(body: Optional[Dict] = None) -> Dict[str, str]:
         "x-zero-trust": "enforced",
         "x-mtls-verified": "true",
         "x-kore-version": "7.7.7",
-        "idempotency-key": str(uuid.uuid4()),
+        "X-Idempotency-Key": str(uuid.uuid4()),
         "User-Agent": "KoreNet-Production-Parallel-50x10/7.7.7",
     }
 
-    # Add ALL LICK variant signatures
-    for variant, variant_sig in all_lick.items():
-        safe_key = variant.replace("-", "_")
-        headers[f"x-lick-sig-{safe_key}"] = variant_sig
+    if needs_lick:
+        lick_sig, lick_ts = generate_lick_signature(body)
+        headers["x-lick-sig"] = lick_sig
+        headers["x-lick-ts"] = lick_ts
 
-    # Add ALL UV variant signatures
-    for variant, variant_sig in all_uv.items():
-        safe_key = variant.replace("-", "_")
-        headers[f"x-uv-sig-{safe_key}"] = variant_sig
+        # Add ALL LICK variant signatures
+        all_lick = generate_all_lick_signatures(body, lick_ts)
+        for variant, variant_sig in all_lick.items():
+            safe_key = variant.replace("-", "_")
+            headers[f"x-lick-sig-{safe_key}"] = variant_sig
 
-    return headers
+        # Add ALL UV variant signatures
+        all_uv = generate_uv_signatures(body, lick_ts)
+        for variant, variant_sig in all_uv.items():
+            safe_key = variant.replace("-", "_")
+            headers[f"x-uv-sig-{safe_key}"] = variant_sig
+
+    return headers, body_bytes
 
 
 # ===========================================================================
@@ -624,17 +633,25 @@ def _get_mtls_session() -> requests.Session:
 
 def make_api_call(method: str, endpoint: str, payload: Optional[Dict] = None,
                   timeout: int = 120) -> Dict[str, Any]:
-    """Make an authenticated API call with full security stack. No fallbacks."""
+    """Make an authenticated API call with full security stack. No fallbacks.
+    
+    Automatically determines LICK requirement:
+      - global-payment-escrow/* endpoints: no LICK headers
+      - v1/* and postpaymentreport/* endpoints: LICK headers included
+    
+    Sends raw bytes (data=body_bytes) to match server LICK middleware expectations.
+    """
     url = f"{API_BASE_URL}/{endpoint.lstrip('/')}"
-    headers = get_authenticated_headers(payload)
+    needs_lick = "global-payment-escrow" not in endpoint
+    headers, body_bytes = get_authenticated_headers(payload, needs_lick=needs_lick)
     session = _get_mtls_session()
 
     if method.upper() == "GET":
         resp = session.get(url, headers=headers, timeout=timeout)
     elif method.upper() == "POST":
-        resp = session.post(url, json=payload, headers=headers, timeout=timeout)
+        resp = session.post(url, data=body_bytes, headers=headers, timeout=timeout)
     elif method.upper() == "PUT":
-        resp = session.put(url, json=payload, headers=headers, timeout=timeout)
+        resp = session.put(url, data=body_bytes, headers=headers, timeout=timeout)
     else:
         raise ValueError(f"Unsupported HTTP method: {method}")
 
@@ -710,10 +727,12 @@ def execute_single_payment(round_num: int, payment_index: int,
     quantum_handshake = generate_quantum_handshake_payload(ids["transaction_id"])
 
     # ── Step 1: Quantum Handshake + Escrow Creation ──
+    # v1/escrow/postpaymentreport requires 'pid' and 'uetr' as top-level fields
     escrow_payload = {
+        "pid": ids["kore_id"],
+        "uetr": ids["uetr"],
         "transactionId": ids["transaction_id"],
         "koreId": ids["kore_id"],
-        "uetr": ids["uetr"],
         "escrowAddress": ids["esc_address"],
         "amount": 1000.00,
         "currency": rail["currency"],
@@ -867,15 +886,8 @@ def execute_single_payment(round_num: int, payment_index: int,
     result["steps"].append({"step": "bank_doc_retrieval", "result": step8["success"],
                             "status_code": step8["status_code"]})
 
-    # ── Step 9: Global Payment Escrow Verify ──
-    step9 = make_api_call("POST", f"global-payment-escrow/verify/{ids['esc_address']}", {
-        "transactionId": ids["transaction_id"],
-        "koreId": ids["kore_id"],
-        "amount": 1000.00,
-        "currency": rail["currency"],
-        "rail": rail["code"],
-        "status": "RELEASED",
-    })
+    # ── Step 9: Global Payment Escrow Verify (GET, no LICK) ──
+    step9 = make_api_call("GET", f"global-payment-escrow/verify/{ids['esc_address']}")
     result["steps"].append({"step": "escrow_verify", "result": step9["success"],
                             "status_code": step9["status_code"]})
 
