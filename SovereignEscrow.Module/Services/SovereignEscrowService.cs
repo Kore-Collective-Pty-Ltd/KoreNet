@@ -63,6 +63,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         _grpcChannel = GrpcChannel.ForAddress(fabricGrpcEndpoint, new GrpcChannelOptions
         {
             HttpHandler = httpHandler,
+            DisposeHttpClient = true,
             MaxReceiveMessageSize = 50 * 1024 * 1024,
             MaxSendMessageSize = 50 * 1024 * 1024
         });
@@ -814,7 +815,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
     {
         var secret = _configuration["LICK:HmacSecret"]
             ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-            ?? "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY";
+            ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable.");
 
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
