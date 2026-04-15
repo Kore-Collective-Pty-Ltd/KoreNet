@@ -275,7 +275,7 @@ public class CorridorManagementKmaUmaIntegration : ICorridorManagementKmaUmaInte
             var complianceRequest = new UMAComplianceRequest
             {
                 SenderUmaAddress = address,
-                ReceiverUmaAddress = address,
+                ReceiverUmaAddress = "",
                 Amount = amount,
                 Currency = currency,
                 TransactionPurpose = "CorridorManagement compliance verification"

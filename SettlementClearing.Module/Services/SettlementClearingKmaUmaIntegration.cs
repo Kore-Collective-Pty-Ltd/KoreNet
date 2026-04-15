@@ -275,7 +275,7 @@ public class SettlementClearingKmaUmaIntegration : ISettlementClearingKmaUmaInte
             var complianceRequest = new UMAComplianceRequest
             {
                 SenderUmaAddress = address,
-                ReceiverUmaAddress = address,
+                ReceiverUmaAddress = "",
                 Amount = amount,
                 Currency = currency,
                 TransactionPurpose = "SettlementClearing compliance verification"
