@@ -126,7 +126,7 @@ All changes require LICK-signed requests + quorum approval + audit append.
 ## 9. Architecture Summary
 
 ### Admission Control (Kyverno Policies)
-- **mTLS Policy**: Pods require `kore.net/mtls-policy=strict` annotation
+- **mTLS Policy**: Pods require `kore.korenet.cloud/mtls-policy=strict` annotation
 - **Key Vault CSI**: Pods require `secrets-store.csi.k8s.io` volume mount
 - **Required Env Vars**: `TOGGLE_SERVICE_URL`, `LICK_SERVICE_URL`, `AUDIT_SERVICE_URL`, `SCHEMA_REGISTRY_URL`
 
