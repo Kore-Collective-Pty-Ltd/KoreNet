@@ -53,7 +53,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
         if (request.FeeConfig != null) updates["fee_config"] = request.FeeConfig;
         if (request.SlaConfig != null) updates["sla_config"] = request.SlaConfig;
         updates["updated_at"] = DateTime.UtcNow.ToString("O");
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{corridorId}", new { updates }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{Uri.EscapeDataString(corridorId)}", new { updates }, ct);
         await _auditTrail.LogAsync("Corridor.Updated", new { corridorId });
         return new CorridorResult(true, corridorId, request.Status ?? "Active", null, DateTime.UtcNow, null);
     }
@@ -61,7 +61,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
     public async Task<CorridorResult> ActivateCorridorAsync(string corridorId, string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("Corridor: Activating corridor {CorridorId}", corridorId);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{corridorId}", new { updates = new { status = "Active", activated_at = DateTime.UtcNow.ToString("O") } }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{Uri.EscapeDataString(corridorId)}", new { updates = new { status = "Active", activated_at = DateTime.UtcNow.ToString("O") } }, ct);
         await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/corridors/activate", new { corridor_id = corridorId, lick_signature = lickSignature }, ct);
         await _auditTrail.LogAsync("Corridor.Activated", new { corridorId });
         var lick = ComputeLickSignature($"{corridorId}|activate|{DateTime.UtcNow:O}");
@@ -71,7 +71,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
     public async Task<CorridorResult> SuspendCorridorAsync(string corridorId, string reason, string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("Corridor: Suspending corridor {CorridorId} reason={Reason}", corridorId, reason);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{corridorId}", new { updates = new { status = "Suspended", suspend_reason = reason, suspended_at = DateTime.UtcNow.ToString("O") } }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{Uri.EscapeDataString(corridorId)}", new { updates = new { status = "Suspended", suspend_reason = reason, suspended_at = DateTime.UtcNow.ToString("O") } }, ct);
         await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/corridors/suspend", new { corridor_id = corridorId, reason, lick_signature = lickSignature }, ct);
         await _auditTrail.LogAsync("Corridor.Suspended", new { corridorId, reason });
         return new CorridorResult(true, corridorId, "Suspended", null, DateTime.UtcNow, null);
@@ -79,7 +79,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
 
     public async Task<CorridorEntity?> GetCorridorAsync(string corridorId, CancellationToken ct = default)
     {
-        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{corridorId}", ct);
+        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{Uri.EscapeDataString(corridorId)}", ct);
         if (!response.IsSuccessStatusCode) return null;
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         return d == null ? null : MapToEntity(d);
@@ -113,7 +113,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
 
     public async Task<FeeResult> GetCorridorFeesAsync(string corridorId, decimal amount, string currency, CancellationToken ct = default)
     {
-        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{corridorId}", ct);
+        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{Uri.EscapeDataString(corridorId)}", ct);
         response.EnsureSuccessStatusCode();
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
         var feeRate = 0.001m;
@@ -129,7 +129,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
 
     public async Task<SlaResult> GetCorridorSlaAsync(string corridorId, CancellationToken ct = default)
     {
-        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/corridors/{corridorId}/sla", ct);
+        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/corridors/{Uri.EscapeDataString(corridorId)}/sla", ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
         var settlementTime = result.GetValueOrDefault("settlement_time")?.ToString() ?? "T+0";
@@ -140,7 +140,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
 
     public async Task<CorridorHealthResult> GetCorridorHealthAsync(string corridorId, CancellationToken ct = default)
     {
-        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/corridors/{corridorId}/health", ct);
+        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/corridors/{Uri.EscapeDataString(corridorId)}/health", ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
         var status = result.GetValueOrDefault("status")?.ToString() ?? "Healthy";

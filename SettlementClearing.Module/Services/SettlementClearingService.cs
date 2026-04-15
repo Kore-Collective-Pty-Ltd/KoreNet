@@ -62,7 +62,7 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         var txHash = result?.GetValueOrDefault("tx_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/settlement_batch/{batchId}", new { updates = new { status = "Settled", tx_hash = txHash, settled_at = DateTime.UtcNow.ToString("O") } }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}", new { updates = new { status = "Settled", tx_hash = txHash, settled_at = DateTime.UtcNow.ToString("O") } }, ct);
         await _auditTrail.LogAsync("Settlement.Executed", new { batchId, txHash });
         var lick = ComputeLickSignature($"{batchId}|settle|{DateTime.UtcNow:O}");
         return new SettlementResult(true, batchId, "Settled", txHash, lick, DateTime.UtcNow, null);
@@ -83,7 +83,7 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
 
     public async Task<ClearingResult> GetClearingStatusAsync(string clearingId, CancellationToken ct = default)
     {
-        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/settlement/clearing/{clearingId}", ct);
+        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/settlement/clearing/{Uri.EscapeDataString(clearingId)}", ct);
         if (!response.IsSuccessStatusCode) return new ClearingResult(false, clearingId, "NotFound", null, DateTime.UtcNow, "Clearing not found");
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         return new ClearingResult(true, clearingId, result?.GetValueOrDefault("status")?.ToString() ?? "Pending", result?.GetValueOrDefault("tx_hash")?.ToString(), DateTime.UtcNow, null);
@@ -104,7 +104,7 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
 
     public async Task<SettlementEntity?> GetSettlementAsync(string settlementId, CancellationToken ct = default)
     {
-        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/settlement_batch/{settlementId}", ct);
+        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(settlementId)}", ct);
         if (!response.IsSuccessStatusCode) return null;
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         return d == null ? null : MapToEntity(d);
@@ -150,7 +150,7 @@ public class SettlementClearingService : ISettlementClearingService, IDisposable
 
     public async Task<SettlementCycleResult> GetSettlementCycleAsync(string cycleId, CancellationToken ct = default)
     {
-        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/settlement/cycles/{cycleId}", ct);
+        var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/settlement/cycles/{Uri.EscapeDataString(cycleId)}", ct);
         if (!response.IsSuccessStatusCode) return new SettlementCycleResult(false, cycleId, "NotFound", DateTime.UtcNow, null, 0, "Cycle not found");
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         return new SettlementCycleResult(true, cycleId, result?.GetValueOrDefault("status")?.ToString() ?? "Active", DateTime.UtcNow, null, int.TryParse(result?.GetValueOrDefault("batch_count")?.ToString(), out var bc) ? bc : 0, null);
