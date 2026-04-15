@@ -71,8 +71,8 @@ namespace Common.Fabric.Genesis
         private readonly IGenesisRepeat30Parallel20Orchestrator _repeat30Orchestrator;
 
         private const int REPEAT_COUNT = 3;
-        private const int PARALLEL_CONCURRENCY_STANDARD = 20;
-        private const int PARALLEL_CONCURRENCY_CROSS_INTEGRATE = 50;
+        private const int PARALLEL_CONCURRENCY_STANDARD = 30;
+        private const int PARALLEL_CONCURRENCY_CROSS_INTEGRATE = 30;
 
         private static readonly string[] AllLickVariants = new[]
         {
