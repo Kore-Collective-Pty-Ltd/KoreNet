@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,6 +30,9 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<BankProxyController> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
+
+        // Track processed activation IDs to prevent duplicate overdraft aggregation on retries
+        private static readonly ConcurrentDictionary<string, string> ProcessedActivations = new();
 
         public BankProxyController(
             ILogger<BankProxyController> logger,
@@ -64,6 +68,31 @@ namespace KoreNet.API.Controllers
 
             var bankReference = $"KORE-OD-{swiftCode}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
+            // Idempotency check: if this activation_id was already processed, return cached reference
+            var dedupeKey = !string.IsNullOrEmpty(idempotencyKey) ? idempotencyKey : activationId;
+            if (!string.IsNullOrEmpty(dedupeKey) && ProcessedActivations.TryGetValue(dedupeKey, out var cachedRef))
+            {
+                _logger.LogInformation(
+                    "[BANK-PROXY] Duplicate activation detected for {DedupeKey} — returning cached reference {CachedRef}",
+                    dedupeKey, cachedRef);
+
+                return Ok(new
+                {
+                    success = true,
+                    overdraftId = cachedRef,
+                    reference = cachedRef,
+                    status = "ACTIVATED",
+                    account_number = accountNumber,
+                    swift_code = swiftCode,
+                    overdraft_limit = overdraftLimit,
+                    currency,
+                    channel = "KORENET_BANK_PROXY",
+                    activated_at = DateTime.UtcNow.ToString("O"),
+                    message = $"Duplicate activation — returning cached result for {swiftCode}",
+                    idempotent = true
+                });
+            }
+
             try
             {
                 // Persist overdraft to bic_directory via PostgreSQL
@@ -87,6 +116,10 @@ namespace KoreNet.API.Controllers
                     _logger.LogInformation(
                         "[BANK-PROXY] Overdraft persisted to bic_directory for {SwiftCode}: OverdraftLimit={OverdraftLimit}, BankRef={BankRef}",
                         swiftCode, bicEntry.OverdraftLimit, bankReference);
+
+                    // Record this activation as processed for idempotency
+                    if (!string.IsNullOrEmpty(dedupeKey))
+                        ProcessedActivations.TryAdd(dedupeKey, bankReference);
                 }
                 else
                 {
