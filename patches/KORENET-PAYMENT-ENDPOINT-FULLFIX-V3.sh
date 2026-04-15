@@ -24,8 +24,8 @@ EXPECTED_ENDPOINTS=(
   "/api/v1/payment/reconciliation"
 )
 MONITOR_SCRIPT="/opt/korenet/monitor/payment_integrity_check.sh"
-WEBHOOK_URL="https://ops.korenet.io/hooks/payments"
-ALERT_EMAIL="alerts@korenet.io"
+WEBHOOK_URL="https://ops.korenet.cloud/hooks/payments"
+ALERT_EMAIL="alerts@korenet.cloud"
 TEAMS_CHANNEL="#ops-core-payments"
 
 # environment variables that must be set externally:
