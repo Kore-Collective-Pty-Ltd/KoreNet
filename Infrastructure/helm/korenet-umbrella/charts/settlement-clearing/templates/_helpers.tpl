@@ -21,14 +21,28 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "settlement-clearing.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
 {{- define "settlement-clearing.labels" -}}
-helm.sh/chart: {{ include "settlement-clearing.name" . }}
-app.kubernetes.io/name: {{ include "settlement-clearing.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+helm.sh/chart: {{ include "settlement-clearing.chart" . }}
+{{ include "settlement-clearing.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
+{{/*
+Selector labels
+*/}}
 {{- define "settlement-clearing.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "settlement-clearing.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

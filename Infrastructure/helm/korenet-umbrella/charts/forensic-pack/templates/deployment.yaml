@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "forensic-pack.fullname" . }}
-  labels:
-    {{- include "forensic-pack.labels" . | nindent 4 }}
+  labels: {{ include "forensic-pack.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "forensic-pack.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "forensic-pack.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "forensic-pack.selectorLabels" . | nindent 8 }}
+      labels: {{ include "forensic-pack.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

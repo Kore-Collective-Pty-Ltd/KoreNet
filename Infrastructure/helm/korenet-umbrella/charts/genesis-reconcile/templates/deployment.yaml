@@ -3,19 +3,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "genesis-reconcile.fullname" . }}
-  labels:
-    {{- include "genesis-reconcile.labels" . | nindent 4 }}
+  labels: {{ include "genesis-reconcile.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "genesis-reconcile.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "genesis-reconcile.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "genesis-reconcile.selectorLabels" . | nindent 8 }}
+      labels: {{ include "genesis-reconcile.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       {{- with .Values.global.imagePullSecrets }}

@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "gbcc.fullname" . }}
-  labels:
-    {{- include "gbcc.labels" . | nindent 4 }}
+  labels: {{ include "gbcc.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "gbcc.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "gbcc.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "gbcc.selectorLabels" . | nindent 8 }}
+      labels: {{ include "gbcc.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

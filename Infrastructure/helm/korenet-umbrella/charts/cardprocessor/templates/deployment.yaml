@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "cardprocessor.fullname" . }}
-  labels:
-    {{- include "cardprocessor.labels" . | nindent 4 }}
+  labels: {{ include "cardprocessor.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "cardprocessor.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "cardprocessor.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "cardprocessor.selectorLabels" . | nindent 8 }}
+      labels: {{ include "cardprocessor.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:

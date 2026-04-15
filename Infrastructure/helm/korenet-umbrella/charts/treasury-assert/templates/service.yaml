@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "treasury-assert.fullname" . }}
-  labels:
-    {{- include "treasury-assert.labels" . | nindent 4 }}
+  labels: {{ include "treasury-assert.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
       targetPort: {{ .Values.service.grpc.targetPort }}
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "treasury-assert.selectorLabels" . | nindent 4 }}
+  selector: {{ include "treasury-assert.selectorLabels" . | nindent 4 }}
