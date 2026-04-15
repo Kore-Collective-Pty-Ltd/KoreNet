@@ -58,7 +58,7 @@ namespace KMA.Module.Services
         private readonly IKMAService _kmaService;
         private readonly IGenesisCelestialOrchestrationService _genesisOrchestrationService;
 
-        private const int PARALLEL_CONCURRENCY = 15;
+        private const int PARALLEL_CONCURRENCY = 30;
         private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";

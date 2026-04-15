@@ -56,7 +56,7 @@ namespace KMA.Module.Services
         private const string VERSION = "7.7.7";
         private const string OMEGA_STATE = "REPEAT_10X_CELESTIAL_SOVEREIGN_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "REPEAT_10X_OMEGA_ULTRA_PRIME_INFINITY_PLUS_PLUS_PLUS";
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 30;
         private const int REPEAT_CYCLES = 10;
 
         // All 97+ KoreNet Modules for cross-integration
