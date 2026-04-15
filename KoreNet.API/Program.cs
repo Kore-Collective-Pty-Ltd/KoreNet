@@ -1706,10 +1706,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
 
         // Use the same key derivation as AuthController.GenerateSessionToken and
-        // JwtValidationOptions.GetKeyBytes() — raw UTF8 bytes, no base64 or SHA256 transform.
-        // Any alternative derivation (double-base64, SHA256 hash) creates a signing/validation
-        // mismatch that results in WWW-Authenticate: Bearer error="invalid_token",
-        // error_description="The signature key was not found".
+        // JwtValidationOptions.GetKeyBytes() — raw UTF-8 bytes by default.
+        // If the secret is prefixed with "base64:", the remainder is base64-decoded.
+        // Any other alternative derivation (double-base64, SHA256 hash) creates a
+        // signing/validation mismatch that results in WWW-Authenticate: Bearer
+        // error="invalid_token", error_description="The signature key was not found".
         var keyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(jwtSecret);
 
         options.TokenValidationParameters = new TokenValidationParameters
