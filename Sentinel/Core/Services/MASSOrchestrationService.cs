@@ -1339,7 +1339,7 @@ public class MASSOrchestrationService
             {
                 _logger.LogInformation("Executing post-deployment script: {ScriptName}", script.Name);
                 
-                if (script.Cmd.Contains("compliance.kore.network/attach"))
+                if (script.Cmd.Contains("compliance.kore.korenet.cloud/attach"))
                 {
                     _logger.LogInformation("Compliance modules attached successfully");
                 }
