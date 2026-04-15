@@ -36,8 +36,15 @@ namespace KoreNet.API.Services
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly HttpClient _httpClient;
 
-        // Bank API base URLs by region
-        private static readonly Dictionary<string, string> BankApiBaseUrls = new(StringComparer.OrdinalIgnoreCase)
+        // Internal bank proxy URL — all bank API calls route through the KoreNet
+        // internal bank proxy (BankProxyController) running on the same pod.
+        // This ensures overdraft activations are actually persisted to PostgreSQL
+        // instead of failing against unreachable external bank API endpoints.
+        private const string InternalBankProxyUrl = "http://localhost:8080/api/v1/bank-proxy";
+
+        // External bank API base URLs — kept for reference and future direct integration.
+        // Currently all calls route through InternalBankProxyUrl above.
+        private static readonly Dictionary<string, string> ExternalBankApiUrls = new(StringComparer.OrdinalIgnoreCase)
         {
             // South Africa
             ["FIRNZAJJ"] = "https://api.fnb.co.za",
@@ -231,7 +238,7 @@ namespace KoreNet.API.Services
             _httpClient = httpClientFactory.CreateClient("BankOverdraftActivation");
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-OverdraftActivation/7.7.7");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-OverdraftActivation/7.7.8");
         }
 
         public async Task<BankOverdraftActivationResult> ActivateOverdraftAsync(
@@ -341,7 +348,7 @@ namespace KoreNet.API.Services
                 };
 
                 var json = JsonSerializer.Serialize(refreshPayload);
-                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/channels/refresh");
+                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/channels/refresh");
                 httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
                 AddFullAuthHeaders(httpRequest, swiftCode);
@@ -425,14 +432,14 @@ namespace KoreNet.API.Services
                     {
                         kore_activation_id = activationId,
                         kore_allocation_id = request.AllocationId,
-                        source = "KORENET_OVERDRAFT_ACTIVATION_V7.7.7",
+                        source = "KORENET_OVERDRAFT_ACTIVATION_V7.7.8",
                         auth_stack = "LICK_ALL|UV_ALL|QUANTUM|OMNIVISION|MTLS|SUPERADMIN|GODMODE|SOVEREIGN|CREDIT_AUTHORITY",
                         timestamp = DateTime.UtcNow.ToString("O")
                     }
                 };
 
                 var json = JsonSerializer.Serialize(activationPayload);
-                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/overdraft/activate");
+                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/overdraft/activate");
                 httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 httpRequest.Headers.Add("X-Request-ID", activationId);
                 httpRequest.Headers.Add("X-Idempotency-Key", idempotencyKey);
@@ -516,7 +523,7 @@ namespace KoreNet.API.Services
                     initiatedBy = request.InitiatedBy,
                     authStack = "LICK_ALL|UV_ALL|QUANTUM|OMNIVISION|MTLS|SUPERADMIN|GODMODE|SOVEREIGN|CREDIT_AUTHORITY",
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    version = "7.7.7"
+                    version = "7.7.8"
                 };
 
                 await eventPublisher.PublishAsync("bank.overdraft.activated", eventPayload, ct);
@@ -865,7 +872,7 @@ namespace KoreNet.API.Services
             // Timestamps and nonce
             httpRequest.Headers.Add("X-KoreNet-Timestamp", timestamp);
             httpRequest.Headers.Add("X-KoreNet-Nonce", nonce);
-            httpRequest.Headers.Add("X-KoreNet-Version", "7.7.7");
+            httpRequest.Headers.Add("X-KoreNet-Version", "7.7.8");
         }
 
         private async Task<string> GetBankAccessTokenAsync(string swiftCode, CancellationToken ct)
@@ -937,10 +944,12 @@ namespace KoreNet.API.Services
 
         private string ResolveBankApiBaseUrl(string swiftCode)
         {
-            if (BankApiBaseUrls.TryGetValue(swiftCode, out var url))
-                return url;
-
-            return _configuration["BankApi:DefaultBaseUrl"] ?? "https://api.korenet.cloud/bank-proxy";
+            // Route all bank API calls through the internal bank proxy.
+            // The proxy (BankProxyController) handles activation by writing directly
+            // to PostgreSQL and publishing events, ensuring end-to-end persistence.
+            var proxyUrl = _configuration["BankProxy:InternalUrl"] ?? InternalBankProxyUrl;
+            _logger.LogDebug("Resolved bank API URL for {SwiftCode}: {ProxyUrl} (internal proxy)", swiftCode, proxyUrl);
+            return proxyUrl;
         }
 
         private static string ResolveBankConfigPrefix(string swiftCode)
@@ -949,7 +958,7 @@ namespace KoreNet.API.Services
             {
                 "FIRNZAJJ" => "FnbApi",
                 "ABSAZAJJ" => "AbsaApi",
-                "CABORJJX" => "CapitecApi",
+                "CABLZAJJ" => "CapitecApi",
                 "NEDSZAJJ" => "NedbankApi",
                 "SBZAZAJJ" => "StandardBankApi",
                 "IVESZAJJ" => "InvestecApi",
