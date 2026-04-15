@@ -30,7 +30,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IConfiguration _configuration;
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private HttpClient CreateHttpClient() => _httpClientFactory.CreateClient("NostroReconSettlementOrchestrator");
     private readonly string _fabricApiEndpoint;
     private readonly string _koreChainEndpoint;
     private readonly string _settlementEndpoint;
@@ -50,7 +51,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _configuration = configuration;
-        _httpClient = httpClientFactory.CreateClient("NostroReconSettlementOrchestrator");
+        _httpClientFactory = httpClientFactory;
 
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"]
             ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
@@ -340,7 +341,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             if (!string.IsNullOrEmpty(request.Currency))
                 queryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
 
-            var accountsResponse = await _httpClient.GetAsync(
+            var accountsResponse = await CreateHttpClient().GetAsync(
                 $"{_fabricApiEndpoint}/entities/nostro_account?{string.Join("&", queryParams)}", ct);
             accountsResponse.EnsureSuccessStatusCode();
 
@@ -363,7 +364,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         nostro_id = nostroId,
                         lick_signature = request.LickSignature
                     };
-                    var reconcResponse = await _httpClient.PostAsJsonAsync(
+                    var reconcResponse = await CreateHttpClient().PostAsJsonAsync(
                         $"{_koreChainEndpoint}/nostro/reconcile", reconcPayload, ct);
                     reconcResponse.EnsureSuccessStatusCode();
 
@@ -428,7 +429,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             if (!string.IsNullOrEmpty(request.Currency))
                 queryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
 
-            var accountsResponse = await _httpClient.GetAsync(
+            var accountsResponse = await CreateHttpClient().GetAsync(
                 $"{_fabricApiEndpoint}/entities/nostro_account?{string.Join("&", queryParams)}", ct);
             accountsResponse.EnsureSuccessStatusCode();
 
@@ -477,7 +478,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             if (!string.IsNullOrEmpty(request.Currency))
                 batchQueryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
 
-            var batchResponse = await _httpClient.GetAsync(
+            var batchResponse = await CreateHttpClient().GetAsync(
                 $"{_fabricApiEndpoint}/entities/settlement_batch?{string.Join("&", batchQueryParams)}", ct);
 
             if (batchResponse.IsSuccessStatusCode)
@@ -493,7 +494,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     var batchId = batch.GetValueOrDefault("batch_id")?.ToString() ?? "";
                     if (string.IsNullOrEmpty(batchId)) continue;
 
-                    var entryResponse = await _httpClient.GetAsync(
+                    var entryResponse = await CreateHttpClient().GetAsync(
                         $"{_fabricApiEndpoint}/entities/settlement_entry?batch_id={Uri.EscapeDataString(batchId)}&limit=1000", ct);
 
                     if (entryResponse.IsSuccessStatusCode)
@@ -520,7 +521,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 if (request.HistoricalCutoff.HasValue)
                     paymentQueryParams.Add($"from={request.HistoricalCutoff.Value:O}");
 
-                var paymentResponse = await _httpClient.GetAsync(
+                var paymentResponse = await CreateHttpClient().GetAsync(
                     $"{_fabricApiEndpoint}/entities/payment?{string.Join("&", paymentQueryParams)}", ct);
 
                 if (paymentResponse.IsSuccessStatusCode)
@@ -571,7 +572,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             if (!string.IsNullOrEmpty(request.Currency))
                 queryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
 
-            var response = await _httpClient.GetAsync(
+            var response = await CreateHttpClient().GetAsync(
                 $"{_fabricApiEndpoint}/entities/nostro_account?{string.Join("&", queryParams)}", ct);
             response.EnsureSuccessStatusCode();
 
@@ -585,7 +586,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 try
                 {
-                    var posResponse = await _httpClient.GetAsync(
+                    var posResponse = await CreateHttpClient().GetAsync(
                         $"{_koreChainEndpoint}/nostro/{Uri.EscapeDataString(nostroId)}/position", ct);
                     posResponse.EnsureSuccessStatusCode();
                     var pos = await posResponse.Content
@@ -867,7 +868,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 }
             };
 
-            await _httpClient.PutAsJsonAsync(
+            await CreateHttpClient().PutAsJsonAsync(
                 $"{_fabricApiEndpoint}/entities/payment/{Uri.EscapeDataString(paymentId)}", updatePayload, ct);
         }
         catch (Exception ex)
@@ -907,7 +908,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 lick_signature = request.LickSignature
             };
 
-            var batchResponse = await _httpClient.PostAsJsonAsync(
+            var batchResponse = await CreateHttpClient().PostAsJsonAsync(
                 $"{_settlementEndpoint}/batches", createPayload, ct);
 
             string batchId;
@@ -940,7 +941,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         run_id = runId
                     }
                 };
-                await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", fabricPayload, ct);
+                await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", fabricPayload, ct);
             }
 
             result.BatchId = batchId;
@@ -962,7 +963,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     type = entry.UnifiedView.Rail
                 };
 
-                var addResponse = await _httpClient.PostAsJsonAsync(
+                var addResponse = await CreateHttpClient().PostAsJsonAsync(
                     $"{_settlementEndpoint}/batches/{Uri.EscapeDataString(batchId)}/entries", entryPayload, ct);
 
                 if (!addResponse.IsSuccessStatusCode)
@@ -984,7 +985,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                             added_at = DateTime.UtcNow.ToString("O")
                         }
                     };
-                    await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", fabricEntry, ct);
+                    await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", fabricEntry, ct);
                 }
 
                 result.TotalAmount += entry.Amount;
@@ -997,7 +998,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
             var lickForSettle = ComputeLickSignature($"{batchId}|settle|{DateTime.UtcNow:O}");
 
-            var executeResponse = await _httpClient.PostAsJsonAsync(
+            var executeResponse = await CreateHttpClient().PostAsJsonAsync(
                 $"{_settlementEndpoint}/batches/{Uri.EscapeDataString(batchId)}/execute?lickSignature={Uri.EscapeDataString(lickForSettle)}",
                 new { }, ct);
 
@@ -1017,7 +1018,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     batch_id = batchId,
                     lick_signature = lickForSettle
                 };
-                var chainResponse = await _httpClient.PostAsJsonAsync(
+                var chainResponse = await CreateHttpClient().PostAsJsonAsync(
                     $"{_koreChainEndpoint}/settlement/execute", execPayload, ct);
 
                 if (chainResponse.IsSuccessStatusCode)
@@ -1028,15 +1029,29 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 }
             }
 
-            // Update batch status
-            await _httpClient.PutAsJsonAsync(
-                $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}",
-                new { updates = new { status = "Settled", tx_hash = result.TxHash, settled_at = DateTime.UtcNow.ToString("O") } }, ct);
-
-            // Update each payment state to SETTLED + SPENDABLE
-            foreach (var entry in entries)
+            // Only mark as settled if execution actually produced a tx hash
+            if (result.TxHash == null)
             {
-                await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct);
+                result.Error = "Settlement execution failed: neither primary nor fallback returned a transaction hash";
+                result.SettledCount = 0;
+
+                // Mark batch as Failed in fabric-data
+                await CreateHttpClient().PutAsJsonAsync(
+                    $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}",
+                    new { updates = new { status = "Failed", failed_at = DateTime.UtcNow.ToString("O") } }, ct);
+            }
+            else
+            {
+                // Update batch status to Settled
+                await CreateHttpClient().PutAsJsonAsync(
+                    $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}",
+                    new { updates = new { status = "Settled", tx_hash = result.TxHash, settled_at = DateTime.UtcNow.ToString("O") } }, ct);
+
+                // Update each payment state to SETTLED + SPENDABLE
+                foreach (var entry in entries)
+                {
+                    await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct);
+                }
             }
 
             await _auditTrail.LogAsync("NostroReconSettlement.BatchSettled", new
