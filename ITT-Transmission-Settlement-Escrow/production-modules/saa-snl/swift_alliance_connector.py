@@ -463,7 +463,7 @@ if __name__ == "__main__":
     # Configuration
     config = {
         'connection': {
-            'host': 'swift-gateway.kore.network',
+            'host': 'swift-gateway.kore.korenet.cloud',
             'port': 443,
             'username': 'KORE_VAULT_001',
             'password': 'secure_password',

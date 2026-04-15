@@ -142,7 +142,7 @@
     {
       "cardholder": "Kore Collective Staff",
       "email": "bryan@korecollective.co.za",
-      "username": "staff@korecollective.com",
+      "username": "staff@korecollective.korenet.cloud",
       "initial_password": "KoreOne2024!",
       "password_change_required": true,
       "portal_url": "https://cards.korenet.cloud/login"

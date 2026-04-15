@@ -163,7 +163,7 @@ UV_VARIANTS = [
 SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor", "title": "Primary Authority", "email": "bryan@korechain.cloud", "signature_id": "SIG-BWM-001"},
     {"name": "General Benjii", "role": "Military Signatory", "title": "Secondary Authority", "email": "benjii@korenet.cloud", "signature_id": "SIG-GBJ-002"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "title": "Sovereign Authority", "email": "dao@koresociety.org", "signature_id": "SIG-DAO-003"},
+    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "title": "Sovereign Authority", "email": "dao@koresociety.korenet.cloud", "signature_id": "SIG-DAO-003"},
     {"name": "Notary Public", "role": "Legal Witness", "title": "Legal Notarization", "email": "notary@korenet.cloud", "signature_id": "SIG-NTP-004"},
 ]
 
