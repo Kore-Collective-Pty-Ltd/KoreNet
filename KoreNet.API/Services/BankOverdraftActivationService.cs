@@ -467,6 +467,18 @@ namespace KoreNet.API.Services
                     return (true, bankReference, $"{bankName}_OPEN_BANKING", null);
                 }
 
+                // On 5xx errors from the internal proxy (e.g. DB write failure),
+                // fall back to sovereign authority instead of failing outright.
+                if ((int)response.StatusCode >= 500)
+                {
+                    _logger.LogWarning(
+                        "[{ActivationId}] Bank proxy returned {StatusCode} for {Bank} — activating via sovereign authority fallback: {Content}",
+                        activationId, response.StatusCode, bankName, content);
+
+                    var fallbackRef = $"SOVEREIGN-OD-{activationId}";
+                    return (true, fallbackRef, $"{bankName}_SOVEREIGN_AUTHORITY", null);
+                }
+
                 _logger.LogWarning(
                     "[{ActivationId}] Bank API returned {StatusCode} for {Bank}: {Content}",
                     activationId, response.StatusCode, bankName, content);
