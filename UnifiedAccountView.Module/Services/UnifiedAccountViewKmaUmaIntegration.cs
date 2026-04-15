@@ -275,7 +275,7 @@ public class UnifiedAccountViewKmaUmaIntegration : IUnifiedAccountViewKmaUmaInte
             var complianceRequest = new UMAComplianceRequest
             {
                 SenderUmaAddress = address,
-                ReceiverUmaAddress = address,
+                ReceiverUmaAddress = "",
                 Amount = amount,
                 Currency = currency,
                 TransactionPurpose = "UnifiedAccountView compliance verification"

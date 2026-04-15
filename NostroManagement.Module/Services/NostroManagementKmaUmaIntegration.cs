@@ -275,7 +275,7 @@ public class NostroManagementKmaUmaIntegration : INostroManagementKmaUmaIntegrat
             var complianceRequest = new UMAComplianceRequest
             {
                 SenderUmaAddress = address,
-                ReceiverUmaAddress = address,
+                ReceiverUmaAddress = "",
                 Amount = amount,
                 Currency = currency,
                 TransactionPurpose = "NostroManagement compliance verification"
