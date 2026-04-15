@@ -164,8 +164,20 @@ public class BanksService : IBanksService, IDisposable
         d.GetValueOrDefault("bic")?.ToString() ?? "", d.GetValueOrDefault("lei")?.ToString() ?? "",
         d.GetValueOrDefault("country")?.ToString() ?? "", d.GetValueOrDefault("jurisdiction")?.ToString() ?? "",
         d.GetValueOrDefault("bank_type")?.ToString() ?? "", d.GetValueOrDefault("settlement_currency")?.ToString() ?? "",
-        d.GetValueOrDefault("status")?.ToString() ?? "", new List<string> { "RTGS", "PASA", "SWIFT" },
+        d.GetValueOrDefault("status")?.ToString() ?? "", ParseSupportedRails(d.GetValueOrDefault("supported_rails")),
         DateTime.TryParse(d.GetValueOrDefault("created_at")?.ToString(), out var ca) ? ca : DateTime.UtcNow, null);
+
+    private static List<string> ParseSupportedRails(object? value)
+    {
+        if (value is System.Text.Json.JsonElement je && je.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            var list = new List<string>();
+            foreach (var item in je.EnumerateArray())
+                list.Add(item.GetString() ?? item.ToString());
+            return list;
+        }
+        return new List<string> { "RTGS", "PASA", "SWIFT" };
+    }
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
