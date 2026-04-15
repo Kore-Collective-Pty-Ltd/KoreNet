@@ -56,10 +56,10 @@ public static class DependencyInjection
 
         services.AddSingleton<IULLIntegrationService, ULLIntegrationService>();
 
-        services.AddHttpClient("EscrowSmartContract");
+        services.AddHttpClient("EscrowSmartContract", client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<IEscrowSmartContractService, EscrowSmartContractService>();
 
-        services.AddHttpClient("KoreIntegration");
+        services.AddHttpClient("KoreIntegration", client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<ISniffSniffService, SniffSniffService>();
         services.AddSingleton<IHummingbirdService, HummingbirdService>();
         services.AddSingleton<IKoreAIService, KoreAIService>();
