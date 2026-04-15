@@ -22,14 +22,14 @@ Create a default fully qualified app name.
 {{- end }}
 
 {{- define "unified-account-view.labels" -}}
-helm.sh/chart: {{- include "unified-account-view.name" . }}
-app.kubernetes.io/name: {{- include "unified-account-view.name" . }}
+helm.sh/chart: {{ include "unified-account-view.name" . }}
+app.kubernetes.io/name: {{ include "unified-account-view.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{- define "unified-account-view.selectorLabels" -}}
-app.kubernetes.io/name: {{- include "unified-account-view.name" . }}
+app.kubernetes.io/name: {{ include "unified-account-view.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
