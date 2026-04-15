@@ -12,7 +12,7 @@ namespace KoreOrchestrator.Module.Models;
 /// ULL UBL UAL UFG KOREISO CELESTIAL SOVEREIGN QUANTUM PRIMEVAL GRANDMASTER
 /// WORLD EXPERT MILITARY OMEGA ULTRA PRIME INFINITY+++ IMAX TOTALITY
 /// 
-/// Execution Pattern: Parallel 40 x Repeating 5 = 200 total parallel runs
+/// Execution Pattern: Parallel 50 x Repeating 5 = 250 total parallel runs
 /// Version: 7.7.7 Master
 /// </summary>
 
@@ -414,7 +414,7 @@ public class KoreNetCronjob
 }
 
 /// <summary>
-/// Result for a single repeat cycle within the parallel 40x5 pattern
+/// Result for a single repeat cycle within the parallel 50x5 pattern
 /// </summary>
 public class RepeatCycleResult
 {
@@ -431,7 +431,7 @@ public class RepeatCycleResult
 }
 
 /// <summary>
-/// Result for the master repeating parallel orchestration (40 parallel x 5 repeats)
+/// Result for the master repeating parallel orchestration (50 parallel x 5 repeats)
 /// </summary>
 public class MasterRepeatingOrchestrationResult
 {

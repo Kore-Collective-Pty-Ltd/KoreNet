@@ -56,7 +56,17 @@ public static class DependencyInjection
 
         services.AddSingleton<IULLIntegrationService, ULLIntegrationService>();
 
+        services.AddHttpClient("EscrowSmartContract");
         services.AddSingleton<IEscrowSmartContractService, EscrowSmartContractService>();
+
+        services.AddHttpClient("KoreIntegration");
+        services.AddSingleton<ISniffSniffService, SniffSniffService>();
+        services.AddSingleton<IHummingbirdService, HummingbirdService>();
+        services.AddSingleton<IKoreAIService, KoreAIService>();
+        services.AddSingleton<IDevinAIService, DevinAIService>();
+        services.AddSingleton<INvidiaAIFoundryService, NvidiaAIFoundryService>();
+        services.AddSingleton<ISentinelPersonaService, SentinelPersonaService>();
+        services.AddSingleton<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestratorService>();
 
         services.AddHttpClient("NostroReconSettlementOrchestrator");
         services.AddSingleton<INostroReconSettlementOrchestrator, NostroReconSettlementOrchestrator>();
