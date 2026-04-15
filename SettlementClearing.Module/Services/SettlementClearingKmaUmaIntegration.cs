@@ -184,8 +184,9 @@ public class SettlementClearingKmaUmaIntegration : ISettlementClearingKmaUmaInte
             var txHash = data.GetValueOrDefault("transaction_hash")?.ToString();
             var uetr = data.GetValueOrDefault("uetr")?.ToString() ?? Guid.NewGuid().ToString();
 
-            await _auditTrail.LogAsync("SettlementClearing.KMA.PaymentRouted", new { paymentId, request.Amount, request.Currency, txHash });
-            return new KmaUmaPaymentResult(true, paymentId, "KMA", "Settled", txHash, uetr, DateTime.UtcNow, null);
+            var status = data.GetValueOrDefault("status")?.ToString() ?? "Pending";
+            await _auditTrail.LogAsync("SettlementClearing.KMA.PaymentRouted", new { paymentId, request.Amount, request.Currency, txHash, status });
+            return new KmaUmaPaymentResult(true, paymentId, "KMA", status, txHash, uetr, DateTime.UtcNow, null);
         }
         catch (Exception ex)
         {
@@ -242,7 +243,7 @@ public class SettlementClearingKmaUmaIntegration : ISettlementClearingKmaUmaInte
         {
             if (paymentId.StartsWith("KMA-"))
             {
-                var response = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/transfers/{paymentId}/status", ct);
+                var response = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/transfers/{Uri.EscapeDataString(paymentId)}/status", ct);
                 response.EnsureSuccessStatusCode();
                 var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
                 return new KmaUmaPaymentStatus(true, paymentId, "KMA",
