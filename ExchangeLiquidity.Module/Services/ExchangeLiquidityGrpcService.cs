@@ -143,8 +143,8 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
         };
     }
 
-    public override async Task<TokenizeLiquidityResponse> TokenizeLiquidity(
-        TokenizeLiquidityRequest request, ServerCallContext context)
+    public override async Task<Protos.TokenizeLiquidityResponse> TokenizeLiquidity(
+        Protos.TokenizeLiquidityRequest request, ServerCallContext context)
     {
         var result = await _service.TokenizeLiquidityAsync(
             new Services.TokenizeLiquidityRequest(
@@ -153,7 +153,7 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
                 request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new TokenizeLiquidityResponse
+        return new Protos.TokenizeLiquidityResponse
         {
             Success = result.Success,
             TokenId = result.TokenId ?? "",
