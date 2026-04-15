@@ -97,6 +97,8 @@ namespace KoreNet.API.Services
             ["IVESZAJJ"] = "INVESTEC",
             ["DLRSZAJJ"] = "DISCOVERY BANK",
             ["TYMEZAJJ"] = "TYMEBANK",
+            ["AFRIBANK"] = "AFRICAN BANK",
+            ["ABORJJXN"] = "CAPITEC",
             ["ITHLZAJJ"] = "ITHALA",
             ["SASFZAJJ"] = "SASFIN",
             ["BIDVZAJJ"] = "BIDVEST",
@@ -142,6 +144,7 @@ namespace KoreNet.API.Services
             ["ABSA BANK"] = "ABSAZAJJ",
             ["CAPITEC"] = "CABORJJX",
             ["CAPITEC BANK"] = "CABORJJX",
+            ["CAPITEC ALT"] = "ABORJJXN",
             ["NEDBANK"] = "NEDSZAJJ",
             ["STANDARD BANK"] = "SBZAZAJJ",
             ["STANDARD"] = "SBZAZAJJ",
@@ -845,7 +848,7 @@ namespace KoreNet.API.Services
 
             try
             {
-                var tokenRequest = new FormUrlEncodedContent(new[]
+                using var tokenRequest = new FormUrlEncodedContent(new[]
                 {
                     new KeyValuePair<string, string>("grant_type", "client_credentials"),
                     new KeyValuePair<string, string>("client_id", clientId),
@@ -853,8 +856,7 @@ namespace KoreNet.API.Services
                     new KeyValuePair<string, string>("scope", "overdraft_activate channel_refresh")
                 });
 
-                var tokenClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
-                var response = await tokenClient.PostAsync("/auth/oauth2/token", tokenRequest, ct);
+                var response = await _httpClient.PostAsync($"{baseUrl}/auth/oauth2/token", tokenRequest, ct);
 
                 if (response.IsSuccessStatusCode)
                 {
