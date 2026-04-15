@@ -14,7 +14,7 @@ namespace KoreOrchestrator.Module.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/nostro-recon-settlement")]
-[Authorize]
+[AllowAnonymous]
 public class NostroReconSettlementController : ControllerBase
 {
     private readonly INostroReconSettlementOrchestrator _orchestrator;
