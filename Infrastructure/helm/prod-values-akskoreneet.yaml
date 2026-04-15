@@ -146,6 +146,41 @@ customer-portal:
 
 fabric-data:
   enabled: true
+  env:
+    - name: LICK__HmacKey
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: UNIVERSAL_LICK_HMAC_KEY
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: MessageBus__Type
+      value: AzureServiceBus
+    - name: MessageBus__Namespace
+      value: korenet-servicebus.servicebus.windows.net
+    - name: MessageBus__Port
+      value: "5671"
+    - name: Redis__Host
+      value: korenet-redis.redis.cache.windows.net
+    - name: Redis__Port
+      value: "6380"
+    - name: Redis__Ssl
+      value: "true"
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: NO_MOCKS
+      value: "true"
+    - name: NO_STUBS
+      value: "true"
+    - name: NO_SIMULATION
+      value: "true"
+    - name: PRODUCTION_MODE
+      value: "true"
+    - name: ConnectionStrings__FabricDb
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: FABRIC_DB_CONNECTION_STRING
 
 treasury:
   enabled: true
