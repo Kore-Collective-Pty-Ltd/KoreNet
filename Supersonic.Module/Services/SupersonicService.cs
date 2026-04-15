@@ -3,6 +3,7 @@ using Common.Fabric.Logging;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Collections.Concurrent;
 using System.Text;
 
 namespace Supersonic.Module.Services;
@@ -50,7 +51,7 @@ public class SupersonicService : ISupersonicService, IDisposable
     public async Task<SupersonicResult> DeployToAllChainsAsync(SupersonicBatchRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Supersonic: Deploying {ContractType} across ALL {ChainCount} chains", request.ContractType, SupportedChains.Length);
-        var batchId = GenerateKoreId("SSBATCH"); var chainDeployments = new Dictionary<string, string>();
+        var batchId = GenerateKoreId("SSBATCH"); var chainDeployments = new ConcurrentDictionary<string, string>();
         var tasks = SupportedChains.Select(async chain => {
             var singleReq = new SupersonicDeployRequest(chain, request.ContractType, request.ByteCode, request.Config, request.DeployerAddress, request.LickSignature);
             var result = await DeployToChainAsync(singleReq, ct);

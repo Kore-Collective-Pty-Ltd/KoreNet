@@ -232,7 +232,9 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         var fundResult = await fundResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
 
         var txHash = fundResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
-        var newState = request.Amount >= (escrowData?.GetValueOrDefault("amount") as decimal? ?? 0) ? "Funded" : "PartiallyFunded";
+        var escrowAmount = 0m;
+        if (escrowData?.GetValueOrDefault("amount") is System.Text.Json.JsonElement amtEl) decimal.TryParse(amtEl.GetRawText(), out escrowAmount);
+        var newState = request.Amount >= escrowAmount ? "Funded" : "PartiallyFunded";
 
         // Update in Fabric.Data
         var updatePayload = new
