@@ -88,7 +88,7 @@ namespace Common.Fabric.Services
         private readonly IMilitaryGradeSecurity _militaryGradeSecurity;
 
         private const string VERSION = "9.0.0-OMNIVERSAL-FINAL-STATE";
-        private const int DEFAULT_PARALLEL_CONCURRENCY = 80;
+        private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
         private const int DEFAULT_EXECUTION_ROUNDS = 5;
 
         #region All Component Definitions

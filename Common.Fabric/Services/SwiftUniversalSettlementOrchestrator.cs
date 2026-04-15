@@ -74,7 +74,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private readonly ISwiftMessageGenerationService _swiftMessageService;
     private readonly IAdvancedSwiftOrchestrationService _advancedSwiftService;
 
-    private const int PARALLEL_CONCURRENCY = 15;
+    private const int PARALLEL_CONCURRENCY = 30;
     private const string VERSION = "7.7.7";
     private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
     private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";

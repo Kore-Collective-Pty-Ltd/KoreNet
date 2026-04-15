@@ -74,7 +74,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
     private readonly ILickSigner _lickSigner;
     private readonly IProductionAssessmentEcosystem _assessment;
     private const int PARALLEL_CONCURRENCY = 30;
-    private const int REPEAT_COUNT = 5;
+    private const int REPEAT_COUNT = 3;
     private const string VERSION = "8.0.0";
 
     private static readonly string[] ActivationPhases = new[]
