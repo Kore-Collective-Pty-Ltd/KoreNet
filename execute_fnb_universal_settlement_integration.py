@@ -63,7 +63,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
         }
 
         self.korenow_config = {
-            "api_url": "https://api.korenow.com/v1",
+            "api_url": "https://api.korenow.korenet.cloud/v1",
             "settlement_method": "RTGS",
         }
 
