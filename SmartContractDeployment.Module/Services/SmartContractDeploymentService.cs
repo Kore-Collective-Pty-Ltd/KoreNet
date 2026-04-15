@@ -98,18 +98,12 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
     {
         _logger.LogInformation("SC: Deploying ALL smart contract types across ALL chains — PARALLEL 50");
         var masterOpId = GenerateKoreId("SCMASTER"); var allContracts = new ConcurrentDictionary<string, string>();
-        var deployTasks = new List<Task>();
-        foreach (var contractType in ContractTypes)
-        {
-            foreach (var chain in SupportedChains)
-            {
-                deployTasks.Add(Task.Run(async () => {
-                    var req = new SCDeployRequest(chain, contractType, $"Kore{contractType}", "0x" + GenerateSecureHex(100), null, "0x" + GenerateSecureHex(40), lickSignature);
-                    var result = await DeployContractAsync(req, ct);
-                    if (result.Success && result.ContractAddress != null) allContracts[$"{chain}:{contractType}"] = result.ContractAddress;
-                }));
-            }
-        }
+        var deployTasks = ContractTypes.SelectMany(contractType =>
+            SupportedChains.Select(async chain => {
+                var req = new SCDeployRequest(chain, contractType, $"Kore{contractType}", "0x" + GenerateSecureHex(100), null, "0x" + GenerateSecureHex(40), lickSignature);
+                var result = await DeployContractAsync(req, ct);
+                if (result.Success && result.ContractAddress != null) allContracts[$"{chain}:{contractType}"] = result.ContractAddress;
+            }));
         await Task.WhenAll(deployTasks);
         await _auditTrail.LogAsync("SC.AllDeployed", new { masterOpId, totalContracts = allContracts.Count, contractTypes = ContractTypes.Length, chains = SupportedChains.Length });
         return new SCDeployResult(true, masterOpId, null, "AllDeployed", null, null, DateTime.UtcNow, null, allContracts);

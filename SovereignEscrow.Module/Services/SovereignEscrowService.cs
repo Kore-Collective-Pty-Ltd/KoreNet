@@ -291,9 +291,11 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         if (unmetConditions.Any())
             return new SovereignEscrowResponse { Success = false, ErrorMessage = $"Unmet conditions: {string.Join(", ", unmetConditions.Select(c => c.ConditionId))}" };
 
-        // Verify signatures
-        if (request.SignerIds.Count < 2)
-            return new SovereignEscrowResponse { Success = false, ErrorMessage = "Multi-sig requires at least 2 signers" };
+        // Verify signatures against stored required_signatures
+        var escrow = await GetEscrowAsync(request.EscrowId, ct);
+        var requiredSigs = escrow?.RequiredSignatures ?? 2;
+        if (request.SignerIds.Count < requiredSigs)
+            return new SovereignEscrowResponse { Success = false, ErrorMessage = $"Multi-sig requires at least {requiredSigs} signers, got {request.SignerIds.Count}" };
 
         // Execute release on KoreChain
         var releasePayload = new
@@ -592,7 +594,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
             EscrowId = escrowId,
             ConditionType = d.GetValueOrDefault("condition_type")?.ToString() ?? "",
             Description = d.GetValueOrDefault("description")?.ToString() ?? "",
-            IsMet = d.GetValueOrDefault("is_met")?.ToString() == "True",
+            IsMet = bool.TryParse(d.GetValueOrDefault("is_met")?.ToString(), out var isMet) && isMet,
             VerifierId = d.GetValueOrDefault("verifier_id")?.ToString(),
             Evidence = d.GetValueOrDefault("evidence")?.ToString(),
             CreatedAt = DateTime.TryParse(d.GetValueOrDefault("created_at")?.ToString(), out var ca) ? ca : DateTime.UtcNow
@@ -779,6 +781,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
             KoreId = d.GetValueOrDefault("kore_id")?.ToString() ?? "",
             Uetr = d.GetValueOrDefault("uetr")?.ToString() ?? "",
             TransactionHash = d.GetValueOrDefault("transaction_hash")?.ToString() ?? "",
+            RequiredSignatures = int.TryParse(d.GetValueOrDefault("required_signatures")?.ToString(), out var rs) ? rs : 2,
             CreatedAt = DateTime.TryParse(d.GetValueOrDefault("created_at")?.ToString(), out var ca) ? ca : DateTime.UtcNow
         };
     }
