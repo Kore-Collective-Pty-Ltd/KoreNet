@@ -76,7 +76,7 @@ class FitchRatingsConnect:
             self.BASE_URL = "https://api-sandbox.fitchconnect.com/v1"
             
         self._session = requests.Session()
-        self._session.auth = HTTPBasicAuth(self.api_key, self.api_secret)
+        self._session.auth = HTTPBasicAuth(self.api_key or "", self.api_secret or "")
         self._ratings_cache: Dict[str, FitchRating] = {}
         
     def _sign_request(self, method: str, endpoint: str, payload: Optional[Dict] = None) -> Dict[str, str]:
@@ -90,13 +90,13 @@ class FitchRatingsConnect:
             
         # Generate HMAC-SHA256 signature
         signature = hmac.new(
-            self.api_secret.encode('utf-8'),
+            (self.api_secret or "").encode('utf-8'),
             signature_string.encode('utf-8'),
             hashlib.sha256
         ).hexdigest()
         
         return {
-            "X-Fitch-API-Key": self.api_key,
+            "X-Fitch-API-Key": self.api_key or "",
             "X-Fitch-Timestamp": timestamp,
             "X-Fitch-Signature": signature,
             "Content-Type": "application/json"
