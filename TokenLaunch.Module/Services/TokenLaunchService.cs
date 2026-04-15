@@ -3,6 +3,7 @@ using Common.Fabric.Logging;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Collections.Concurrent;
 using System.Text;
 
 namespace TokenLaunch.Module.Services;
@@ -105,7 +106,7 @@ public class TokenLaunchService : ITokenLaunchService, IDisposable
     public async Task<TokenResult> DeployTokenAcrossChainsAsync(MultiChainDeployRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("TokenLaunch: Deploying {Name} across {ChainCount} chains", request.Name, request.Chains.Count);
-        var opId = GenerateKoreId("MTKN"); var chainAddresses = new Dictionary<string, string>();
+        var opId = GenerateKoreId("MTKN"); var chainAddresses = new ConcurrentDictionary<string, string>();
         var tasks = request.Chains.Select(async chain => {
             var singleRequest = new TokenLaunchRequest(request.Name, request.Symbol, request.TotalSupply, request.Decimals, chain, request.DeployerAddress, request.TokenType, null, request.LickSignature);
             var result = await LaunchTokenAsync(singleRequest, ct);

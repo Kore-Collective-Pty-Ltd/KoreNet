@@ -3,6 +3,7 @@ using Common.Fabric.Logging;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Collections.Concurrent;
 using System.Text;
 
 namespace SmartContractDeployment.Module.Services;
@@ -51,7 +52,7 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
     public async Task<SCDeployResult> DeployContractAcrossAllChainsAsync(SCBatchDeployRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("SC: Deploying {ContractType} across ALL chains", request.ContractType);
-        var batchId = GenerateKoreId("SCBATCH"); var chainContracts = new Dictionary<string, string>();
+        var batchId = GenerateKoreId("SCBATCH"); var chainContracts = new ConcurrentDictionary<string, string>();
         var tasks = SupportedChains.Select(async chain => {
             var singleReq = new SCDeployRequest(chain, request.ContractType, request.ContractName, request.ByteCode, request.ConstructorArgs, request.DeployerAddress, request.LickSignature);
             var result = await DeployContractAsync(singleReq, ct);
@@ -96,7 +97,7 @@ public class SmartContractDeploymentService : ISmartContractDeploymentService, I
     public async Task<SCDeployResult> DeployAllSmartContractsAsync(string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("SC: Deploying ALL smart contract types across ALL chains — PARALLEL 50");
-        var masterOpId = GenerateKoreId("SCMASTER"); var allContracts = new Dictionary<string, string>();
+        var masterOpId = GenerateKoreId("SCMASTER"); var allContracts = new ConcurrentDictionary<string, string>();
         var deployTasks = new List<Task>();
         foreach (var contractType in ContractTypes)
         {
