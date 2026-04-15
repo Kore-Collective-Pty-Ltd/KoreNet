@@ -115,26 +115,38 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
     {
         var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/payment_corridor/{corridorId}", ct);
         response.EnsureSuccessStatusCode();
-        var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
+        var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
         var feeRate = 0.001m;
+        if (d.TryGetValue("fee_config", out var fcObj) && fcObj is System.Text.Json.JsonElement fcEl)
+        {
+            if (fcEl.TryGetProperty("rate", out var rateEl) && decimal.TryParse(rateEl.ToString(), out var parsedRate))
+                feeRate = parsedRate;
+        }
+        var feeType = d.TryGetValue("fee_config", out var ftObj) && ftObj is System.Text.Json.JsonElement ftEl && ftEl.TryGetProperty("type", out var typeEl) ? typeEl.GetString() ?? "percentage" : "percentage";
         var fee = amount * feeRate;
-        return new FeeResult(true, corridorId, fee, currency, "percentage", null);
+        return new FeeResult(true, corridorId, fee, currency, feeType, null);
     }
 
     public async Task<SlaResult> GetCorridorSlaAsync(string corridorId, CancellationToken ct = default)
     {
         var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/corridors/{corridorId}/sla", ct);
         response.EnsureSuccessStatusCode();
-        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        return new SlaResult(true, corridorId, result?.GetValueOrDefault("settlement_time")?.ToString() ?? "T+0", 99.99m, 0, null);
+        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
+        var settlementTime = result.GetValueOrDefault("settlement_time")?.ToString() ?? "T+0";
+        var uptime = decimal.TryParse(result.GetValueOrDefault("uptime")?.ToString(), out var u) ? u : 99.99m;
+        var failureRate = int.TryParse(result.GetValueOrDefault("failure_rate")?.ToString(), out var fr) ? fr : 0;
+        return new SlaResult(true, corridorId, settlementTime, uptime, failureRate, null);
     }
 
     public async Task<CorridorHealthResult> GetCorridorHealthAsync(string corridorId, CancellationToken ct = default)
     {
         var response = await _httpClient.GetAsync($"{_koreChainEndpoint}/corridors/{corridorId}/health", ct);
         response.EnsureSuccessStatusCode();
-        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        return new CorridorHealthResult(true, corridorId, "Healthy", 12.5m, 0, null);
+        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
+        var status = result.GetValueOrDefault("status")?.ToString() ?? "Healthy";
+        var latency = decimal.TryParse(result.GetValueOrDefault("latency_ms")?.ToString(), out var l) ? l : 0m;
+        var pending = int.TryParse(result.GetValueOrDefault("pending_transactions")?.ToString(), out var p) ? p : 0;
+        return new CorridorHealthResult(true, corridorId, status, latency, pending, null);
     }
 
     public async Task<List<CorridorEntity>> GetCrossBorderCorridorsAsync(string sourceCountry, string destinationCountry, CancellationToken ct = default)
