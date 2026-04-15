@@ -56855,7 +56855,12 @@ _sp_global_client = SPGlobalRatingsConnect()
 _moodys_client = MoodysRatingsConnect()
 _fitch_client = FitchRatingsConnect()
 _bloomberg_client = BloombergRatingsConnect()
-_credit_rating_orchestrator = CreditRatingOrchestrator()
+_credit_rating_orchestrator = CreditRatingOrchestrator(
+    sp_client=_sp_global_client,
+    moodys_client=_moodys_client,
+    fitch_client=_fitch_client,
+    bloomberg_client=_bloomberg_client,
+)
 
 
 # ─── Orchestrator (Unified) ──────────────────────────────────────────────────
