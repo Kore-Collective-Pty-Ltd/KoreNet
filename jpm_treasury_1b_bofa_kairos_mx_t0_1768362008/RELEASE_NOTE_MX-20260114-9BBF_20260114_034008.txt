@@ -70,7 +70,7 @@ AUTHORIZED SIGNATORIES
 
 3. Kore Society Sovereign DAO Cooperative
    Role:      DAO Authority
-   Email:     dao@koresociety.org
+   Email:     dao@koresociety.korenet.cloud
    Signature: SIG-DAO-003
    Status:    APPROVED
 

@@ -1714,7 +1714,7 @@ def build_invitation_letter_section(bank_key, bank_config, st):
     story = []
     country = bank_config["country"]
     country_code = bank_config["country_code"].lower()
-    onboarding_url = f"https://onboarding.korenation.org/{country_code}"
+    onboarding_url = f"https://onboarding.korenation.korenet.cloud/{country_code}"
 
     # Crest at top
     if os.path.exists(CREST_PATH):
@@ -1840,7 +1840,7 @@ def build_invitation_letter_section(bank_key, bank_config, st):
         f'<b><font color="#003DA5" size="12">{onboarding_url}</font></b>', st["BodyCenter"]))
     story.append(Spacer(1, 4))
     story.append(Paragraph(
-        "For assistance with onboarding, contact: <b>onboarding@korenation.org</b>",
+        "For assistance with onboarding, contact: <b>onboarding@korenation.korenet.cloud</b>",
         st["BodyCenter"]))
     story.append(Spacer(1, 8))
 

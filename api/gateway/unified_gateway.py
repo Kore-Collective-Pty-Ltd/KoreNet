@@ -65,7 +65,7 @@ SERVICES = {
         "description": "Core KoreNet API",
     },
     "korenow": {
-        "base_url": "https://api.korenow.com/v1",
+        "base_url": "https://api.korenow.korenet.cloud/v1",
         "health_endpoint": "/health",
         "description": "KoreNow Real-time Messaging",
     },

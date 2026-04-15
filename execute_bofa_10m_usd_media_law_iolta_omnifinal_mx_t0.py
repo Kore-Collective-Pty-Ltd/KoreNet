@@ -234,7 +234,7 @@ REQUIRED_SIGNATORIES = [
         "name": "Kore Society Sovereign DAO",
         "role": "DAO Authority",
         "sig_id": "SIG-DAO-SOV",
-        "email": "dao@koresociety.org",
+        "email": "dao@koresociety.korenet.cloud",
     },
     {
         "name": "Notary Public",
