@@ -554,6 +554,119 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
 
 
     // ═══════════════════════════════════════════════════════════════
+    // UV PIPELINE, QUANTUM HANDSHAKE, TX STORE, LICK VARIANT SIGNING
+    // Private helper methods for enhanced comprehensive orchestration
+    // ═══════════════════════════════════════════════════════════════
+
+    private static readonly string[] UvStates = new[] { "INVISIBLE", "PENDING", "PROCESSING", "CLEARING", "SETTLING", "SETTLED" };
+
+    private static readonly string[] LickVariants = new[]
+    {
+        "STANDARD", "SOVEREIGN", "OMEGA", "ULTRA", "QUANTUM", "UNIVERSAL", "GLOBAL",
+        "APEX", "GENESIS", "CELESTIAL", "DIVINE", "SUPREME", "ABSOLUTE", "INFINITE",
+        "TRANSCENDENT", "OMNIVERSAL", "PRIMORDIAL", "ETERNAL", "COSMIC", "ASCENDANT", "ULTIMATE"
+    };
+
+    private async Task<UvPipelineResult> ExecuteFullUvPipelineAsync(string entityId, CancellationToken ct)
+    {
+        var pipelineId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+        _logger.LogInformation("[ProductionAssessmentEcosystem] UV Pipeline {Id} starting for entity {Entity}", pipelineId, entityId);
+        var transitions = new List<string>();
+        int completed = 0;
+        for (int i = 0; i < UvStates.Length - 1; i++)
+        {
+            try
+            {
+                var resp = await _httpClient.PostAsJsonAsync(
+                    $"{ApiEndpoint}/internal/uv/transition",
+                    new { pipelineId, entityId, fromState = UvStates[i], toState = UvStates[i + 1], timestamp = DateTime.UtcNow }, ct);
+                transitions.Add($"{UvStates[i]}->{UvStates[i + 1]}:{(resp.IsSuccessStatusCode ? "OK" : "FAIL")}");
+                if (resp.IsSuccessStatusCode) completed++;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] UV transition {From}->{To} failed", UvStates[i], UvStates[i + 1]);
+                transitions.Add($"{UvStates[i]}->{UvStates[i + 1]}:ERROR");
+            }
+        }
+        bool fullySettled = completed == UvStates.Length - 1;
+        var sig = _lickSigner.Sign($"UV_PIPELINE:{pipelineId}:{entityId}:{completed}/{UvStates.Length - 1}", DateTime.UtcNow.Ticks);
+        return new UvPipelineResult(pipelineId, entityId, completed, fullySettled, DateTime.UtcNow, sig, transitions);
+    }
+
+    private async Task<QuantumHandshakeResult> ExecuteQuantumHandshakeAsync(string operationId, string context, CancellationToken ct)
+    {
+        var handshakeId = $"QH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+        _logger.LogInformation("[ProductionAssessmentEcosystem] Quantum Handshake {Id} for operation {Op}", handshakeId, operationId);
+        int totalNodes = 10, threshold = 7, acks = 0;
+        var nodeResults = new ConcurrentBag<string>();
+        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        var tasks = Enumerable.Range(1, totalNodes).Select(async nodeIdx =>
+        {
+            await semaphore.WaitAsync(ct);
+            try
+            {
+                var resp = await _httpClient.PostAsJsonAsync(
+                    "http://korenet-koremesh.default.svc.cluster.local/internal/quantum/handshake",
+                    new { handshakeId, operationId, context, nodeIndex = nodeIdx, totalNodes, timestamp = DateTime.UtcNow }, ct);
+                if (resp.IsSuccessStatusCode) { Interlocked.Increment(ref acks); nodeResults.Add($"NODE_{nodeIdx}:ACK"); }
+                else nodeResults.Add($"NODE_{nodeIdx}:NACK");
+            }
+            catch { nodeResults.Add($"NODE_{nodeIdx}:ERROR"); }
+            finally { semaphore.Release(); }
+        });
+        await Task.WhenAll(tasks);
+        bool thresholdMet = acks >= threshold;
+        var sig = _lickSigner.Sign($"QUANTUM_HANDSHAKE:{handshakeId}:{operationId}:{acks}/{totalNodes}", DateTime.UtcNow.Ticks);
+        return new QuantumHandshakeResult(handshakeId, operationId, acks, totalNodes, threshold, thresholdMet, DateTime.UtcNow, sig, nodeResults.ToList());
+    }
+
+    private async Task<TransactionStoreQueryResult> QueryTransactionStoreAsync(string entityId, CancellationToken ct)
+    {
+        _logger.LogInformation("[ProductionAssessmentEcosystem] Querying transaction store for entity {Entity}", entityId);
+        try
+        {
+            var resp = await _httpClient.GetAsync($"{ApiEndpoint}/internal/transaction-store/query?entityId={entityId}", ct);
+            var sig = _lickSigner.Sign($"TX_STORE_QUERY:{entityId}:{resp.StatusCode}", DateTime.UtcNow.Ticks);
+            if (resp.IsSuccessStatusCode)
+                return new TransactionStoreQueryResult(entityId, true, "POSTED", "SYNCED", DateTime.UtcNow, sig);
+            return new TransactionStoreQueryResult(entityId, false, "UNKNOWN", "UNKNOWN", DateTime.UtcNow, sig);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] Transaction store query failed for {Entity}", entityId);
+            var sig = _lickSigner.Sign($"TX_STORE_QUERY:{entityId}:ERROR", DateTime.UtcNow.Ticks);
+            return new TransactionStoreQueryResult(entityId, false, "ERROR", "ERROR", DateTime.UtcNow, sig);
+        }
+    }
+
+    private async Task<LickVariantSigningResult> ExecuteAllLickVariantSigningAsync(string operationId, string context, CancellationToken ct)
+    {
+        var signingId = $"LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+        _logger.LogInformation("[ProductionAssessmentEcosystem] LICK Variant Signing {Id} for operation {Op}", signingId, operationId);
+        var variantSignatures = new Dictionary<string, string>();
+        int signed = 0;
+        foreach (var variant in LickVariants)
+        {
+            try
+            {
+                var sig = _lickSigner.Sign($"LICK_VARIANT:{variant}:{signingId}:{operationId}:{context}", DateTime.UtcNow.Ticks);
+                variantSignatures[variant] = sig;
+                signed++;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "[ProductionAssessmentEcosystem] LICK variant {Variant} signing failed", variant);
+                variantSignatures[variant] = "SIGNING_FAILED";
+            }
+        }
+        bool allSigned = signed == LickVariants.Length;
+        var masterSig = _lickSigner.Sign($"LICK_ALL_VARIANTS:{signingId}:{operationId}:{signed}/{LickVariants.Length}", DateTime.UtcNow.Ticks);
+        await _auditTrail.LogAsync("LickVariantSigning:" + signingId, new { operationId, context, signed, total = LickVariants.Length, allSigned });
+        return new LickVariantSigningResult(signingId, operationId, signed, LickVariants.Length, allSigned, DateTime.UtcNow, masterSig, variantSignatures);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
     // ENHANCED COMPREHENSIVE ORCHESTRATION
     // With Sovereign Authority + Supervising Override + Supervising Universal
     // Parallel 30 | Repeat 5 | All LICK | All UV | Quantum Handshake
