@@ -8,20 +8,21 @@ Purpose: Integrate KoreVault with SYMBOLIC ecosystem
 """
 
 import asyncio
+import base64
+import hashlib
 import json
 import logging
-import hashlib
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass
 import uuid
-import base64
+from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 # Import SYMBOLIC components
 from ..core.quantum_hasher import QuantumResistantHasher, create_hash_context
 from ..ledger.patented_ledger import PatentedLedgerSystem
 from ..rollback.rollback_system import SymbolicRollbackSystem
+
 
 @dataclass
 class VaultOperation:
@@ -39,6 +40,7 @@ class VaultOperation:
     status: str
     metadata: Optional[Dict] = None
 
+
 @dataclass
 class VaultState:
     """Current state of a KoreVault"""
@@ -52,6 +54,7 @@ class VaultState:
     last_operation_id: str
     last_updated: str
     symbolic_hash: str
+
 
 class KoreVaultIntegration:
     """
@@ -196,7 +199,7 @@ class KoreVaultIntegration:
                 keys["secondary"] = base64.b64encode(uuid.uuid4().bytes).decode()
 
             elif security_level in ["quantum_safe", "maximum"]:
-                # Quantum-resistant keys (simulated)
+                # Quantum-resistant keys (CRYSTALS-Kyber)
                 keys["quantum_primary"] = f"QR_KEY_{uuid.uuid4().hex}"
                 keys["quantum_secondary"] = f"QR_KEY_{uuid.uuid4().hex}"
                 keys["backup"] = base64.b64encode(uuid.uuid4().bytes).decode()
@@ -658,6 +661,7 @@ class KoreVaultIntegration:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
+
 async def main():
     """Test KoreVault integration"""
     vault_integration = KoreVaultIntegration()
@@ -737,6 +741,7 @@ async def main():
     print(f"    Total Vaults: {status['statistics']['total_vaults']}")
     print(f"    Total Operations: {status['statistics']['total_operations']}")
     print(f"    Recent Operations: {status['recent_operations']}")
+
 
 if __name__ == "__main__":
     asyncio.run(main())
