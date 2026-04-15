@@ -142,7 +142,7 @@ public class OmegaCompleteOrchestrationResult
     public int FailedRuns { get; set; }
     public double SuccessRate { get; set; }
     
-    public int ParallelBatchSize { get; set; } = 40;
+    public int ParallelBatchSize { get; set; } = 50;
     public int RepeatCount { get; set; } = 5;
     public int RepeatCyclesCompleted { get; set; }
     
@@ -443,9 +443,9 @@ public class MasterRepeatingOrchestrationResult
     public DateTime EndTime { get; set; }
     public TimeSpan TotalDuration { get; set; }
     
-    public int ParallelBatchSize { get; set; } = 40;
+    public int ParallelBatchSize { get; set; } = 50;
     public int RepeatCount { get; set; } = 5;
-    public int TotalRunsExpected { get; set; } = 200;
+    public int TotalRunsExpected { get; set; } = 250;
     public int TotalRunsCompleted { get; set; }
     public int SuccessfulRuns { get; set; }
     public int FailedRuns { get; set; }
@@ -462,7 +462,7 @@ public class MasterRepeatingOrchestrationResult
 /// Omniversal Universal Quantum Celestial Sovereign Global Audit
 /// Infinity Omega Transcendental Passport Symbolic Prime Primeval Grandmaster
 /// Apex Sovereign Genesis Cinematic
-/// Pattern: 2 sequential warmup + (40 parallel x 5 repeats) + global audit + fix-everything sweep
+/// Pattern: 2 sequential warmup + (50 parallel x 5 repeats) + global audit + fix-everything sweep
 /// </summary>
 public class MasterFixEverythingResult
 {
@@ -479,7 +479,7 @@ public class MasterFixEverythingResult
     public int SequentialWarmupCompleted { get; set; }
     public List<OmegaRunResult> WarmupResults { get; set; } = new();
     
-    // Phase 2: Parallel 40x5 Repeating
+    // Phase 2: Parallel 50x5 Repeating
     public MasterRepeatingOrchestrationResult? RepeatingOrchestration { get; set; }
     
     // Phase 3: Global Sovereign Audit
