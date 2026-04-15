@@ -1377,7 +1377,7 @@ REMITTANCE ADVICE
 ───────────────────────────────────────────────────────────────────────────────
                               KORE COLLECTIVE
                           Financial Services Division
-                        https://www.korecollective.com
+                        https://www.korecollective.korenet.cloud
 
 REMITTANCE ADVICE
 

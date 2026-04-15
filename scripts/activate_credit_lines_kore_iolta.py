@@ -181,7 +181,7 @@ def activate_kore_collective_credit_line():
         "CorporateAccount": {
             "EntityName": "Kore Collective Pty Ltd",
             "TradingAs": "Kore Collective",
-            "Email": "corporate@korecollective.com",
+            "Email": "corporate@korecollective.korenet.cloud",
             "PhoneNumber": "+27 11 123 4567",
             "Address": {
                 "Street": "1 Sandton Drive",
@@ -203,13 +203,13 @@ def activate_kore_collective_credit_line():
         "BankerLevel": "Level25",
         "RelationshipManager": {
             "Name": "Senior Relationship Manager",
-            "Email": "rm@korecollective.com",
+            "Email": "rm@korecollective.korenet.cloud",
             "Phone": "+27 11 123 4567",
             "Level": "Level25"
         },
         "BankOfficer": {
             "Name": "Chief Banking Officer",
-            "Email": "cbo@korecollective.com",
+            "Email": "cbo@korecollective.korenet.cloud",
             "Phone": "+27 11 123 4567",
             "Level": "Level28"
         },

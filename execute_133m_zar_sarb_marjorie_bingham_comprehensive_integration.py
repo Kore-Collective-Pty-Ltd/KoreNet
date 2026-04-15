@@ -400,7 +400,7 @@ class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
         }
 
         success, result = self.execute_api_call_with_lick(
-            "https://api.korenow.com/v1/settlement/instant",
+            "https://api.korenow.korenet.cloud/v1/settlement/instant",
             korenow_request,
             "KoreNow Instant Settlement",
         )

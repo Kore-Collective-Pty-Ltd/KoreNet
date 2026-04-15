@@ -64,7 +64,7 @@ SIGNATORIES = [
         "role": "DAO Authority",
         "title": "Decentralized Autonomous Organization",
         "organization": "Kore Society DAO",
-        "email": "dao@koresociety.org"
+        "email": "dao@koresociety.korenet.cloud"
     },
     {
         "name": "General Benjii",

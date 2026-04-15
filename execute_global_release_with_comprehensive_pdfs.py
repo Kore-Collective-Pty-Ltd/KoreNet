@@ -1575,7 +1575,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         For any inquiries regarding this payment, please contact:
 
-        Email: settlements@korecollective.com
+        Email: settlements@korecollective.korenet.cloud
 
         Phone: +27 11 123 4567
 

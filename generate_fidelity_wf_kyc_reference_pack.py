@@ -55,7 +55,7 @@ ENTITY = {
     "role": "Governor & Sole Signatory",
     "secondary_director": "Francis Hendrika van Heerden",
     "secondary_role": "Non-Executive Director",
-    "email": "governance@korecollective.io",
+    "email": "governance@korecollective.korenet.cloud",
 }
 
 # =============================================================================

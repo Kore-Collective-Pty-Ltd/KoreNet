@@ -31,5 +31,5 @@ healthGate:
   failClosed: true
 
 podAnnotations:
-  kore.net/mtls-policy: "strict"
-  kore.net/keyvault-csi: "enabled"
+  kore.korenet.cloud/mtls-policy: "strict"
+  kore.korenet.cloud/keyvault-csi: "enabled"
