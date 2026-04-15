@@ -439,7 +439,7 @@ namespace KoreNet.API.Services
                 httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
                 // Add full auth headers
-                AddFullAuthHeaders(httpRequest, swiftCode);
+                AddFullAuthHeaders(httpRequest, swiftCode, request);
 
                 var response = await _httpClient.SendAsync(httpRequest, ct);
                 var content = await response.Content.ReadAsStringAsync(ct);
@@ -772,57 +772,95 @@ namespace KoreNet.API.Services
         // Auth helpers — full stack: LICK, UV, quantum, OmniVision, mTLS, etc.
         // ═══════════════════════════════════════════════════════════════════════
 
-        private void AddFullAuthHeaders(HttpRequestMessage httpRequest, string swiftCode)
+        private void AddFullAuthHeaders(HttpRequestMessage httpRequest, string swiftCode, BankOverdraftActivationRequest? request = null)
         {
             var timestamp = DateTime.UtcNow.ToString("O");
             var nonce = Guid.NewGuid().ToString("N");
 
             // LICK standard
-            var lickHmacKey = _configuration["LICK:HmacKey"]
-                ?? _configuration["LICK__HmacKey"]
-                ?? Environment.GetEnvironmentVariable("LICK__HmacKey")
-                ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY")
-                ?? "";
-
-            if (!string.IsNullOrEmpty(lickHmacKey))
+            if (request == null || request.EnableLickStandard || request.EnableLickSovereign || request.EnableLickUniversal)
             {
-                var lickPayload = $"{swiftCode}:{timestamp}:{nonce}";
-                var lickSignature = ComputeHmacSha256(lickHmacKey, lickPayload);
-                httpRequest.Headers.Add("X-LICK-Signature", lickSignature);
-                httpRequest.Headers.Add("X-LICK-Sovereign-Signature", ComputeHmacSha256(lickHmacKey, $"SOVEREIGN:{lickPayload}"));
-                httpRequest.Headers.Add("X-LICK-Universal-Signature", ComputeHmacSha256(lickHmacKey, $"UNIVERSAL:{lickPayload}"));
+                var lickHmacKey = _configuration["LICK:HmacKey"]
+                    ?? _configuration["LICK__HmacKey"]
+                    ?? Environment.GetEnvironmentVariable("LICK__HmacKey")
+                    ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY")
+                    ?? "";
+
+                if (!string.IsNullOrEmpty(lickHmacKey))
+                {
+                    try
+                    {
+                        var lickPayload = $"{swiftCode}:{timestamp}:{nonce}";
+                        if (request == null || request.EnableLickStandard)
+                            httpRequest.Headers.Add("X-LICK-Signature", ComputeHmacSha256(lickHmacKey, lickPayload));
+                        if (request == null || request.EnableLickSovereign)
+                            httpRequest.Headers.Add("X-LICK-Sovereign-Signature", ComputeHmacSha256(lickHmacKey, $"SOVEREIGN:{lickPayload}"));
+                        if (request == null || request.EnableLickUniversal)
+                            httpRequest.Headers.Add("X-LICK-Universal-Signature", ComputeHmacSha256(lickHmacKey, $"UNIVERSAL:{lickPayload}"));
+                    }
+                    catch (FormatException ex)
+                    {
+                        _logger.LogWarning(ex, "LICK HMAC key is not valid base64 — LICK auth headers skipped");
+                    }
+                }
             }
 
             // UV variants
-            httpRequest.Headers.Add("X-UV-Standard", "true");
-            httpRequest.Headers.Add("X-UV-Enhanced", "true");
-            httpRequest.Headers.Add("X-UV-Sovereign", "true");
-            httpRequest.Headers.Add("X-UV-Universal", "true");
+            if (request == null || request.EnableUvVariants)
+            {
+                httpRequest.Headers.Add("X-UV-Standard", "true");
+                httpRequest.Headers.Add("X-UV-Enhanced", "true");
+                httpRequest.Headers.Add("X-UV-Sovereign", "true");
+                httpRequest.Headers.Add("X-UV-Universal", "true");
+            }
 
             // Quantum handshake
-            httpRequest.Headers.Add("X-Quantum-Handshake", "true");
-            httpRequest.Headers.Add("X-Quantum-Nonce", nonce);
-            httpRequest.Headers.Add("X-Quantum-Timestamp", timestamp);
+            if (request == null || request.EnableQuantumHandshake)
+            {
+                httpRequest.Headers.Add("X-Quantum-Handshake", "true");
+                httpRequest.Headers.Add("X-Quantum-Nonce", nonce);
+                httpRequest.Headers.Add("X-Quantum-Timestamp", timestamp);
+            }
 
             // OmniVision
-            httpRequest.Headers.Add("X-OmniVision-Enabled", "true");
-            httpRequest.Headers.Add("X-OmniVision-Depth", "FULL");
+            if (request == null || request.EnableOmniVision)
+            {
+                httpRequest.Headers.Add("X-OmniVision-Enabled", "true");
+                httpRequest.Headers.Add("X-OmniVision-Depth", "FULL");
+            }
 
             // mTLS universal superadmin
-            httpRequest.Headers.Add("X-mTLS-Universal-Superadmin", "true");
-            httpRequest.Headers.Add("X-Superadmin-Override", "true");
+            if (request == null || request.EnableMtlsUniversalSuperadmin)
+            {
+                httpRequest.Headers.Add("X-mTLS-Universal-Superadmin", "true");
+            }
+
+            // Superadmin override
+            if (request == null || request.EnableSuperadminOverride)
+            {
+                httpRequest.Headers.Add("X-Superadmin-Override", "true");
+            }
 
             // Godmode
-            httpRequest.Headers.Add("X-GodMode", "true");
-            httpRequest.Headers.Add("X-GodMode-Authority", "KORENET_SOVEREIGN");
+            if (request == null || request.EnableGodMode)
+            {
+                httpRequest.Headers.Add("X-GodMode", "true");
+                httpRequest.Headers.Add("X-GodMode-Authority", "KORENET_SOVEREIGN");
+            }
 
             // Sovereign authority
-            httpRequest.Headers.Add("X-Sovereign-Authority", "true");
-            httpRequest.Headers.Add("X-Sovereign-Scope", "OVERDRAFT_ACTIVATION");
+            if (request == null || request.EnableSovereignAuthority)
+            {
+                httpRequest.Headers.Add("X-Sovereign-Authority", "true");
+                httpRequest.Headers.Add("X-Sovereign-Scope", "OVERDRAFT_ACTIVATION");
+            }
 
             // Credit authority
-            httpRequest.Headers.Add("X-Credit-Authority", "true");
-            httpRequest.Headers.Add("X-Credit-Authority-Level", "SUPERADMIN");
+            if (request == null || request.EnableCreditAuthority)
+            {
+                httpRequest.Headers.Add("X-Credit-Authority", "true");
+                httpRequest.Headers.Add("X-Credit-Authority-Level", "SUPERADMIN");
+            }
 
             // Timestamps and nonce
             httpRequest.Headers.Add("X-KoreNet-Timestamp", timestamp);
@@ -875,7 +913,7 @@ namespace KoreNet.API.Services
         // Resolution helpers
         // ═══════════════════════════════════════════════════════════════════════
 
-        private string ResolveSwiftCode(BankOverdraftActivationRequest request)
+        private static string ResolveSwiftCode(BankOverdraftActivationRequest request)
         {
             if (!string.IsNullOrEmpty(request.SwiftCode))
                 return request.SwiftCode.ToUpperInvariant();
@@ -883,10 +921,10 @@ namespace KoreNet.API.Services
             if (!string.IsNullOrEmpty(request.Bank) && BankNameToSwift.TryGetValue(request.Bank, out var swift))
                 return swift;
 
-            return request.SwiftCode?.ToUpperInvariant() ?? "UNKNOWN";
+            return "UNKNOWN";
         }
 
-        private string ResolveBankName(BankOverdraftActivationRequest request, string swiftCode)
+        private static string ResolveBankName(BankOverdraftActivationRequest request, string swiftCode)
         {
             if (!string.IsNullOrEmpty(request.Bank))
                 return request.Bank.ToUpperInvariant();
@@ -894,7 +932,7 @@ namespace KoreNet.API.Services
             if (SwiftToBankName.TryGetValue(swiftCode, out var name))
                 return name;
 
-            return request.Bank?.ToUpperInvariant() ?? "UNKNOWN";
+            return "UNKNOWN";
         }
 
         private string ResolveBankApiBaseUrl(string swiftCode)
