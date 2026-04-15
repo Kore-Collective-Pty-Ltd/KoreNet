@@ -10,6 +10,7 @@ using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Data;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
@@ -366,8 +367,6 @@ namespace KoreNet.API.Services
                 }
             };
 
-            _allocations.TryAdd(allocationId, result);
-
             if (_poolRegistry is LiquidityPoolRegistry registry)
             {
                 registry.AddAllocationRecord(poolId, new CreditAllocationRecord
@@ -401,6 +400,10 @@ namespace KoreNet.API.Services
                             && s.Equals(request.SwiftCode, StringComparison.OrdinalIgnoreCase))
                         .Sum(a => a.EffectiveLimit);
 
+                    // Include the current allocation which hasn't been added to _allocations yet
+                    if (result.OverdraftEnabled)
+                        totalOverdraft += request.CreditLineAmount;
+
                     overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, totalOverdraft, allocationId, request.AccountNumber, ct);
                 }
                 finally
@@ -408,6 +411,82 @@ namespace KoreNet.API.Services
                     semaphore.Release();
                 }
             }
+
+            // ═══════════════════════════════════════════════════════════════
+            // BANK OVERDRAFT ACTIVATION — fully integrated with all active nodes:
+            // EventBus, Sentinel, GBCC, KORS, bank channel refresh.
+            // Auth: ALL LICK + UV + quantum + OmniVision + mTLS + superadmin +
+            //       godmode + sovereign authority + credit authority.
+            // ═══════════════════════════════════════════════════════════════════
+            BankOverdraftActivationResult? bankActivationResult = null;
+            if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
+            {
+                try
+                {
+                    using var activationScope = _scopeFactory.CreateScope();
+                    var overdraftActivationService = activationScope.ServiceProvider.GetService<IBankOverdraftActivationService>();
+                    if (overdraftActivationService != null)
+                    {
+                        var activationRequest = new BankOverdraftActivationRequest
+                        {
+                            AccountNumber = request.AccountNumber,
+                            AccountHolder = request.AccountHolder,
+                            OverdraftLimit = request.CreditLineAmount,
+                            Currency = request.Currency,
+                            SwiftCode = request.SwiftCode,
+                            BranchCode = request.BranchCode,
+                            Bank = request.Bank,
+                            AllocationId = allocationId,
+                            InitiatedBy = "KORENET_CREDIT_ALLOCATION",
+                            EnableLickStandard = true,
+                            EnableLickSovereign = true,
+                            EnableLickUniversal = true,
+                            EnableUvVariants = true,
+                            EnableQuantumHandshake = true,
+                            EnableOmniVision = true,
+                            EnableMtlsUniversalSuperadmin = true,
+                            EnableSuperadminOverride = true,
+                            EnableGodMode = true,
+                            EnableSovereignAuthority = true,
+                            EnableCreditAuthority = true
+                        };
+
+                        bankActivationResult = await overdraftActivationService.ActivateOverdraftAsync(activationRequest, ct);
+
+                        _logger.LogInformation(
+                            "Bank overdraft activation for {AllocationId}: Success={Success}, ActivationId={ActivationId}, " +
+                            "EventBus={EB}, Sentinel={S}, GBCC={G}, KORS={K}, ChannelRefresh={CR}",
+                            allocationId, bankActivationResult.Success, bankActivationResult.ActivationId,
+                            bankActivationResult.EventBusPublished, bankActivationResult.SentinelExecuted,
+                            bankActivationResult.GbccRegistered, bankActivationResult.KorsMonitored,
+                            bankActivationResult.ChannelRefreshed);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("IBankOverdraftActivationService not registered — bank activation skipped for {AllocationId}", allocationId);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Bank overdraft activation failed for {AllocationId} (non-blocking)", allocationId);
+                }
+            }
+
+            // Store bank activation result in metadata before exposing to concurrent readers
+            if (bankActivationResult != null)
+            {
+                result.Metadata["bankActivationId"] = bankActivationResult.ActivationId;
+                result.Metadata["bankActivationSuccess"] = bankActivationResult.Success;
+                result.Metadata["bankActivationStatus"] = bankActivationResult.Status;
+                result.Metadata["bankReference"] = bankActivationResult.BankReference ?? "";
+                result.Metadata["eventBusPublished"] = bankActivationResult.EventBusPublished;
+                result.Metadata["sentinelExecuted"] = bankActivationResult.SentinelExecuted;
+                result.Metadata["gbccRegistered"] = bankActivationResult.GbccRegistered;
+                result.Metadata["korsMonitored"] = bankActivationResult.KorsMonitored;
+                result.Metadata["channelRefreshed"] = bankActivationResult.ChannelRefreshed;
+            }
+
+            _allocations.TryAdd(allocationId, result);
 
             await AuditLogAsync("CreditAllocationCompleted", new
             {
@@ -422,12 +501,20 @@ namespace KoreNet.API.Services
                 poolAvailableCapacity = result.PoolAvailableCapacity,
                 poolUtilizationRate = result.PoolUtilizationRate,
                 status = "ALLOCATED",
-                overdraftPersisted
+                overdraftPersisted,
+                bankActivationSuccess = bankActivationResult?.Success ?? false,
+                bankActivationId = bankActivationResult?.ActivationId ?? "",
+                eventBusPublished = bankActivationResult?.EventBusPublished ?? false,
+                sentinelExecuted = bankActivationResult?.SentinelExecuted ?? false,
+                gbccRegistered = bankActivationResult?.GbccRegistered ?? false,
+                korsMonitored = bankActivationResult?.KorsMonitored ?? false,
+                channelRefreshed = bankActivationResult?.ChannelRefreshed ?? false
             });
 
             _logger.LogInformation(
-                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%, OverdraftPersisted: {Persisted}",
-                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate, overdraftPersisted);
+                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%, OverdraftPersisted: {Persisted}, BankActivation: {BankActivation}",
+                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate, overdraftPersisted,
+                bankActivationResult?.Success ?? false);
 
             return result;
         }
