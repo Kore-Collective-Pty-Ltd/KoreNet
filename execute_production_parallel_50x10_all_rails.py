@@ -28,7 +28,6 @@ PRODUCTION MODE ONLY — ALL calls go to api.korenet.cloud
 Authorized by: BW Maiden Governor (SUPERADMIN)
 """
 
-import asyncio
 import base64
 import hashlib
 import hmac
@@ -40,8 +39,7 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -193,28 +191,38 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
     return str(cert_path), str(key_path), str(ca_bundle_path)
 
 
-# ===========================================================================
-# Bootstrap: authenticate -> fetch secrets -> download certificates
-# ===========================================================================
-print("=" * 80)
-print("CREDENTIAL BOOTSTRAP — Azure Key Vault + mTLS Certificates")
-print("=" * 80)
+# These are set during bootstrap() — called from main()
+LICK_HMAC_KEY: str = ""
+JWT_SECRET: str = ""
+JWT_BEARER: str = ""
+_MTLS_CERT: str = ""
+_MTLS_KEY: str = ""
+_MTLS_CA: str = ""
 
-_azure_login()
-_kv_client = _build_kv_client()
 
-LICK_HMAC_KEY: str = _fetch_secret(_kv_client, "KORE-LICK-HMAC-KEY")
-JWT_SECRET: str = _fetch_secret(_kv_client, "JWT-SECRET")
-JWT_BEARER: str = os.getenv("JWT_BEARER", "")
+def bootstrap() -> None:
+    """Authenticate to Azure, fetch secrets, download mTLS certificates."""
+    global LICK_HMAC_KEY, JWT_SECRET, JWT_BEARER, _MTLS_CERT, _MTLS_KEY, _MTLS_CA
 
-_MTLS_CERT, _MTLS_KEY, _MTLS_CA = _download_mtls_certificates()
-print(f"LICK HMAC Key:  loaded (length={len(LICK_HMAC_KEY)})")
-print(f"JWT Secret:     loaded (length={len(JWT_SECRET)})")
-print(f"mTLS Cert:      {_MTLS_CERT}")
-print(f"mTLS Key:       {_MTLS_KEY}")
-print(f"CA Bundle:      {_MTLS_CA}")
-print("Credential bootstrap complete.")
-print("=" * 80)
+    print("=" * 80)
+    print("CREDENTIAL BOOTSTRAP — Azure Key Vault + mTLS Certificates")
+    print("=" * 80)
+
+    _azure_login()
+    kv_client = _build_kv_client()
+
+    LICK_HMAC_KEY = _fetch_secret(kv_client, "KORE-LICK-HMAC-KEY")
+    JWT_SECRET = _fetch_secret(kv_client, "JWT-SECRET")
+    JWT_BEARER = os.getenv("JWT_BEARER", "")
+
+    _MTLS_CERT, _MTLS_KEY, _MTLS_CA = _download_mtls_certificates()
+    print(f"LICK HMAC Key:  loaded (length={len(LICK_HMAC_KEY)})")
+    print(f"JWT Secret:     loaded (length={len(JWT_SECRET)})")
+    print(f"mTLS Cert:      {_MTLS_CERT}")
+    print(f"mTLS Key:       {_MTLS_KEY}")
+    print(f"CA Bundle:      {_MTLS_CA}")
+    print("Credential bootstrap complete.")
+    print("=" * 80)
 
 
 # ===========================================================================
@@ -955,6 +963,8 @@ def execute_parallel_round(round_num: int) -> List[Dict[str, Any]]:
 # ===========================================================================
 
 def main():
+    bootstrap()
+
     logger.info("=" * 80)
     logger.info("KORENET PRODUCTION PARALLEL PAYMENT EXECUTOR")
     logger.info(f"  Configuration: {PARALLEL_COUNT} parallel x {REPEAT_COUNT} repeat = {TOTAL_PAYMENTS} payments")
