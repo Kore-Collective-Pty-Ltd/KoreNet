@@ -244,14 +244,13 @@ def release_single_vault_funds(vault):
             logger.info("ðŸ”„ API call failed - operation not executed...")
 
             return {
-                "success": True,
+                "success": False,
                 "vault_id": vault_id,
                 "release_id": None,
-                "error": "API call failed",
+                "error": "API connectivity failed",
                 "status": "FAILED",
                 "amount_released": "FULL_BALANCE",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "error": "API connectivity failed",
             }
 
     except Exception as e:
