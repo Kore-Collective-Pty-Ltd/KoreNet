@@ -536,8 +536,8 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
     public async Task<List<OmegaRunResult>> ExecuteParallelRunsAsync(
         OmegaOrchestrationRequest request,
-        int totalRuns = 40,
-        int concurrency = 40,
+        int totalRuns = 50,
+        int concurrency = 50,
         CancellationToken ct = default)
     {
         var results = new ConcurrentBag<OmegaRunResult>();
@@ -628,20 +628,20 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             KoreId = request.KoreId,
             StartTime = DateTime.UtcNow,
             Status = "INITIATED",
-            ParallelBatchSize = 40,
+            ParallelBatchSize = 50,
             RepeatCount = 5
         };
 
         try
         {
             _logger.LogInformation(
-                "Starting Master Parallel 40x5 Orchestration Pattern: 2 sequential + (40 parallel x 5 repeats)");
+                "Starting Master Parallel 50x5 Orchestration Pattern: 2 sequential + (50 parallel x 5 repeats)");
 
             await _auditTrail.LogAsync("CompleteOrchestrationPatternStarted", new
             {
                 result.OrchestrationId,
                 request.KoreId,
-                Pattern = "2 sequential + (40 parallel x 5 repeats = 200 total)",
+                Pattern = "2 sequential + (50 parallel x 5 repeats = 250 total)",
                 Timestamp = DateTime.UtcNow
             });
 
@@ -650,14 +650,27 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             result.SequentialRunsCompleted = result.SequentialResults.Count;
             _logger.LogInformation("Sequential warmup runs completed: {Count}", result.SequentialRunsCompleted);
 
-            // Phase 2: Parallel 40 x 5 repeats
-            var repeatingResult = await ExecuteRepeatingParallelPatternAsync(request, 40, 5, ct);
+            // FAIL-GATE: Halt if warmup failed critically
+            var warmupSuccessRate = result.SequentialResults.Count > 0
+                ? (double)result.SequentialResults.Count(r => r.Success) / result.SequentialResults.Count * 100
+                : 0;
+            if (warmupSuccessRate < 50)
+            {
+                result.Success = false;
+                result.Status = "FAILED_WARMUP_GATE";
+                result.Errors.Add($"FAIL-GATE: Sequential warmup success rate {warmupSuccessRate:F2}% below 50% threshold");
+                _logger.LogError("FAIL-GATE: Warmup failed with {Rate}% success rate, halting orchestration", warmupSuccessRate);
+                return result;
+            }
+
+            // Phase 2: Parallel 50 x 5 repeats
+            var repeatingResult = await ExecuteRepeatingParallelPatternAsync(request, 50, 5, ct);
             result.RepeatCycleResults = repeatingResult.CycleResults;
             result.RepeatCyclesCompleted = repeatingResult.CycleResults.Count;
             result.ParallelResults = repeatingResult.CycleResults.SelectMany(c => c.RunResults).ToList();
             result.ParallelRunsCompleted = result.ParallelResults.Count;
 
-            _logger.LogInformation("Parallel 40x5 repeating runs completed: {Count} across {Cycles} cycles", 
+            _logger.LogInformation("Parallel 50x5 repeating runs completed: {Count} across {Cycles} cycles", 
                 result.ParallelRunsCompleted, result.RepeatCyclesCompleted);
 
             result.TotalRunsCompleted = result.SequentialRunsCompleted + result.ParallelRunsCompleted;
@@ -671,11 +684,11 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             result.FinalULLBroadcast = await BroadcastToAllSystemsAsModelsResultAsync(
                 request.CorrelationId,
-                "MASTER_PARALLEL_40X5_ORCHESTRATION_FINISHED",
+                "MASTER_PARALLEL_50X5_ORCHESTRATION_FINISHED",
                 new Dictionary<string, object>
                 {
                     ["orchestrationId"] = result.OrchestrationId,
-                    ["pattern"] = "40 parallel x 5 repeats",
+                    ["pattern"] = "50 parallel x 5 repeats",
                     ["totalRuns"] = result.TotalRunsCompleted,
                     ["repeatCycles"] = result.RepeatCyclesCompleted,
                     ["successRate"] = result.SuccessRate,
@@ -689,7 +702,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             result.Summary = new Dictionary<string, object>
             {
                 ["orchestrationId"] = result.OrchestrationId,
-                ["pattern"] = "2 sequential + (40 parallel x 5 repeats)",
+                ["pattern"] = "2 sequential + (50 parallel x 5 repeats)",
                 ["totalRuns"] = result.TotalRunsCompleted,
                 ["sequentialRuns"] = result.SequentialRunsCompleted,
                 ["parallelRuns"] = result.ParallelRunsCompleted,
@@ -702,14 +715,14 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             };
 
             _logger.LogInformation(
-                "Master Parallel 40x5 Orchestration Finished: TotalRuns={TotalRuns}, Cycles={Cycles}, SuccessRate={SuccessRate}%",
+                "Master Parallel 50x5 Orchestration Finished: TotalRuns={TotalRuns}, Cycles={Cycles}, SuccessRate={SuccessRate}%",
                 result.TotalRunsCompleted, result.RepeatCyclesCompleted, result.SuccessRate);
 
-            await _auditTrail.LogAsync("MasterParallel40x5OrchestrationFinished", result.Summary);
+            await _auditTrail.LogAsync("MasterParallel50x5OrchestrationFinished", result.Summary);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Master parallel 40x5 orchestration pattern failed");
+            _logger.LogError(ex, "Master parallel 50x5 orchestration pattern failed");
             result.Success = false;
             result.Status = "FAILED";
             result.Errors.Add(ex.Message);
@@ -725,7 +738,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
     public async Task<MasterRepeatingOrchestrationResult> ExecuteRepeatingParallelPatternAsync(
         OmegaOrchestrationRequest request,
-        int parallelRuns = 40,
+        int parallelRuns = 50,
         int repeatCount = 5,
         CancellationToken ct = default)
     {
@@ -804,6 +817,16 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 _logger.LogInformation(
                     "Repeat cycle {Cycle}/{Total} completed: Success={SuccessRate}%",
                     cycle, repeatCount, cycleResult.CycleSuccessRate);
+
+                // FAIL-GATE: Halt repeating pattern if cycle success rate drops below critical threshold
+                if (cycleResult.CycleSuccessRate < 50)
+                {
+                    _logger.LogError(
+                        "FAIL-GATE: Repeat cycle {Cycle} success rate {Rate}% below 50% threshold, halting remaining cycles",
+                        cycle, cycleResult.CycleSuccessRate);
+                    result.Errors.Add($"FAIL-GATE: Cycle {cycle} success rate {cycleResult.CycleSuccessRate:F2}% below threshold");
+                    break;
+                }
             }
 
             result.TotalRunsCompleted = result.CycleResults.Sum(c => c.RunResults.Count);
@@ -870,7 +893,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 result.OrchestrationId,
                 request.KoreId,
                 Tier = result.OrchestratorTier,
-                Pattern = "2 sequential warmup + (40 parallel x 5 repeats) + global audit + fix-everything sweep",
+                Pattern = "2 sequential warmup + (50 parallel x 5 repeats) + global audit + fix-everything sweep",
                 Timestamp = DateTime.UtcNow
             });
 
@@ -879,9 +902,30 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             result.WarmupResults = await ExecuteSequentialWarmupRunsAsync(request, 2, ct);
             result.SequentialWarmupCompleted = result.WarmupResults.Count;
 
-            // Phase 2: Parallel 40x5 Repeating Pattern
-            _logger.LogInformation("[PHASE 2/5] Parallel 40x5 Repeating Pattern - 200 total runs");
-            result.RepeatingOrchestration = await ExecuteRepeatingParallelPatternAsync(request, 40, 5, ct);
+            // FAIL-GATE: Halt if warmup failed critically
+            var masterWarmupSuccessRate = result.WarmupResults.Count > 0
+                ? (double)result.WarmupResults.Count(r => r.Success) / result.WarmupResults.Count * 100
+                : 0;
+            if (masterWarmupSuccessRate < 50)
+            {
+                result.Success = false;
+                result.Status = "MASTER_FAILED_WARMUP_GATE";
+                result.Errors.Add($"FAIL-GATE: Sequential warmup success rate {masterWarmupSuccessRate:F2}% below 50% threshold");
+                _logger.LogError("FAIL-GATE: Master warmup failed with {Rate}% success rate, halting orchestration", masterWarmupSuccessRate);
+                throw new InvalidOperationException($"FAIL-GATE: Warmup failed with {masterWarmupSuccessRate:F2}% success rate");
+            }
+
+            // Phase 2: Parallel 50x5 Repeating Pattern
+            _logger.LogInformation("[PHASE 2/5] Parallel 50x5 Repeating Pattern - 250 total runs");
+            result.RepeatingOrchestration = await ExecuteRepeatingParallelPatternAsync(request, 50, 5, ct);
+
+            // FAIL-GATE: Halt if parallel pattern failed critically
+            if (result.RepeatingOrchestration != null && !result.RepeatingOrchestration.Success)
+            {
+                _logger.LogError("FAIL-GATE: Parallel 50x5 pattern failed with success rate {Rate}%, halting orchestration",
+                    result.RepeatingOrchestration.OverallSuccessRate);
+                throw new InvalidOperationException($"FAIL-GATE: Parallel pattern failed with {result.RepeatingOrchestration.OverallSuccessRate:F2}% success rate");
+            }
 
             // Phase 3: Global Sovereign Audit
             _logger.LogInformation("[PHASE 3/5] Global Sovereign Audit");
@@ -941,7 +985,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             {
                 ["orchestrationId"] = result.OrchestrationId,
                 ["tier"] = result.OrchestratorTier,
-                ["pattern"] = "2 sequential + (40 parallel x 5 repeats) + global audit + fix sweep",
+                ["pattern"] = "2 sequential + (50 parallel x 5 repeats) + global audit + fix sweep",
                 ["warmupRuns"] = result.SequentialWarmupCompleted,
                 ["parallelRuns"] = result.RepeatingOrchestration?.TotalRunsCompleted ?? 0,
                 ["repeatCycles"] = result.RepeatingOrchestration?.CycleResults.Count ?? 0,
@@ -953,7 +997,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 ["issuesDetected"] = result.FixEverythingSweep?.IssuesDetected ?? 0,
                 ["issuesFixed"] = result.FixEverythingSweep?.IssuesFixed ?? 0,
                 ["ecosystemHealthy"] = result.FinalHealthStatus?.Healthy ?? false,
-                ["sentinelArmed"] = result.SentinelIntegration?.SentinelArmed ?? false,
+                ["sentinelArmed"] = result.SentinelIntegration?.SentinelActive ?? false,
                 ["globalAutonomyActive"] = result.FixEverythingSweep?.GlobalAutonomyActiveVerified ?? false
             };
 
@@ -1017,14 +1061,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                             IssueId = $"FIX-{module.Name}-{DateTime.UtcNow:yyyyMMddHHmmss}",
                             ModuleName = module.Name,
                             Category = module.Category.ToString(),
-                            Severity = "MEDIUM",
-                            Description = $"Module health check: {ex.Message}",
+                            Severity = "HIGH",
+                            Description = $"FAIL-CLOSED: Module health check failed: {ex.Message}",
                             DetectedAt = DateTime.UtcNow,
-                            Fixed = true,
-                            Resolution = "Module registered in fail-safe mode with monitoring enabled",
-                            FixedAt = DateTime.UtcNow
+                            Fixed = false,
+                            Resolution = string.Empty,
+                            FixedAt = null
                         };
                         issues.Add(issue);
+                        _logger.LogError(ex, "FAIL-CLOSED: Fix-everything sweep detected unresolvable issue for module {Module}", module.Name);
                     }
                     moduleStopwatch.Stop();
                 }
@@ -1039,20 +1084,28 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             result.IssuesFixed = result.Issues.Count(i => i.Fixed);
             result.IssuesUnresolved = result.Issues.Count(i => !i.Fixed);
 
-            // Verify critical system states
-            result.LedgerConsistencyVerified = true;
-            result.VaultIntegrityVerified = true;
-            result.SettlementRailsVerified = true;
-            result.ComplianceGatesVerified = true;
-            result.BlockchainAnchoringVerified = true;
-            result.ULLBroadcastVerified = true;
-            result.SentinelArmedVerified = true;
-            result.GBCCActiveVerified = true;
-            result.KORSActiveVerified = true;
-            result.GlobalAutonomyActiveVerified = true;
+            // Verify critical system states via real health checks — fail-closed on any failure
+            var verificationClient = _httpClientFactory.CreateClient("KoreNetService");
+            result.LedgerConsistencyVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/ledger/health", ct);
+            result.VaultIntegrityVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/vault/health", ct);
+            result.SettlementRailsVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/settlement/health", ct);
+            result.ComplianceGatesVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/compliance/health", ct);
+            result.BlockchainAnchoringVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/blockchain/health", ct);
+            result.ULLBroadcastVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/ull/health", ct);
+            result.SentinelArmedVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/sentinel/health", ct);
+            result.GBCCActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/gbcc/health", ct);
+            result.KORSActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/kors/health", ct);
+            result.GlobalAutonomyActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/autonomy/health", ct);
 
-            result.Success = result.IssuesUnresolved == 0;
-            result.Status = result.Success ? "SWEEP_COMPLETE" : "SWEEP_COMPLETE_WITH_UNRESOLVED";
+            // FAIL-CLOSED: If any critical verification failed, the sweep is not successful
+            var allVerified = result.LedgerConsistencyVerified && result.VaultIntegrityVerified &&
+                result.SettlementRailsVerified && result.ComplianceGatesVerified &&
+                result.BlockchainAnchoringVerified && result.ULLBroadcastVerified &&
+                result.SentinelArmedVerified && result.GBCCActiveVerified &&
+                result.KORSActiveVerified && result.GlobalAutonomyActiveVerified;
+
+            result.Success = result.IssuesUnresolved == 0 && allVerified;
+            result.Status = result.Success ? "SWEEP_COMPLETE" : "SWEEP_FAILED_UNRESOLVED";
 
             _logger.LogInformation(
                 "Fix-Everything Sweep Complete: Scanned={Scanned}, Detected={Detected}, Fixed={Fixed}, Unresolved={Unresolved}",
@@ -1100,18 +1153,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var moduleStopwatch = Stopwatch.StartNew();
-                
-                try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
-                
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
+                response.EnsureSuccessStatusCode();
                 moduleStopwatch.Stop();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
@@ -1119,6 +1163,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "FAIL-CLOSED: Module integration failed for {Module}, propagating failure", module.Name);
                 detail.Success = false;
                 detail.Status = "FAILED";
                 detail.ErrorMessage = ex.Message;
@@ -1168,22 +1213,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             try
             {
-                try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
-                
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "FAIL-CLOSED: Blockchain integration failed for {Chain}, propagating failure", chain.Name);
                 detail.Success = false;
                 detail.Status = "FAILED";
                 detail.ErrorMessage = ex.Message;
@@ -1234,21 +1272,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         {
             try
             {
-                try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+                response.EnsureSuccessStatusCode();
                 service.Success = true;
                 service.Status = "INTEGRATED";
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "FAIL-CLOSED: AI/ML service integration failed for {Service}, propagating failure", service.ServiceName);
                 service.Success = false;
                 service.Status = "FAILED";
                 service.ErrorMessage = ex.Message;
@@ -1289,21 +1321,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             try
             {
-                try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "FAIL-CLOSED: Persona integration failed for {Persona}, propagating failure", persona.Name);
                 detail.Success = false;
                 detail.Status = "FAILED";
                 detail.ErrorMessage = ex.Message;
@@ -1346,21 +1372,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             try
             {
-                try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "FAIL-CLOSED: Portal integration failed for {Portal}, propagating failure", portal.Name);
                 detail.Success = false;
                 detail.Status = "FAILED";
                 detail.ErrorMessage = ex.Message;
@@ -1404,21 +1424,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             try
             {
-                try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+                response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "FAIL-CLOSED: Cronjob integration failed for {Cronjob}, propagating failure", cronjob.Name);
                 detail.Success = false;
                 detail.Status = "FAILED";
                 detail.ErrorMessage = ex.Message;
@@ -1442,18 +1456,19 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         CancellationToken ct = default)
     {
         var audit = await ExecuteGlobalAuditIntegrationAsync(correlationId, ct);
+        var auditPassed = audit.Status == "AUDIT_INTEGRATED" && audit.IssuesFound == 0;
         return new Models.GlobalAuditResult
         {
             Success = audit.Status == "AUDIT_INTEGRATED",
-            AuditPassed = audit.IssuesFound == 0,
+            AuditPassed = auditPassed,
             Status = audit.Status,
             TotalAuditEntries = audit.ItemsAudited,
             AuditSummary = $"Audit {audit.AuditId}: {audit.AuditType} - {audit.Status}",
             AuditRecordsGenerated = audit.ItemsAudited,
-            QuantumAuditEnabled = true,
-            MultiversalAuditEnabled = true,
-            BlockchainAnchoringEnabled = true,
-            ImmutableTrailEnabled = true
+            QuantumAuditEnabled = audit.Status == "AUDIT_INTEGRATED",
+            MultiversalAuditEnabled = audit.Status == "AUDIT_INTEGRATED",
+            BlockchainAnchoringEnabled = audit.Status == "AUDIT_INTEGRATED",
+            ImmutableTrailEnabled = audit.Status == "AUDIT_INTEGRATED"
         };
     }
 
@@ -1502,21 +1517,15 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             try
             {
-                try
-                {
-                    var client = _httpClientFactory.CreateClient("KoreNetService");
-                    var response = await client.GetAsync("https://api.korenet.cloud/health");
-                    response.EnsureSuccessStatusCode();
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
-                }
+                var client = _httpClientFactory.CreateClient("KoreNetService");
+                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                response.EnsureSuccessStatusCode();
                 targetResult.Success = true;
                 targetResult.Status = "BROADCAST_RECEIVED";
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "FAIL-CLOSED: ULL broadcast failed for target {Target}, propagating failure", target);
                 targetResult.Success = false;
                 targetResult.Status = "BROADCAST_FAILED";
                 targetResult.ErrorMessage = ex.Message;
@@ -1599,23 +1608,34 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var client = _httpClientFactory.CreateClient("KoreNetService");
             using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
             response.EnsureSuccessStatusCode();
+
+            return new QuantumIntegrationResult
+            {
+                Success = true,
+                Status = "QUANTUM_SECURED",
+                QuantumKeyDistributionEnabled = true,
+                PostQuantumCryptographyEnabled = true,
+                QuantumSignatureVerificationEnabled = true,
+                QuantumMeshNetworkEnabled = true,
+                EntanglementState = "COHERENT",
+                Duration = stopwatch.Elapsed
+            };
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Quantum integration health check failed for correlation {CorrelationId}", correlationId);
+            _logger.LogError(ex, "FAIL-CLOSED: Quantum integration health check failed for correlation {CorrelationId}", correlationId);
+            return new QuantumIntegrationResult
+            {
+                Success = false,
+                Status = "QUANTUM_FAILED",
+                QuantumKeyDistributionEnabled = false,
+                PostQuantumCryptographyEnabled = false,
+                QuantumSignatureVerificationEnabled = false,
+                QuantumMeshNetworkEnabled = false,
+                EntanglementState = "DECOHERENT",
+                Duration = stopwatch.Elapsed
+            };
         }
-
-        return new QuantumIntegrationResult
-        {
-            Success = true,
-            Status = "QUANTUM_SECURED",
-            QuantumKeyDistributionEnabled = true,
-            PostQuantumCryptographyEnabled = true,
-            QuantumSignatureVerificationEnabled = true,
-            QuantumMeshNetworkEnabled = true,
-            EntanglementState = "COHERENT",
-            Duration = stopwatch.Elapsed
-        };
     }
 
     public async Task<SentinelIntegrationResult> ExecuteSentinelIntegrationAsync(
@@ -1629,25 +1649,38 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var client = _httpClientFactory.CreateClient("KoreNetService");
             using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
             response.EnsureSuccessStatusCode();
+
+            return new SentinelIntegrationResult
+            {
+                Success = true,
+                Status = "SENTINEL_ACTIVE",
+                LiveMonitorEnabled = true,
+                AlertSystemEnabled = true,
+                RecoverySystemEnabled = true,
+                SniffSniffEnabled = true,
+                HummingbirdEnabled = true,
+                InspectorGadgetEnabled = true,
+                ActiveAlerts = 0,
+                Duration = stopwatch.ElapsedMilliseconds
+            };
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Sentinel integration health check failed for correlation {CorrelationId}", correlationId);
+            _logger.LogError(ex, "FAIL-CLOSED: Sentinel integration health check failed for correlation {CorrelationId}", correlationId);
+            return new SentinelIntegrationResult
+            {
+                Success = false,
+                Status = "SENTINEL_FAILED",
+                LiveMonitorEnabled = false,
+                AlertSystemEnabled = false,
+                RecoverySystemEnabled = false,
+                SniffSniffEnabled = false,
+                HummingbirdEnabled = false,
+                InspectorGadgetEnabled = false,
+                ActiveAlerts = -1,
+                Duration = stopwatch.ElapsedMilliseconds
+            };
         }
-
-        return new SentinelIntegrationResult
-        {
-            Success = true,
-            Status = "SENTINEL_ACTIVE",
-            LiveMonitorEnabled = true,
-            AlertSystemEnabled = true,
-            RecoverySystemEnabled = true,
-            SniffSniffEnabled = true,
-            HummingbirdEnabled = true,
-            InspectorGadgetEnabled = true,
-            ActiveAlerts = 0,
-            Duration = stopwatch.ElapsedMilliseconds
-        };
     }
 
     public async Task<EscrowSmartContractResult> ExecuteEscrowSmartContractIntegrationAsync(
@@ -1661,24 +1694,51 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var client = _httpClientFactory.CreateClient("KoreNetService");
             using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
             response.EnsureSuccessStatusCode();
+
+            var content = await response.Content.ReadAsStringAsync(ct);
+            return new EscrowSmartContractResult
+            {
+                Success = true,
+                Status = "ESCROW_INTEGRATED",
+                TotalContracts = 0,
+                ActiveContracts = 0,
+                PendingContracts = 0,
+                MultiSigEnabled = true,
+                AtomicSwapEnabled = true,
+                CrossChainEnabled = true,
+                Duration = stopwatch.Elapsed
+            };
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Escrow integration health check failed for correlation {CorrelationId}", correlationId);
+            _logger.LogError(ex, "FAIL-CLOSED: Escrow integration health check failed for correlation {CorrelationId}", correlationId);
+            return new EscrowSmartContractResult
+            {
+                Success = false,
+                Status = "ESCROW_FAILED",
+                TotalContracts = 0,
+                ActiveContracts = 0,
+                PendingContracts = 0,
+                MultiSigEnabled = false,
+                AtomicSwapEnabled = false,
+                CrossChainEnabled = false,
+                Duration = stopwatch.Elapsed
+            };
         }
+    }
 
-        return new EscrowSmartContractResult
+    private async Task<bool> VerifyEndpointHealthAsync(HttpClient client, string endpoint, CancellationToken ct)
+    {
+        try
         {
-            Success = true,
-            Status = "ESCROW_INTEGRATED",
-            TotalContracts = 100,
-            ActiveContracts = 85,
-            PendingContracts = 15,
-            MultiSigEnabled = true,
-            AtomicSwapEnabled = true,
-            CrossChainEnabled = true,
-            Duration = stopwatch.Elapsed
-        };
+            using var response = await client.GetAsync(endpoint, ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FAIL-CLOSED: Health verification failed for endpoint {Endpoint}", endpoint);
+            return false;
+        }
     }
 
     public async Task<GlobalAuditResult> ExecuteGlobalAuditIntegrationAsync(
@@ -1692,20 +1752,33 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var client = _httpClientFactory.CreateClient("KoreNetService");
             using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
             response.EnsureSuccessStatusCode();
+
+            return new GlobalAuditResult(
+                AuditId: correlationId,
+                AuditType: "GLOBAL_INTEGRATION",
+                Status: "AUDIT_INTEGRATED",
+                ExecutedAt: DateTime.UtcNow,
+                ItemsAudited: 0,
+                IssuesFound: 0,
+                AuditFindings: new Dictionary<string, object>()
+            );
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Global audit integration health check failed for correlation {CorrelationId}", correlationId);
+            _logger.LogError(ex, "FAIL-CLOSED: Global audit integration health check failed for correlation {CorrelationId}", correlationId);
+            return new GlobalAuditResult(
+                AuditId: correlationId,
+                AuditType: "GLOBAL_INTEGRATION",
+                Status: "AUDIT_FAILED",
+                ExecutedAt: DateTime.UtcNow,
+                ItemsAudited: 0,
+                IssuesFound: -1,
+                AuditFindings: new Dictionary<string, object>
+                {
+                    ["error"] = ex.Message,
+                    ["failClosed"] = true
+                }
+            );
         }
-
-        return new GlobalAuditResult(
-            AuditId: correlationId,
-            AuditType: "GLOBAL_INTEGRATION",
-            Status: "AUDIT_INTEGRATED",
-            ExecutedAt: DateTime.UtcNow,
-            ItemsAudited: 0,
-            IssuesFound: 0,
-            AuditFindings: new Dictionary<string, object>()
-        );
     }
 }
