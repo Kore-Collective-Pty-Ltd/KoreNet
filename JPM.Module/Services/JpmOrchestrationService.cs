@@ -464,6 +464,8 @@ namespace JPM.Module.Services
                     throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to create instruction via service", ex);
                 }
             }
+
+            throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to create payment instruction: no valid response received");
         }
 
         public async Task<JpmVisibilityResponse> GetVisibilityDataAsync(JpmVisibilityRequest request, CancellationToken ct = default)
@@ -603,6 +605,7 @@ namespace JPM.Module.Services
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("[JPM-ORCHESTRATION] ULL broadcast successful for {BroadcastId}", broadcastId);
+                    return broadcastId;
                 }
                 else
                 {
@@ -614,6 +617,8 @@ namespace JPM.Module.Services
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] ULL broadcast failed");
                 throw new InvalidOperationException("[JPM-ORCHESTRATION] ULL broadcast failed", ex);
             }
+
+            throw new InvalidOperationException("[JPM-ORCHESTRATION] ULL broadcast failed: no valid response received");
         }
 
         private async Task<string> CreateEscrowAsync(string instructionId, JpmPaymentRequest request, CancellationToken ct)
@@ -667,6 +672,8 @@ namespace JPM.Module.Services
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Escrow creation failed");
                 throw new InvalidOperationException("[JPM-ORCHESTRATION] Escrow creation failed", ex);
             }
+
+            throw new InvalidOperationException("[JPM-ORCHESTRATION] Escrow creation failed: no valid response received");
         }
         
         private class EscrowCreationResponse
@@ -702,6 +709,8 @@ namespace JPM.Module.Services
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get trace info from service");
                 throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get trace info from service", ex);
             }
+
+            throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to build trace info: no valid response received");
         }
 
         private async Task<JpmOmniViewData> BuildOmniViewDataAsync(string transactionId, string vaultId, CancellationToken ct)
@@ -730,6 +739,8 @@ namespace JPM.Module.Services
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get OmniView data from service");
                 throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get OmniView data from service", ex);
             }
+
+            throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to build OmniView data: no valid response received");
         }
 
         private async Task<JpmUvLickData> BuildUvLickDataAsync(string transactionId, CancellationToken ct)
@@ -758,6 +769,8 @@ namespace JPM.Module.Services
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get UV-LICK data from service");
                 throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get UV-LICK data from service", ex);
             }
+
+            throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to build UV-LICK data: no valid response received");
         }
 
         private async Task<List<JpmLedgerTrace>> BuildLedgerTracesAsync(string transactionId, int levels, CancellationToken ct)
@@ -786,6 +799,8 @@ namespace JPM.Module.Services
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Failed to get ledger traces from service");
                 throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to get ledger traces from service", ex);
             }
+
+            throw new InvalidOperationException("[JPM-ORCHESTRATION] Failed to build ledger traces: no valid response received");
         }
 
         #endregion
