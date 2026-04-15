@@ -30,7 +30,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// </summary>
 public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfinityOrchestrationService
 {
-    private readonly IHttpClientFactory _httpClientFactory = null!;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<OmegaOmegaPrimeInfinityOrchestrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
@@ -252,6 +252,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     };
 
     public OmegaOmegaPrimeInfinityOrchestrationService(
+        IHttpClientFactory httpClientFactory,
         ILogger<OmegaOmegaPrimeInfinityOrchestrationService> logger,
         IAuditTrail auditTrail,
         IStructuredLogger structuredLogger,
@@ -291,6 +292,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         IApiKoreMeshIntegrationService apiKoreMeshService,
         IGlobalMeshIntegrationService globalMeshService)
     {
+        _httpClientFactory = httpClientFactory;
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
@@ -1051,7 +1053,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     try
                     {
                         var client = _httpClientFactory.CreateClient("KoreNetService");
-                        using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
+                        using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", token);
                         response.EnsureSuccessStatusCode();
                     }
                     catch (Exception ex)
@@ -1086,16 +1088,16 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             // Verify critical system states via real health checks — fail-closed on any failure
             var verificationClient = _httpClientFactory.CreateClient("KoreNetService");
-            result.LedgerConsistencyVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/ledger/health", ct);
-            result.VaultIntegrityVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/vault/health", ct);
-            result.SettlementRailsVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/settlement/health", ct);
-            result.ComplianceGatesVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/compliance/health", ct);
-            result.BlockchainAnchoringVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/blockchain/health", ct);
-            result.ULLBroadcastVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/ull/health", ct);
-            result.SentinelArmedVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/sentinel/health", ct);
-            result.GBCCActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/gbcc/health", ct);
-            result.KORSActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/kors/health", ct);
-            result.GlobalAutonomyActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "https://api.korenet.cloud/api/v1/autonomy/health", ct);
+            result.LedgerConsistencyVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/ledger/health", ct);
+            result.VaultIntegrityVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/vault/health", ct);
+            result.SettlementRailsVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/settlement/health", ct);
+            result.ComplianceGatesVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/compliance/health", ct);
+            result.BlockchainAnchoringVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/blockchain/health", ct);
+            result.ULLBroadcastVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/ull/health", ct);
+            result.SentinelArmedVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/sentinel/health", ct);
+            result.GBCCActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/gbcc/health", ct);
+            result.KORSActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/kors/health", ct);
+            result.GlobalAutonomyActiveVerified = await VerifyEndpointHealthAsync(verificationClient, "api/v1/autonomy/health", ct);
 
             // FAIL-CLOSED: If any critical verification failed, the sweep is not successful
             var allVerified = result.LedgerConsistencyVerified && result.VaultIntegrityVerified &&
@@ -1154,7 +1156,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             {
                 var moduleStopwatch = Stopwatch.StartNew();
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
+                using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", token);
                 response.EnsureSuccessStatusCode();
                 moduleStopwatch.Stop();
                 detail.Success = true;
@@ -1214,7 +1216,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                using var response = await client.GetAsync("health", token);
                 response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
@@ -1273,7 +1275,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+                using var response = await client.GetAsync("health", ct);
                 response.EnsureSuccessStatusCode();
                 service.Success = true;
                 service.Status = "INTEGRATED";
@@ -1322,7 +1324,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                using var response = await client.GetAsync("health", token);
                 response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
@@ -1373,7 +1375,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                using var response = await client.GetAsync("health", token);
                 response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
@@ -1425,7 +1427,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+                using var response = await client.GetAsync("health", ct);
                 response.EnsureSuccessStatusCode();
                 detail.Success = true;
                 detail.Status = "INTEGRATED";
@@ -1518,7 +1520,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync("https://api.korenet.cloud/health", token);
+                using var response = await client.GetAsync("health", token);
                 response.EnsureSuccessStatusCode();
                 targetResult.Success = true;
                 targetResult.Status = "BROADCAST_RECEIVED";
@@ -1570,7 +1572,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync($"https://api.korenet.cloud/api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", ct);
+                using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", ct);
                 healthInfo.Healthy = response.IsSuccessStatusCode;
                 healthInfo.ResponseTime = TimeSpan.Zero;
             }
@@ -1606,7 +1608,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         try
         {
             var client = _httpClientFactory.CreateClient("KoreNetService");
-            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            using var response = await client.GetAsync("health", ct);
             response.EnsureSuccessStatusCode();
 
             return new QuantumIntegrationResult
@@ -1647,7 +1649,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         try
         {
             var client = _httpClientFactory.CreateClient("KoreNetService");
-            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            using var response = await client.GetAsync("health", ct);
             response.EnsureSuccessStatusCode();
 
             return new SentinelIntegrationResult
@@ -1692,7 +1694,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         try
         {
             var client = _httpClientFactory.CreateClient("KoreNetService");
-            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            using var response = await client.GetAsync("health", ct);
             response.EnsureSuccessStatusCode();
 
             var content = await response.Content.ReadAsStringAsync(ct);
@@ -1750,7 +1752,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         try
         {
             var client = _httpClientFactory.CreateClient("KoreNetService");
-            using var response = await client.GetAsync("https://api.korenet.cloud/health", ct);
+            using var response = await client.GetAsync("health", ct);
             response.EnsureSuccessStatusCode();
 
             return new GlobalAuditResult(
