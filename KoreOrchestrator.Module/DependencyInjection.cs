@@ -1,5 +1,6 @@
 using KoreOrchestrator.Module.Services;
 using KoreOrchestrator.Module.Services.Implementations;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreOrchestrator.Module;
@@ -70,6 +71,11 @@ public static class DependencyInjection
 
         services.AddHttpClient("NostroReconSettlementOrchestrator");
         services.AddSingleton<INostroReconSettlementOrchestrator, NostroReconSettlementOrchestrator>();
+
+        // Register services needed by KIPWorkflowService → FinalPackPdfService dependency chain
+        services.AddScoped<IFinalPackPdfService, FinalPackPdfService>();
+        services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
+        services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
 
         return services;
     }

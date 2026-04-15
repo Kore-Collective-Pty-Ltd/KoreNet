@@ -11,6 +11,7 @@ using Azure.Messaging.ServiceBus;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.ULL;
+using Common.Fabric.Clients;
 using KoreNet.Common.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -28,6 +29,15 @@ builder.Services.AddCommonFabric(builder.Configuration);
 
 // Add Universal Liquidity Ledger services (required by UniversalSettlementService)
 builder.Services.AddUniversalLiquidityLedger(builder.Configuration);
+
+// Register IFabricClient — gRPC client to Fabric.Data (same pattern as KoreNet.API)
+builder.Services.AddScoped<IFabricClient>(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
+        ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")
+        ?? "http://fabric-grpc.korenet-prod.svc.cluster.local:50051";
+    return new FabricGrpcClient(grpcEndpoint);
+});
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -77,8 +87,14 @@ builder.Services.AddKoreOrchestratorServices();
 builder.Services.AddSingleton<ServiceBusClient>(sp =>
 {
     var connectionString = builder.Configuration.GetConnectionString("ServiceBus") 
-        ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
-        ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/";
+        ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
+    if (string.IsNullOrEmpty(connectionString) || !connectionString.Contains("SharedAccessKey"))
+    {
+        Log.Warning("SERVICEBUS_CONNECTION_STRING not configured — Service Bus client will use offline fallback");
+        // Return a client with a valid-format connection string that will fail on actual send
+        // This prevents DI activation failures while allowing the orchestrator to start
+        connectionString = "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=offline;SharedAccessKey=b2ZmbGluZQ==";
+    }
     return new ServiceBusClient(connectionString);
 });
 
