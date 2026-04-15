@@ -1,5 +1,4 @@
 using System;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
@@ -22,7 +21,8 @@ namespace Common.Fabric.Auth
 
         /// <summary>
         /// Creates TokenValidationParameters with proper HMAC-SHA256 validation.
-        /// Supports multiple secret key formats (base64, double-base64, plain text).
+        /// Secret resolution: env vars → IConfiguration → DefaultSecretKey.
+        /// Key bytes derived via GetKeyBytes (UTF-8 default, opt-in base64: prefix).
         /// </summary>
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions? options = null)
         {
@@ -59,30 +59,26 @@ namespace Common.Fabric.Auth
 
         /// <summary>
         /// Converts a secret string to proper key bytes for HMAC-SHA256 signing.
-        /// Detects base64-encoded secrets (e.g. from JWT_SECRET env var) and decodes
-        /// them to raw bytes. Plain text secrets are converted via UTF-8 encoding.
-        /// This ensures consistent key material regardless of the secret format.
+        /// Uses raw UTF-8 bytes by default. If the secret is prefixed with "base64:",
+        /// the remainder is base64-decoded to raw bytes. This opt-in convention avoids
+        /// silent backward-incompatible changes to key material — Python scripts and
+        /// other services that use secret.encode('utf-8') continue to work unchanged.
         /// </summary>
         public static byte[] GetKeyBytes(string secret)
         {
-            // Try base64 decode first — secrets from environment variables (e.g. JWT_SECRET)
-            // are often base64-encoded 32-byte keys. If the secret is valid base64 and
-            // decodes to a reasonable HMAC key size (16-64 bytes), use the decoded bytes.
-            // Otherwise fall back to raw UTF-8 for plain text secrets like DefaultSecretKey.
-            if (secret.Length % 4 == 0 && secret.Length >= 16)
+            // Opt-in base64 decoding: if the secret starts with "base64:" prefix,
+            // strip the prefix and decode the remainder. This is explicit and deterministic,
+            // avoiding heuristic detection that could silently change key material for
+            // existing callers (AuthController, Python scripts, ServiceJwtTokenHandler, etc.).
+            const string base64Prefix = "base64:";
+            if (secret.StartsWith(base64Prefix, StringComparison.Ordinal))
             {
-                try
-                {
-                    byte[] decoded = Convert.FromBase64String(secret);
-                    if (decoded.Length >= 16 && decoded.Length <= 64)
-                        return decoded;
-                }
-                catch (FormatException)
-                {
-                    // Not valid base64, fall through to UTF-8
-                }
+                string encoded = secret[base64Prefix.Length..];
+                return Convert.FromBase64String(encoded);
             }
 
+            // Default: raw UTF-8 bytes — matches AuthController.GenerateSessionToken,
+            // Python scripts using jwt_secret.encode('utf-8'), and all existing callers.
             return Encoding.UTF8.GetBytes(secret);
         }
     }
