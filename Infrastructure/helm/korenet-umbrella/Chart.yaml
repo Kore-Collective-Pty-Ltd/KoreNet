@@ -1532,3 +1532,13 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/smart-contract-deployment"
     condition: smart-contract-deployment.enabled
+  # Banks - Bank Registry, Onboarding, Correspondent Banking, SWIFT BIC Management
+  - name: banks
+    version: 7.7.7
+    repository: "file://./charts/banks"
+    condition: banks.enabled
+  # Rails - Payment Rails Orchestration, SARB RTGS, PASA Settlement, SWIFT gpi, Cross-Border Corridors
+  - name: rails
+    version: 7.7.7
+    repository: "file://./charts/rails"
+    condition: rails.enabled
