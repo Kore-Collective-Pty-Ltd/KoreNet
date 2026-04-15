@@ -164,23 +164,18 @@ public class BanksService : IBanksService, IDisposable
         d.GetValueOrDefault("bic")?.ToString() ?? "", d.GetValueOrDefault("lei")?.ToString() ?? "",
         d.GetValueOrDefault("country")?.ToString() ?? "", d.GetValueOrDefault("jurisdiction")?.ToString() ?? "",
         d.GetValueOrDefault("bank_type")?.ToString() ?? "", d.GetValueOrDefault("settlement_currency")?.ToString() ?? "",
-        d.GetValueOrDefault("status")?.ToString() ?? "", ParseSupportedRails(d.GetValueOrDefault("supported_rails")),
+        d.GetValueOrDefault("status")?.ToString() ?? "", DeserializeSupportedRails(d.GetValueOrDefault("supported_rails")),
         DateTime.TryParse(d.GetValueOrDefault("created_at")?.ToString(), out var ca) ? ca : DateTime.UtcNow, null);
 
-    private static List<string> ParseSupportedRails(object? value)
+    private static List<string> DeserializeSupportedRails(object? val)
     {
-        if (value is System.Text.Json.JsonElement je && je.ValueKind == System.Text.Json.JsonValueKind.Array)
-        {
-            var list = new List<string>();
-            foreach (var item in je.EnumerateArray())
-                list.Add(item.GetString() ?? item.ToString());
-            return list;
-        }
+        if (val is System.Text.Json.JsonElement je && je.ValueKind == System.Text.Json.JsonValueKind.Array)
+            return je.EnumerateArray().Select(e => e.GetString() ?? "").Where(s => s.Length > 0).ToList();
         return new List<string> { "RTGS", "PASA", "SWIFT" };
     }
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
-    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY"; using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
+    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     public void Dispose() => _grpcChannel?.Dispose();
 }
