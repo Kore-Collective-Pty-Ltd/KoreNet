@@ -42,14 +42,13 @@ namespace KoreNet.API.Services
             // South Africa
             ["FIRNZAJJ"] = "https://api.fnb.co.za",
             ["ABSAZAJJ"] = "https://api.absa.co.za",
-            ["CABORJJX"] = "https://api.capitecbank.co.za",
-            ["ABORJJXN"] = "https://api.capitecbank.co.za",
+            ["CABLZAJJ"] = "https://api.capitecbank.co.za",
             ["NEDSZAJJ"] = "https://api.nedbank.co.za",
             ["SBZAZAJJ"] = "https://api.standardbank.co.za",
             ["IVESZAJJ"] = "https://api.investec.co.za",
             ["DLRSZAJJ"] = "https://api.discoverybank.co.za",
             ["TYMEZAJJ"] = "https://api.tymebank.co.za",
-            ["AFRIBANK"] = "https://api.africanbank.co.za",
+            ["AFRCZAJJ"] = "https://api.africanbank.co.za",
             ["ITHLZAJJ"] = "https://api.ithala.co.za",
             ["SASFZAJJ"] = "https://api.sasfin.com",
             ["BIDVZAJJ"] = "https://api.bidvestbank.co.za",
@@ -82,7 +81,7 @@ namespace KoreNet.API.Services
             ["SBICUGKA"] = "https://api.stanbic.co.ug",
             ["SBICGHAC"] = "https://api.stanbic.com.gh",
             ["ABSAGHAC"] = "https://api.absa.com.gh",
-            ["EABORJJX"] = "https://api.ecobank.com"
+            ["ECOCGHAC"] = "https://api.ecobank.com"
         };
 
         // SWIFT code to bank name mapping
@@ -91,14 +90,13 @@ namespace KoreNet.API.Services
             // South Africa
             ["FIRNZAJJ"] = "FNB",
             ["ABSAZAJJ"] = "ABSA",
-            ["CABORJJX"] = "CAPITEC",
+            ["CABLZAJJ"] = "CAPITEC",
             ["NEDSZAJJ"] = "NEDBANK",
             ["SBZAZAJJ"] = "STANDARD BANK",
             ["IVESZAJJ"] = "INVESTEC",
             ["DLRSZAJJ"] = "DISCOVERY BANK",
             ["TYMEZAJJ"] = "TYMEBANK",
-            ["AFRIBANK"] = "AFRICAN BANK",
-            ["ABORJJXN"] = "CAPITEC",
+            ["AFRCZAJJ"] = "AFRICAN BANK",
             ["ITHLZAJJ"] = "ITHALA",
             ["SASFZAJJ"] = "SASFIN",
             ["BIDVZAJJ"] = "BIDVEST",
@@ -131,7 +129,7 @@ namespace KoreNet.API.Services
             ["SBICUGKA"] = "STANBIC UGANDA",
             ["SBICGHAC"] = "STANBIC GHANA",
             ["ABSAGHAC"] = "ABSA GHANA",
-            ["EABORJJX"] = "ECOBANK"
+            ["ECOCGHAC"] = "ECOBANK"
         };
 
         // Bank name to SWIFT code mapping (reverse lookup)
@@ -142,9 +140,8 @@ namespace KoreNet.API.Services
             ["FIRST NATIONAL BANK"] = "FIRNZAJJ",
             ["ABSA"] = "ABSAZAJJ",
             ["ABSA BANK"] = "ABSAZAJJ",
-            ["CAPITEC"] = "CABORJJX",
-            ["CAPITEC BANK"] = "CABORJJX",
-            ["CAPITEC ALT"] = "ABORJJXN",
+            ["CAPITEC"] = "CABLZAJJ",
+            ["CAPITEC BANK"] = "CABLZAJJ",
             ["NEDBANK"] = "NEDSZAJJ",
             ["STANDARD BANK"] = "SBZAZAJJ",
             ["STANDARD"] = "SBZAZAJJ",
@@ -153,7 +150,7 @@ namespace KoreNet.API.Services
             ["DISCOVERY BANK"] = "DLRSZAJJ",
             ["TYMEBANK"] = "TYMEZAJJ",
             ["TYME BANK"] = "TYMEZAJJ",
-            ["AFRICAN BANK"] = "AFRIBANK",
+            ["AFRICAN BANK"] = "AFRCZAJJ",
             ["ITHALA"] = "ITHLZAJJ",
             ["ITHALA BANK"] = "ITHLZAJJ",
             ["SASFIN"] = "SASFZAJJ",
@@ -219,7 +216,7 @@ namespace KoreNet.API.Services
             ["STANBIC-GHANA"] = "SBICGHAC",
             ["ABSA GHANA"] = "ABSAGHAC",
             ["ABSA-GHANA"] = "ABSAGHAC",
-            ["ECOBANK"] = "EABORJJX"
+            ["ECOBANK"] = "ECOCGHAC"
         };
 
         public BankOverdraftActivationService(
