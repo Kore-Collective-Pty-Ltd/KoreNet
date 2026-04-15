@@ -158,6 +158,8 @@ env:
         name: korenet-secrets
         key: KRAKEN_API_SECRET
         optional: true
+  - name: ExchangeLiquidity__Kraken__WithdrawalKey
+    value: 'Ak'
   - name: BYBIT_API_KEY
     valueFrom:
       secretKeyRef:

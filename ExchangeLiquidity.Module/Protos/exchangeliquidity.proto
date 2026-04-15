@@ -162,6 +162,7 @@ message TokenizeLiquidityResponse {
 
 message SwapTokenizedLiquidityRequest {
   string source_token_id = 1;
+  string source_asset = 7;
   string target_asset = 2;
   string amount = 3;
   string slippage_tolerance = 4;
@@ -181,6 +182,7 @@ message SwapTokenizedLiquidityResponse {
 
 message ConvertTokenizedWalletRequest {
   string wallet_id = 1;
+  string source_coin = 6;
   string target_coin = 2;
   string amount = 3;
   string lick_signature = 4;
