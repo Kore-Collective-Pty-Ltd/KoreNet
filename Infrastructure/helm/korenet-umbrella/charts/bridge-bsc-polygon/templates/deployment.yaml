@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "bridge-bsc-polygon.fullname" . }}
-  labels:
-    {{- include "bridge-bsc-polygon.labels" . | nindent 4 }}
+  labels: {{ include "bridge-bsc-polygon.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "bridge-bsc-polygon.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "bridge-bsc-polygon.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "bridge-bsc-polygon.selectorLabels" . | nindent 8 }}
+      labels: {{ include "bridge-bsc-polygon.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}

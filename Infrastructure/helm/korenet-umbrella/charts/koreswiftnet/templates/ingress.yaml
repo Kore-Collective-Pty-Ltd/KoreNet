@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "koreswiftnet.fullname" . }}
-  labels:
-    {{- include "koreswiftnet.labels" . | nindent 4 }}
+  labels: {{ include "koreswiftnet.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.ingress.annotations | nindent 4 }}
 spec:

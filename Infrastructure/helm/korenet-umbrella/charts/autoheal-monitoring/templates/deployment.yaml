@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "autoheal-monitoring.fullname" . }}
-  labels:
-    {{- include "autoheal-monitoring.labels" . | nindent 4 }}
+  labels: {{ include "autoheal-monitoring.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "autoheal-monitoring.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "autoheal-monitoring.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "autoheal-monitoring.selectorLabels" . | nindent 8 }}
+      labels: {{ include "autoheal-monitoring.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}

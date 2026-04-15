@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korevalues.fullname" . }}
-  labels:
-    {{- include "korevalues.labels" . | nindent 4 }}
+  labels: {{ include "korevalues.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "korevalues.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korevalues.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "korevalues.selectorLabels" . | nindent 8 }}
+      labels: {{ include "korevalues.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:

@@ -1,20 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{- include "corridor-management.fullname" . }}
-  labels:
-    {{- include "corridor-management.labels" . | nindent 4 }}
+  name: {{ include "corridor-management.fullname" . }}
+  labels: {{ include "corridor-management.labels" . | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
+  {{ if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "corridor-management.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "corridor-management.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "corridor-management.selectorLabels" . | nindent 8 }}
+      labels: {{ include "corridor-management.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
