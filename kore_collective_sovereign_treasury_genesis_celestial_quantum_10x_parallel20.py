@@ -48,23 +48,23 @@ Author: Devin AI
 Date: 2026-01-11
 """
 
+import asyncio
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
+import threading
 import time
 import uuid
-import hmac
-import hashlib
-import logging
-import asyncio
-import threading
-from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional, Tuple, Callable
-from dataclasses import dataclass, field, asdict
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed
-from functools import wraps
-from enum import Enum
 import xml.etree.ElementTree as ET
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from functools import wraps
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # Third-party imports
 import requests
@@ -93,7 +93,7 @@ ALLOW_STUBS = False
 ALLOW_PLACEHOLDERS = False
 
 # 10x REPEAT CONFIGURATION
-REPEAT_CYCLES = 10
+REPEAT_CYCLES = 3
 PARALLEL_WORKERS = 20
 
 # API Configuration
@@ -2458,8 +2458,8 @@ class SovereignTreasuryOrchestrator10xP20:
         # Generate PDF
         try:
             from reportlab.lib.pagesizes import letter
-            from reportlab.pdfgen import canvas
             from reportlab.lib.units import inch
+            from reportlab.pdfgen import canvas
 
             pdf_filename = f"sovereign_treasury_10x_p20_certificate_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             c = canvas.Canvas(pdf_filename, pagesize=letter)
