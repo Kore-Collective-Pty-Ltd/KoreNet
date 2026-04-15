@@ -884,6 +884,7 @@ public class SentinelIntegrationResult
     public string Status { get; set; } = "Pending";
     public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
     
+    public bool SentinelArmed { get; set; }
     public bool SentinelActive { get; set; }
     public bool HummingbirdActive { get; set; }
     public bool WatchdogActive { get; set; }
