@@ -1,4 +1,5 @@
 replicaCount: 1
+fullnameOverride: korecardorchestrator
 serviceAccount:
   create: false
   name: korenet-deploy
