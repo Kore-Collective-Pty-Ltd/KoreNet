@@ -5,7 +5,6 @@ Requires: API Key, Client Secret from S&P Global Market Intelligence
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import hmac
 import json
@@ -16,7 +15,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
-from requests.auth import HTTPBasicAuth
 
 # ─── S&P Rating Scale ────────────────────────────────────────────────────────
 # Investment Grade: AAA, AA+, AA, AA-, A+, A, A-, BBB+, BBB, BBB-
