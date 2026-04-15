@@ -4,8 +4,8 @@ metadata:
   name: {{ .Release.Name }}
   labels:
     app: {{ .Release.Name }}
-    kore.net/mtls-policy: "strict"
-    kore.net/keyvault-csi: "enabled"
+    kore.korenet.cloud/mtls-policy: "strict"
+    kore.korenet.cloud/keyvault-csi: "enabled"
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
@@ -16,8 +16,8 @@ spec:
       labels:
         app: {{ .Release.Name }}
       annotations:
-        kore.net/mtls-policy: "strict"
-        kore.net/keyvault-csi: "enabled"
+        kore.korenet.cloud/mtls-policy: "strict"
+        kore.korenet.cloud/keyvault-csi: "enabled"
     spec:
       containers:
         - name: {{ .Release.Name }}
