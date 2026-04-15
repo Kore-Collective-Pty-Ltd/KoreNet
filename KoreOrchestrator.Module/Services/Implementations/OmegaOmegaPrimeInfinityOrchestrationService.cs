@@ -21,9 +21,9 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// service, workload, interface, portal, dashboard, hub, website, and cronjob of the
 /// entire KoreNet ecosystem.
 /// 
-/// Execution Pattern (Master Parallel 40x5):
+/// Execution Pattern (Master Parallel 50x5):
 /// - Run 2 times sequentially first (warmup)
-/// - Then run 40 times in parallel, repeating 5 times (200 total parallel runs)
+/// - Then run 50 times in parallel, repeating 5 times (250 total parallel runs)
 /// - Final ecosystem health check + ULL broadcast
 /// 
 /// Version: 7.7.7 Omega-Omega-Prime-Infinity+++ Master
@@ -997,7 +997,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 ["issuesDetected"] = result.FixEverythingSweep?.IssuesDetected ?? 0,
                 ["issuesFixed"] = result.FixEverythingSweep?.IssuesFixed ?? 0,
                 ["ecosystemHealthy"] = result.FinalHealthStatus?.Healthy ?? false,
-                ["sentinelArmed"] = result.SentinelIntegration?.SentinelActive ?? false,
+                ["sentinelActive"] = result.SentinelIntegration?.SentinelActive ?? false,
                 ["globalAutonomyActive"] = result.FixEverythingSweep?.GlobalAutonomyActiveVerified ?? false
             };
 
