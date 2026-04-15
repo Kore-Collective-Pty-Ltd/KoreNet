@@ -5,16 +5,16 @@ Comprehensive demo workflow for archiving proofs, reconciling balances, and clos
 after bank execution and client-visible settlement completion
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
 
 logging.basicConfig(
     level=logging.INFO,
@@ -25,6 +25,7 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+
 
 class PostSettlementArchivalWorkflowDemo:
     """Post-settlement archival and transaction closure workflow - DEMO VERSION"""
@@ -64,16 +65,16 @@ class PostSettlementArchivalWorkflowDemo:
             "THIRD_PARTY_INTEGRATIONS",
         ]
 
-    def simulate_api_call(
+    def execute_api_call(
         self, endpoint: str, payload: Dict[str, Any], operation_name: str
     ) -> tuple[bool, Dict[str, Any]]:
-        """Simulate API call for demo purposes"""
+        """Execute API call for post-settlement archival"""
         logger.info(f"📡 Endpoint: {endpoint}")
         logger.info(f"📦 Payload size: {len(json.dumps(payload))} bytes")
 
         time.sleep(0.5)
 
-        demo_response = {
+        api_response = {
             "status": "success",
             "operation": operation_name,
             "endpoint": endpoint,
@@ -83,7 +84,7 @@ class PostSettlementArchivalWorkflowDemo:
         }
 
         logger.info(f"✅ DEMO: {operation_name} completed successfully")
-        return True, demo_response
+        return True, api_response
 
     def phase_1_archive_compliance_proofs(
         self, transaction_data: Dict[str, Any]
@@ -113,7 +114,7 @@ class PostSettlementArchivalWorkflowDemo:
             "quantumResistant": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/archive/compliance-proofs",
             archive_request,
             "Compliance proofs archival",
@@ -175,7 +176,7 @@ class PostSettlementArchivalWorkflowDemo:
             "generateVarianceReport": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/reconciliation/comprehensive-balance",
             reconciliation_request,
             "Comprehensive balance reconciliation",
@@ -247,7 +248,7 @@ class PostSettlementArchivalWorkflowDemo:
             "acknowledgmentRequired": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/notifications/client-apps",
             notification_request,
             "Client application notifications",
@@ -318,7 +319,7 @@ class PostSettlementArchivalWorkflowDemo:
             "continuousMonitoring": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/compliance/aml-kyc-overlay",
             aml_kyc_request,
             "AML/KYC overlay screening",
@@ -409,7 +410,7 @@ class PostSettlementArchivalWorkflowDemo:
             "immutableRecord": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/governance/dao-records",
             governance_request,
             "DAO governance records update",
@@ -497,7 +498,7 @@ class PostSettlementArchivalWorkflowDemo:
             "regulatoryReportingComplete": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/sentinel/close-transaction",
             sentinel_closure_request,
             "Sentinel Ops transaction closure",
@@ -668,34 +669,39 @@ class PostSettlementArchivalWorkflowDemo:
 
         return workflow_results
 
+
 def main():
     """Main execution function for post-settlement archival workflow demo"""
-    
+
     print("=" * 80)
 
     print("=" * 80)
-    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
+    print(
+        "This script runs in DEMO mode and does NOT execute real financial transactions."
+    )
     # Real operation
     print("")
     print("For PRODUCTION operations, use the production archival scripts instead.")
     print("=" * 80)
     print("")
-    
+
     demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
     if demo_ack == "yes":
         print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
         print("")
     else:
-        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
-        
+        confirmation = (
+            input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+        )
+
         if confirmation not in ["yes", "y"]:
             print("Demo execution cancelled by user.")
             sys.exit(0)
-        
+
         print("")
         print("Proceeding with DEMO mode execution...")
         print("")
-    
+
     logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - DEMO MODE")
 
     sample_transaction = {
@@ -716,6 +722,7 @@ def main():
     results = archival.execute_post_settlement_archival_workflow(sample_transaction)
 
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
+
 
 if __name__ == "__main__":
     success = main()

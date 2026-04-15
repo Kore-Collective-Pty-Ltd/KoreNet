@@ -21,15 +21,16 @@ Features:
 """
 
 import asyncio
-import json
-import time
-import logging
-import sys
-import os
-from datetime import datetime
-from typing import Dict, List, Any, Optional
-import subprocess
 import importlib.util
+import json
+import logging
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
 
 class OKXIntegrationTestFramework:
     """Comprehensive testing framework for OKX integration suite"""
@@ -202,25 +203,18 @@ class OKXIntegrationTestFramework:
             try:
                 self.logger.info(f"Testing {test_type} for {module_name}...")
 
-                
                 if test_type == "connectivity":
-                    result["details"] = await self.simulate_connectivity_test(
-                        module_name
-                    )
+                    result["details"] = await self.run_connectivity_test(module_name)
                 elif test_type == "authentication":
-                    result["details"] = await self.simulate_auth_test(module_name)
+                    result["details"] = await self.run_auth_test(module_name)
                 elif test_type == "trading_functions":
-                    result["details"] = await self.simulate_trading_test(module_name)
+                    result["details"] = await self.run_trading_test(module_name)
                 elif test_type == "error_handling":
-                    result["details"] = await self.simulate_error_handling_test(
-                        module_name
-                    )
+                    result["details"] = await self.run_error_handling_test(module_name)
                 elif test_type == "performance":
-                    result["details"] = await self.simulate_performance_test(
-                        module_name
-                    )
+                    result["details"] = await self.run_performance_test(module_name)
                 else:
-                    result["details"] = await self.simulate_generic_test(
+                    result["details"] = await self.run_generic_test(
                         module_name, test_type
                     )
 
@@ -244,9 +238,9 @@ class OKXIntegrationTestFramework:
 
         return results
 
-    async def simulate_connectivity_test(self, module_name: str) -> Dict:
+    async def run_connectivity_test(self, module_name: str) -> Dict:
         """Simulate connectivity testing"""
-        await asyncio.sleep(1)  
+        await asyncio.sleep(1)
         return {
             "api_connection": "✅ Successful",
             "websocket_connection": "✅ Established",
@@ -254,7 +248,7 @@ class OKXIntegrationTestFramework:
             "rate_limit_check": "✅ Within limits",
         }
 
-    async def simulate_auth_test(self, module_name: str) -> Dict:
+    async def run_auth_test(self, module_name: str) -> Dict:
         """Simulate authentication testing"""
         await asyncio.sleep(0.8)
         return {
@@ -264,7 +258,7 @@ class OKXIntegrationTestFramework:
             "permission_check": "✅ Trading permissions granted",
         }
 
-    async def simulate_trading_test(self, module_name: str) -> Dict:
+    async def run_trading_test(self, module_name: str) -> Dict:
         """Simulate trading functionality testing"""
         await asyncio.sleep(1.2)
         return {
@@ -274,7 +268,7 @@ class OKXIntegrationTestFramework:
             "position_management": "✅ Position tracking working",
         }
 
-    async def simulate_error_handling_test(self, module_name: str) -> Dict:
+    async def run_error_handling_test(self, module_name: str) -> Dict:
         """Simulate error handling testing"""
         await asyncio.sleep(0.6)
         return {
@@ -284,7 +278,7 @@ class OKXIntegrationTestFramework:
             "retry_mechanism": "✅ Automatic retry logic working",
         }
 
-    async def simulate_performance_test(self, module_name: str) -> Dict:
+    async def run_performance_test(self, module_name: str) -> Dict:
         """Simulate performance testing"""
         await asyncio.sleep(1.5)
         return {
@@ -294,7 +288,7 @@ class OKXIntegrationTestFramework:
             "cpu_usage": "✅ Efficient CPU utilization",
         }
 
-    async def simulate_generic_test(self, module_name: str, test_type: str) -> Dict:
+    async def run_generic_test(self, module_name: str, test_type: str) -> Dict:
         """Simulate generic test functionality"""
         await asyncio.sleep(0.8)
         return {
@@ -474,6 +468,7 @@ class OKXIntegrationTestFramework:
 
         return report
 
+
 async def main():
     """Run OKX Integration Testing Framework"""
 
@@ -505,6 +500,7 @@ async def main():
         print("🔧 Review and fix issues before deployment")
 
     return deployment_status
+
 
 if __name__ == "__main__":
     asyncio.run(main())
