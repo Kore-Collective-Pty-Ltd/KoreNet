@@ -147,9 +147,11 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
             var withdrawalId = $"KWD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
 
             // Build Kraken withdrawal request
+            // Kraken 'key' parameter must be a pre-configured withdrawal address name, not a raw address
             var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var krakenAsset = GetKrakenAssetName(request.Asset);
-            var postData = $"nonce={nonce}&asset={krakenAsset}&key={request.DestinationAddress}&amount={request.Amount}";
+            var withdrawalKey = _configuration["ExchangeLiquidity:Kraken:WithdrawalKey"] ?? "KoreNet-ERC20";
+            var postData = $"nonce={nonce}&asset={krakenAsset}&key={withdrawalKey}&amount={request.Amount}";
             var path = "/0/private/Withdraw";
 
             var signature = ComputeKrakenSignature(path, postData, nonce, krakenApiSecret);
@@ -652,8 +654,8 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
 
             var swapId = $"SLIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
 
-            // Get best rate from available exchanges
-            var ratesResult = await GetExchangeRatesAsync("USDT", request.TargetAsset, SupportedExchanges, ct);
+            // Get best rate from available exchanges using the actual source asset denomination
+            var ratesResult = await GetExchangeRatesAsync(request.SourceAsset, request.TargetAsset, SupportedExchanges, ct);
             var effectiveRate = ratesResult.BestAsk > 0 ? ratesResult.BestAsk : 1.0m;
             var amountOut = request.Amount / effectiveRate;
 
@@ -709,8 +711,8 @@ public class ExchangeLiquidityService : IExchangeLiquidityService
 
             var conversionId = $"CONV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
 
-            // Calculate conversion using best available rate
-            var ratesResult = await GetExchangeRatesAsync("USDT", request.TargetCoin, SupportedExchanges, ct);
+            // Calculate conversion using best available rate and actual source denomination
+            var ratesResult = await GetExchangeRatesAsync(request.SourceCoin, request.TargetCoin, SupportedExchanges, ct);
             var effectiveRate = ratesResult.BestAsk > 0 ? ratesResult.BestAsk : 1.0m;
             var targetAmount = request.Amount / effectiveRate;
 

@@ -129,6 +129,7 @@ public record TokenizeResult(
 
 public record SwapTokenizedRequest(
     string SourceTokenId,
+    string SourceAsset,
     string TargetAsset,
     decimal Amount,
     decimal SlippageTolerance,
@@ -146,6 +147,7 @@ public record SwapResult(
 
 public record ConvertWalletRequest(
     string WalletId,
+    string SourceCoin,
     string TargetCoin,
     decimal Amount,
     string LickSignature,
