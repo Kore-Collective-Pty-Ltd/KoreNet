@@ -179,7 +179,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 AUTHORIZED_SIGNERS = [
     {"name": "BW Maiden", "role": "Governor", "email": "bryan@korechain.cloud"},
     {"name": "Governor", "role": "Executive Authority", "email": "governor@korenet.cloud"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "email": "dao@koresociety.org"},
+    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "email": "dao@koresociety.korenet.cloud"},
     {"name": "General Benjii", "role": "Military Sovereign Authority", "email": "benjii@korenet.cloud"},
 ]
 

@@ -34,7 +34,7 @@ app = FastAPI(
 # Add middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://korenow.com", "https://*.korenow.com"],
+    allow_origins=["https://korenow.korenet.cloud", "https://*.korenow.korenet.cloud"],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
@@ -42,7 +42,7 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenow.com", "staging.korenow.com", "localhost"],
+    allowed_hosts=["api.korenow.korenet.cloud", "staging.korenow.korenet.cloud", "localhost"],
 )
 
 
