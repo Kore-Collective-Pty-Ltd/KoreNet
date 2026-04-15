@@ -120,7 +120,7 @@ async function main() {
                     ...baseMetadata,
                     userId: ethers.hexlify(ethers.randomBytes(16)),
                     username: `user_${index}`,
-                    email: `user${index}@korenet.io`,
+                    email: `user${index}@korenet.cloud`,
                     level: Math.floor(Math.random() * 10) + 1,
                     reputation: Math.floor(Math.random() * 1000)
                 };

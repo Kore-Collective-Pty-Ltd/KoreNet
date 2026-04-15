@@ -195,7 +195,7 @@ namespace Common.Fabric.Services
                     ActivationMode: "PRODUCTION",
                     ServicesActivated: ok ? 1 : 0,
                     ActivationToken: signature,
-                    LiveEndpointUrl: $"https://api.korenet.io/live/{service}",
+                    LiveEndpointUrl: $"https://api.korenet.cloud/live/{service}",
                     HealthCheckPassed: ok,
                     Status: ok ? "ACTIVATED" : "FAILED");
             }
@@ -247,7 +247,7 @@ namespace Common.Fabric.Services
                     SimulationDisabled: ok,
                     ProductionConfigApplied: ok,
                     TreasuryAccountLinked: ok,
-                    LiveApiEndpoint: $"https://api.korenet.io/production/{service}",
+                    LiveApiEndpoint: $"https://api.korenet.cloud/production/{service}",
                     Status: ok ? "PRODUCTION" : "STANDBY");
             }
             catch (Exception ex)

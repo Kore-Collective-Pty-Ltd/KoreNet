@@ -31,7 +31,7 @@ TRIGGER_TYPE = "KRPT.SOVEREIGN.EMERGENCY.GODMODE.48H"
 CORPORATE_ACCOUNT = {
     "entity_name": "Kore Collective Pty Ltd",
     "registration_number": "2020/118214/07",
-    "email": "corporate@korecollective.com"
+    "email": "corporate@korecollective.korenet.cloud"
 }
 
 # Authorized Signatories (4 required)
