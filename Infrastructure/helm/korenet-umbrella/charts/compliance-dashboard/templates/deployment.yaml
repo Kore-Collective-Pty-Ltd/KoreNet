@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: compliance-dashboard
-  labels:
-    {{- include "compliance-dashboard.labels" . | nindent 4 }}
+  labels: {{ include "compliance-dashboard.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "compliance-dashboard.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "compliance-dashboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "compliance-dashboard.selectorLabels" . | nindent 8 }}
+      labels: {{ include "compliance-dashboard.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       containers:

@@ -3,8 +3,7 @@ kind: Deployment
 metadata:
   name: {{ include "cardportal.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "cardportal.labels" . | nindent 4 }}
+  labels: {{ include "cardportal.labels" . | nindent 4 }}
     tier: world-expert
     security: military-grade
     integration: omniversal
@@ -13,16 +12,14 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "cardportal.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "cardportal.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "cardportal.selectorLabels" . | nindent 8 }}
+      labels: {{ include "cardportal.selectorLabels" . | nindent 8 }}
         tier: world-expert
         security: military-grade
     spec:

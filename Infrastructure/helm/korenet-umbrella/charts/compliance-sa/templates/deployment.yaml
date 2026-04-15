@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "compliance-sa.fullname" . }}
-  labels:
-    {{- include "compliance-sa.labels" . | nindent 4 }}
+  labels: {{ include "compliance-sa.labels" . | nindent 4 }}
     orchestration: military
     category: financial
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "compliance-sa.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "compliance-sa.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "compliance-sa.selectorLabels" . | nindent 8 }}
+      labels: {{ include "compliance-sa.selectorLabels" . | nindent 8 }}
         orchestration: military
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "compliance-sa.fullname" . ) }}

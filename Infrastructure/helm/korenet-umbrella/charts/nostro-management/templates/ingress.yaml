@@ -2,9 +2,8 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{- include "nostro-management.fullname" . }}
-  labels:
-    {{- include "nostro-management.labels" . | nindent 4 }}
+  name: {{ include "nostro-management.fullname" . }}
+  labels: {{ include "nostro-management.labels" . | nindent 4 }}
   annotations:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
@@ -29,7 +28,7 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{- include "nostro-management.fullname" $ }}
+                name: {{ include "nostro-management.fullname" $ }}
                 port:
                   number: {{ $.Values.service.port }}
           {{- end }}
