@@ -51,7 +51,7 @@ namespace Common.Fabric.Services
         private readonly IOmegaOmegaPrimeInfinityService _omegaService;
         private readonly IHttpClientFactory _httpClientFactory;
 
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 30;
         private static CelestialQuantumState _currentState = CelestialQuantumState.Inactive;
         private static DateTime _lastStateTransition = DateTime.MinValue;
         private static readonly ConcurrentDictionary<string, ServiceRegistryEntry> _serviceRegistry = new();
