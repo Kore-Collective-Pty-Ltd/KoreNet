@@ -8,7 +8,7 @@ print("Starting feedback loop...")
 
 while True:
     print("Listening for rollout events...")
-    # simulate signal handling
+    # handle signal
     time.sleep(10)
 
     # example logic
