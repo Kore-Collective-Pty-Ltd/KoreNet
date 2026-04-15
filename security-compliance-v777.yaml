@@ -138,7 +138,7 @@ spec:
           # Configure Security Center contacts
           echo "Configuring Security Center contacts..."
           az security contact create \
-            --email "security@korecollective.com" \
+            --email "security@korecollective.korenet.cloud" \
             --phone "+61-xxx-xxx-xxxx" \
             --alert-notifications "On" \
             --alerts-admins "On" \
@@ -533,7 +533,7 @@ data:
         - type: "webhook"
           url: "https://korenet-functions-prod.azurewebsites.net/api/SecurityAlert"
         - type: "email"
-          recipients: ["security@korecollective.com"]
+          recipients: ["security@korecollective.korenet.cloud"]
         - type: "teams"
           webhook_url: "your-teams-webhook-url"
       severity_levels:
