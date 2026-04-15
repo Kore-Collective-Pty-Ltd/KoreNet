@@ -36,7 +36,7 @@ namespace KoreNet.Sovereign.Engines
         private readonly ConcurrentDictionary<string, GenesisAuditResult> _auditHistory;
 
         private const string VERSION = "7.7.7";
-        private const int PARALLEL_CONCURRENCY = 40;
+        private const int PARALLEL_CONCURRENCY = 30;
         private const int REPEAT_CYCLES = 5;
 
         private static readonly List<string> LickVariants = new()

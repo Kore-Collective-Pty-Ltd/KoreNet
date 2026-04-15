@@ -40,7 +40,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
 {
     private readonly ILogger<GlobalUetrOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 30;
 
     private static readonly string[] UetrBroadcastTargets =
     {

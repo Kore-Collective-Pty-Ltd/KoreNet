@@ -52,7 +52,7 @@ namespace Common.Fabric.Services
         private readonly ICelestialQuantumOrchestrator _celestialOrchestrator;
         private readonly IHttpClientFactory _httpClientFactory;
 
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 30;
 
         // All KoreNet Portals
         private static readonly List<PortalDefinition> AllKoreNetPortals = new()

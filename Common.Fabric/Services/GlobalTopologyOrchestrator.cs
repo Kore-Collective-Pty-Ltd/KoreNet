@@ -60,7 +60,7 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
     private const int PARALLEL_CONCURRENCY = 30;
-    private const int REPEAT_COUNT = 5;
+    private const int REPEAT_COUNT = 3;
     private const string VERSION = "8.0.0";
 
     private static readonly string[] TopologyRegions = new[]
