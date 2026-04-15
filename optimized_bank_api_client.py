@@ -12,6 +12,7 @@ ENH-004 Quick Win: Bank API Response Time Optimization (2-3 days)
 import asyncio
 import json
 import logging
+import os
 import random
 import threading
 import time
@@ -353,8 +354,8 @@ class OptimizedBankAPIClient:
 
         # PRODUCTION: Mock responses are not allowed in production deployments
         is_production = (
-            os.getenv("ENVIRONMENT").lower() == "production"
-            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
         )
 
         if is_production:
