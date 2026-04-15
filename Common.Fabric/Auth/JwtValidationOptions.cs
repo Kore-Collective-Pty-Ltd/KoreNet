@@ -1,5 +1,4 @@
 using System;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
@@ -22,7 +21,8 @@ namespace Common.Fabric.Auth
 
         /// <summary>
         /// Creates TokenValidationParameters with proper HMAC-SHA256 validation.
-        /// Supports multiple secret key formats (base64, double-base64, plain text).
+        /// Secret resolution: env vars → IConfiguration → DefaultSecretKey.
+        /// Key bytes derived via GetKeyBytes (UTF-8 default, opt-in base64: prefix).
         /// </summary>
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions? options = null)
         {
@@ -59,14 +59,26 @@ namespace Common.Fabric.Auth
 
         /// <summary>
         /// Converts a secret string to proper key bytes for HMAC-SHA256 signing.
-        /// Uses raw UTF8 bytes for plain text secrets to ensure compatibility
-        /// between token generation and validation across all KoreNet services.
+        /// Uses raw UTF-8 bytes by default. If the secret is prefixed with "base64:",
+        /// the remainder is base64-decoded to raw bytes. This opt-in convention avoids
+        /// silent backward-incompatible changes to key material — Python scripts and
+        /// other services that use secret.encode('utf-8') continue to work unchanged.
         /// </summary>
         public static byte[] GetKeyBytes(string secret)
         {
-            // Use raw UTF8 bytes for the secret - this ensures compatibility
-            // between token generation (AuthController) and validation (CardManagementPortal)
-            // HMAC-SHA256 can use keys of any length, so no need to hash to 32 bytes
+            // Opt-in base64 decoding: if the secret starts with "base64:" prefix,
+            // strip the prefix and decode the remainder. This is explicit and deterministic,
+            // avoiding heuristic detection that could silently change key material for
+            // existing callers (AuthController, Python scripts, ServiceJwtTokenHandler, etc.).
+            const string base64Prefix = "base64:";
+            if (secret.StartsWith(base64Prefix, StringComparison.Ordinal))
+            {
+                string encoded = secret[base64Prefix.Length..];
+                return Convert.FromBase64String(encoded);
+            }
+
+            // Default: raw UTF-8 bytes — matches AuthController.GenerateSessionToken,
+            // Python scripts using jwt_secret.encode('utf-8'), and all existing callers.
             return Encoding.UTF8.GetBytes(secret);
         }
     }
