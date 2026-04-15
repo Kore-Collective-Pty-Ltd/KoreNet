@@ -234,7 +234,10 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         var txHash = fundResult?.GetValueOrDefault("transaction_hash")?.ToString() ?? "0x" + GenerateSecureHex(64);
         var escrowAmount = 0m;
         if (escrowData?.GetValueOrDefault("amount") is System.Text.Json.JsonElement amtEl) decimal.TryParse(amtEl.GetRawText(), out escrowAmount);
-        var newState = request.Amount >= escrowAmount ? "Funded" : "PartiallyFunded";
+        var existingFundedAmount = 0m;
+        if (escrowData?.GetValueOrDefault("funded_amount") is System.Text.Json.JsonElement fundedEl) decimal.TryParse(fundedEl.GetRawText(), out existingFundedAmount);
+        var newFundedAmount = existingFundedAmount + request.Amount;
+        var newState = newFundedAmount >= escrowAmount ? "Funded" : "PartiallyFunded";
 
         // Update in Fabric.Data
         var updatePayload = new
@@ -244,7 +247,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
             updates = new
             {
                 state = newState,
-                funded_amount = request.Amount,
+                funded_amount = newFundedAmount,
                 funded_at = DateTime.UtcNow.ToString("O"),
                 updated_at = DateTime.UtcNow.ToString("O")
             }
@@ -269,8 +272,8 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
             State = newState,
             TransactionHash = txHash,
             LickSignature = lickSignature,
-            Amount = request.Amount,
-            FundedAmount = request.Amount,
+            Amount = escrowAmount,
+            FundedAmount = newFundedAmount,
             Currency = request.Currency,
             Timestamp = DateTime.UtcNow
         };
