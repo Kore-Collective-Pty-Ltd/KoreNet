@@ -39,6 +39,7 @@ public class BenjiiAllocationService : IBenjiiAllocationService, IDisposable
         _grpcChannel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
         {
             HttpHandler = new SocketsHttpHandler { PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5), EnableMultipleHttp2Connections = true },
+            DisposeHttpClient = true,
             MaxReceiveMessageSize = 50 * 1024 * 1024
         });
     }
@@ -245,7 +246,7 @@ public class BenjiiAllocationService : IBenjiiAllocationService, IDisposable
     private static string GenerateSecureHex(int length) { var b = new byte[length / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..length].ToLowerInvariant(); }
     private string ComputeLickSignature(string message)
     {
-        var secret = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY";
+        var secret = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable.");
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
         return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(message))).ToLowerInvariant();
     }
