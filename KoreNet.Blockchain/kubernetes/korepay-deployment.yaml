@@ -141,7 +141,7 @@ metadata:
   name: korepay-config
   namespace: korenet
 data:
-  allowed-origins: "https://korenet.io,https://api.korenet.io"
+  allowed-origins: "https://korenet.cloud,https://api.korenet.cloud"
   rate-limit-max: "100"
   log-level: "info"
 
@@ -171,7 +171,7 @@ metadata:
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://korenet.io"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://korenet.cloud"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, OPTIONS"
     nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization"
     nginx.ingress.kubernetes.io/rate-limit: "100"
@@ -179,10 +179,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - blockchain.korenet.io
+    - blockchain.korenet.cloud
     secretName: korenet-tls
   rules:
-  - host: blockchain.korenet.io
+  - host: blockchain.korenet.cloud
     http:
       paths:
       - path: /

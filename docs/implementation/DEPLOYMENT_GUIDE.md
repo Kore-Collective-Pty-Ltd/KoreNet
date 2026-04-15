@@ -312,7 +312,7 @@ upstream koregateway {
 
 server {
     listen 443 ssl http2;
-    server_name api.koregateway.com;
+    server_name api.koregateway.korenet.cloud;
 
     ssl_certificate /etc/nginx/certs/koregateway.crt;
     ssl_certificate_key /etc/nginx/certs/koregateway.key;
@@ -703,7 +703,7 @@ openssl genrsa -out koregateway.key 4096
 
 # Generate certificate signing request
 openssl req -new -key koregateway.key -out koregateway.csr \
-  -subj "/C=US/ST=CA/L=San Francisco/O=Kore Collective/CN=api.koregateway.com"
+  -subj "/C=US/ST=CA/L=San Francisco/O=Kore Collective/CN=api.koregateway.korenet.cloud"
 
 # Generate self-signed certificate (for testing)
 openssl x509 -req -days 365 -in koregateway.csr -signkey koregateway.key -out koregateway.crt
