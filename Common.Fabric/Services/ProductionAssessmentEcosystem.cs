@@ -618,7 +618,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         await Task.WhenAll(tasks);
         bool thresholdMet = acks >= threshold;
         var sig = _lickSigner.Sign($"QUANTUM_HANDSHAKE:{handshakeId}:{operationId}:{acks}/{totalNodes}", DateTime.UtcNow.Ticks);
-        return new QuantumHandshakeResult(handshakeId, operationId, acks, totalNodes, threshold, thresholdMet, DateTime.UtcNow, sig, nodeResults);
+        return new QuantumHandshakeResult(handshakeId, operationId, acks, totalNodes, threshold, thresholdMet, DateTime.UtcNow, sig, nodeResults.ToList());
     }
 
     private async Task<TransactionStoreQueryResult> QueryTransactionStoreAsync(string entityId, CancellationToken ct)
