@@ -56,6 +56,9 @@ public static class DependencyInjection
 
         services.AddSingleton<IULLIntegrationService, ULLIntegrationService>();
 
+        services.AddHttpClient("NostroReconSettlementOrchestrator");
+        services.AddSingleton<INostroReconSettlementOrchestrator, NostroReconSettlementOrchestrator>();
+
         return services;
     }
 }
