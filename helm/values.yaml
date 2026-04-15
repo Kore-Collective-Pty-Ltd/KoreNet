@@ -1226,9 +1226,6 @@ korenetCloudIngress:
     - subdomain: vaultdao
       serviceName: vaultdao-service
       port: 8080
-    - subdomain: koreTreasury
-      serviceName: koretreasury-service
-      port: 8080
     - subdomain: koretreasury
       serviceName: koretreasury-service
       port: 8080
@@ -1871,11 +1868,6 @@ korenetCloudIngress:
       serviceName: korelynx-service
       port: 8080
 
-    # ── CryptoHost ──
-    - subdomain: cryptohost
-      serviceName: cryptohost-service
-      port: 8080
-
     # ── Infrastructure / DevOps ──
     - subdomain: config
       serviceName: config-service
@@ -1901,18 +1893,8 @@ korenetCloudIngress:
     - subdomain: email
       serviceName: email-service
       port: 8080
-    - subdomain: redis
-      serviceName: redis
-      port: 6379
-    - subdomain: kafka
-      serviceName: kafka
-      port: 9092
-    - subdomain: rabbitmq
-      serviceName: rabbitmq
-      port: 15672
-    - subdomain: postgres
-      serviceName: postgres
-      port: 5432
+    # NOTE: redis (6379), kafka (9092), rabbitmq (5672), postgres (5432) are
+    # binary-protocol services and must NOT be exposed via HTTP ingress.
     - subdomain: gitops
       serviceName: gitops-service
       port: 8080
