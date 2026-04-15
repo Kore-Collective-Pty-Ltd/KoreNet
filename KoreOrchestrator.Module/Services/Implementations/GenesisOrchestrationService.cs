@@ -1807,16 +1807,15 @@ CorrelationId = request.CorrelationId,
                     var chainStatus = new ChainConnectivityStatus
                     {
                         ChainName = chain,
-                        ChainId = GetChainId(chain),
+                        ChainId = int.TryParse(GetChainId(chain), out var cid) ? cid : 0,
                         Connected = false,
                         BridgeActive = false
                     };
 
                     try
                     {
-                        var client = _httpClientFactory.CreateClient("KoreNetService");
-                        using var response = await client.GetAsync(
-                            $"https://api.korenet.cloud/api/v1/blockchain/{Uri.EscapeDataString(chain)}/status", cancellationToken);
+                        using var response = await _httpClient.GetAsync(
+                            $"/api/v1/blockchain/{Uri.EscapeDataString(chain)}/status", cancellationToken);
                         chainStatus.Connected = response.IsSuccessStatusCode;
                         chainStatus.BridgeActive = request.SyncBridges && response.IsSuccessStatusCode;
                         _logger.LogInformation("Chain {Chain} connectivity: {Connected}", chain, chainStatus.Connected);
