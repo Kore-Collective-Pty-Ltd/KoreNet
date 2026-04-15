@@ -760,7 +760,25 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
                 try
                 {
-                    var cycleRuns = await ExecuteParallelRunsAsync(request, parallelRuns, parallelRuns, ct);
+                    var cycleRequest = new OmegaOrchestrationRequest
+                    {
+                        RequestId = $"{request.RequestId}-cycle-{cycle}",
+                        KoreId = request.KoreId,
+                        CorrelationId = $"{request.CorrelationId}-cycle-{cycle}",
+                        Tier = request.Tier,
+                        EnableAllModuleIntegration = request.EnableAllModuleIntegration,
+                        EnableBlockchainIntegration = request.EnableBlockchainIntegration,
+                        EnableAIMLIntegration = request.EnableAIMLIntegration,
+                        EnablePersonaIntegration = request.EnablePersonaIntegration,
+                        EnablePortalIntegration = request.EnablePortalIntegration,
+                        EnableCronjobIntegration = request.EnableCronjobIntegration,
+                        EnableQuantumIntegration = request.EnableQuantumIntegration,
+                        EnableSentinelIntegration = request.EnableSentinelIntegration,
+                        EnableEscrowIntegration = request.EnableEscrowIntegration,
+                        EnableGlobalAuditIntegration = request.EnableGlobalAuditIntegration,
+                        EnableULLBroadcast = request.EnableULLBroadcast
+                    };
+                    var cycleRuns = await ExecuteParallelRunsAsync(cycleRequest, parallelRuns, parallelRuns, ct);
                     cycleResult.RunResults = cycleRuns;
                     cycleResult.SuccessfulRuns = cycleRuns.Count(r => r.Success);
                     cycleResult.FailedRuns = cycleRuns.Count(r => !r.Success);
@@ -867,7 +885,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var auditCorrelationId = $"master-audit-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
-            result.GlobalAudit = await ExecuteGlobalAuditIntegrationAsync(auditCorrelationId, ct);
+            result.GlobalAudit = await ExecuteGlobalAuditAsModelsResultAsync(auditCorrelationId, ct);
 
             // Phase 4: Fix-Everything Sweep
             _logger.LogInformation("[PHASE 4/5] Fix-Everything Sweep");
@@ -1414,6 +1432,26 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         result.Duration = stopwatch.Elapsed;
 
         return result;
+    }
+
+    private async Task<Models.GlobalAuditResult> ExecuteGlobalAuditAsModelsResultAsync(
+        string correlationId,
+        CancellationToken ct = default)
+    {
+        var audit = await ExecuteGlobalAuditIntegrationAsync(correlationId, ct);
+        return new Models.GlobalAuditResult
+        {
+            Success = audit.Status == "AUDIT_INTEGRATED",
+            AuditPassed = audit.IssuesFound == 0,
+            Status = audit.Status,
+            TotalAuditEntries = audit.ItemsAudited,
+            AuditSummary = $"Audit {audit.AuditId}: {audit.AuditType} - {audit.Status}",
+            AuditRecordsGenerated = audit.ItemsAudited,
+            QuantumAuditEnabled = true,
+            MultiversalAuditEnabled = true,
+            BlockchainAnchoringEnabled = true,
+            ImmutableTrailEnabled = true
+        };
     }
 
     private async Task<Models.ULLBroadcastResult> BroadcastToAllSystemsAsModelsResultAsync(
