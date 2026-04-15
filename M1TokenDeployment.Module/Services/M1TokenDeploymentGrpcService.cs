@@ -39,8 +39,8 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
         };
     }
 
-    public override async Task<VerifyContractResponse> VerifyContract(
-        VerifyContractRequest request, ServerCallContext context)
+    public override async Task<Protos.VerifyContractResponse> VerifyContract(
+        Protos.VerifyContractRequest request, ServerCallContext context)
     {
         var result = await _service.VerifyContractAsync(
             new Services.VerifyContractRequest(
@@ -48,7 +48,7 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
                 request.CompilerVersion, request.SourceCode),
             context.CancellationToken);
 
-        return new VerifyContractResponse
+        return new Protos.VerifyContractResponse
         {
             Success = result.Success,
             IsVerified = result.IsVerified,
@@ -57,8 +57,8 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
         };
     }
 
-    public override async Task<ConfigureMetadataResponse> ConfigureMetadata(
-        ConfigureMetadataRequest request, ServerCallContext context)
+    public override async Task<Protos.ConfigureMetadataResponse> ConfigureMetadata(
+        Protos.ConfigureMetadataRequest request, ServerCallContext context)
     {
         var uniswapParams = new Services.UniswapPoolParams(
             request.UniswapParams.TokenAAddress, request.UniswapParams.TokenASymbol,
@@ -74,7 +74,7 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
                 request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new ConfigureMetadataResponse
+        return new Protos.ConfigureMetadataResponse
         {
             Success = result.Success,
             MetadataId = result.MetadataId ?? "",
@@ -83,8 +83,8 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
         };
     }
 
-    public override async Task<CreateGnosisSafeResponse> CreateGnosisSafe(
-        CreateGnosisSafeRequest request, ServerCallContext context)
+    public override async Task<Protos.CreateGnosisSafeResponse> CreateGnosisSafe(
+        Protos.CreateGnosisSafeRequest request, ServerCallContext context)
     {
         var result = await _service.CreateGnosisSafeAsync(
             new Services.CreateGnosisSafeRequest(
@@ -93,7 +93,7 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
                 request.Network, request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new CreateGnosisSafeResponse
+        return new Protos.CreateGnosisSafeResponse
         {
             Success = result.Success,
             SafeAddress = result.SafeAddress ?? "",
@@ -104,8 +104,8 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
         };
     }
 
-    public override async Task<TransferOwnershipResponse> TransferOwnership(
-        TransferOwnershipRequest request, ServerCallContext context)
+    public override async Task<Protos.TransferOwnershipResponse> TransferOwnership(
+        Protos.TransferOwnershipRequest request, ServerCallContext context)
     {
         var result = await _service.TransferOwnershipAsync(
             new Services.TransferOwnershipRequest(
@@ -114,7 +114,7 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
                 request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new TransferOwnershipResponse
+        return new Protos.TransferOwnershipResponse
         {
             Success = result.Success,
             TxHash = result.TxHash ?? "",
@@ -144,8 +144,8 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
         };
     }
 
-    public override async Task<AddLiquidityResponse> AddLiquidity(
-        AddLiquidityRequest request, ServerCallContext context)
+    public override async Task<Protos.AddLiquidityResponse> AddLiquidity(
+        Protos.AddLiquidityRequest request, ServerCallContext context)
     {
         var result = await _service.AddLiquidityAsync(
             new Services.AddLiquidityRequest(
@@ -155,7 +155,7 @@ public class M1TokenDeploymentGrpcService : Protos.M1TokenDeploymentService.M1To
                 request.ProviderAddress, request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new AddLiquidityResponse
+        return new Protos.AddLiquidityResponse
         {
             Success = result.Success,
             TxHash = result.TxHash ?? "",

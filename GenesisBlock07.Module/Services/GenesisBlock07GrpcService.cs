@@ -17,8 +17,8 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
         _logger = logger;
     }
 
-    public override async Task<CreateGenesisBlockResponse> CreateGenesisBlock(
-        CreateGenesisBlockRequest request, ServerCallContext context)
+    public override async Task<Protos.CreateGenesisBlockResponse> CreateGenesisBlock(
+        Protos.CreateGenesisBlockRequest request, ServerCallContext context)
     {
         var metadata = request.Metadata.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
         var result = await _service.CreateGenesisBlockAsync(
@@ -28,7 +28,7 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
                 request.LickTimestamp, metadata),
             context.CancellationToken);
 
-        return new CreateGenesisBlockResponse
+        return new Protos.CreateGenesisBlockResponse
         {
             Success = result.Success,
             GenesisBlockHash = result.GenesisBlockHash ?? "",
@@ -99,8 +99,8 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
         return response;
     }
 
-    public override async Task<RegisterSignatoryResponse> RegisterSignatory(
-        RegisterSignatoryRequest request, ServerCallContext context)
+    public override async Task<Protos.RegisterSignatoryResponse> RegisterSignatory(
+        Protos.RegisterSignatoryRequest request, ServerCallContext context)
     {
         var result = await _service.RegisterSignatoryAsync(
             new Services.RegisterSignatoryRequest(
@@ -108,7 +108,7 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
                 request.PublicKey, request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new RegisterSignatoryResponse
+        return new Protos.RegisterSignatoryResponse
         {
             Success = result.Success,
             SignatoryId = result.SignatoryId ?? "",
@@ -117,8 +117,8 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
         };
     }
 
-    public override async Task<AuthorizeOperationResponse> AuthorizeOperation(
-        AuthorizeOperationRequest request, ServerCallContext context)
+    public override async Task<Protos.AuthorizeOperationResponse> AuthorizeOperation(
+        Protos.AuthorizeOperationRequest request, ServerCallContext context)
     {
         var result = await _service.AuthorizeOperationAsync(
             new Services.AuthorizeOperationRequest(
@@ -126,7 +126,7 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
                 request.SignatorySignatures.ToList(), request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new AuthorizeOperationResponse
+        return new Protos.AuthorizeOperationResponse
         {
             Success = result.Success,
             AuthorizationId = result.AuthorizationId ?? "",
@@ -154,8 +154,8 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
         };
     }
 
-    public override async Task<InitializeMoneySupplyLayerResponse> InitializeMoneySupplyLayer(
-        InitializeMoneySupplyLayerRequest request, ServerCallContext context)
+    public override async Task<Protos.InitializeMoneySupplyLayerResponse> InitializeMoneySupplyLayer(
+        Protos.InitializeMoneySupplyLayerRequest request, ServerCallContext context)
     {
         var result = await _service.InitializeMoneySupplyLayerAsync(
             new Services.InitializeMoneySupplyLayerRequest(
@@ -163,7 +163,7 @@ public class GenesisBlock07GrpcService : Protos.GenesisBlock07Service.GenesisBlo
                 request.Currency, request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
 
-        return new InitializeMoneySupplyLayerResponse
+        return new Protos.InitializeMoneySupplyLayerResponse
         {
             Success = result.Success,
             LayerId = result.LayerId ?? "",
