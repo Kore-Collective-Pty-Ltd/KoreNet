@@ -2,19 +2,22 @@
 """
 Send LINGLAN email with production LICK signature
 """
-import requests
-import json
 import base64
+import glob
 import hashlib
 import hmac
-import time
+import json
 import os
-import glob
+import time
+
+import requests
 
 # Get LICK key from Azure Key Vault (already retrieved)
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
 
 print("=" * 80)
 print("PRODUCTION LICK-SIGNED EMAIL TRANSMISSION")
@@ -149,9 +152,12 @@ try:
     print(f"\nHTTP Status: {response.status_code}")
 
     if response.status_code == 200:
-        if "dry_run" in result.get("message", "").lower() or "simulated" in result.get("message", "").lower():
-            # Dry run / simulated response detected — email was not actually sent
-            print(f"⚠️  Dry run or simulated response detected")
+        if (
+            "dry_run" in result.get("message", "").lower()
+            or "simulated" in result.get("message", "").lower()
+        ):
+            # Dry run response detected — email was not actually sent
+            print(f"⚠️  Dry run response detected")
             print(f"Response: {json.dumps(result, indent=2)}")
             print("\n💡 SMTP server not accessible, but email is LICK-signed and ready")
         else:

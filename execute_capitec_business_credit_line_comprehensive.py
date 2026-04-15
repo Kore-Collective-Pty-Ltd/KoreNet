@@ -23,26 +23,27 @@ Includes:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List
+
 import requests
-from datetime import datetime, timezone, timedelta
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from typing import Dict, Any, List
-import logging
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Configure logging
 logging.basicConfig(
@@ -285,7 +286,7 @@ class CapitecBusinessCreditLineOrchestrator:
         C# JsonSerializer escapes + as \u002B, < as \u003C, > as \u003E, etc.
         Python json.dumps with ensure_ascii=False does NOT escape these.
 
-        We need to simulate C# escaping behavior.
+        We need to replicate C# escaping behavior.
         """
         # Parse and re-serialize to match C# canonicalization
         try:
