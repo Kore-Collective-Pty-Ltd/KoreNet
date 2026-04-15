@@ -22,14 +22,14 @@ Create a default fully qualified app name.
 {{- end }}
 
 {{- define "settlement-clearing.labels" -}}
-helm.sh/chart: {{- include "settlement-clearing.name" . }}
-app.kubernetes.io/name: {{- include "settlement-clearing.name" . }}
+helm.sh/chart: {{ include "settlement-clearing.name" . }}
+app.kubernetes.io/name: {{ include "settlement-clearing.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{- define "settlement-clearing.selectorLabels" -}}
-app.kubernetes.io/name: {{- include "settlement-clearing.name" . }}
+app.kubernetes.io/name: {{ include "settlement-clearing.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
