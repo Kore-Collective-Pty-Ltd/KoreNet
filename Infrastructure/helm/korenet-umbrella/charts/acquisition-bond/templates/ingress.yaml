@@ -4,8 +4,7 @@ kind: Ingress
 metadata:
   name: {{ include "acquisition-bond.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "acquisition-bond.labels" . | nindent 4 }}
+  labels: {{ include "acquisition-bond.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -45,8 +44,7 @@ kind: Ingress
 metadata:
   name: {{ include "acquisition-bond.fullname" . }}-grpc
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "acquisition-bond.labels" . | nindent 4 }}
+  labels: {{ include "acquisition-bond.labels" . | nindent 4 }}
   {{- with .Values.grpcIngress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

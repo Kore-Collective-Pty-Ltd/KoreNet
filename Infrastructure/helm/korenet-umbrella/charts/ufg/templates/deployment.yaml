@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "ufg.fullname" . }}
-  labels:
-    {{- include "ufg.labels" . | nindent 4 }}
+  labels: {{ include "ufg.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "ufg.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "ufg.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "ufg.selectorLabels" . | nindent 8 }}
+      labels: {{ include "ufg.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:

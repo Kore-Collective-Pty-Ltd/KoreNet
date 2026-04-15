@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "kors-golive.fullname" . }}
-  labels:
-    {{- include "kors-golive.labels" . | nindent 4 }}
+  labels: {{ include "kors-golive.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "kors-golive.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "kors-golive.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "kors-golive.selectorLabels" . | nindent 8 }}
+      labels: {{ include "kors-golive.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

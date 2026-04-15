@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "cryptohost.fullname" . }}
-  labels:
-    {{- include "cryptohost.labels" . | nindent 4 }}
+  labels: {{ include "cryptohost.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "cryptohost.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "cryptohost.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "cryptohost.selectorLabels" . | nindent 8 }}
+      labels: {{ include "cryptohost.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

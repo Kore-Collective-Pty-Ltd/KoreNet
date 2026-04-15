@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "uma.fullname" . }}
-  labels:
-    {{- include "uma.labels" . | nindent 4 }}
+  labels: {{ include "uma.labels" . | nindent 4 }}
   {{- with .Values.service.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -19,5 +18,4 @@ spec:
       targetPort: grpc
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "uma.selectorLabels" . | nindent 4 }}
+  selector: {{ include "uma.selectorLabels" . | nindent 4 }}

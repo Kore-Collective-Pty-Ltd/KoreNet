@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "green-bonds.fullname" . }}
-  labels:
-    {{- include "green-bonds.labels" . | nindent 4 }}
+  labels: {{ include "green-bonds.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "green-bonds.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "green-bonds.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "green-bonds.selectorLabels" . | nindent 8 }}
+      labels: {{ include "green-bonds.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}

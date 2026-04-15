@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: bank-dashboard
-  labels:
-    {{- include "bank-dashboard.labels" . | nindent 4 }}
+  labels: {{ include "bank-dashboard.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "bank-dashboard.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "bank-dashboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "bank-dashboard.selectorLabels" . | nindent 8 }}
+      labels: {{ include "bank-dashboard.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       containers:
