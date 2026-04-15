@@ -1,0 +1,294 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+using Dapper;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// Generic entity REST API for fabric-data queries.
+    /// Provides GET/POST/PUT operations on fabric-data PostgreSQL tables.
+    /// Used by NostroReconSettlementOrchestrator and other services.
+    /// </summary>
+    [ApiController]
+    [Route("api/v1/entities")]
+    public class EntitiesController : ControllerBase
+    {
+        private readonly ILogger<EntitiesController> _logger;
+        private readonly string _connectionString;
+
+        // Whitelist of allowed entity types mapped to table names
+        private static readonly Dictionary<string, string> EntityTableMap = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nostro_account"] = "nostro_accounts",
+            ["nostro_transaction"] = "nostro_transactions",
+            ["nostro_ledger"] = "nostro_ledger",
+            ["nostro_payment_authorization"] = "nostro_payment_authorizations",
+            ["nostro_audit_log"] = "nostro_audit_logs",
+            ["settlement_batch"] = "settlement_transactions",
+            ["settlement_entry"] = "settlement_transactions",
+            ["settlement_position"] = "settlement_positions",
+            ["settlement_transaction"] = "settlement_transactions",
+            ["payment"] = "settlement_transactions",
+            ["transaction"] = "\"Transactions\"",
+            ["vault"] = "\"Vaults\"",
+            ["card_transaction"] = "card_transactions",
+            ["mirror_nostro_sync"] = "mirror_nostro_sync",
+        };
+
+        // Primary key column for each table
+        private static readonly Dictionary<string, string> EntityPkMap = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nostro_account"] = "nostro_account_id",
+            ["nostro_transaction"] = "transaction_id",
+            ["nostro_ledger"] = "id",
+            ["nostro_payment_authorization"] = "authorization_id",
+            ["settlement_batch"] = "id",
+            ["settlement_entry"] = "id",
+            ["settlement_position"] = "\"Id\"",
+            ["settlement_transaction"] = "id",
+            ["payment"] = "id",
+            ["transaction"] = "\"Id\"",
+            ["vault"] = "\"Id\"",
+            ["card_transaction"] = "id",
+            ["mirror_nostro_sync"] = "id",
+        };
+
+        public EntitiesController(ILogger<EntitiesController> logger, IConfiguration configuration)
+        {
+            _logger = logger;
+            _connectionString = configuration.GetConnectionString("FabricDb")
+                ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+                ?? throw new InvalidOperationException("No database connection string configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING.");
+        }
+
+        /// <summary>
+        /// Query entities by type with optional filtering.
+        /// </summary>
+        [HttpGet("{entityType}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetEntities(
+            string entityType,
+            [FromQuery] int limit = 100,
+            [FromQuery] string? status = null,
+            [FromQuery] string? currency = null,
+            [FromQuery] string? bank_id = null,
+            [FromQuery] string? batch_id = null,
+            [FromQuery] string? from = null)
+        {
+            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+            {
+                return NotFound(new { error = $"Unknown entity type: {entityType}" });
+            }
+
+            try
+            {
+                await using var conn = new NpgsqlConnection(_connectionString);
+                await conn.OpenAsync();
+
+                var conditions = new List<string>();
+                var parameters = new DynamicParameters();
+
+                if (!string.IsNullOrEmpty(status))
+                {
+                    conditions.Add("status = @status");
+                    parameters.Add("status", status);
+                }
+                if (!string.IsNullOrEmpty(currency))
+                {
+                    conditions.Add("currency = @currency");
+                    parameters.Add("currency", currency);
+                }
+                if (!string.IsNullOrEmpty(bank_id))
+                {
+                    conditions.Add("bank_name = @bank_id");
+                    parameters.Add("bank_id", bank_id);
+                }
+                if (!string.IsNullOrEmpty(batch_id))
+                {
+                    conditions.Add("settlement_reference = @batch_id");
+                    parameters.Add("batch_id", batch_id);
+                }
+                if (!string.IsNullOrEmpty(from) && DateTime.TryParse(from, out var fromDate))
+                {
+                    conditions.Add("created_at >= @from_date");
+                    parameters.Add("from_date", fromDate);
+                }
+
+                parameters.Add("limit", limit);
+
+                var whereClause = conditions.Count > 0
+                    ? "WHERE " + string.Join(" AND ", conditions)
+                    : "";
+
+                var sql = $"SELECT * FROM {tableName} {whereClause} ORDER BY created_at DESC LIMIT @limit";
+
+                var results = (await conn.QueryAsync(sql, parameters)).ToList();
+
+                // Map column names to match what the orchestrator expects
+                var mapped = results.Select(r => MapEntityRow(entityType, (IDictionary<string, object>)r)).ToList();
+
+                _logger.LogInformation("Entities query: {Type} returned {Count} results", entityType, mapped.Count);
+                return Ok(mapped);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to query entities of type {EntityType}", entityType);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Get a single entity by type and ID.
+        /// </summary>
+        [HttpGet("{entityType}/{entityId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetEntity(string entityType, string entityId)
+        {
+            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+                return NotFound(new { error = $"Unknown entity type: {entityType}" });
+
+            if (!EntityPkMap.TryGetValue(entityType, out var pkColumn))
+                return NotFound(new { error = $"No primary key mapping for: {entityType}" });
+
+            try
+            {
+                await using var conn = new NpgsqlConnection(_connectionString);
+                await conn.OpenAsync();
+
+                var sql = $"SELECT * FROM {tableName} WHERE {pkColumn} = @id LIMIT 1";
+                var result = await conn.QueryFirstOrDefaultAsync(sql, new { id = entityId });
+
+                if (result == null)
+                    return NotFound(new { error = $"{entityType} {entityId} not found" });
+
+                var mapped = MapEntityRow(entityType, (IDictionary<string, object>)result);
+                return Ok(mapped);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get entity {EntityType}/{EntityId}", entityType, entityId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Create a new entity (generic upsert).
+        /// </summary>
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateEntity([FromBody] Dictionary<string, object> payload)
+        {
+            var entityType = payload.GetValueOrDefault("entity_type")?.ToString();
+            if (string.IsNullOrEmpty(entityType) || !EntityTableMap.TryGetValue(entityType, out var tableName))
+            {
+                return BadRequest(new { error = "Missing or invalid entity_type" });
+            }
+
+            try
+            {
+                // Remove meta fields
+                var data = payload
+                    .Where(kv => kv.Key != "entity_type" && kv.Key != "_batch_id" && kv.Key != "_batch_status")
+                    .ToDictionary(kv => kv.Key, kv => kv.Value);
+
+                await using var conn = new NpgsqlConnection(_connectionString);
+                await conn.OpenAsync();
+
+                var columns = string.Join(", ", data.Keys);
+                var paramNames = string.Join(", ", data.Keys.Select(k => $"@{k}"));
+                var sql = $"INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) ON CONFLICT DO NOTHING";
+
+                var parameters = new DynamicParameters();
+                foreach (var kv in data)
+                    parameters.Add(kv.Key, kv.Value?.ToString());
+
+                await conn.ExecuteAsync(sql, parameters);
+
+                _logger.LogInformation("Created entity {EntityType}", entityType);
+                return Ok(new { success = true, entity_type = entityType });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create entity");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Update an existing entity.
+        /// </summary>
+        [HttpPut("{entityType}/{entityId}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> UpdateEntity(
+            string entityType, string entityId, [FromBody] Dictionary<string, object> payload)
+        {
+            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+                return NotFound(new { error = $"Unknown entity type: {entityType}" });
+            if (!EntityPkMap.TryGetValue(entityType, out var pkColumn))
+                return NotFound(new { error = $"No primary key mapping for: {entityType}" });
+
+            try
+            {
+                var data = payload
+                    .Where(kv => kv.Key != "entity_type" && kv.Key != "entity_id")
+                    .ToDictionary(kv => kv.Key, kv => kv.Value);
+
+                await using var conn = new NpgsqlConnection(_connectionString);
+                await conn.OpenAsync();
+
+                var setClauses = string.Join(", ", data.Keys.Select(k => $"{k} = @{k}"));
+                var sql = $"UPDATE {tableName} SET {setClauses} WHERE {pkColumn} = @_pk_id";
+
+                var parameters = new DynamicParameters();
+                foreach (var kv in data)
+                    parameters.Add(kv.Key, kv.Value?.ToString());
+                parameters.Add("_pk_id", entityId);
+
+                var rows = await conn.ExecuteAsync(sql, parameters);
+
+                return Ok(new { success = rows > 0, updated = rows });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to update entity {EntityType}/{EntityId}", entityType, entityId);
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Map raw DB row to the field names the orchestrator expects.
+        /// </summary>
+        private static Dictionary<string, object?> MapEntityRow(string entityType, IDictionary<string, object> row)
+        {
+            var mapped = new Dictionary<string, object?>();
+            foreach (var kv in row)
+            {
+                mapped[kv.Key] = kv.Value == DBNull.Value ? null : kv.Value;
+            }
+
+            // Add aliases the orchestrator expects
+            if (entityType == "nostro_account")
+            {
+                mapped["nostro_id"] = mapped.GetValueOrDefault("nostro_account_id");
+                mapped["bank_id"] = mapped.GetValueOrDefault("bank_name");
+                mapped["balance"] = mapped.GetValueOrDefault("current_balance");
+                mapped["correspondent_bank_id"] = mapped.GetValueOrDefault("intermediary_bank");
+            }
+            else if (entityType == "payment" || entityType == "settlement_entry" || entityType == "settlement_batch")
+            {
+                mapped["transaction_id"] = mapped.GetValueOrDefault("payment_id");
+                mapped["batch_id"] = mapped.GetValueOrDefault("settlement_reference");
+                mapped["entity_id"] = mapped.GetValueOrDefault("id");
+                mapped["current_state"] = mapped.GetValueOrDefault("status");
+            }
+
+            return mapped;
+        }
+    }
+}
