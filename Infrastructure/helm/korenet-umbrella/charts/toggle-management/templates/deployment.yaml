@@ -1,20 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{- include "toggle-management.fullname" . }}
-  labels:
-    {{- include "toggle-management.labels" . | nindent 4 }}
+  name: {{ include "toggle-management.fullname" . }}
+  labels: {{ include "toggle-management.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "toggle-management.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "toggle-management.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "toggle-management.selectorLabels" . | nindent 8 }}
+      labels: {{ include "toggle-management.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

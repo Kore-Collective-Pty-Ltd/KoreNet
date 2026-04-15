@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "network-token-service.fullname" . }}
-  labels:
-    {{- include "network-token-service.labels" . | nindent 4 }}
+  labels: {{ include "network-token-service.labels" . | nindent 4 }}
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "network-token-service.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "network-token-service.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "network-token-service.selectorLabels" . | nindent 8 }}
+      labels: {{ include "network-token-service.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
     spec:

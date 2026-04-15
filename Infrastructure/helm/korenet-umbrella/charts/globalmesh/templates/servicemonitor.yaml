@@ -3,12 +3,10 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "globalmesh.fullname" . }}
-  labels:
-    {{- include "globalmesh.labels" . | nindent 4 }}
+  labels: {{ include "globalmesh.labels" . | nindent 4 }}
 spec:
   selector:
-    matchLabels:
-      {{- include "globalmesh.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "globalmesh.selectorLabels" . | nindent 6 }}
   endpoints:
   - port: metrics
     interval: 30s

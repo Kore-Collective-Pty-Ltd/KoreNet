@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "form-43-101.fullname" . }}
-  labels:
-    {{- include "form-43-101.labels" . | nindent 4 }}
+  labels: {{ include "form-43-101.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

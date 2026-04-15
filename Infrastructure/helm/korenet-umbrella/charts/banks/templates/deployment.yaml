@@ -1,20 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{- include "banks.fullname" . }}
-  labels:
-    {{- include "banks.labels" . | nindent 4 }}
+  name: {{ include "banks.fullname" . }}
+  labels: {{ include "banks.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "banks.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "banks.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "banks.selectorLabels" . | nindent 8 }}
+      labels: {{ include "banks.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

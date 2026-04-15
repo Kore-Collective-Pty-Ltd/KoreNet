@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "diamond-certification.fullname" . }}
-  labels:
-    {{- include "diamond-certification.labels" . | nindent 4 }}
+  labels: {{ include "diamond-certification.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "diamond-certification.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "diamond-certification.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "diamond-certification.selectorLabels" . | nindent 8 }}
+      labels: {{ include "diamond-certification.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}

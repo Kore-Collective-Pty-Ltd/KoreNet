@@ -1,20 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{- include "unified-account-view.fullname" . }}
-  labels:
-    {{- include "unified-account-view.labels" . | nindent 4 }}
+  name: {{ include "unified-account-view.fullname" . }}
+  labels: {{ include "unified-account-view.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "unified-account-view.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "unified-account-view.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "unified-account-view.selectorLabels" . | nindent 8 }}
+      labels: {{ include "unified-account-view.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

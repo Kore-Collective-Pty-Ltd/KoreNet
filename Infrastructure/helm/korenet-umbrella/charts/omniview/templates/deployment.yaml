@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "omniview.fullname" . }}
-  labels:
-    {{- include "omniview.labels" . | nindent 4 }}
+  labels: {{ include "omniview.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "omniview.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "omniview.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "omniview.selectorLabels" . | nindent 8 }}
+      labels: {{ include "omniview.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

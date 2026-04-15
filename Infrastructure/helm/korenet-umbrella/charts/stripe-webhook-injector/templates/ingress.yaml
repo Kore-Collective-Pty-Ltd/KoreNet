@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "stripe-webhook-injector.fullname" . }}
-  labels:
-    {{- include "stripe-webhook-injector.labels" . | nindent 4 }}
+  labels: {{ include "stripe-webhook-injector.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

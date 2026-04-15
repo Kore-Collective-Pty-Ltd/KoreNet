@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "spot-commodity-exchange.fullname" . }}
-  labels:
-    {{- include "spot-commodity-exchange.labels" . | nindent 4 }}
+  labels: {{ include "spot-commodity-exchange.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

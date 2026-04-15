@@ -21,14 +21,28 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "chain-deployment.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
 {{- define "chain-deployment.labels" -}}
-helm.sh/chart: {{ include "chain-deployment.name" . }}
-app.kubernetes.io/name: {{ include "chain-deployment.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+helm.sh/chart: {{ include "chain-deployment.chart" . }}
+{{ include "chain-deployment.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
+{{/*
+Selector labels
+*/}}
 {{- define "chain-deployment.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "chain-deployment.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

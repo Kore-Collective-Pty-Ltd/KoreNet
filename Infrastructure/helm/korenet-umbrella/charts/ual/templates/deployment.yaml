@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "ual.fullname" . }}
-  labels:
-    {{- include "ual.labels" . | nindent 4 }}
+  labels: {{ include "ual.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "ual.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "ual.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "ual.selectorLabels" . | nindent 8 }}
+      labels: {{ include "ual.selectorLabels" . | nindent 8 }}
     spec:
       {{- if .Values.serviceAccount.create }}
       serviceAccountName: {{ include "ual.serviceAccountName" . }}
