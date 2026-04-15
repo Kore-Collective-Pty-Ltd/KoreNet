@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text;
 using Common.Fabric.Auth;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace KoreOrchestrator.Module.Services.Implementations;
@@ -23,16 +24,23 @@ public class ServiceJwtTokenHandler : DelegatingHandler
     private string? _cachedToken;
     private DateTime _tokenExpiry = DateTime.MinValue;
 
-    public ServiceJwtTokenHandler()
+    public ServiceJwtTokenHandler(IOptions<JwtValidationOptions> jwtOptions)
     {
+        var opts = jwtOptions.Value;
+        // Use the same secret resolution chain as inbound JWT validation
+        // (JwtValidationOptions.CreateTokenValidationParameters) to ensure
+        // outgoing tokens are signed with the same key that the receiving
+        // API validates against. This includes the IConfiguration-backed
+        // SecretKey property, not just environment variables.
         _jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                      ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
                      ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
                      ?? Environment.GetEnvironmentVariable("JWT_SECRET")
                      ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                     ?? (string.IsNullOrEmpty(opts.SecretKey) ? null : opts.SecretKey)
                      ?? JwtValidationOptions.DefaultSecretKey;
-        _issuer = "korenet.cloud";
-        _audience = "api.korenet.cloud";
+        _issuer = opts.Issuer;
+        _audience = opts.Audience;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(
