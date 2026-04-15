@@ -5,7 +5,6 @@ Requires: API Key, Secret Key from Moody's Analytics
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import hmac
 import json
@@ -157,7 +156,7 @@ class MoodysRatingsConnect:
             self.BASE_URL = "https://api-sandbox.moodys.com/research/v2"
 
         self._session = requests.Session()
-        self._session.auth = HTTPBasicAuth(self.api_key, self.api_secret)
+        self._session.auth = HTTPBasicAuth(self.api_key or "", self.api_secret or "")
         self._session.headers.update(
             {
                 "Content-Type": "application/json",

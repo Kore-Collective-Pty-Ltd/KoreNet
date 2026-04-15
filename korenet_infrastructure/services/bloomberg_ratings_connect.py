@@ -5,7 +5,6 @@ Requires: Bloomberg B-PIPE credentials or Data License API Key
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import hmac
 import json
@@ -16,7 +15,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
-from requests.auth import HTTPBasicAuth
 
 # ─── Bloomberg Composite Rating ──────────────────────────────────────────────
 # Bloomberg produces a composite rating by combining S&P, Moody's, and Fitch

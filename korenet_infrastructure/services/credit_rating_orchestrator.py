@@ -11,20 +11,16 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from korenet_infrastructure.services.bloomberg_ratings_connect import (
-    BloombergRating,
     BloombergRatingsConnect,
 )
 from korenet_infrastructure.services.fitch_ratings_connect import (
-    FitchRating,
     FitchRatingsConnect,
 )
 from korenet_infrastructure.services.moodys_ratings_connect import (
     MOODYS_TO_SP_MAP,
-    MoodysRating,
     MoodysRatingsConnect,
 )
 from korenet_infrastructure.services.sp_global_ratings_connect import (
-    SPGlobalRating,
     SPGlobalRatingsConnect,
 )
 
@@ -156,11 +152,17 @@ class CreditRatingOrchestrator:
     - Rating comparison and equivalence mapping
     """
 
-    def __init__(self) -> None:
-        self._sp_client = SPGlobalRatingsConnect()
-        self._moodys_client = MoodysRatingsConnect()
-        self._fitch_client = FitchRatingsConnect()
-        self._bloomberg_client = BloombergRatingsConnect()
+    def __init__(
+        self,
+        sp_client: Optional[SPGlobalRatingsConnect] = None,
+        moodys_client: Optional[MoodysRatingsConnect] = None,
+        fitch_client: Optional[FitchRatingsConnect] = None,
+        bloomberg_client: Optional[BloombergRatingsConnect] = None,
+    ) -> None:
+        self._sp_client = sp_client or SPGlobalRatingsConnect()
+        self._moodys_client = moodys_client or MoodysRatingsConnect()
+        self._fitch_client = fitch_client or FitchRatingsConnect()
+        self._bloomberg_client = bloomberg_client or BloombergRatingsConnect()
         self._korenet_profile: Optional[KoreNetCreditProfile] = None
         self._initialized_at = datetime.now(timezone.utc).isoformat()
 
