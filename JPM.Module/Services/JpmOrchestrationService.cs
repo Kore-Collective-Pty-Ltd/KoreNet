@@ -457,6 +457,10 @@ namespace JPM.Module.Services
                             return result;
                         }
                     }
+                    else
+                    {
+                        response.EnsureSuccessStatusCode();
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -703,6 +707,10 @@ namespace JPM.Module.Services
                         return result;
                     }
                 }
+                else
+                {
+                    response.EnsureSuccessStatusCode();
+                }
             }
             catch (Exception ex)
             {
@@ -732,6 +740,10 @@ namespace JPM.Module.Services
                     {
                         return result;
                     }
+                }
+                else
+                {
+                    response.EnsureSuccessStatusCode();
                 }
             }
             catch (Exception ex)
@@ -763,6 +775,10 @@ namespace JPM.Module.Services
                         return result;
                     }
                 }
+                else
+                {
+                    response.EnsureSuccessStatusCode();
+                }
             }
             catch (Exception ex)
             {
@@ -792,6 +808,10 @@ namespace JPM.Module.Services
                     {
                         return result;
                     }
+                }
+                else
+                {
+                    response.EnsureSuccessStatusCode();
                 }
             }
             catch (Exception ex)
