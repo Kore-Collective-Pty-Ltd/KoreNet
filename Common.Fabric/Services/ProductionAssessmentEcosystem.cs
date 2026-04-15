@@ -599,7 +599,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         var handshakeId = $"QH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
         _logger.LogInformation("[ProductionAssessmentEcosystem] Quantum Handshake {Id} for operation {Op}", handshakeId, operationId);
         int totalNodes = 10, threshold = 7, acks = 0;
-        var nodeResults = new List<string>();
+        var nodeResults = new ConcurrentBag<string>();
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var tasks = Enumerable.Range(1, totalNodes).Select(async nodeIdx =>
         {
@@ -618,7 +618,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         await Task.WhenAll(tasks);
         bool thresholdMet = acks >= threshold;
         var sig = _lickSigner.Sign($"QUANTUM_HANDSHAKE:{handshakeId}:{operationId}:{acks}/{totalNodes}", DateTime.UtcNow.Ticks);
-        return new QuantumHandshakeResult(handshakeId, operationId, acks, totalNodes, threshold, thresholdMet, DateTime.UtcNow, sig, nodeResults);
+        return new QuantumHandshakeResult(handshakeId, operationId, acks, totalNodes, threshold, thresholdMet, DateTime.UtcNow, sig, nodeResults.ToList());
     }
 
     private async Task<TransactionStoreQueryResult> QueryTransactionStoreAsync(string entityId, CancellationToken ct)
