@@ -4,7 +4,7 @@ KoreNet Pipeline Endpoints - FULL PRODUCTION IMPLEMENTATION
 Handles all orchestration pipeline routes for the 15-step Visa Direct load flow
 with complete LICK authentication (7 variants), UV verification (4 modes),
 Quantum Handshake, Passport, Genesis, Global validators, OmniVision 360-degree
-monitoring, parallel-40 execution engine, repeat-5 resilience, production Visa
+monitoring, parallel-30 execution engine, repeat-3 resilience, production Visa
 Direct OCT integration with quantum handshake auth, persistent Redis card balance
 tracking (Azure Redis Cache), and full ecosystem cross-integration with all
 18 ULL broadcast targets.
@@ -821,7 +821,7 @@ def run_global_audit(
 
 
 # ===============------------------------------------------------------------
-# PARALLEL-40 EXECUTION ENGINE
+# PARALLEL-30 EXECUTION ENGINE
 # ===============------------------------------------------------------------
 
 
@@ -870,7 +870,7 @@ async def parallel_execute(
 
 
 # ===============------------------------------------------------------------
-# REPEAT-5 RESILIENCE WRAPPER
+# REPEAT-3 RESILIENCE WRAPPER
 # ===============------------------------------------------------------------
 
 
@@ -894,7 +894,7 @@ async def with_repeat5_resilience(
             }
         except Exception as exc:
             logger.warning(
-                "[REPEAT-5] %s attempt %d/%d failed: %s",
+                "[REPEAT-3] %s attempt %d/%d failed: %s",
                 operation_name,
                 attempt,
                 REPEAT_RESILIENCE,
@@ -1795,7 +1795,7 @@ async def visa_direct_push_funds(
     x_sentinel_trace: Optional[str] = Header(None),
 ):
     """Execute Visa Direct Push Funds (OCT). Production Visa Direct with quantum handshake,
-    passport, all LICK 7, all UV 4, omnivision auth, parallel-40 audit, repeat-5 resilience,
+    passport, all LICK 7, all UV 4, omnivision auth, parallel-30 audit, repeat-3 resilience,
     persistent Redis card balance tracking."""
     session_id = request.get("sessionId", "")
     transfer_id = request.get("transferId", _id("VD"))
