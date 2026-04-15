@@ -23,13 +23,13 @@ info:
   version: 2024.1
   contact:
     name: KoreNow Support
-    url: https://korenow.com/support
-    email: support@korenow.com
+    url: https://korenow.korenet.cloud/support
+    email: support@korenow.korenet.cloud
 
 servers:
-  - url: https://api.korenow.com/v1
+  - url: https://api.korenow.korenet.cloud/v1
     description: Production server
-  - url: https://staging.korenow.com/v1
+  - url: https://staging.korenow.korenet.cloud/v1
     description: Staging server
 
 security:

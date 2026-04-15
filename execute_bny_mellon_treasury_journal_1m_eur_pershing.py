@@ -788,7 +788,7 @@ def generate_remittance_advice():
     # Contact
     add_section_header(doc, "CONTACT")
     add_body_text(doc, f"Treasury Operations: {ENTITY_CONFIG['ceo']}")
-    add_body_text(doc, f"Email: treasury@korecollective.com")
+    add_body_text(doc, f"Email: treasury@korecollective.korenet.cloud")
     
     doc.add_paragraph()
     
