@@ -87,8 +87,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _omegaOrchestrator = omegaOrchestrator;
-        _httpClient = httpClientFactory.CreateClient("KoreNet");
-        _httpClient.BaseAddress = new Uri(Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud");
+        _httpClient = httpClientFactory.CreateClient("KoreNetService");
         _httpClient.Timeout = TimeSpan.FromMinutes(5);
     }
 
