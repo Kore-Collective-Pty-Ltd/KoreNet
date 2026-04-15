@@ -19,7 +19,6 @@ public class UnifiedAccountViewKmaUmaIntegration : IUnifiedAccountViewKmaUmaInte
     private readonly IUMAIntegrationService _umaIntegrationService;
     private readonly IConfiguration _configuration;
     private readonly HttpClient _kmaHttpClient;
-    private readonly HttpClient _umaHttpClient;
     private readonly string _kmaEndpoint;
     private readonly string _umaEndpoint;
 
@@ -35,7 +34,6 @@ public class UnifiedAccountViewKmaUmaIntegration : IUnifiedAccountViewKmaUmaInte
         _umaIntegrationService = umaIntegrationService;
         _configuration = configuration;
         _kmaHttpClient = httpClientFactory.CreateClient("KMA");
-        _umaHttpClient = httpClientFactory.CreateClient("UMA");
         _kmaEndpoint = configuration["KMA:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("KMA_API_ENDPOINT") ?? "https://kma.korenet.cloud/api/v1";
         _umaEndpoint = configuration["UMA:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("UMA_API_ENDPOINT") ?? "https://uma.korenet.cloud/api/v1";
     }
@@ -50,7 +48,11 @@ public class UnifiedAccountViewKmaUmaIntegration : IUnifiedAccountViewKmaUmaInte
             var response = await _kmaHttpClient.GetAsync($"{_kmaEndpoint}/addresses/resolve?address={Uri.EscapeDataString(kmaAddress)}", ct);
             response.EnsureSuccessStatusCode();
             var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
-            var currencies = new List<string> { "USD", "EUR", "ZAR", "BTC", "ETH", "USDT", "USDC" };
+            var currencies = new List<string>();
+            if (data.TryGetValue("supported_currencies", out var curObj) && curObj is System.Text.Json.JsonElement curEl && curEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+                currencies = curEl.EnumerateArray().Select(e => e.GetString() ?? "").Where(s => s.Length > 0).ToList();
+            if (currencies.Count == 0)
+                currencies = new List<string> { "USD", "EUR", "ZAR", "BTC", "ETH", "USDT", "USDC" };
             var result = new KmaAddressResolutionResult(
                 true, kmaAddress,
                 data.GetValueOrDefault("kore_id")?.ToString(),
@@ -160,7 +162,7 @@ public class UnifiedAccountViewKmaUmaIntegration : IUnifiedAccountViewKmaUmaInte
 
     public async Task<KmaUmaPaymentResult> RoutePaymentViaKmaAsync(KmaUmaPaymentRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("UnifiedAccountView: Routing payment via KMA {Amount} {Currency} {Sender}->[{Receiver}",
+        _logger.LogInformation("UnifiedAccountView: Routing payment via KMA {Amount} {Currency} {Sender}->{Receiver}",
             request.Amount, request.Currency, request.SenderAddress, request.ReceiverAddress);
         try
         {
