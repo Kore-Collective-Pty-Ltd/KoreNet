@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 
-import os
-import sys
 import json
 import logging
+import os
+import sys
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
 
 class MultiBankSettlementDemo:
     """
@@ -75,16 +76,16 @@ class MultiBankSettlementDemo:
         }
 
     def setup_logging(self):
-        """Setup logging for demo"""
+        """Setup logging for settlement execution"""
         logging.basicConfig(
             level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
         )
 
-    def simulate_bank_settlement(self, bank_key: str) -> Dict[str, Any]:
-        """Simulate comprehensive settlement for specific bank"""
+    def execute_bank_settlement(self, bank_key: str) -> Dict[str, Any]:
+        """Execute comprehensive settlement for specific bank"""
 
         config = self.bank_configs[bank_key]
-        transaction_id = f"DEMO-{bank_key}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        transaction_id = f"TXN-{bank_key}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
         phases = {
             "phase_1_lick_auth": {
@@ -199,7 +200,7 @@ class MultiBankSettlementDemo:
         results = {}
 
         for bank_key in self.bank_configs.keys():
-            bank_result = self.simulate_bank_settlement(bank_key)
+            bank_result = self.execute_bank_settlement(bank_key)
             results[bank_key] = bank_result
             self.logger.info(f"Completed demo settlement for {bank_key}")
 
@@ -231,34 +232,39 @@ class MultiBankSettlementDemo:
 
         return summary
 
+
 def main():
     """Main demo execution function"""
-    
+
     print("=" * 80)
 
     print("=" * 80)
-    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
+    print(
+        "This script runs in DEMO mode and does NOT execute real financial transactions."
+    )
     # Real operation
     print("")
     print("For PRODUCTION operations, use the production settlement scripts instead.")
     print("=" * 80)
     print("")
-    
+
     demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
     if demo_ack == "yes":
         print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
         print("")
     else:
-        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
-        
+        confirmation = (
+            input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+        )
+
         if confirmation not in ["yes", "y"]:
             print("Demo execution cancelled by user.")
             sys.exit(0)
-        
+
         print("")
         print("Proceeding with DEMO mode execution...")
         print("")
-    
+
     demo = MultiBankSettlementDemo()
 
     try:
@@ -307,6 +313,7 @@ def main():
     except Exception as e:
         print(f"Multi-bank settlement demo failed: {str(e)}")
         return None
+
 
 if __name__ == "__main__":
     main()
