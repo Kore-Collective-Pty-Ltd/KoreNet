@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korechain-listener.fullname" . }}
-  labels:
-    {{- include "korechain-listener.labels" . | nindent 4 }}
+  labels: {{ include "korechain-listener.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "korechain-listener.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korechain-listener.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "korechain-listener.selectorLabels" . | nindent 8 }}
+      labels: {{ include "korechain-listener.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

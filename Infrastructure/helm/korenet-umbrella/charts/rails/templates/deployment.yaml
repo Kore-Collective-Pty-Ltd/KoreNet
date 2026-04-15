@@ -1,20 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{- include "rails.fullname" . }}
-  labels:
-    {{- include "rails.labels" . | nindent 4 }}
+  name: {{ include "rails.fullname" . }}
+  labels: {{ include "rails.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "rails.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "rails.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "rails.selectorLabels" . | nindent 8 }}
+      labels: {{ include "rails.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

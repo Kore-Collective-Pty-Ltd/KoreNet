@@ -4,8 +4,7 @@ kind: Role
 metadata:
   name: {{ include "lick.fullname" . }}-autofix
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "lick.labels" . | nindent 4 }}
+  labels: {{ include "lick.labels" . | nindent 4 }}
     component: auto-recovery
 rules:
 - apiGroups: ["apps"]

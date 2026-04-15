@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: sentinel-dashboard
-  labels:
-    {{- include "sentinel-dashboard.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-dashboard.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "sentinel-dashboard.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sentinel-dashboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "sentinel-dashboard.selectorLabels" . | nindent 8 }}
+      labels: {{ include "sentinel-dashboard.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       containers:

@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "koreone-card-issuance.fullname" . }}
-  labels:
-    {{- include "koreone-card-issuance.labels" . | nindent 4 }}
+  labels: {{ include "koreone-card-issuance.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "koreone-card-issuance.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "koreone-card-issuance.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-      labels:
-        {{- include "koreone-card-issuance.selectorLabels" . | nindent 8 }}
+      labels: {{ include "koreone-card-issuance.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

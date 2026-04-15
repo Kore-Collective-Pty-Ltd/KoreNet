@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "revolut.fullname" . }}
-  labels:
-    {{- include "revolut.labels" . | nindent 4 }}
+  labels: {{ include "revolut.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "revolut.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "revolut.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "revolut.selectorLabels" . | nindent 8 }}
+      labels: {{ include "revolut.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
