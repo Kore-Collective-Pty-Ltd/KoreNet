@@ -22,7 +22,7 @@ namespace KoreNet.API.Controllers
     [Route("api/portal")]
     public partial class GenesisCelestialPortalController : ControllerBase
     {
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 30;
         private readonly ILogger<GenesisCelestialPortalController> _logger;
         private readonly IGenesisCelestialPortalIntegrationService _portalIntegrationService;
         private readonly ICelestialQuantumOrchestrator _celestialOrchestrator;

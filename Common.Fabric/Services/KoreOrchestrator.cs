@@ -40,7 +40,7 @@ public class KoreOrchestrator : IKoreOrchestrator
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<KoreOrchestrator> _logger;
     private const string VERSION = "7.7.7";
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 30;
 
     private static readonly Dictionary<string, string> KoreCoreServiceEndpoints = new()
     {
