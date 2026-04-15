@@ -52,7 +52,7 @@ public class GlobalCorrespondentAccountOrchestrator : IGlobalCorrespondentAccoun
 {
     private readonly ILogger<GlobalCorrespondentAccountOrchestrator> _logger;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 30;
     private const string VERSION = "7.7.7";
 
     private static readonly Dictionary<string, string> CorrespondentServiceEndpoints = new()
