@@ -54,7 +54,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 {
     private readonly ILogger<ApexSovereignOrchestrator> _logger;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 30;
     
     // Service endpoint mappings for real cluster services
     private static readonly Dictionary<string, string> TreasuryServiceEndpoints = new()

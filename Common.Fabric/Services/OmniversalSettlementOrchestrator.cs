@@ -47,7 +47,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     private readonly IMilitarySovereignOrchestrator _militaryOrchestrator;
     private readonly IPriorityServiceOrchestrator _priorityOrchestrator;
 
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 30;
     private const string VERSION = "7.7.7";
 
     // 6-Layer Settlement Architecture
