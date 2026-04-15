@@ -35,7 +35,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
     public async Task<CorridorResult> CreateCorridorAsync(CreateCorridorRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Corridor: Creating corridor {Name} {Src}->{Dst} rail={Rail}", request.Name, request.SourceCountry, request.DestinationCountry, request.RailType);
-        var corridorId = GenerateKoreId("CORR");
+        var corridorId = GenerateKoreId("CRDR");
         var payload = new { entity_type = "payment_corridor", entity_id = corridorId, data = new { corridor_id = corridorId, name = request.Name, source_country = request.SourceCountry, destination_country = request.DestinationCountry, currency = request.Currency, rail_type = request.RailType, fee_config = request.FeeConfig, sla_config = request.SlaConfig, metadata = request.Metadata, status = "Active", created_at = DateTime.UtcNow.ToString("O") } };
         var response = await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", payload, ct);
         response.EnsureSuccessStatusCode();
@@ -117,12 +117,12 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
         response.EnsureSuccessStatusCode();
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
         var feeRate = 0.001m;
-        if (d.TryGetValue("fee_config", out var fcObj) && fcObj is System.Text.Json.JsonElement fcEl)
+        if (d.TryGetValue("fee_config", out var fcObj) && fcObj is System.Text.Json.JsonElement fcEl && fcEl.ValueKind == System.Text.Json.JsonValueKind.Object)
         {
             if (fcEl.TryGetProperty("rate", out var rateEl) && decimal.TryParse(rateEl.ToString(), out var parsedRate))
                 feeRate = parsedRate;
         }
-        var feeType = d.TryGetValue("fee_config", out var ftObj) && ftObj is System.Text.Json.JsonElement ftEl && ftEl.TryGetProperty("type", out var typeEl) ? typeEl.GetString() ?? "percentage" : "percentage";
+        var feeType = d.TryGetValue("fee_config", out var ftObj) && ftObj is System.Text.Json.JsonElement ftEl && ftEl.ValueKind == System.Text.Json.JsonValueKind.Object && ftEl.TryGetProperty("type", out var typeEl) ? typeEl.GetString() ?? "percentage" : "percentage";
         var fee = feeType == "flat" ? feeRate : amount * feeRate;
         return new FeeResult(true, corridorId, fee, currency, feeType, null);
     }
