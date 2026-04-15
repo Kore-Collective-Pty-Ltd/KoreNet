@@ -1,0 +1,18 @@
+apiVersion: v2
+name: exchangeliquidity
+description: KoreNet Exchange Liquidity Integration - Kraken/Bybit USDT/BTC/ETH Operations
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - exchange
+  - liquidity
+  - kraken
+  - bybit
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud
