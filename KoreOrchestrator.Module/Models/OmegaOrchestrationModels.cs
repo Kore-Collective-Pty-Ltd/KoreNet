@@ -13,7 +13,7 @@ namespace KoreOrchestrator.Module.Models;
 /// WORLD EXPERT MILITARY OMEGA ULTRA PRIME INFINITY+++ IMAX TOTALITY
 /// 
 /// Execution Pattern: Parallel 40 x Repeating 5 = 200 total parallel runs
-/// Version: 77.7.7 Master
+/// Version: 7.7.7 Master
 /// </summary>
 
 public enum OmegaTier
