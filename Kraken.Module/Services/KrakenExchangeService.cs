@@ -29,8 +29,6 @@ public class KrakenExchangeService : IKrakenExchangeService, IDisposable
         _grpcChannel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions { HttpHandler = new SocketsHttpHandler { EnableMultipleHttp2Connections = true }, MaxReceiveMessageSize = 50 * 1024 * 1024 });
     }
 
-    private readonly string _exchangeApiEndpoint;
-
     private string GetExchangeEndpoint() => _configuration["Kraken:ApiEndpoint"]
         ?? Environment.GetEnvironmentVariable("KRAKEN_API_ENDPOINT")
         ?? "https://api.korenet.cloud/api/v1/exchange/kraken";
