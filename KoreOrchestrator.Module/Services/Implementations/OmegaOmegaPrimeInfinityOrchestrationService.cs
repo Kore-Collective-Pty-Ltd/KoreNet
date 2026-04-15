@@ -986,7 +986,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     try
                     {
                         var client = _httpClientFactory.CreateClient("KoreNetService");
-                        var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
+                        using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
                         response.EnsureSuccessStatusCode();
                     }
                     catch (Exception ex)
@@ -1422,7 +1422,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         Dictionary<string, object> eventData,
         CancellationToken ct = default)
     {
+        var sw = Stopwatch.StartNew();
         var broadcast = await BroadcastToAllSystemsAsync(correlationId, eventType, eventData, ct);
+        sw.Stop();
         return new Models.ULLBroadcastResult
         {
             Success = broadcast.Success,
@@ -1430,7 +1432,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             SuccessfulTargets = broadcast.SuccessfulTargets.Length,
             FailedTargets = broadcast.FailedTargets.Length,
             Status = broadcast.Success ? "BROADCAST_COMPLETE" : "BROADCAST_PARTIAL",
-            Duration = TimeSpan.Zero
+            Duration = sw.Elapsed
         };
     }
 
