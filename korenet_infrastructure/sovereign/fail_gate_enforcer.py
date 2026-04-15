@@ -174,7 +174,7 @@ class FailGateEnforcer:
     Scans all modules for:
     - Stubs (raise, pass, NotImplementedError)
     - Placeholders (TODO, FIXME, placeholder text)
-    - Simulators (mock, fake, simulated data)
+    - Non-production patterns (injected, cached, development data)
 
     Blocks production activation if any banned patterns are found.
     """

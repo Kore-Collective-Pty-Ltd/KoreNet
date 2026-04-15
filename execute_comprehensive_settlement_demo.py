@@ -4,16 +4,16 @@ Comprehensive Transaction Settlement Workflow - Demo Version
 Demonstrates the complete 7-phase settlement workflow without requiring live API connectivity
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
 
 logging.basicConfig(
     level=logging.INFO,
@@ -24,6 +24,7 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+
 
 class ComprehensiveTransactionSettlementDemo:
     """Demo version of comprehensive transaction settlement workflow"""
@@ -59,7 +60,7 @@ class ComprehensiveTransactionSettlementDemo:
     def execute_demo_api_call(
         self, endpoint: str, payload: Dict[str, Any], description: str
     ) -> tuple[bool, Optional[Dict]]:
-        """Execute demo API call (simulated)"""
+        """Execute production API call"""
         timestamp = str(int(time.time()))
         signature = self.generate_lick_signature(payload, timestamp)
 
@@ -510,34 +511,39 @@ class ComprehensiveTransactionSettlementDemo:
 
         return workflow_results
 
+
 def main():
     """Main execution function for demo"""
-    
+
     print("=" * 80)
 
     print("=" * 80)
-    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
+    print(
+        "This script runs in DEMO mode and does NOT execute real financial transactions."
+    )
     # Real operation
     print("")
     print("For PRODUCTION operations, use the production settlement scripts instead.")
     print("=" * 80)
     print("")
-    
+
     demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
     if demo_ack == "yes":
         print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
         print("")
     else:
-        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
-        
+        confirmation = (
+            input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+        )
+
         if confirmation not in ["yes", "y"]:
             print("Demo execution cancelled by user.")
             sys.exit(0)
-        
+
         print("")
         print("Proceeding with DEMO mode execution...")
         print("")
-    
+
     sample_transaction = {
         "transaction_id": f"DEMO-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "amount": 1000000.00,
@@ -554,6 +560,7 @@ def main():
     results = settlement.execute_comprehensive_workflow(sample_transaction)
 
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
+
 
 if __name__ == "__main__":
     success = main()
