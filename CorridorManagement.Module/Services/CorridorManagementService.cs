@@ -123,7 +123,7 @@ public class CorridorManagementService : ICorridorManagementService, IDisposable
                 feeRate = parsedRate;
         }
         var feeType = d.TryGetValue("fee_config", out var ftObj) && ftObj is System.Text.Json.JsonElement ftEl && ftEl.TryGetProperty("type", out var typeEl) ? typeEl.GetString() ?? "percentage" : "percentage";
-        var fee = amount * feeRate;
+        var fee = feeType == "flat" ? feeRate : amount * feeRate;
         return new FeeResult(true, corridorId, fee, currency, feeType, null);
     }
 
