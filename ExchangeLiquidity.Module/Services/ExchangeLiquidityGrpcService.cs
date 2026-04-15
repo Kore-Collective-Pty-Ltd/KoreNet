@@ -169,7 +169,7 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
     {
         var result = await _service.SwapTokenizedLiquidityAsync(
             new Services.SwapTokenizedRequest(
-                request.SourceTokenId, request.TargetAsset,
+                request.SourceTokenId, request.SourceAsset, request.TargetAsset,
                 decimal.Parse(request.Amount),
                 decimal.Parse(request.SlippageTolerance),
                 request.LickSignature, request.LickTimestamp),
@@ -192,7 +192,7 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
     {
         var result = await _service.ConvertTokenizedWalletAsync(
             new Services.ConvertWalletRequest(
-                request.WalletId, request.TargetCoin,
+                request.WalletId, request.SourceCoin, request.TargetCoin,
                 decimal.Parse(request.Amount),
                 request.LickSignature, request.LickTimestamp),
             context.CancellationToken);
