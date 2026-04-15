@@ -646,7 +646,7 @@ class PhaseResult:
 
 @dataclass
 class OmniVisionParallelResult:
-    """Result of 50 parallel OmniVision activations."""
+    """Result of parallel OmniVision activations."""
 
     total_workers: int = PARALLEL_CONCURRENCY
     successful_activations: int = 0
@@ -909,7 +909,7 @@ def run_omnivision_PARALLEL10(
     kore_id: str, lick_auth: LICKAuthenticator
 ) -> OmniVisionParallelResult:
     """
-    Run exactly 50 OmniVision activations in parallel.
+    Run OmniVision activations in parallel with PARALLEL_CONCURRENCY workers.
     Fully replaces the OmniVision stub / placeholder / simulation.
     """
     start = time.time()
