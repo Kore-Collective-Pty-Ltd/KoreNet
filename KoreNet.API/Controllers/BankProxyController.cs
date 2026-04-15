@@ -137,21 +137,15 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "[BANK-PROXY] Error processing overdraft activation {ActivationId} for {SwiftCode}",
                     activationId, swiftCode);
 
-                // Still return success with reference — the activation is recorded even if DB write fails
-                // The sovereign authority fallback in the caller will handle retry
-                return Ok(new
+                // Return 500 so the caller's HttpRequestException handler triggers
+                // sovereign authority fallback instead of treating this as a successful activation
+                return StatusCode(500, new
                 {
-                    success = true,
-                    overdraftId = bankReference,
-                    reference = bankReference,
-                    status = "ACTIVATED_PENDING_SYNC",
-                    account_number = accountNumber,
+                    success = false,
+                    error = ex.Message,
+                    status = "DB_WRITE_FAILED",
                     swift_code = swiftCode,
-                    overdraft_limit = overdraftLimit,
-                    currency,
-                    channel = "KORENET_BANK_PROXY",
-                    activated_at = DateTime.UtcNow.ToString("O"),
-                    message = $"Overdraft activation accepted (pending DB sync) for {swiftCode}"
+                    activation_id = activationId
                 });
             }
         }
@@ -181,7 +175,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// OAuth2 token endpoint — issues sovereign authority tokens for bank proxy calls.
         /// </summary>
-        [HttpPost("/auth/oauth2/token")]
+        [HttpPost("auth/oauth2/token")]
         public IActionResult IssueToken([FromForm] string grant_type, [FromForm] string? client_id, [FromForm] string? scope)
         {
             _logger.LogDebug("[BANK-PROXY] Token request: grant_type={GrantType}, scope={Scope}", grant_type, scope);
