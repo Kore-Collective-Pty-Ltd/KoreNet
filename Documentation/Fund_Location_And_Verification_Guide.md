@@ -162,8 +162,8 @@ setInterval(() => {
 ## 📞 Support and Assistance
 
 ### **KoreNet Support**
-- **Technical Support:** korenet-support@korecollective.com
-- **Fund Queries:** treasury@korecollective.com
+- **Technical Support:** korenet-support@korecollective.korenet.cloud
+- **Fund Queries:** treasury@korecollective.korenet.cloud
 - **Emergency Access:** 24/7 hotline available
 
 ### **Bank of America Treasury Support**
