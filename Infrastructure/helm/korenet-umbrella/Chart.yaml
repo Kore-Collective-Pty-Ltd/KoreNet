@@ -1542,3 +1542,38 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/rails"
     condition: rails.enabled
+  # Banking - Core Banking Operations, Account Management, Transaction Processing
+  - name: banking
+    version: 7.7.7
+    repository: "file://./charts/banking"
+    condition: banking.enabled
+  # Toggle Management - Feature Toggle Orchestration, Circuit Breakers, Canary Deployments
+  - name: toggle-management
+    version: 7.7.7
+    repository: "file://./charts/toggle-management"
+    condition: toggle-management.enabled
+  # Corridor Management - Payment Corridor Configuration, Routing, Compliance Gates
+  - name: corridor-management
+    version: 7.7.7
+    repository: "file://./charts/corridor-management"
+    condition: corridor-management.enabled
+  # Settlement & Clearing - Settlement Cycles, Clearing House Integration, Flash Settlement
+  - name: settlement-clearing
+    version: 7.7.7
+    repository: "file://./charts/settlement-clearing"
+    condition: settlement-clearing.enabled
+  # Nostro Management - Nostro/Vostro Account Reconciliation, Liquidity Optimization
+  - name: nostro-management
+    version: 7.7.7
+    repository: "file://./charts/nostro-management"
+    condition: nostro-management.enabled
+  # Node Management - Global Mesh & Infinity Mesh Node Lifecycle, Topology, Hydration
+  - name: node-management
+    version: 7.7.7
+    repository: "file://./charts/node-management"
+    condition: node-management.enabled
+  # Unified Account View - Cross-Module Account Aggregation, Infinity Vortex Dashboard
+  - name: unified-account-view
+    version: 7.7.7
+    repository: "file://./charts/unified-account-view"
+    condition: unified-account-view.enabled
