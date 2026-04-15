@@ -6,7 +6,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace KoreOrchestrator.Module.Services;
+namespace KoreOrchestrator.Module.Services.Implementations;
 
 /// <summary>
 /// PRODUCTION Nostro Reconciliation Settlement Orchestrator — Version 7.7.8
@@ -37,6 +37,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     private readonly string _nostroEndpoint;
 
     private static readonly ConcurrentDictionary<string, HonourAllPaymentsResult> _runHistory = new();
+    private const int MaxRunHistorySize = 100;
 
     public NostroReconSettlementOrchestrator(
         ILogger<NostroReconSettlementOrchestrator> logger,
@@ -83,6 +84,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
         };
 
         _runHistory[runId] = result;
+        EvictOldRunHistory();
 
         try
         {
@@ -148,16 +150,25 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 result.TotalAmountSettled = settlementResult.TotalAmount;
                 result.PrimaryCurrency = settlementResult.Currency;
 
-                // Update unified view entries with settlement info
-                foreach (var entry in settleableBatchEntries)
+                if (!string.IsNullOrEmpty(settlementResult.Error))
                 {
-                    var uv = result.UnifiedView.FirstOrDefault(u => u.PaymentId == entry.PaymentId);
-                    if (uv != null)
+                    result.Errors.Add($"Settlement batch failed: {settlementResult.Error}");
+                    result.PaymentsFailed += settleableBatchEntries.Count;
+                    result.PaymentsSettled = 0;
+                }
+                else
+                {
+                    // Update unified view entries with settlement info
+                    foreach (var entry in settleableBatchEntries)
                     {
-                        uv.SettlementStatus = "Settled";
-                        uv.SettlementBatchId = settlementResult.BatchId;
-                        uv.SettlementTxHash = settlementResult.TxHash;
-                        uv.SettledAt = DateTime.UtcNow;
+                        var uv = result.UnifiedView.FirstOrDefault(u => u.PaymentId == entry.PaymentId);
+                        if (uv != null)
+                        {
+                            uv.SettlementStatus = "Settled";
+                            uv.SettlementBatchId = settlementResult.BatchId;
+                            uv.SettlementTxHash = settlementResult.TxHash;
+                            uv.SettledAt = DateTime.UtcNow;
+                        }
                     }
                 }
             }
@@ -242,8 +253,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
         var payments = await FetchAllPaymentsAsync(honourRequest, ct);
 
-        // Fetch nostro recon results
-        var nostroReconResults = await ReconcileAllNostroAccountsAsync(honourRequest, ct);
+        // Fetch last known nostro recon status (read-only — does NOT trigger mutating reconciliation)
+        var nostroReconResults = await FetchNostroReconStatusAsync(honourRequest, ct);
 
         // Fetch nostro positions
         var nostroPositions = await FetchNostroPositionsAsync(honourRequest, ct);
@@ -298,6 +309,18 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     }
 
     public Task<bool> GetHealthAsync() => Task.FromResult(true);
+
+    private void EvictOldRunHistory()
+    {
+        if (_runHistory.Count <= MaxRunHistorySize) return;
+        var oldestKeys = _runHistory
+            .OrderBy(kv => kv.Value.StartedAt)
+            .Take(_runHistory.Count - MaxRunHistorySize)
+            .Select(kv => kv.Key)
+            .ToList();
+        foreach (var key in oldestKeys)
+            _runHistory.TryRemove(key, out _);
+    }
 
     // ═══════════════════════════════════════════════════════════════
     // Internal orchestration methods
@@ -383,6 +406,60 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
         catch (Exception ex)
         {
             _logger.LogError(ex, "NostroReconSettlement: Failed to fetch nostro accounts for reconciliation");
+        }
+
+        return results;
+    }
+
+    /// <summary>
+    /// Read-only fetch of nostro recon status from fabric-data.
+    /// Does NOT trigger mutating reconciliation calls — safe for GET endpoints.
+    /// </summary>
+    private async Task<List<NostroReconResult>> FetchNostroReconStatusAsync(
+        HonourAllPaymentsRequest request, CancellationToken ct)
+    {
+        var results = new List<NostroReconResult>();
+
+        try
+        {
+            var queryParams = new List<string> { "limit=1000", "status=Active" };
+            if (!string.IsNullOrEmpty(request.BankId))
+                queryParams.Add($"bank_id={Uri.EscapeDataString(request.BankId)}");
+            if (!string.IsNullOrEmpty(request.Currency))
+                queryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
+
+            var accountsResponse = await _httpClient.GetAsync(
+                $"{_fabricApiEndpoint}/entities/nostro_account?{string.Join("&", queryParams)}", ct);
+            accountsResponse.EnsureSuccessStatusCode();
+
+            var accounts = await accountsResponse.Content
+                .ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
+
+            foreach (var account in accounts)
+            {
+                var nostroId = account.GetValueOrDefault("nostro_id")?.ToString() ?? "";
+                if (string.IsNullOrEmpty(nostroId)) continue;
+
+                var reconStatus = account.GetValueOrDefault("recon_status")?.ToString() ?? "Unknown";
+                var matched = int.TryParse(account.GetValueOrDefault("matched")?.ToString(), out var m) ? m : 0;
+                var unmatched = int.TryParse(account.GetValueOrDefault("unmatched")?.ToString(), out var u) ? u : 0;
+                var exceptions = int.TryParse(account.GetValueOrDefault("exceptions")?.ToString(), out var e) ? e : 0;
+
+                results.Add(new NostroReconResult
+                {
+                    NostroId = nostroId,
+                    BankId = account.GetValueOrDefault("bank_id")?.ToString() ?? "",
+                    Currency = account.GetValueOrDefault("currency")?.ToString() ?? "",
+                    Matched = matched,
+                    Unmatched = unmatched,
+                    Exceptions = exceptions,
+                    Success = true
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "NostroReconSettlement: Failed to fetch nostro recon status (read-only)");
         }
 
         return results;
