@@ -624,6 +624,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     {
         var result = new OmegaCompleteOrchestrationResult
         {
+            OrchestrationId = $"orch-complete-{Guid.NewGuid():N}",
             KoreId = request.KoreId,
             StartTime = DateTime.UtcNow,
             Status = "INITIATED",
@@ -730,6 +731,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     {
         var result = new MasterRepeatingOrchestrationResult
         {
+            OrchestrationId = $"orch-repeat-{Guid.NewGuid():N}",
             KoreId = request.KoreId,
             StartTime = DateTime.UtcNow,
             Status = "INITIATED",
@@ -848,6 +850,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     {
         var result = new MasterFixEverythingResult
         {
+            OrchestrationId = $"orch-master-{Guid.NewGuid():N}",
             KoreId = request.KoreId,
             StartTime = DateTime.UtcNow,
             Status = "INITIATED",
