@@ -10,6 +10,7 @@ using Azure.Messaging.ServiceBus;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.ULL;
 using KoreNet.Common.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,6 +25,9 @@ builder.Host.UseSerilog();
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add Universal Liquidity Ledger services (required by UniversalSettlementService)
+builder.Services.AddUniversalLiquidityLedger(builder.Configuration);
 
 // Add gRPC
 builder.Services.AddGrpc();
