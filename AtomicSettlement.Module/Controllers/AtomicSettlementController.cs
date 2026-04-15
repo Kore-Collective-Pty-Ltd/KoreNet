@@ -26,14 +26,14 @@ public class AtomicSettlementController : ControllerBase
     }
 
     [HttpPost("swaps/{swapId}/complete")]
-    public async Task<IActionResult> CompleteAtomicSwapAsync([FromRoute] string swapId, string? secret = null, string? lickSignature = null)
+    public async Task<IActionResult> CompleteAtomicSwapAsync([FromRoute] string swapId, [FromQuery] string secret, [FromQuery] string lickSignature)
     {
         var result = await _service.CompleteAtomicSwapAsync(swapId, secret, lickSignature);
         return Ok(result);
     }
 
     [HttpPost("swaps/{swapId}/refund")]
-    public async Task<IActionResult> RefundAtomicSwapAsync([FromRoute] string swapId, string? lickSignature = null)
+    public async Task<IActionResult> RefundAtomicSwapAsync([FromRoute] string swapId, [FromQuery] string lickSignature)
     {
         var result = await _service.RefundAtomicSwapAsync(swapId, lickSignature);
         return Ok(result);
@@ -47,7 +47,7 @@ public class AtomicSettlementController : ControllerBase
     }
 
     [HttpPost("settlement/{settlementId}/finalize")]
-    public async Task<IActionResult> FinalizeSettlementAsync([FromRoute] string settlementId, string? lickSignature = null)
+    public async Task<IActionResult> FinalizeSettlementAsync([FromRoute] string settlementId, [FromQuery] string lickSignature)
     {
         var result = await _service.FinalizeSettlementAsync(settlementId, lickSignature);
         return Ok(result);
