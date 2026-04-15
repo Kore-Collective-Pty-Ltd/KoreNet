@@ -48,7 +48,6 @@ builder.WebHost.ConfigureKestrel(options =>
 // KMA/UMA Integration — cross-module integration with Kore Money Access and Universal Money Address
 builder.Services.AddHttpClient("KMA", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KMA:ApiEndpoint"] ?? "https://kma.korenet.cloud");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddScoped<IBanksKmaUmaIntegration, BanksKmaUmaIntegration>();

@@ -275,7 +275,7 @@ public class BanksKmaUmaIntegration : IBanksKmaUmaIntegration
             var complianceRequest = new UMAComplianceRequest
             {
                 SenderUmaAddress = address,
-                ReceiverUmaAddress = address,
+                ReceiverUmaAddress = "",
                 Amount = amount,
                 Currency = currency,
                 TransactionPurpose = "Banks compliance verification"
