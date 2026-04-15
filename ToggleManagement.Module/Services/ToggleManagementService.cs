@@ -54,7 +54,7 @@ public class ToggleManagementService : IToggleManagementService, IDisposable
         if (request.Config != null) updates["config"] = request.Config;
         if (request.TargetingRules != null) updates["targeting_rules"] = request.TargetingRules;
         updates["updated_at"] = DateTime.UtcNow.ToString("O");
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/toggle_config/{toggleId}", new { updates }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/toggle_config/{Uri.EscapeDataString(toggleId)}", new { updates }, ct);
         await _auditTrail.LogAsync("Toggle.Updated", new { toggleId });
         return new ToggleResult(true, toggleId, "Active", null, DateTime.UtcNow, null);
     }
@@ -62,7 +62,7 @@ public class ToggleManagementService : IToggleManagementService, IDisposable
     public async Task<ToggleResult> EnableToggleAsync(string toggleId, string environment, string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("ToggleManagement: Enabling toggle {ToggleId} in env={Env}", toggleId, environment);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/toggle_config/{toggleId}", new { updates = new { status = "Enabled", environment, enabled_at = DateTime.UtcNow.ToString("O") } }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/toggle_config/{Uri.EscapeDataString(toggleId)}", new { updates = new { status = "Enabled", environment, enabled_at = DateTime.UtcNow.ToString("O") } }, ct);
         await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/toggles/enable", new { toggle_id = toggleId, environment, lick_signature = lickSignature }, ct);
         await _auditTrail.LogAsync("Toggle.Enabled", new { toggleId, environment });
         var lick = ComputeLickSignature($"{toggleId}|enable|{environment}|{DateTime.UtcNow:O}");
