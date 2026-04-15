@@ -6,6 +6,7 @@ using Dapper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -21,6 +22,8 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<EntitiesController> _logger;
         private readonly string _connectionString;
+
+        private static readonly Regex SafeColumnNameRegex = new(@"^[a-zA-Z_][a-zA-Z0-9_]*$", RegexOptions.Compiled);
 
         // Whitelist of allowed entity types mapped to table names
         private static readonly Dictionary<string, string> EntityTableMap = new(StringComparer.OrdinalIgnoreCase)
@@ -48,6 +51,7 @@ namespace KoreNet.API.Controllers
             ["nostro_transaction"] = "transaction_id",
             ["nostro_ledger"] = "id",
             ["nostro_payment_authorization"] = "authorization_id",
+            ["nostro_audit_log"] = "id",
             ["settlement_batch"] = "id",
             ["settlement_entry"] = "id",
             ["settlement_position"] = "\"Id\"",
@@ -86,6 +90,23 @@ namespace KoreNet.API.Controllers
                 return NotFound(new { error = $"Unknown entity type: {entityType}" });
             }
 
+            // Determine safe ordering column for this entity type
+            var orderBy = entityType switch
+            {
+                "settlement_position" or "transaction" or "vault" => "1",
+                _ => "created_at"
+            };
+
+            // Columns available for filtering per entity type
+            var hasStatus = entityType is not ("settlement_position" or "transaction" or "vault");
+            var hasCurrency = entityType is "nostro_account" or "nostro_transaction" or "nostro_ledger"
+                or "settlement_batch" or "settlement_entry" or "settlement_transaction" or "payment" or "card_transaction";
+            var hasBankName = entityType is "nostro_account" or "settlement_batch" or "settlement_entry"
+                or "settlement_transaction" or "payment";
+            var hasSettlementRef = entityType is "settlement_batch" or "settlement_entry"
+                or "settlement_transaction" or "payment";
+            var hasCreatedAt = entityType is not ("settlement_position" or "transaction" or "vault");
+
             try
             {
                 await using var conn = new NpgsqlConnection(_connectionString);
@@ -94,27 +115,27 @@ namespace KoreNet.API.Controllers
                 var conditions = new List<string>();
                 var parameters = new DynamicParameters();
 
-                if (!string.IsNullOrEmpty(status))
+                if (!string.IsNullOrEmpty(status) && hasStatus)
                 {
                     conditions.Add("status = @status");
                     parameters.Add("status", status);
                 }
-                if (!string.IsNullOrEmpty(currency))
+                if (!string.IsNullOrEmpty(currency) && hasCurrency)
                 {
                     conditions.Add("currency = @currency");
                     parameters.Add("currency", currency);
                 }
-                if (!string.IsNullOrEmpty(bank_id))
+                if (!string.IsNullOrEmpty(bank_id) && hasBankName)
                 {
                     conditions.Add("bank_name = @bank_id");
                     parameters.Add("bank_id", bank_id);
                 }
-                if (!string.IsNullOrEmpty(batch_id))
+                if (!string.IsNullOrEmpty(batch_id) && hasSettlementRef)
                 {
                     conditions.Add("settlement_reference = @batch_id");
                     parameters.Add("batch_id", batch_id);
                 }
-                if (!string.IsNullOrEmpty(from) && DateTime.TryParse(from, out var fromDate))
+                if (!string.IsNullOrEmpty(from) && DateTime.TryParse(from, out var fromDate) && hasCreatedAt)
                 {
                     conditions.Add("created_at >= @from_date");
                     parameters.Add("from_date", fromDate);
@@ -126,11 +147,10 @@ namespace KoreNet.API.Controllers
                     ? "WHERE " + string.Join(" AND ", conditions)
                     : "";
 
-                var sql = $"SELECT * FROM {tableName} {whereClause} ORDER BY created_at DESC LIMIT @limit";
+                var sql = $"SELECT * FROM {tableName} {whereClause} ORDER BY {orderBy} DESC LIMIT @limit";
 
                 var results = (await conn.QueryAsync(sql, parameters)).ToList();
 
-                // Map column names to match what the orchestrator expects
                 var mapped = results.Select(r => MapEntityRow(entityType, (IDictionary<string, object>)r)).ToList();
 
                 _logger.LogInformation("Entities query: {Type} returned {Count} results", entityType, mapped.Count);
@@ -139,7 +159,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query entities of type {EntityType}", entityType);
-                return StatusCode(500, new { error = ex.Message });
+                return StatusCode(500, new { error = "An internal error occurred while querying entities." });
             }
         }
 
@@ -173,7 +193,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get entity {EntityType}/{EntityId}", entityType, entityId);
-                return StatusCode(500, new { error = ex.Message });
+                return StatusCode(500, new { error = "An internal error occurred while fetching the entity." });
             }
         }
 
@@ -197,10 +217,15 @@ namespace KoreNet.API.Controllers
                     .Where(kv => kv.Key != "entity_type" && kv.Key != "_batch_id" && kv.Key != "_batch_status")
                     .ToDictionary(kv => kv.Key, kv => kv.Value);
 
+                // Validate column names to prevent SQL injection
+                var invalidKeys = data.Keys.Where(k => !SafeColumnNameRegex.IsMatch(k)).ToList();
+                if (invalidKeys.Count > 0)
+                    return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
+
                 await using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
-                var columns = string.Join(", ", data.Keys);
+                var columns = string.Join(", ", data.Keys.Select(k => $"\"{k}\""));
                 var paramNames = string.Join(", ", data.Keys.Select(k => $"@{k}"));
                 var sql = $"INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) ON CONFLICT DO NOTHING";
 
@@ -216,7 +241,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create entity");
-                return StatusCode(500, new { error = ex.Message });
+                return StatusCode(500, new { error = "An internal error occurred while creating the entity." });
             }
         }
 
@@ -239,10 +264,15 @@ namespace KoreNet.API.Controllers
                     .Where(kv => kv.Key != "entity_type" && kv.Key != "entity_id")
                     .ToDictionary(kv => kv.Key, kv => kv.Value);
 
+                // Validate column names to prevent SQL injection
+                var invalidKeys = data.Keys.Where(k => !SafeColumnNameRegex.IsMatch(k)).ToList();
+                if (invalidKeys.Count > 0)
+                    return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
+
                 await using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
-                var setClauses = string.Join(", ", data.Keys.Select(k => $"{k} = @{k}"));
+                var setClauses = string.Join(", ", data.Keys.Select(k => $"\"{k}\" = @{k}"));
                 var sql = $"UPDATE {tableName} SET {setClauses} WHERE {pkColumn} = @_pk_id";
 
                 var parameters = new DynamicParameters();
@@ -257,7 +287,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update entity {EntityType}/{EntityId}", entityType, entityId);
-                return StatusCode(500, new { error = ex.Message });
+                return StatusCode(500, new { error = "An internal error occurred while updating the entity." });
             }
         }
 
