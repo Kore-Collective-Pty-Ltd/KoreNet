@@ -1151,13 +1151,13 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         // PRODUCTION: Check health of all registered modules via HTTP
         var healthTasks = AllModules.Select(async module =>
         {
-            var healthInfo = new ServiceHealthInfo { ServiceName = module, Healthy = false };
+            var healthInfo = new ServiceHealthDetail { ServiceName = module.Name, Healthy = false };
             try
             {
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync($"https://api.korenet.cloud/api/v1/modules/{Uri.EscapeDataString(module)}/health", ct);
+                using var response = await client.GetAsync($"https://api.korenet.cloud/api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", ct);
                 healthInfo.Healthy = response.IsSuccessStatusCode;
-                healthInfo.ResponseTimeMs = 0;
+                healthInfo.ResponseTime = TimeSpan.Zero;
             }
             catch (Exception ex)
             {
@@ -1170,7 +1170,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         var healthResults = await Task.WhenAll(healthTasks);
         foreach (var (module, healthInfo) in healthResults)
         {
-            result.ServiceHealth[module] = healthInfo;
+            result.ServiceHealth[module.Name] = healthInfo;
         }
 
         result.HealthyServices = result.ServiceHealth.Count(s => s.Value.Healthy);
