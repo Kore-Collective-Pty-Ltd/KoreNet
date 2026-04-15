@@ -4,7 +4,7 @@ metadata:
   name: {{ include "banks.fullname" . }}
   labels: {{ include "banks.labels" . | nindent 4 }}
 spec:
-  {{ if not .Values.autoscaling.enabled }}
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:

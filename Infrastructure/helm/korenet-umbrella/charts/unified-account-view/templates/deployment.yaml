@@ -4,7 +4,7 @@ metadata:
   name: {{ include "unified-account-view.fullname" . }}
   labels: {{ include "unified-account-view.labels" . | nindent 4 }}
 spec:
-  {{ if not .Values.autoscaling.enabled }}
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
