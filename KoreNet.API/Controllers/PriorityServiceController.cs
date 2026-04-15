@@ -25,7 +25,7 @@ namespace KoreNet.API.Controllers
         private readonly IPriorityServiceOrchestrator _priorityOrchestrator;
         private readonly IAuditTrail _auditTrail;
 
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 30;
 
         public PriorityServiceController(
             ILogger<PriorityServiceController> logger,

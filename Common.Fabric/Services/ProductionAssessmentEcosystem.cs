@@ -336,7 +336,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         catch (Exception ex) { _logger.LogError(ex, "[ProductionAssessmentEcosystem] Teams notify failed"); }
     }
 
-    private const int REPEAT_COUNT = 5;
+    private const int REPEAT_COUNT = 3;
 
     // ═══════════════════════════════════════════════════════════════
     // SOVEREIGN AUTHORITY
