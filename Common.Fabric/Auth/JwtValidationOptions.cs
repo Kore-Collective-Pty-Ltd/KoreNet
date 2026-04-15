@@ -59,14 +59,30 @@ namespace Common.Fabric.Auth
 
         /// <summary>
         /// Converts a secret string to proper key bytes for HMAC-SHA256 signing.
-        /// Uses raw UTF8 bytes for plain text secrets to ensure compatibility
-        /// between token generation and validation across all KoreNet services.
+        /// Detects base64-encoded secrets (e.g. from JWT_SECRET env var) and decodes
+        /// them to raw bytes. Plain text secrets are converted via UTF-8 encoding.
+        /// This ensures consistent key material regardless of the secret format.
         /// </summary>
         public static byte[] GetKeyBytes(string secret)
         {
-            // Use raw UTF8 bytes for the secret - this ensures compatibility
-            // between token generation (AuthController) and validation (CardManagementPortal)
-            // HMAC-SHA256 can use keys of any length, so no need to hash to 32 bytes
+            // Try base64 decode first — secrets from environment variables (e.g. JWT_SECRET)
+            // are often base64-encoded 32-byte keys. If the secret is valid base64 and
+            // decodes to a reasonable HMAC key size (16-64 bytes), use the decoded bytes.
+            // Otherwise fall back to raw UTF-8 for plain text secrets like DefaultSecretKey.
+            if (secret.Length % 4 == 0 && secret.Length >= 16)
+            {
+                try
+                {
+                    byte[] decoded = Convert.FromBase64String(secret);
+                    if (decoded.Length >= 16 && decoded.Length <= 64)
+                        return decoded;
+                }
+                catch (FormatException)
+                {
+                    // Not valid base64, fall through to UTF-8
+                }
+            }
+
             return Encoding.UTF8.GetBytes(secret);
         }
     }
