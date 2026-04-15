@@ -33,7 +33,7 @@ public class BanksController : ControllerBase
     public async Task<IActionResult> QueryBanks([FromQuery] string? country, [FromQuery] string? bankType, [FromQuery] string? status, [FromQuery] int limit = 100, CancellationToken ct = default) => Ok(await _banksService.QueryBanksAsync(new BankQuery(country, bankType, status, limit), ct));
 
     [HttpPost("{bankId}/correspondents")]
-    public async Task<IActionResult> RegisterCorrespondent(string bankId, [FromBody] CorrespondentRequest request, CancellationToken ct) => Ok(await _banksService.RegisterCorrespondentAsync(request, ct));
+    public async Task<IActionResult> RegisterCorrespondent(string bankId, [FromBody] CorrespondentRequest request, CancellationToken ct) => Ok(await _banksService.RegisterCorrespondentAsync(request with { BankId = bankId }, ct));
 
     [HttpGet("{bankId}/correspondents")]
     public async Task<IActionResult> GetCorrespondents(string bankId, CancellationToken ct) => Ok(await _banksService.GetCorrespondentsAsync(bankId, ct));
