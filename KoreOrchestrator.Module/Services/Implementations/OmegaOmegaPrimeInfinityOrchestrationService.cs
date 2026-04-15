@@ -426,7 +426,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             if (request.EnableULLBroadcast)
             {
-                response.ULLBroadcast = (Models.ULLBroadcastResult)(object)await BroadcastToAllSystemsAsync(
+                response.ULLBroadcast = await BroadcastToAllSystemsAsModelsResultAsync(
                     request.CorrelationId,
                     "OMEGA_ORCHESTRATION_COMPLETE",
                     new Dictionary<string, object>
@@ -536,12 +536,12 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
     public async Task<List<OmegaRunResult>> ExecuteParallelRunsAsync(
         OmegaOrchestrationRequest request,
-        int totalRuns = 100,
-        int concurrency = 10,
+        int totalRuns = 40,
+        int concurrency = 40,
         CancellationToken ct = default)
     {
         var results = new ConcurrentBag<OmegaRunResult>();
-        var semaphore = new SemaphoreSlim(concurrency);
+        using var semaphore = new SemaphoreSlim(concurrency);
 
         _logger.LogInformation("Starting {TotalRuns} parallel runs with {Concurrency} concurrency", totalRuns, concurrency);
 
@@ -668,7 +668,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             result.FinalHealthStatus = await GetEcosystemHealthAsync(ct);
 
-            result.FinalULLBroadcast = (Models.ULLBroadcastResult)(object)await BroadcastToAllSystemsAsync(
+            result.FinalULLBroadcast = await BroadcastToAllSystemsAsModelsResultAsync(
                 request.CorrelationId,
                 "MASTER_PARALLEL_40X5_ORCHESTRATION_FINISHED",
                 new Dictionary<string, object>
@@ -886,7 +886,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             result.SentinelIntegration = await ExecuteSentinelIntegrationAsync(integrationCorrelationId, ct);
             result.EscrowIntegration = await ExecuteEscrowSmartContractIntegrationAsync(integrationCorrelationId, ct);
 
-            result.FinalULLBroadcast = (Models.ULLBroadcastResult)(object)await BroadcastToAllSystemsAsync(
+            result.FinalULLBroadcast = await BroadcastToAllSystemsAsModelsResultAsync(
                 request.CorrelationId,
                 "MASTER_FIX_EVERYTHING_ORCHESTRATION_COMPLETE",
                 new Dictionary<string, object>
@@ -1414,6 +1414,24 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         result.Duration = stopwatch.Elapsed;
 
         return result;
+    }
+
+    private async Task<Models.ULLBroadcastResult> BroadcastToAllSystemsAsModelsResultAsync(
+        string correlationId,
+        string eventType,
+        Dictionary<string, object> eventData,
+        CancellationToken ct = default)
+    {
+        var broadcast = await BroadcastToAllSystemsAsync(correlationId, eventType, eventData, ct);
+        return new Models.ULLBroadcastResult
+        {
+            Success = broadcast.Success,
+            TotalTargets = broadcast.SuccessfulTargets.Length + broadcast.FailedTargets.Length,
+            SuccessfulTargets = broadcast.SuccessfulTargets.Length,
+            FailedTargets = broadcast.FailedTargets.Length,
+            Status = broadcast.Success ? "BROADCAST_COMPLETE" : "BROADCAST_PARTIAL",
+            Duration = TimeSpan.Zero
+        };
     }
 
     public async Task<ULLBroadcastResult> BroadcastToAllSystemsAsync(
