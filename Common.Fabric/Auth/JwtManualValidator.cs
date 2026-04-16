@@ -23,6 +23,23 @@ public static class JwtManualValidator
     private static byte[]? _hmacKeyBytes;
 
     /// <summary>
+    /// Maps standard JWT claim names to their ClaimTypes URI equivalents.
+    /// The default JwtBearerHandler performs this mapping automatically;
+    /// since we bypass it, we must replicate the mapping so that code
+    /// using ClaimTypes.NameIdentifier, ClaimTypes.Role, ClaimTypes.Name,
+    /// etc. finds the claims produced by this validator.
+    /// </summary>
+    private static readonly Dictionary<string, string> JwtToClaimTypeMap = new(StringComparer.Ordinal)
+    {
+        ["sub"] = ClaimTypes.NameIdentifier,
+        ["name"] = ClaimTypes.Name,
+        ["role"] = ClaimTypes.Role,
+        ["email"] = ClaimTypes.Email,
+        ["given_name"] = ClaimTypes.GivenName,
+        ["family_name"] = ClaimTypes.Surname,
+    };
+
+    /// <summary>
     /// Initializes the validator with the raw HMAC key bytes.
     /// Must be called once at startup before any tokens are validated.
     /// </summary>
@@ -122,9 +139,13 @@ public static class JwtManualValidator
         // Build ClaimsPrincipal from payload — expand JSON array claims
         // (e.g. "role": ["admin","user"]) into individual Claim objects
         // so that User.IsInRole() and [Authorize(Roles=...)] work correctly.
+        // Additionally, emit mapped ClaimTypes URIs (e.g. sub → ClaimTypes.NameIdentifier)
+        // so code using ClaimTypes.* constants finds the claims.
         var claims = new List<Claim>();
         foreach (var prop in root.EnumerateObject())
         {
+            var mappedType = JwtToClaimTypeMap.GetValueOrDefault(prop.Name);
+
             if (prop.Value.ValueKind == JsonValueKind.Array)
             {
                 foreach (var item in prop.Value.EnumerateArray())
@@ -133,6 +154,8 @@ public static class JwtManualValidator
                         ? item.GetString() ?? string.Empty
                         : item.GetRawText();
                     claims.Add(new Claim(prop.Name, itemValue));
+                    if (mappedType != null)
+                        claims.Add(new Claim(mappedType, itemValue));
                 }
             }
             else
@@ -141,10 +164,15 @@ public static class JwtManualValidator
                     ? prop.Value.GetString() ?? string.Empty
                     : prop.Value.GetRawText();
                 claims.Add(new Claim(prop.Name, value));
+                if (mappedType != null)
+                    claims.Add(new Claim(mappedType, value));
             }
         }
 
-        var identity = new ClaimsIdentity(claims, "Bearer", "sub", "role");
+        // Use ClaimTypes.NameIdentifier and ClaimTypes.Role as the identity's
+        // nameType/roleType so User.Identity.Name and User.IsInRole() work
+        // with the mapped URI claims.
+        var identity = new ClaimsIdentity(claims, "Bearer", ClaimTypes.NameIdentifier, ClaimTypes.Role);
         return new ClaimsPrincipal(identity);
     }
 
