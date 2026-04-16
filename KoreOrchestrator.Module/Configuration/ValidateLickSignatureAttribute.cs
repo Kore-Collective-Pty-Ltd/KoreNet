@@ -7,7 +7,8 @@ namespace KoreOrchestrator.Module.Configuration;
 
 /// <summary>
 /// Action filter that validates the LICK HMAC-SHA256 signature on incoming requests.
-/// Computes HMAC-SHA256 over the canonical message "{method}|{path}|{timestamp}" and compares
+/// Computes HMAC-SHA256 over the canonical message "{body}\n{timestamp}" (matching
+/// LickSigner.Sign / ILickSigner.Verify convention used across the codebase) and compares
 /// it to the provided signature. Rejects requests with missing, expired, or invalid signatures.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
@@ -79,16 +80,46 @@ public class ValidateLickSignatureAttribute : ActionFilterAttribute
             return;
         }
 
-        // Compute expected signature: HMAC-SHA256("{method}|{path}|{timestamp}")
-        var canonicalMessage = $"{request.Method}|{request.Path}|{timestampStr}";
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacSecret));
-        var expectedSignature = Convert.ToHexString(
-            hmac.ComputeHash(Encoding.UTF8.GetBytes(canonicalMessage))).ToLowerInvariant();
+        // Read the raw request body to match what the client signed.
+        // For GET requests (no body) this will be empty string — consistent with
+        // CoreLedgerAccountsController.ValidateLickAuth which passes "" for GETs.
+        request.EnableBuffering();
+        request.Body.Position = 0;
+        string rawBody;
+        using (var reader = new StreamReader(request.Body, Encoding.UTF8, leaveOpen: true))
+        {
+            rawBody = reader.ReadToEndAsync().GetAwaiter().GetResult();
+            request.Body.Position = 0;
+        }
 
-        // Constant-time comparison
-        if (!CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(signature.ToLowerInvariant()),
-            Encoding.UTF8.GetBytes(expectedSignature)))
+        // Compute expected signature: HMAC-SHA256("{body}\n{timestamp}")
+        // This matches the canonical format used by LickSigner.Sign() across the codebase:
+        //   var msg = $"{body}\n{ts}";
+        //   return Convert.ToHexString(hmac.ComputeHash(...)).ToLowerInvariant();
+        var canonicalMessage = $"{rawBody}\n{timestampStr}";
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacSecret));
+        var expectedBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonicalMessage));
+
+        // Parse the provided signature from hex to bytes for constant-time comparison.
+        // If the signature is not valid hex or wrong length, reject immediately.
+        byte[] signatureBytes;
+        try
+        {
+            signatureBytes = Convert.FromHexString(signature);
+        }
+        catch (FormatException)
+        {
+            logger.LogWarning("LICK signature is not valid hex on {Method} {Path}", request.Method, request.Path);
+            context.Result = new UnauthorizedObjectResult(new
+            {
+                error = "LICK signature invalid"
+            });
+            return;
+        }
+
+        // Constant-time comparison on raw HMAC bytes (always 32 bytes each)
+        if (signatureBytes.Length != expectedBytes.Length ||
+            !CryptographicOperations.FixedTimeEquals(signatureBytes, expectedBytes))
         {
             logger.LogWarning("LICK signature mismatch on {Method} {Path}", request.Method, request.Path);
             context.Result = new UnauthorizedObjectResult(new
