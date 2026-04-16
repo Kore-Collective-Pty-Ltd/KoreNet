@@ -26,6 +26,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
+
 class CapitecCardTopUp5MZAR:
     def __init__(self):
         self.api_base_url = API_BASE_URL
@@ -57,9 +58,10 @@ class CapitecCardTopUp5MZAR:
             secret = client.get_secret("KORE-LICK-HMAC-KEY")
             return secret.value
         except Exception as e:
-            print(f"Failed to fetch LICK HMAC key: {e}")
-            print("⚠️ PRODUCTION ERROR HMAC key for testing")
-            return "simulation_hmac_key_for_testing_purposes_only"
+            print(f"CRITICAL: Failed to fetch LICK HMAC key from Azure KeyVault: {e}")
+            raise RuntimeError(
+                f"Cannot proceed without LICK HMAC key — Azure KeyVault unreachable: {e}"
+            ) from e
 
     def generate_lick_signature(self, payload_json, hmac_key, timestamp):
         message = f"{timestamp}{payload_json}"
@@ -71,23 +73,22 @@ class CapitecCardTopUp5MZAR:
     def get_lick_headers(self, payload_dict):
         hmac_key = self.fetch_lick_hmac_key()
         if not hmac_key:
-            print("⚠️ No HMAC key available, PRODUCTION ERROR headers")
-            return {
-                "Authorization": f"Bearer {os.getenv('JWT_BEARER', 'simulation_token')}",
-                "Content-Type": "application/json",
-                "x-lick-ts": str(int(time.time())),
-                "x-lick-sig": "simulation_signature",
-                "x-sentinel-trace": str(uuid.uuid4()),
-                "x-krpt-route": "card-topup-5m",
-                "idempotency_key": str(uuid.uuid4()),
-            }
+            raise RuntimeError(
+                "Cannot proceed without LICK HMAC key — fetch_lick_hmac_key returned empty value"
+            )
+
+        token = os.getenv("JWT_BEARER")
+        if not token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable not set — cannot authenticate without production token"
+            )
 
         timestamp = str(int(time.time()))
         payload_json = json.dumps(payload_dict, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_json, hmac_key, timestamp)
 
         return {
-            "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
+            "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
@@ -97,17 +98,6 @@ class CapitecCardTopUp5MZAR:
             "audit_tags": "capitec-card-topup-5m-zar",
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
-        }
-
-    def get_auth_headers(self):
-        token = os.getenv("JWT_BEARER")
-        if not token:
-            token = "simulation_token_for_testing"
-
-        return {
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-            "X-KoreNet-Client": "capitec-card-topup/v1.0",
         }
 
     def log_operation(self, operation_type, status, details):
@@ -256,11 +246,16 @@ class CapitecCardTopUp5MZAR:
                 )
                 return {"success": True, "balance": balance}
             else:
-                print(f"⚠️ Balance verification PRODUCTION ERROR")
+                print(f"Balance verification failed: HTTP {response.status_code}")
                 self.log_operation(
-                    "BALANCE_VERIFICATION", "FAILED", {"balance": 5000000.0}
+                    "BALANCE_VERIFICATION",
+                    "FAILED",
+                    {
+                        "status_code": response.status_code,
+                        "response": response.text[:200],
+                    },
                 )
-                return {"success": True, "balance": 5000000.0, "production_mode": True}
+                return {"success": False, "error": f"HTTP {response.status_code}"}
 
         except Exception as e:
             print(f"⚠️ Balance verification error: {str(e)}")
@@ -316,7 +311,9 @@ class CapitecCardTopUp5MZAR:
                 print(f"❌ Vault fund release failed (HTTP {response.status_code})")
                 release_code = f"REL_CARD_5M_FAIL_{int(time.time())}"
                 self.log_operation(
-                    "VAULT_FUND_RELEASE", "FAILED", {"release_code": release_code, "status_code": response.status_code}
+                    "VAULT_FUND_RELEASE",
+                    "FAILED",
+                    {"release_code": release_code, "status_code": response.status_code},
                 )
                 return {
                     "success": False,
@@ -367,10 +364,16 @@ class CapitecCardTopUp5MZAR:
                 self.log_operation("KIP_RESYNC", "SUCCESS", {"kip_id": kip_id})
                 return {"success": True, "kip_id": kip_id}
             else:
-                print(f"⚠️ KIP resync PRODUCTION ERROR")
-                kip_id = f"KIP-FAIL-{str(uuid.uuid4())[:8]}"
-                self.log_operation("KIP_RESYNC", "FAILED", {"kip_id": kip_id})
-                return {"success": True, "kip_id": kip_id, "production_mode": True}
+                print(f"KIP resync failed: HTTP {response.status_code}")
+                self.log_operation(
+                    "KIP_RESYNC",
+                    "FAILED",
+                    {
+                        "status_code": response.status_code,
+                        "response": response.text[:200],
+                    },
+                )
+                return {"success": False, "error": f"HTTP {response.status_code}"}
 
         except Exception as e:
             print(f"⚠️ KIP resync error: {str(e)}")
@@ -425,16 +428,16 @@ class CapitecCardTopUp5MZAR:
                 )
                 return {"success": True, "broadcast_id": broadcast_id}
             else:
-                print(f"⚠️ ULL broadcast PRODUCTION ERROR")
-                broadcast_id = f"ULL-FAIL-{str(uuid.uuid4())[:8]}"
+                print(f"ULL broadcast failed: HTTP {response.status_code}")
                 self.log_operation(
-                    "ULL_BROADCAST", "FAILED", {"broadcast_id": broadcast_id}
+                    "ULL_BROADCAST",
+                    "FAILED",
+                    {
+                        "status_code": response.status_code,
+                        "response": response.text[:200],
+                    },
                 )
-                return {
-                    "success": True,
-                    "broadcast_id": broadcast_id,
-                    "production_mode": True,
-                }
+                return {"success": False, "error": f"HTTP {response.status_code}"}
 
         except Exception as e:
             print(f"⚠️ ULL broadcast error: {str(e)}")
@@ -474,12 +477,16 @@ class CapitecCardTopUp5MZAR:
                 self.log_operation("MASTER_VAULT_SYNC", "SUCCESS", {"sync_id": sync_id})
                 return {"success": True, "sync_id": sync_id}
             else:
-                print(f"⚠️ Master vault sync PRODUCTION ERROR")
-                sync_id = f"SYNC-FAIL-{str(uuid.uuid4())[:8]}"
+                print(f"Master vault sync failed: HTTP {response.status_code}")
                 self.log_operation(
-                    "MASTER_VAULT_SYNC", "FAILED", {"sync_id": sync_id}
+                    "MASTER_VAULT_SYNC",
+                    "FAILED",
+                    {
+                        "status_code": response.status_code,
+                        "response": response.text[:200],
+                    },
                 )
-                return {"success": True, "sync_id": sync_id, "production_mode": True}
+                return {"success": False, "error": f"HTTP {response.status_code}"}
 
         except Exception as e:
             print(f"⚠️ Master vault sync error: {str(e)}")
@@ -858,6 +865,7 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
 
         return workflow_results
 
+
 def main():
     try:
         executor = CapitecCardTopUp5MZAR()
@@ -873,6 +881,7 @@ def main():
     except Exception as e:
         print(f"\n💥 CRITICAL ERROR: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

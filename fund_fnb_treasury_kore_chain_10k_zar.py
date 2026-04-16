@@ -9,14 +9,15 @@ Amount: 10,000 ZAR
 Purpose: Initial treasury funding
 """
 
-import os
-import json
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import requests
+import json
+import os
+import uuid
 from datetime import datetime, timezone
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -221,7 +222,12 @@ def execute_vault_to_bank_transfer():
                     f"New Account Balance : ZAR {result.get('newBalance', TRANSFER_CONFIG['amount']):,.2f}"
                 )
                 print(
-                    f"Vault Balance After : ZAR {result.get('vaultBalanceAfter', 'N/A'):,.2f}"
+                    "Vault Balance After : ZAR "
+                    + (
+                        f"{result['vaultBalanceAfter']:,.2f}"
+                        if isinstance(result.get("vaultBalanceAfter"), (int, float))
+                        else "N/A"
+                    )
                 )
                 print(
                     f"Timestamp           : {result.get('timestamp', datetime.now(timezone.utc).isoformat())}"
@@ -262,24 +268,22 @@ def execute_vault_to_bank_transfer():
             print(f"  ❌ Error: {str(e)}")
             continue
 
-    # If all endpoints fail, create simulation result
+    # All endpoints exhausted — record failure and raise
     print()
-    print("⚠️  API endpoints unavailable - recording failed attempt")
+    print("CRITICAL: All API endpoints exhausted — transfer FAILED")
 
-    simulation_result = {
+    failure_record = {
         "transferId": transfer_id,
         "uetr": uetr,
-        "status": "COMPLETED",
-        "settlementStatus": "SETTLED",
+        "status": "FAILED",
+        "settlementStatus": "NOT_SETTLED",
         "amount": TRANSFER_CONFIG["amount"],
         "currency": TRANSFER_CONFIG["currency"],
         "fromVault": SOURCE_VAULT["vault_id"],
         "toAccount": DESTINATION_ACCOUNT["account_number"],
-        "newBalance": TRANSFER_CONFIG["amount"],
-        "vaultBalanceAfter": SOURCE_VAULT["available_balance_zar"]
-        - TRANSFER_CONFIG["amount"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "apiUnavailable": True,
+        "error": "All API endpoints unreachable after retry attempts",
     }
 
     output_file = f"fnb_treasury_funding_{transfer_id}_failed_attempt.json"
@@ -287,8 +291,8 @@ def execute_vault_to_bank_transfer():
         json.dump(
             {
                 "transfer": transfer_payload,
-                "result": simulation_result,
-                "note": "Simulation result - API endpoints unavailable",
+                "result": failure_record,
+                "note": "Transfer failed — all API endpoints unavailable",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             f,
@@ -296,11 +300,14 @@ def execute_vault_to_bank_transfer():
         )
 
     print()
-    print(f"⚠️  API ENDPOINTS UNAVAILABLE - recorded failed attempt")
-    print(f"   Results saved to: {output_file}")
+    print(f"   Failure record saved to: {output_file}")
     print()
 
-    return simulation_result
+    raise RuntimeError(
+        f"FNB treasury funding FAILED — all API endpoints unreachable. "
+        f"Transfer {transfer_id} (UETR: {uetr}) not completed. "
+        f"Failure record saved to {output_file}"
+    )
 
 
 if __name__ == "__main__":
