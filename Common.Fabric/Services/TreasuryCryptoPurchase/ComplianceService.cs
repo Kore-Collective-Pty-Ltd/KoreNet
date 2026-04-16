@@ -17,7 +17,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 {
     public class TreasuryCryptoComplianceService : IComplianceService
     {
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly ILogger<TreasuryCryptoComplianceService> _logger;
         private readonly IAuditTrail _auditTrail;

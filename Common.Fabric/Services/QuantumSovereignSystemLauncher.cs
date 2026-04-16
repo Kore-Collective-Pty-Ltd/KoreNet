@@ -58,7 +58,7 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<QuantumSovereignSystemLauncher> _logger;
     private readonly IMessageBus _messageBus;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
     private const string SYSTEM_ID = "KORENET-QUANTUM-SOVEREIGN";

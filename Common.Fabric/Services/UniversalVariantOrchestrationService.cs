@@ -60,7 +60,7 @@ namespace Common.Fabric.Services
         private readonly IHttpClientFactory _httpClientFactory;
 
         private const string VERSION = "7.7.7";
-        private const int PARALLEL_CONCURRENCY = 30;
+        private const int PARALLEL_CONCURRENCY = 10;
         private const int GFO_TOTAL_OPERATIONS = 16;
 
         #region All Variant Definitions

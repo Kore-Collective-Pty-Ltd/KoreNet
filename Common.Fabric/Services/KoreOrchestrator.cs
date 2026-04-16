@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -39,8 +40,9 @@ public class KoreOrchestrator : IKoreOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<KoreOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private const string VERSION = "7.7.7";
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     private static readonly Dictionary<string, string> KoreCoreServiceEndpoints = new()
     {
@@ -59,13 +61,15 @@ public class KoreOrchestrator : IKoreOrchestrator
     private readonly HttpClient _httpClient;
     public KoreOrchestrator(IHttpClientFactory httpClientFactory, ILogger<KoreOrchestrator> logger,
         ILickSigner lickSigner,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
         _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
         _logger = logger;
+        _railsService = railsService;
         _logger.LogInformation("[KoreOrchestrator] v{Version} initialized — {Count} core services", VERSION, KoreCoreServiceEndpoints.Count);
     }
 
@@ -135,7 +139,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         {
             var response = await client.PostAsJsonAsync("http://korenet-korerouter.default.svc.cluster.local/api/router/update-tables",
                 new { timestamp = DateTime.UtcNow }, ct);
-            return new KoreRouterResult(0, 0, VERSION, true, DateTime.UtcNow);
+            return new KoreRouterResult(0, 0, VERSION, false, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
