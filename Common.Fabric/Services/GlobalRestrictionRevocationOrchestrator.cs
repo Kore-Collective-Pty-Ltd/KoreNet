@@ -163,7 +163,7 @@ namespace Common.Fabric.Services
 
         private const string VERSION = "7.7.7";
         private const string MASTER_PROMPT_REV = "7.7.7";
-        private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
+        private const int DEFAULT_PARALLEL_CONCURRENCY = 10;
 
         private static readonly ConcurrentDictionary<string, GlobalRevocationResult> _operationResults = new();
         private static readonly ConcurrentDictionary<string, List<RevocableRestriction>> _activeRestrictions = new();

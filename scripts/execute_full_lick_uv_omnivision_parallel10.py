@@ -68,7 +68,7 @@ logger = logging.getLogger(__name__)
 # Constants
 # ---------------------------------------------------------------------------
 VERSION = "10.0.0-FULL-LICK-UV-OMNIVISION-PARALLEL10"
-PARALLEL_CONCURRENCY = 30
+PARALLEL_CONCURRENCY = 10
 EXECUTION_ROUNDS = 1
 
 LICK_HMAC_KEY: str = os.environ.get(

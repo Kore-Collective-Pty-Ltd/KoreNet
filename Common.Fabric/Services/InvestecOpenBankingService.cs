@@ -60,7 +60,7 @@ namespace Common.Fabric.Services
 
     public class InvestecOpenBankingService : IInvestecOpenBankingService
     {
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly ILogger<InvestecOpenBankingService> _logger;
         private readonly IConfiguration _configuration;

@@ -23,7 +23,7 @@ import requests
 # ---------------------------------------------------------------------------
 # Production constants
 # ---------------------------------------------------------------------------
-PARALLEL_CONCURRENCY = 30
+PARALLEL_CONCURRENCY = 10
 REPEAT_COUNT = 3
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.vip")
