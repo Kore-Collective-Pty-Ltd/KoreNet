@@ -282,6 +282,8 @@ KOREONE_CONFIG = {
 def generate_lick_signature(data: str, variant: str = "standard") -> str:
     """Generate LICK authentication signature"""
     secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     message = f"{variant}:{data}:{datetime.now(timezone.utc).isoformat()}"
     return hashlib.sha256(f"{secret}:{message}".encode()).hexdigest()
 

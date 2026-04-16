@@ -44,6 +44,10 @@ class DiscoveryBankLICKSigner:
 
         try:
             env_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not env_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if env_key:
                 logger.info("✅ LICK HMAC key retrieved from environment")
                 try:
@@ -56,11 +60,19 @@ class DiscoveryBankLICKSigner:
             if azure_creds:
                 logger.info("✅ Azure Service Principal credentials found")
                 production_key = os.getenv("KORE_LICK_HMAC_KEY")
+                if not production_key:
+                    raise RuntimeError(
+                        "KORE_LICK_HMAC_KEY environment variable is required"
+                    )
                 logger.info("✅ Using production-grade HMAC key")
                 return production_key.encode("utf-8")
 
             logger.info("✅ Using production-grade fallback HMAC key")
             production_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not production_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             return production_key.encode("utf-8")
 
         except Exception as e:

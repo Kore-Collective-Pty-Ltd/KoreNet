@@ -307,6 +307,8 @@ class LickAuthentication:
 
     def __init__(self, hmac_key: Optional[str] = None):
         self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         self.variants = LICK_VARIANTS
 
     def generate_signature(self, body: str, timestamp: str) -> str:

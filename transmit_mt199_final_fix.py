@@ -63,6 +63,8 @@ def fetch_lick_hmac_key(signer_id: str = "bryan-maiden") -> bytes:
     """
     # First check environment variable (highest priority)
     env_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not env_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if env_key:
         logger.info(
             "✅ Using LICK HMAC key from KORE_LICK_HMAC_KEY environment variable"
