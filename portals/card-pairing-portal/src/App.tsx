@@ -54,20 +54,13 @@ function App() {
     try {
       // Step 1: Create institutional vault via VaultController
       let current = updateStep(steps, 0, 'running')
-      const vaultRes = await fetch(`${API_BASE}/api/Vault/create-institutional`, {
+      const vaultRes = await fetch(`${API_BASE}/api/bff/vaults`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ownerId: cardholderName,
-          initialBalance: loadAmount / 100,
-          currency,
           vaultName: effectiveVaultName,
+          currency,
           vaultType: 'institutional',
-          jurisdiction: 'SARB',
-          weeklyLimit: 0,
-          authorizedSigners: [cardholderName],
-          multiSigThreshold: 1,
-          regulatoryComplianceLevel: 'INSTITUTIONAL_GRADE',
         }),
       })
       if (!vaultRes.ok) {
@@ -88,18 +81,21 @@ function App() {
       // enables all card features (3DS, online, international, contactless, ATM),
       // loads funds to the card, and broadcasts to all systems.
       current = updateStep(current, 1, 'running', 'Executing 9-step production workflow...')
-      const prodRes = await fetch(`${API_BASE}/api/v1/paired-card/production/execute`, {
+      const prodRes = await fetch(`${API_BASE}/api/bff/cardportal-orchestration/execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          vaultId,
-          cardLast4: cardLast4,
-          cardNetwork,
-          holderKoreId: cardholderName,
-          currency,
-          loadAmount: loadAmount / 100,
-          noLimitTopUp: true,
-          autoTopUpEnabled: true,
+          orchestrationType: 'paired-card-production',
+          parameters: {
+            vaultId,
+            cardLast4,
+            cardNetwork,
+            holderKoreId: cardholderName,
+            currency,
+            loadAmount: loadAmount / 100,
+            noLimitTopUp: true,
+            autoTopUpEnabled: true,
+          },
         }),
       })
       const prodData = await prodRes.json().catch(() => ({}))
@@ -117,7 +113,7 @@ function App() {
       // Step 3: Verify card production status
       current = updateStep(current, 2, 'running')
       try {
-        const statusRes = await fetch(`${API_BASE}/api/v1/paired-card/status/${encodeURIComponent(cardId)}`)
+        const statusRes = await fetch(`${API_BASE}/api/bff/cards/${encodeURIComponent(cardId)}/production/status`)
         const statusData = await statusRes.json().catch(() => ({}))
         if (statusRes.ok) {
           const features = statusData.featuresEnabled || {}
