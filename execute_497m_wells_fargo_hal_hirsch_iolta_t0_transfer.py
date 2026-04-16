@@ -5,16 +5,18 @@ Comprehensive T0 flash settlement transfer of 497 million USD to Hal Hirsch IOLT
 account at Wells Fargo Bank with full KIP resync and documentation generation
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -62,7 +64,9 @@ class WellsFargoHalHirsch497MIOLTATransfer:
             "documentation": "PENDING",
         }
 
-        logger.info(f"🏦 Initialized 497M USD Wells Fargo HAL HIRSCH IOLTA T0 Transfer Workflow")
+        logger.info(
+            f"🏦 Initialized 497M USD Wells Fargo HAL HIRSCH IOLTA T0 Transfer Workflow"
+        )
         logger.info(f"   Transfer ID: {self.workflow_id}")
         logger.info(f"   KoreID: {self.kore_id}")
         logger.info(f"   UETR: {self.uetr}")
@@ -215,9 +219,13 @@ class WellsFargoHalHirsch497MIOLTATransfer:
     def generate_kip_report_pack(self) -> str:
         """Generate actual KIP report pack file"""
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        filename = f"wells_fargo_hal_hirsch_497m_iolta_t0_kip_report_pack_{timestamp_str}.txt"
+        filename = (
+            f"wells_fargo_hal_hirsch_497m_iolta_t0_kip_report_pack_{timestamp_str}.txt"
+        )
 
-        logger.info("📄 Generating Wells Fargo HAL HIRSCH 497M IOLTA T0 KIP Report Pack")
+        logger.info(
+            "📄 Generating Wells Fargo HAL HIRSCH 497M IOLTA T0 KIP Report Pack"
+        )
 
         content = f"""═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -496,17 +504,19 @@ IOLTA Compliance: CONFIRMED
         with open(filename, "w", encoding="utf-8") as f:
             f.write(content)
 
-        logger.info(f"✅ Wells Fargo HAL HIRSCH 497M IOLTA T0 KIP Report Pack generated: {filename}")
+        logger.info(
+            f"✅ Wells Fargo HAL HIRSCH 497M IOLTA T0 KIP Report Pack generated: {filename}"
+        )
         return filename
 
     def generate_comprehensive_release_pdf(self) -> str:
         """Generate actual comprehensive release PDF file"""
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        filename = (
-            f"wells_fargo_hal_hirsch_497m_iolta_t0_comprehensive_release_pack_{timestamp_str}.txt"
-        )
+        filename = f"wells_fargo_hal_hirsch_497m_iolta_t0_comprehensive_release_pack_{timestamp_str}.txt"
 
-        logger.info("📋 Generating Wells Fargo HAL HIRSCH 497M IOLTA T0 Comprehensive Release PDF")
+        logger.info(
+            "📋 Generating Wells Fargo HAL HIRSCH 497M IOLTA T0 Comprehensive Release PDF"
+        )
 
         content = f"""═══════════════════════════════════════════════════════════════
                     KORE COLLECTIVE PTY LTD
@@ -795,9 +805,48 @@ IOLTA Trust Account Compliance: Verified and Confirmed
         )
         return filename
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute the complete comprehensive release workflow"""
-        logger.info("🚀 Starting 497M USD Wells Fargo HAL HIRSCH IOLTA T0 Transfer Workflow")
+        logger.info(
+            "🚀 Starting 497M USD Wells Fargo HAL HIRSCH IOLTA T0 Transfer Workflow"
+        )
         logger.info("=" * 80)
         logger.info(f"Amount: USD {self.transfer_config['amount']:,.2f}")
         logger.info(f"Beneficiary: {self.transfer_config['beneficiary_name']}")
@@ -813,6 +862,26 @@ IOLTA Trust Account Compliance: Verified and Confirmed
 
         if not self.setup_authentication():
             logger.error("❌ Failed to setup authentication - aborting workflow")
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
             return {"status": "FAILED", "error": "Authentication setup failed"}
 
         workflow_results = {
