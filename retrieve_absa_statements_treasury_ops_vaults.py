@@ -102,7 +102,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 # LICK HMAC
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-lick-key"),
+    os.getenv("KORE_LICK_HMAC_KEY"),
 )
 
 # =============================================================================
