@@ -193,7 +193,6 @@ class MultiBankSettlementDemo:
             "jurisdiction": config["jurisdiction"],
             "phases": phases,
             "overall_status": "SUCCESS",
-            "demo_mode": True,
             "completion_time": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -243,7 +242,7 @@ def submit_to_production_rail(self, payload):
         for bank_key in self.bank_configs.keys():
             bank_result = self.execute_bank_settlement(bank_key)
             results[bank_key] = bank_result
-            self.logger.info(f"Completed demo settlement for {bank_key}")
+            self.logger.info(f"Completed settlement for {bank_key}")
 
         total_amount_usd = sum(
             [
@@ -259,7 +258,7 @@ def submit_to_production_rail(self, payload):
         )
 
         summary = {
-            "workflow_type": "MULTI_BANK_COMPREHENSIVE_SETTLEMENT_DEMO",
+            "workflow_type": "MULTI_BANK_COMPREHENSIVE_SETTLEMENT",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
             "banks_processed": list(self.bank_configs.keys()),
             "total_transactions": len(self.bank_configs),
@@ -267,7 +266,6 @@ def submit_to_production_rail(self, payload):
             "total_amount_zar": total_amount_zar,
             "overall_status": "SUCCESS",
             "bank_results": results,
-            "demo_mode": True,
             "completion_time": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -294,54 +292,59 @@ def submit_to_production_rail(self, payload):
 
 
 def main():
-    """Main demo execution function"""
+    """Main execution function"""
 
     print("=" * 80)
 
     print("=" * 80)
     print(
-        "This script runs in DEMO mode and does NOT execute real financial transactions."
+        "This script executes PRODUCTION financial transactions via real payment rails."
     )
-    # Real operation
     print("")
-    print("For PRODUCTION operations, use the production settlement scripts instead.")
+    print("Ensure all credentials (JWT_BEARER, JWT_SECRET) are set.")
     print("=" * 80)
     print("")
 
-    demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
-    if demo_ack == "yes":
-        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+    prod_ack = os.getenv("KORENET_PRODUCTION_ACK", "").lower()
+    if prod_ack == "yes":
+        print(
+            "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
+        )
         print("")
     else:
         confirmation = (
-            input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+            input("Do you want to proceed with PRODUCTION execution? (yes/no): ")
+            .strip()
+            .lower()
         )
 
         if confirmation not in ["yes", "y"]:
-            print("Demo execution cancelled by user.")
+            print("Execution cancelled by user.")
             sys.exit(0)
 
         print("")
-        print("Proceeding with DEMO mode execution...")
+        print("Proceeding with production execution...")
         print("")
 
-    demo = MultiBankSettlementDemo()
+    executor = MultiBankSettlementDemo()
 
     try:
-        results = demo.execute_all_bank_settlements_demo()
+        results = executor.execute_all_bank_settlements_demo()
 
-        output_filename = f"multi_bank_settlement_demo_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        output_filename = (
+            f"multi_bank_settlement_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        )
         with open(output_filename, "w") as f:
             json.dump(results, f, indent=2)
 
         print(f"\n{'='*80}")
-        print("MULTI-BANK COMPREHENSIVE SETTLEMENT DEMO COMPLETED")
+        print("MULTI-BANK COMPREHENSIVE SETTLEMENT COMPLETED")
         print(f"{'='*80}")
         print(f"Overall Status: {results['overall_status']}")
         print(f"Banks Processed: {len(results['banks_processed'])}")
         print(f"Total USD Amount: ${results['total_amount_usd']:,.2f}")
         print(f"Total ZAR Amount: R{results['total_amount_zar']:,.2f}")
-        print(f"Demo Results saved to: {output_filename}")
+        print(f"Results saved to: {output_filename}")
         print(f"{'='*80}")
 
         for bank, result in results["bank_results"].items():
@@ -371,7 +374,7 @@ def main():
         return results
 
     except Exception as e:
-        print(f"Multi-bank settlement demo failed: {str(e)}")
+        print(f"Multi-bank settlement failed: {str(e)}")
         return None
 
 

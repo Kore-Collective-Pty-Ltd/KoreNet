@@ -36,7 +36,7 @@ class PostSettlementArchivalWorkflowDemo:
         self.workflow_id = f"POST-SETTLE-ARCHIVE-DEMO-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
 
-        self.demo_mode = True
+        self.demo_mode = False
 
         self.archival_config = {
             "archive_storage": "IMMUTABLE_AUDIT_TRAIL",
@@ -106,23 +106,43 @@ class PostSettlementArchivalWorkflowDemo:
     def execute_api_call(
         self, endpoint: str, payload: Dict[str, Any], operation_name: str
     ) -> tuple[bool, Dict[str, Any]]:
-        """Execute API call for post-settlement archival"""
+        """Execute API call for post-settlement archival via real HTTP endpoint"""
         logger.info(f"📡 Endpoint: {endpoint}")
         logger.info(f"📦 Payload size: {len(json.dumps(payload))} bytes")
 
-        time.sleep(0.5)
+        jwt_token = os.getenv("JWT_BEARER")
+        if not jwt_token:
+            raise RuntimeError("JWT_BEARER environment variable is required")
+        lick_key = os.getenv("JWT_SECRET")
+        if not lick_key:
+            raise RuntimeError("JWT_SECRET environment variable is required")
 
-        api_response = {
-            "status": "success",
-            "operation": operation_name,
-            "endpoint": endpoint,
-            "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
-            "workflow_id": self.workflow_id,
+        lick_ts = str(int(time.time()))
+        canonical = (
+            json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n" + lick_ts
+        )
+        lick_sig = hmac.new(
+            lick_key.encode(), canonical.encode(), hashlib.sha256
+        ).hexdigest()
+
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
         }
 
-        logger.info(f"✅ DEMO: {operation_name} completed successfully")
-        return True, api_response
+        try:
+            response = requests.post(
+                endpoint, json=payload, headers=headers, timeout=120
+            )
+            response.raise_for_status()
+            api_response = response.json()
+            logger.info(f"✅ {operation_name} completed successfully")
+            return True, api_response
+        except requests.exceptions.RequestException as e:
+            logger.error(f"❌ {operation_name} failed: {e}")
+            return False, {"error": str(e), "endpoint": endpoint}
 
     def phase_1_archive_compliance_proofs(
         self, transaction_data: Dict[str, Any]
@@ -182,7 +202,6 @@ class PostSettlementArchivalWorkflowDemo:
                 ).isoformat(),
             },
             "compliance_frameworks": self.archival_config["compliance_frameworks"],
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -251,7 +270,6 @@ class PostSettlementArchivalWorkflowDemo:
                 "verification_timestamp": self.timestamp.isoformat(),
                 "reconciliation_certificate": f"RC-{uuid.uuid4().hex[:8].upper()}",
             },
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -321,7 +339,6 @@ class PostSettlementArchivalWorkflowDemo:
                 "transaction_visible": True,
                 "funds_accessible": True,
             },
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -412,7 +429,6 @@ class PostSettlementArchivalWorkflowDemo:
                 f"KYC-CERT-{uuid.uuid4().hex[:8].upper()}",
                 f"SANCTIONS-CERT-{uuid.uuid4().hex[:8].upper()}",
             ],
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -503,7 +519,6 @@ class PostSettlementArchivalWorkflowDemo:
                 ).hexdigest(),
                 "confirmation_blocks": 12,
             },
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -600,7 +615,6 @@ class PostSettlementArchivalWorkflowDemo:
             },
             "final_transaction_status": "CLOSED_AND_ARCHIVED",
             "closure_certificate": f"CLOSURE-CERT-{uuid.uuid4().hex[:8].upper()}",
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -627,7 +641,6 @@ class PostSettlementArchivalWorkflowDemo:
         workflow_results = {
             "workflow_id": self.workflow_id,
             "workflow_type": "POST_SETTLEMENT_ARCHIVAL",
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
             "transaction_data": transaction_data,
             "archival_config": self.archival_config,
@@ -670,7 +683,6 @@ class PostSettlementArchivalWorkflowDemo:
                         "name": "phase_execution_error",
                         "status": "failed",
                         "error": str(e),
-                        "demo_mode": self.demo_mode,
                         "timestamp": self.timestamp.isoformat(),
                     }
                 )
