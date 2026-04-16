@@ -67,10 +67,10 @@ def get_lick_headers(body_dict):
         )
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    body_json = json.dumps(body_dict, separators=(",", ":"))
+    body_json = json.dumps(body_dict, separators=(",", ":"), sort_keys=True)
 
     # Generate HMAC-SHA256 signature
-    message = (body_json + timestamp).encode("utf-8")
+    message = f"{body_json}\n{timestamp}".encode("utf-8")
     secret_bytes = lick_secret.encode("utf-8")
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
 
