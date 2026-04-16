@@ -4,13 +4,17 @@ Execute Comprehensive Citibank Payment Resyncs with KIP Documentation
 Orchestrates all Citibank payment processors and generates comprehensive KIP reports
 """
 
-import subprocess
+import hashlib
+import hmac
 import json
-import time
-import os
 import logging
+import os
+import subprocess
+import time
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -213,6 +217,43 @@ class ComprehensiveCitibankResyncWorkflow:
             }
             return False
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
     def execute_comprehensive_workflow(self):
         """Execute the complete Citibank resync workflow"""
         logger.info(
@@ -286,6 +327,25 @@ class ComprehensiveCitibankResyncWorkflow:
         )
         logger.info("=" * 80)
         logger.info(f"📁 Complete results saved: {results_filename}")
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
 
         return self.results
 

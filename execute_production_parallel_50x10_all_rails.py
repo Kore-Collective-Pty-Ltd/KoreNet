@@ -68,14 +68,26 @@ def _azure_login() -> bool:
     check = subprocess.run(["az", "account", "show"], capture_output=True, text=True)
     if check.returncode == 0:
         acct = json.loads(check.stdout)
-        print(f"Azure CLI already authenticated as {acct.get('user', {}).get('name', 'unknown')}")
+        print(
+            f"Azure CLI already authenticated as {acct.get('user', {}).get('name', 'unknown')}"
+        )
         return True
 
     if AZURE_CLIENT_ID and AZURE_CLIENT_SECRET and AZURE_TENANT_ID:
         result = subprocess.run(
-            ["az", "login", "--service-principal", "-u", AZURE_CLIENT_ID,
-             "-p", AZURE_CLIENT_SECRET, "--tenant", AZURE_TENANT_ID],
-            capture_output=True, text=True,
+            [
+                "az",
+                "login",
+                "--service-principal",
+                "-u",
+                AZURE_CLIENT_ID,
+                "-p",
+                AZURE_CLIENT_SECRET,
+                "--tenant",
+                AZURE_TENANT_ID,
+            ],
+            capture_output=True,
+            text=True,
         )
         if result.returncode == 0:
             print("Azure CLI authenticated via service principal")
@@ -85,7 +97,8 @@ def _azure_login() -> bool:
     if AZURE_USER and AZURE_PASSWORD:
         result = subprocess.run(
             ["az", "login", "-u", AZURE_USER, "-p", AZURE_PASSWORD],
-            capture_output=True, text=True,
+            capture_output=True,
+            text=True,
         )
         if result.returncode == 0:
             print(f"Azure CLI authenticated as {AZURE_USER}")
@@ -102,7 +115,8 @@ def _build_kv_client() -> SecretClient:
     """Build Azure Key Vault SecretClient."""
     if AZURE_CLIENT_ID and AZURE_CLIENT_SECRET and AZURE_TENANT_ID:
         credential = ClientSecretCredential(
-            tenant_id=AZURE_TENANT_ID, client_id=AZURE_CLIENT_ID,
+            tenant_id=AZURE_TENANT_ID,
+            client_id=AZURE_CLIENT_ID,
             client_secret=AZURE_CLIENT_SECRET,
         )
     else:
@@ -133,11 +147,26 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
 
     cert_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"Downloading mTLS certificate '{MTLS_CERT_KV_NAME}' from vault '{KEYVAULT_CERT_NAME}'...")
+    print(
+        f"Downloading mTLS certificate '{MTLS_CERT_KV_NAME}' from vault '{KEYVAULT_CERT_NAME}'..."
+    )
     result = subprocess.run(
-        ["az", "keyvault", "certificate", "download", "--vault-name", KEYVAULT_CERT_NAME,
-         "--name", MTLS_CERT_KV_NAME, "--file", str(cert_path), "--encoding", "PEM"],
-        capture_output=True, text=True,
+        [
+            "az",
+            "keyvault",
+            "certificate",
+            "download",
+            "--vault-name",
+            KEYVAULT_CERT_NAME,
+            "--name",
+            MTLS_CERT_KV_NAME,
+            "--file",
+            str(cert_path),
+            "--encoding",
+            "PEM",
+        ],
+        capture_output=True,
+        text=True,
     )
     if result.returncode != 0:
         raise RuntimeError(f"Failed to download certificate: {result.stderr[:300]}")
@@ -145,9 +174,22 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
 
     print(f"Downloading private key for '{MTLS_CERT_KV_NAME}'...")
     result = subprocess.run(
-        ["az", "keyvault", "secret", "show", "--vault-name", KEYVAULT_CERT_NAME,
-         "--name", MTLS_CERT_KV_NAME, "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True,
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            KEYVAULT_CERT_NAME,
+            "--name",
+            MTLS_CERT_KV_NAME,
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
     )
     if result.returncode == 0 and result.stdout.strip():
         secret_value = result.stdout.strip()
@@ -158,18 +200,41 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
             pfx_tmp.write_bytes(base64.b64decode(secret_value))
             try:
                 extract = subprocess.run(
-                    ["openssl", "pkcs12", "-in", str(pfx_tmp), "-nocerts", "-nodes",
-                     "-out", str(key_path), "-passin", "pass:"],
-                    capture_output=True, text=True,
+                    [
+                        "openssl",
+                        "pkcs12",
+                        "-in",
+                        str(pfx_tmp),
+                        "-nocerts",
+                        "-nodes",
+                        "-out",
+                        str(key_path),
+                        "-passin",
+                        "pass:",
+                    ],
+                    capture_output=True,
+                    text=True,
                 )
                 if extract.returncode != 0:
                     pfx_password = os.getenv("TLS_PFX_PASSWORD", "")
                     if not pfx_password:
                         pfx_password = _fetch_secret(_build_kv_client(), "PFX-PASSWORD")
                     subprocess.run(
-                        ["openssl", "pkcs12", "-in", str(pfx_tmp), "-nocerts", "-nodes",
-                         "-out", str(key_path), "-passin", f"pass:{pfx_password}"],
-                        capture_output=True, text=True, check=True,
+                        [
+                            "openssl",
+                            "pkcs12",
+                            "-in",
+                            str(pfx_tmp),
+                            "-nocerts",
+                            "-nodes",
+                            "-out",
+                            str(key_path),
+                            "-passin",
+                            f"pass:{pfx_password}",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=True,
                     )
             finally:
                 pfx_tmp.unlink(missing_ok=True)
@@ -178,9 +243,22 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
         raise RuntimeError(f"Failed to download private key for '{MTLS_CERT_KV_NAME}'.")
 
     ca_result = subprocess.run(
-        ["az", "keyvault", "secret", "show", "--vault-name", KEYVAULT_CERT_NAME,
-         "--name", "ca-bundle", "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True,
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            KEYVAULT_CERT_NAME,
+            "--name",
+            "ca-bundle",
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
     )
     if ca_result.returncode == 0 and ca_result.stdout.strip():
         ca_bundle_path.write_text(ca_result.stdout.strip())
@@ -244,10 +322,15 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-SKIP_TLS_VERIFY = os.getenv("KORENET_SKIP_TLS_VERIFY", "").strip().lower() in ("1", "true", "yes")
+SKIP_TLS_VERIFY = os.getenv("KORENET_SKIP_TLS_VERIFY", "").strip().lower() in (
+    "1",
+    "true",
+    "yes",
+)
 SSL_VERIFY = not SKIP_TLS_VERIFY
 if SKIP_TLS_VERIFY:
     import urllib3
+
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", _MTLS_CERT)
@@ -262,228 +345,703 @@ TOTAL_PAYMENTS = PARALLEL_COUNT * REPEAT_COUNT
 # ALL Payment Rails — Production Configuration
 # ===========================================================================
 PAYMENT_RAILS = [
-    {"code": "ACH", "type": "CLEARING", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo Bank, N.A.",
-     "routing": "121000248", "ach_routing": "125008547"},
-    {"code": "SWIFT-GPI", "type": "CORRESPONDENT", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo Bank, N.A.",
-     "routing": "121000248"},
-    {"code": "FEDWIRE", "type": "RTGS", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo Bank, N.A.",
-     "routing": "121000248", "fed_aba": "121000248"},
-    {"code": "SAMOS", "type": "RTGS", "jurisdiction": "ZA", "currency": "ZAR",
-     "settlement": "T+0", "swift_bic": "SBZAZAJJ", "bank": "Standard Bank of South Africa",
-     "branch_code": "051001"},
-    {"code": "SEPA", "type": "CLEARING", "jurisdiction": "EU", "currency": "EUR",
-     "settlement": "T+0", "swift_bic": "DEUTDEFF", "bank": "Deutsche Bank AG",
-     "iban_prefix": "DE89"},
-    {"code": "TARGET2", "type": "RTGS", "jurisdiction": "EU", "currency": "EUR",
-     "settlement": "T+0", "swift_bic": "MARKDEFF", "bank": "Deutsche Bundesbank"},
-    {"code": "CHAPS", "type": "RTGS", "jurisdiction": "UK", "currency": "GBP",
-     "settlement": "T+0", "swift_bic": "BARCGB22", "bank": "Barclays Bank PLC",
-     "sort_code": "200000"},
-    {"code": "CHIPS", "type": "NETTING", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "CITIUS33", "bank": "Citibank N.A.",
-     "chips_uid": "0008"},
-    {"code": "FEDNOW", "type": "INSTANT", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "INSTANT", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo Bank, N.A."},
-    {"code": "FASTER_PAYMENTS", "type": "INSTANT", "jurisdiction": "UK", "currency": "GBP",
-     "settlement": "INSTANT", "swift_bic": "BARCGB22", "bank": "Barclays Bank PLC",
-     "sort_code": "200000"},
-    {"code": "PAYSTACK", "type": "PSP", "jurisdiction": "ZA", "currency": "ZAR",
-     "settlement": "T+0", "swift_bic": "SBZAZAJJ", "bank": "Standard Bank via Paystack",
-     "provider": "paystack", "api_base": "https://api.paystack.co"},
-    {"code": "STRIPE", "type": "PSP", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "T+2", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo via Stripe",
-     "provider": "stripe"},
-    {"code": "WISE", "type": "PSP", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "TRWIGB2L", "bank": "Wise Payments Ltd",
-     "provider": "wise"},
-    {"code": "PASA", "type": "CLEARING", "jurisdiction": "ZA", "currency": "ZAR",
-     "settlement": "T+0", "swift_bic": "SBZAZAJJ", "bank": "Standard Bank of South Africa",
-     "branch_code": "051001"},
-    {"code": "RTP", "type": "INSTANT", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "INSTANT", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo Bank, N.A."},
-    {"code": "CIPS", "type": "CROSS_BORDER", "jurisdiction": "CN", "currency": "CNY",
-     "settlement": "T+0", "swift_bic": "BKCHCNBJ", "bank": "Bank of China"},
-    {"code": "KORE-INSTANT", "type": "INTERNAL", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "INSTANT", "swift_bic": "KORENET7", "bank": "KoreNet Internal"},
-    {"code": "KORE-FLASH", "type": "INTERNAL", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "INSTANT", "swift_bic": "KORENET7", "bank": "KoreNet Flash"},
-    {"code": "KOREWIRE", "type": "INTERNAL", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "KORENET7", "bank": "KoreNet Wire"},
-    {"code": "PAYBLOCKX", "type": "BLOCKCHAIN", "jurisdiction": "GLOBAL", "currency": "USDT",
-     "settlement": "INSTANT", "swift_bic": "KORENET7", "bank": "KoreNet PayBlockX"},
-    {"code": "SADC_RTGS", "type": "RTGS", "jurisdiction": "SADC", "currency": "ZAR",
-     "settlement": "T+0", "swift_bic": "SBZAZAJJ", "bank": "Standard Bank SADC"},
-    {"code": "TCIB", "type": "REGIONAL", "jurisdiction": "AFRICA", "currency": "ZAR",
-     "settlement": "T+1", "swift_bic": "SBZAZAJJ", "bank": "Standard Bank TCIB"},
-    {"code": "PAPSS", "type": "REGIONAL", "jurisdiction": "AFRICA", "currency": "NGN",
-     "settlement": "T+0", "swift_bic": "ABORNGLA", "bank": "Access Bank Nigeria"},
-    {"code": "NPP", "type": "INSTANT", "jurisdiction": "AU", "currency": "AUD",
-     "settlement": "INSTANT", "swift_bic": "CTBAAU2S", "bank": "Commonwealth Bank AU"},
-    {"code": "TIPS", "type": "INSTANT", "jurisdiction": "EU", "currency": "EUR",
-     "settlement": "INSTANT", "swift_bic": "MARKDEFF", "bank": "ECB TIPS"},
-    {"code": "SEPA-INST", "type": "INSTANT", "jurisdiction": "EU", "currency": "EUR",
-     "settlement": "INSTANT", "swift_bic": "DEUTDEFF", "bank": "Deutsche Bank Instant"},
-    {"code": "PIX", "type": "INSTANT", "jurisdiction": "BR", "currency": "BRL",
-     "settlement": "INSTANT", "swift_bic": "BRASBRRJ", "bank": "Banco do Brasil"},
-    {"code": "UPI", "type": "INSTANT", "jurisdiction": "IN", "currency": "INR",
-     "settlement": "INSTANT", "swift_bic": "SBININBB", "bank": "State Bank of India"},
-    {"code": "SPEI", "type": "RTGS", "jurisdiction": "MX", "currency": "MXN",
-     "settlement": "T+0", "swift_bic": "BABORUMM", "bank": "Banamex Mexico"},
-    {"code": "INTERAC", "type": "INSTANT", "jurisdiction": "CA", "currency": "CAD",
-     "settlement": "INSTANT", "swift_bic": "ROYCCAT2", "bank": "Royal Bank of Canada"},
-    {"code": "NEFT", "type": "CLEARING", "jurisdiction": "IN", "currency": "INR",
-     "settlement": "T+0", "swift_bic": "SBININBB", "bank": "State Bank of India"},
-    {"code": "IMPS", "type": "INSTANT", "jurisdiction": "IN", "currency": "INR",
-     "settlement": "INSTANT", "swift_bic": "SBININBB", "bank": "SBI IMPS"},
-    {"code": "BACS", "type": "CLEARING", "jurisdiction": "UK", "currency": "GBP",
-     "settlement": "T+3", "swift_bic": "BARCGB22", "bank": "Barclays BACS"},
-    {"code": "WIRE", "type": "WIRE", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo Wire"},
-    {"code": "RTGS", "type": "RTGS", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "T+0", "swift_bic": "WFBIUS6S", "bank": "Wells Fargo RTGS"},
-    {"code": "FLUTTERWAVE", "type": "PSP", "jurisdiction": "NG", "currency": "NGN",
-     "settlement": "T+0", "swift_bic": "GTBINGLA", "bank": "GTBank via Flutterwave",
-     "provider": "flutterwave"},
-    {"code": "RAZORPAY", "type": "PSP", "jurisdiction": "IN", "currency": "INR",
-     "settlement": "T+2", "swift_bic": "SBININBB", "bank": "SBI via Razorpay",
-     "provider": "razorpay"},
-    {"code": "AIRWALLEX", "type": "PSP", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "T+1", "swift_bic": "AIRWAU3M", "bank": "Airwallex",
-     "provider": "airwallex"},
-    {"code": "ADYEN", "type": "PSP", "jurisdiction": "EU", "currency": "EUR",
-     "settlement": "T+1", "swift_bic": "ADYENL2A", "bank": "Adyen N.V.",
-     "provider": "adyen"},
-    {"code": "CHECKOUT", "type": "PSP", "jurisdiction": "UK", "currency": "GBP",
-     "settlement": "T+1", "swift_bic": "ABORNGLA", "bank": "Checkout.com",
-     "provider": "checkout"},
-    {"code": "REVOLUT", "type": "PSP", "jurisdiction": "UK", "currency": "GBP",
-     "settlement": "INSTANT", "swift_bic": "REVOGB21", "bank": "Revolut Ltd",
-     "provider": "revolut"},
-    {"code": "MERCADOPAGO", "type": "PSP", "jurisdiction": "LATAM", "currency": "BRL",
-     "settlement": "T+1", "swift_bic": "BRASBRRJ", "bank": "MercadoPago",
-     "provider": "mercadopago"},
-    {"code": "KLARNA", "type": "PSP", "jurisdiction": "EU", "currency": "EUR",
-     "settlement": "T+2", "swift_bic": "KLRNSESS", "bank": "Klarna Bank AB",
-     "provider": "klarna"},
-    {"code": "SQUARE", "type": "PSP", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "T+1", "swift_bic": "WFBIUS6S", "bank": "Square Financial",
-     "provider": "square"},
-    {"code": "BRAINTREE", "type": "PSP", "jurisdiction": "USA", "currency": "USD",
-     "settlement": "T+2", "swift_bic": "WFBIUS6S", "bank": "PayPal/Braintree",
-     "provider": "braintree"},
-    {"code": "PAYU", "type": "PSP", "jurisdiction": "ZA", "currency": "ZAR",
-     "settlement": "T+1", "swift_bic": "SBZAZAJJ", "bank": "PayU South Africa",
-     "provider": "payu"},
-    {"code": "RAPYD", "type": "PSP", "jurisdiction": "GLOBAL", "currency": "USD",
-     "settlement": "T+1", "swift_bic": "KORENET7", "bank": "Rapyd Financial",
-     "provider": "rapyd"},
-    {"code": "CURRENCYCLOUD", "type": "PSP", "jurisdiction": "UK", "currency": "GBP",
-     "settlement": "T+1", "swift_bic": "CCLDGB2L", "bank": "Currency Cloud",
-     "provider": "currencycloud"},
-    {"code": "BANKING-CIRCLE", "type": "PSP", "jurisdiction": "EU", "currency": "EUR",
-     "settlement": "T+0", "swift_bic": "BCIRLULL", "bank": "Banking Circle",
-     "provider": "banking_circle"},
-    {"code": "MODULR", "type": "PSP", "jurisdiction": "UK", "currency": "GBP",
-     "settlement": "T+0", "swift_bic": "MODRGB21", "bank": "Modulr Finance",
-     "provider": "modulr"},
+    {
+        "code": "ACH",
+        "type": "CLEARING",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo Bank, N.A.",
+        "routing": "121000248",
+        "ach_routing": "125008547",
+    },
+    {
+        "code": "SWIFT-GPI",
+        "type": "CORRESPONDENT",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo Bank, N.A.",
+        "routing": "121000248",
+    },
+    {
+        "code": "FEDWIRE",
+        "type": "RTGS",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo Bank, N.A.",
+        "routing": "121000248",
+        "fed_aba": "121000248",
+    },
+    {
+        "code": "SAMOS",
+        "type": "RTGS",
+        "jurisdiction": "ZA",
+        "currency": "ZAR",
+        "settlement": "T+0",
+        "swift_bic": "SBZAZAJJ",
+        "bank": "Standard Bank of South Africa",
+        "branch_code": "051001",
+    },
+    {
+        "code": "SEPA",
+        "type": "CLEARING",
+        "jurisdiction": "EU",
+        "currency": "EUR",
+        "settlement": "T+0",
+        "swift_bic": "DEUTDEFF",
+        "bank": "Deutsche Bank AG",
+        "iban_prefix": "DE89",
+    },
+    {
+        "code": "TARGET2",
+        "type": "RTGS",
+        "jurisdiction": "EU",
+        "currency": "EUR",
+        "settlement": "T+0",
+        "swift_bic": "MARKDEFF",
+        "bank": "Deutsche Bundesbank",
+    },
+    {
+        "code": "CHAPS",
+        "type": "RTGS",
+        "jurisdiction": "UK",
+        "currency": "GBP",
+        "settlement": "T+0",
+        "swift_bic": "BARCGB22",
+        "bank": "Barclays Bank PLC",
+        "sort_code": "200000",
+    },
+    {
+        "code": "CHIPS",
+        "type": "NETTING",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "CITIUS33",
+        "bank": "Citibank N.A.",
+        "chips_uid": "0008",
+    },
+    {
+        "code": "FEDNOW",
+        "type": "INSTANT",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "INSTANT",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo Bank, N.A.",
+    },
+    {
+        "code": "FASTER_PAYMENTS",
+        "type": "INSTANT",
+        "jurisdiction": "UK",
+        "currency": "GBP",
+        "settlement": "INSTANT",
+        "swift_bic": "BARCGB22",
+        "bank": "Barclays Bank PLC",
+        "sort_code": "200000",
+    },
+    {
+        "code": "PAYSTACK",
+        "type": "PSP",
+        "jurisdiction": "ZA",
+        "currency": "ZAR",
+        "settlement": "T+0",
+        "swift_bic": "SBZAZAJJ",
+        "bank": "Standard Bank via Paystack",
+        "provider": "paystack",
+        "api_base": "https://api.paystack.co",
+    },
+    {
+        "code": "STRIPE",
+        "type": "PSP",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "T+2",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo via Stripe",
+        "provider": "stripe",
+    },
+    {
+        "code": "WISE",
+        "type": "PSP",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "TRWIGB2L",
+        "bank": "Wise Payments Ltd",
+        "provider": "wise",
+    },
+    {
+        "code": "PASA",
+        "type": "CLEARING",
+        "jurisdiction": "ZA",
+        "currency": "ZAR",
+        "settlement": "T+0",
+        "swift_bic": "SBZAZAJJ",
+        "bank": "Standard Bank of South Africa",
+        "branch_code": "051001",
+    },
+    {
+        "code": "RTP",
+        "type": "INSTANT",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "INSTANT",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo Bank, N.A.",
+    },
+    {
+        "code": "CIPS",
+        "type": "CROSS_BORDER",
+        "jurisdiction": "CN",
+        "currency": "CNY",
+        "settlement": "T+0",
+        "swift_bic": "BKCHCNBJ",
+        "bank": "Bank of China",
+    },
+    {
+        "code": "KORE-INSTANT",
+        "type": "INTERNAL",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "INSTANT",
+        "swift_bic": "KORENET7",
+        "bank": "KoreNet Internal",
+    },
+    {
+        "code": "KORE-FLASH",
+        "type": "INTERNAL",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "INSTANT",
+        "swift_bic": "KORENET7",
+        "bank": "KoreNet Flash",
+    },
+    {
+        "code": "KOREWIRE",
+        "type": "INTERNAL",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "KORENET7",
+        "bank": "KoreNet Wire",
+    },
+    {
+        "code": "PAYBLOCKX",
+        "type": "BLOCKCHAIN",
+        "jurisdiction": "GLOBAL",
+        "currency": "USDT",
+        "settlement": "INSTANT",
+        "swift_bic": "KORENET7",
+        "bank": "KoreNet PayBlockX",
+    },
+    {
+        "code": "SADC_RTGS",
+        "type": "RTGS",
+        "jurisdiction": "SADC",
+        "currency": "ZAR",
+        "settlement": "T+0",
+        "swift_bic": "SBZAZAJJ",
+        "bank": "Standard Bank SADC",
+    },
+    {
+        "code": "TCIB",
+        "type": "REGIONAL",
+        "jurisdiction": "AFRICA",
+        "currency": "ZAR",
+        "settlement": "T+1",
+        "swift_bic": "SBZAZAJJ",
+        "bank": "Standard Bank TCIB",
+    },
+    {
+        "code": "PAPSS",
+        "type": "REGIONAL",
+        "jurisdiction": "AFRICA",
+        "currency": "NGN",
+        "settlement": "T+0",
+        "swift_bic": "ABORNGLA",
+        "bank": "Access Bank Nigeria",
+    },
+    {
+        "code": "NPP",
+        "type": "INSTANT",
+        "jurisdiction": "AU",
+        "currency": "AUD",
+        "settlement": "INSTANT",
+        "swift_bic": "CTBAAU2S",
+        "bank": "Commonwealth Bank AU",
+    },
+    {
+        "code": "TIPS",
+        "type": "INSTANT",
+        "jurisdiction": "EU",
+        "currency": "EUR",
+        "settlement": "INSTANT",
+        "swift_bic": "MARKDEFF",
+        "bank": "ECB TIPS",
+    },
+    {
+        "code": "SEPA-INST",
+        "type": "INSTANT",
+        "jurisdiction": "EU",
+        "currency": "EUR",
+        "settlement": "INSTANT",
+        "swift_bic": "DEUTDEFF",
+        "bank": "Deutsche Bank Instant",
+    },
+    {
+        "code": "PIX",
+        "type": "INSTANT",
+        "jurisdiction": "BR",
+        "currency": "BRL",
+        "settlement": "INSTANT",
+        "swift_bic": "BRASBRRJ",
+        "bank": "Banco do Brasil",
+    },
+    {
+        "code": "UPI",
+        "type": "INSTANT",
+        "jurisdiction": "IN",
+        "currency": "INR",
+        "settlement": "INSTANT",
+        "swift_bic": "SBININBB",
+        "bank": "State Bank of India",
+    },
+    {
+        "code": "SPEI",
+        "type": "RTGS",
+        "jurisdiction": "MX",
+        "currency": "MXN",
+        "settlement": "T+0",
+        "swift_bic": "BABORUMM",
+        "bank": "Banamex Mexico",
+    },
+    {
+        "code": "INTERAC",
+        "type": "INSTANT",
+        "jurisdiction": "CA",
+        "currency": "CAD",
+        "settlement": "INSTANT",
+        "swift_bic": "ROYCCAT2",
+        "bank": "Royal Bank of Canada",
+    },
+    {
+        "code": "NEFT",
+        "type": "CLEARING",
+        "jurisdiction": "IN",
+        "currency": "INR",
+        "settlement": "T+0",
+        "swift_bic": "SBININBB",
+        "bank": "State Bank of India",
+    },
+    {
+        "code": "IMPS",
+        "type": "INSTANT",
+        "jurisdiction": "IN",
+        "currency": "INR",
+        "settlement": "INSTANT",
+        "swift_bic": "SBININBB",
+        "bank": "SBI IMPS",
+    },
+    {
+        "code": "BACS",
+        "type": "CLEARING",
+        "jurisdiction": "UK",
+        "currency": "GBP",
+        "settlement": "T+3",
+        "swift_bic": "BARCGB22",
+        "bank": "Barclays BACS",
+    },
+    {
+        "code": "WIRE",
+        "type": "WIRE",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo Wire",
+    },
+    {
+        "code": "RTGS",
+        "type": "RTGS",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "T+0",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Wells Fargo RTGS",
+    },
+    {
+        "code": "FLUTTERWAVE",
+        "type": "PSP",
+        "jurisdiction": "NG",
+        "currency": "NGN",
+        "settlement": "T+0",
+        "swift_bic": "GTBINGLA",
+        "bank": "GTBank via Flutterwave",
+        "provider": "flutterwave",
+    },
+    {
+        "code": "RAZORPAY",
+        "type": "PSP",
+        "jurisdiction": "IN",
+        "currency": "INR",
+        "settlement": "T+2",
+        "swift_bic": "SBININBB",
+        "bank": "SBI via Razorpay",
+        "provider": "razorpay",
+    },
+    {
+        "code": "AIRWALLEX",
+        "type": "PSP",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "T+1",
+        "swift_bic": "AIRWAU3M",
+        "bank": "Airwallex",
+        "provider": "airwallex",
+    },
+    {
+        "code": "ADYEN",
+        "type": "PSP",
+        "jurisdiction": "EU",
+        "currency": "EUR",
+        "settlement": "T+1",
+        "swift_bic": "ADYENL2A",
+        "bank": "Adyen N.V.",
+        "provider": "adyen",
+    },
+    {
+        "code": "CHECKOUT",
+        "type": "PSP",
+        "jurisdiction": "UK",
+        "currency": "GBP",
+        "settlement": "T+1",
+        "swift_bic": "ABORNGLA",
+        "bank": "Checkout.com",
+        "provider": "checkout",
+    },
+    {
+        "code": "REVOLUT",
+        "type": "PSP",
+        "jurisdiction": "UK",
+        "currency": "GBP",
+        "settlement": "INSTANT",
+        "swift_bic": "REVOGB21",
+        "bank": "Revolut Ltd",
+        "provider": "revolut",
+    },
+    {
+        "code": "MERCADOPAGO",
+        "type": "PSP",
+        "jurisdiction": "LATAM",
+        "currency": "BRL",
+        "settlement": "T+1",
+        "swift_bic": "BRASBRRJ",
+        "bank": "MercadoPago",
+        "provider": "mercadopago",
+    },
+    {
+        "code": "KLARNA",
+        "type": "PSP",
+        "jurisdiction": "EU",
+        "currency": "EUR",
+        "settlement": "T+2",
+        "swift_bic": "KLRNSESS",
+        "bank": "Klarna Bank AB",
+        "provider": "klarna",
+    },
+    {
+        "code": "SQUARE",
+        "type": "PSP",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "T+1",
+        "swift_bic": "WFBIUS6S",
+        "bank": "Square Financial",
+        "provider": "square",
+    },
+    {
+        "code": "BRAINTREE",
+        "type": "PSP",
+        "jurisdiction": "USA",
+        "currency": "USD",
+        "settlement": "T+2",
+        "swift_bic": "WFBIUS6S",
+        "bank": "PayPal/Braintree",
+        "provider": "braintree",
+    },
+    {
+        "code": "PAYU",
+        "type": "PSP",
+        "jurisdiction": "ZA",
+        "currency": "ZAR",
+        "settlement": "T+1",
+        "swift_bic": "SBZAZAJJ",
+        "bank": "PayU South Africa",
+        "provider": "payu",
+    },
+    {
+        "code": "RAPYD",
+        "type": "PSP",
+        "jurisdiction": "GLOBAL",
+        "currency": "USD",
+        "settlement": "T+1",
+        "swift_bic": "KORENET7",
+        "bank": "Rapyd Financial",
+        "provider": "rapyd",
+    },
+    {
+        "code": "CURRENCYCLOUD",
+        "type": "PSP",
+        "jurisdiction": "UK",
+        "currency": "GBP",
+        "settlement": "T+1",
+        "swift_bic": "CCLDGB2L",
+        "bank": "Currency Cloud",
+        "provider": "currencycloud",
+    },
+    {
+        "code": "BANKING-CIRCLE",
+        "type": "PSP",
+        "jurisdiction": "EU",
+        "currency": "EUR",
+        "settlement": "T+0",
+        "swift_bic": "BCIRLULL",
+        "bank": "Banking Circle",
+        "provider": "banking_circle",
+    },
+    {
+        "code": "MODULR",
+        "type": "PSP",
+        "jurisdiction": "UK",
+        "currency": "GBP",
+        "settlement": "T+0",
+        "swift_bic": "MODRGB21",
+        "bank": "Modulr Finance",
+        "provider": "modulr",
+    },
 ]
 
 # All LICK variants — full production set
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
-    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
-    "sovereign-celestial-quantum", "universal-omega-prime", "genesis-infinity-audit",
-    "transcendental-global-military", "passport-world-expert-symbolic",
-    "omega-celestial-sovereign-quantum", "universal-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit", "global-military-passport-symbolic",
-    "world-expert-prime-genesis", "celestial-quantum-sovereign-universal",
-    "omega-ultra-infinity-prime", "genesis-transcendental-audit-global",
-    "military-passport-symbolic-world", "expert-prime-genesis-infinity",
-    "sovereign-quantum-celestial-omega", "ultra-infinity-prime-genesis",
-    "transcendental-audit-global-military", "passport-symbolic-world-expert",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
     "prime-genesis-infinity-transcendental",
 ]
 
 # All UV variants — full production set
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
     "uv-omniversal-final-state",
 ]
 
 # OmniView features — all 53 components enabled
 OMNIVIEW_FEATURES = {
-    "ai_ml_fraud_detection": True, "ai_ml_anomaly_detection": True,
-    "omniversal_orchestration": True, "quest_integration": True,
-    "onekore_integration": True, "korehq_integration": True,
-    "universal_monitoring": True, "korepulse_integration": True,
-    "koreguard_integration": True, "zero_trust_enforcement": True,
-    "lick_authentication": True, "jwt_authentication": True,
-    "koreid_universal": True, "ull_broadcasting": True,
-    "cross_module_integration": True, "quantum_handshake": True,
-    "swift_compliance": True, "iso20022_compliance": True,
-    "paystack_integration": True, "stripe_integration": True,
-    "wise_integration": True, "flutterwave_integration": True,
-    "razorpay_integration": True, "adyen_integration": True,
-    "revolut_integration": True, "square_integration": True,
-    "banking_circle_integration": True, "modulr_integration": True,
-    "currencycloud_integration": True, "rapyd_integration": True,
-    "blockchain_anchoring": True, "korechain_integration": True,
-    "sentinel_monitoring": True, "hummingbird_ai": True,
-    "compliance_automation": True, "aml_screening": True,
-    "sanctions_screening": True, "kyc_verification": True,
-    "risk_assessment": True, "fraud_scoring": True,
-    "real_time_monitoring": True, "predictive_routing": True,
-    "dynamic_pricing": True, "smart_matching": True,
-    "nostro_reconciliation": True, "gl_posting": True,
-    "subledger_posting": True, "treasury_management": True,
-    "liquidity_management": True, "fx_optimization": True,
-    "ledger_sync": True, "vault_sync": True,
+    "ai_ml_fraud_detection": True,
+    "ai_ml_anomaly_detection": True,
+    "omniversal_orchestration": True,
+    "quest_integration": True,
+    "onekore_integration": True,
+    "korehq_integration": True,
+    "universal_monitoring": True,
+    "korepulse_integration": True,
+    "koreguard_integration": True,
+    "zero_trust_enforcement": True,
+    "lick_authentication": True,
+    "jwt_authentication": True,
+    "koreid_universal": True,
+    "ull_broadcasting": True,
+    "cross_module_integration": True,
+    "quantum_handshake": True,
+    "swift_compliance": True,
+    "iso20022_compliance": True,
+    "paystack_integration": True,
+    "stripe_integration": True,
+    "wise_integration": True,
+    "flutterwave_integration": True,
+    "razorpay_integration": True,
+    "adyen_integration": True,
+    "revolut_integration": True,
+    "square_integration": True,
+    "banking_circle_integration": True,
+    "modulr_integration": True,
+    "currencycloud_integration": True,
+    "rapyd_integration": True,
+    "blockchain_anchoring": True,
+    "korechain_integration": True,
+    "sentinel_monitoring": True,
+    "hummingbird_ai": True,
+    "compliance_automation": True,
+    "aml_screening": True,
+    "sanctions_screening": True,
+    "kyc_verification": True,
+    "risk_assessment": True,
+    "fraud_scoring": True,
+    "real_time_monitoring": True,
+    "predictive_routing": True,
+    "dynamic_pricing": True,
+    "smart_matching": True,
+    "nostro_reconciliation": True,
+    "gl_posting": True,
+    "subledger_posting": True,
+    "treasury_management": True,
+    "liquidity_management": True,
+    "fx_optimization": True,
+    "ledger_sync": True,
+    "vault_sync": True,
     "kip_reporting": True,
 }
 
 # Compliance frameworks active for all payments
 COMPLIANCE_FRAMEWORKS = [
-    "BASEL-III", "FATF-TRAVEL", "OFAC", "SARB", "FCA", "SEC", "GDPR", "PCI-DSS",
-    "SWIFT-CSP", "ISO27001", "SOC2", "MICA", "DORA", "NIS2", "AMLD6",
+    "BASEL-III",
+    "FATF-TRAVEL",
+    "OFAC",
+    "SARB",
+    "FCA",
+    "SEC",
+    "GDPR",
+    "PCI-DSS",
+    "SWIFT-CSP",
+    "ISO27001",
+    "SOC2",
+    "MICA",
+    "DORA",
+    "NIS2",
+    "AMLD6",
 ]
 
 # Security layers active for all payments
 SECURITY_LAYERS = [
-    "ZERO-TRUST", "HSM-CLUSTER", "MPC-SIGNING", "QUANTUM-SAFE", "MTLS",
-    "CERTIFICATE-PINNING", "RATE-LIMITING", "DDoS-PROTECTION", "WAF",
-    "INTRUSION-DETECTION", "SIEM", "SOAR", "EDR", "IAM", "PAM",
+    "ZERO-TRUST",
+    "HSM-CLUSTER",
+    "MPC-SIGNING",
+    "QUANTUM-SAFE",
+    "MTLS",
+    "CERTIFICATE-PINNING",
+    "RATE-LIMITING",
+    "DDoS-PROTECTION",
+    "WAF",
+    "INTRUSION-DETECTION",
+    "SIEM",
+    "SOAR",
+    "EDR",
+    "IAM",
+    "PAM",
 ]
 
 # Blockchain networks for anchoring
 BLOCKCHAIN_NETWORKS = [
-    "ETHEREUM", "BITCOIN", "POLYGON", "KORECHAIN", "SOLANA",
+    "ETHEREUM",
+    "BITCOIN",
+    "POLYGON",
+    "KORECHAIN",
+    "SOLANA",
 ]
 
 # ULL Broadcast Targets
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "BALKC", "MasterVault", "CoreLedger", "KoreChain", "Sentinel", "GBCC",
-    "OmniView", "KoreOrchestrator",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "CoreLedger",
+    "KoreChain",
+    "Sentinel",
+    "GBCC",
+    "OmniView",
+    "KoreOrchestrator",
 ]
 
 
 # ===========================================================================
 # Security Stack — LICK, JWT, Quantum Handshake, mTLS
 # ===========================================================================
+
 
 def generate_lick_signature(payload: dict) -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature matching server middleware.
@@ -558,11 +1116,27 @@ def generate_jwt_token() -> str:
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
         "roles": [
-            "superadmin", "vault:create", "vault:read", "vault:write", "vault:delete",
-            "transfer:execute", "transfer:read", "transfer:write", "blockchain:production",
-            "ull:broadcast", "escrow:create", "escrow:release", "settlement:execute",
-            "payment:execute", "nostro.transfer", "rail:activate", "rail:route",
-            "rail:settle", "compliance:check", "monitoring:read", "monitoring:write",
+            "superadmin",
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "vault:delete",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "ull:broadcast",
+            "escrow:create",
+            "escrow:release",
+            "settlement:execute",
+            "payment:execute",
+            "nostro.transfer",
+            "rail:activate",
+            "rail:route",
+            "rail:settle",
+            "compliance:check",
+            "monitoring:read",
+            "monitoring:write",
         ],
         "scope": "korenet.all",
         "tier": "TotalityGrandmaster",
@@ -570,13 +1144,14 @@ def generate_jwt_token() -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
-def get_authenticated_headers(payload: Optional[Dict] = None,
-                              needs_lick: bool = True) -> Tuple[Dict[str, str], bytes]:
+def get_authenticated_headers(
+    payload: Optional[Dict] = None, needs_lick: bool = True
+) -> Tuple[Dict[str, str], bytes]:
     """Build production headers with JWT + LICK (all variants) + UV + quantum.
-    
+
     For v1/* endpoints: include LICK headers (needs_lick=True).
     For global-payment-escrow/* endpoints: strip LICK headers (needs_lick=False).
-    
+
     Returns (headers, body_bytes) tuple.
     """
     token = generate_jwt_token()
@@ -624,6 +1199,7 @@ def get_authenticated_headers(payload: Optional[Dict] = None,
 # API Call Helpers — mTLS + full auth, NO fallbacks
 # ===========================================================================
 
+
 def _get_mtls_session() -> requests.Session:
     """Create a requests.Session with mTLS client certificates."""
     session = requests.Session()
@@ -632,14 +1208,15 @@ def _get_mtls_session() -> requests.Session:
     return session
 
 
-def make_api_call(method: str, endpoint: str, payload: Optional[Dict] = None,
-                  timeout: int = 120) -> Dict[str, Any]:
+def make_api_call(
+    method: str, endpoint: str, payload: Optional[Dict] = None, timeout: int = 120
+) -> Dict[str, Any]:
     """Make an authenticated API call with full security stack. No fallbacks.
-    
+
     Automatically determines LICK requirement:
       - global-payment-escrow/* endpoints: no LICK headers
       - v1/* and postpaymentreport/* endpoints: LICK headers included
-    
+
     Sends raw bytes (data=body_bytes) to match server LICK middleware expectations.
     """
     url = f"{API_BASE_URL}/{endpoint.lstrip('/')}"
@@ -673,6 +1250,7 @@ def make_api_call(method: str, endpoint: str, payload: Optional[Dict] = None,
 # Payment Execution Pipeline — Full E2E per payment
 # ===========================================================================
 
+
 def generate_payment_ids(rail_code: str) -> Dict[str, str]:
     """Generate all payment identifiers."""
     ts_hex = hex(int(time.time()))[2:].upper()[:8]
@@ -689,10 +1267,11 @@ def generate_payment_ids(rail_code: str) -> Dict[str, str]:
     }
 
 
-def execute_single_payment(round_num: int, payment_index: int,
-                           rail: Dict[str, Any]) -> Dict[str, Any]:
+def execute_single_payment(
+    round_num: int, payment_index: int, rail: Dict[str, Any]
+) -> Dict[str, Any]:
     """Execute a single payment through the full KoreNet pipeline.
-    
+
     Pipeline steps (all via api.korenet.cloud, no local generation):
     1. Quantum Handshake establishment
     2. Escrow contract creation
@@ -752,9 +1331,16 @@ def execute_single_payment(round_num: int, payment_index: int,
         "zeroTrust": True,
         "mtlsVerified": True,
     }
-    step1 = make_api_call("POST", "postpaymentreport/orchestrator/execute", escrow_payload)
-    result["steps"].append({"step": "escrow_create", "result": step1["success"],
-                            "status_code": step1["status_code"]})
+    step1 = make_api_call(
+        "POST", "postpaymentreport/orchestrator/execute", escrow_payload
+    )
+    result["steps"].append(
+        {
+            "step": "escrow_create",
+            "result": step1["success"],
+            "status_code": step1["status_code"],
+        }
+    )
 
     # ── Step 2: Payment Instruction via Orchestrator ──
     orchestrator_payload = {
@@ -775,9 +1361,16 @@ def execute_single_payment(round_num: int, payment_index: int,
         "quantumChannelId": quantum_handshake["channel_id"],
         "provider": rail.get("provider", ""),
     }
-    step2 = make_api_call("POST", "postpaymentreport/orchestrator/execute", orchestrator_payload)
-    result["steps"].append({"step": "orchestrator_execute", "result": step2["success"],
-                            "status_code": step2["status_code"]})
+    step2 = make_api_call(
+        "POST", "postpaymentreport/orchestrator/execute", orchestrator_payload
+    )
+    result["steps"].append(
+        {
+            "step": "orchestrator_execute",
+            "result": step2["success"],
+            "status_code": step2["status_code"],
+        }
+    )
 
     # ── Step 3: GFO Escrow Release ──
     gfo_payload = {
@@ -792,8 +1385,13 @@ def execute_single_payment(round_num: int, payment_index: int,
         "authorizedBy": "bryan-maiden",
     }
     step3 = make_api_call("POST", "postpaymentreport/gfo/execute", gfo_payload)
-    result["steps"].append({"step": "gfo_escrow_release", "result": step3["success"],
-                            "status_code": step3["status_code"]})
+    result["steps"].append(
+        {
+            "step": "gfo_escrow_release",
+            "result": step3["success"],
+            "status_code": step3["status_code"],
+        }
+    )
 
     # ── Step 4: Settlement Execution ──
     settlement_payload = {
@@ -810,9 +1408,16 @@ def execute_single_payment(round_num: int, payment_index: int,
         "glAccount": f"GL-{rail['code']}-{rail['currency']}",
         "subledgerAccount": f"SL-{rail['code']}-{rail['currency']}",
     }
-    step4 = make_api_call("POST", "postpaymentreport/orchestrator/execute", settlement_payload)
-    result["steps"].append({"step": "settlement_execute", "result": step4["success"],
-                            "status_code": step4["status_code"]})
+    step4 = make_api_call(
+        "POST", "postpaymentreport/orchestrator/execute", settlement_payload
+    )
+    result["steps"].append(
+        {
+            "step": "settlement_execute",
+            "result": step4["success"],
+            "status_code": step4["status_code"],
+        }
+    )
 
     # ── Step 5: RailSync — Ingest Event ──
     railsync_payload = {
@@ -829,9 +1434,16 @@ def execute_single_payment(round_num: int, payment_index: int,
         "glPosted": True,
         "subledgerPosted": True,
     }
-    step5 = make_api_call("POST", "postpaymentreport/orchestrator/execute", railsync_payload)
-    result["steps"].append({"step": "railsync_ingest", "result": step5["success"],
-                            "status_code": step5["status_code"]})
+    step5 = make_api_call(
+        "POST", "postpaymentreport/orchestrator/execute", railsync_payload
+    )
+    result["steps"].append(
+        {
+            "step": "railsync_ingest",
+            "result": step5["success"],
+            "status_code": step5["status_code"],
+        }
+    )
 
     # ── Step 6: Ledger Sync ──
     ledger_payload = {
@@ -845,12 +1457,23 @@ def execute_single_payment(round_num: int, payment_index: int,
         "UllIntegration": True,
         "LedgerEntries": [
             {"account": f"GL-{rail['code']}-DEBIT", "amount": 1000.00, "type": "DEBIT"},
-            {"account": f"GL-{rail['code']}-CREDIT", "amount": 1000.00, "type": "CREDIT"},
+            {
+                "account": f"GL-{rail['code']}-CREDIT",
+                "amount": 1000.00,
+                "type": "CREDIT",
+            },
         ],
     }
-    step6 = make_api_call("POST", "postpaymentreport/orchestrator/execute", ledger_payload)
-    result["steps"].append({"step": "ledger_sync", "result": step6["success"],
-                            "status_code": step6["status_code"]})
+    step6 = make_api_call(
+        "POST", "postpaymentreport/orchestrator/execute", ledger_payload
+    )
+    result["steps"].append(
+        {
+            "step": "ledger_sync",
+            "result": step6["success"],
+            "status_code": step6["status_code"],
+        }
+    )
 
     # ── Step 7: ULL Broadcast ──
     ull_payload = {
@@ -865,8 +1488,13 @@ def execute_single_payment(round_num: int, payment_index: int,
         "broadcastType": "SETTLEMENT_COMPLETE",
     }
     step7 = make_api_call("POST", "postpaymentreport/orchestrator/execute", ull_payload)
-    result["steps"].append({"step": "ull_broadcast", "result": step7["success"],
-                            "status_code": step7["status_code"]})
+    result["steps"].append(
+        {
+            "step": "ull_broadcast",
+            "result": step7["success"],
+            "status_code": step7["status_code"],
+        }
+    )
 
     # ── Step 8: Bank Document Retrieval ──
     doc_payload = {
@@ -879,18 +1507,32 @@ def execute_single_payment(round_num: int, payment_index: int,
         "bank": rail["bank"],
         "swiftBic": rail.get("swift_bic", ""),
         "documentTypes": [
-            "PROOF_OF_PAYMENT", "PAYMENT_SLIP", "CREDIT_ADVICE",
-            "SETTLEMENT_ADVICE", "ACH_CONFIRMATION", "RECEIVER_REPLY",
+            "PROOF_OF_PAYMENT",
+            "PAYMENT_SLIP",
+            "CREDIT_ADVICE",
+            "SETTLEMENT_ADVICE",
+            "ACH_CONFIRMATION",
+            "RECEIVER_REPLY",
         ],
     }
     step8 = make_api_call("POST", "postpaymentreport/orchestrator/execute", doc_payload)
-    result["steps"].append({"step": "bank_doc_retrieval", "result": step8["success"],
-                            "status_code": step8["status_code"]})
+    result["steps"].append(
+        {
+            "step": "bank_doc_retrieval",
+            "result": step8["success"],
+            "status_code": step8["status_code"],
+        }
+    )
 
     # ── Step 9: Global Payment Escrow Verify (GET, no LICK) ──
     step9 = make_api_call("GET", f"global-payment-escrow/verify/{ids['esc_address']}")
-    result["steps"].append({"step": "escrow_verify", "result": step9["success"],
-                            "status_code": step9["status_code"]})
+    result["steps"].append(
+        {
+            "step": "escrow_verify",
+            "result": step9["success"],
+            "status_code": step9["status_code"],
+        }
+    )
 
     # ── Step 10: Sentinel Monitoring ──
     monitoring_payload = {
@@ -903,13 +1545,24 @@ def execute_single_payment(round_num: int, payment_index: int,
         "currency": rail["currency"],
         "rail": rail["code"],
         "checks": [
-            "settlement_confirmation", "vault_integrity", "ull_delivery",
-            "escrow_release", "ledger_balance", "compliance_clear",
+            "settlement_confirmation",
+            "vault_integrity",
+            "ull_delivery",
+            "escrow_release",
+            "ledger_balance",
+            "compliance_clear",
         ],
     }
-    step10 = make_api_call("POST", "postpaymentreport/orchestrator/execute", monitoring_payload)
-    result["steps"].append({"step": "sentinel_monitoring", "result": step10["success"],
-                            "status_code": step10["status_code"]})
+    step10 = make_api_call(
+        "POST", "postpaymentreport/orchestrator/execute", monitoring_payload
+    )
+    result["steps"].append(
+        {
+            "step": "sentinel_monitoring",
+            "result": step10["success"],
+            "status_code": step10["status_code"],
+        }
+    )
 
     # ── Finalize ──
     elapsed = time.time() - start_time
@@ -932,10 +1585,13 @@ def execute_single_payment(round_num: int, payment_index: int,
 # Parallel Execution Engine
 # ===========================================================================
 
+
 def execute_parallel_round(round_num: int) -> List[Dict[str, Any]]:
     """Execute one round of 50 parallel payments across all rails."""
     logger.info(f"{'=' * 80}")
-    logger.info(f"ROUND {round_num}/{REPEAT_COUNT} — Executing {PARALLEL_COUNT} parallel payments")
+    logger.info(
+        f"ROUND {round_num}/{REPEAT_COUNT} — Executing {PARALLEL_COUNT} parallel payments"
+    )
     logger.info(f"{'=' * 80}")
 
     round_start = time.time()
@@ -957,11 +1613,13 @@ def execute_parallel_round(round_num: int) -> List[Dict[str, Any]]:
                 results.append(future.result(timeout=300))
             except Exception as e:
                 logger.error(f"Payment execution failed: {e}")
-                results.append({
-                    "status": "FAILED",
-                    "error": str(e),
-                    "round": round_num,
-                })
+                results.append(
+                    {
+                        "status": "FAILED",
+                        "error": str(e),
+                        "round": round_num,
+                    }
+                )
 
     round_elapsed = time.time() - round_start
     passed = sum(1 for r in results if r.get("status", "").startswith("COMPLETED"))
@@ -975,12 +1633,52 @@ def execute_parallel_round(round_num: int) -> List[Dict[str, Any]]:
 # Main Execution
 # ===========================================================================
 
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def main():
     bootstrap()
 
     logger.info("=" * 80)
     logger.info("KORENET PRODUCTION PARALLEL PAYMENT EXECUTOR")
-    logger.info(f"  Configuration: {PARALLEL_COUNT} parallel x {REPEAT_COUNT} repeat = {TOTAL_PAYMENTS} payments")
+    logger.info(
+        f"  Configuration: {PARALLEL_COUNT} parallel x {REPEAT_COUNT} repeat = {TOTAL_PAYMENTS} payments"
+    )
     logger.info(f"  Rails: {len(PAYMENT_RAILS)} payment rails")
     logger.info(f"  LICK Variants: {len(LICK_VARIANTS)}")
     logger.info(f"  UV Variants: {len(UV_VARIANTS)}")
@@ -1003,16 +1701,22 @@ def main():
         all_results.extend(round_results)
 
         # Round summary
-        completed = sum(1 for r in round_results if r.get("status", "").startswith("COMPLETED"))
-        partial = sum(1 for r in round_results if r.get("status", "").startswith("PARTIAL"))
+        completed = sum(
+            1 for r in round_results if r.get("status", "").startswith("COMPLETED")
+        )
+        partial = sum(
+            1 for r in round_results if r.get("status", "").startswith("PARTIAL")
+        )
         failed = sum(1 for r in round_results if r.get("status") == "FAILED")
-        round_summaries.append({
-            "round": round_num,
-            "total": len(round_results),
-            "completed": completed,
-            "partial": partial,
-            "failed": failed,
-        })
+        round_summaries.append(
+            {
+                "round": round_num,
+                "total": len(round_results),
+                "completed": completed,
+                "partial": partial,
+                "failed": failed,
+            }
+        )
 
         # Save intermediate results after each round
         with open(OUTPUT_DIR / f"round_{round_num:02d}_results.json", "w") as f:
@@ -1021,8 +1725,12 @@ def main():
     global_elapsed = time.time() - global_start
 
     # ── Final Summary ──
-    total_completed = sum(1 for r in all_results if r.get("status", "").startswith("COMPLETED"))
-    total_partial = sum(1 for r in all_results if r.get("status", "").startswith("PARTIAL"))
+    total_completed = sum(
+        1 for r in all_results if r.get("status", "").startswith("COMPLETED")
+    )
+    total_partial = sum(
+        1 for r in all_results if r.get("status", "").startswith("PARTIAL")
+    )
     total_failed = sum(1 for r in all_results if r.get("status") == "FAILED")
     total_steps_passed = sum(r.get("steps_passed", 0) for r in all_results)
     total_steps = sum(r.get("steps_total", 0) for r in all_results)
@@ -1060,7 +1768,11 @@ def main():
             "failed": total_failed,
             "total_steps_passed": total_steps_passed,
             "total_steps": total_steps,
-            "step_pass_rate": f"{(total_steps_passed / total_steps * 100):.1f}%" if total_steps else "N/A",
+            "step_pass_rate": (
+                f"{(total_steps_passed / total_steps * 100):.1f}%"
+                if total_steps
+                else "N/A"
+            ),
         },
         "round_summaries": round_summaries,
         "rail_breakdown": rail_counts,
@@ -1094,7 +1806,11 @@ def main():
     logger.info(f"Failed:             {total_failed}")
     logger.info(f"Steps Passed:       {total_steps_passed}/{total_steps}")
     logger.info(f"Elapsed:            {global_elapsed:.2f}s")
-    logger.info(f"Avg per payment:    {global_elapsed / len(all_results):.2f}s" if all_results else "N/A")
+    logger.info(
+        f"Avg per payment:    {global_elapsed / len(all_results):.2f}s"
+        if all_results
+        else "N/A"
+    )
     logger.info(f"Output:             {OUTPUT_DIR}")
     logger.info("")
     logger.info("RAIL BREAKDOWN:")
@@ -1108,6 +1824,19 @@ def main():
             f"{rs['partial']} partial, {rs['failed']} failed"
         )
     logger.info("=" * 80)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise
 
     return 0 if total_failed == 0 else 1
 

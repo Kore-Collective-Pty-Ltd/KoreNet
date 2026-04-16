@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Execute comprehensive card resync via kubectl/AKS server-side access"""
 
-import subprocess
+import hashlib
+import hmac
 import json
+import os
+import subprocess
 import uuid
 from datetime import datetime, timezone
-import os
+
+import requests
+
 
 def execute_kubectl_command(command, namespace="korenet"):
     """Execute kubectl command and return result"""
@@ -35,6 +40,7 @@ def execute_kubectl_command(command, namespace="korenet"):
             "command": full_command,
         }
 
+
 def get_running_api_pod():
     """Get the name of a running korenet-api pod"""
     result = execute_kubectl_command(
@@ -44,6 +50,7 @@ def get_running_api_pod():
         return result["stdout"].strip("'")
     return None
 
+
 def execute_in_api_pod(command):
     """Execute command inside korenet-api pod"""
     pod_name = get_running_api_pod()
@@ -52,6 +59,7 @@ def execute_in_api_pod(command):
 
     kubectl_cmd = f"exec {pod_name} -- {command}"
     return execute_kubectl_command(kubectl_cmd)
+
 
 def create_server_side_transfer_job():
     """Create a Kubernetes job for server-side transfer execution"""
@@ -150,6 +158,7 @@ def create_server_side_transfer_job():
         print(f"❌ Failed to create job: {result['stderr']}")
         return None
 
+
 def monitor_job_execution(job_name):
     """Monitor the execution of a Kubernetes job"""
     print(f"🔍 Monitoring job execution: {job_name}")
@@ -181,6 +190,7 @@ def monitor_job_execution(job_name):
         else:
             print(f"❌ Failed to get logs: {logs_result['stderr']}")
 
+
 def test_direct_api_access():
     """Test direct API access from within the cluster"""
     print("🔗 Testing direct API access from within cluster")
@@ -197,6 +207,44 @@ def test_direct_api_access():
             print(f"✅ {cmd}: {result['stdout']}")
         else:
             print(f"❌ {cmd}: {result.get('stderr', 'Failed')}")
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
 
 if __name__ == "__main__":
     print("🚀 KoreNet Server-Side Card Resync Execution")
@@ -233,3 +281,16 @@ if __name__ == "__main__":
         exit(1)
 
     print("\n✅ Server-side card resync execution completed")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
