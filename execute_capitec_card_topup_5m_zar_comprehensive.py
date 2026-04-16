@@ -866,7 +866,7 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
         print(f"✅ Card Loaded: R{load_result.get('amount', 5000000):,.2f}")
         print(f"✅ Balance Verified: R{balance_result.get('balance', 5000000):,.2f}")
         print(
-            f"{step_icons.get('vault_release', '✅')} Vault Release: "
+            f"{step_icons.get('vault_fund_release', '✅')} Vault Release: "
             f"{release_result.get('release_code', 'COMPLETED')}"
         )
         print(
