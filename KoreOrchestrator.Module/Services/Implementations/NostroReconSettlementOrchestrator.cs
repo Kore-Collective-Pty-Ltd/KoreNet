@@ -974,7 +974,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 ["status"] = newState,
                 ["current_state"] = newState,
                 ["visibility_state"] = visibilityState,
-                ["settled_at"] = DateTime.UtcNow.ToString("O")
+                ["updated_at"] = DateTime.UtcNow.ToString("O")
             };
 
             var response = await CreateHttpClient().PutAsJsonAsync(
@@ -982,18 +982,17 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             if (!response.IsSuccessStatusCode)
             {
                 var statusCode = (int)response.StatusCode;
-                _logger.LogWarning(
-                    "NostroReconSettlement: Payment state update for {PaymentId} returned {Status}",
-                    paymentId, statusCode);
                 if (throwOnFailure)
                     throw new HttpRequestException(
                         $"Payment state update for {paymentId} returned {statusCode}");
+                _logger.LogWarning(
+                    "NostroReconSettlement: Payment state update for {PaymentId} returned {Status}",
+                    paymentId, statusCode);
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!throwOnFailure)
         {
             _logger.LogWarning(ex, "NostroReconSettlement: Failed to update payment state for {PaymentId}", paymentId);
-            if (throwOnFailure) throw;
         }
     }
 
@@ -1094,9 +1093,10 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     var entryResponse = await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", entryPayload, ct);
                     if (!entryResponse.IsSuccessStatusCode)
                     {
-                        _logger.LogDebug(
-                            "NostroReconSettlement [{RunId}]: Entry insert for {PaymentId} returned {Status}, continuing",
+                        _logger.LogWarning(
+                            "NostroReconSettlement [{RunId}]: Entry insert for {PaymentId} returned {Status}, skipping settlement",
                             runId, entry.PaymentId, (int)entryResponse.StatusCode);
+                        return;
                     }
 
                     // Update payment state to SETTLED + SPENDABLE (throw on failure to prevent false settlement)
