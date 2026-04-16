@@ -105,12 +105,6 @@ spec:
                   name: korenet-secrets
                   key: servicebus-connection-string
                   optional: true
-            - name: MicrosoftGraph__ClientSecret
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: microsoft-graph-client-secret
-                  optional: true
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
