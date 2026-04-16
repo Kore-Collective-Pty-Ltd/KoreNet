@@ -94,13 +94,24 @@ jobs:
       - name: Verify tool availability
         run: |
           echo "=== Checking installed tools ==="
-          echo "argocd: $(which argocd 2>/dev/null || echo 'NOT FOUND')"
-          echo "kubectl: $(which kubectl 2>/dev/null || echo 'NOT FOUND')"
-          echo "kubelogin: $(which kubelogin 2>/dev/null || echo 'NOT FOUND')"
-          echo "az: $(which az 2>/dev/null || echo 'NOT FOUND')"
-          echo "jq: $(which jq 2>/dev/null || echo 'NOT FOUND')"
-          echo "helm: $(which helm 2>/dev/null || echo 'NOT FOUND')"
+          MISSING=0
+          for TOOL in argocd kubectl kubelogin az; do
+            LOCATION=$(which "$TOOL" 2>/dev/null || true)
+            if [ -z "$LOCATION" ]; then
+              echo "ERROR: ${TOOL}: NOT FOUND (required)"
+              MISSING=$((MISSING + 1))
+            else
+              echo "${TOOL}: ${LOCATION}"
+            fi
+          done
+          for TOOL in jq helm; do
+            echo "${TOOL}: $(which "$TOOL" 2>/dev/null || echo 'not found (optional)')"
+          done
           echo "=== All tools checked ==="
+          if [ "$MISSING" -gt 0 ]; then
+            echo "FATAL: ${MISSING} required tool(s) missing. Cannot continue."
+            exit 1
+          fi
 
       - name: Convert kubeconfig for non-interactive login
         run: |
