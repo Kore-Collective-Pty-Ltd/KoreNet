@@ -81,9 +81,10 @@ jobs:
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Install ArgoCD
+        env:
+          ARGOCD_VERSION: ${{ github.event.inputs.argocd_version || 'v2.13.3' }}
+          REINSTALL: ${{ github.event.inputs.reinstall || 'false' }}
         run: |
-          ARGOCD_VERSION="${{ github.event.inputs.argocd_version || 'v2.13.3' }}"
-          REINSTALL="${{ github.event.inputs.reinstall || 'false' }}"
 
           EXISTING=$(kubectl get deployment argocd-server \
             -n ${{ env.ARGOCD_NAMESPACE }} \
@@ -142,8 +143,9 @@ jobs:
           echo "KIP apps applied: kip-platform, kip-vaults, kip-sentinel, kip-korechain, kip-ull, kip-lick"
 
       - name: Install ArgoCD CLI
+        env:
+          ARGOCD_VERSION: ${{ github.event.inputs.argocd_version || 'v2.13.3' }}
         run: |
-          ARGOCD_VERSION="${{ github.event.inputs.argocd_version || 'v2.13.3' }}"
           curl -sSL -o argocd \
             "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
           chmod +x argocd
