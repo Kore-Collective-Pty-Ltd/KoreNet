@@ -10,6 +10,7 @@ public static class DependencyInjection
     public static IServiceCollection AddKoreOrchestratorServices(this IServiceCollection services)
     {
         services.AddHttpClient("MetricsClient");
+        services.AddHttpClient("KoreNetService");
         services.AddSingleton<IMonitoringService, MonitoringService>();
         services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
         
