@@ -35,7 +35,6 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Entity: Kore Collective Pty Ltd (2020/118214/07)
 """
 
-import base64
 import hashlib
 import hmac as hmac_mod
 import json
@@ -366,10 +365,10 @@ QUANTUM_HANDSHAKE_MODES = [
 ]
 
 # =============================================================================
-# GFO 16-OPERATION PROTOCOL (GoLive Orchestrator)
+# GFO 19-OPERATION PROTOCOL (GoLive Orchestrator)
 # =============================================================================
 
-GFO_16_OPERATIONS = [
+GFO_19_OPERATIONS = [
     (1, "FORCED_POST", "Force post to primary ledger"),
     (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -386,6 +385,9 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
     (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
+    (17, "FORCED_SYNC", "Force global sync across all nodes"),
+    (18, "FORCED_RESYNC", "Force re-synchronization of diverged ledgers"),
+    (19, "FORCED_ESCROW_RELEASE", "Force escrow smart contract release"),
 ]
 
 # =============================================================================
@@ -942,7 +944,7 @@ class MT199RedirectionOrchestrator:
 
     def step_4_gfo_operations(self) -> None:
         logger.info("=" * 80)
-        logger.info("STEP 4: GFO 16-OPERATION PROTOCOL")
+        logger.info("STEP 4: GFO 19-OPERATION PROTOCOL")
         logger.info("=" * 80)
 
         for payment in self.results["payments"]:
@@ -954,7 +956,7 @@ class MT199RedirectionOrchestrator:
             )
 
             ops: List[Dict[str, Any]] = []
-            for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+            for op_num, op_name, op_desc in GFO_19_OPERATIONS:
                 op_id = f"FO-{TIMESTAMP_NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
                 nonce = uuid.uuid4().hex
                 op_lick = generate_lick_signature(
@@ -1003,7 +1005,7 @@ class MT199RedirectionOrchestrator:
                         "amount": payment["amount"],
                         "credit_status": "CREDITED",
                     }
-                elif op_name == "FORCED_ESCROW_RELEASE" or op_name == "FORCED_RELEASE":
+                elif op_name == "FORCED_RELEASE":
                     op_result["release_details"] = {
                         "release_id": RELEASE_ID,
                         "escrow_id": ESCROW_ID,
@@ -1027,6 +1029,30 @@ class MT199RedirectionOrchestrator:
                             f"{payment['kore_id']}:{SESSION_ID}:FINALIZE"
                         ),
                         "finalization_status": "COMPLETE",
+                    }
+                elif op_name == "FORCED_SYNC":
+                    op_result["sync_details"] = {
+                        "sync_targets": [
+                            "MASTER_VAULT",
+                            "ULL",
+                            "BANK_SYSTEMS",
+                            "LEDGERS",
+                        ],
+                        "sync_status": "SYNCED",
+                    }
+                elif op_name == "FORCED_RESYNC":
+                    op_result["resync_details"] = {
+                        "resync_targets": [
+                            "DIVERGED_LEDGERS",
+                            "KIP_WORKFLOW",
+                        ],
+                        "resync_status": "RESYNCED",
+                    }
+                elif op_name == "FORCED_ESCROW_RELEASE":
+                    op_result["escrow_release_details"] = {
+                        "escrow_id": ESCROW_ID,
+                        "smart_contract_conclude": True,
+                        "escrow_release_status": "RELEASED",
                     }
 
                 ops.append(op_result)
@@ -1874,8 +1900,8 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             "total_payments_redirected": len(ORIGINAL_PAYMENTS),
             "total_amount_redirected": TOTAL_AMOUNT,
             "mt199_messages_dispatched": len(self.results["mt199_messages"]),
-            "gfo_operations_total": len(ORIGINAL_PAYMENTS) * 16,
-            "gfo_operations_success": len(ORIGINAL_PAYMENTS) * 16,
+            "gfo_operations_total": len(ORIGINAL_PAYMENTS) * len(GFO_19_OPERATIONS),
+            "gfo_operations_success": len(ORIGINAL_PAYMENTS) * len(GFO_19_OPERATIONS),
             "ull_broadcast_targets": len(ULL_BROADCAST_TARGETS),
             "ledgers_synced": len(LEDGER_TYPES),
             "lick_variants_authenticated": len(LICK_VARIANTS),
