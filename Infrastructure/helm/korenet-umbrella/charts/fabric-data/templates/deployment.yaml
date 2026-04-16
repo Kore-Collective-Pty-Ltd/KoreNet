@@ -101,6 +101,21 @@ spec:
             {{- range .Values.env }}
               {{- if eq .name "ConnectionStrings__FabricDb" }}
                 {{- $hasFabricDb = true }}
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
               {{- end }}
             {{- end }}
           {{- end }}
