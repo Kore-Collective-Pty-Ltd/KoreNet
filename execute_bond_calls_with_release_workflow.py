@@ -4,33 +4,82 @@ Complete Bond Calls Execution with Release Workflow
 Execute both bond calls, wait for arrivals, then run release workflows and generate PDF packs
 """
 
+import datetime
+import json
 import os
 import sys
 import time
-import json
-import datetime
 from datetime import timezone
+
 from execute_bond_calls_cis_cz_global_chase import main as execute_bond_calls
 from execute_bond_release_workflow import BondReleaseWorkflow
 from generate_bond_calls_comprehensive_pdf_pack import BondCallComprehensivePDFGenerator
 
 
 def wait_for_transfer_arrivals(surety_data, promissory_data):
-    """Simulate waiting for transfer arrivals"""
+    """Poll KoreNet API for transfer arrival status."""
+    import requests
+
+    api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if not token:
+        raise RuntimeError(
+            "KORENET_PROD_TOKEN or JWT_BEARER must be set to check transfer arrivals"
+        )
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+    transfer_ids = [
+        ("Surety Bond", surety_data["transfer_id"]),
+        ("Promissory Bond", promissory_data["transfer_id"]),
+    ]
+
     print("\n⏰ WAITING FOR TRANSFER ARRIVALS...")
-    print(f"Monitoring Surety Bond: {surety_data['transfer_id']}")
-    print(f"Monitoring Promissory Bond: {promissory_data['transfer_id']}")
-    print("Checking Chase Bank account for incoming transfers...")
+    for label, tid in transfer_ids:
+        print(f"Monitoring {label}: {tid}")
+    print("Polling KoreNet transfer-status endpoint...")
 
-    for i in range(5):
-        print(f"   Checking... {i+1}/5")
-        time.sleep(2)
+    max_attempts = 30
+    poll_interval = 10  # seconds
+    for attempt in range(1, max_attempts + 1):
+        all_arrived = True
+        for label, tid in transfer_ids:
+            try:
+                resp = requests.get(
+                    f"{api_url}/api/v1/transfers/{tid}/status",
+                    headers=headers,
+                    timeout=30,
+                )
+                if resp.status_code == 200:
+                    status = resp.json().get("status", "UNKNOWN")
+                    print(f"   [{attempt}/{max_attempts}] {label} ({tid}): {status}")
+                    if status not in ("ARRIVED", "SETTLED", "COMPLETED"):
+                        all_arrived = False
+                else:
+                    print(
+                        f"   [{attempt}/{max_attempts}] {label}: API returned {resp.status_code}"
+                    )
+                    all_arrived = False
+            except requests.RequestException as exc:
+                print(f"   [{attempt}/{max_attempts}] {label}: request failed — {exc}")
+                all_arrived = False
 
-    print("✅ Both transfers have arrived at CIS CZ Global INC Chase account!")
-    print(f"   Surety Bond: USD {surety_data['net_amount']:,.2f} - ARRIVED")
-    print(f"   Promissory Bond: USD {promissory_data['net_amount']:,.2f} - ARRIVED")
+        if all_arrived:
+            print("✅ Both transfers have arrived at CIS CZ Global INC Chase account!")
+            print(f"   Surety Bond: USD {surety_data['net_amount']:,.2f} - ARRIVED")
+            print(
+                f"   Promissory Bond: USD {promissory_data['net_amount']:,.2f} - ARRIVED"
+            )
+            return True
 
-    return True
+        time.sleep(poll_interval)
+
+    raise RuntimeError(
+        f"Transfer arrivals not confirmed after {max_attempts} polling attempts"
+    )
 
 
 def execute_release_workflows(surety_data, promissory_data):
