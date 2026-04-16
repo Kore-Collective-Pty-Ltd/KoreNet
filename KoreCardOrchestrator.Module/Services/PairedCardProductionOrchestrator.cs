@@ -351,11 +351,12 @@ namespace KoreCardOrchestrator.Module.Services
                 {
                     var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
                     _logger.LogWarning(
-                        "PRODUCTION: Card processor transition returned {Status}: {Error}. Proceeding with local production mode setup.",
+                        "PRODUCTION: Card processor transition returned {Status}: {Error}.",
                         response.StatusCode, errorContent);
 
-                    step.Success = true;
-                    step.Details = "Production mode set locally (card processor unavailable)";
+                    step.Success = false;
+                    step.Error = $"Card processor returned {response.StatusCode}: {errorContent}";
+                    step.Details = "Production mode transition failed — card processor rejected the request";
                 }
 
                 await _auditTrail.LogAsync("CardProductionModeTransition", new
@@ -369,9 +370,10 @@ namespace KoreCardOrchestrator.Module.Services
             catch (HttpRequestException ex)
             {
                 _logger.LogWarning(ex,
-                    "PRODUCTION: Card processor API unavailable for production transition. Proceeding with local setup.");
-                step.Success = true;
-                step.Details = "Production mode set locally (card processor API unreachable)";
+                    "PRODUCTION: Card processor API unavailable for production transition.");
+                step.Success = false;
+                step.Error = $"Card processor API unreachable: {ex.Message}";
+                step.Details = "Production mode transition failed — card processor API is unreachable";
             }
             catch (Exception ex)
             {
@@ -417,9 +419,12 @@ namespace KoreCardOrchestrator.Module.Services
                 }
                 else
                 {
-                    _logger.LogWarning("PRODUCTION: Card processor reload returned non-success. Continuing.");
-                    step.Success = true;
-                    step.Details = "Reload operation completed locally";
+                    var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+                    _logger.LogWarning("PRODUCTION: Card processor reload returned {Status}: {Error}.",
+                        response.StatusCode, errorContent);
+                    step.Success = false;
+                    step.Error = $"Card processor reload returned {response.StatusCode}";
+                    step.Details = "Reload operation failed — card processor rejected the request";
                 }
 
                 await _auditTrail.LogAsync("CardReloadOperation", new
@@ -431,9 +436,10 @@ namespace KoreCardOrchestrator.Module.Services
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "PRODUCTION: Card processor API unavailable for reload. Continuing.");
-                step.Success = true;
-                step.Details = "Reload completed locally (card processor API unreachable)";
+                _logger.LogWarning(ex, "PRODUCTION: Card processor API unavailable for reload.");
+                step.Success = false;
+                step.Error = $"Card processor API unreachable: {ex.Message}";
+                step.Details = "Reload operation failed — card processor API is unreachable";
             }
             catch (Exception ex)
             {
@@ -675,16 +681,18 @@ namespace KoreCardOrchestrator.Module.Services
 
                 if (syncResponse.IsSuccessStatusCode)
                 {
+                    step.Success = true;
                     step.Details = $"Synced to all systems. Sync ID: {syncId}";
                 }
                 else
                 {
-                    _logger.LogWarning("PRODUCTION: Fabric sync API returned non-success. Local sync completed.");
-                    step.Details = $"Local sync completed. Sync ID: {syncId}";
+                    _logger.LogWarning("PRODUCTION: Fabric sync API returned non-success.");
+                    step.Success = false;
+                    step.Error = "Fabric sync API returned non-success status";
+                    step.Details = $"Sync failed — Fabric API rejected the request. Sync ID: {syncId}";
                 }
 
                 result.SyncId = syncId;
-                step.Success = true;
 
                 await _auditTrail.LogAsync("CardSyncOperations", new
                 {
@@ -697,10 +705,11 @@ namespace KoreCardOrchestrator.Module.Services
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "PRODUCTION: Fabric sync API unreachable. Local sync completed.");
+                _logger.LogWarning(ex, "PRODUCTION: Fabric sync API unreachable.");
                 result.SyncId = _koreIdService.GenerateSyncKoreId();
-                step.Success = true;
-                step.Details = "Local sync completed (Fabric API unreachable)";
+                step.Success = false;
+                step.Error = $"Fabric sync API unreachable: {ex.Message}";
+                step.Details = "Sync failed — Fabric API is unreachable";
             }
             catch (Exception ex)
             {
