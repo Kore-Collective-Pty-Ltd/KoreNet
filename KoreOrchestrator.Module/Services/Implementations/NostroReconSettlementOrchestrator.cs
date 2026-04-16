@@ -1039,7 +1039,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             var batchPayload = new Dictionary<string, object>
             {
                 ["entity_type"] = "settlement_batch",
-                ["id"] = batchId,
+                ["id"] = Guid.NewGuid().ToString(),
                 ["payment_id"] = batchId,
                 ["settlement_reference"] = batchId,
                 ["description"] = batchName,
@@ -1078,7 +1078,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     var entryPayload = new Dictionary<string, object>
                     {
                         ["entity_type"] = "settlement_entry",
-                        ["id"] = $"{batchId}-{entry.PaymentId}",
+                        ["id"] = Guid.NewGuid().ToString(),
                         ["payment_id"] = entry.PaymentId,
                         ["settlement_reference"] = batchId,
                         ["amount"] = entry.Amount,
