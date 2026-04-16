@@ -115,8 +115,10 @@ spec:
           volumeMounts:
             - name: sentinel-config
               mountPath: /app/config/sentinel
+              readOnly: true
             - name: krpt-config
               mountPath: /app/config/krpt
+              readOnly: true
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
