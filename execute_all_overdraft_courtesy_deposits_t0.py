@@ -109,6 +109,8 @@ TRANSFER_API_URL = f"{API_BASE_URL}/api/transfer"
 # Authentication from environment
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

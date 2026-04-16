@@ -162,8 +162,12 @@ def generate_lick_signature(
 ) -> str:
     """Generate LICK signature (HMAC-SHA256)"""
     hmac_key = os.getenv("KORE_LICK_HMAC_KEY").encode()
+    if not hmac_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     try:
         hmac_key = base64.b64decode(os.getenv("KORE_LICK_HMAC_KEY"))
+        if not hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     except:
         pass
     message = f"{variant}|{payload}|{timestamp}"

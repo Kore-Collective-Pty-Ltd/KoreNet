@@ -184,6 +184,8 @@ def generate_hsbc_uk_premiere_account_confirmation(
     story.append(Spacer(1, 0.3 * inch))
 
     lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     front_office_payload = {
         "accountNumber": account_number,

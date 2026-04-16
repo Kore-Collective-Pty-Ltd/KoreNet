@@ -222,6 +222,8 @@ def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault"""
     # First try environment variable
     env_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not env_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if env_key:
         logger.info("Using LICK HMAC key from environment variable")
         try:

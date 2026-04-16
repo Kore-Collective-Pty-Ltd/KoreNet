@@ -267,6 +267,8 @@ class AccessInstitutionalVaultCreator:
     def _get_lick_hmac_key(self) -> str:
         """Get LICK HMAC key from environment"""
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         print("[LICK] Using LICK HMAC key for authentication")
         return lick_key
 
