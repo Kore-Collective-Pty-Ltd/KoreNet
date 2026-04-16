@@ -5,10 +5,10 @@
                         VIA VALE LIQUIDITY BRIDGE
 ═══════════════════════════════════════════════════════════════
 Registration: 2020/118214/07
-Generated: 2026-04-16 20:43:29 UTC
-Workflow ID: GFO-20260416204329-09DE614A
-KoreID: 16042602/01140001-840c-0a1b-03e8-00010da2fb090
-UETR: 7f8d5ca1411e4d49990a8e536adfcb6c5eb1
+Generated: 2026-04-16 20:54:34 UTC
+Workflow ID: GFO-20260416205434-4F94C5C3
+KoreID: 16042602/01140001-840c-0a1b-03e8-00010da73b1b4
+UETR: af030a96-b0dd-497d-b075-5af84dc70432
 
 ═══════════════════════════════════════════════════════════════
 SECTION 1: TRANSACTION CORE
@@ -16,9 +16,9 @@ SECTION 1: TRANSACTION CORE
 
 SUMMARY
 -------
-Workflow ID: GFO-20260416204329-09DE614A
-KoreID: 16042602/01140001-840c-0a1b-03e8-00010da2fb090
-UETR: 7f8d5ca1411e4d49990a8e536adfcb6c5eb1
+Workflow ID: GFO-20260416205434-4F94C5C3
+KoreID: 16042602/01140001-840c-0a1b-03e8-00010da73b1b4
+UETR: af030a96-b0dd-497d-b075-5af84dc70432
 Amount: USD 50,000.00
 Currency: USD
 Settlement Type: T+0 (Flash Settlement)
@@ -53,7 +53,7 @@ MT103 SWIFT MESSAGE
 -------------------
 {{1:F01TRWIUS35AXXX0000000000}}
 {{2:I103TRWIUS35XXXXN}}
-{{3:{{108:16042602/01140001-840c-0a1b-03e8-00010da2fb090}}{{121:7f8d5ca1411e4d49990a8e536adfcb6c5eb1}}}}
+{{3:{{108:16042602/01140001-840c-0a1b-03e8-00010da73b1b4}}{{121:af030a96-b0dd-497d-b075-5af84dc70432}}}}
 {{4:
 :20:16042602/0114000
 :23B:CRED
@@ -69,7 +69,7 @@ WISE US INC
 WILMINGTON DE 19801 US
 :70:VALE BRIDGE T+0 SETTLEMENT
 GFO AUTONOMOUS ORCHESTRATOR
-REF: 16042602/01140001-840c-0a1b-03e8-00010da2fb090
+REF: 16042602/01140001-840c-0a1b-03e8-00010da73b1b4
 :71A:SHA
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 -}}
@@ -79,17 +79,17 @@ PACS.008 ISO 20022 MESSAGE
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
     <GrpHdr>
-      <MsgId>16042602/01140001-840c-0a1b-03e8-00010da2fb090</MsgId>
-      <CreDtTm>2026-04-16T20:43:29.017576+00:00</CreDtTm>
+      <MsgId>16042602/01140001-840c-0a1b-03e8-00010da73b1b4</MsgId>
+      <CreDtTm>2026-04-16T20:54:34.141049+00:00</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <TtlIntrBkSttlmAmt Ccy="USD">50000.00</TtlIntrBkSttlmAmt>
       <IntrBkSttlmDt>2026-04-16</IntrBkSttlmDt>
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
-        <EndToEndId>7f8d5ca1411e4d49990a8e536adfcb6c5eb1</EndToEndId>
-        <TxId>16042602/01140001-840c-0a1b-03e8-00010da2fb090</TxId>
-        <UETR>7f8d5ca1411e4d49990a8e536adfcb6c5eb1</UETR>
+        <EndToEndId>af030a96-b0dd-497d-b075-5af84dc70432</EndToEndId>
+        <TxId>16042602/01140001-840c-0a1b-03e8-00010da73b1b4</TxId>
+        <UETR>af030a96-b0dd-497d-b075-5af84dc70432</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="USD">50000.00</IntrBkSttlmAmt>
       <ChrgBr>SHAR</ChrgBr>
@@ -109,7 +109,7 @@ PACS.008 ISO 20022 MESSAGE
       <CdtrAcct><Id><Othr><Id>458148146692943</Id></Othr></Id></CdtrAcct>
       <RmtInf>
         <Ustrd>Vale Bridge T+0 GFO Settlement — Infinite Power Systems</Ustrd>
-        <Ustrd>REF: 16042602/01140001-840c-0a1b-03e8-00010da2fb090</Ustrd>
+        <Ustrd>REF: 16042602/01140001-840c-0a1b-03e8-00010da73b1b4</Ustrd>
       </RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
@@ -120,7 +120,7 @@ PACS.002 PAYMENT STATUS REPORT
 Status: ACSC (AcceptedSettlementCompleted)
 Settlement Date: 2026-04-16
 Settlement Method: INGA (IntraAccountTransfer)
-UETR: 7f8d5ca1411e4d49990a8e536adfcb6c5eb1
+UETR: af030a96-b0dd-497d-b075-5af84dc70432
 
 ═══════════════════════════════════════════════════════════════
 SECTION 3: VAULT & ESCROW EVIDENCE
@@ -193,7 +193,7 @@ Primary Authority: BW Maiden
 Secondary Authority: General Benjii
 System Authority: settlement.executor@korenet.vip
 Signature Algorithm: RSA-SHA256 + LICK HMAC-SHA256
-Signed At: 2026-04-16T20:43:29.017576+00:00
+Signed At: 2026-04-16T20:54:34.141049+00:00
 
 CERTIFICATION
 This document certifies that USD 50,000.00 has been transferred from the
