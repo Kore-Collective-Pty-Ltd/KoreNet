@@ -670,8 +670,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             result.RepeatCycleResults = repeatingResult.CycleResults;
             result.RepeatCyclesCompleted = repeatingResult.CycleResults.Count;
             result.ParallelResults = repeatingResult.CycleResults.SelectMany(c => c.RunResults).ToList();
-            // Use TotalRunsCompleted from the repeating result which accounts for entirely-failed cycles
-            result.ParallelRunsCompleted = repeatingResult.TotalRunsCompleted;
+            // Use the greater of TotalRunsCompleted (accounts for entirely-failed cycles) and
+            // ParallelResults.Count (accounts for outer-level exceptions where TotalRunsCompleted stays 0)
+            result.ParallelRunsCompleted = Math.Max(repeatingResult.TotalRunsCompleted, result.ParallelResults.Count);
 
             _logger.LogInformation("Parallel 50x5 repeating runs completed: {Count} across {Cycles} cycles", 
                 result.ParallelRunsCompleted, result.RepeatCyclesCompleted);
