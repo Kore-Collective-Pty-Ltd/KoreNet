@@ -930,7 +930,7 @@ def generate_nacha_ach_batch(
         "9"
         "000001"
         "000001"
-        "000001"
+        "00000001"
         f"{entry_hash:010d}"
         f"{amount_cents:012d}"
         f"{'0':012}"
