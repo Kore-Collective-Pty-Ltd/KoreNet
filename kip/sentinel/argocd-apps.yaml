@@ -6,7 +6,7 @@ metadata:
   labels:
     app: kip-platform
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -42,7 +42,7 @@ metadata:
   labels:
     app: kip-vaults
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -72,7 +72,7 @@ metadata:
   labels:
     app: kip-sentinel
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -96,7 +96,7 @@ metadata:
   labels:
     app: kip-korechain
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -120,7 +120,7 @@ metadata:
   labels:
     app: kip-ull
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -144,7 +144,7 @@ metadata:
   labels:
     app: kip-lick
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
