@@ -74,8 +74,8 @@ OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.clou
 QUANTUM_BASE_URL = os.getenv("QUANTUM_API_URL", "https://quantum.korenet.cloud")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:443")
-WF_ACH_API_URL = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
-REGIONS_API_BASE = "https://api.regions.com"
+WF_FEDWIRE_API_URL = "https://api.wellsfargo.com/fedwire/v1/transfers"
+RECEIVING_BANK_API_BASE = "https://api.fedwire.wellsfargo.com"
 
 # mTLS Certificate Paths
 MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", "/opt/korenet/certs/client.crt")
@@ -248,7 +248,7 @@ class ULLBroadcast:
 
 
 @dataclass
-class ACHDebitPaymentResult:
+class FedwirePaymentResult:
     success: bool
     transaction_id: str
     kore_id: str
@@ -1022,7 +1022,7 @@ def write_bank_issued_documents_txt(
     written_files.append(pop_path)
     logger.info(f"  Written: {pop_path}")
 
-    # 2. ACH Confirmation
+    # 2. Fedwire Confirmation
     ach_conf_path = f"{out_dir}/02_WF_FEDWIRE_CONFIRMATION_{transaction_id}.txt"
     with open(ach_conf_path, "w") as f:
         f.write("=" * 80 + "\n")
@@ -1074,7 +1074,7 @@ def write_bank_issued_documents_txt(
         f.write(f"  Routing: {RECIPIENT['routing_number']}\n\n")
         f.write(f"AMOUNT:                ${PAYMENT_AMOUNT:,.2f} USD\n")
         f.write(f"REFERENCE:             {REFERENCE}\n")
-        f.write(f"METHOD:                ACH Direct Debit (Same Day)\n")
+        f.write(f"METHOD:                MX Fedwire (PACS.008)\n")
         f.write(f"STATUS:                COMPLETED\n")
         f.write("=" * 80 + "\n")
     written_files.append(slip_path)
@@ -1190,7 +1190,7 @@ def write_bank_issued_documents_txt(
 # ============================================================================
 
 
-def execute_fedwire_payment() -> ACHDebitPaymentResult:
+def execute_fedwire_payment() -> FedwirePaymentResult:
     """
     Execute $25,000,000 MX Fedwire (PACS.008) from Wells Fargo (Bryan Maiden) → US Bank (Indistry Media, Inc.)
     """
@@ -1253,7 +1253,7 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
     logger.info(f"  Status:          {quantum_result.status}")
 
     # --- Step 2: Build transfer payload ---
-    logger.info("\n--- STEP 2: Building ACH Debit Transfer Payload ---")
+    logger.info("\n--- STEP 2: Building MX Fedwire Transfer Payload ---")
     transfer_payload = {
         "transactionId": transaction_id,
         "koreId": kore_id,
@@ -1416,7 +1416,7 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
         "X-Krpt-Route": "fedwire-25m-usb-indistry-media-inc",
         "X-KoreID": kore_id,
         "X-UETR": uetr,
-        "X-ACH-Trace": ach_trace_number,
+        "X-Fedwire-IMAD": ach_trace_number,
         "X-FED-Reference": fed_reference,
         "x-lick-ts": lick_ts,
         "x-lick-sig": lick_sig,
@@ -1435,7 +1435,7 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
     logger.info(f"  GBCC State:        {golive_result.get('gbcc_state', 'N/A')}")
     logger.info(f"  KORS State:        {golive_result.get('kors_state', 'N/A')}")
 
-    # --- Step 10: Execute ACH Debit via Production API ---
+    # --- Step 10: Execute MX Fedwire via Production API ---
     logger.info("\n--- STEP 10: Execute MX Fedwire via Production API ---")
     api_status = "INITIATED"
     settlement_time = datetime.now(timezone.utc).isoformat()
@@ -1448,7 +1448,7 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
         )
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            logger.info(f"  ACH Debit initiated successfully via API")
+            logger.info(f"  MX Fedwire initiated successfully via API")
             api_status = result.get("status", "PROCESSING")
             settlement_time = result.get("settlementTime", settlement_time)
             monitoring_id = result.get("monitoringId", monitoring_id)
@@ -1473,7 +1473,7 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
     out_dir = str(OUTPUT_DIR)
     os.makedirs(out_dir, exist_ok=True)
 
-    # Save NACHA batch
+    # Save PACS.008 XML
     nacha_path = f"{out_dir}/pacs008_fedwire_25m_{TIMESTAMP}.xml"
     with open(nacha_path, "w") as f:
         f.write(nacha_content)
@@ -1630,7 +1630,7 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
             logger.warning(f"  - {err}")
     logger.info("=" * 100)
 
-    return ACHDebitPaymentResult(
+    return FedwirePaymentResult(
         success=len(errors) == 0 or api_status in ["PROCESSING", "COMPLETED"],
         transaction_id=transaction_id,
         kore_id=kore_id,
@@ -1684,7 +1684,7 @@ def main():
             print(f"\nTransaction ID:  {result.transaction_id}")
             print(f"KoreID:          {result.kore_id}")
             print(f"UETR:            {result.uetr}")
-            print(f"Fedwire IMAD:       {result.xml_trace_number}")
+            print(f"Fedwire IMAD:       {result.ach_trace_number}")
             print(f"FED Reference:   {result.fed_reference}")
             print(f"Amount:          ${result.amount:,.2f} {result.currency}")
             print(
