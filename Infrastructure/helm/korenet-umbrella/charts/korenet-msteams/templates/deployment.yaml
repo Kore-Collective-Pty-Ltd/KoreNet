@@ -45,6 +45,21 @@ spec:
           {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           {{- end }}
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
@@ -60,11 +75,23 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
       volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: tmp
           emptyDir: {}
         - name: var-log
