@@ -859,13 +859,32 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
             print("\n" + "=" * 80)
             print("🎉 WORKFLOW COMPLETED SUCCESSFULLY!")
         print("=" * 80)
+        step_icons = {
+            name: "❌" if name in failed_steps else "✅"
+            for name in workflow_results["steps"]
+        }
         print(f"✅ Card Loaded: R{load_result.get('amount', 5000000):,.2f}")
         print(f"✅ Balance Verified: R{balance_result.get('balance', 5000000):,.2f}")
-        print(f"✅ Vault Release: {release_result.get('release_code', 'COMPLETED')}")
-        print(f"✅ KIP Resync: {kip_result.get('kip_id', 'COMPLETED')}")
-        print(f"✅ ULL Broadcast: {broadcast_result.get('broadcast_id', 'COMPLETED')}")
-        print(f"✅ Master Vault Sync: {sync_result.get('sync_id', 'COMPLETED')}")
-        print(f"✅ Documentation: Generated")
+        print(
+            f"{step_icons.get('vault_release', '✅')} Vault Release: "
+            f"{release_result.get('release_code', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('kip_resync', '✅')} KIP Resync: "
+            f"{kip_result.get('kip_id', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('ull_broadcast', '✅')} ULL Broadcast: "
+            f"{broadcast_result.get('broadcast_id', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('master_vault_sync', '✅')} Master Vault Sync: "
+            f"{sync_result.get('sync_id', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('comprehensive_documentation', '✅')} "
+            f"Documentation: Generated"
+        )
         print("=" * 80)
         print(
             f"⏰ Total Duration: {workflow_results['end_time']} - {workflow_results['start_time']}"
