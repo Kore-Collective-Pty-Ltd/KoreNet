@@ -48,13 +48,7 @@ namespace Common.Fabric.Auth
 
             // Initialize JwtManualValidator with the same key bytes so all modules
             // can validate HS256 tokens without relying on the broken framework handler.
-            var secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-                ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-                ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-                ?? (string.IsNullOrEmpty(jwtOptions.SecretKey) ? null : jwtOptions.SecretKey)
-                ?? JwtValidationOptions.DefaultSecretKey;
+            var secret = JwtValidationOptions.ResolveSecret(jwtOptions);
             JwtManualValidator.Initialize(JwtValidationOptions.GetKeyBytes(secret));
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
