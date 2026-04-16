@@ -489,4 +489,7 @@ globalmeshDashboard:
     tag: "7.7.7"
   ingress:
     host: globalmesh.korenet.cloud
-    tls: true
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - globalmesh.korenet.cloud
