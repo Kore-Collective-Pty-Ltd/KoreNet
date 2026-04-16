@@ -116,21 +116,16 @@ jobs:
             echo "To fix: create a GitHub PAT with 'repo' scope and add it as"
             echo "the ARGOCD_GITHUB_TOKEN repository secret."
           else
-            cat <<EOF | kubectl apply -f -
-          apiVersion: v1
-          kind: Secret
-          metadata:
-            name: korenet-repo-creds
-            namespace: ${{ env.ARGOCD_NAMESPACE }}
-            labels:
-              argocd.argoproj.io/secret-type: repo-creds
-          type: Opaque
-          stringData:
-            type: git
-            url: https://github.com/Kore-Collective-Pty-Ltd
-            password: "${TOKEN}"
-            username: x-access-token
-          EOF
+            kubectl create secret generic korenet-repo-creds \
+              --namespace argocd \
+              --from-literal=type=git \
+              --from-literal=url=https://github.com/Kore-Collective-Pty-Ltd \
+              --from-literal=password="${TOKEN}" \
+              --from-literal=username=x-access-token \
+              --dry-run=client -o yaml \
+            | kubectl label --local -f - \
+              argocd.argoproj.io/secret-type=repo-creds -o yaml \
+            | kubectl apply -f -
             echo "Repository credentials configured for Kore-Collective-Pty-Ltd org."
           fi
 
