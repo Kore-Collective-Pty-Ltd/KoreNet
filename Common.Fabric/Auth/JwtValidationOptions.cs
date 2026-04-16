@@ -26,15 +26,27 @@ namespace Common.Fabric.Auth
         /// Secret resolution: env vars → IConfiguration → DefaultSecretKey.
         /// Key bytes derived via GetKeyBytes (UTF-8 default, opt-in base64: prefix).
         /// </summary>
+        /// <summary>
+        /// Resolves the JWT secret from environment variables, configuration, or default.
+        /// Resolution order: KORENET_JWT_SECRET → JWT__SecretKey → JwtValidation__SecretKey
+        /// → JWT_SECRET → JWT_SECRET_KEY → options.SecretKey → DefaultSecretKey.
+        /// Centralised here so callers (CreateTokenValidationParameters,
+        /// JwtAuthenticationExtensions, ServiceJwtTokenHandler) share one chain.
+        /// </summary>
+        public static string ResolveSecret(JwtValidationOptions? options = null)
+        {
+            return Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                   ?? (string.IsNullOrEmpty(options?.SecretKey) ? null : options!.SecretKey)
+                   ?? DefaultSecretKey;
+        }
+
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions? options = null)
         {
-            var secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-                         ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                         ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-                         ?? (string.IsNullOrEmpty(options?.SecretKey) ? null : options!.SecretKey)
-                         ?? DefaultSecretKey;
+            var secret = ResolveSecret(options);
 
             byte[] keyBytes = GetKeyBytes(secret);
             var signingKey = new SymmetricSecurityKey(keyBytes)
