@@ -1447,8 +1447,13 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             return
 
         self._generate_consolidated_pdf()
+        mt199_lookup = {
+            msg["metadata"]["payment_number"]: msg
+            for msg in self.results["mt199_messages"]
+        }
         for payment in ORIGINAL_PAYMENTS:
-            self._generate_individual_mt199_pdf(payment)
+            stored_mt199 = mt199_lookup.get(payment["payment_number"])
+            self._generate_individual_mt199_pdf(payment, stored_mt199)
 
     def _generate_consolidated_pdf(self) -> None:
         """Generate consolidated MT199 redirection pack PDF (Investec-branded)."""
@@ -1672,11 +1677,15 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
         doc.build(elements)
         logger.info("Consolidated PDF generated: %s", pdf_path.name)
 
-    def _generate_individual_mt199_pdf(self, payment: Dict[str, Any]) -> None:
+    def _generate_individual_mt199_pdf(
+        self,
+        payment: Dict[str, Any],
+        stored_mt199: Optional[Dict[str, Any]] = None,
+    ) -> None:
         """Generate individual MT199 redirection PDF per payment."""
         pdf_path = OUTPUT_DIR / (
             f"MT199_Redirection_Payment_{payment['payment_number']}_"
-            f"{payment['currency']}_{payment['amount']:,.0f}_{TIMESTAMP_STR}.pdf"
+            f"{payment['currency']}_{payment['amount']:.0f}_{TIMESTAMP_STR}.pdf"
         )
 
         doc = SimpleDocTemplate(
@@ -1749,7 +1758,11 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
         # MT199 message fields
         elements.append(Paragraph("SWIFT MT199 MESSAGE", section_header))
 
-        mt199_msg = create_mt199_redirection_message(payment)
+        mt199_msg = (
+            stored_mt199
+            if stored_mt199 is not None
+            else create_mt199_redirection_message(payment)
+        )
         mt199_fields = [
             ["Field", "Value"],
             ["Message Type", "MT199"],
