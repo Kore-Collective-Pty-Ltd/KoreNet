@@ -19,9 +19,9 @@ namespace KoreOrchestrator.Module.Controllers;
 /// part, module, service, workload, interface, portal, dashboard, hub, website,
 /// and cronjob of the entire KoreNet ecosystem.
 /// 
-/// Execution Pattern (Master Parallel 50x5):
+/// Execution Pattern (Master Parallel 30x5):
 /// - Run 2 times sequentially first (warmup)
-/// - Then run 50 times in parallel, repeating 5 times (250 total parallel runs)
+/// - Then run 30 times in parallel, repeating 5 times (150 total parallel runs)
 /// - Final ecosystem health check + ULL broadcast
 /// 
 /// Version: 7.7.7 Omega-Omega-Prime-Infinity+++ Master
@@ -67,7 +67,7 @@ public class OmegaOrchestrationController : ControllerBase
     }
 
     /// <summary>
-    /// Execute complete orchestration pattern: 2 sequential warmup + (50 parallel x 5 repeats = 250 total)
+    /// Execute complete orchestration pattern: 2 sequential warmup + (30 parallel x 5 repeats = 150 total)
     /// </summary>
     [HttpPost("execute-complete-pattern")]
     public async Task<ActionResult<OmegaCompleteOrchestrationResult>> ExecuteCompleteOrchestrationPattern(
@@ -75,7 +75,7 @@ public class OmegaOrchestrationController : ControllerBase
         CancellationToken cancellationToken)
     {
         _logger.LogInformation(
-            "Starting Master Parallel 50x5 Orchestration Pattern: 2 sequential + (50 parallel x 5 repeats)");
+            "Starting Master Parallel 30x5 Orchestration Pattern: 2 sequential + (30 parallel x 5 repeats)");
 
         try
         {
@@ -118,8 +118,8 @@ public class OmegaOrchestrationController : ControllerBase
     [HttpPost("execute-parallel")]
     public async Task<ActionResult<List<OmegaRunResult>>> ExecuteParallelRuns(
         [FromBody] OmegaOrchestrationRequest request,
-        [FromQuery] int totalRuns = 50,
-        [FromQuery] int concurrency = 50,
+        [FromQuery] int totalRuns = 30,
+        [FromQuery] int concurrency = 30,
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Starting {TotalRuns} parallel runs with {Concurrency} concurrency", totalRuns, concurrency);
@@ -445,13 +445,13 @@ public class OmegaOrchestrationController : ControllerBase
     }
 
     /// <summary>
-    /// Execute repeating parallel pattern: 50 parallel x 5 repeats (configurable)
+    /// Execute repeating parallel pattern: 30 parallel x 5 repeats (configurable)
     /// Master all-encompassing orchestration with repeat cycle tracking
     /// </summary>
     [HttpPost("execute-repeating-parallel")]
     public async Task<ActionResult<MasterRepeatingOrchestrationResult>> ExecuteRepeatingParallelPattern(
         [FromBody] OmegaOrchestrationRequest request,
-        [FromQuery] int parallelRuns = 50,
+        [FromQuery] int parallelRuns = 30,
         [FromQuery] int repeatCount = 5,
         CancellationToken cancellationToken = default)
     {
@@ -480,7 +480,7 @@ public class OmegaOrchestrationController : ControllerBase
     /// <summary>
     /// Execute master all-encompassing fix-everything orchestration
     /// Omniversal Universal Quantum Celestial Sovereign Global Audit
-    /// Pattern: 2 sequential warmup + (50 parallel x 5 repeats) + global audit + fix-everything sweep
+    /// Pattern: 2 sequential warmup + (30 parallel x 5 repeats) + global audit + fix-everything sweep
     /// </summary>
     [HttpPost("execute-master-fix-everything")]
     public async Task<ActionResult<MasterFixEverythingResult>> ExecuteMasterFixEverythingOrchestration(
@@ -522,10 +522,10 @@ public class OmegaOrchestrationController : ControllerBase
             executionPattern = new
             {
                 sequentialWarmup = 2,
-                parallelBatchSize = 50,
+                parallelBatchSize = 30,
                 repeatCount = 5,
-                totalParallelRuns = 250,
-                totalRuns = 252
+                totalParallelRuns = 150,
+                totalRuns = 152
             },
             capabilities = new
             {
