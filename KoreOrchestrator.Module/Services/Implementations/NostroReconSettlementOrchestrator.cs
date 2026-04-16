@@ -28,7 +28,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// 3. Process each payment in parallel (40 concurrent): match to nostro, verify recon, correct mismatches
 /// 4. Create settlement batch and generate production transaction hashes
 /// 5. Execute settlement with per-entry hashes and batch merkle root
-/// 6. Update payment states and visibility in parallel
+/// 6. Update payment states in parallel
 /// 7. Produce unified view marrying payment + nostro recon + settlement
 /// 8. Full audit trail with LICK signatures
 /// </summary>
@@ -163,7 +163,16 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 result.UnifiedView.Add(ctx.UnifiedView);
 
                 if (ctx.WasCorrected) result.PaymentsCorrected++;
-                if (ctx.ShouldSettle) settleableBatchEntries.Add(ctx);
+                if (ctx.ShouldSettle &&
+                    !string.Equals(ctx.UnifiedView.PreviousState, "SETTLED", StringComparison.OrdinalIgnoreCase))
+                {
+                    settleableBatchEntries.Add(ctx);
+                }
+                else if (ctx.ShouldSettle)
+                {
+                    // Already-settled payment — mark as settled in unified view without re-settling
+                    ctx.UnifiedView.SettlementStatus = "AlreadySettled";
+                }
                 if (ctx.Failed) result.PaymentsFailed++;
                 if (ctx.Skipped) result.PaymentsSkipped++;
                 if (ctx.Reconciled) result.PaymentsReconciled++;
@@ -892,7 +901,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 if (!request.DryRun)
                 {
-                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", "VISIBLE", ct);
+                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", ct);
                 }
 
                 ctx.UnifiedView.CorrectionReason = "Stuck in INITIATED state for >24 hours";
@@ -903,22 +912,19 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             }
 
             // Correction 2: Fix visibility state drift (state is SETTLED but visibility not SPENDABLE)
+            // NOTE: settlement_transactions table has no visibility_state column, so this correction
+            // only updates in-memory context. No DB call is made since it would be a no-op.
             if (string.Equals(currentState, "SETTLED", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(ctx.UnifiedView.VisibilityState, "SPENDABLE", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogInformation(
-                    "NostroReconSettlement: Correcting visibility drift on {PaymentId} — SETTLED but visibility={Visibility}",
+                _logger.LogDebug(
+                    "NostroReconSettlement: Visibility drift on {PaymentId} — SETTLED but visibility={Visibility} (in-memory fix only)",
                     paymentId, ctx.UnifiedView.VisibilityState);
 
-                if (!request.DryRun)
-                {
-                    await UpdatePaymentStateAsync(paymentId, "SETTLED", "SPENDABLE", ct);
-                }
-
                 ctx.UnifiedView.CorrectionReason = $"Visibility state drift: SETTLED but visibility was {ctx.UnifiedView.VisibilityState}";
-                ctx.UnifiedView.CorrectionAction = "Corrected visibility to SPENDABLE";
+                ctx.UnifiedView.CorrectionAction = "Corrected visibility to SPENDABLE (in-memory only, no DB column)";
                 ctx.UnifiedView.VisibilityState = "SPENDABLE";
-                corrected = true;
+                // Don't set corrected = true — this is a cosmetic in-memory fix, not a real DB correction
             }
 
             // Correction 3: Fix payments in CLEARING that never completed
@@ -931,7 +937,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 if (!request.DryRun)
                 {
-                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", "DEPENDABLE", ct);
+                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", ct);
                 }
 
                 ctx.UnifiedView.CorrectionReason = "Stuck in CLEARING state for >6 hours";
@@ -963,19 +969,26 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     }
 
     private async Task UpdatePaymentStateAsync(
-        string paymentId, string newState, string visibilityState, CancellationToken ct,
-        bool throwOnFailure = false)
+        string paymentId, string newState, CancellationToken ct,
+        bool throwOnFailure = false, bool setTimestamp = true)
     {
         try
         {
-            // Flat payload matching EntitiesController.UpdateEntity — top-level key-value pairs
+            // Flat payload matching settlement_transactions table schema.
+            // Only columns that exist on the table: status, settled_at, reconciled_at, etc.
+            // The table does NOT have current_state, visibility_state, or updated_at columns.
             var updatePayload = new Dictionary<string, object>
             {
-                ["status"] = newState,
-                ["current_state"] = newState,
-                ["visibility_state"] = visibilityState,
-                ["updated_at"] = DateTime.UtcNow.ToString("O")
+                ["status"] = newState
             };
+
+            if (setTimestamp)
+            {
+                if (string.Equals(newState, "SETTLED", StringComparison.OrdinalIgnoreCase))
+                    updatePayload["settled_at"] = DateTime.UtcNow.ToString("O");
+                else if (string.Equals(newState, "RECONCILED", StringComparison.OrdinalIgnoreCase))
+                    updatePayload["reconciled_at"] = DateTime.UtcNow.ToString("O");
+            }
 
             var response = await CreateHttpClient().PutAsJsonAsync(
                 $"{_fabricApiEndpoint}/entities/payment/{Uri.EscapeDataString(paymentId)}", updatePayload, ct);
@@ -1007,7 +1020,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     /// 1. Create settlement batch record in fabric-data
     /// 2. Generate HMAC-SHA256 transaction hash per entry (parallel, 40 concurrent)
     /// 3. Persist each settled entry with its tx hash to fabric-data
-    /// 4. Update each payment state to SETTLED/SPENDABLE
+    /// 4. Update each payment state to SETTLED
     /// 5. Compute batch merkle root from all entry hashes
     /// 6. Update batch record with merkle root and settlement totals
     /// 
@@ -1100,8 +1113,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         return;
                     }
 
-                    // Update payment state to SETTLED + SPENDABLE (throw on failure to prevent false settlement)
-                    await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct, throwOnFailure: true);
+                    // Update payment state to SETTLED (throw on failure to prevent false settlement)
+                    await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", ct, throwOnFailure: true);
 
                     // Only record as settled AFTER persistence and state update succeed
                     entryTxHashes[entry.PaymentId] = entryTxHash;
