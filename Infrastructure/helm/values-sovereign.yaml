@@ -50,8 +50,13 @@ global:
     crossBorderReplication: deny
     auditLogging: true
 
+  # TLS: Do NOT set global.tls.enabled here — the SecretProviderClass and
+  # cert-manager templates require servicePrincipal, certificates, and
+  # keyVaultName sub-fields that are provided by values-prod-tls.yaml or
+  # injected at deploy time via --set flags.  Enabling tls here without
+  # those fields causes a nil-pointer Helm template failure.
+  # Use: helm upgrade -f values-sovereign.yaml -f values-prod-tls.yaml ...
   tls:
-    enabled: true
     mtls: true
     certificateSource: korenet-mhsm
     wildcardCert: wildcardcloudcert
