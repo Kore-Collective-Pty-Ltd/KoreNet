@@ -1195,7 +1195,9 @@ def execute_fedwire_payment() -> FedwirePaymentResult:
     Execute $25,000,000 MX Fedwire (PACS.008) from Wells Fargo (Bryan Maiden) → US Bank (Indistry Media, Inc.)
     """
     logger.info("=" * 100)
-    logger.info("EXECUTING $25,000,000 USD MX FEDWIRE (PACS.008) — WELLS FARGO → US BANK")
+    logger.info(
+        "EXECUTING $25,000,000 USD MX FEDWIRE (PACS.008) — WELLS FARGO → US BANK"
+    )
     logger.info("RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 199379771132")
     logger.info("=" * 100)
     logger.info(
@@ -1667,7 +1669,9 @@ def execute_fedwire_payment() -> FedwirePaymentResult:
 def main():
     logger.info("=" * 100)
     logger.info("WELLS FARGO MX FEDWIRE (PACS.008 ISO 20022) → US BANK")
-    logger.info("$25,000,000 USD — RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 199379771132")
+    logger.info(
+        "$25,000,000 USD — RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 199379771132"
+    )
     logger.info("REFERENCE: Indistry Media, Inc.")
     logger.info(
         "LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator"

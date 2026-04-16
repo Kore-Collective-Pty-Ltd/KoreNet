@@ -1197,7 +1197,9 @@ def execute_fedwire_payment() -> FedwirePaymentResult:
     Execute $25,000,000 MX Fedwire (PACS.008) from Wells Fargo (Bryan Maiden) → Bank of America (Archangel Group, LLC)
     """
     logger.info("=" * 100)
-    logger.info("EXECUTING $25,000,000 USD MX FEDWIRE (PACS.008) — WELLS FARGO → BANK OF AMERICA")
+    logger.info(
+        "EXECUTING $25,000,000 USD MX FEDWIRE (PACS.008) — WELLS FARGO → BANK OF AMERICA"
+    )
     logger.info("RECIPIENT: ARCHANGEL GROUP, LLC — ACCOUNT 291042311362")
     logger.info("=" * 100)
     logger.info(
@@ -1669,7 +1671,9 @@ def execute_fedwire_payment() -> FedwirePaymentResult:
 def main():
     logger.info("=" * 100)
     logger.info("WELLS FARGO MX FEDWIRE (PACS.008 ISO 20022) → BANK OF AMERICA")
-    logger.info("$25,000,000 USD — RECIPIENT: ARCHANGEL GROUP, LLC — ACCOUNT 291042311362")
+    logger.info(
+        "$25,000,000 USD — RECIPIENT: ARCHANGEL GROUP, LLC — ACCOUNT 291042311362"
+    )
     logger.info("REFERENCE: Archangel Group, LLC")
     logger.info(
         "LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator"
