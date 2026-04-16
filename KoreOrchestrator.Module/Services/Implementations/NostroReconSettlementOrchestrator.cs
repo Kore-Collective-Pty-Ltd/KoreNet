@@ -968,13 +968,13 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     {
         try
         {
-            // Flat payload matching EntitiesController.UpdateEntity — top-level key-value pairs
+            // Flat payload matching settlement_transactions table schema.
+            // Only columns that exist on the table: status, settled_at, metadata, etc.
+            // The table does NOT have current_state, visibility_state, or updated_at columns.
             var updatePayload = new Dictionary<string, object>
             {
                 ["status"] = newState,
-                ["current_state"] = newState,
-                ["visibility_state"] = visibilityState,
-                ["updated_at"] = DateTime.UtcNow.ToString("O")
+                ["settled_at"] = DateTime.UtcNow.ToString("O")
             };
 
             var response = await CreateHttpClient().PutAsJsonAsync(
