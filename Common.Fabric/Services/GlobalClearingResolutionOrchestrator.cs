@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services
 {
@@ -41,6 +42,7 @@ namespace Common.Fabric.Services
     public class GlobalClearingResolutionOrchestrator : IGlobalClearingResolutionOrchestrator
     {
         private readonly ILogger<GlobalClearingResolutionOrchestrator> _logger;
+    private readonly IRailsService _railsService;
         private readonly IAuditTrail _auditTrail;
         private readonly IMessageBus _messageBus;
         private readonly IUniversalLickService _lickService;
@@ -91,9 +93,11 @@ namespace Common.Fabric.Services
             ITreasuryOpsContactService treasuryOpsContactService,
             IUniversalSettlementService settlementService,
             IAPOVisibilityPipelineService apoService,
-            ILedgerSyncOrchestrator ledgerSyncOrchestrator)
+            ILedgerSyncOrchestrator ledgerSyncOrchestrator,
+        IRailsService railsService)
         {
             _logger = logger;
+        _railsService = railsService;
             _auditTrail = auditTrail;
             _messageBus = messageBus;
             _lickService = lickService;
