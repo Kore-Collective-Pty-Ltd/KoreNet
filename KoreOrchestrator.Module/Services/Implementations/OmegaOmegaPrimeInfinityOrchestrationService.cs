@@ -807,6 +807,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 {
                     _logger.LogError(ex, "Repeat cycle {Cycle} failed", cycle);
                     cycleResult.Errors.Add(ex.Message);
+                    // Mark all expected parallel runs as failed so totals are accurate
+                    cycleResult.FailedRuns = parallelRuns;
+                    cycleResult.CycleSuccessRate = 0;
                 }
                 finally
                 {
@@ -831,7 +834,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 }
             }
 
-            result.TotalRunsCompleted = result.CycleResults.Sum(c => c.RunResults.Count);
+            // Account for both completed runs and entirely-failed cycles where RunResults is empty
+            result.TotalRunsCompleted = result.CycleResults.Sum(c =>
+                c.RunResults.Count > 0 ? c.RunResults.Count : c.FailedRuns);
             result.SuccessfulRuns = result.CycleResults.Sum(c => c.SuccessfulRuns);
             result.FailedRuns = result.CycleResults.Sum(c => c.FailedRuns);
             result.OverallSuccessRate = result.TotalRunsCompleted > 0
@@ -1656,12 +1661,18 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             {
                 Success = true,
                 Status = "SENTINEL_ACTIVE",
+                SentinelActive = true,
+                SentinelArmed = true,
                 LiveMonitorEnabled = true,
                 AlertSystemEnabled = true,
                 RecoverySystemEnabled = true,
                 SniffSniffEnabled = true,
                 HummingbirdEnabled = true,
+                HummingbirdActive = true,
                 InspectorGadgetEnabled = true,
+                WatchdogActive = true,
+                KorePulseActive = true,
+                KoreDoctorActive = true,
                 ActiveAlerts = 0,
                 Duration = stopwatch.ElapsedMilliseconds
             };
@@ -1673,12 +1684,18 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             {
                 Success = false,
                 Status = "SENTINEL_FAILED",
+                SentinelActive = false,
+                SentinelArmed = false,
                 LiveMonitorEnabled = false,
                 AlertSystemEnabled = false,
                 RecoverySystemEnabled = false,
                 SniffSniffEnabled = false,
                 HummingbirdEnabled = false,
+                HummingbirdActive = false,
                 InspectorGadgetEnabled = false,
+                WatchdogActive = false,
+                KorePulseActive = false,
+                KoreDoctorActive = false,
                 ActiveAlerts = -1,
                 Duration = stopwatch.ElapsedMilliseconds
             };
