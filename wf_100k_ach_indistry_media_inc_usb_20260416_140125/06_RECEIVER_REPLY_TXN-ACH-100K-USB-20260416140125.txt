@@ -1,0 +1,23 @@
+================================================================================
+RECEIVER REPLY — US BANK
+(Branded as Sender: Wells Fargo Bank, N.A.)
+================================================================================
+
+Date:                  April 16, 2026 14:01:28 UTC
+Reply Reference:       REPLY-E19C365E
+Original Transaction:  TXN-ACH-100K-USB-20260416140125
+ACH Trace:             121000248085050
+UETR:                  9b6c4420-c5c3-4657-951a-6da6df1e5e79
+
+STATUS: ACCEPTED AND CREDITED
+
+Credited Account:      199379771132
+Credited Name:         Indistry Media, Inc.
+Credit Amount:         $100,000.00 USD
+Value Date:            2026-04-16
+Reference:             Indistry Media, Inc.
+
+Acknowledgment:        Funds received and credited to beneficiary account.
+Receiver Bank:         US Bank (USBKUS44IMT)
+Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)
+================================================================================
