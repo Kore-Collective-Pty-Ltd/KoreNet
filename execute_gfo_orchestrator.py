@@ -54,7 +54,7 @@ except ImportError:
     print("Warning: reportlab not available, PDF generation will be skipped")
 
 # Configuration
-LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-secret-key-2024")
+LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 # LICK Authentication Variants (7 variants)
