@@ -116,6 +116,7 @@ spec:
                 secretKeyRef:
                   name: {{ .secretName }}
                   key: {{ .secretKey }}
+            {{- end }}
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:
@@ -131,7 +132,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            {{- end }}
           envFrom:
             - configMapRef:
                 name: jpm-config
