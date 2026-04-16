@@ -1778,8 +1778,11 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     }
 
     /// <summary>
-    /// Dual-path module health check: tries the module's direct subdomain endpoint first,
-    /// then falls back to the API gateway's cross-module health endpoint.
+    /// Triple-path module health check:
+    ///   Path 1 — direct subdomain endpoint (https://{module}/health).
+    ///   Path 2 — API gateway cross-module health (isHealthy/enabled flags).
+    ///   Path 3 — gateway NOT_REGISTERED: gateway is live so module is routable
+    ///            (integration checks only; health checks still require Path 1/2).
     /// This handles modules whose subdomains don't have TLS listeners deployed yet.
     /// </summary>
     private async Task<bool> CheckModuleHealthWithFallbackAsync(
