@@ -51,14 +51,57 @@ builder.Services.AddComprehensiveSwagger();
 
 // JWT Authentication with centralized HMAC validation
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
+var jwtSection = builder.Configuration.GetSection("JwtValidation");
+var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+var tvp = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+
+// Initialize the manual HMAC validator with the same key bytes used by
+// JwtValidationOptions so signature verification matches token generation.
+var jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+    ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+    ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+    ?? (string.IsNullOrEmpty(jwtOpts.SecretKey) ? null : jwtOpts.SecretKey)
+    ?? JwtValidationOptions.DefaultSecretKey;
+JwtManualValidator.Initialize(JwtValidationOptions.GetKeyBytes(jwtSecret));
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
-        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+        options.TokenValidationParameters = tvp;
+        // ASP.NET Core 10's framework-bundled JsonWebTokenHandler rejects kid-less
+        // HMAC tokens with IDX10517 and ignores IssuerSigningKeyResolver, KeyId,
+        // and TryAllIssuerSigningKeys. The only reliable workaround is to validate
+        // the JWT manually in OnMessageReceived using System.Security.Cryptography
+        // HMAC-SHA256, bypassing IdentityModel entirely for signature verification.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var authHeader = context.Request.Headers["Authorization"].ToString();
+                if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    return Task.CompletedTask;
+
+                var rawToken = authHeader["Bearer ".Length..].Trim();
+                try
+                {
+                    var principal = JwtManualValidator.ValidateHmacToken(rawToken, tvp);
+                    if (principal != null)
+                    {
+                        context.Principal = principal;
+                        context.Success();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning("OnMessageReceived manual JWT validation failed: {Error}", ex.Message);
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
