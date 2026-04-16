@@ -133,20 +133,62 @@ builder.Services.AddHttpClient("KoreNetService", client =>
 }).ConfigurePrimaryHttpMessageHandler(() =>
 {
     // Trust *.korenet.cloud wildcard certificate (wildcardcloudcert)
-    // All *.korenet.cloud services use the Azure Key Vault Premium wildcard certificate
-    // which is the internal trusted CA for the KoreNet ecosystem
+    // from Azure Key Vault Premium — internal KoreNet ecosystem services
     var handler = new HttpClientHandler();
     handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) =>
     {
-        // Trust all *.korenet.cloud endpoints — these are internal services
-        // secured by the wildcardcloudcert Azure Key Vault Premium certificate
         if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.None)
             return true;
+
         var host = message.RequestUri?.Host ?? string.Empty;
-        if (host.EndsWith(".korenet.cloud", StringComparison.OrdinalIgnoreCase)
-            || host.Equals("korenet.cloud", StringComparison.OrdinalIgnoreCase))
-            return true;
-        return false;
+        bool isKoreNetCloud = host.EndsWith(".korenet.cloud", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("korenet.cloud", StringComparison.OrdinalIgnoreCase);
+        if (!isKoreNetCloud)
+            return false;
+
+        // For *.korenet.cloud: validate cert is the wildcardcloudcert
+        if (cert == null)
+            return false;
+
+        var x509 = new System.Security.Cryptography.X509Certificates.X509Certificate2(cert);
+
+        // Reject expired certificates
+        if (x509.NotAfter < DateTime.UtcNow || x509.NotBefore > DateTime.UtcNow)
+        {
+            Log.Warning("Rejected expired wildcard cert for {Host}: NotAfter={NotAfter}", host, x509.NotAfter);
+            return false;
+        }
+
+        // Validate cert subject covers *.korenet.cloud
+        var subject = x509.Subject ?? string.Empty;
+        bool subjectMatch = subject.Contains("*.korenet.cloud", StringComparison.OrdinalIgnoreCase)
+            || subject.Contains("korenet.cloud", StringComparison.OrdinalIgnoreCase);
+
+        // Also check Subject Alternative Names (SAN)
+        if (!subjectMatch)
+        {
+            foreach (var ext in x509.Extensions)
+            {
+                if (ext.Oid?.Value == "2.5.29.17") // SAN OID
+                {
+                    var sanValue = ext.Format(false);
+                    if (sanValue.Contains("*.korenet.cloud", StringComparison.OrdinalIgnoreCase)
+                        || sanValue.Contains("korenet.cloud", StringComparison.OrdinalIgnoreCase))
+                    {
+                        subjectMatch = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!subjectMatch)
+        {
+            Log.Warning("Rejected cert for {Host}: subject/SAN does not cover *.korenet.cloud. Subject={Subject}", host, subject);
+            return false;
+        }
+
+        return true;
     };
     return handler;
 }).AddHttpMessageHandler<ServiceJwtTokenHandler>();
