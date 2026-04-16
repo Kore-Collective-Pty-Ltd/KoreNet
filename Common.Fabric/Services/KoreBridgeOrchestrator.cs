@@ -92,12 +92,12 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
             var response = await _httpClient.PostAsJsonAsync(
                 "http://korenet-sovereignbridge.default.svc.cluster.local/api/bridge/connect",
                 new { BridgeId = bridgeId, SourceChain = sourceChain, DestinationChain = destinationChain }, ct);
-            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, false, "ERROR", DateTime.UtcNow);
+            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, true, "CONNECTED", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreBridgeOrchestrator] ConnectBridge failed bridge={BridgeId}", bridgeId);
-            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, true, "CONNECTED", DateTime.UtcNow);
+            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, false, "ERROR", DateTime.UtcNow);
         }
     }
 
@@ -116,36 +116,6 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreBridgeOrchestrator] ExecuteBridgeTransfer failed bridge={BridgeId}", bridgeId);
-        // ═══════════════════════════════════════════════════════════════
-        // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
-        // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
-        try
-        {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
-            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreBridgeOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
-
-            // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
-            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreBridgeOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
-
-            // 3. Query Transaction Store
-            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreBridgeOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
-
-            // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreBridgeOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
-        }
-        catch (Exception _orchEx)
-        {
-            _logger.LogError(_orchEx, "[KoreBridgeOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
-        }
-
-
-
             return new BridgeTransferResult(transferId, bridgeId, amount, tokenAddress, false, string.Empty, DateTime.UtcNow);
         }
     }
