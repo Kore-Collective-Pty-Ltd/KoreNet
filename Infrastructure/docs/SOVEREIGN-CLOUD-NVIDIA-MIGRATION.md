@@ -488,35 +488,36 @@ lick:
 
 ## 8. Cost Estimation
 
-### 8.1 Azure Sovereign Infrastructure
+### 8.1 Azure Sovereign Infrastructure (Base — excludes GPU)
 
 | Component | SKU | Monthly Cost (est.) |
 |-----------|-----|---------------------|
 | Azure Managed HSM | Standard_B1 | ~$4,700 |
 | AKS (19 nodes, D4a_v4) | Sovereign region | ~$8,500 |
-| AKS GPU nodes (4x NC24ads_A100) | NVIDIA A100 | ~$28,000 |
 | PostgreSQL Flexible (HA, 32 vCores) | Sovereign region | ~$3,200 |
 | Redis Enterprise (E10) | Sovereign region | ~$1,500 |
 | Service Bus Premium (4 MU) | Sovereign region | ~$2,800 |
 | Private Endpoints (10+) | Per endpoint | ~$500 |
 | Azure Policy & Monitor | Standard | ~$200 |
-| **Azure Subtotal** | | **~$49,400/mo** |
+| **Azure Base Subtotal** | | **~$21,400/mo** |
 
-### 8.2 NVIDIA Sovereign AI (Cassava GPUaaS or Azure GPU)
+### 8.2 GPU / AI Compute (choose one)
 
-| Component | Configuration | Monthly Cost (est.) |
-|-----------|---------------|---------------------|
-| Cassava GPUaaS (4x A100) | Sovereign SA DC | ~$25,000-$40,000 |
-| OR: Azure GPU VMs (4x NC24ads_A100) | AKS node pool | ~$28,000 |
-| NVIDIA AI Enterprise License | Per GPU | ~$4,500 |
-| **NVIDIA Subtotal** | | **~$30,000-$45,000/mo** |
+| Option | Component | Monthly Cost (est.) |
+|--------|-----------|---------------------|
+| **A: Azure GPU** | AKS GPU nodes (4x NC24ads_A100) | ~$28,000 |
+| | NVIDIA AI Enterprise License (per GPU) | ~$4,500 |
+| | **Option A Subtotal** | **~$32,500/mo** |
+| **B: Cassava GPUaaS** | Cassava sovereign SA DC (4x A100) | ~$25,000-$40,000 |
+| | NVIDIA AI Enterprise License (per GPU) | ~$4,500 |
+| | **Option B Subtotal** | **~$29,500-$44,500/mo** |
 
 ### 8.3 Total Estimated Monthly Cost
 
 | Scenario | Monthly | Annual |
 |----------|---------|--------|
-| Azure Sovereign + Azure GPU | ~$77,400 | ~$928,800 |
-| Azure Sovereign + Cassava GPUaaS | ~$74,400-$89,400 | ~$892,800-$1,072,800 |
+| Azure Base + Azure GPU (Option A) | ~$53,900 | ~$646,800 |
+| Azure Base + Cassava GPUaaS (Option B) | ~$50,900-$65,900 | ~$610,800-$790,800 |
 
 ---
 
