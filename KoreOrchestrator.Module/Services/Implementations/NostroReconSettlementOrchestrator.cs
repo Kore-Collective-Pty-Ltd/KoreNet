@@ -137,7 +137,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 "NostroReconSettlement [{RunId}]: Step 4 — Processing {Count} payments with parallelism={Parallelism}",
                 runId, payments.Count, parallelism);
 
-            var semaphore = new SemaphoreSlim(parallelism);
+            using var semaphore = new SemaphoreSlim(parallelism);
             var processedResults = new ConcurrentBag<PaymentProcessingContext>();
 
             var processTasks = payments.Select(async payment =>
@@ -312,7 +312,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
         // Build unified view for each payment in parallel
         var parallelism = _configuration.GetValue("NostroRecon:Parallelism", DefaultParallelism);
-        var viewSemaphore = new SemaphoreSlim(parallelism);
+        using var viewSemaphore = new SemaphoreSlim(parallelism);
         var processedViews = new ConcurrentBag<PaymentUnifiedView>();
 
         var viewTasks = payments.Select(async payment =>
@@ -963,7 +963,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     }
 
     private async Task UpdatePaymentStateAsync(
-        string paymentId, string newState, string visibilityState, CancellationToken ct)
+        string paymentId, string newState, string visibilityState, CancellationToken ct,
+        bool throwOnFailure = false)
     {
         try
         {
@@ -977,12 +978,14 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 }
             };
 
-            await CreateHttpClient().PutAsJsonAsync(
+            var response = await CreateHttpClient().PutAsJsonAsync(
                 $"{_fabricApiEndpoint}/entities/payment/{Uri.EscapeDataString(paymentId)}", updatePayload, ct);
+            response.EnsureSuccessStatusCode();
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "NostroReconSettlement: Failed to update payment state for {PaymentId}", paymentId);
+            if (throwOnFailure) throw;
         }
     }
 
@@ -1049,7 +1052,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             // Generate per-entry transaction hashes and persist entries in parallel
             var entryTxHashes = new ConcurrentDictionary<string, string>();
             var settledAmounts = new ConcurrentBag<decimal>();
-            var settleSemaphore = new SemaphoreSlim(parallelism);
+            using var settleSemaphore = new SemaphoreSlim(parallelism);
 
             var entryTasks = entries.Select(async entry =>
             {
@@ -1087,8 +1090,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     var entryResponse = await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", entryPayload, ct);
                     entryResponse.EnsureSuccessStatusCode();
 
-                    // Update payment state to SETTLED + SPENDABLE
-                    await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct);
+                    // Update payment state to SETTLED + SPENDABLE (throw on failure to prevent false settlement)
+                    await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct, throwOnFailure: true);
 
                     // Only record as settled AFTER persistence and state update succeed
                     entryTxHashes[entry.PaymentId] = entryTxHash;
