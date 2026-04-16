@@ -892,7 +892,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 if (!request.DryRun)
                 {
-                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", "VISIBLE", ct);
+                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", ct);
                 }
 
                 ctx.UnifiedView.CorrectionReason = "Stuck in INITIATED state for >24 hours";
@@ -912,7 +912,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 if (!request.DryRun)
                 {
-                    await UpdatePaymentStateAsync(paymentId, "SETTLED", "SPENDABLE", ct);
+                    // Visibility-only fix: don't overwrite the original settled_at timestamp
+                    await UpdatePaymentStateAsync(paymentId, "SETTLED", ct, setTimestamp: false);
                 }
 
                 ctx.UnifiedView.CorrectionReason = $"Visibility state drift: SETTLED but visibility was {ctx.UnifiedView.VisibilityState}";
@@ -931,7 +932,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 if (!request.DryRun)
                 {
-                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", "DEPENDABLE", ct);
+                    await UpdatePaymentStateAsync(paymentId, "RECONCILED", ct);
                 }
 
                 ctx.UnifiedView.CorrectionReason = "Stuck in CLEARING state for >6 hours";
@@ -963,8 +964,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     }
 
     private async Task UpdatePaymentStateAsync(
-        string paymentId, string newState, string visibilityState, CancellationToken ct,
-        bool throwOnFailure = false)
+        string paymentId, string newState, CancellationToken ct,
+        bool throwOnFailure = false, bool setTimestamp = true)
     {
         try
         {
@@ -976,10 +977,13 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 ["status"] = newState
             };
 
-            if (string.Equals(newState, "SETTLED", StringComparison.OrdinalIgnoreCase))
-                updatePayload["settled_at"] = DateTime.UtcNow.ToString("O");
-            else if (string.Equals(newState, "RECONCILED", StringComparison.OrdinalIgnoreCase))
-                updatePayload["reconciled_at"] = DateTime.UtcNow.ToString("O");
+            if (setTimestamp)
+            {
+                if (string.Equals(newState, "SETTLED", StringComparison.OrdinalIgnoreCase))
+                    updatePayload["settled_at"] = DateTime.UtcNow.ToString("O");
+                else if (string.Equals(newState, "RECONCILED", StringComparison.OrdinalIgnoreCase))
+                    updatePayload["reconciled_at"] = DateTime.UtcNow.ToString("O");
+            }
 
             var response = await CreateHttpClient().PutAsJsonAsync(
                 $"{_fabricApiEndpoint}/entities/payment/{Uri.EscapeDataString(paymentId)}", updatePayload, ct);
@@ -1105,7 +1109,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     }
 
                     // Update payment state to SETTLED + SPENDABLE (throw on failure to prevent false settlement)
-                    await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct, throwOnFailure: true);
+                    await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", ct, throwOnFailure: true);
 
                     // Only record as settled AFTER persistence and state update succeed
                     entryTxHashes[entry.PaymentId] = entryTxHash;
