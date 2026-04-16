@@ -28,7 +28,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// 3. Process each payment in parallel (40 concurrent): match to nostro, verify recon, correct mismatches
 /// 4. Create settlement batch and generate production transaction hashes
 /// 5. Execute settlement with per-entry hashes and batch merkle root
-/// 6. Update payment states and visibility in parallel
+/// 6. Update payment states in parallel
 /// 7. Produce unified view marrying payment + nostro recon + settlement
 /// 8. Full audit trail with LICK signatures
 /// </summary>
@@ -903,23 +903,19 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             }
 
             // Correction 2: Fix visibility state drift (state is SETTLED but visibility not SPENDABLE)
+            // NOTE: settlement_transactions table has no visibility_state column, so this correction
+            // only updates in-memory context. No DB call is made since it would be a no-op.
             if (string.Equals(currentState, "SETTLED", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(ctx.UnifiedView.VisibilityState, "SPENDABLE", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogInformation(
-                    "NostroReconSettlement: Correcting visibility drift on {PaymentId} — SETTLED but visibility={Visibility}",
+                _logger.LogDebug(
+                    "NostroReconSettlement: Visibility drift on {PaymentId} — SETTLED but visibility={Visibility} (in-memory fix only)",
                     paymentId, ctx.UnifiedView.VisibilityState);
 
-                if (!request.DryRun)
-                {
-                    // Visibility-only fix: don't overwrite the original settled_at timestamp
-                    await UpdatePaymentStateAsync(paymentId, "SETTLED", ct, setTimestamp: false);
-                }
-
                 ctx.UnifiedView.CorrectionReason = $"Visibility state drift: SETTLED but visibility was {ctx.UnifiedView.VisibilityState}";
-                ctx.UnifiedView.CorrectionAction = "Corrected visibility to SPENDABLE";
+                ctx.UnifiedView.CorrectionAction = "Corrected visibility to SPENDABLE (in-memory only, no DB column)";
                 ctx.UnifiedView.VisibilityState = "SPENDABLE";
-                corrected = true;
+                // Don't set corrected = true — this is a cosmetic in-memory fix, not a real DB correction
             }
 
             // Correction 3: Fix payments in CLEARING that never completed
@@ -1077,6 +1073,15 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 await settleSemaphore.WaitAsync(ct);
                 try
                 {
+                    // Skip already-settled payments to prevent duplicate entries and timestamp overwrites
+                    if (string.Equals(entry.UnifiedView.PreviousState, "SETTLED", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogDebug(
+                            "NostroReconSettlement [{RunId}]: Skipping already-settled payment {PaymentId}",
+                            runId, entry.PaymentId);
+                        return;
+                    }
+
                     // Generate production transaction hash for this entry
                     var nonce = GenerateSecureHex(16);
                     var timestamp = DateTime.UtcNow.ToString("O");
