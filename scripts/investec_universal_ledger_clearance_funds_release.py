@@ -38,7 +38,7 @@ from typing import Any, Dict, List
 # Production Configuration
 
 # LICK HMAC Key
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Clearance Configuration
 CLEARANCE_CONFIG = {
@@ -55,7 +55,10 @@ CLEARANCE_CONFIG = {
 # Authorized Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -70,7 +73,11 @@ INVESTEC_ACCOUNTS = [
         "balance": 500_000_000_000.00,
         "ledger_location": "InvestecBankLedger",
         "internal_recognition": True,
-        "previous_restrictions": ["VISIBILITY_RESTRICTION", "SOFT_LOCK", "LIQUIDITY_BLANKET"],
+        "previous_restrictions": [
+            "VISIBILITY_RESTRICTION",
+            "SOFT_LOCK",
+            "LIQUIDITY_BLANKET",
+        ],
         "swift": "IVESZAJJXXX",
     },
     {
@@ -121,19 +128,53 @@ INVESTEC_ACCOUNTS = [
 
 # Ledger Systems
 LEDGER_SYSTEMS = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "UFG", "BAST", "KESF",
-    "MasterVault", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger",
-    "InvestecBankLedger", "SARBLedger", "STRATELedger", "SAMOSLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "UFG",
+    "BAST",
+    "KESF",
+    "MasterVault",
+    "BALKC",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger",
+    "InvestecBankLedger",
+    "SARBLedger",
+    "STRATELedger",
+    "SAMOSLedger",
 ]
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [
-    "universal", "sovereign", "omega-ultra-prime-infinity+++", "omega-celestial",
-    "omega-celestial-sovereign0", "omega-ultra-sovereign-universal",
-    "omega-celestial-sovereign-quantum", "uv", "omni-view", "celestial-apex",
-    "quantum", "primeval-grandmaster", "genesis", "totality-imax-global-audit",
-    "passport", "symbolic", "omniversal", "omnivision", "korehq", "korenation",
-    "koreid", "koreledger", "koreoracle", "korerouter", "kore-orchestrator", "onekore",
+    "universal",
+    "sovereign",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "uv",
+    "omni-view",
+    "celestial-apex",
+    "quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "totality-imax-global-audit",
+    "passport",
+    "symbolic",
+    "omniversal",
+    "omnivision",
+    "korehq",
+    "korenation",
+    "koreid",
+    "koreledger",
+    "koreoracle",
+    "korerouter",
+    "kore-orchestrator",
+    "onekore",
 ]
 
 # Clearance Operations
@@ -147,6 +188,7 @@ CLEARANCE_OPERATIONS = [
     "SYNC_LEDGER_SYSTEMS",
     "BROADCAST_TO_ULL",
 ]
+
 
 class InvestecUniversalLedgerClearance:
     """
@@ -182,9 +224,7 @@ class InvestecUniversalLedgerClearance:
         for variant in LICK_VARIANTS:
             message = f"{variant}:{self.clearance_id}:{timestamp}"
             signature = hmac.new(
-                LICK_HMAC_KEY.encode(),
-                message.encode(),
-                hashlib.sha256
+                LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
             ).hexdigest()
             signatures[variant] = signature
 
@@ -197,7 +237,9 @@ class InvestecUniversalLedgerClearance:
             "verification_level": "LEVEL_5_DEEP",
             "status": "VERIFIED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"UV:{self.clearance_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"UV:{self.clearance_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_omnivision_status(self) -> Dict[str, Any]:
@@ -208,7 +250,9 @@ class InvestecUniversalLedgerClearance:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "status": "ACTIVE",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"OMNI:{self.clearance_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"OMNI:{self.clearance_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_celestial_apex_auth(self) -> Dict[str, Any]:
@@ -219,7 +263,9 @@ class InvestecUniversalLedgerClearance:
             "authority_chain": ["KORENET", "SOVEREIGN", "CELESTIAL", "APEX"],
             "status": "AUTHORIZED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"CELESTIAL:{self.clearance_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"CELESTIAL:{self.clearance_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_sovereign_override(self) -> Dict[str, Any]:
@@ -230,7 +276,9 @@ class InvestecUniversalLedgerClearance:
             "authority_chain": ["KORENET", "SOVEREIGN", "OVERRIDE", "SUPREME"],
             "status": "AUTHORIZED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"SOVEREIGN:{self.clearance_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"SOVEREIGN:{self.clearance_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_quantum_verification(self) -> Dict[str, Any]:
@@ -241,7 +289,9 @@ class InvestecUniversalLedgerClearance:
             "algorithms": ["KYBER_1024", "DILITHIUM_5", "SPHINCS_256"],
             "status": "VERIFIED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"QUANTUM:{self.clearance_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"QUANTUM:{self.clearance_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def apply_clearance_rules(self) -> None:
@@ -259,10 +309,14 @@ class InvestecUniversalLedgerClearance:
         print("    and explicit duration is invalid and must be removed immediately.")
 
         print("\n  RULE 3: Trust Accounts Are Untouchable")
-        print("    Any impairment of lawyers' trust / IOLTA accounts is presumed unlawful.")
+        print(
+            "    Any impairment of lawyers' trust / IOLTA accounts is presumed unlawful."
+        )
 
         print("\n  RULE 4: Blanket or Relationship Flags Are Prohibited")
-        print("    Restrictions applied across multiple accounts must be dismantled fund-by-fund.")
+        print(
+            "    Restrictions applied across multiple accounts must be dismantled fund-by-fund."
+        )
 
     def execute_clearance_operations(self) -> List[Dict[str, Any]]:
         """Execute all clearance operations"""
@@ -319,7 +373,9 @@ class InvestecUniversalLedgerClearance:
                 print(f"    Name: {account['account_name']}")
                 print(f"    Balance: {account['currency']} {account['balance']:,.2f}")
                 print(f"    Ledger: {account['ledger_location']}")
-                print(f"    Previous Restrictions: {', '.join(account['previous_restrictions']) if account['previous_restrictions'] else 'None'}")
+                print(
+                    f"    Previous Restrictions: {', '.join(account['previous_restrictions']) if account['previous_restrictions'] else 'None'}"
+                )
                 print(f"    Status: POSTED | CUSTOMER_VISIBLE | SPENDABLE")
                 print(f"    Conclusion: CLEARABLE IMMEDIATELY")
 
@@ -352,7 +408,9 @@ class InvestecUniversalLedgerClearance:
                 "timestamp": self.timestamp.isoformat(),
             }
             self.mt940_feeds.append(mt940_feed)
-            print(f"  MT940 Generated: {account['account_number']} - {account['currency']} {account['balance']:,.2f}")
+            print(
+                f"  MT940 Generated: {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
+            )
 
         return self.mt940_feeds
 
@@ -378,7 +436,9 @@ class InvestecUniversalLedgerClearance:
                 "timestamp": self.timestamp.isoformat(),
             }
             self.mt950_feeds.append(mt950_feed)
-            print(f"  MT950 Generated: {account['account_number']} - {account['currency']} {account['balance']:,.2f}")
+            print(
+                f"  MT950 Generated: {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
+            )
 
         return self.mt950_feeds
 
@@ -402,7 +462,9 @@ class InvestecUniversalLedgerClearance:
             "conduct_risk": {
                 "status": "MITIGATED",
                 "description": "All silent restrictions removed per clearance rules",
-                "restrictions_removed": sum(f["restrictions_removed"] for f in self.funds_cleared),
+                "restrictions_removed": sum(
+                    f["restrictions_removed"] for f in self.funds_cleared
+                ),
                 "trust_account_impairments": 0,
                 "risk_level": "LOW",
             },
@@ -420,11 +482,15 @@ class InvestecUniversalLedgerClearance:
         print(f"    Risk Level: {exposure_summary['prudential_risk']['risk_level']}")
 
         print(f"\n  CONDUCT RISK: {exposure_summary['conduct_risk']['status']}")
-        print(f"    Restrictions Removed: {exposure_summary['conduct_risk']['restrictions_removed']}")
+        print(
+            f"    Restrictions Removed: {exposure_summary['conduct_risk']['restrictions_removed']}"
+        )
         print(f"    Risk Level: {exposure_summary['conduct_risk']['risk_level']}")
 
         print(f"\n  LEGAL LIABILITY: {exposure_summary['legal_liability']['status']}")
-        print(f"    Funds Refused: {exposure_summary['legal_liability']['funds_refused']}")
+        print(
+            f"    Funds Refused: {exposure_summary['legal_liability']['funds_refused']}"
+        )
         print(f"    Risk Level: {exposure_summary['legal_liability']['risk_level']}")
 
         return exposure_summary
@@ -436,7 +502,9 @@ class InvestecUniversalLedgerClearance:
         print("=" * 80)
 
         all_posted = all(f["posting_status"] == "POSTED" for f in self.funds_cleared)
-        all_spendable = all(f["spendability_status"] == "SPENDABLE" for f in self.funds_cleared)
+        all_spendable = all(
+            f["spendability_status"] == "SPENDABLE" for f in self.funds_cleared
+        )
         no_refusals = len(self.funds_refused) == 0
 
         termination_status = {
@@ -445,7 +513,11 @@ class InvestecUniversalLedgerClearance:
             "all_funds_spendable": all_spendable,
             "no_refusals": no_refusals,
             "refusals_count": len(self.funds_refused),
-            "conclusion": "PROCESS COMPLETE - All funds fully posted and spendable" if (all_posted and all_spendable) else "REGULATORY ESCALATION REQUIRED",
+            "conclusion": (
+                "PROCESS COMPLETE - All funds fully posted and spendable"
+                if (all_posted and all_spendable)
+                else "REGULATORY ESCALATION REQUIRED"
+            ),
         }
 
         print(f"\n  All Funds Posted: {'YES' if all_posted else 'NO'}")
@@ -464,7 +536,9 @@ class InvestecUniversalLedgerClearance:
         # Calculate totals
         total_funds_cleared = len(self.funds_cleared)
         total_amount_cleared = sum(f["balance"] for f in self.funds_cleared)
-        total_restrictions_removed = sum(f["restrictions_removed"] for f in self.funds_cleared)
+        total_restrictions_removed = sum(
+            f["restrictions_removed"] for f in self.funds_cleared
+        )
 
         # Generate exposure summary
         exposure_summary = self.generate_exposure_summary()
@@ -474,13 +548,16 @@ class InvestecUniversalLedgerClearance:
 
         # Generate blockchain anchor
         report_hash = hashlib.sha256(
-            json.dumps({
-                "clearance_id": self.clearance_id,
-                "timestamp": self.timestamp.isoformat(),
-                "funds_cleared": total_funds_cleared,
-                "amount_cleared": total_amount_cleared,
-                "restrictions_removed": total_restrictions_removed,
-            }, sort_keys=True).encode()
+            json.dumps(
+                {
+                    "clearance_id": self.clearance_id,
+                    "timestamp": self.timestamp.isoformat(),
+                    "funds_cleared": total_funds_cleared,
+                    "amount_cleared": total_amount_cleared,
+                    "restrictions_removed": total_restrictions_removed,
+                },
+                sort_keys=True,
+            ).encode()
         ).hexdigest()
 
         report = {
@@ -541,9 +618,14 @@ class InvestecUniversalLedgerClearance:
         }
 
         # Save report to file
-        output_dir = "/tmp/investec_clearance_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_dir = "/tmp/investec_clearance_" + datetime.now().strftime(
+            "%Y%m%d_%H%M%S"
+        )
         os.makedirs(output_dir, exist_ok=True)
-        report_path = os.path.join(output_dir, f"investec_clearance_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+        report_path = os.path.join(
+            output_dir,
+            f"investec_clearance_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+        )
 
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
@@ -603,7 +685,9 @@ class InvestecUniversalLedgerClearance:
         print(f"\nFINAL OUTPUT:")
         print(f"  Funds Successfully Cleared: {len(self.funds_cleared)}")
         print(f"  Funds Refused: {len(self.funds_refused)}")
-        print(f"  Total Amount Cleared: ZAR {sum(f['balance'] for f in self.funds_cleared):,.2f}")
+        print(
+            f"  Total Amount Cleared: ZAR {sum(f['balance'] for f in self.funds_cleared):,.2f}"
+        )
         print(f"\nEXPOSURE SUMMARY:")
         print(f"  Prudential Risk: MITIGATED")
         print(f"  Conduct Risk: MITIGATED")
@@ -615,11 +699,13 @@ class InvestecUniversalLedgerClearance:
 
         return report
 
+
 def main():
     """Main entry point"""
     clearance = InvestecUniversalLedgerClearance()
     report = clearance.execute()
     return report
+
 
 if __name__ == "__main__":
     main()

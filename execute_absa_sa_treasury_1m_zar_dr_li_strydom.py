@@ -252,7 +252,7 @@ def amount_to_words(amount: float) -> str:
 
 def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
