@@ -846,9 +846,11 @@ CorrelationId = correlationId,
         // REAL CONNECTOR: Call the blockchain module's actual health endpoint + gateway fallback
         var endpoint = $"{chainName.ToLower()}.korenet.cloud";
         bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", cancellationToken);
+            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", perRequestCts.Token);
             reachable = resp.IsSuccessStatusCode;
         }
         catch (HttpRequestException) { }
@@ -857,12 +859,15 @@ CorrelationId = correlationId,
         if (!reachable)
         {
             // Gateway fallback
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
             try
             {
                 using var gwResp = await _httpClient.GetAsync(
-                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(chainName)}", cancellationToken);
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(chainName)}", gwCts.Token);
                 reachable = gwResp.IsSuccessStatusCode;
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch { }
         }
 
@@ -886,9 +891,11 @@ CorrelationId = correlationId,
 
         // REAL CONNECTOR: Call the portal's actual health endpoint + gateway fallback
         bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            using var resp = await _httpClient.GetAsync($"https://{portal}/health", cancellationToken);
+            using var resp = await _httpClient.GetAsync($"https://{portal}/health", perRequestCts.Token);
             reachable = resp.IsSuccessStatusCode;
         }
         catch (HttpRequestException) { }
@@ -896,12 +903,15 @@ CorrelationId = correlationId,
 
         if (!reachable)
         {
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
             try
             {
                 using var gwResp = await _httpClient.GetAsync(
-                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(status.ServiceName)}", cancellationToken);
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(status.ServiceName)}", gwCts.Token);
                 reachable = gwResp.IsSuccessStatusCode;
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch { }
         }
 
@@ -923,20 +933,26 @@ CorrelationId = correlationId,
 
         // REAL CONNECTOR: Verify both source and target modules are reachable via gateway
         bool sourceReachable = false, targetReachable = false;
+        using var srcCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        srcCts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
             using var srcResp = await _httpClient.GetAsync(
-                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(source)}", cancellationToken);
+                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(source)}", srcCts.Token);
             sourceReachable = srcResp.IsSuccessStatusCode;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch { }
 
+        using var tgtCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        tgtCts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
             using var tgtResp = await _httpClient.GetAsync(
-                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(target)}", cancellationToken);
+                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(target)}", tgtCts.Token);
             targetReachable = tgtResp.IsSuccessStatusCode;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch { }
 
         link.IsActive = sourceReachable && targetReachable;
@@ -956,12 +972,15 @@ CorrelationId = correlationId,
 
         // REAL CONNECTOR: Verify the service is actually deployed and reachable via gateway
         bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
             using var resp = await _httpClient.GetAsync(
-                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(serviceName)}", cancellationToken);
+                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(serviceName)}", perRequestCts.Token);
             reachable = resp.IsSuccessStatusCode;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch { }
 
         status.IsDeployed = reachable;
@@ -985,9 +1004,11 @@ CorrelationId = correlationId,
 
         // REAL CONNECTOR: Call the monitoring system's actual health endpoint + gateway fallback
         bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", cancellationToken);
+            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", perRequestCts.Token);
             reachable = resp.IsSuccessStatusCode;
         }
         catch (HttpRequestException) { }
@@ -995,12 +1016,15 @@ CorrelationId = correlationId,
 
         if (!reachable)
         {
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
             try
             {
                 using var gwResp = await _httpClient.GetAsync(
-                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(systemName)}", cancellationToken);
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(systemName)}", gwCts.Token);
                 reachable = gwResp.IsSuccessStatusCode;
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch { }
         }
 
@@ -1023,9 +1047,11 @@ CorrelationId = correlationId,
 
         // REAL CONNECTOR: Verify the broadcast target is reachable via gateway fallback
         bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", cancellationToken);
+            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", perRequestCts.Token);
             reachable = resp.IsSuccessStatusCode;
         }
         catch (HttpRequestException) { }
@@ -1033,12 +1059,15 @@ CorrelationId = correlationId,
 
         if (!reachable)
         {
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
             try
             {
                 using var gwResp = await _httpClient.GetAsync(
-                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(targetName)}", cancellationToken);
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(targetName)}", gwCts.Token);
                 reachable = gwResp.IsSuccessStatusCode;
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch { }
         }
 
