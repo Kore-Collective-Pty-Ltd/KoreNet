@@ -205,6 +205,10 @@ def generate_trn(payment_id: str):
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."
+        )
     canonical = f"{body_json}\n{timestamp}"
     signature = hmac.new(
         lick_key.encode(), canonical.encode(), hashlib.sha256
@@ -214,7 +218,12 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY").encode()
+    _lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not _lick_key:
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."
+        )
+    lick_key = _lick_key.encode()
     signatures = {}
 
     # Standard LICK (body + timestamp)
