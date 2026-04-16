@@ -1053,7 +1053,8 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     try
                     {
                         // Call each module's actual endpoint directly for health checks
-                        var client = _httpClientFactory.CreateClient();
+                        // Use named client to retain JWT auth handler, timeout, and headers
+                        var client = _httpClientFactory.CreateClient("KoreNetService");
                         using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
                         response.EnsureSuccessStatusCode();
                     }
@@ -1157,7 +1158,8 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             {
                 var moduleStopwatch = Stopwatch.StartNew();
                 // Call each module's actual endpoint directly for health checks
-                var client = _httpClientFactory.CreateClient();
+                // Use named client to retain JWT auth handler, timeout, and headers
+                var client = _httpClientFactory.CreateClient("KoreNetService");
                 using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
                 response.EnsureSuccessStatusCode();
                 moduleStopwatch.Stop();
@@ -1574,7 +1576,8 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 // Call each module's actual endpoint directly for health checks
-                var client = _httpClientFactory.CreateClient();
+                // Use named client to retain JWT auth handler, timeout, and headers
+                var client = _httpClientFactory.CreateClient("KoreNetService");
                 using var response = await client.GetAsync($"https://{module.Endpoint}/health", ct);
                 healthInfo.Healthy = response.IsSuccessStatusCode;
                 healthInfo.ResponseTime = TimeSpan.Zero;
