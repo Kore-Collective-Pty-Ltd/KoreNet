@@ -26,7 +26,7 @@ class KoreNet10BTransferWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
             signature = hmac.new(
                 hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
@@ -83,7 +83,7 @@ class KoreNet10BTransferWorkflow:
             print(f"⚠️  API transfer failed: {e}")
             return {
                 "status": "failed",
-                "transaction_id": f"sim_txn_{int(time.time())}",
+                "transaction_id": f"failed_txn_{int(time.time())}",
                 "source_account": self.source_account,
                 "destination_account": self.destination_account,
                 "amount": f"{self.transfer_amount:,.2f} {self.currency}",

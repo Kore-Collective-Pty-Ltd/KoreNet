@@ -70,7 +70,7 @@ OUTPUT_DIR = Path(
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # LICK Protocol Configuration - All Variants
-LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "UNIVERSAL_SOVEREIGN_OMEGA_LICK_KEY")
+LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [

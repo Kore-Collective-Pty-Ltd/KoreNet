@@ -82,7 +82,7 @@ def get_auth_headers():
 def generate_lick_signature(payload: Dict[str, Any], timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     try:
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KORE-LICK-HMAC-KEY")
+        lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
 
         # Compact JSON serialization
         canonical_body = json.dumps(payload, separators=(",", ":"))
