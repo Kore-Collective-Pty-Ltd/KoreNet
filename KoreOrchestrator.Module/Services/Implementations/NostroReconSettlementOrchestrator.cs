@@ -172,6 +172,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 {
                     // Already-settled payment — mark as settled in unified view without re-settling
                     ctx.UnifiedView.SettlementStatus = "AlreadySettled";
+                    ctx.UnifiedView.CurrentState = ctx.UnifiedView.PreviousState;
                 }
                 if (ctx.Failed) result.PaymentsFailed++;
                 if (ctx.Skipped) result.PaymentsSkipped++;
