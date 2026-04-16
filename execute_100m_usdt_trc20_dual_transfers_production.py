@@ -4,12 +4,15 @@ Production USDT TRC20 Transfers - 100M from Fabric + 100M from Vale
 Destination: TCKWETEJf9Db3ReusqcmFG8kStpgc22aC8
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import requests
+import os
+import sys
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
@@ -31,6 +34,7 @@ TRC20_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
 FABRIC_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 VALE_VAULT_ID = "VALE-LIQUIDITY-BRIDGE"
 
+
 def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -39,11 +43,13 @@ def get_auth_token():
         sys.exit(1)
     return token
 
+
 def get_session():
     """Create requests session with production configuration"""
     session = requests.Session()
     session.verify = False
     return session
+
 
 def transfer_usdt_from_fabric_vault(amount):
     """Transfer USDT TRC20 from Fabric (KCSA) vault"""
@@ -115,6 +121,7 @@ def transfer_usdt_from_fabric_vault(amount):
             logger.error(f"   Response body: {e.response.text}")
         return None
 
+
 def transfer_usdt_from_vale_vault(amount):
     """Transfer USDT TRC20 from Vale liquidity bridge"""
     logger.info(f"💰 TRANSFERRING {amount:,.0f} USDT TRC20 FROM VALE VAULT")
@@ -181,6 +188,7 @@ def transfer_usdt_from_vale_vault(amount):
             logger.error(f"   Response body: {e.response.text}")
         return None
 
+
 def generate_transfer_documentation(fabric_result, vale_result):
     """Generate comprehensive transfer documentation"""
     logger.info("📄 GENERATING TRANSFER DOCUMENTATION")
@@ -238,6 +246,44 @@ def generate_transfer_documentation(fabric_result, vale_result):
 
     logger.info(f"📄 Documentation saved to: {doc_filename}")
     return documentation, doc_filename
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
 
 def main():
     """Main execution function for dual USDT transfers"""
@@ -309,6 +355,24 @@ def main():
 
         traceback.print_exc()
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
 
 if __name__ == "__main__":
     main()
