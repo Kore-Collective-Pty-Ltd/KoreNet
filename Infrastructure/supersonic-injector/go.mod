@@ -3,6 +3,7 @@ module github.com/kore-collective/supersonic-injector
 go 1.21
 
 require (
+	github.com/evanphx/json-patch v5.9.11+incompatible
 	k8s.io/api v0.28.0
 	k8s.io/apimachinery v0.28.0
 )
