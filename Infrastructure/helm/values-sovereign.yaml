@@ -33,6 +33,8 @@ global:
       ethSigning: KORE-ETH-SIGNING-KEY
       btcSigning: KORE-BTC-SIGNING-KEY
       chainValidator: KORE-CHAIN-VALIDATOR-KEY
+      serviceBusEncryption: KORE-SERVICEBUS-ENCRYPTION-KEY
+      redisEncryption: KORE-REDIS-ENCRYPTION-KEY
 
   # Standard Key Vault disabled - all keys in Managed HSM
   keyVault:
@@ -101,6 +103,8 @@ global:
       ssl: true
       db: 0
       cmkEncryption: true
+      cmkKeyName: KORE-REDIS-ENCRYPTION-KEY
+      cmkKeyVault: korenet-mhsm
 
   grpc:
     enabled: true
