@@ -11,6 +11,10 @@ ingress-nginx:
   enabled: true
   controller:
     replicaCount: 1
+    # Required for configuration-snippet annotations (disabled by default since
+    # ingress-nginx 1.9.0 / CVE-2021-25742).  Without this the security headers
+    # in module-ingress.yaml are silently dropped.
+    allowSnippetAnnotations: true
     service:
       type: LoadBalancer
       annotations:
@@ -48,17 +52,34 @@ clusterIssuer:
   privateKeySecretRef: "letsencrypt-prod"
   ingressClass: "nginx"
 
-# All *.korenet.cloud module subdomains.
-# Each domain gets a TLS-terminated Ingress rule backed by wildcardcloudcert.
-# The module-ingress template iterates this list to create rules that route
-# every subdomain through the API gateway with /health responding to probes.
+# Module subdomains that get TLS-terminated Ingress rules via module-ingress.yaml.
+# Routes through the API gateway (korenet-api:8080) with /health responding to probes.
+#
+# EXCLUDED — these have dedicated Ingress definitions in korenet-core/templates/ingress.yaml
+# with their own backend services (some use gRPC).  Adding them here would create
+# overlapping Ingress rules with undefined merge behaviour:
+#   activation.korenet.cloud  → activation:8080
+#   api.korenet.cloud         → korenet-api:8080 (GRPC)
+#   artifacts.korenet.cloud   → artifacts:8080
+#   compliance.korenet.cloud  → compliance:8080
+#   fabric.korenet.cloud      → fabric-data:50051 (GRPC)
+#   forensics.korenet.cloud   → forensics:8080
+#   genesis.korenet.cloud     → genesis:8080 (GRPC)
+#   governance.korenet.cloud  → governance:8080
+#   hooks.korenet.cloud       → korenet-api:8080 (GRPC)
+#   koretreasury.korenet.cloud → treasury:8080
+#   openbanking.korenet.cloud → korenet-api:8080 (GRPC)
+#   posting.korenet.cloud     → posting:8080
+#   recognition.korenet.cloud → recognition:8080
+#   sentinel.korenet.cloud    → sentinel:8080
+#   sentinelapi.korenet.cloud → sentinel:8080
+#   settlement.korenet.cloud  → korenet-api:8080 (GRPC)
 domains:
   korenetCloud:
     - acribe.korenet.cloud
     - admin.korenet.cloud
     - africommoditynexus.korenet.cloud
     - ai.korenet.cloud
-    - api.korenet.cloud
     - atomicswap.korenet.cloud
     - audit.korenet.cloud
     - auth.korenet.cloud
@@ -79,7 +100,6 @@ domains:
     - chain.korenet.cloud
     - charts.korenet.cloud
     - command.korenet.cloud
-    - compliance.korenet.cloud
     - control.korenet.cloud
     - cryptohost.korenet.cloud
     - devin.korenet.cloud
@@ -88,15 +108,12 @@ domains:
     - escrow.korenet.cloud
     - eventgrid.korenet.cloud
     - explorer.korenet.cloud
-    - fabric.korenet.cloud
     - flashloan.korenet.cloud
     - flashmint.korenet.cloud
     - fx.korenet.cloud
     - getback.korenet.cloud
     - globalmesh.korenet.cloud
-    - governance.korenet.cloud
     - guard.korenet.cloud
-    - hooks.korenet.cloud
     - hummingbird.korenet.cloud
     - id.korenet.cloud
     - ids.korenet.cloud
@@ -115,7 +132,6 @@ domains:
     - korenation.korenet.cloud
     - korenow.korenet.cloud
     - koresafe.korenet.cloud
-    - koretreasury.korenet.cloud
     - ledger.korenet.cloud
     - lick.korenet.cloud
     - liquiditycard.korenet.cloud
@@ -129,7 +145,6 @@ domains:
     - onboarding.korenet.cloud
     - one.korenet.cloud
     - onofframp.korenet.cloud
-    - openbanking.korenet.cloud
     - oracle.korenet.cloud
     - orch.korenet.cloud
     - orchestrator.korenet.cloud
@@ -145,10 +160,7 @@ domains:
     - saharasands.korenet.cloud
     - security.korenet.cloud
     - sentinel-persona.korenet.cloud
-    - sentinel.korenet.cloud
-    - sentinelapi.korenet.cloud
     - sentinelmobile.korenet.cloud
-    - settlement.korenet.cloud
     - smartcontract.korenet.cloud
     - sniffsniff.korenet.cloud
     - sovereign.korenet.cloud
