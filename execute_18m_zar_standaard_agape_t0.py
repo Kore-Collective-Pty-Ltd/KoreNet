@@ -50,7 +50,9 @@ except ImportError:
 
 # Suppress InsecureRequestWarning for Kore Collective Root CA (private CA)
 try:
-    warnings.filterwarnings("ignore", category=urllib3.exceptions.InsecureRequestWarning)
+    warnings.filterwarnings(
+        "ignore", category=urllib3.exceptions.InsecureRequestWarning
+    )
 except NameError:
     pass  # urllib3 not available
 
@@ -100,36 +102,85 @@ SENTINEL_ENDPOINT = "sentinel.korenet.cloud:443"
 TIMEOUT = 120
 
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
-    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
-    "sovereign-celestial-quantum", "universal-omega-prime", "genesis-infinity-audit",
-    "transcendental-global-military", "passport-world-expert-symbolic",
-    "omega-celestial-sovereign-quantum", "universal-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit", "global-military-passport-symbolic",
-    "world-expert-prime-genesis", "celestial-quantum-sovereign-universal",
-    "omega-ultra-infinity-prime", "genesis-transcendental-audit-global",
-    "military-passport-symbolic-world", "expert-prime-genesis-infinity",
-    "sovereign-quantum-celestial-omega", "ultra-infinity-prime-genesis",
-    "transcendental-audit-global-military", "passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental", "omega-ultra-audit-global",
-    "military-passport-world-expert", "symbolic-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport",
-    "symbolic-world-expert-prime-genesis", "infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world", "expert-prime-genesis-infinity-transcendental",
-    "omega-ultra-audit-global-military-passport", "symbolic-world-expert-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global-military", "passport-symbolic-world-expert-prime-genesis",
-    "infinity-transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert-prime",
-    "genesis-infinity-transcendental-omega-ultra-audit", "global-military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental", "omega-ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world-expert",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military",
+    "passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world-expert",
     "prime-genesis-infinity-transcendental-omega-ultra-audit-global",
     "military-passport-symbolic-world-expert-prime-genesis-infinity",
     "transcendental-omega-ultra-audit-global-military-passport-symbolic",
@@ -138,14 +189,36 @@ LICK_VARIANTS = [
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
     "uv-omniversal-final-state",
 ]
 
@@ -326,6 +399,8 @@ class StandardBankAgape18MZART0Transfer:
 
         # ── LICK HMAC key ────────────────────────────────────────────────
         lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         lick_source = "environment"
 
         if not lick_secret:
@@ -434,9 +509,7 @@ class StandardBankAgape18MZART0Transfer:
         except Exception as e:
             raise RuntimeError(f"JWT generation failed: {e}") from e
 
-    def generate_lick_signature(
-        self, body: str, timestamp: str
-    ) -> str:
+    def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature matching the server middleware.
 
         The canonical message is: ``sorted_json + "\\n" + timestamp``.
@@ -480,9 +553,7 @@ class StandardBankAgape18MZART0Transfer:
         if use_lick and payload is not None:
             body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
             lick_timestamp = str(int(time.time()))
-            lick_signature = self.generate_lick_signature(
-                body_json, lick_timestamp
-            )
+            lick_signature = self.generate_lick_signature(body_json, lick_timestamp)
             headers["x-lick-ts"] = lick_timestamp
             headers["x-lick-sig"] = lick_signature
             headers["x-lick-variant"] = variant
@@ -534,11 +605,15 @@ class StandardBankAgape18MZART0Transfer:
         headers["idempotency_key"] = str(uuid.uuid4())
 
         if method == "POST":
-            response = requests.post(url, data=body_str, headers=headers, timeout=60, verify=False)
+            response = requests.post(
+                url, data=body_str, headers=headers, timeout=60, verify=False
+            )
         elif method == "GET":
             response = requests.get(url, headers=headers, timeout=60, verify=False)
         else:
-            response = requests.put(url, data=body_str, headers=headers, timeout=60, verify=False)
+            response = requests.put(
+                url, data=body_str, headers=headers, timeout=60, verify=False
+            )
 
         if response.status_code in [200, 201]:
             return response.json()
@@ -1321,7 +1396,9 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(escrow_payload)
-            body_bytes = json.dumps(escrow_payload, separators=(",", ":"), sort_keys=True)
+            body_bytes = json.dumps(
+                escrow_payload, separators=(",", ":"), sort_keys=True
+            )
 
             logger.info(
                 f"Creating escrow contract for {self.currency} {self.amount:,.2f}"
@@ -1352,9 +1429,7 @@ class StandardBankAgape18MZART0Transfer:
                             "Server did not return escrowContractId — using client-generated ID: "
                             f"{self.escrow_contract_id}"
                         )
-                    logger.info(
-                        f"Escrow contract created: {self.escrow_contract_id}"
-                    )
+                    logger.info(f"Escrow contract created: {self.escrow_contract_id}")
                 else:
                     raise RuntimeError(
                         f"Escrow API returned {response.status_code}: {response.text[:500]}"
@@ -1453,7 +1528,9 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(transfer_payload)
-            body_bytes = json.dumps(transfer_payload, separators=(",", ":"), sort_keys=True)
+            body_bytes = json.dumps(
+                transfer_payload, separators=(",", ":"), sort_keys=True
+            )
 
             logger.info(f"Executing transfer: {self.currency} {self.amount:,.2f}")
             logger.info(
@@ -1559,7 +1636,9 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(release_payload)
-            body_bytes = json.dumps(release_payload, separators=(",", ":"), sort_keys=True)
+            body_bytes = json.dumps(
+                release_payload, separators=(",", ":"), sort_keys=True
+            )
 
             logger.info(f"Releasing escrow contract: {self.escrow_contract_id}")
 
@@ -1791,7 +1870,10 @@ class StandardBankAgape18MZART0Transfer:
                     broadcast_id = result.get("broadcastId", "")
                     # Server returns empty GUID "00000000-..." as default;
                     # replace with a real UUID so downstream references are meaningful.
-                    if not broadcast_id or broadcast_id == "00000000-0000-0000-0000-000000000000":
+                    if (
+                        not broadcast_id
+                        or broadcast_id == "00000000-0000-0000-0000-000000000000"
+                    ):
                         broadcast_id = f"ULL-{str(uuid.uuid4()).upper()}"
                     if "successfulRecipients" in result:
                         successful_recipients = result["successfulRecipients"]
@@ -1871,7 +1953,9 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(settlement_payload)
-            body_bytes = json.dumps(settlement_payload, separators=(",", ":"), sort_keys=True)
+            body_bytes = json.dumps(
+                settlement_payload, separators=(",", ":"), sort_keys=True
+            )
 
             logger.info(f"Executing T+0 settlement for transfer: {self.transaction_id}")
 
@@ -1895,7 +1979,9 @@ class StandardBankAgape18MZART0Transfer:
                         f"Cross-integration sync returned {sync_response.status_code}: {sync_response.text[:500]}"
                     )
                 sync_result = sync_response.json()
-                logger.info(f"  Cross-integration sync: targets={sync_result.get('targets', [])}")
+                logger.info(
+                    f"  Cross-integration sync: targets={sync_result.get('targets', [])}"
+                )
 
                 # Step B: Ledger sync via GodmodeOrchestrator
                 logger.info("  Executing ledger sync...")
@@ -1904,8 +1990,13 @@ class StandardBankAgape18MZART0Transfer:
                     "SyncScope": "FULL",
                     "AuditTarget": "ALL",
                     "IncludeSystems": [
-                        "KoreLedger", "MasterVault", "KoreSettlement",
-                        "KoreRouter", "KorePulse", "KoreGuard", "ULL",
+                        "KoreLedger",
+                        "MasterVault",
+                        "KoreSettlement",
+                        "KoreRouter",
+                        "KorePulse",
+                        "KoreGuard",
+                        "ULL",
                     ],
                     "uetr": self.uetr,
                     "ten": self.ten,
@@ -1913,7 +2004,9 @@ class StandardBankAgape18MZART0Transfer:
                     "transactionId": self.transaction_id,
                     "transferId": self.transaction_id,
                 }
-                ledger_body = json.dumps(ledger_payload, separators=(",", ":"), sort_keys=True)
+                ledger_body = json.dumps(
+                    ledger_payload, separators=(",", ":"), sort_keys=True
+                )
                 ledger_headers = self.get_authenticated_headers(ledger_payload)
                 ledger_response = requests.post(
                     f"{API_BASE_URL}/postpaymentreport/orchestrator/execute",
@@ -3282,8 +3375,7 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
             for step in self.results["steps"]:
                 status_icon = (
                     "PASS"
-                    if step["status"]
-                    in ("completed", "dry_run", "skipped_dry_run")
+                    if step["status"] in ("completed", "dry_run", "skipped_dry_run")
                     else "WARN"
                 )
                 logger.info(f"   [{status_icon}] {step['step']}: {step['status']}")

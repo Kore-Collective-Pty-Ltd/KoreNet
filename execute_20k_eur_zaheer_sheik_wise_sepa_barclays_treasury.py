@@ -56,6 +56,8 @@ except ImportError:
 
 # Configuration from environment
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 WISE_API_TOKEN = os.getenv("WISE_API")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 JWT_SECRET = os.getenv(

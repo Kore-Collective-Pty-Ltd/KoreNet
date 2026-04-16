@@ -1126,6 +1126,8 @@ class UltraGenesisOrchestrator:
     ) -> str:
         """Generate LICK HMAC-SHA256 signature with variant support"""
         secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         message = f"{variant}:{timestamp}:{payload}"
         signature = hmac.new(
             secret.encode(), message.encode(), hashlib.sha256
