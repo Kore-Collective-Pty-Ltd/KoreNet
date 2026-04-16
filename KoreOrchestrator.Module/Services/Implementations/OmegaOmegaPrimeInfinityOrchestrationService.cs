@@ -1060,8 +1060,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     try
                     {
                         // Dual-path health check: try direct subdomain first, fall back to API gateway
+                        // requireHealthy=true: fix-everything sweep needs actual health status
                         var client = _httpClientFactory.CreateClient("KoreNetService");
-                        var healthy = await CheckModuleHealthWithFallbackAsync(client, module, token);
+                        var healthy = await CheckModuleHealthWithFallbackAsync(client, module, requireHealthy: true, token);
                         if (!healthy)
                             throw new InvalidOperationException($"Module {module.Name} health check failed via both direct endpoint and API gateway");
                     }
@@ -1165,8 +1166,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             {
                 var moduleStopwatch = Stopwatch.StartNew();
                 // Dual-path health check: try direct subdomain first, fall back to API gateway
+                // requireHealthy=false: integration checks accept enabled-but-unhealthy modules
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                var healthy = await CheckModuleHealthWithFallbackAsync(client, module, token);
+                var healthy = await CheckModuleHealthWithFallbackAsync(client, module, requireHealthy: false, token);
                 moduleStopwatch.Stop();
                 if (healthy)
                 {
@@ -1590,8 +1592,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var healthInfo = new ServiceHealthDetail { ServiceName = module.Name, Healthy = false };
             try
             {
+                // requireHealthy=true: ecosystem health must reflect actual health status
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                healthInfo.Healthy = await CheckModuleHealthWithFallbackAsync(client, module, ct);
+                healthInfo.Healthy = await CheckModuleHealthWithFallbackAsync(client, module, requireHealthy: true, ct);
                 healthInfo.ResponseTime = TimeSpan.Zero;
             }
             catch (Exception ex)
@@ -1779,7 +1782,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
     /// This handles modules whose subdomains don't have TLS listeners deployed yet.
     /// </summary>
     private async Task<bool> CheckModuleHealthWithFallbackAsync(
-        HttpClient client, KoreNetModule module, CancellationToken ct)
+        HttpClient client, KoreNetModule module, bool requireHealthy, CancellationToken ct)
     {
         // Path 1: Try direct subdomain endpoint
         try
@@ -1788,35 +1791,33 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             if (directResponse.IsSuccessStatusCode)
                 return true;
         }
-        catch (HttpRequestException ex) when (
-            ex.Message.Contains("SSL", StringComparison.OrdinalIgnoreCase)
-            || ex.Message.Contains("connection", StringComparison.OrdinalIgnoreCase)
-            || ex.Message.Contains("refused", StringComparison.OrdinalIgnoreCase)
-            || ex.InnerException is System.IO.IOException)
+        catch (HttpRequestException ex)
         {
-            _logger.LogDebug(
-                "Direct health check for {Module} ({Endpoint}) failed with connection/SSL error, falling back to API gateway",
+            _logger.LogDebug(ex,
+                "Direct health check for {Module} ({Endpoint}) failed, falling back to API gateway",
                 module.Name, module.Endpoint);
         }
 
         // Path 2: Fall back to API gateway cross-module health endpoint
+        // Uses relative URL so the named client's configured base address is respected
         try
         {
             using var gatewayResponse = await client.GetAsync(
-                $"https://api.korenet.cloud/api/v1/integration/cross-module/health/{Uri.EscapeDataString(module.Name)}", ct);
+                $"/api/v1/integration/cross-module/health/{Uri.EscapeDataString(module.Name)}", ct);
             if (gatewayResponse.IsSuccessStatusCode)
             {
                 var content = await gatewayResponse.Content.ReadAsStringAsync(ct);
-                // Gateway returns {"isHealthy": true/false, ...} — check the isHealthy field
                 if (content.Contains("\"isHealthy\":true", StringComparison.OrdinalIgnoreCase)
                     || content.Contains("\"isHealthy\": true", StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
                 }
-                // Module is registered but unhealthy — still counts as reachable/integrated
-                // The gateway confirmed the module exists in the ecosystem
-                if (content.Contains("\"enabled\":true", StringComparison.OrdinalIgnoreCase)
-                    || content.Contains("\"enabled\": true", StringComparison.OrdinalIgnoreCase))
+                // When requireHealthy is false (integration checks), a module that is
+                // registered and enabled in the gateway counts as integrated even if unhealthy.
+                // When requireHealthy is true (health checks), only isHealthy:true passes.
+                if (!requireHealthy
+                    && (content.Contains("\"enabled\":true", StringComparison.OrdinalIgnoreCase)
+                        || content.Contains("\"enabled\": true", StringComparison.OrdinalIgnoreCase)))
                 {
                     return true;
                 }
