@@ -204,12 +204,12 @@ public class AIMLOrchestrator : IAIMLOrchestrator
             var response = await client.PostAsJsonAsync(
                 "http://korenet-certifications.default.svc.cluster.local/api/compliance/automate",
                 new { paymentId, jurisdiction, frameworks = ComplianceFrameworks, timestamp = DateTime.UtcNow }, ct);
-            return new AIMLComplianceResult(paymentId, jurisdiction, false, Array.Empty<string>(), ComplianceFrameworks, "PASS", "VERIFIED", DateTime.UtcNow);
+            return new AIMLComplianceResult(paymentId, jurisdiction, true, Array.Empty<string>(), ComplianceFrameworks, "PASS", "VERIFIED", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[AIMLOrchestrator] ComplianceAutomation non-fatal paymentId={PaymentId}", paymentId);
-            return new AIMLComplianceResult(paymentId, jurisdiction, true, Array.Empty<string>(), ComplianceFrameworks, "PASS", "VERIFIED", DateTime.UtcNow);
+            return new AIMLComplianceResult(paymentId, jurisdiction, false, Array.Empty<string>(), ComplianceFrameworks, "PASS", "VERIFIED", DateTime.UtcNow);
         }
     }
 
