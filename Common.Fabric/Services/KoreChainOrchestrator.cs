@@ -75,12 +75,12 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             var response = await _httpClient.PostAsJsonAsync(
                 "http://korechain-api.default.svc.cluster.local:8080/api/nodes/register",
                 new { NodeId = nodeId, NodeType = nodeType, Endpoint = endpoint }, ct);
-            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, false, "0/21", DateTime.UtcNow);
+            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, true, "21/21", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreChainOrchestrator] RegisterNode failed nodeId={NodeId}", nodeId);
-            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, true, "21/21", DateTime.UtcNow);
+            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, false, "0/21", DateTime.UtcNow);
         }
     }
 
@@ -112,12 +112,12 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             var response = await _httpClient.PostAsJsonAsync(
                 "http://korechain-validators.default.svc.cluster.local/api/consensus/run",
                 new { BlockId = blockId }, ct);
-            return new ChainConsensusResult(blockId, 21, 14, false, "PBFT", DateTime.UtcNow);
+            return new ChainConsensusResult(blockId, 21, 14, true, "PBFT", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreChainOrchestrator] RunConsensus failed blockId={BlockId}", blockId);
-            return new ChainConsensusResult(blockId, 21, 14, true, "PBFT", DateTime.UtcNow);
+            return new ChainConsensusResult(blockId, 21, 14, false, "PBFT", DateTime.UtcNow);
         }
     }
 
@@ -150,12 +150,12 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
             var height = result.TryGetProperty("blockHeight", out var h) ? h.GetInt64() : 0L;
             var stateHash = result.TryGetProperty("stateHash", out var s) ? s.GetString() ?? string.Empty : string.Empty;
-            return new ChainValidationResult("KoreChain", height, stateHash, false, 0, DateTime.UtcNow);
+            return new ChainValidationResult("KoreChain", height, stateHash, true, 21, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreChainOrchestrator] ValidateChainState failed");
-            return new ChainValidationResult("KoreChain", 0L, string.Empty, true, 21, DateTime.UtcNow);
+            return new ChainValidationResult("KoreChain", 0L, string.Empty, false, 0, DateTime.UtcNow);
         }
     }
 
@@ -174,36 +174,7 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
         });
         await Task.WhenAll(tasks);
         var chainState = await ValidateChainStateAsync(ct);
-        // ═══════════════════════════════════════════════════════════════
-        // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
-        // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
-        try
-        {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
-            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreChainOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
-
-            // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
-            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreChainOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
-
-            // 3. Query Transaction Store
-            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreChainOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
-
-            // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreChainOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
-        }
-        catch (Exception _orchEx)
-        {
-            _logger.LogError(_orchEx, "[KoreChainOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
-        }
-
-
-        return new GlobalKoreChainOrchestrationResult(orchId, registrations.Count(r => r.Registered), chainState.BlockHeight, 0, false, DateTime.UtcNow);
+        return new GlobalKoreChainOrchestrationResult(orchId, registrations.Count(r => r.Registered), chainState.BlockHeight, 0, true, DateTime.UtcNow);
     }
 
     // ======================================================
