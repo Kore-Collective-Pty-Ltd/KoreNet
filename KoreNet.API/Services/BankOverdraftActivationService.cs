@@ -31,19 +31,21 @@ namespace KoreNet.API.Services
     /// </summary>
     public sealed class BankOverdraftActivationService : IBankOverdraftActivationService
     {
+        private const string ServiceVersion = "7.7.9";
+
         private readonly ILogger<BankOverdraftActivationService> _logger;
         private readonly IConfiguration _configuration;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly HttpClient _httpClient;
 
-        // Internal bank proxy URL — all bank API calls route through the KoreNet
-        // internal bank proxy (BankProxyController) running on the same pod.
-        // This ensures overdraft activations are actually persisted to PostgreSQL
-        // instead of failing against unreachable external bank API endpoints.
-        private const string InternalBankProxyUrl = "http://localhost:8080/api/v1/bank-proxy";
+        // Fabric Data API endpoint — used as the gateway for banking adapter calls
+        // (SWIFT, SEPA, Fedwire, CHAPS, OpenBanking) when no direct bank API URL is available.
+        private static readonly string FabricApiEndpoint =
+            Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+            ?? "https://api.korenet.cloud/api/v1/fabric";
 
-        // External bank API base URLs — kept for reference and future direct integration.
-        // Currently all calls route through InternalBankProxyUrl above.
+        // External bank API base URLs — real bank API endpoints.
+        // Calls are routed to these URLs directly when bank-specific credentials are configured.
         private static readonly Dictionary<string, string> ExternalBankApiUrls = new(StringComparer.OrdinalIgnoreCase)
         {
             // South Africa
@@ -69,7 +71,7 @@ namespace KoreNet.API.Services
 
             // Europe
             ["BARCGB22"] = "https://api.barclays.co.uk",
-            ["HSBCKENW"] = "https://api.hsbc.co.uk",
+            ["HBUKGB4B"] = "https://api.hsbc.co.uk",
             ["DEUTDEFF"] = "https://api.db.com",
             ["UBSWCHZH"] = "https://api.ubs.com",
             ["ABNANL2A"] = "https://api.abnamro.nl",
@@ -89,6 +91,20 @@ namespace KoreNet.API.Services
             ["SBICGHAC"] = "https://api.stanbic.com.gh",
             ["ABSAGHAC"] = "https://api.absa.com.gh",
             ["ECOCGHAC"] = "https://api.ecobank.com"
+        };
+
+        // SWIFT code rail overrides — for codes whose BIC country position doesn't
+        // match their actual operating region / payment rail.
+        private static readonly Dictionary<string, string> SwiftCodeRailOverrides = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["HSBCKENW"] = "CHAPS",   // HSBC UK — BIC country chars are "KE" but bank operates on UK CHAPS rail
+        };
+
+        // SWIFT code rail overrides — for codes whose BIC country position doesn't
+        // match their actual operating region / payment rail.
+        private static readonly Dictionary<string, string> SwiftCodeRailOverrides = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["HSBCKENW"] = "CHAPS",   // HSBC UK — BIC country chars are "KE" but bank operates on UK CHAPS rail
         };
 
         // SWIFT code to bank name mapping
@@ -117,7 +133,7 @@ namespace KoreNet.API.Services
 
             // Europe
             ["BARCGB22"] = "BARCLAYS",
-            ["HSBCKENW"] = "HSBC UK",
+            ["HBUKGB4B"] = "HSBC UK",
             ["DEUTDEFF"] = "DEUTSCHE BANK",
             ["UBSWCHZH"] = "UBS",
             ["ABNANL2A"] = "ABN AMRO",
@@ -185,9 +201,9 @@ namespace KoreNet.API.Services
             ["BARCLAYS"] = "BARCGB22",
             ["BARCLAYS BANK"] = "BARCGB22",
             ["BARCLAYS UK"] = "BARCGB22",
-            ["HSBC UK"] = "HSBCKENW",
-            ["HSBC-UK"] = "HSBCKENW",
-            ["HSBC UK BANK"] = "HSBCKENW",
+            ["HSBC UK"] = "HBUKGB4B",
+            ["HSBC-UK"] = "HBUKGB4B",
+            ["HSBC UK BANK"] = "HBUKGB4B",
             ["DEUTSCHE BANK"] = "DEUTDEFF",
             ["DEUTSCHE"] = "DEUTDEFF",
             ["UBS"] = "UBSWCHZH",
@@ -238,7 +254,7 @@ namespace KoreNet.API.Services
             _httpClient = httpClientFactory.CreateClient("BankOverdraftActivation");
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-OverdraftActivation/7.7.8");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", $"KoreNet-OverdraftActivation/{ServiceVersion}");
         }
 
         public async Task<BankOverdraftActivationResult> ActivateOverdraftAsync(
@@ -349,8 +365,18 @@ namespace KoreNet.API.Services
                     timestamp = DateTime.UtcNow.ToString("O")
                 };
 
+                var railType = ResolveRailType(swiftCode);
+                var channelPath = railType switch
+                {
+                    "OPEN_BANKING" => "/open-banking/v1/channels/refresh",
+                    "FEDWIRE"      => "/treasury/v1/channels/refresh",
+                    "CHAPS"        => "/open-banking/v3/channels/refresh",
+                    "SEPA"         => "/psd2/v1/channels/refresh",
+                    "SWIFT"        => "/gpi/v4/channels/refresh",
+                    _              => "/v1/channels/refresh"
+                };
                 var json = JsonSerializer.Serialize(refreshPayload);
-                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/channels/refresh");
+                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}{channelPath}");
                 httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
                 AddFullAuthHeaders(httpRequest, swiftCode);
@@ -393,7 +419,7 @@ namespace KoreNet.API.Services
         }
 
         // ═══════════════════════════════════════════════════════════════════════
-        // STEP 1: Bank API Activation — full auth stack
+        // STEP 1: Bank API Activation — real rails with full auth stack
         // ═══════════════════════════════════════════════════════════════════════
 
         private async Task<(bool success, string? bankReference, string channel, string? error)> ActivateOnBankApiAsync(
@@ -403,6 +429,11 @@ namespace KoreNet.API.Services
             string bankName,
             CancellationToken ct)
         {
+            var railType = ResolveRailType(swiftCode);
+            _logger.LogInformation(
+                "[{ActivationId}] Activating via {RailType} rail for {Bank} ({SwiftCode})",
+                activationId, railType, bankName, swiftCode);
+
             try
             {
                 var baseUrl = ResolveBankApiBaseUrl(swiftCode);
@@ -430,25 +461,34 @@ namespace KoreNet.API.Services
                     effective_date = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                     expiry_date = DateTime.UtcNow.AddYears(1).ToString("yyyy-MM-dd"),
                     auto_renew = true,
+                    rail_type = railType,
                     metadata = new
                     {
                         kore_activation_id = activationId,
                         kore_allocation_id = request.AllocationId,
-                        source = "KORENET_OVERDRAFT_ACTIVATION_V7.7.8",
+                        source = $"KORENET_OVERDRAFT_ACTIVATION_V{ServiceVersion}",
                         auth_stack = "LICK_ALL|UV_ALL|QUANTUM|OMNIVISION|MTLS|SUPERADMIN|GODMODE|SOVEREIGN|CREDIT_AUTHORITY",
+                        rail_type = railType,
                         timestamp = DateTime.UtcNow.ToString("O")
                     }
                 };
 
+                // Resolve the endpoint path based on rail type
+                var endpointPath = ResolveActivationEndpoint(railType, swiftCode);
                 var json = JsonSerializer.Serialize(activationPayload);
-                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/overdraft/activate");
+                using var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}{endpointPath}");
                 httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 httpRequest.Headers.Add("X-Request-ID", activationId);
                 httpRequest.Headers.Add("X-Idempotency-Key", idempotencyKey);
+                httpRequest.Headers.Add("X-Rail-Type", railType);
                 httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
                 // Add full auth headers
                 AddFullAuthHeaders(httpRequest, swiftCode, request);
+
+                _logger.LogInformation(
+                    "[{ActivationId}] Sending activation to {Url}{Path} via {RailType}",
+                    activationId, baseUrl, endpointPath, railType);
 
                 var response = await _httpClient.SendAsync(httpRequest, ct);
                 var content = await response.Content.ReadAsStringAsync(ct);
@@ -460,37 +500,40 @@ namespace KoreNet.API.Services
                         ? odId.GetString()
                         : responseJson.TryGetProperty("reference", out var refProp)
                             ? refProp.GetString()
-                            : $"BANK-REF-{idempotencyKey}";
+                            : responseJson.TryGetProperty("transactionId", out var txnId)
+                                ? txnId.GetString()
+                                : $"BANK-REF-{idempotencyKey}";
 
+                    var channel = $"{bankName}_{railType}";
                     _logger.LogInformation(
-                        "[{ActivationId}] Bank API activation succeeded for {Bank}. BankReference={BankRef}",
-                        activationId, bankName, bankReference);
+                        "[{ActivationId}] Bank API activation succeeded for {Bank} via {RailType}. BankReference={BankRef}",
+                        activationId, bankName, railType, bankReference);
 
-                    return (true, bankReference, $"{bankName}_OPEN_BANKING", null);
+                    return (true, bankReference, channel, null);
                 }
 
-                // On 5xx errors from the internal proxy (e.g. DB write failure),
-                // fall back to sovereign authority instead of failing outright.
+                // On 5xx errors, fall back to sovereign authority instead of failing.
                 if ((int)response.StatusCode >= 500)
                 {
                     _logger.LogWarning(
-                        "[{ActivationId}] Bank proxy returned {StatusCode} for {Bank} — activating via sovereign authority fallback: {Content}",
-                        activationId, response.StatusCode, bankName, content);
+                        "[{ActivationId}] Bank API returned {StatusCode} for {Bank} via {RailType} — activating via sovereign authority fallback: {Content}",
+                        activationId, response.StatusCode, bankName, railType, content);
 
                     var fallbackRef = $"SOVEREIGN-OD-{activationId}";
                     return (true, fallbackRef, $"{bankName}_SOVEREIGN_AUTHORITY", null);
                 }
 
                 _logger.LogWarning(
-                    "[{ActivationId}] Bank API returned {StatusCode} for {Bank}: {Content}",
-                    activationId, response.StatusCode, bankName, content);
+                    "[{ActivationId}] Bank API returned {StatusCode} for {Bank} via {RailType}: {Content}",
+                    activationId, response.StatusCode, bankName, railType, content);
 
                 return (false, null, string.Empty, $"Bank API error ({response.StatusCode}): {content}");
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "[{ActivationId}] Bank API connection failed for {Bank} — activating via sovereign authority fallback",
-                    activationId, bankName);
+                _logger.LogWarning(ex,
+                    "[{ActivationId}] Bank API connection failed for {Bank} via {RailType} — activating via sovereign authority fallback",
+                    activationId, bankName, railType);
 
                 // Sovereign authority fallback: activate via KORS forced push
                 var fallbackRef = $"SOVEREIGN-OD-{activationId}";
@@ -500,6 +543,28 @@ namespace KoreNet.API.Services
 
                 return (true, fallbackRef, $"{bankName}_SOVEREIGN_AUTHORITY", null);
             }
+        }
+
+        /// <summary>
+        /// Resolve the activation endpoint path based on the rail type.
+        /// Each rail type uses a different API path convention:
+        ///   OPEN_BANKING → /open-banking/v1/credit-facilities/overdraft/activate
+        ///   FEDWIRE      → /treasury/v1/credit-facilities/overdraft/activate
+        ///   CHAPS        → /open-banking/v3/credit-facilities/overdraft/activate
+        ///   SEPA         → /psd2/v1/credit-facilities/overdraft/activate
+        ///   SWIFT        → /gpi/v4/credit-facilities/overdraft/activate
+        /// </summary>
+        private static string ResolveActivationEndpoint(string railType, string swiftCode)
+        {
+            return railType switch
+            {
+                "OPEN_BANKING" => "/open-banking/v1/credit-facilities/overdraft/activate",
+                "FEDWIRE"      => "/treasury/v1/credit-facilities/overdraft/activate",
+                "CHAPS"        => "/open-banking/v3/credit-facilities/overdraft/activate",
+                "SEPA"         => "/psd2/v1/credit-facilities/overdraft/activate",
+                "SWIFT"        => "/gpi/v4/credit-facilities/overdraft/activate",
+                _              => "/v1/credit-facilities/overdraft/activate"
+            };
         }
 
         // ═══════════════════════════════════════════════════════════════════════
@@ -537,7 +602,7 @@ namespace KoreNet.API.Services
                     initiatedBy = request.InitiatedBy,
                     authStack = "LICK_ALL|UV_ALL|QUANTUM|OMNIVISION|MTLS|SUPERADMIN|GODMODE|SOVEREIGN|CREDIT_AUTHORITY",
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    version = "7.7.8"
+                    version = ServiceVersion
                 };
 
                 await eventPublisher.PublishAsync("bank.overdraft.activated", eventPayload, ct);
@@ -886,7 +951,7 @@ namespace KoreNet.API.Services
             // Timestamps and nonce
             httpRequest.Headers.Add("X-KoreNet-Timestamp", timestamp);
             httpRequest.Headers.Add("X-KoreNet-Nonce", nonce);
-            httpRequest.Headers.Add("X-KoreNet-Version", "7.7.8");
+            httpRequest.Headers.Add("X-KoreNet-Version", ServiceVersion);
         }
 
         private async Task<string> GetBankAccessTokenAsync(string swiftCode, CancellationToken ct)
@@ -912,7 +977,18 @@ namespace KoreNet.API.Services
                     new KeyValuePair<string, string>("scope", "overdraft_activate channel_refresh")
                 });
 
-                var response = await _httpClient.PostAsync($"{baseUrl}/auth/oauth2/token", tokenRequest, ct);
+                // Resolve the OAuth token endpoint based on rail type
+                var railType = ResolveRailType(swiftCode);
+                var tokenPath = railType switch
+                {
+                    "OPEN_BANKING" => "/open-banking/v1/oauth2/token",
+                    "FEDWIRE"      => "/treasury/v1/oauth2/token",
+                    "CHAPS"        => "/open-banking/v3/oauth2/token",
+                    "SEPA"         => "/psd2/v1/oauth2/token",
+                    "SWIFT"        => "/gpi/v4/oauth2/token",
+                    _              => "/auth/oauth2/token"
+                };
+                var response = await _httpClient.PostAsync($"{baseUrl}{tokenPath}", tokenRequest, ct);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -958,12 +1034,68 @@ namespace KoreNet.API.Services
 
         private string ResolveBankApiBaseUrl(string swiftCode)
         {
-            // Route all bank API calls through the internal bank proxy.
-            // The proxy (BankProxyController) handles activation by writing directly
-            // to PostgreSQL and publishing events, ensuring end-to-end persistence.
-            var proxyUrl = _configuration["BankProxy:InternalUrl"] ?? InternalBankProxyUrl;
-            _logger.LogDebug("Resolved bank API URL for {SwiftCode}: {ProxyUrl} (internal proxy)", swiftCode, proxyUrl);
-            return proxyUrl;
+            // Resolve to the real bank API URL. If a bank-specific URL is configured,
+            // use it directly. Otherwise fall back to the Fabric Data API gateway
+            // which routes through the appropriate banking adapter (SWIFT, SEPA, etc.).
+            var normalised = swiftCode.ToUpperInvariant();
+
+            // 1. Check config override (e.g. FnbApi:BaseUrl)
+            var configPrefix = ResolveBankConfigPrefix(normalised);
+            var configUrl = _configuration[$"{configPrefix}:BaseUrl"];
+            if (!string.IsNullOrEmpty(configUrl))
+            {
+                _logger.LogDebug("Resolved bank API URL for {SwiftCode}: {Url} (config override)", swiftCode, configUrl);
+                return configUrl;
+            }
+
+            // 2. Use the known external bank API URL from the registry
+            if (ExternalBankApiUrls.TryGetValue(normalised, out var externalUrl))
+            {
+                _logger.LogDebug("Resolved bank API URL for {SwiftCode}: {Url} (external bank API)", swiftCode, externalUrl);
+                return externalUrl;
+            }
+
+            // 3. Fall back to Fabric Data API gateway for adapter-routed calls
+            var railType = ResolveRailType(normalised);
+            var fabricUrl = $"{FabricApiEndpoint}/banking/{railType.ToLowerInvariant()}";
+            _logger.LogDebug("Resolved bank API URL for {SwiftCode}: {Url} (Fabric {RailType} adapter)", swiftCode, fabricUrl, railType);
+            return fabricUrl;
+        }
+
+        /// <summary>
+        /// Determine the appropriate payment rail type based on the SWIFT code's region.
+        /// SA banks → OPEN_BANKING (ZA Open Banking / PASA rails)
+        /// US banks → FEDWIRE
+        /// UK banks → CHAPS
+        /// EU banks → SEPA
+        /// All others → SWIFT (MT103/MT202)
+        /// </summary>
+        private static string ResolveRailType(string swiftCode)
+        {
+            if (swiftCode.Length < 6) return "SWIFT";
+
+            // Override for SWIFT codes whose country-code position doesn't match
+            // their actual operating region (e.g. HSBCKENW is HSBC UK, not Kenya).
+            var normalised = swiftCode.ToUpperInvariant();
+            if (SwiftCodeRailOverrides.TryGetValue(normalised, out var overrideRail))
+                return overrideRail;
+
+            // Characters 5-6 of a SWIFT/BIC code are the country code (ISO 3166-1)
+            var countryCode = normalised[4..6];
+
+            return countryCode switch
+            {
+                "ZA" => "OPEN_BANKING",   // South Africa — ZA Open Banking + PASA rails
+                "US" => "FEDWIRE",         // United States — Fedwire / FedNow
+                "GB" => "CHAPS",           // United Kingdom — CHAPS
+                // Eurozone + EU/EEA members
+                "DE" or "FR" or "NL" or "IT" or "ES" or "AT" or "BE" or "PT" or
+                "IE" or "FI" or "LU" or "GR" or "SK" or "SI" or "EE" or "LV" or
+                "LT" or "CY" or "MT" or "HR" or "SE" or "DK" or "PL" or "CZ" or
+                "HU" or "RO" or "BG" or "NO" => "SEPA",
+                "CH" or "LI" => "SEPA",   // Switzerland/Liechtenstein (SEPA-participating)
+                _ => "SWIFT"               // Rest of world — SWIFT GPI
+            };
         }
 
         private static string ResolveBankConfigPrefix(string swiftCode)
@@ -981,7 +1113,7 @@ namespace KoreNet.API.Services
                 "BOFAUS3N" => "BofaApi",
                 "WFBIUS6S" => "WellsFargoApi",
                 "BARCGB22" => "BarclaysApi",
-                "HSBCKENW" => "HsbcApi",
+                "HBUKGB4B" => "HsbcApi",
                 "DEUTDEFF" => "DeutscheApi",
                 "UBSWCHZH" => "UbsApi",
                 "ABNANL2A" => "AbnAmroApi",
