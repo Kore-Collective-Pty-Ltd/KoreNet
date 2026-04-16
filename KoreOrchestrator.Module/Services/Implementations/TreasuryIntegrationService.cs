@@ -280,7 +280,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "FAIL-CLOSED: RecordPayment failed for OperationId={OperationId}", operationId);
-            return new TreasuryResponse { Success = false, Status = "ERROR", TransactionId = operationId };
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
         }
     }
 
@@ -312,7 +312,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "FAIL-CLOSED: RegisterVirtualAccount failed for OperationId={OperationId}", operationId);
-            return new TreasuryResponse { Success = false, Status = "ERROR", TransactionId = operationId };
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
         }
     }
 
@@ -344,7 +344,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "FAIL-CLOSED: ValidateTransactionLimits failed for OperationId={OperationId}", operationId);
-            return new TreasuryResponse { Success = false, Status = "ERROR", TransactionId = operationId };
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
         }
     }
 
@@ -368,7 +368,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "FAIL-CLOSED: GetTransactionDetails failed for TransactionId={TransactionId}", transactionId);
-            return new TreasuryResponse { Success = false, Status = "ERROR", TransactionId = transactionId };
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = transactionId };
         }
     }
 
@@ -394,7 +394,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "FAIL-CLOSED: GetTransactions failed for OperationId={OperationId}", operationId);
-            return new TreasuryResponse { Success = false, Status = "ERROR", TransactionId = operationId };
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
         }
     }
 
