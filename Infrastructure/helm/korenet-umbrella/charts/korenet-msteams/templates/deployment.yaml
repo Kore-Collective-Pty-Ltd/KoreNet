@@ -86,12 +86,12 @@ spec:
             - name: var-log
               mountPath: /var/log
       volumes:
-      - name: sentinel-config
-        configMap:
-          name: korenet-sentinel-yaml
-      - name: krpt-config
-        configMap:
-          name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: tmp
           emptyDir: {}
         - name: var-log
