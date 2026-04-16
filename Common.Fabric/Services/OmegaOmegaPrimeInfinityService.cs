@@ -58,7 +58,7 @@ namespace Common.Fabric.Services
 
     public class OmegaOmegaPrimeInfinityService : IOmegaOmegaPrimeInfinityService
     {
-        private const int PARALLEL_CONCURRENCY = 30;
+        private const int PARALLEL_CONCURRENCY = 10;
         
         private readonly ILogger<OmegaOmegaPrimeInfinityService> _logger;
         private readonly IAuditTrail _auditTrail;
