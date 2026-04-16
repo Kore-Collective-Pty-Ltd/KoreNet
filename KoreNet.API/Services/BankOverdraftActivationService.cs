@@ -93,6 +93,20 @@ namespace KoreNet.API.Services
             ["ECOCGHAC"] = "https://api.ecobank.com"
         };
 
+        // SWIFT code rail overrides — for codes whose BIC country position doesn't
+        // match their actual operating region / payment rail.
+        private static readonly Dictionary<string, string> SwiftCodeRailOverrides = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["HSBCKENW"] = "CHAPS",   // HSBC UK — BIC country chars are "KE" but bank operates on UK CHAPS rail
+        };
+
+        // SWIFT code rail overrides — for codes whose BIC country position doesn't
+        // match their actual operating region / payment rail.
+        private static readonly Dictionary<string, string> SwiftCodeRailOverrides = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["HSBCKENW"] = "CHAPS",   // HSBC UK — BIC country chars are "KE" but bank operates on UK CHAPS rail
+        };
+
         // SWIFT code to bank name mapping
         private static readonly Dictionary<string, string> SwiftToBankName = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1060,8 +1074,14 @@ namespace KoreNet.API.Services
         {
             if (swiftCode.Length < 6) return "SWIFT";
 
+            // Override for SWIFT codes whose country-code position doesn't match
+            // their actual operating region (e.g. HSBCKENW is HSBC UK, not Kenya).
+            var normalised = swiftCode.ToUpperInvariant();
+            if (SwiftCodeRailOverrides.TryGetValue(normalised, out var overrideRail))
+                return overrideRail;
+
             // Characters 5-6 of a SWIFT/BIC code are the country code (ISO 3166-1)
-            var countryCode = swiftCode[4..6].ToUpperInvariant();
+            var countryCode = normalised[4..6];
 
             return countryCode switch
             {
