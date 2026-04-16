@@ -1,3 +1,4 @@
+using KoreOrchestrator.Module.Configuration;
 using KoreOrchestrator.Module.Models;
 using KoreOrchestrator.Module.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -35,6 +36,7 @@ public class NostroReconSettlementController : ControllerBase
     /// </summary>
     [HttpPost("honour-all")]
     [AllowAnonymous]
+    [ValidateLickSignature]
     public async Task<IActionResult> HonourAllPayments(
         [FromBody] HonourAllPaymentsRequest request, CancellationToken ct)
     {
@@ -51,7 +53,6 @@ public class NostroReconSettlementController : ControllerBase
     /// Provides total visibility across payment lifecycle, nostro positions, and settlement state.
     /// </summary>
     [HttpGet("unified-view")]
-    [AllowAnonymous]
     public async Task<IActionResult> GetUnifiedView(
         [FromQuery] string? bankId,
         [FromQuery] string? currency,
@@ -83,7 +84,6 @@ public class NostroReconSettlementController : ControllerBase
     /// Get the status of a specific honour-all-payments run.
     /// </summary>
     [HttpGet("runs/{runId}")]
-    [AllowAnonymous]
     public async Task<IActionResult> GetRunStatus(string runId, CancellationToken ct)
     {
         var result = await _orchestrator.GetRunStatusAsync(runId, ct);
@@ -96,8 +96,8 @@ public class NostroReconSettlementController : ControllerBase
     /// </summary>
     [HttpPost("honour-all/execute")]
     [AllowAnonymous]
+    [ValidateLickSignature]
     public async Task<IActionResult> ExecuteHonourAll(
-        [FromQuery] string lickSignature,
         [FromQuery] string? bankId = null,
         [FromQuery] string? currency = null,
         CancellationToken ct = default)
@@ -106,7 +106,6 @@ public class NostroReconSettlementController : ControllerBase
         {
             BankId = bankId,
             Currency = currency,
-            LickSignature = lickSignature,
             CorrectHistorical = true,
             SettlementRail = "Auto"
         };
@@ -121,6 +120,7 @@ public class NostroReconSettlementController : ControllerBase
     /// </summary>
     [HttpPost("honour-all/dry-run")]
     [AllowAnonymous]
+    [ValidateLickSignature]
     public async Task<IActionResult> DryRunHonourAll(
         [FromBody] HonourAllPaymentsRequest request, CancellationToken ct)
     {
