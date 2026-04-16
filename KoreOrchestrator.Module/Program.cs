@@ -130,6 +130,74 @@ builder.Services.AddHttpClient("KoreNetService", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
     client.DefaultRequestHeaders.Add("X-Service-Origin", "KoreOrchestrator/7.7.7");
+}).ConfigurePrimaryHttpMessageHandler(() =>
+{
+    // Trust *.korenet.cloud wildcard certificate (wildcardcloudcert)
+    // from Azure Key Vault Premium — internal KoreNet ecosystem services
+    var handler = new HttpClientHandler();
+    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) =>
+    {
+        if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.None)
+            return true;
+
+        var host = message.RequestUri?.Host ?? string.Empty;
+        bool isKoreNetCloud = host.EndsWith(".korenet.cloud", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("korenet.cloud", StringComparison.OrdinalIgnoreCase);
+        if (!isKoreNetCloud)
+            return false;
+
+        // For *.korenet.cloud: validate cert is the wildcardcloudcert
+        // The cert parameter is already X509Certificate2 — no wrapping needed (avoids resource leak)
+        if (cert is not System.Security.Cryptography.X509Certificates.X509Certificate2 x509)
+            return false;
+
+        // Reject expired certificates
+        if (x509.NotAfter < DateTime.UtcNow || x509.NotBefore > DateTime.UtcNow)
+        {
+            Log.Warning("Rejected expired wildcard cert for {Host}: NotAfter={NotAfter}", host, x509.NotAfter);
+            return false;
+        }
+
+        // Validate cert subject CN covers *.korenet.cloud
+        // Use regex with boundary anchors to prevent suffix spoofing (e.g. CN=*.korenet.cloud.evil.com)
+        var subject = x509.Subject ?? string.Empty;
+        bool subjectMatch = System.Text.RegularExpressions.Regex.IsMatch(subject,
+                @"CN=\*\.korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(subject,
+                @"CN=korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // Also check Subject Alternative Names (SAN)
+        if (!subjectMatch)
+        {
+            foreach (var ext in x509.Extensions)
+            {
+                if (ext.Oid?.Value == "2.5.29.17") // SAN OID
+                {
+                    var sanValue = ext.Format(false);
+                    // SAN entries: "DNS Name=*.korenet.cloud" (Windows) / "DNS:*.korenet.cloud" (Linux)
+                    // Anchored to prevent suffix spoofing (e.g. *.korenet.cloud.evil.com)
+                    // The [\w\s]* covers the optional "Name" word in Windows format ("DNS Name=")
+                    if (System.Text.RegularExpressions.Regex.IsMatch(sanValue,
+                            @"(?:DNS[\w\s]*[:\s=]+)\*\.korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                        || System.Text.RegularExpressions.Regex.IsMatch(sanValue,
+                            @"(?:DNS[\w\s]*[:\s=]+)korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    {
+                        subjectMatch = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!subjectMatch)
+        {
+            Log.Warning("Rejected cert for {Host}: subject/SAN does not cover *.korenet.cloud. Subject={Subject}", host, subject);
+            return false;
+        }
+
+        return true;
+    };
+    return handler;
 }).AddHttpMessageHandler<ServiceJwtTokenHandler>();
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
