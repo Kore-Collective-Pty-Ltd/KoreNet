@@ -670,8 +670,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             result.RepeatCycleResults = repeatingResult.CycleResults;
             result.RepeatCyclesCompleted = repeatingResult.CycleResults.Count;
             result.ParallelResults = repeatingResult.CycleResults.SelectMany(c => c.RunResults).ToList();
-            // Use TotalRunsCompleted from the repeating result which accounts for entirely-failed cycles
-            result.ParallelRunsCompleted = repeatingResult.TotalRunsCompleted;
+            // Use the greater of TotalRunsCompleted (accounts for entirely-failed cycles) and
+            // ParallelResults.Count (accounts for outer-level exceptions where TotalRunsCompleted stays 0)
+            result.ParallelRunsCompleted = Math.Max(repeatingResult.TotalRunsCompleted, result.ParallelResults.Count);
 
             _logger.LogInformation("Parallel 50x5 repeating runs completed: {Count} across {Cycles} cycles", 
                 result.ParallelRunsCompleted, result.RepeatCyclesCompleted);
@@ -1058,8 +1059,10 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     var moduleStopwatch = Stopwatch.StartNew();
                     try
                     {
+                        // Call each module's actual endpoint directly for health checks
+                        // Use named client to retain JWT auth handler, timeout, and headers
                         var client = _httpClientFactory.CreateClient("KoreNetService");
-                        using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", token);
+                        using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
                         response.EnsureSuccessStatusCode();
                     }
                     catch (Exception ex)
@@ -1161,8 +1164,10 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var moduleStopwatch = Stopwatch.StartNew();
+                // Call each module's actual endpoint directly for health checks
+                // Use named client to retain JWT auth handler, timeout, and headers
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", token);
+                using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
                 response.EnsureSuccessStatusCode();
                 moduleStopwatch.Stop();
                 detail.Success = true;
@@ -1577,8 +1582,10 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var healthInfo = new ServiceHealthDetail { ServiceName = module.Name, Healthy = false };
             try
             {
+                // Call each module's actual endpoint directly for health checks
+                // Use named client to retain JWT auth handler, timeout, and headers
                 var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", ct);
+                using var response = await client.GetAsync($"https://{module.Endpoint}/health", ct);
                 healthInfo.Healthy = response.IsSuccessStatusCode;
                 healthInfo.ResponseTime = TimeSpan.Zero;
             }
