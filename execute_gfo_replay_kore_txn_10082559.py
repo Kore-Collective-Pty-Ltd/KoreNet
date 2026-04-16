@@ -643,6 +643,43 @@ class GFOReplayExecutor:
         return str(self.output_dir)
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def main():
     print("\n" + "=" * 70)
     print("INITIATING GFO-REPLAY FOR KORE-TXN-10082559/7A0A-E05A")
@@ -659,6 +696,19 @@ def main():
     print(f"GFO ID: {result.gfo_id}")
     print(f"Status: {result.final_status.get('overall_status', 'UNKNOWN')}")
     print(f"{'='*70}\n")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
     return result
 

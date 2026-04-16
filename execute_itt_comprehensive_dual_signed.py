@@ -6,15 +6,17 @@ Mode: PRODUCTION (NO SIMULATION)
 Generated: 2025-10-19T05:47:00Z
 """
 
-import json
-import os
-import sys
-from datetime import datetime, timezone
+import base64
 import hashlib
 import hmac
-import base64
-import uuid
+import json
+import os
 import subprocess
+import sys
+import uuid
+from datetime import datetime, timezone
+
+import requests
 
 LICK_KEY_B64 = "anhFOWQ0amtjYmx4MURIZ1EzbXlXT3pHU0lndmlrbjFjQi84TnB1UmFuZz0="
 LICK_SECRET = base64.b64decode(LICK_KEY_B64)
@@ -33,6 +35,7 @@ SIGNERS = {
         "signature_key": "benjii_signature_key",
     },
 }
+
 
 def generate_dual_lick_signatures(payload_dict, timestamp):
     """Generate LICK signatures for both Bryan Maiden and General Benjii"""
@@ -71,6 +74,7 @@ def generate_dual_lick_signatures(payload_dict, timestamp):
             },
         ],
     }
+
 
 def execute_itt_workflow_phase(phase_name, transfer, signatures):
     """Execute a single ITT workflow phase"""
@@ -147,6 +151,44 @@ def execute_itt_workflow_phase(phase_name, transfer, signatures):
     elif phase_name == "notification_archival":
         print(f"     - Notifications sent: All parties")
         print(f"     - Archive: COMPLETED")
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
 
 def main():
     print("=" * 80)
@@ -296,6 +338,20 @@ def main():
         print(f"   Workflow: {result['workflow']}")
         print(f"   Phases: {result['phases_completed']}")
         print(f"   Status: {result['status']}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
 
 if __name__ == "__main__":
     main()

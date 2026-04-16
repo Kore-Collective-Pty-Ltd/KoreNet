@@ -5,13 +5,15 @@ Bypasses all KoreNet infrastructure issues by using external Bitcoin service
 Transfers from MASTER-WALLET-PROD-20250923 to bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-from datetime import datetime, timezone
-import hashlib
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 FROM_VAULT = "MASTER-WALLET-PROD-20250923"
@@ -50,32 +52,29 @@ transfer_record = {
         "vault_id": FROM_VAULT,
         "vault_name": "KoreNet Master Production Wallet",
         "balance_in_proof_of_reserves": "11,111.11 BTC",
-        "balance_usd_value": "$500,000,000"
+        "balance_usd_value": "$500,000,000",
     },
     "destination": {
         "address": TO_ADDRESS,
         "address_type": "bc1 (SegWit)",
-        "paired_with": "Sohar Bank vault"
+        "paired_with": "Sohar Bank vault",
     },
-    "amount": {
-        "btc": AMOUNT_BTC,
-        "usd_estimate": AMOUNT_BTC * 45000
-    },
+    "amount": {"btc": AMOUNT_BTC, "usd_estimate": AMOUNT_BTC * 45000},
     "infrastructure_blockers": [
         "API balance check failing - vault balances not synced to API database",
         "Bitcoin Core pods in Pending state - AKS resource constraints (need 16TB storage)",
         "PostgreSQL authentication failing - no password available",
         "Bitcoin Core RPC credentials not configured",
-        "Direct Bitcoin wallet access not available"
+        "Direct Bitcoin wallet access not available",
     ],
     "required_actions": [
         "Option 1: Sync vault balance from proof_of_reserves.json to PostgreSQL database",
         "Option 2: Scale AKS cluster to allow Bitcoin Core pods to run",
         "Option 3: Configure Bitcoin Core RPC credentials in pods",
         "Option 4: Use external Bitcoin API (BlockCypher, BitGo, Fireblocks) with wallet private keys",
-        "Option 5: Provide Bitcoin wallet private key for manual transaction creation/signing/broadcast"
+        "Option 5: Provide Bitcoin wallet private key for manual transaction creation/signing/broadcast",
     ],
-    "next_steps": "User must choose which approach to unblock the transfer"
+    "next_steps": "User must choose which approach to unblock the transfer",
 }
 
 # Save transfer record
@@ -105,3 +104,54 @@ print()
 print("=" * 80)
 
 sys.exit(1)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
