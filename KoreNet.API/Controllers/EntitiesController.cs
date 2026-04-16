@@ -56,7 +56,7 @@ namespace KoreNet.API.Controllers
             ["settlement_entry"] = "id",
             ["settlement_position"] = "\"Id\"",
             ["settlement_transaction"] = "id",
-            ["payment"] = "id",
+            ["payment"] = "payment_id",
             ["transaction"] = "\"Id\"",
             ["vault"] = "\"Id\"",
             ["card_transaction"] = "id",
