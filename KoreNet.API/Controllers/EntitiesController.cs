@@ -304,8 +304,10 @@ namespace KoreNet.API.Controllers
             var str = value.ToString();
             if (str == null) return null;
 
-            // UUID columns — "id" or any column ending with "_id"
-            if (columnName.Equals("id", StringComparison.OrdinalIgnoreCase) || columnName.EndsWith("_id", StringComparison.OrdinalIgnoreCase))
+            // UUID columns — only the primary key "id" column is uuid type.
+            // Other *_id columns (payment_id, customer_id, vault_id, etc.) are varchar
+            // and must NOT be coerced to Guid, or Npgsql will send uuid to a varchar column.
+            if (columnName.Equals("id", StringComparison.OrdinalIgnoreCase))
             {
                 if (Guid.TryParse(str, out var guid))
                     return guid;
