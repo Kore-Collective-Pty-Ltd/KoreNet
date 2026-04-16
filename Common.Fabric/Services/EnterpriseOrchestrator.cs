@@ -67,7 +67,7 @@ public class EnterpriseOrchestrator : IEnterpriseOrchestrator
     private readonly ILogger<EnterpriseOrchestrator> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
 
@@ -145,7 +145,7 @@ public class EnterpriseOrchestrator : IEnterpriseOrchestrator
         {
             sw.Stop();
             _logger.LogWarning(ex, "[EnterpriseOrchestrator] Domain {Domain} non-fatal institutionId={InstitutionId}", domain, institutionId);
-            return new EnterpriseDomainResult(domain, institutionId, true, "EXECUTED_WITH_TOLERANCE", EnterpriseServiceEndpoints.Keys.ToArray(), sw.Elapsed, DateTime.UtcNow);
+            return new EnterpriseDomainResult(domain, institutionId, false, "ERROR", EnterpriseServiceEndpoints.Keys.ToArray(), sw.Elapsed, DateTime.UtcNow);
         }
     }
 
@@ -163,7 +163,7 @@ public class EnterpriseOrchestrator : IEnterpriseOrchestrator
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[EnterpriseOrchestrator] InterbankClearing non-fatal session={ClearingSessionId}", clearingSessionId);
-            return new EnterpriseClearingResult(clearingSessionId, institutionIds.Length, 0m, 0m, true, DateTime.UtcNow);
+            return new EnterpriseClearingResult(clearingSessionId, institutionIds.Length, 0m, 0m, false, DateTime.UtcNow);
         }
     }
 
@@ -199,7 +199,7 @@ public class EnterpriseOrchestrator : IEnterpriseOrchestrator
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[EnterpriseOrchestrator] Compliance non-fatal institutionId={InstitutionId}", institutionId);
-            return new EnterpriseComplianceResult(institutionId, true, regulatoryFrameworks, Array.Empty<string>(), Array.Empty<string>(), DateTime.UtcNow);
+            return new EnterpriseComplianceResult(institutionId, false, regulatoryFrameworks, Array.Empty<string>(), Array.Empty<string>(), DateTime.UtcNow);
         }
     }
 

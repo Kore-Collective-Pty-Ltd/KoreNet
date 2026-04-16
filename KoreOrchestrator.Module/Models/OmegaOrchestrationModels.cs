@@ -12,7 +12,7 @@ namespace KoreOrchestrator.Module.Models;
 /// ULL UBL UAL UFG KOREISO CELESTIAL SOVEREIGN QUANTUM PRIMEVAL GRANDMASTER
 /// WORLD EXPERT MILITARY OMEGA ULTRA PRIME INFINITY+++ IMAX TOTALITY
 /// 
-/// Execution Pattern: Parallel 50 x Repeating 5 = 250 total parallel runs
+/// Execution Pattern: Parallel 30 x Repeating 5 = 150 total parallel runs
 /// Version: 7.7.7 Master
 /// </summary>
 
@@ -142,7 +142,7 @@ public class OmegaCompleteOrchestrationResult
     public int FailedRuns { get; set; }
     public double SuccessRate { get; set; }
     
-    public int ParallelBatchSize { get; set; } = 50;
+    public int ParallelBatchSize { get; set; } = 30;
     public int RepeatCount { get; set; } = 5;
     public int RepeatCyclesCompleted { get; set; }
     
@@ -414,7 +414,7 @@ public class KoreNetCronjob
 }
 
 /// <summary>
-/// Result for a single repeat cycle within the parallel 50x5 pattern
+/// Result for a single repeat cycle within the parallel 30x5 pattern
 /// </summary>
 public class RepeatCycleResult
 {
@@ -431,7 +431,7 @@ public class RepeatCycleResult
 }
 
 /// <summary>
-/// Result for the master repeating parallel orchestration (50 parallel x 5 repeats)
+/// Result for the master repeating parallel orchestration (30 parallel x 5 repeats)
 /// </summary>
 public class MasterRepeatingOrchestrationResult
 {
@@ -443,9 +443,9 @@ public class MasterRepeatingOrchestrationResult
     public DateTime EndTime { get; set; }
     public TimeSpan TotalDuration { get; set; }
     
-    public int ParallelBatchSize { get; set; } = 50;
+    public int ParallelBatchSize { get; set; } = 30;
     public int RepeatCount { get; set; } = 5;
-    public int TotalRunsExpected { get; set; } = 250;
+    public int TotalRunsExpected { get; set; } = 150;
     public int TotalRunsCompleted { get; set; }
     public int SuccessfulRuns { get; set; }
     public int FailedRuns { get; set; }
@@ -462,7 +462,7 @@ public class MasterRepeatingOrchestrationResult
 /// Omniversal Universal Quantum Celestial Sovereign Global Audit
 /// Infinity Omega Transcendental Passport Symbolic Prime Primeval Grandmaster
 /// Apex Sovereign Genesis Cinematic
-/// Pattern: 2 sequential warmup + (50 parallel x 5 repeats) + global audit + fix-everything sweep
+/// Pattern: 2 sequential warmup + (30 parallel x 5 repeats) + global audit + fix-everything sweep
 /// </summary>
 public class MasterFixEverythingResult
 {
@@ -479,7 +479,7 @@ public class MasterFixEverythingResult
     public int SequentialWarmupCompleted { get; set; }
     public List<OmegaRunResult> WarmupResults { get; set; } = new();
     
-    // Phase 2: Parallel 50x5 Repeating
+    // Phase 2: Parallel 30x5 Repeating
     public MasterRepeatingOrchestrationResult? RepeatingOrchestration { get; set; }
     
     // Phase 3: Global Sovereign Audit

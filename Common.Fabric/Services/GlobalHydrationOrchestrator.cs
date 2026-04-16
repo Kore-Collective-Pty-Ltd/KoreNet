@@ -59,7 +59,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
     private readonly HttpClient _httpClient;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
     private const string VERSION = "8.0.0";
 
@@ -250,7 +250,7 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
         }
 
 
-        return new HydrationOrchestrationResult(orchId, stageResults.Count, stageResults.Count, true, started, DateTime.UtcNow, sig, stageResults);
+        return new HydrationOrchestrationResult(orchId, stageResults.Count, stageResults.Count, false, started, DateTime.UtcNow, sig, stageResults);
     }
 
     public async Task<HydrationSearchResult> SearchHydrationByUetrAsync(string uetr, CancellationToken ct = default)

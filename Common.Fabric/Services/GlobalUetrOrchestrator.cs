@@ -40,7 +40,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
 {
     private readonly ILogger<GlobalUetrOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     private static readonly string[] UetrBroadcastTargets =
     {
@@ -79,7 +79,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "UETR generation failed for payment {PaymentId}", paymentId);
-            return new UetrGenerationResult(Guid.NewGuid().ToString(), paymentId, DateTime.UtcNow, true);
+            return new UetrGenerationResult(Guid.NewGuid().ToString(), paymentId, DateTime.UtcNow, false);
         }
     }
 
