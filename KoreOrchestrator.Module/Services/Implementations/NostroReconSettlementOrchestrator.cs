@@ -163,7 +163,16 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 result.UnifiedView.Add(ctx.UnifiedView);
 
                 if (ctx.WasCorrected) result.PaymentsCorrected++;
-                if (ctx.ShouldSettle) settleableBatchEntries.Add(ctx);
+                if (ctx.ShouldSettle &&
+                    !string.Equals(ctx.UnifiedView.PreviousState, "SETTLED", StringComparison.OrdinalIgnoreCase))
+                {
+                    settleableBatchEntries.Add(ctx);
+                }
+                else if (ctx.ShouldSettle)
+                {
+                    // Already-settled payment — mark as settled in unified view without re-settling
+                    ctx.UnifiedView.SettlementStatus = "AlreadySettled";
+                }
                 if (ctx.Failed) result.PaymentsFailed++;
                 if (ctx.Skipped) result.PaymentsSkipped++;
                 if (ctx.Reconciled) result.PaymentsReconciled++;
@@ -1073,15 +1082,6 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 await settleSemaphore.WaitAsync(ct);
                 try
                 {
-                    // Skip already-settled payments to prevent duplicate entries and timestamp overwrites
-                    if (string.Equals(entry.UnifiedView.PreviousState, "SETTLED", StringComparison.OrdinalIgnoreCase))
-                    {
-                        _logger.LogDebug(
-                            "NostroReconSettlement [{RunId}]: Skipping already-settled payment {PaymentId}",
-                            runId, entry.PaymentId);
-                        return;
-                    }
-
                     // Generate production transaction hash for this entry
                     var nonce = GenerateSecureHex(16);
                     var timestamp = DateTime.UtcNow.ToString("O");
