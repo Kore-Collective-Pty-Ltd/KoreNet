@@ -354,7 +354,7 @@ def generate_vault_certificate(vault_data: Dict[str, Any], output_dir: str):
     story.append(Spacer(1, 24))
     story.append(Paragraph("DIGITAL SIGNATURES", heading_style))
 
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or "demo-key"
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY")
     signature_payload = f"{vault_id}:{escrow_id}:{VAULT_AMOUNT}:{ESCROW_AMOUNT}"
     lick_signature = generate_lick_signature(signature_payload, lick_key)
 
@@ -722,7 +722,7 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     story.append(Spacer(1, 24))
     story.append(Paragraph("6. ASSURANCE & ANCHORS", heading_style))
 
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or "demo-key"
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY")
     anchor_payload = f"{vault_data.get('vaultId')}:{vault_data.get('escrowId')}:{vault_data.get('operationId')}"
     anchor_hash = generate_lick_signature(anchor_payload, lick_key)
 
@@ -974,7 +974,7 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
     story.append(Spacer(1, 24))
     story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
 
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or "demo-key"
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY")
     notarization_payload = f"{vault_data.get('vaultId')}:{vault_data.get('operationId')}:{VAULT_AMOUNT}:{ESCROW_AMOUNT}"
     notarization_hash = generate_lick_signature(notarization_payload, lick_key)
 
@@ -1029,8 +1029,12 @@ def main():
     if not jwt_secret or not lick_key:
         logger.error("Failed to retrieve required secrets from Azure Key Vault")
         logger.info("Proceeding with demo mode for documentation generation...")
-        jwt_secret = "demo-jwt-secret"
-        lick_key = "demo-lick-key"
+        jwt_secret = os.getenv("JWT_SECRET")
+        if not jwt_secret:
+            raise RuntimeError("JWT_SECRET environment variable is required")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     logger.info("Step 2: Creating 5B ZAR institutional vault...")
     vault_data = create_vault_via_api(jwt_secret, lick_key)
