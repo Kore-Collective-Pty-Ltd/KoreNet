@@ -200,7 +200,12 @@ class MT950Generator48B:
         self.timestamp = datetime.now(timezone.utc)
         self.statement_date = self.timestamp.strftime("%Y%m%d")
         self.output_dir = f"/home/ubuntu/repos/KoreNet/mt950_charles_schwab_48b_{int(self.timestamp.timestamp())}"
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY").encode()
+        _hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not _hmac_key:
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."
+            )
+        self.hmac_key = _hmac_key.encode()
 
         os.makedirs(self.output_dir, exist_ok=True)
 
