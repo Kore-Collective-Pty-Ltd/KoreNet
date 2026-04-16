@@ -41,18 +41,33 @@ func init() {
 }
 
 // shouldInjectSupersonic reports whether the admission webhook should
-// attempt injection for a deployment with the given pod-template
-// annotations and name. It returns false either because:
-//   - the pod template already carries our "supersonic-injected=true"
-//     annotation (the marker this webhook writes on successful injection)
-//   - or because the deployment name does not match any of our
-//     blockchain-service keyword heuristics.
+// attempt injection for a deployment. It returns false when any of
+// the following is true:
 //
-// Historically this check consulted deployment-level labels, but the
-// webhook never writes that key to labels — only to the pod template's
-// annotations — so the label form was dead code and could never match
-// a prior injection done by this webhook.
-func shouldInjectSupersonic(annotations map[string]string, name string) bool {
+//  1. The deployment carries the documented opt-out label
+//     `supersonic-injected: "true"` on its top-level metadata. This is
+//     the user-facing mechanism described in
+//     Infrastructure/SUPERSONIC_AUTO_INJECTION.md ("Disabling
+//     Auto-Injection → For specific deployment") and must be honoured.
+//  2. The pod template already carries the `supersonic-injected=true`
+//     annotation. This is the idempotency marker this webhook writes
+//     itself on every successful injection (see buildSupersonicPatch)
+//     and prevents the webhook from re-rendering a patch on every
+//     reconciliation.
+//  3. The deployment name does not match any of the blockchain-service
+//     keyword heuristics.
+//
+// Historically the webhook only consulted (1) but wrote its marker to
+// the pod-template annotations in (2), so the self-idempotency guard
+// was dead code. This function intentionally checks both: labels for
+// the documented user opt-out, annotations for the webhook's own
+// idempotency marker.
+func shouldInjectSupersonic(labels, annotations map[string]string, name string) bool {
+	if labels != nil {
+		if val, ok := labels["supersonic-injected"]; ok && val == "true" {
+			return false
+		}
+	}
 	if annotations != nil {
 		if val, ok := annotations["supersonic-injected"]; ok && val == "true" {
 			return false
@@ -163,7 +178,7 @@ func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionRes
 
 	log.Printf("Reviewing deployment: %s/%s", deployment.Namespace, deployment.Name)
 
-	if !shouldInjectSupersonic(deployment.Spec.Template.Annotations, deployment.Name) {
+	if !shouldInjectSupersonic(deployment.Labels, deployment.Spec.Template.Annotations, deployment.Name) {
 		log.Printf("Skipping injection for %s (not a blockchain service)", deployment.Name)
 		return &admissionv1.AdmissionResponse{
 			Allowed: true,
