@@ -411,7 +411,9 @@ class LICKAuthenticator:
 
     def generate_all_forms(self, payload: str, transaction_id: str) -> AllLICKForms:
         timestamp = int(datetime.now(timezone.utc).timestamp())
-        operation_id = f"ach-debit-100k-boa-archangel-group-{transaction_id}-{timestamp}"
+        operation_id = (
+            f"ach-debit-100k-boa-archangel-group-{transaction_id}-{timestamp}"
+        )
         return AllLICKForms(
             classic=self.generate_classic(payload, timestamp),
             universal=self.generate_universal(payload, timestamp),
