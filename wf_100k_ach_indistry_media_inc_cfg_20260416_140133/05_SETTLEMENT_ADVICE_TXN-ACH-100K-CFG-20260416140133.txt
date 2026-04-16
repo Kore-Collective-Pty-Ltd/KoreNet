@@ -1,0 +1,21 @@
+================================================================================
+FEDERAL RESERVE — ACH SETTLEMENT ADVICE
+================================================================================
+
+Settlement Date:       April 16, 2026
+Settlement Type:       Same Day ACH (T+0)
+FED Reference:         FED20260416093994
+ACH Trace:             121000248093994
+UETR:                  23266589-59fb-4560-9254-b106bcf889ce
+
+Originating DFI:       121000248 — Wells Fargo Bank, N.A.
+Receiving DFI:         091311229 — Choice Financial Group
+Amount:                $100,000.00 USD
+Debit:                 Bryan Maiden (Wells Fargo)
+Credit:                Indistry Media, Inc. (Choice Financial Group)
+Account:               202585403434
+Reference:             Indistry Media, Inc.
+
+Settlement Status:     SETTLED
+Federal Reserve ACK:   CONFIRMED
+================================================================================
