@@ -16,7 +16,7 @@ on:
         required: false
         default: 'v2.13.3'
       reinstall:
-        description: 'Force reinstall ArgoCD (destroys existing state)'
+        description: 'Force re-apply ArgoCD manifests (idempotent, preserves state)'
         required: false
         default: false
         type: boolean
