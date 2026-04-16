@@ -51,7 +51,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
 {
     private readonly ILogger<GlobalCorridorOrchestrator> _logger;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     private static readonly string[] CoreCorridorPairs = new[]
@@ -216,7 +216,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
         }
 
 
-        return new GlobalCorridorOrchestrationResult(orchId, activations.Count(r => r.Activated), sync.Synced, true, DateTime.UtcNow);
+        return new GlobalCorridorOrchestrationResult(orchId, activations.Count(r => r.Activated), sync.Synced, false, DateTime.UtcNow);
     }
 
     // ======================================================

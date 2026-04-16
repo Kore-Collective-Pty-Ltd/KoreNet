@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -74,9 +75,10 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<OmegaCelestialSovereignQuantumOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
     private const string SYSTEM_ID = "KORENET-OMEGA-CELESTIAL-SOVEREIGN-QUANTUM";
@@ -131,11 +133,13 @@ public class OmegaCelestialSovereignQuantumOrchestrator : IOmegaCelestialSoverei
         IHttpClientFactory httpClientFactory,
         ILogger<OmegaCelestialSovereignQuantumOrchestrator> logger,
         IAuditTrail auditTrail,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IRailsService railsService)
     {
         _httpClientFactory = httpClientFactory;
         _httpClient = httpClientFactory.CreateClient("OmegaCelestialSovereignQuantumOrchestrator");
         _logger = logger;
+        _railsService = railsService;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
         _logger.LogInformation(

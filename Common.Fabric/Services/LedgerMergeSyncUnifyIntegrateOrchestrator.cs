@@ -62,7 +62,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
     private readonly ILogger<LedgerMergeSyncUnifyIntegrateOrchestrator> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
 
@@ -245,7 +245,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
             _logger.LogWarning(ex, "[LedgerMergeOrchestrator] Could not retrieve live unified state — returning computed state");
             var unifiedId = $"UNIFIED-{Guid.NewGuid():N}".Substring(0, 28);
             var stateHash = ComputeStateHash("UNIFIED", unifiedId, AllLedgers.Length, 0);
-            return new LedgerUnifiedStateResult(unifiedId, stateHash, 0L, AllLedgers.Length, true, false, false, DateTime.UtcNow);
+            return new LedgerUnifiedStateResult(unifiedId, stateHash, 0L, AllLedgers.Length, false, false, false, DateTime.UtcNow);
         }
     }
 
@@ -276,7 +276,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
             _logger.LogWarning(ex, "[LedgerMergeOrchestrator] Anchor to blockchain non-fatal — continuing with offline anchor");
             var chainTxHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
             var btcTxHash = $"btc:{Guid.NewGuid():N}".Substring(0, 40);
-            return new LedgerAnchorResult(anchorId, unifiedStateHash, chainTxHash, btcTxHash, true, DateTime.UtcNow);
+            return new LedgerAnchorResult(anchorId, unifiedStateHash, chainTxHash, btcTxHash, false, DateTime.UtcNow);
         }
     }
 

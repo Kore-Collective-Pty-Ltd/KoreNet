@@ -72,7 +72,7 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
 {
     private readonly ILogger<GlobalAccountUnifiedViewOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     private static readonly string[] ViewServiceEndpoints =
     {

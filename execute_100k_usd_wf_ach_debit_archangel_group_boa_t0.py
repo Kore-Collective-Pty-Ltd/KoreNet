@@ -411,7 +411,9 @@ class LICKAuthenticator:
 
     def generate_all_forms(self, payload: str, transaction_id: str) -> AllLICKForms:
         timestamp = int(datetime.now(timezone.utc).timestamp())
-        operation_id = f"ach-debit-100k-boa-archangel-group-{transaction_id}-{timestamp}"
+        operation_id = (
+            f"ach-debit-100k-boa-archangel-group-{transaction_id}-{timestamp}"
+        )
         return AllLICKForms(
             classic=self.generate_classic(payload, timestamp),
             universal=self.generate_universal(payload, timestamp),
@@ -893,12 +895,12 @@ def generate_nacha_ach_batch(
     entry_detail = (
         "6"
         "27"
-        "06200569"
+        "02600959"
         "0"
         f"{RECIPIENT['account_number']:17}"
         f"{amount_cents:010d}"
-        f"{'607NCOYLEST':15}"
-        f"{'LESLIE VIERHEILIG':22}"
+        f"{'ARCHANGELGRP':15}"
+        f"{'ARCHANGEL GROUP LLC':22}"
         "  "
         "0"
         f"{ach_trace}"
