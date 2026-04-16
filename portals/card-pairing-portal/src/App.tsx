@@ -298,7 +298,7 @@ function App() {
                       <p className={`text-sm font-medium ${ws.status === 'running' ? 'text-blue-400' : ws.status === 'error' ? 'text-red-400' : ws.status === 'done' ? 'text-emerald-400' : 'text-gray-500'}`}>
                         {ws.name}
                       </p>
-                      {ws.detail && <p className={`text-xs mt-0.5 ${ws.status === 'error' ? 'text-red-400' : 'text-gray-400'}`}>{ws.detail}</p>}
+                      {ws.detail && <p className={`text-xs mt-0.5 break-words ${ws.status === 'error' ? 'text-red-400' : 'text-gray-400'}`}>{ws.detail}</p>}
                     </div>
                   </div>
                 ))}
