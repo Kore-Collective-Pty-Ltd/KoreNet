@@ -1052,8 +1052,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     var moduleStopwatch = Stopwatch.StartNew();
                     try
                     {
-                        var client = _httpClientFactory.CreateClient("KoreNetService");
-                        using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", token);
+                        // Call each module's actual endpoint directly for health checks
+                        var client = _httpClientFactory.CreateClient();
+                        using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
                         response.EnsureSuccessStatusCode();
                     }
                     catch (Exception ex)
@@ -1155,8 +1156,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var moduleStopwatch = Stopwatch.StartNew();
-                var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", token);
+                // Call each module's actual endpoint directly for health checks
+                var client = _httpClientFactory.CreateClient();
+                using var response = await client.GetAsync($"https://{module.Endpoint}/health", token);
                 response.EnsureSuccessStatusCode();
                 moduleStopwatch.Stop();
                 detail.Success = true;
@@ -1571,8 +1573,9 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             var healthInfo = new ServiceHealthDetail { ServiceName = module.Name, Healthy = false };
             try
             {
-                var client = _httpClientFactory.CreateClient("KoreNetService");
-                using var response = await client.GetAsync($"api/v1/modules/{Uri.EscapeDataString(module.Name)}/health", ct);
+                // Call each module's actual endpoint directly for health checks
+                var client = _httpClientFactory.CreateClient();
+                using var response = await client.GetAsync($"https://{module.Endpoint}/health", ct);
                 healthInfo.Healthy = response.IsSuccessStatusCode;
                 healthInfo.ResponseTime = TimeSpan.Zero;
             }
