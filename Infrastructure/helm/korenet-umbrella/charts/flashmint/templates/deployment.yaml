@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: {{ include "flashmint.fullname" . }}
   labels: {{ include "flashmint.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
@@ -108,16 +110,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            - name: Azure__Storage__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: storage-connection-string
-            - name: LICK__HmacKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
           {{- end }}
           livenessProbe:
