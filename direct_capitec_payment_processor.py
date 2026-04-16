@@ -87,13 +87,16 @@ class DirectCapitecPaymentProcessor:
 
     def check_vault_balance(self) -> bool:
         """Check vault balance via KoreNet API"""
-        import os
-
         api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        if not token:
+            raise RuntimeError(
+                "KORENET_PROD_TOKEN or JWT_BEARER must be set to check vault balance"
+            )
         try:
             response = requests.get(
                 f"{api_url}/vault/capitec-master/balance",
-                headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"},
+                headers={"Authorization": f"Bearer {token}"},
                 timeout=30,
             )
             if response.status_code == 200:
@@ -141,15 +144,20 @@ class DirectCapitecPaymentProcessor:
             "reference": self.payment_data["reference"],
         }
 
-        resp = requests.post(
-            f"{api_url}/transfers/capitec/execute",
-            json=payload,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-            },
-            timeout=60,
-        )
+        try:
+            resp = requests.post(
+                f"{api_url}/transfers/capitec/execute",
+                json=payload,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                },
+                timeout=60,
+            )
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"Capitec transfer request failed: {exc}"
+            ) from exc
 
         if resp.status_code != 200:
             raise RuntimeError(
