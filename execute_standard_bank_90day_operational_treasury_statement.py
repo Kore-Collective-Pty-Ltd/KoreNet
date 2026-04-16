@@ -206,6 +206,10 @@ class StandardBankTreasuryStatementExecutor:
 
         if not self.hmac_key_bytes:
             raw = os.getenv("KORE_LICK_HMAC_KEY")
+            if not raw:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if raw:
                 if raw.startswith("base64:"):
                     self.hmac_key_bytes = base64.b64decode(raw[7:])

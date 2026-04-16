@@ -221,6 +221,8 @@ class BarclaysUKLCMNTATruistGPIMT103Settlement:
 
         # Try environment variables first
         hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         jwt_secret = os.getenv("JWT_API_KEY")
 
         if hmac_key:
