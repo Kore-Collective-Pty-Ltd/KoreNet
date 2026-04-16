@@ -1166,7 +1166,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             try
             {
                 var moduleStopwatch = Stopwatch.StartNew();
-                // Dual-path health check: try direct subdomain first, fall back to API gateway
+                // Triple-path health check: direct subdomain → gateway registry → gateway-routable
                 // requireHealthy=false: integration checks accept enabled-but-unhealthy modules
                 var client = _httpClientFactory.CreateClient("KoreNetService");
                 var healthy = await CheckModuleHealthWithFallbackAsync(client, module, requireHealthy: false, token);
@@ -1587,7 +1587,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         };
 
         // PRODUCTION: Check health of all registered modules via HTTP
-        // Dual-path: try direct subdomain, fall back to API gateway cross-module health endpoint
+        // Triple-path: direct subdomain → gateway registry → gateway-routable
         var healthTasks = AllModules.Select(async module =>
         {
             var healthInfo = new ServiceHealthDetail { ServiceName = module.Name, Healthy = false };
