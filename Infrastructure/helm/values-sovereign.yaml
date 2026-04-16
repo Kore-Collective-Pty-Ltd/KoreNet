@@ -492,6 +492,8 @@ globalmeshDashboard:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
     tag: "7.7.7"
   ingress:
+    enabled: true
+    className: nginx
     hosts:
       - host: globalmesh.korenet.cloud
         paths:
