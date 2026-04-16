@@ -64,7 +64,7 @@ class CapitecCardTopUp5MZAR:
             ) from e
 
     def generate_lick_signature(self, payload_json, hmac_key, timestamp):
-        message = f"{timestamp}{payload_json}"
+        message = f"{payload_json}\n{timestamp}"
         signature = hmac.new(
             hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
@@ -84,7 +84,7 @@ class CapitecCardTopUp5MZAR:
             )
 
         timestamp = str(int(time.time()))
-        payload_json = json.dumps(payload_dict, separators=(",", ":"))
+        payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
         signature = self.generate_lick_signature(payload_json, hmac_key, timestamp)
 
         return {
