@@ -1015,7 +1015,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     /// 1. Create settlement batch record in fabric-data
     /// 2. Generate HMAC-SHA256 transaction hash per entry (parallel, 40 concurrent)
     /// 3. Persist each settled entry with its tx hash to fabric-data
-    /// 4. Update each payment state to SETTLED/SPENDABLE
+    /// 4. Update each payment state to SETTLED
     /// 5. Compute batch merkle root from all entry hashes
     /// 6. Update batch record with merkle root and settlement totals
     /// 
