@@ -1,8 +1,9 @@
-using Common.Fabric.Audit;
-using Common.Fabric.Logging;
-
 namespace Rails.Module.Services;
 
+/// <summary>
+/// Shared interface for payment rails orchestration (SARB RTGS, PASA, SWIFT gpi, cross-border).
+/// Defined in Common.Fabric to avoid circular dependency between Common.Fabric and Rails.Module.
+/// </summary>
 public interface IRailsService
 {
     Task<RailResult> InitiateRtgsPaymentAsync(RtgsPaymentRequest request, CancellationToken ct = default);

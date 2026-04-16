@@ -100,13 +100,6 @@ namespace KoreNet.API.Services
             ["HSBCKENW"] = "CHAPS",   // HSBC UK — BIC country chars are "KE" but bank operates on UK CHAPS rail
         };
 
-        // SWIFT code rail overrides — for codes whose BIC country position doesn't
-        // match their actual operating region / payment rail.
-        private static readonly Dictionary<string, string> SwiftCodeRailOverrides = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["HSBCKENW"] = "CHAPS",   // HSBC UK — BIC country chars are "KE" but bank operates on UK CHAPS rail
-        };
-
         // SWIFT code to bank name mapping
         private static readonly Dictionary<string, string> SwiftToBankName = new(StringComparer.OrdinalIgnoreCase)
         {
