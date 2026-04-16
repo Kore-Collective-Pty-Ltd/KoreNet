@@ -158,10 +158,13 @@ builder.Services.AddHttpClient("KoreNetService", client =>
             return false;
         }
 
-        // Validate cert subject CN covers *.korenet.cloud (exact CN= match prevents substring spoofing)
+        // Validate cert subject CN covers *.korenet.cloud
+        // Use regex with boundary anchors to prevent suffix spoofing (e.g. CN=*.korenet.cloud.evil.com)
         var subject = x509.Subject ?? string.Empty;
-        bool subjectMatch = subject.Contains("CN=*.korenet.cloud", StringComparison.OrdinalIgnoreCase)
-            || subject.Contains("CN=korenet.cloud", StringComparison.OrdinalIgnoreCase);
+        bool subjectMatch = System.Text.RegularExpressions.Regex.IsMatch(subject,
+                @"CN=\*\.korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(subject,
+                @"CN=korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         // Also check Subject Alternative Names (SAN)
         if (!subjectMatch)
@@ -171,10 +174,12 @@ builder.Services.AddHttpClient("KoreNetService", client =>
                 if (ext.Oid?.Value == "2.5.29.17") // SAN OID
                 {
                     var sanValue = ext.Format(false);
-                    // SAN entries are formatted as "DNS Name=*.korenet.cloud" on Windows
-                    // or "DNS:*.korenet.cloud" on Linux — match the domain portion
-                    if (sanValue.Contains("*.korenet.cloud", StringComparison.OrdinalIgnoreCase)
-                        || System.Text.RegularExpressions.Regex.IsMatch(sanValue, @"(?:DNS[:\s=]+)korenet\.cloud", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    // SAN entries: "DNS Name=*.korenet.cloud" (Windows) / "DNS:*.korenet.cloud" (Linux)
+                    // Anchored to prevent suffix spoofing (e.g. *.korenet.cloud.evil.com)
+                    if (System.Text.RegularExpressions.Regex.IsMatch(sanValue,
+                            @"\*\.korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                        || System.Text.RegularExpressions.Regex.IsMatch(sanValue,
+                            @"(?:DNS[:\s=]+)korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                     {
                         subjectMatch = true;
                         break;
