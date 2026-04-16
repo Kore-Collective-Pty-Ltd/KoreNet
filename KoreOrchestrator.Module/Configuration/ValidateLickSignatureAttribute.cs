@@ -66,14 +66,14 @@ public class ValidateLickSignatureAttribute : ActionFilterAttribute
 
         // Check clock skew using Unix epoch (consistent with LickSigner and all other LICK callers)
         var nowEpoch = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var skew = Math.Abs(nowEpoch - epochSeconds);
-        if (skew > MaxClockSkewSeconds)
+        var diff = nowEpoch - epochSeconds;
+        if (diff < -MaxClockSkewSeconds || diff > MaxClockSkewSeconds)
         {
-            logger.LogWarning("LICK timestamp expired: skew={Skew}s, max={Max}s", skew, MaxClockSkewSeconds);
+            logger.LogWarning("LICK timestamp expired: diff={Diff}s, max={Max}s", diff, MaxClockSkewSeconds);
             context.Result = new UnauthorizedObjectResult(new
             {
                 error = "LICK signature expired",
-                skewSeconds = skew,
+                skewSeconds = Math.Abs(diff),
                 maxSkewSeconds = MaxClockSkewSeconds
             });
             return;
