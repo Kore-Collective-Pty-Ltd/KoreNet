@@ -52,10 +52,15 @@ global:
 
   # TLS: Do NOT set global.tls.enabled here — the SecretProviderClass and
   # cert-manager templates require servicePrincipal, certificates, and
-  # keyVaultName sub-fields that are provided by values-prod-tls.yaml or
+  # keyVaultName sub-fields that are NOT provided by values-prod-tls.yaml
+  # (which only sets host.tls.*).  The global.tls.* sub-fields must be
   # injected at deploy time via --set flags.  Enabling tls here without
   # those fields causes a nil-pointer Helm template failure.
-  # Use: helm upgrade -f values-sovereign.yaml -f values-prod-tls.yaml ...
+  # Use: helm upgrade -f values-sovereign.yaml -f values-prod-tls.yaml \
+  #        --set global.tls.enabled=true \
+  #        --set global.tls.keyVaultName=korenet-kv \
+  #        --set global.tls.servicePrincipal.clientID=<sp-client-id> \
+  #        --set global.tls.servicePrincipal.tenantID=<sp-tenant-id> ...
   tls:
     mtls: true
     certificateSource: korenet-mhsm
@@ -164,6 +169,7 @@ global:
         - "*.identity.azure.net"       # Managed identity endpoint
         - "*.monitor.azure.com"        # Azure Monitor telemetry
         - "*.azurecr.io"               # Container image pulls from ACR
+        - "*.blob.core.windows.net"    # Azure Blob Storage for Triton model repository
 
   # NVIDIA GPU infrastructure
   nvidia:
