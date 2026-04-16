@@ -366,6 +366,8 @@ class DeltaPrime5MUSDGFO:
         """Initialize LICK HMAC credentials"""
         # Try to get from environment (Devin secrets)
         self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         self.jwt_secret = os.getenv("JWT_API_KEY")
 
         if not self.lick_secret:

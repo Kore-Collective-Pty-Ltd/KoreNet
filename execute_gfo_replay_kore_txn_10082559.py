@@ -126,6 +126,8 @@ def generate_lick_signature(
     """Generate LICK HMAC-SHA256 signature for specified variant"""
     if secret is None:
         secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     message = f"{variant}:{body}\n{timestamp}"
     signature = hmac.new(
@@ -195,6 +197,8 @@ class GFOReplayExecutor:
         """Initialize authentication credentials"""
         self.jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if not self.jwt_token:
             # Generate fallback JWT

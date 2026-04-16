@@ -187,6 +187,8 @@ class DeutscheBankSovereignVaultCreator:
         """Get LICK HMAC key from Azure Key Vault or environment"""
         # First try environment variable
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if lick_key:
             print("[LICK] Using LICK HMAC key from environment variable")
             return lick_key
