@@ -235,6 +235,8 @@ class StandardBankOfficerOrchestrator:
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment or Azure Key Vault"""
         env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)

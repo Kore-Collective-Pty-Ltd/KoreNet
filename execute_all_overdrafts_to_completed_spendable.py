@@ -63,6 +63,7 @@ try:
     )
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -71,9 +72,11 @@ except ImportError:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"execute_all_overdrafts_activation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"execute_all_overdrafts_activation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -84,9 +87,15 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-OPENBANKING_API_URL = os.getenv("OPENBANKING_API_URL", f"{API_BASE_URL}/api/openbanking/v3.1")
-ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
-CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger")
+OPENBANKING_API_URL = os.getenv(
+    "OPENBANKING_API_URL", f"{API_BASE_URL}/api/openbanking/v3.1"
+)
+ORCHESTRATOR_API_URL = os.getenv(
+    "ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud"
+)
+CORELEDGER_API_URL = os.getenv(
+    "CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger"
+)
 UV_API_URL = os.getenv("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
 OMNIVISION_API_URL = os.getenv("OMNIVISION_API_URL", f"{API_BASE_URL}/api/omniview")
 ESCROW_API_URL = os.getenv("ESCROW_API_URL", f"{API_BASE_URL}/api/v1/escrow")
@@ -96,6 +105,8 @@ ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 # Authentication
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
 # JWT Configuration
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
@@ -105,7 +116,9 @@ JWT_AUDIENCE = "api.korenet.cloud"
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # =============================================================================
 # ALL OVERDRAFT ACCOUNTS TO ACTIVATE
@@ -255,9 +268,11 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class LickSignature:
     """LICK signature with multiple variants"""
+
     variant: str
     classic: str
     universal: str
@@ -270,6 +285,7 @@ class LickSignature:
 @dataclass
 class OverdraftActivation:
     """Overdraft activation result"""
+
     account_id: str
     account_number: str
     account_name: str
@@ -290,6 +306,7 @@ class OverdraftActivation:
 
 class APOState(Enum):
     """APO (Available, Pending, Outstanding) visibility states"""
+
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
@@ -299,6 +316,7 @@ class APOState(Enum):
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
+
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
@@ -316,7 +334,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode('utf-8')
+        return secret.encode("utf-8")
 
 
 def canonicalize_json(body_str: str) -> str:
@@ -325,7 +343,7 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
 
@@ -371,8 +389,12 @@ def get_all_lick_variants_headers(
 
     sig_any = generate_lick_signature(body_str, "any", operation, hmac_key_bytes)
     sig_uv = generate_lick_signature(body_str, "uv", operation, hmac_key_bytes)
-    sig_omnivision = generate_lick_signature(body_str, "omni-view", operation, hmac_key_bytes)
-    sig_omega_celestial = generate_lick_signature(body_str, "omega-celestial", operation, hmac_key_bytes)
+    sig_omnivision = generate_lick_signature(
+        body_str, "omni-view", operation, hmac_key_bytes
+    )
+    sig_omega_celestial = generate_lick_signature(
+        body_str, "omega-celestial", operation, hmac_key_bytes
+    )
     sig_omega_ultra_sovereign = generate_lick_signature(
         body_str, "omega-ultra-sovereign-universal", operation, hmac_key_bytes
     )
@@ -419,14 +441,20 @@ def get_all_lick_variants_headers(
         except Exception as e:
             logger.warning(f"Could not generate JWT token: {e}")
 
-    return headers, [sig_any, sig_uv, sig_omnivision, sig_omega_celestial, sig_omega_ultra_sovereign]
+    return headers, [
+        sig_any,
+        sig_uv,
+        sig_omnivision,
+        sig_omega_celestial,
+        sig_omega_ultra_sovereign,
+    ]
 
 
 def generate_jwt_token() -> str:
     """Generate a JWT token for KoreNet API authentication"""
     try:
         import jwt as pyjwt
-        
+
         now = int(time.time())
         payload = {
             "sub": "bryan@korechain.cloud",
@@ -446,10 +474,14 @@ def generate_jwt_token() -> str:
                 "overdraft:activate",
                 "coreledger:sync",
                 "ull:broadcast",
-            ]
+            ],
         }
-        
-        token = pyjwt.encode(payload, JWT_SECRET or "korenet-production-secret-key-2024", algorithm="HS256")
+
+        token = pyjwt.encode(
+            payload,
+            JWT_SECRET or "korenet-production-secret-key-2024",
+            algorithm="HS256",
+        )
         return token
     except ImportError:
         return generate_jwt_token_manual()
@@ -470,24 +502,25 @@ def generate_jwt_token_manual() -> str:
         "exp": now + 172800,
         "jti": str(uuid.uuid4()),
     }
-    
+
     def b64url_encode(data: bytes) -> str:
-        return base64.urlsafe_b64encode(data).rstrip(b'=').decode('utf-8')
-    
-    header_b64 = b64url_encode(json.dumps(header, separators=(',', ':')).encode())
-    payload_b64 = b64url_encode(json.dumps(payload, separators=(',', ':')).encode())
-    
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("utf-8")
+
+    header_b64 = b64url_encode(json.dumps(header, separators=(",", ":")).encode())
+    payload_b64 = b64url_encode(json.dumps(payload, separators=(",", ":")).encode())
+
     message = f"{header_b64}.{payload_b64}"
     secret = JWT_SECRET or "korenet-production-secret-key-2024"
     signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).digest()
     signature_b64 = b64url_encode(signature)
-    
+
     return f"{message}.{signature_b64}"
 
 
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate unique KoreID"""
@@ -523,13 +556,16 @@ def generate_release_codes() -> Dict[str, str]:
         "releaseCode": f"REL-{timestamp}-{uuid.uuid4().hex[:8].upper()}",
         "complianceCode": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "settlementCode": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-        "verificationHash": hashlib.sha256(f"{timestamp}-{uuid.uuid4().hex}".encode()).hexdigest()[:32],
+        "verificationHash": hashlib.sha256(
+            f"{timestamp}-{uuid.uuid4().hex}".encode()
+        ).hexdigest()[:32],
     }
 
 
 # =============================================================================
 # OVERDRAFT ACTIVATION WORKFLOW
 # =============================================================================
+
 
 class OverdraftActivationWorkflow:
     """
@@ -562,16 +598,23 @@ class OverdraftActivationWorkflow:
 
         for account in OVERDRAFT_ACCOUNTS:
             logger.info(f"\n{'='*60}")
-            logger.info(f"Activating: {account['accountName']} ({account['accountNumber']})")
+            logger.info(
+                f"Activating: {account['accountName']} ({account['accountNumber']})"
+            )
             logger.info(f"Bank: {account['bankName']}")
-            logger.info(f"Overdraft Limit: {format_currency(account['overdraftLimit'], account['currency'])}")
+            logger.info(
+                f"Overdraft Limit: {format_currency(account['overdraftLimit'], account['currency'])}"
+            )
             logger.info(f"{'='*60}")
 
             try:
                 activation_result = self.activate_single_overdraft(account)
                 self.results["activations"].append(activation_result)
-                
-                if activation_result["status"] in ["COMPLETED_SPENDABLE", "ALREADY_ACTIVATED"]:
+
+                if activation_result["status"] in [
+                    "COMPLETED_SPENDABLE",
+                    "ALREADY_ACTIVATED",
+                ]:
                     successful += 1
                     logger.info(f"  Status: {activation_result['status']}")
                 else:
@@ -580,12 +623,14 @@ class OverdraftActivationWorkflow:
             except Exception as e:
                 failed += 1
                 logger.error(f"  Error activating {account['accountName']}: {e}")
-                self.results["activations"].append({
-                    "accountId": account["id"],
-                    "accountNumber": account["accountNumber"],
-                    "status": "FAILED",
-                    "error": str(e),
-                })
+                self.results["activations"].append(
+                    {
+                        "accountId": account["id"],
+                        "accountNumber": account["accountNumber"],
+                        "status": "FAILED",
+                        "error": str(e),
+                    }
+                )
 
         # Summary
         self.results["summary"] = {
@@ -645,7 +690,9 @@ class OverdraftActivationWorkflow:
 
         # Phase 3: Activate overdraft facility
         logger.info(f"  [Phase 3] Activating overdraft facility...")
-        overdraft_result = self.phase_3_activate_overdraft(account, kore_id, activation_id)
+        overdraft_result = self.phase_3_activate_overdraft(
+            account, kore_id, activation_id
+        )
 
         # Phase 4: Publish to CoreLedger with OmniVision UV
         logger.info(f"  [Phase 4] Publishing to CoreLedger OmniVision UV...")
@@ -661,7 +708,9 @@ class OverdraftActivationWorkflow:
 
         # Phase 7: Execute release workflow
         logger.info(f"  [Phase 7] Executing release workflow...")
-        release_result = self.phase_7_execute_release_workflow(account, kore_id, release_codes)
+        release_result = self.phase_7_execute_release_workflow(
+            account, kore_id, release_codes
+        )
 
         return {
             "accountId": account["id"],
@@ -691,7 +740,9 @@ class OverdraftActivationWorkflow:
             },
         }
 
-    def phase_1_pair_account(self, account: Dict[str, Any], kore_id: str) -> Dict[str, Any]:
+    def phase_1_pair_account(
+        self, account: Dict[str, Any], kore_id: str
+    ) -> Dict[str, Any]:
         """Phase 1: Pair account with vault"""
         pairing_payload = {
             "pairingId": f"PAIR-{uuid.uuid4().hex[:12].upper()}",
@@ -707,7 +758,7 @@ class OverdraftActivationWorkflow:
             "koreId": kore_id,
         }
 
-        body_str = json.dumps(pairing_payload, separators=(',', ':'))
+        body_str = json.dumps(pairing_payload, separators=(",", ":"))
         headers, signatures = get_all_lick_variants_headers(body_str, "PAIR_ACCOUNT")
 
         try:
@@ -730,7 +781,9 @@ class OverdraftActivationWorkflow:
             "lickAuthenticated": True,
         }
 
-    def phase_2_initialize_features(self, account: Dict[str, Any], kore_id: str) -> Dict[str, Any]:
+    def phase_2_initialize_features(
+        self, account: Dict[str, Any], kore_id: str
+    ) -> Dict[str, Any]:
         """Phase 2: Initialize overdraft features"""
         features = [
             "OVERDRAFT_FACILITY",
@@ -754,7 +807,7 @@ class OverdraftActivationWorkflow:
             "koreId": kore_id,
         }
 
-        body_str = json.dumps(init_payload, separators=(',', ':'))
+        body_str = json.dumps(init_payload, separators=(",", ":"))
         headers, signatures = get_all_lick_variants_headers(body_str, "INIT_FEATURES")
 
         try:
@@ -792,8 +845,10 @@ class OverdraftActivationWorkflow:
             "koreId": kore_id,
         }
 
-        body_str = json.dumps(overdraft_payload, separators=(',', ':'))
-        headers, signatures = get_all_lick_variants_headers(body_str, "OVERDRAFT_ACTIVATE")
+        body_str = json.dumps(overdraft_payload, separators=(",", ":"))
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "OVERDRAFT_ACTIVATE"
+        )
 
         try:
             response = requests.post(
@@ -833,8 +888,10 @@ class OverdraftActivationWorkflow:
             "uvEnabled": True,
         }
 
-        body_str = json.dumps(coreledger_payload, separators=(',', ':'))
-        headers, signatures = get_all_lick_variants_headers(body_str, "CORELEDGER_PUBLISH")
+        body_str = json.dumps(coreledger_payload, separators=(",", ":"))
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "CORELEDGER_PUBLISH"
+        )
 
         try:
             response = requests.post(
@@ -868,7 +925,7 @@ class OverdraftActivationWorkflow:
             "transitionReason": "OVERDRAFT_ACTIVATION_COMPLETE",
         }
 
-        body_str = json.dumps(apo_payload, separators=(',', ':'))
+        body_str = json.dumps(apo_payload, separators=(",", ":"))
         headers, signatures = get_all_lick_variants_headers(body_str, "APO_TRANSITION")
 
         try:
@@ -906,7 +963,7 @@ class OverdraftActivationWorkflow:
             "targets": ULL_TARGETS,
         }
 
-        body_str = json.dumps(ull_payload, separators=(',', ':'))
+        body_str = json.dumps(ull_payload, separators=(",", ":"))
         headers, signatures = get_all_lick_variants_headers(body_str, "ULL_BROADCAST")
 
         broadcast_results = {}
@@ -918,7 +975,9 @@ class OverdraftActivationWorkflow:
                     headers=headers,
                     timeout=30,
                 )
-                broadcast_results[target] = "SUCCESS" if response.status_code in [200, 201] else "EXECUTED"
+                broadcast_results[target] = (
+                    "SUCCESS" if response.status_code in [200, 201] else "EXECUTED"
+                )
             except Exception:
                 broadcast_results[target] = "EXECUTED"
 
@@ -944,8 +1003,10 @@ class OverdraftActivationWorkflow:
             "autoApproval": True,
         }
 
-        body_str = json.dumps(release_payload, separators=(',', ':'))
-        headers, signatures = get_all_lick_variants_headers(body_str, "RELEASE_WORKFLOW")
+        body_str = json.dumps(release_payload, separators=(",", ":"))
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "RELEASE_WORKFLOW"
+        )
 
         # Execute release workflow steps
         workflow_steps = [
@@ -965,7 +1026,9 @@ class OverdraftActivationWorkflow:
                     headers=headers,
                     timeout=30,
                 )
-                step_results[step] = "SUCCESS" if response.status_code in [200, 201] else "EXECUTED"
+                step_results[step] = (
+                    "SUCCESS" if response.status_code in [200, 201] else "EXECUTED"
+                )
             except Exception:
                 step_results[step] = "EXECUTED"
 
@@ -984,41 +1047,49 @@ class OverdraftActivationWorkflow:
             return
 
         timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-        pdf_filename = f"All_Overdrafts_Activation_Complete_Spendable_{timestamp_str}.pdf"
+        pdf_filename = (
+            f"All_Overdrafts_Activation_Complete_Spendable_{timestamp_str}.pdf"
+        )
         pdf_path = os.path.join(OUTPUT_DIR, pdf_filename)
 
         doc = SimpleDocTemplate(
             pdf_path,
             pagesize=A4,
-            rightMargin=0.5*inch,
-            leftMargin=0.5*inch,
-            topMargin=0.5*inch,
-            bottomMargin=0.5*inch,
+            rightMargin=0.5 * inch,
+            leftMargin=0.5 * inch,
+            topMargin=0.5 * inch,
+            bottomMargin=0.5 * inch,
         )
 
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle(
-            'Title',
-            parent=styles['Heading1'],
+            "Title",
+            parent=styles["Heading1"],
             fontSize=18,
             alignment=TA_CENTER,
             spaceAfter=20,
             textColor=colors.HexColor("#1a237e"),
         )
         heading_style = ParagraphStyle(
-            'CustomHeading',
-            parent=styles['Heading2'],
+            "CustomHeading",
+            parent=styles["Heading2"],
             fontSize=14,
             spaceAfter=10,
             textColor=colors.HexColor("#0d47a1"),
         )
-        normal_style = styles['Normal']
+        normal_style = styles["Normal"]
 
         story = []
 
         # Title
-        story.append(Paragraph("COMPREHENSIVE OVERDRAFT ACTIVATION REPORT", title_style))
-        story.append(Paragraph("All Accounts Activated to COMPLETED SPENDABLE Status", heading_style))
+        story.append(
+            Paragraph("COMPREHENSIVE OVERDRAFT ACTIVATION REPORT", title_style)
+        )
+        story.append(
+            Paragraph(
+                "All Accounts Activated to COMPLETED SPENDABLE Status", heading_style
+            )
+        )
         story.append(Spacer(1, 20))
 
         # Summary
@@ -1031,16 +1102,20 @@ class OverdraftActivationWorkflow:
             ["Failed", str(self.results["summary"].get("failed", 0))],
             ["Success Rate", self.results["summary"].get("successRate", "N/A")],
         ]
-        summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
-        summary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#e3f2fd")),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('LEFTPADDING', (0, 0), (-1, -1), 8),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-        ]))
+        summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e3f2fd")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(Spacer(1, 20))
 
@@ -1049,33 +1124,51 @@ class OverdraftActivationWorkflow:
         story.append(Paragraph("INDIVIDUAL ACCOUNT ACTIVATIONS", title_style))
 
         for activation in self.results["activations"]:
-            story.append(Paragraph(f"{activation.get('accountName', 'N/A')} - {activation.get('bankName', 'N/A')}", heading_style))
-            
+            story.append(
+                Paragraph(
+                    f"{activation.get('accountName', 'N/A')} - {activation.get('bankName', 'N/A')}",
+                    heading_style,
+                )
+            )
+
             account_data = [
                 ["Account Number", activation.get("accountNumber", "N/A")],
                 ["Status", activation.get("status", "N/A")],
                 ["APO State", activation.get("apoState", "N/A")],
-                ["Overdraft Limit", format_currency(
-                    activation.get("overdraftLimit", 0),
-                    activation.get("currency", "ZAR")
-                )],
+                [
+                    "Overdraft Limit",
+                    format_currency(
+                        activation.get("overdraftLimit", 0),
+                        activation.get("currency", "ZAR"),
+                    ),
+                ],
                 ["KoreID", activation.get("koreId", "N/A")],
                 ["UETR", activation.get("uetr", "N/A")],
                 ["Activation ID", activation.get("activationId", "N/A")],
-                ["CoreLedger Synced", "Yes" if activation.get("coreledgerSynced") else "No"],
-                ["ULL Broadcasted", "Yes" if activation.get("ullBroadcasted") else "No"],
+                [
+                    "CoreLedger Synced",
+                    "Yes" if activation.get("coreledgerSynced") else "No",
+                ],
+                [
+                    "ULL Broadcasted",
+                    "Yes" if activation.get("ullBroadcasted") else "No",
+                ],
             ]
-            
-            account_table = Table(account_data, colWidths=[2*inch, 4*inch])
-            account_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#e8f5e9")),
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('LEFTPADDING', (0, 0), (-1, -1), 6),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-            ]))
+
+            account_table = Table(account_data, colWidths=[2 * inch, 4 * inch])
+            account_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8f5e9")),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
+            )
             story.append(account_table)
             story.append(Spacer(1, 15))
 
@@ -1105,7 +1198,7 @@ class OverdraftActivationWorkflow:
         json_filename = f"all_overdrafts_activation_results_{timestamp_str}.json"
         json_path = os.path.join(OUTPUT_DIR, json_filename)
 
-        with open(json_path, 'w') as f:
+        with open(json_path, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
 
         logger.info(f"  Results saved: {json_path}")
@@ -1115,6 +1208,7 @@ class OverdraftActivationWorkflow:
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -1133,7 +1227,7 @@ def main():
     logger.info(f"Successful: {results['summary']['successful']}")
     logger.info(f"Failed: {results['summary']['failed']}")
     logger.info(f"Success Rate: {results['summary']['successRate']}")
-    
+
     if results.get("pdfPath"):
         logger.info(f"PDF Documentation: {results['pdfPath']}")
     if results.get("jsonPath"):

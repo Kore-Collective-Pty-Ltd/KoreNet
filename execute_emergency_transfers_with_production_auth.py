@@ -50,6 +50,8 @@ def generate_production_jwt_token() -> str:
 def generate_lick_signature(body: str, timestamp: str) -> str:
     """Generate LICK HMAC signature for authentication"""
     hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not hmac_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     if isinstance(hmac_key, str):
         key_bytes = hmac_key.encode("utf-8")

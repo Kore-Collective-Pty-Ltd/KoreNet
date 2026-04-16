@@ -93,6 +93,8 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 def fetch_azure_lick_hmac_key():
     """Fetch LICK HMAC key from Azure Key Vault or environment"""
     env_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not env_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if env_key:
         print(f"✅ Using LICK HMAC key from environment variable")
         try:

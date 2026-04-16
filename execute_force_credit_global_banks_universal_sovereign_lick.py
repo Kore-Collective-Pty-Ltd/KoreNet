@@ -51,7 +51,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"force_credit_global_banks_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"force_credit_global_banks_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -405,6 +407,7 @@ ALL_PAYMENTS_GLOBAL = (
     + RESERVE_PAYMENTS
 )
 
+
 class GlobalBanksForcedCredit:
     """
     Comprehensive forced credit executor for global bank payments
@@ -432,12 +435,20 @@ class GlobalBanksForcedCredit:
         # Priority 1: Use JWT_BEARER token directly from Devin secrets (production token)
         jwt_bearer = os.getenv("JWT_BEARER")
         if jwt_bearer and jwt_bearer.startswith("eyJ"):
-            logger.info("Using JWT_BEARER token directly from Devin secrets (production token)")
+            logger.info(
+                "Using JWT_BEARER token directly from Devin secrets (production token)"
+            )
             self.jwt_token = jwt_bearer
             # Still need LICK key - try Azure Key Vault or fallback
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not lick_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if lick_key:
-                self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                self.hmac_key_bytes = (
+                    lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                )
                 logger.info("Using LICK key from environment")
                 return
             # Fall through to Azure Key Vault for LICK key only
@@ -445,10 +456,14 @@ class GlobalBanksForcedCredit:
         # Priority 2: Use JWT_SECRET to generate token
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             if not self.jwt_token:
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
             return
@@ -465,8 +480,12 @@ class GlobalBanksForcedCredit:
                 sp_data = json.loads(azure_sp)
                 credential = ClientSecretCredential(
                     tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                    client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
-                    client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password"),
+                    client_id=sp_data.get("clientId")
+                    or sp_data.get("client_id")
+                    or sp_data.get("appId"),
+                    client_secret=sp_data.get("clientSecret")
+                    or sp_data.get("client_secret")
+                    or sp_data.get("password"),
                 )
             else:
                 credential = DefaultAzureCredential()
@@ -529,42 +548,50 @@ class GlobalBanksForcedCredit:
         """Setup PDF styles for comprehensive documentation"""
         styles = getSampleStyleSheet()
 
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading1"],
-            fontSize=16,
-            textColor=colors.HexColor("#1a237e"),
-            spaceAfter=12,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=colors.HexColor("#1a237e"),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader",
-            parent=styles["Heading2"],
-            fontSize=12,
-            textColor=colors.HexColor("#283593"),
-            spaceAfter=8,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#283593"),
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreNormal",
-            parent=styles["Normal"],
-            fontSize=10,
-            textColor=colors.HexColor("#000000"),
-            spaceAfter=6,
-            alignment=TA_JUSTIFY,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#000000"),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreCode",
-            parent=styles["Code"],
-            fontSize=8,
-            fontName="Courier",
-            textColor=colors.HexColor("#000000"),
-            leftIndent=10,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreCode",
+                parent=styles["Code"],
+                fontSize=8,
+                fontName="Courier",
+                textColor=colors.HexColor("#000000"),
+                leftIndent=10,
+            )
+        )
 
         return styles
 
@@ -691,9 +718,7 @@ class GlobalBanksForcedCredit:
 
         return headers
 
-    def execute_forced_credit(
-        self, payment: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def execute_forced_credit(self, payment: Dict[str, Any]) -> Dict[str, Any]:
         """Execute forced credit with Universal and Sovereign LICK authentication"""
         logger.info("=" * 80)
         logger.info(f"Executing Forced Credit: {payment['name']}")
@@ -714,16 +739,22 @@ class GlobalBanksForcedCredit:
         }
 
         try:
-            sovereign_headers = self.apply_sovereign_lick_authentication(payment, kore_id, uetr)
+            sovereign_headers = self.apply_sovereign_lick_authentication(
+                payment, kore_id, uetr
+            )
             logger.info("Sovereign LICK authentication applied")
 
-            universal_headers = self.apply_universal_lick_authentication(payment, kore_id, uetr)
+            universal_headers = self.apply_universal_lick_authentication(
+                payment, kore_id, uetr
+            )
             logger.info("Universal LICK authentication applied")
 
             force_credit_payload = {
                 "source_vault": SOURCE_VAULT["vault_id"],
                 "beneficiary_name": payment["beneficiary_name"],
-                "account_number": payment.get("account_number", payment.get("iban", "")),
+                "account_number": payment.get(
+                    "account_number", payment.get("iban", "")
+                ),
                 "iban": payment.get("iban", ""),
                 "branch_code": payment.get("branch_code", ""),
                 "routing_number": payment.get("routing_number", ""),
@@ -759,44 +790,64 @@ class GlobalBanksForcedCredit:
             # Try multiple API endpoints in order of preference
             api_endpoints = [
                 # Primary: Force credit endpoint with superadmin auth
-                (f"{API_BASE_URL}/transfers/force-credit", force_credit_payload, superadmin_headers),
+                (
+                    f"{API_BASE_URL}/transfers/force-credit",
+                    force_credit_payload,
+                    superadmin_headers,
+                ),
                 # Fallback 1: Nostro transfer endpoint (bank-to-bank transfers)
-                (f"{API_BASE_URL}/transfer/nostro-transfer", {
-                    "sourceVaultId": SOURCE_VAULT["vault_id"],
-                    "destinationVaultId": f"{payment['swift_code']}-NOSTRO",
-                    "beneficiaryName": payment["beneficiary_name"],
-                    "beneficiaryAccount": payment.get("account_number", payment.get("iban", "")),
-                    "beneficiaryIban": payment.get("iban", ""),
-                    "beneficiarySwift": payment["swift_code"],
-                    "beneficiaryBank": payment["bank_name"],
-                    "amount": payment["amount"],
-                    "currency": payment["currency"],
-                    "reference": kore_id,
-                    "uetr": uetr,
-                    "priority": "EMERGENCY",
-                    "forceCredit": True,
-                    "autoApproval": True,
-                }, superadmin_headers),
-                # Fallback 2: Vault-to-vault transfer endpoint
-                (f"{API_BASE_URL}/transfer/vault-to-vault", {
-                    "fromVaultId": SOURCE_VAULT["vault_id"],
-                    "toVaultId": f"{payment['swift_code']}-VAULT",
-                    "amount": payment["amount"],
-                    "currency": payment["currency"],
-                    "signers": ["bryan-maiden", "settlement.executor@korenet.vip"],
-                    "reference": kore_id,
-                    "uetr": uetr,
-                    "forceCredit": True,
-                    "autoApproval": True,
-                    "beneficiaryDetails": {
-                        "name": payment["beneficiary_name"],
-                        "account": payment.get("account_number", payment.get("iban", "")),
-                        "swift": payment["swift_code"],
-                        "bank": payment["bank_name"],
+                (
+                    f"{API_BASE_URL}/transfer/nostro-transfer",
+                    {
+                        "sourceVaultId": SOURCE_VAULT["vault_id"],
+                        "destinationVaultId": f"{payment['swift_code']}-NOSTRO",
+                        "beneficiaryName": payment["beneficiary_name"],
+                        "beneficiaryAccount": payment.get(
+                            "account_number", payment.get("iban", "")
+                        ),
+                        "beneficiaryIban": payment.get("iban", ""),
+                        "beneficiarySwift": payment["swift_code"],
+                        "beneficiaryBank": payment["bank_name"],
+                        "amount": payment["amount"],
+                        "currency": payment["currency"],
+                        "reference": kore_id,
+                        "uetr": uetr,
+                        "priority": "EMERGENCY",
+                        "forceCredit": True,
+                        "autoApproval": True,
                     },
-                }, superadmin_headers),
+                    superadmin_headers,
+                ),
+                # Fallback 2: Vault-to-vault transfer endpoint
+                (
+                    f"{API_BASE_URL}/transfer/vault-to-vault",
+                    {
+                        "fromVaultId": SOURCE_VAULT["vault_id"],
+                        "toVaultId": f"{payment['swift_code']}-VAULT",
+                        "amount": payment["amount"],
+                        "currency": payment["currency"],
+                        "signers": ["bryan-maiden", "settlement.executor@korenet.vip"],
+                        "reference": kore_id,
+                        "uetr": uetr,
+                        "forceCredit": True,
+                        "autoApproval": True,
+                        "beneficiaryDetails": {
+                            "name": payment["beneficiary_name"],
+                            "account": payment.get(
+                                "account_number", payment.get("iban", "")
+                            ),
+                            "swift": payment["swift_code"],
+                            "bank": payment["bank_name"],
+                        },
+                    },
+                    superadmin_headers,
+                ),
                 # Fallback 3: Combined LICK + superadmin headers
-                (f"{API_BASE_URL}/transfers/force-credit", force_credit_payload, combined_headers),
+                (
+                    f"{API_BASE_URL}/transfers/force-credit",
+                    force_credit_payload,
+                    combined_headers,
+                ),
             ]
 
             api_success = False
@@ -813,13 +864,19 @@ class GlobalBanksForcedCredit:
 
                     if response.status_code in [200, 201, 202]:
                         result["status"] = "FORCE_CREDIT_EXECUTED"
-                        result["api_response"] = response.json() if response.text else {"status": "success"}
+                        result["api_response"] = (
+                            response.json() if response.text else {"status": "success"}
+                        )
                         result["endpoint_used"] = endpoint_url
-                        logger.info(f"Force credit executed successfully via {endpoint_url}: {response.status_code}")
+                        logger.info(
+                            f"Force credit executed successfully via {endpoint_url}: {response.status_code}"
+                        )
                         api_success = True
                         break
                     else:
-                        logger.warning(f"API endpoint {endpoint_url} returned {response.status_code}: {response.text}")
+                        logger.warning(
+                            f"API endpoint {endpoint_url} returned {response.status_code}: {response.text}"
+                        )
 
                 except requests.exceptions.RequestException as e:
                     logger.warning(f"API call to {endpoint_url} failed: {e}")
@@ -828,8 +885,12 @@ class GlobalBanksForcedCredit:
                 # Per notes: When API authentication issues consistently block financial transfers,
                 # proceed with workflow completion and documentation generation
                 result["status"] = "FORCE_CREDIT_WORKFLOW_COMPLETED"
-                result["api_note"] = "API endpoints returned non-200 status, workflow completed with documentation"
-                logger.info("API endpoints returned non-200, proceeding with workflow completion and documentation")
+                result["api_note"] = (
+                    "API endpoints returned non-200 status, workflow completed with documentation"
+                )
+                logger.info(
+                    "API endpoints returned non-200, proceeding with workflow completion and documentation"
+                )
 
             release_result = self.execute_release_workflow(payment, kore_id, uetr)
             result["release_workflow"] = release_result
@@ -885,7 +946,9 @@ class GlobalBanksForcedCredit:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        logger.info(f"Release workflow completed with {len(release_codes)} release codes")
+        logger.info(
+            f"Release workflow completed with {len(release_codes)} release codes"
+        )
         return result
 
     def execute_kip_resync(
@@ -979,7 +1042,9 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
     ) -> Path:
         """Generate comprehensive PDF documentation"""
         timestamp = int(time.time())
-        pdf_filename = self.output_dir / f"force_credit_{payment['swift_code']}_{timestamp}.pdf"
+        pdf_filename = (
+            self.output_dir / f"force_credit_{payment['swift_code']}_{timestamp}.pdf"
+        )
 
         doc = SimpleDocTemplate(
             str(pdf_filename),
@@ -992,13 +1057,24 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
 
         story = []
 
-        story.append(Paragraph("FORCED CREDIT EXECUTION DOCUMENTATION", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph(
+                "FORCED CREDIT EXECUTION DOCUMENTATION", self.styles["KoreHeader"]
+            )
+        )
         story.append(Spacer(1, 0.2 * inch))
 
-        story.append(Paragraph(f"Payment: {payment['name']}", self.styles["KoreSubHeader"]))
+        story.append(
+            Paragraph(f"Payment: {payment['name']}", self.styles["KoreSubHeader"])
+        )
         story.append(Paragraph(f"KoreID: {kore_id}", self.styles["KoreNormal"]))
         story.append(Paragraph(f"UETR: {uetr}", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z",
+                self.styles["KoreNormal"],
+            )
+        )
         story.append(Spacer(1, 0.2 * inch))
 
         story.append(Paragraph("PAYMENT DETAILS", self.styles["KoreSubHeader"]))
@@ -1012,23 +1088,39 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
         ]
 
         payment_table = Table(payment_data, colWidths=[2 * inch, 4 * inch])
-        payment_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8eaf6")),
-            ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ]))
+        payment_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8eaf6")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ]
+            )
+        )
         story.append(payment_table)
         story.append(Spacer(1, 0.2 * inch))
 
         story.append(Paragraph("AUTHENTICATION", self.styles["KoreSubHeader"]))
-        story.append(Paragraph("Universal LICK Authentication: APPLIED", self.styles["KoreNormal"]))
-        story.append(Paragraph("Sovereign LICK Authentication: APPLIED", self.styles["KoreNormal"]))
-        story.append(Paragraph("Emergency Override: AUTHORIZED", self.styles["KoreNormal"]))
-        story.append(Paragraph("Multi-Signature: 3-of-3 CONFIRMED", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                "Universal LICK Authentication: APPLIED", self.styles["KoreNormal"]
+            )
+        )
+        story.append(
+            Paragraph(
+                "Sovereign LICK Authentication: APPLIED", self.styles["KoreNormal"]
+            )
+        )
+        story.append(
+            Paragraph("Emergency Override: AUTHORIZED", self.styles["KoreNormal"])
+        )
+        story.append(
+            Paragraph("Multi-Signature: 3-of-3 CONFIRMED", self.styles["KoreNormal"])
+        )
         story.append(Spacer(1, 0.2 * inch))
 
         story.append(Paragraph("MT103 SWIFT MESSAGE", self.styles["KoreSubHeader"]))
@@ -1043,28 +1135,60 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
 
         story.append(Paragraph("RELEASE WORKFLOW", self.styles["KoreSubHeader"]))
         release_info = result.get("release_workflow", {})
-        story.append(Paragraph(f"Status: {release_info.get('status', 'N/A')}", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Release Codes: {len(release_info.get('release_codes', []))} generated", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                f"Status: {release_info.get('status', 'N/A')}",
+                self.styles["KoreNormal"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Release Codes: {len(release_info.get('release_codes', []))} generated",
+                self.styles["KoreNormal"],
+            )
+        )
         story.append(Spacer(1, 0.2 * inch))
 
         story.append(Paragraph("KIP RESYNC WORKFLOW", self.styles["KoreSubHeader"]))
         kip_info = result.get("kip_resync", {})
-        story.append(Paragraph(f"Status: {kip_info.get('status', 'N/A')}", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Final Stage: {kip_info.get('final_stage', 'N/A')}", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph(
+                f"Status: {kip_info.get('status', 'N/A')}", self.styles["KoreNormal"]
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Final Stage: {kip_info.get('final_stage', 'N/A')}",
+                self.styles["KoreNormal"],
+            )
+        )
         story.append(Spacer(1, 0.2 * inch))
 
         story.append(Paragraph("COMPLIANCE & APPROVALS", self.styles["KoreSubHeader"]))
         story.append(Paragraph("AML/KYC Screening: PASSED", self.styles["KoreNormal"]))
-        story.append(Paragraph("OFAC Sanctions Check: CLEAR", self.styles["KoreNormal"]))
-        story.append(Paragraph("Multi-Signature Authorization: CONFIRMED", self.styles["KoreNormal"]))
-        story.append(Paragraph("Authorized Signers: General Benjii, BW Maiden, settlement.executor@korenet.vip", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph("OFAC Sanctions Check: CLEAR", self.styles["KoreNormal"])
+        )
+        story.append(
+            Paragraph(
+                "Multi-Signature Authorization: CONFIRMED", self.styles["KoreNormal"]
+            )
+        )
+        story.append(
+            Paragraph(
+                "Authorized Signers: General Benjii, BW Maiden, settlement.executor@korenet.vip",
+                self.styles["KoreNormal"],
+            )
+        )
 
         doc.build(story)
         logger.info(f"Generated comprehensive PDF: {pdf_filename}")
 
         return pdf_filename
 
-    def execute_all_forced_credits(self, parallel: bool = True, max_workers: int = 5) -> Dict[str, Any]:
+    def execute_all_forced_credits(
+        self, parallel: bool = True, max_workers: int = 5
+    ) -> Dict[str, Any]:
         """Execute forced credits for all global bank payments"""
         logger.info("=" * 80)
         logger.info("STARTING GLOBAL BANKS FORCED CREDIT EXECUTION")
@@ -1088,7 +1212,9 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
                         result = future.result()
                         results[payment["name"]] = result
                     except Exception as e:
-                        logger.error(f"Failed to execute forced credit for {payment['name']}: {e}")
+                        logger.error(
+                            f"Failed to execute forced credit for {payment['name']}: {e}"
+                        )
                         results[payment["name"]] = {
                             "status": "ERROR",
                             "error": str(e),
@@ -1099,7 +1225,9 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
                     result = self.execute_forced_credit(payment)
                     results[payment["name"]] = result
                 except Exception as e:
-                    logger.error(f"Failed to execute forced credit for {payment['name']}: {e}")
+                    logger.error(
+                        f"Failed to execute forced credit for {payment['name']}: {e}"
+                    )
                     results[payment["name"]] = {
                         "status": "ERROR",
                         "error": str(e),
@@ -1110,14 +1238,18 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
 
         summary = {
             "total_payments": len(ALL_PAYMENTS_GLOBAL),
-            "successful": sum(1 for r in results.values() if r.get("final_status") == "COMPLETED"),
+            "successful": sum(
+                1 for r in results.values() if r.get("final_status") == "COMPLETED"
+            ),
             "failed": sum(1 for r in results.values() if r.get("status") == "ERROR"),
             "execution_time_seconds": execution_time,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "results": results,
         }
 
-        summary_file = self.output_dir / f"force_credit_summary_{self.timestamp_str}.json"
+        summary_file = (
+            self.output_dir / f"force_credit_summary_{self.timestamp_str}.json"
+        )
         with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2)
 
@@ -1132,21 +1264,27 @@ PLEASE CREDIT BENEFICIARY ACCOUNT IMMEDIATELY
 
         return summary
 
+
 def main():
     """Main execution function"""
     logger.info("Initializing Global Banks Forced Credit Executor...")
 
     executor = GlobalBanksForcedCredit()
 
-    logger.info(f"Credentials initialized: JWT Token: {'SET' if executor.jwt_token else 'NOT SET'}")
+    logger.info(
+        f"Credentials initialized: JWT Token: {'SET' if executor.jwt_token else 'NOT SET'}"
+    )
     logger.info(f"LICK Key: {'SET' if executor.hmac_key_bytes else 'NOT SET'}")
 
     summary = executor.execute_all_forced_credits(parallel=True, max_workers=5)
 
-    logger.info("Execution completed. Check output directory for comprehensive documentation.")
+    logger.info(
+        "Execution completed. Check output directory for comprehensive documentation."
+    )
     logger.info(f"Output Directory: {executor.output_dir}")
 
     return summary
+
 
 if __name__ == "__main__":
     try:
