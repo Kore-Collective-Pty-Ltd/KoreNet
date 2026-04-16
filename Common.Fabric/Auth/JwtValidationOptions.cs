@@ -22,11 +22,6 @@ namespace Common.Fabric.Auth
         public const string DefaultSecretKey = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
 
         /// <summary>
-        /// Creates TokenValidationParameters with proper HMAC-SHA256 validation.
-        /// Secret resolution: env vars → IConfiguration → DefaultSecretKey.
-        /// Key bytes derived via GetKeyBytes (UTF-8 default, opt-in base64: prefix).
-        /// </summary>
-        /// <summary>
         /// Resolves the JWT secret from environment variables, configuration, or default.
         /// Resolution order: KORENET_JWT_SECRET → JWT__SecretKey → JwtValidation__SecretKey
         /// → JWT_SECRET → JWT_SECRET_KEY → options.SecretKey → DefaultSecretKey.
@@ -44,6 +39,11 @@ namespace Common.Fabric.Auth
                    ?? DefaultSecretKey;
         }
 
+        /// <summary>
+        /// Creates TokenValidationParameters with proper HMAC-SHA256 validation.
+        /// Secret resolution: env vars → IConfiguration → DefaultSecretKey.
+        /// Key bytes derived via GetKeyBytes (UTF-8 default, opt-in base64: prefix).
+        /// </summary>
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions? options = null)
         {
             var secret = ResolveSecret(options);
