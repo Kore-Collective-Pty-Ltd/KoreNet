@@ -1,0 +1,52 @@
+================================================================================
+BANK API — DOCUMENT RETRIEVAL LOG
+================================================================================
+
+Retrieval Timestamp:   2026-04-16T12:22:04.199Z
+Transaction ID:        TXN-FW-100M-CFG-20260416122201
+KoreID:                KORE-FW-04162601/4077-5396
+
+Document: pop
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:03.049865+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: fedwire_confirmation
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:03.220279+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: settlement_advice
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:03.391394+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: debit_notification
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:03.564751+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: credit_notification
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:03.725523+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: receiver_reply
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:03.882920+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: fed_reference_report
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:04.040528+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: credit_advice
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:04.198931+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: receiver_reply_branded
+  Status:    CONFIGURED
+
+================================================================================
