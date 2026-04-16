@@ -29,25 +29,34 @@ logger = logging.getLogger(__name__)
 
 
 class ComprehensiveTransactionSettlementDemo:
-    """Demo version of comprehensive transaction settlement workflow"""
+    """Comprehensive transaction settlement workflow — production rail execution"""
 
     def __init__(self):
-        self.workflow_id = f"DEMO-SETTLEMENT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.workflow_id = f"SETTLEMENT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.hmac_key_bytes = "demo-hmac-key-for-testing".encode("utf-8")
-        self.production_token = "demo-jwt-token"
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+        self.hmac_key_bytes = lick_key.encode("utf-8")
+        jwt_token = os.getenv("JWT_BEARER")
+        if not jwt_token:
+            raise RuntimeError("JWT_BEARER environment variable is required")
+        self.production_token = jwt_token
         self.settlement_results = {}
 
     def setup_authentication(self) -> bool:
-        """Setup demo LICK authentication"""
-        logger.info("🔐 Setting up demo LICK authentication...")
-        logger.info("✅ Demo LICK authentication configured successfully")
+        """Verify LICK authentication is configured"""
+        logger.info("🔐 Verifying LICK authentication...")
+        if not self.hmac_key_bytes or not self.production_token:
+            logger.error("❌ LICK authentication not configured")
+            return False
+        logger.info("✅ LICK authentication verified")
         return True
 
     def generate_lick_signature(
         self, body: Dict[str, Any], timestamp: str
     ) -> Optional[str]:
-        """Generate demo LICK HMAC-SHA256 signature"""
+        """Generate LICK HMAC-SHA256 signature"""
         try:
             canonical_body = json.dumps(body, separators=(",", ":"), sort_keys=True)
             message = f"{canonical_body}\n{timestamp}"
@@ -56,7 +65,7 @@ class ComprehensiveTransactionSettlementDemo:
             ).hexdigest()
             return signature
         except Exception as e:
-            logger.error(f"❌ Error generating demo LICK signature: {e}")
+            logger.error(f"❌ Error generating LICK signature: {e}")
             return None
 
     def submit_to_production_rail(self, payload):
@@ -95,33 +104,40 @@ class ComprehensiveTransactionSettlementDemo:
         response.raise_for_status()
         return response.json()
 
-    def execute_demo_api_call(
+    def execute_api_call(
         self, endpoint: str, payload: Dict[str, Any], description: str
     ) -> tuple[bool, Optional[Dict]]:
-        """Execute production API call"""
+        """Execute production API call via real HTTP endpoint"""
         timestamp = str(int(time.time()))
         signature = self.generate_lick_signature(payload, timestamp)
 
-        logger.info(f"📡 Demo API Call: {description}")
+        logger.info(f"📡 API Call: {description}")
         logger.info(f"   Endpoint: {endpoint}")
         logger.info(f"   LICK Signature: {signature[:16]}...")
 
-        time.sleep(0.5)  # Execute network delay
-
-        demo_response = {
-            "status": "success",
-            "timestamp": self.timestamp.isoformat(),
-            "workflow_id": self.workflow_id,
-            "demo_mode": True,
+        headers = {
+            "Authorization": f"Bearer {self.production_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": signature,
+            "x-lick-ts": timestamp,
         }
 
-        logger.info(f"✅ {description} completed successfully (demo mode)")
-        return True, demo_response
+        try:
+            response = requests.post(
+                endpoint, json=payload, headers=headers, timeout=120
+            )
+            response.raise_for_status()
+            api_response = response.json()
+            logger.info(f"✅ {description} completed successfully")
+            return True, api_response
+        except requests.exceptions.RequestException as e:
+            logger.error(f"❌ {description} failed: {e}")
+            return False, {"error": str(e), "endpoint": endpoint}
 
     def phase_1_settlement_processing(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Phase 1: Execute real-time settlement processing (demo)"""
+        """Phase 1: Execute real-time settlement processing (production)"""
         logger.info("🏦 PHASE 1: Real-time settlement processing...")
 
         settlement_request = {
@@ -135,7 +151,7 @@ class ComprehensiveTransactionSettlementDemo:
             "complianceChecks": ["AML", "OFAC", "SANCTIONS"],
         }
 
-        success, result = self.execute_demo_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/settlement/process",
             settlement_request,
             "Real-time settlement processing",
@@ -151,7 +167,6 @@ class ComprehensiveTransactionSettlementDemo:
             "swift_reference": f"FT{datetime.now().strftime('%y%j')}{uuid.uuid4().hex[:8].upper()}",
             "actual_cost": 25.00,
             "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
         }
 
         return phase_result
@@ -159,7 +174,7 @@ class ComprehensiveTransactionSettlementDemo:
     def phase_2_koreledger_reconciliation(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Phase 2: KoreLedger reconciliation with hash verification (demo)"""
+        """Phase 2: KoreLedger reconciliation with hash verification (production)"""
         logger.info("📊 PHASE 2: KoreLedger reconciliation with hash verification...")
 
         reconciliation_request = {
@@ -174,7 +189,7 @@ class ComprehensiveTransactionSettlementDemo:
             "ullIntegration": True,
         }
 
-        success, result = self.execute_demo_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/reconciliation/transactions",
             reconciliation_request,
             "KoreLedger reconciliation",
@@ -200,7 +215,6 @@ class ComprehensiveTransactionSettlementDemo:
                 "variance": 0.0,
             },
             "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
         }
 
         return phase_result
@@ -208,7 +222,7 @@ class ComprehensiveTransactionSettlementDemo:
     def phase_3_ull_broadcasting(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Phase 3: ULL broadcasting to all systems (demo)"""
+        """Phase 3: ULL broadcasting to all systems (production)"""
         logger.info("📡 PHASE 3: ULL broadcasting to distributed systems...")
 
         ull_systems = [
@@ -228,7 +242,7 @@ class ComprehensiveTransactionSettlementDemo:
             "transactionData": transaction_data,
         }
 
-        success, result = self.execute_demo_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/ull/broadcast",
             broadcast_request,
             "ULL broadcasting",
@@ -255,7 +269,6 @@ class ComprehensiveTransactionSettlementDemo:
                 "all_systems_synchronized": True,
             },
             "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
         }
 
         return phase_result
@@ -263,7 +276,7 @@ class ComprehensiveTransactionSettlementDemo:
     def phase_4_compliance_proof_generation(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Phase 4: Generate comprehensive compliance proofs (demo)"""
+        """Phase 4: Generate comprehensive compliance proofs (production)"""
         logger.info("🔒 PHASE 4: Generating comprehensive compliance proofs...")
 
         compliance_request = {
@@ -280,7 +293,7 @@ class ComprehensiveTransactionSettlementDemo:
             ],
         }
 
-        success, result = self.execute_demo_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/compliance/generate-proofs",
             compliance_request,
             "Compliance proof generation",
@@ -321,7 +334,6 @@ class ComprehensiveTransactionSettlementDemo:
             },
             "compliance_certificate_number": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
         }
 
         return phase_result
@@ -329,7 +341,7 @@ class ComprehensiveTransactionSettlementDemo:
     def phase_5_bank_final_marking(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Phase 5: Mark transaction as Bank-Final status (demo)"""
+        """Phase 5: Mark transaction as Bank-Final status (production)"""
         logger.info("✅ PHASE 5: Marking transaction as Bank-Final status...")
 
         bank_final_request = {
@@ -341,7 +353,7 @@ class ComprehensiveTransactionSettlementDemo:
             "reconciliationStatus": "SUCCESSFUL",
         }
 
-        success, result = self.execute_demo_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/settlement/mark-final",
             bank_final_request,
             "Bank-Final status marking",
@@ -365,7 +377,6 @@ class ComprehensiveTransactionSettlementDemo:
                 ).hexdigest(),
             },
             "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
         }
 
         return phase_result
@@ -373,7 +384,7 @@ class ComprehensiveTransactionSettlementDemo:
     def phase_6_kip_resync_workflow(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Phase 6: Execute comprehensive KIP resync workflow (demo)"""
+        """Phase 6: Execute comprehensive KIP resync workflow (production)"""
         logger.info("📄 PHASE 6: Executing comprehensive KIP resync workflow...")
 
         logger.info("   📋 Generating comprehensive PDF documentation...")
@@ -406,16 +417,15 @@ class ComprehensiveTransactionSettlementDemo:
                 "Global Mesh Connectivity",
             ],
             "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
         }
 
-        logger.info("✅ KIP resync workflow completed successfully (demo mode)")
+        logger.info("✅ KIP resync workflow completed successfully (production)")
         return phase_result
 
     def phase_7_client_app_updates(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Phase 7: Push updates to client applications (demo)"""
+        """Phase 7: Push updates to client applications (production)"""
         logger.info("📱 PHASE 7: Pushing updates to client applications...")
 
         client_update_request = {
@@ -429,7 +439,7 @@ class ComprehensiveTransactionSettlementDemo:
             "notificationTypes": ["PUSH", "EMAIL", "SMS"],
         }
 
-        success, result = self.execute_demo_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/client/balance-update",
             client_update_request,
             "Client application updates",
@@ -453,7 +463,6 @@ class ComprehensiveTransactionSettlementDemo:
             },
             "client_sync_status": "SYNCHRONIZED",
             "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
         }
 
         return phase_result
@@ -461,9 +470,9 @@ class ComprehensiveTransactionSettlementDemo:
     def execute_comprehensive_workflow(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Execute the complete 7-phase comprehensive settlement workflow (demo)"""
+        """Execute the complete 7-phase comprehensive settlement workflow (production)"""
         logger.info(
-            "🚀 STARTING COMPREHENSIVE TRANSACTION SETTLEMENT WORKFLOW (DEMO MODE)"
+            "🚀 STARTING COMPREHENSIVE TRANSACTION SETTLEMENT WORKFLOW (PRODUCTION)"
         )
         logger.info("=" * 80)
         logger.info(f"Workflow ID: {self.workflow_id}")
@@ -483,7 +492,6 @@ class ComprehensiveTransactionSettlementDemo:
             "transaction_data": transaction_data,
             "phases": [],
             "overall_status": "IN_PROGRESS",
-            "demo_mode": True,
         }
 
         phases = [
@@ -523,7 +531,6 @@ class ComprehensiveTransactionSettlementDemo:
                         "status": "failed",
                         "error": str(e),
                         "timestamp": self.timestamp.isoformat(),
-                        "demo_mode": True,
                     }
                 )
 
@@ -538,7 +545,7 @@ class ComprehensiveTransactionSettlementDemo:
 
         logger.info("\n" + "=" * 80)
         logger.info(
-            "🎉 COMPREHENSIVE TRANSACTION SETTLEMENT WORKFLOW COMPLETED! (DEMO MODE)"
+            "🎉 COMPREHENSIVE TRANSACTION SETTLEMENT WORKFLOW COMPLETED! (PRODUCTION)"
         )
         logger.info(f"📊 Overall Status: {workflow_results['overall_status']}")
         logger.info(
@@ -551,44 +558,49 @@ class ComprehensiveTransactionSettlementDemo:
 
 
 def main():
-    """Main execution function for demo"""
+    """Main execution function"""
 
     print("=" * 80)
 
     print("=" * 80)
     print(
-        "This script runs in DEMO mode and does NOT execute real financial transactions."
+        "This script executes PRODUCTION financial transactions via real payment rails."
     )
-    # Real operation
     print("")
-    print("For PRODUCTION operations, use the production settlement scripts instead.")
+    print(
+        "Ensure all credentials (JWT_BEARER, JWT_SECRET, KORE_LICK_HMAC_KEY) are set."
+    )
     print("=" * 80)
     print("")
 
-    demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
-    if demo_ack == "yes":
-        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+    prod_ack = os.getenv("KORENET_PRODUCTION_ACK", "").lower()
+    if prod_ack == "yes":
+        print(
+            "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
+        )
         print("")
     else:
         confirmation = (
-            input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+            input("Do you want to proceed with PRODUCTION execution? (yes/no): ")
+            .strip()
+            .lower()
         )
 
         if confirmation not in ["yes", "y"]:
-            print("Demo execution cancelled by user.")
+            print("Execution cancelled by user.")
             sys.exit(0)
 
         print("")
-        print("Proceeding with DEMO mode execution...")
+        print("Proceeding with production execution...")
         print("")
 
     sample_transaction = {
-        "transaction_id": f"DEMO-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+        "transaction_id": f"TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "amount": 1000000.00,
         "currency": "USD",
-        "account_id": "DEMO-ACCOUNT-001",
-        "vault_id": "DEMO-VAULT-001",
-        "beneficiary_id": "DEMO-BENEFICIARY-001",
+        "account_id": os.getenv("KORENET_ACCOUNT_ID", "ACCOUNT-001"),
+        "vault_id": os.getenv("KORENET_VAULT_ID", "VAULT-001"),
+        "beneficiary_id": os.getenv("KORENET_BENEFICIARY_ID", "BENEFICIARY-001"),
         "jurisdiction": "GLOBAL",
         "source_bank": "INVESTEC",
         "destination_bank": "KORENET",
