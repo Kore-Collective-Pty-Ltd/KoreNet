@@ -96,7 +96,7 @@ class LICKSignatureGenerator:
     ]
 
     def __init__(self):
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", "kore-sovereign-lick-key-2024")
+        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
         self.signatures = {}
 
     def generate_signature(
@@ -206,7 +206,7 @@ class LepusMineralsFNBTransferWorkflow:
 
     def generate_lick_signature(self, payload: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "kore-sovereign-lick-key-2024")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
         canonical_string = f"{payload}\n{timestamp}"
         signature = hmac.new(
             lick_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256

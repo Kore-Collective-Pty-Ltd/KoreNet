@@ -25,7 +25,7 @@ class BMaidenWiseAPIWorkflow:
     def __init__(self):
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default_lick_key")
+        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
 

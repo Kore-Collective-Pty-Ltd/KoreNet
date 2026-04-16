@@ -266,7 +266,7 @@ class AccessInstitutionalVaultCreator:
 
     def _get_lick_hmac_key(self) -> str:
         """Get LICK HMAC key from environment"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "KORE-LICK-SOVEREIGN-KEY-4096")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
         print("[LICK] Using LICK HMAC key for authentication")
         return lick_key
 
