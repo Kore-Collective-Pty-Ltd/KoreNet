@@ -147,10 +147,9 @@ builder.Services.AddHttpClient("KoreNetService", client =>
             return false;
 
         // For *.korenet.cloud: validate cert is the wildcardcloudcert
-        if (cert == null)
+        // The cert parameter is already X509Certificate2 — no wrapping needed (avoids resource leak)
+        if (cert is not System.Security.Cryptography.X509Certificates.X509Certificate2 x509)
             return false;
-
-        var x509 = new System.Security.Cryptography.X509Certificates.X509Certificate2(cert);
 
         // Reject expired certificates
         if (x509.NotAfter < DateTime.UtcNow || x509.NotBefore > DateTime.UtcNow)
