@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 import time
 import uuid
 from datetime import datetime, timezone
@@ -536,6 +535,8 @@ def run_all_orchestrators() -> Dict[str, Any]:
     print(f"  Tiers finalized: {ledger_result['tiers_finalized']}")
     print(f"  Total checks: {ledger_result['total_checks']}")
     print(f"  All passed: {ledger_result['all_checks_passed']}")
+    if not ledger_result["all_checks_passed"]:
+        all_passed = False
     print(
         f"  Epoch certificate: {ledger_result['epoch_certificate']['certificate_id']}"
     )
@@ -621,6 +622,8 @@ def run_all_orchestrators() -> Dict[str, Any]:
     print(f"  Status: {master_result['status']}")
     print(f"  Phases: {master_result['phases_completed']}")
     print(f"  All passed: {master_result['all_passed']}")
+    if not master_result["all_passed"]:
+        all_passed = False
     print(f"  Variants: {len(master_result['variants_applied'])}")
     print(f"  Nostro corrections: {master_result['nostro_corrections']}")
     print(f"  Epoch certificate: {master_result['epoch_certificate']}")
@@ -750,9 +753,14 @@ def run_all_orchestrators() -> Dict[str, Any]:
         "seal_hash": epoch_seal,
         "status": "SEALED",
     }
+    if not all_passed:
+        critical_signals["error_buckets"] = "RED"
     results["critical_signals"] = critical_signals
     results["all_signals_green"] = all(v == "GREEN" for v in critical_signals.values())
-    results["final_status"] = "SOVEREIGN_PRODUCTION_LIVE"
+    results["all_passed"] = all_passed
+    results["final_status"] = (
+        "SOVEREIGN_PRODUCTION_LIVE" if all_passed else "PARTIAL_FAILURE"
+    )
     results["no_stubs"] = True
     results["no_placeholders"] = True
     results["no_simulators"] = True

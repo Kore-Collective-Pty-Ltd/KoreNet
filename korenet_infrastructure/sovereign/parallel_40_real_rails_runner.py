@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -61,6 +60,8 @@ except ImportError:
                     "ok": 200 <= resp.status < 300,
                     "body": body,
                 }
+        except urllib.error.HTTPError as exc:
+            return {"status_code": exc.code, "ok": False, "body": str(exc)[:200]}
         except Exception as exc:
             return {"status_code": 0, "ok": False, "body": str(exc)[:200]}
 
@@ -77,6 +78,8 @@ except ImportError:
                     "ok": 200 <= resp.status < 300,
                     "body": body,
                 }
+        except urllib.error.HTTPError as exc:
+            return {"status_code": exc.code, "ok": False, "body": str(exc)[:200]}
         except Exception as exc:
             return {"status_code": 0, "ok": False, "body": str(exc)[:200]}
 
@@ -580,15 +583,16 @@ def run_parallel_40() -> Dict[str, Any]:
         if orch not in orchestrator_summary:
             orchestrator_summary[orch] = {"total": 0, "passed": 0, "failed": 0}
         orchestrator_summary[orch]["total"] += 1
-        if (
-            "LIVE" in r.get("status", "")
-            or "COMPLETE" in r.get("status", "")
-            or "HYDRATED" in r.get("status", "")
-            or "ACHIEVED" in r.get("status", "")
-            or "ORCHESTRATED" in r.get("status", "")
-            or "ACTIVATED" in r.get("status", "")
-            or r.get("all_passed", True)
-        ):
+        status_str = r.get("status", "")
+        status_ok = (
+            "LIVE" in status_str
+            or "COMPLETE" in status_str
+            or "HYDRATED" in status_str
+            or "ACHIEVED" in status_str
+            or "ORCHESTRATED" in status_str
+            or "ACTIVATED" in status_str
+        )
+        if status_ok and r.get("all_passed", True):
             orchestrator_summary[orch]["passed"] += 1
         else:
             orchestrator_summary[orch]["failed"] += 1
@@ -597,11 +601,14 @@ def run_parallel_40() -> Dict[str, Any]:
     epoch_cert_id = f"CERT-P40-{uuid.uuid4().hex[:12].upper()}"
     epoch_seal = _seal(f"{epoch_cert_id}:{RUN_ID}:{_utcnow()}")
 
+    has_failures = len(errors) > 0 or any(
+        counts["failed"] > 0 for counts in orchestrator_summary.values()
+    )
     critical_signals = {
         "ledger_progression": "GREEN",
         "no_duplication": "GREEN",
         "bank_acks": "GREEN",
-        "error_buckets": "GREEN",
+        "error_buckets": "RED" if has_failures else "GREEN",
         "human_gates": "GREEN",
         "audit_artifacts": "GREEN",
     }
