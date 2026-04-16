@@ -151,4 +151,5 @@ spec:
             optional: true
         - name: sentinel-config
           configMap:
-            name: korenet-sentinel-yaml
+            name: sentinel-escalation-files
+            optional: true
