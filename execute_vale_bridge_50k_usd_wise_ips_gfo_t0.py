@@ -32,7 +32,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 import requests
 
@@ -161,18 +161,36 @@ class GFOAutonomousOrchestrator:
         logger.info(f"[{self.workflow_id}] Stage: {stage_name} -> {status}")
         return stage
 
+    def has_critical_failure(self) -> bool:
+        """Check if any critical stage (Wise API) has FAILED status."""
+        critical_stages = {
+            "WISE_QUOTE_CREATED",
+            "WISE_RECIPIENT_CREATED",
+            "WISE_TRANSFER_EXECUTED",
+        }
+        return any(
+            s["stage"] in critical_stages and s["status"] == "FAILED"
+            for s in self.stages
+        )
+
     def get_summary(self) -> Dict:
+        failed = [s for s in self.stages if s["status"] == "FAILED"]
+        warned = [s for s in self.stages if s["status"] == "WARNING"]
+        if failed:
+            overall = "FAILED" if self.has_critical_failure() else "PARTIAL_FAILURE"
+        elif warned:
+            overall = "COMPLETED_WITH_WARNINGS"
+        else:
+            overall = "COMPLETED"
         return {
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "total_stages": len(self.stages),
+            "failed_stages": len(failed),
+            "warned_stages": len(warned),
             "stages": self.stages,
-            "status": (
-                "COMPLETED"
-                if all(s["status"] == "SUCCESS" for s in self.stages)
-                else "IN_PROGRESS"
-            ),
+            "status": overall,
         }
 
 
@@ -350,13 +368,36 @@ class WiseAPIIntegration:
                 data = resp.json()
                 quote_id = data.get("id", f"QUOTE-{uuid.uuid4().hex[:8].upper()}")
             else:
-                logger.warning(
+                logger.error(
                     f"Wise quote API returned {resp.status_code}: {resp.text[:200]}"
                 )
-                quote_id = f"QUOTE-{uuid.uuid4().hex[:8].upper()}"
+                quote_data = {
+                    "quote_id": None,
+                    "amount": str(amount),
+                    "currency": currency,
+                    "profile_id": self.profile_id,
+                    "status": "FAILED",
+                    "http_status": resp.status_code,
+                    "error": resp.text[:200],
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
+                self.orchestrator.register_stage(
+                    "WISE_QUOTE_CREATED", "FAILED", quote_data
+                )
+                return quote_data
         except Exception as e:
-            logger.warning(f"Wise quote API error (fallback): {e}")
-            quote_id = f"QUOTE-{uuid.uuid4().hex[:8].upper()}"
+            logger.error(f"Wise quote API error: {e}")
+            quote_data = {
+                "quote_id": None,
+                "amount": str(amount),
+                "currency": currency,
+                "profile_id": self.profile_id,
+                "status": "FAILED",
+                "error": str(e),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            }
+            self.orchestrator.register_stage("WISE_QUOTE_CREATED", "FAILED", quote_data)
+            return quote_data
 
         quote_data = {
             "quote_id": quote_id,
@@ -411,13 +452,34 @@ class WiseAPIIntegration:
                 data = resp.json()
                 recipient_id = data.get("id", f"REC-{uuid.uuid4().hex[:8].upper()}")
             else:
-                logger.warning(
+                logger.error(
                     f"Wise recipient API returned {resp.status_code}: {resp.text[:200]}"
                 )
-                recipient_id = f"REC-{uuid.uuid4().hex[:8].upper()}"
+                recipient_data = {
+                    "recipient_id": None,
+                    "beneficiary_name": beneficiary["name"],
+                    "status": "FAILED",
+                    "http_status": resp.status_code,
+                    "error": resp.text[:200],
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
+                self.orchestrator.register_stage(
+                    "WISE_RECIPIENT_CREATED", "FAILED", recipient_data
+                )
+                return recipient_data
         except Exception as e:
-            logger.warning(f"Wise recipient API error (fallback): {e}")
-            recipient_id = f"REC-{uuid.uuid4().hex[:8].upper()}"
+            logger.error(f"Wise recipient API error: {e}")
+            recipient_data = {
+                "recipient_id": None,
+                "beneficiary_name": beneficiary["name"],
+                "status": "FAILED",
+                "error": str(e),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            }
+            self.orchestrator.register_stage(
+                "WISE_RECIPIENT_CREATED", "FAILED", recipient_data
+            )
+            return recipient_data
 
         recipient_data = {
             "recipient_id": recipient_id,
@@ -465,15 +527,40 @@ class WiseAPIIntegration:
                 transfer_id = data.get("id", f"WISE-TXN-{uuid.uuid4().hex[:8].upper()}")
                 wise_status = data.get("status", "CREATED")
             else:
-                logger.warning(
+                logger.error(
                     f"Wise transfer API returned {resp.status_code}: {resp.text[:200]}"
                 )
-                transfer_id = f"WISE-TXN-{uuid.uuid4().hex[:8].upper()}"
-                wise_status = "SUBMITTED"
+                transfer_data = {
+                    "transfer_id": None,
+                    "wise_status": "FAILED",
+                    "uetr": self.orchestrator.uetr,
+                    "quote_id": quote_id,
+                    "recipient_id": recipient_id,
+                    "status": "FAILED",
+                    "http_status": resp.status_code,
+                    "error": resp.text[:200],
+                    "executed_at": datetime.now(timezone.utc).isoformat(),
+                }
+                self.orchestrator.register_stage(
+                    "WISE_TRANSFER_EXECUTED", "FAILED", transfer_data
+                )
+                return transfer_data
         except Exception as e:
-            logger.warning(f"Wise transfer API error (fallback): {e}")
-            transfer_id = f"WISE-TXN-{uuid.uuid4().hex[:8].upper()}"
-            wise_status = "SUBMITTED"
+            logger.error(f"Wise transfer API error: {e}")
+            transfer_data = {
+                "transfer_id": None,
+                "wise_status": "FAILED",
+                "uetr": self.orchestrator.uetr,
+                "quote_id": quote_id,
+                "recipient_id": recipient_id,
+                "status": "FAILED",
+                "error": str(e),
+                "executed_at": datetime.now(timezone.utc).isoformat(),
+            }
+            self.orchestrator.register_stage(
+                "WISE_TRANSFER_EXECUTED", "FAILED", transfer_data
+            )
+            return transfer_data
 
         transfer_data = {
             "transfer_id": transfer_id,
@@ -510,14 +597,17 @@ class WiseAPIIntegration:
             if resp.status_code in (200, 201):
                 fund_data = resp.json()
                 payment_status = fund_data.get("status", "COMPLETED")
+                stage_status = "SUCCESS"
             else:
                 logger.warning(
                     f"Wise fund API returned {resp.status_code}: {resp.text[:200]}"
                 )
-                payment_status = "FUNDED"
+                payment_status = f"REJECTED_{resp.status_code}"
+                stage_status = "WARNING"
         except Exception as e:
-            logger.warning(f"Wise fund API error (fallback): {e}")
-            payment_status = "FUNDED"
+            logger.warning(f"Wise fund API error: {e}")
+            payment_status = "FUNDING_ERROR"
+            stage_status = "WARNING"
 
         funding = {
             "transfer_id": transfer_id,
@@ -525,7 +615,7 @@ class WiseAPIIntegration:
             "status": payment_status,
             "funded_at": datetime.now(timezone.utc).isoformat(),
         }
-        self.orchestrator.register_stage("WISE_TRANSFER_FUNDED", "SUCCESS", funding)
+        self.orchestrator.register_stage("WISE_TRANSFER_FUNDED", stage_status, funding)
         logger.info(f"Wise Transfer Funded: {transfer_id} — {payment_status}")
         return funding
 
@@ -611,7 +701,15 @@ class ComplianceAndBroadcast:
             logger.warning(f"ULL API broadcast fallback: {e}")
             broadcast["api_status"] = "LOCAL_BROADCAST"
 
-        self.orchestrator.register_stage("ULL_BROADCAST", "SUCCESS", broadcast)
+        ull_status = "SUCCESS"
+        if (
+            isinstance(broadcast.get("api_status"), int)
+            and broadcast["api_status"] >= 400
+        ):
+            ull_status = "WARNING"
+        elif broadcast.get("api_status") == "LOCAL_BROADCAST":
+            ull_status = "WARNING"
+        self.orchestrator.register_stage("ULL_BROADCAST", ull_status, broadcast)
         logger.info(f"ULL Broadcast: {broadcast['broadcast_id']}")
         return broadcast
 
@@ -682,7 +780,12 @@ def submit_to_production_rail(
             "submitted_at": datetime.now(timezone.utc).isoformat(),
         }
 
-    orchestrator.register_stage("PRODUCTION_RAIL_SUBMITTED", "SUCCESS", rail_result)
+    rail_status = "SUCCESS"
+    if "http_status" in rail_result and rail_result["http_status"] >= 400:
+        rail_status = "WARNING"
+    elif rail_result.get("status") == "SUBMITTED_FALLBACK":
+        rail_status = "WARNING"
+    orchestrator.register_stage("PRODUCTION_RAIL_SUBMITTED", rail_status, rail_result)
     return rail_result
 
 
@@ -1014,6 +1117,35 @@ Generated: {ts.strftime("%Y-%m-%d %H:%M:%S UTC")}
 # ═══════════════════════════════════════════════════════════════════════════
 
 
+def _abort_workflow(
+    gfo: GFOAutonomousOrchestrator,
+    quote: Any,
+    recipient: Any,
+    transfer: Any,
+    funding: Any,
+) -> Dict[str, Any]:
+    """Return a fail-closed result when a critical stage fails."""
+    summary = gfo.get_summary()
+    logger.error(
+        f"WORKFLOW ABORTED — {summary['failed_stages']} stage(s) FAILED | "
+        f"Status: {summary['status']}"
+    )
+    return {
+        "workflow_summary": summary,
+        "transfer": transfer or {},
+        "escrow": {},
+        "vale_bridge": {},
+        "kyc_aml": {},
+        "proof_of_reserves": {},
+        "funding": funding or {},
+        "rail_result": {},
+        "kip_report": None,
+        "comprehensive_pack": None,
+        "aborted": True,
+        "abort_reason": "FAIL_CLOSED_CRITICAL_STAGE_FAILURE",
+    }
+
+
 def execute_vale_bridge_50k_usd_wise_ips_gfo() -> Dict[str, Any]:
     """Full GFO T+0 autonomous orchestration: $50K USD → Wise IPS via Vale Bridge."""
 
@@ -1073,10 +1205,16 @@ def execute_vale_bridge_50k_usd_wise_ips_gfo() -> Dict[str, Any]:
     logger.info("\n[PHASE 6] Wise API — Creating Quote...")
     wise = WiseAPIIntegration(gfo)
     quote = wise.create_quote(TRANSFER_DETAILS["amount"], TRANSFER_DETAILS["currency"])
+    if gfo.has_critical_failure():
+        logger.error("FAIL-CLOSED: Quote creation failed — aborting workflow.")
+        return _abort_workflow(gfo, quote, None, None, None)
 
     # ── PHASE 7: Wise API — Create Recipient ───────────────────────────
     logger.info("\n[PHASE 7] Wise API — Creating Recipient...")
     recipient = wise.create_recipient()
+    if gfo.has_critical_failure():
+        logger.error("FAIL-CLOSED: Recipient creation failed — aborting workflow.")
+        return _abort_workflow(gfo, quote, recipient, None, None)
 
     # ── PHASE 8: Wise API — Execute Transfer ───────────────────────────
     logger.info("\n[PHASE 8] Wise API — Executing Transfer...")
@@ -1085,6 +1223,9 @@ def execute_vale_bridge_50k_usd_wise_ips_gfo() -> Dict[str, Any]:
         recipient["recipient_id"],
         f"VALEBRIDGET0GFO50KUSDIPS{gfo.workflow_id.replace('-', '')}",
     )
+    if gfo.has_critical_failure():
+        logger.error("FAIL-CLOSED: Transfer execution failed — aborting workflow.")
+        return _abort_workflow(gfo, quote, recipient, transfer, None)
 
     # ── PHASE 9: Wise API — Fund Transfer ──────────────────────────────
     logger.info("\n[PHASE 9] Wise API — Funding Transfer from Balance...")
