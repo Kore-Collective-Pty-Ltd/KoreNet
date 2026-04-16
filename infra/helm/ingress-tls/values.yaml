@@ -69,6 +69,7 @@ clusterIssuer:
 #   hooks.korenet.cloud       → korenet-api:8080 (GRPC)
 #   koretreasury.korenet.cloud → treasury:8080
 #   openbanking.korenet.cloud → korenet-api:8080 (GRPC)
+#   treasury.korenet.cloud    → treasury:8080 (also ops/ingress/ & umbrella chart)
 #   posting.korenet.cloud     → posting:8080
 #   recognition.korenet.cloud → recognition:8080
 #   sentinel.korenet.cloud    → sentinel:8080
@@ -167,7 +168,6 @@ domains:
     - stablecoin.korenet.cloud
     - swiftnet.korenet.cloud
     - tokenization.korenet.cloud
-    - treasury.korenet.cloud
     - tunnel.korenet.cloud
     - ucc.korenet.cloud
     - ull.korenet.cloud
