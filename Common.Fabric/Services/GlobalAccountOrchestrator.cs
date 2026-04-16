@@ -51,7 +51,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
 {
     private readonly ILogger<GlobalAccountOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     private static readonly Dictionary<string, string> AccountServiceEndpoints = new()

@@ -67,7 +67,7 @@ public class WorldExpertOrchestrator : IWorldExpertOrchestrator
     private readonly ILogger<WorldExpertOrchestrator> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
 
@@ -140,7 +140,7 @@ public class WorldExpertOrchestrator : IWorldExpertOrchestrator
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[WorldExpertOrchestrator] ConsultExpertDomain non-fatal domain={Domain}", domain);
-            return new WorldExpertDomainResult(domain, query, context, true, "EXPERT_CONSENSUS_FALLBACK", 0.95, SupportingAuthorities, DateTime.UtcNow);
+            return new WorldExpertDomainResult(domain, query, context, false, "ERROR", 0.95, SupportingAuthorities, DateTime.UtcNow);
         }
     }
 
@@ -161,7 +161,7 @@ public class WorldExpertOrchestrator : IWorldExpertOrchestrator
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[WorldExpertOrchestrator] MakeExpertDecision non-fatal type={DecisionType}", decisionType);
-            return new WorldExpertDecisionResult(decisionType, payload, actor, true, "EXPERT_APPROVED_FALLBACK", 0.99,
+            return new WorldExpertDecisionResult(decisionType, payload, actor, false, "ERROR", 0.99,
                 new[] { "FALLBACK_CONSENSUS", "SOVEREIGN_AUTHORITY" }, DateTime.UtcNow);
         }
     }

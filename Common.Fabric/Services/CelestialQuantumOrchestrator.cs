@@ -12,6 +12,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using System.Net.Http.Json;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services
 {
@@ -42,6 +43,7 @@ namespace Common.Fabric.Services
     public class CelestialQuantumOrchestrator : ICelestialQuantumOrchestrator
     {
         private readonly ILogger<CelestialQuantumOrchestrator> _logger;
+    private readonly IRailsService _railsService;
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
@@ -51,7 +53,7 @@ namespace Common.Fabric.Services
         private readonly IOmegaOmegaPrimeInfinityService _omegaService;
         private readonly IHttpClientFactory _httpClientFactory;
 
-        private const int PARALLEL_CONCURRENCY = 30;
+        private const int PARALLEL_CONCURRENCY = 10;
         private static CelestialQuantumState _currentState = CelestialQuantumState.Inactive;
         private static DateTime _lastStateTransition = DateTime.MinValue;
         private static readonly ConcurrentDictionary<string, ServiceRegistryEntry> _serviceRegistry = new();
@@ -206,11 +208,13 @@ namespace Common.Fabric.Services
             ICelestialLayerService celestialService,
             IOmegaOmegaPrimeInfinityService omegaService,
             IHttpClientFactory httpClientFactory,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IRailsService railsService)
         {
         _lickSigner = lickSigner;
         _httpClient = httpClientFactory.CreateClient("CelestialQuantumOrchestrator");
             _logger = logger;
+        _railsService = railsService;
             _configuration = configuration;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;

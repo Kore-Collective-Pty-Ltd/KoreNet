@@ -87,7 +87,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
     private readonly HttpClient _httpClient;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "8.0.0";
 
     private static readonly string[] CoreServices = new[]

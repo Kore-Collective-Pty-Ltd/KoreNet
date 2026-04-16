@@ -90,7 +90,7 @@ namespace Common.Fabric.Services
 
     public class TreasuryOpsContactService : ITreasuryOpsContactService
     {
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly ILogger<TreasuryOpsContactService> _logger;
         private readonly IAuditTrail _auditTrail;
