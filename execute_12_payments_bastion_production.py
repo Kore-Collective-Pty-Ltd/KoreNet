@@ -5,14 +5,18 @@ Executes 11 queued payments + 1 pending Zaheer Sheikh transfer using kubectl exe
 into python-bastion-escrow-release pod in korenet-prod namespace
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
+import os
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,6 +27,7 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+
 
 class BastionProductionPaymentExecutor:
     """Execute payments via bastion pod with production API calls"""
@@ -322,8 +327,9 @@ class BastionProductionPaymentExecutor:
         """Generate superadmin JWT token"""
         logger.info("🎫 Generating superadmin JWT token...")
 
-        import jwt as pyjwt
         from datetime import timedelta
+
+        import jwt as pyjwt
 
         try:
             payload = {
@@ -495,6 +501,43 @@ class BastionProductionPaymentExecutor:
         logger.info(f"{'='*80}\n")
         return result
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
     def execute_all_payments(self, jwt_token: str):
         """Execute all payments via bastion pod"""
         logger.info(f"\n{'='*80}")
@@ -519,6 +562,25 @@ class BastionProductionPaymentExecutor:
         logger.info(f"✅ Successful: {self.results['successful_payments']}")
         logger.info(f"❌ Failed: {self.results['failed_payments']}")
         logger.info(f"{'='*80}\n")
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
 
     def save_results(self):
         """Save execution results to JSON file"""
@@ -574,6 +636,7 @@ class BastionProductionPaymentExecutor:
             logger.error(f"\n❌ ALL PAYMENTS FAILED")
             return False
 
+
 def main():
     """Main entry point"""
     try:
@@ -583,6 +646,7 @@ def main():
     except Exception as e:
         logger.error(f"Fatal error: {e}", exc_info=True)
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

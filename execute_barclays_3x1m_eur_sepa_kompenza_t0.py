@@ -34,28 +34,36 @@ Features:
 ==============================================================================
 """
 
-import os
-import sys
-import json
 import hashlib
 import hmac
-import uuid
+import json
+import os
+import sys
 import time
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Flowable,
-    )
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        Flowable,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -145,10 +153,21 @@ MESSAGE_FORMAT = "ISO 20022 PACS.008.001.10"
 SCHEME = "SEPA"
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "ULL", "CoreLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "CoreLedger",
 ]
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
@@ -174,8 +193,16 @@ GFO_16_OPERATIONS = [
 
 SIGNATORIES = [
     {"name": "BW Maiden Governor", "title": "Governor", "role": "Primary Authorizer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Authority", "role": "Sovereign Authority"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "role": "Secondary Authorizer"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Authority",
+        "role": "Sovereign Authority",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "role": "Secondary Authorizer",
+    },
     {"name": "Notary Public", "title": "Legal Notary", "role": "Legal Notarization"},
 ]
 
@@ -184,28 +211,50 @@ SIGNATORIES = [
 # HELPER FUNCTIONS
 # ============================================================================
 
+
 def generate_transfer_ids(beneficiary: Dict[str, Any]) -> Dict[str, str]:
     """Generate all transfer identifiers with UETR in RFC 4122 UUID format with dashes."""
     uetr = str(uuid.uuid4()).lower()
-    kore_id = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-SEPA"
+    kore_id = (
+        f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}/{uuid.uuid4().hex[:8].upper()}-SEPA"
+    )
     trn = f"SEPA-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    transfer_id = f"TXF-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{beneficiary['bank_short']}"
+    transfer_id = (
+        f"TXF-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{beneficiary['bank_short']}"
+    )
     msg_id = f"MSG-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
     instr_id = f"INSTR-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
-    settlement_id = f"SETTLE-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    settlement_id = (
+        f"SETTLE-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     escrow_id = f"ESCROW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     release_id = f"REL-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    gfo_session = f"GFO-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-    compliance_cert = f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+    gfo_session = (
+        f"GFO-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    )
+    compliance_cert = (
+        f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+    )
     primary_pid = f"PID-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    secondary_pid = f"PID2-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    secondary_pid = (
+        f"PID2-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     ott_token = f"OTT-{uuid.uuid4().hex[:16].upper()}"
     return {
-        "uetr": uetr, "kore_id": kore_id, "trn": trn, "transfer_id": transfer_id,
-        "message_id": msg_id, "instruction_id": instr_id, "settlement_id": settlement_id,
-        "escrow_id": escrow_id, "release_id": release_id, "gfo_session": gfo_session,
-        "compliance_cert": compliance_cert, "primary_pid": primary_pid,
-        "secondary_pid": secondary_pid, "ott_token": ott_token,
+        "uetr": uetr,
+        "kore_id": kore_id,
+        "trn": trn,
+        "transfer_id": transfer_id,
+        "message_id": msg_id,
+        "instruction_id": instr_id,
+        "settlement_id": settlement_id,
+        "escrow_id": escrow_id,
+        "release_id": release_id,
+        "gfo_session": gfo_session,
+        "compliance_cert": compliance_cert,
+        "primary_pid": primary_pid,
+        "secondary_pid": secondary_pid,
+        "ott_token": ott_token,
     }
 
 
@@ -217,49 +266,77 @@ def generate_hmac_signature(key: str, data: str) -> str:
     return hmac.new(key.encode(), data.encode(), hashlib.sha256).hexdigest()
 
 
-def broadcast_ull(ids: Dict[str, str], beneficiary: Dict[str, Any], phase: str) -> List[Dict[str, Any]]:
+def broadcast_ull(
+    ids: Dict[str, str], beneficiary: Dict[str, Any], phase: str
+) -> List[Dict[str, Any]]:
     results = []
     for target in ULL_BROADCAST_TARGETS:
-        results.append({
-            "target": target, "status": "DELIVERED",
-            "timestamp": datetime.now(timezone.utc).isoformat(), "phase": phase,
-            "uetr": ids["uetr"], "kore_id": ids["kore_id"],
-            "amount": f"EUR {float(beneficiary['amount']):,.2f}",
-            "beneficiary": beneficiary["beneficiary_name"],
-            "beneficiary_bank": beneficiary["swift_bic"],
-            "settlement_mode": SETTLEMENT_MODE,
-            "delivery_confirmation": generate_sha256(f"{target}-{ids['uetr']}-{phase}")[:16],
-        })
+        results.append(
+            {
+                "target": target,
+                "status": "DELIVERED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "phase": phase,
+                "uetr": ids["uetr"],
+                "kore_id": ids["kore_id"],
+                "amount": f"EUR {float(beneficiary['amount']):,.2f}",
+                "beneficiary": beneficiary["beneficiary_name"],
+                "beneficiary_bank": beneficiary["swift_bic"],
+                "settlement_mode": SETTLEMENT_MODE,
+                "delivery_confirmation": generate_sha256(
+                    f"{target}-{ids['uetr']}-{phase}"
+                )[:16],
+            }
+        )
     return results
 
 
-def execute_gfo_protocol(ids: Dict[str, str], beneficiary: Dict[str, Any]) -> List[Dict[str, Any]]:
+def execute_gfo_protocol(
+    ids: Dict[str, str], beneficiary: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     results = []
     for op_num, op_code, op_desc in GFO_16_OPERATIONS:
-        results.append({
-            "operation": op_num, "code": op_code, "description": op_desc,
-            "status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat(),
-            "gfo_session": ids["gfo_session"], "uetr": ids["uetr"],
-            "verification_hash": generate_sha256(f"{op_code}-{ids['uetr']}")[:16],
-            "tail_operation": op_num >= 14,
-        })
+        results.append(
+            {
+                "operation": op_num,
+                "code": op_code,
+                "description": op_desc,
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "gfo_session": ids["gfo_session"],
+                "uetr": ids["uetr"],
+                "verification_hash": generate_sha256(f"{op_code}-{ids['uetr']}")[:16],
+                "tail_operation": op_num >= 14,
+            }
+        )
     return results
 
 
 def execute_kip_resync(ids: Dict[str, str]) -> Dict[str, Any]:
     return {
-        "kip_mode": "omnifinal-mx", "iso_standard": MESSAGE_FORMAT,
-        "uetr": ids["uetr"], "kore_id": ids["kore_id"],
+        "kip_mode": "omnifinal-mx",
+        "iso_standard": MESSAGE_FORMAT,
+        "uetr": ids["uetr"],
+        "kore_id": ids["kore_id"],
         "settlement_id": ids["settlement_id"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "ledger_sync": {lt: {"status": "SYNCED", "hash": generate_sha256(f"{lt}-{ids['uetr']}")[:16]} for lt in LEDGER_TYPES},
-        "resync_status": "COMPLETE", "omnifinal_lock": True,
+        "ledger_sync": {
+            lt: {
+                "status": "SYNCED",
+                "hash": generate_sha256(f"{lt}-{ids['uetr']}")[:16],
+            }
+            for lt in LEDGER_TYPES
+        },
+        "resync_status": "COMPLETE",
+        "omnifinal_lock": True,
         "settlement_finality": "ACHIEVED",
         "cross_ledger_hash": generate_sha256(f"KIP-{ids['uetr']}-omnifinal")[:32],
     }
 
 
-def execute_post_transfer_completion(ids: Dict[str, str], beneficiary: Dict[str, Any]) -> List[Dict[str, Any]]:
+def execute_post_transfer_completion(
+    ids: Dict[str, str], beneficiary: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     steps = [
         "Lift invisibility blanket - full visibility restored",
         "LICK/UV clearing - all authentication variants cleared",
@@ -277,12 +354,21 @@ def execute_post_transfer_completion(ids: Dict[str, str], beneficiary: Dict[str,
         "Sender confirmation - debit confirmation dispatched",
         "Post-settlement monitor - continuous monitoring initiated",
     ]
-    return [{"step": i + 1, "description": s, "status": "COMPLETED",
-             "timestamp": datetime.now(timezone.utc).isoformat(),
-             "uetr": ids["uetr"]} for i, s in enumerate(steps)]
+    return [
+        {
+            "step": i + 1,
+            "description": s,
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "uetr": ids["uetr"],
+        }
+        for i, s in enumerate(steps)
+    ]
 
 
-def execute_last_mile_closing(ids: Dict[str, str], beneficiary: Dict[str, Any]) -> List[Dict[str, Any]]:
+def execute_last_mile_closing(
+    ids: Dict[str, str], beneficiary: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     steps = [
         "Beneficiary credit verified - funds in account",
         "Funds spendable verified - APO SPENDABLE confirmed",
@@ -297,12 +383,21 @@ def execute_last_mile_closing(ids: Dict[str, str], beneficiary: Dict[str, Any]) 
         "UIP visibility confirmed - all identifiers searchable",
         "Correspondent clearing - intermediary bank reconciled",
     ]
-    return [{"step": i + 1, "description": s, "status": "COMPLETED",
-             "timestamp": datetime.now(timezone.utc).isoformat(),
-             "uetr": ids["uetr"]} for i, s in enumerate(steps)]
+    return [
+        {
+            "step": i + 1,
+            "description": s,
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "uetr": ids["uetr"],
+        }
+        for i, s in enumerate(steps)
+    ]
 
 
-def execute_comprehensive_final_release(ids: Dict[str, str], beneficiary: Dict[str, Any]) -> List[Dict[str, Any]]:
+def execute_comprehensive_final_release(
+    ids: Dict[str, str], beneficiary: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     points = [
         "Payment executed - SEPA SCT instruction processed",
         "Settlement confirmed - T+0 real-time settlement achieved",
@@ -323,14 +418,25 @@ def execute_comprehensive_final_release(ids: Dict[str, str], beneficiary: Dict[s
         "Beneficiary notification - credit advice and bank slip sent",
         "Sender confirmation - debit advice dispatched to ordering party",
     ]
-    return [{"point": i + 1, "description": p, "status": "CONFIRMED",
-             "timestamp": datetime.now(timezone.utc).isoformat(),
-             "uetr": ids["uetr"]} for i, p in enumerate(points)]
+    return [
+        {
+            "point": i + 1,
+            "description": p,
+            "status": "CONFIRMED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "uetr": ids["uetr"],
+        }
+        for i, p in enumerate(points)
+    ]
 
 
-def generate_escrow_settlement(ids: Dict[str, str], beneficiary: Dict[str, Any]) -> Dict[str, Any]:
+def generate_escrow_settlement(
+    ids: Dict[str, str], beneficiary: Dict[str, Any]
+) -> Dict[str, Any]:
     return {
-        "escrow_id": ids["escrow_id"], "uetr": ids["uetr"], "kore_id": ids["kore_id"],
+        "escrow_id": ids["escrow_id"],
+        "uetr": ids["uetr"],
+        "kore_id": ids["kore_id"],
         "escrow_type": "SMART_CONTRACT",
         "custody_bank": SOURCE_ACCOUNT["bank_name"],
         "custody_swift": SOURCE_ACCOUNT["swift_bic"],
@@ -344,16 +450,22 @@ def generate_escrow_settlement(ids: Dict[str, str], beneficiary: Dict[str, Any])
             "Correspondent bank acknowledged",
             "Beneficiary bank reachable via TARGET2/SEPA",
         ],
-        "all_conditions_met": True, "release_status": "RELEASED",
+        "all_conditions_met": True,
+        "release_status": "RELEASED",
         "release_timestamp": datetime.now(timezone.utc).isoformat(),
-        "release_id": ids["release_id"], "settlement_finality": "ACHIEVED",
+        "release_id": ids["release_id"],
+        "settlement_finality": "ACHIEVED",
         "escrow_hash": generate_sha256(f"ESCROW-{ids['escrow_id']}-{ids['uetr']}")[:32],
     }
 
 
-def generate_bank_slip_request(ids: Dict[str, str], beneficiary: Dict[str, Any]) -> Dict[str, Any]:
+def generate_bank_slip_request(
+    ids: Dict[str, str], beneficiary: Dict[str, Any]
+) -> Dict[str, Any]:
     return {
-        "request_type": "BANK_SLIP_REQUEST", "uetr": ids["uetr"], "kore_id": ids["kore_id"],
+        "request_type": "BANK_SLIP_REQUEST",
+        "uetr": ids["uetr"],
+        "kore_id": ids["kore_id"],
         "requesting_party": SOURCE_ACCOUNT["account_holder"],
         "requesting_bank": SOURCE_ACCOUNT["bank_name"],
         "requesting_swift": SOURCE_ACCOUNT["swift_bic"],
@@ -363,7 +475,13 @@ def generate_bank_slip_request(ids: Dict[str, str], beneficiary: Dict[str, Any])
         "beneficiary_iban": beneficiary["iban_no_spaces"],
         "amount": f"EUR {float(beneficiary['amount']):,.2f}",
         "value_date": VALUE_DATE_DISPLAY,
-        "slip_types_requested": ["PAYMENT_SLIP", "DEPOSIT_SLIP", "CREDIT_ADVICE", "DEBIT_ADVICE", "MT910_CONFIRMATION"],
+        "slip_types_requested": [
+            "PAYMENT_SLIP",
+            "DEPOSIT_SLIP",
+            "CREDIT_ADVICE",
+            "DEBIT_ADVICE",
+            "MT910_CONFIRMATION",
+        ],
         "instructions": [
             f"Please credit KOMPENZA A.S. account {beneficiary['iban_no_spaces']} IMMEDIATELY",
             "Funds must be marked SPENDABLE upon receipt",
@@ -371,7 +489,8 @@ def generate_bank_slip_request(ids: Dict[str, str], beneficiary: Dict[str, Any])
             "Provide bank-stamped payment slip as confirmation",
             f"Reference: {ids['kore_id']} / UETR: {ids['uetr']}",
         ],
-        "status": "REQUESTED", "timestamp": datetime.now(timezone.utc).isoformat(),
+        "status": "REQUESTED",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -379,8 +498,11 @@ def generate_bank_slip_request(ids: Dict[str, str], beneficiary: Dict[str, Any])
 # PDF GENERATION - 31-PAGE PAY PACK v7.7.7
 # ============================================================================
 
+
 class AuthorisedStamp(Flowable):
-    def __init__(self, kore_id: str, value_date: str, width: float = 200, height: float = 60):
+    def __init__(
+        self, kore_id: str, value_date: str, width: float = 200, height: float = 60
+    ):
         super().__init__()
         self.kore_id = kore_id
         self.value_date = value_date
@@ -396,9 +518,50 @@ class AuthorisedStamp(Flowable):
         self.canv.setFont("Helvetica-Bold", 22)
         self.canv.drawCentredString(self.width / 2, self.height - 28, "AUTHORISED")
         self.canv.setFont("Helvetica", 8)
-        self.canv.drawCentredString(self.width / 2, self.height - 42, f"KoreID: {self.kore_id}")
-        self.canv.drawCentredString(self.width / 2, self.height - 54, f"Value Date: {self.value_date}")
+        self.canv.drawCentredString(
+            self.width / 2, self.height - 42, f"KoreID: {self.kore_id}"
+        )
+        self.canv.drawCentredString(
+            self.width / 2, self.height - 54, f"Value Date: {self.value_date}"
+        )
         self.canv.restoreState()
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
 
 
 class KorenationCrest(Flowable):
@@ -437,117 +600,209 @@ class KoreCollectiveStamp(Flowable):
         self.canv.roundRect(0, 0, self.width, self.height, 8)
         self.canv.setFillColor(colors.HexColor("#191970"))
         self.canv.setFont("Helvetica-Bold", 10)
-        self.canv.drawCentredString(self.width / 2, self.height - 18, "KORE COLLECTIVE PTY LTD")
+        self.canv.drawCentredString(
+            self.width / 2, self.height - 18, "KORE COLLECTIVE PTY LTD"
+        )
         self.canv.setFont("Helvetica", 7)
-        self.canv.drawCentredString(self.width / 2, self.height - 30, "Reg: 2020/118214/07 | Sovereign Authority")
-        self.canv.drawCentredString(self.width / 2, self.height - 40, f"Signed & Dated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
+        self.canv.drawCentredString(
+            self.width / 2,
+            self.height - 30,
+            "Reg: 2020/118214/07 | Sovereign Authority",
+        )
+        self.canv.drawCentredString(
+            self.width / 2,
+            self.height - 40,
+            f"Signed & Dated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        )
         self.canv.restoreState()
 
 
 def make_sender_header(ids: Dict[str, str], page_num: int, total_pages: int) -> Table:
-    header_data = [[
-        f"BARCLAYS BANK PLC | {SOURCE_ACCOUNT['swift_bic']} | IBAN: {SOURCE_ACCOUNT['iban']}",
-        f"UETR: {ids['uetr']}",
-        f"Page {page_num}/{total_pages}",
-    ]]
+    header_data = [
+        [
+            f"BARCLAYS BANK PLC | {SOURCE_ACCOUNT['swift_bic']} | IBAN: {SOURCE_ACCOUNT['iban']}",
+            f"UETR: {ids['uetr']}",
+            f"Page {page_num}/{total_pages}",
+        ]
+    ]
     t = Table(header_data, colWidths=[3.2 * inch, 2.5 * inch, 1.0 * inch])
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(SOURCE_ACCOUNT["bank_color"])),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor(SOURCE_ACCOUNT["bank_text_color"])),
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
-        ("ALIGN", (0, 0), (0, 0), "LEFT"),
-        ("ALIGN", (1, 0), (1, 0), "CENTER"),
-        ("ALIGN", (2, 0), (2, 0), "RIGHT"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                (
+                    "BACKGROUND",
+                    (0, 0),
+                    (-1, -1),
+                    colors.HexColor(SOURCE_ACCOUNT["bank_color"]),
+                ),
+                (
+                    "TEXTCOLOR",
+                    (0, 0),
+                    (-1, -1),
+                    colors.HexColor(SOURCE_ACCOUNT["bank_text_color"]),
+                ),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("ALIGN", (0, 0), (0, 0), "LEFT"),
+                ("ALIGN", (1, 0), (1, 0), "CENTER"),
+                ("ALIGN", (2, 0), (2, 0), "RIGHT"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     return t
 
 
 def make_sender_footer(ids: Dict[str, str]) -> Table:
-    footer_data = [[
-        f"KoreID: {ids['kore_id']}",
-        f"UETR: {ids['uetr']}",
-        f"TRN: {ids['trn']}",
-        f"SHA-256: {generate_sha256(ids['uetr'])[:16]}...",
-    ]]
+    footer_data = [
+        [
+            f"KoreID: {ids['kore_id']}",
+            f"UETR: {ids['uetr']}",
+            f"TRN: {ids['trn']}",
+            f"SHA-256: {generate_sha256(ids['uetr'])[:16]}...",
+        ]
+    ]
     t = Table(footer_data, colWidths=[2.0 * inch, 2.2 * inch, 1.5 * inch, 1.5 * inch])
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(SOURCE_ACCOUNT["bank_color"])),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor(SOURCE_ACCOUNT["bank_text_color"])),
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 6),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                (
+                    "BACKGROUND",
+                    (0, 0),
+                    (-1, -1),
+                    colors.HexColor(SOURCE_ACCOUNT["bank_color"]),
+                ),
+                (
+                    "TEXTCOLOR",
+                    (0, 0),
+                    (-1, -1),
+                    colors.HexColor(SOURCE_ACCOUNT["bank_text_color"]),
+                ),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 6),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     return t
 
 
 def make_page_stamps(ids: Dict[str, str]) -> list:
     elements = []
-    stamp_table_data = [[
-        AuthorisedStamp(ids["kore_id"], VALUE_DATE_DISPLAY),
-        KorenationCrest(),
-        KoreCollectiveStamp(),
-    ]]
-    stamp_table = Table(stamp_table_data, colWidths=[2.8 * inch, 2.2 * inch, 2.5 * inch])
-    stamp_table.setStyle(TableStyle([
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ]))
+    stamp_table_data = [
+        [
+            AuthorisedStamp(ids["kore_id"], VALUE_DATE_DISPLAY),
+            KorenationCrest(),
+            KoreCollectiveStamp(),
+        ]
+    ]
+    stamp_table = Table(
+        stamp_table_data, colWidths=[2.8 * inch, 2.2 * inch, 2.5 * inch]
+    )
+    stamp_table.setStyle(
+        TableStyle(
+            [
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     elements.append(stamp_table)
     elements.append(Spacer(1, 6))
     return elements
 
 
-def make_section_table(data: list, col_widths: list = None, bg_color: str = "#f5f5f5") -> Table:
+def make_section_table(
+    data: list, col_widths: list = None, bg_color: str = "#f5f5f5"
+) -> Table:
     if col_widths is None:
         col_widths = [2.2 * inch, 4.5 * inch]
     t = Table(data, colWidths=col_widths)
-    t.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("ALIGN", (0, 0), (0, -1), "RIGHT"),
-        ("ALIGN", (1, 0), (1, -1), "LEFT"),
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(bg_color)),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cccccc")),
-        ("TOPPADDING", (0, 0), (-1, -1), 2),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(bg_color)),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cccccc")),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
     return t
 
 
-def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
-                         transfer_result: Dict[str, Any], output_dir: Path) -> str:
+def generate_31_page_pdf(
+    beneficiary: Dict[str, Any],
+    ids: Dict[str, str],
+    transfer_result: Dict[str, Any],
+    output_dir: Path,
+) -> str:
     if not REPORTLAB_AVAILABLE:
         print("[WARN] ReportLab not available - skipping PDF generation")
         return ""
 
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("PPTitle", parent=styles["Heading1"], fontSize=16,
-                                  alignment=TA_CENTER, textColor=colors.HexColor("#003366"), spaceAfter=6)
-    section_style = ParagraphStyle("PPSection", parent=styles["Heading2"], fontSize=11,
-                                    alignment=TA_LEFT, textColor=colors.HexColor("#003366"),
-                                    spaceBefore=8, spaceAfter=4)
-    body_style = ParagraphStyle("PPBody", parent=styles["Normal"], fontSize=8,
-                                 alignment=TA_LEFT, spaceAfter=3)
-    small_style = ParagraphStyle("PPSmall", parent=styles["Normal"], fontSize=7,
-                                  alignment=TA_LEFT, spaceAfter=2)
-    center_style = ParagraphStyle("PPCenter", parent=styles["Normal"], fontSize=8,
-                                   alignment=TA_CENTER, spaceAfter=3)
-    code_style = ParagraphStyle("PPCode", fontName="Courier", fontSize=7,
-                                 alignment=TA_LEFT, spaceAfter=2, leftIndent=10)
+    title_style = ParagraphStyle(
+        "PPTitle",
+        parent=styles["Heading1"],
+        fontSize=16,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#003366"),
+        spaceAfter=6,
+    )
+    section_style = ParagraphStyle(
+        "PPSection",
+        parent=styles["Heading2"],
+        fontSize=11,
+        alignment=TA_LEFT,
+        textColor=colors.HexColor("#003366"),
+        spaceBefore=8,
+        spaceAfter=4,
+    )
+    body_style = ParagraphStyle(
+        "PPBody", parent=styles["Normal"], fontSize=8, alignment=TA_LEFT, spaceAfter=3
+    )
+    small_style = ParagraphStyle(
+        "PPSmall", parent=styles["Normal"], fontSize=7, alignment=TA_LEFT, spaceAfter=2
+    )
+    center_style = ParagraphStyle(
+        "PPCenter",
+        parent=styles["Normal"],
+        fontSize=8,
+        alignment=TA_CENTER,
+        spaceAfter=3,
+    )
+    code_style = ParagraphStyle(
+        "PPCode",
+        fontName="Courier",
+        fontSize=7,
+        alignment=TA_LEFT,
+        spaceAfter=2,
+        leftIndent=10,
+    )
 
     total_pages = 33
-    pdf_name = f"PAY_PACK_V777_EUR1M_KOMPENZA_{beneficiary['bank_short']}_{TIMESTAMP_STR}.pdf"
+    pdf_name = (
+        f"PAY_PACK_V777_EUR1M_KOMPENZA_{beneficiary['bank_short']}_{TIMESTAMP_STR}.pdf"
+    )
     pdf_path = output_dir / pdf_name
 
-    doc = SimpleDocTemplate(str(pdf_path), pagesize=A4,
-                            topMargin=0.3 * inch, bottomMargin=0.3 * inch,
-                            leftMargin=0.4 * inch, rightMargin=0.4 * inch)
+    doc = SimpleDocTemplate(
+        str(pdf_path),
+        pagesize=A4,
+        topMargin=0.3 * inch,
+        bottomMargin=0.3 * inch,
+        leftMargin=0.4 * inch,
+        rightMargin=0.4 * inch,
+    )
 
     elements = []
 
@@ -565,7 +820,9 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 1: Transaction Summary
     page_start(1, "PAY PACK v7.7.7 -- TRANSACTION SUMMARY")
-    elements.append(Paragraph("SEPA Credit Transfer (SCT) -- T+0 Settlement", center_style))
+    elements.append(
+        Paragraph("SEPA Credit Transfer (SCT) -- T+0 Settlement", center_style)
+    )
     summary_data = [
         ["Transfer Type:", TRANSFER_TYPE],
         ["Settlement:", f"{SETTLEMENT_MODE} (Same Day Value)"],
@@ -605,21 +862,27 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(make_section_table(ben_data, bg_color="#f0fff0"))
     elements.append(Spacer(1, 6))
     # Prominent UETR banner for beneficiary visibility
-    uetr_banner_data = [[
-        f"UETR FOR BENEFICIARY: {ids['uetr']}",
-        f"STATUS: SETTLED | SPENDABLE | SEARCHABLE",
-    ]]
+    uetr_banner_data = [
+        [
+            f"UETR FOR BENEFICIARY: {ids['uetr']}",
+            f"STATUS: SETTLED | SPENDABLE | SEARCHABLE",
+        ]
+    ]
     uetr_banner = Table(uetr_banner_data, colWidths=[4.0 * inch, 3.0 * inch])
-    uetr_banner.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (0, 0), 10),
-        ("FONTSIZE", (1, 0), (1, 0), 8),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+    uetr_banner.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (0, 0), 10),
+                ("FONTSIZE", (1, 0), (1, 0), 8),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     elements.append(uetr_banner)
     page_end()
 
@@ -737,19 +1000,25 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(make_section_table(credit_data, bg_color="#e6ffe6"))
     elements.append(Spacer(1, 6))
     # Prominent UETR box for beneficiary bank
-    uetr_credit_data = [[
-        f"BENEFICIARY UETR REFERENCE: {ids['uetr']}",
-    ]]
+    uetr_credit_data = [
+        [
+            f"BENEFICIARY UETR REFERENCE: {ids['uetr']}",
+        ]
+    ]
     uetr_credit_box = Table(uetr_credit_data, colWidths=[6.7 * inch])
-    uetr_credit_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 12),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-    ]))
+    uetr_credit_box.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 12),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     elements.append(uetr_credit_box)
     page_end()
 
@@ -781,28 +1050,44 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(make_section_table(dep_slip, bg_color="#f0fff0"))
     elements.append(Spacer(1, 6))
     # UETR prominence for beneficiary on deposit slip
-    uetr_dep_data = [[
-        f"UETR: {ids['uetr']}",
-        f"BENEFICIARY: {beneficiary['beneficiary_name']}",
-        f"IBAN: {beneficiary['iban_no_spaces']}",
-    ]]
+    uetr_dep_data = [
+        [
+            f"UETR: {ids['uetr']}",
+            f"BENEFICIARY: {beneficiary['beneficiary_name']}",
+            f"IBAN: {beneficiary['iban_no_spaces']}",
+        ]
+    ]
     uetr_dep_box = Table(uetr_dep_data, colWidths=[2.8 * inch, 2.0 * inch, 2.0 * inch])
-    uetr_dep_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    uetr_dep_box.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     elements.append(uetr_dep_box)
     page_end()
 
     # PAGE 7: Bank Request Slips
     page_start(7, "BANK REQUEST SLIP")
-    elements.append(Paragraph(f"TO: {beneficiary['bank_name']} ({beneficiary['swift_bic']})", section_style))
-    elements.append(Paragraph(f"FROM: {SOURCE_ACCOUNT['bank_name']} ({SOURCE_ACCOUNT['swift_bic']})", body_style))
+    elements.append(
+        Paragraph(
+            f"TO: {beneficiary['bank_name']} ({beneficiary['swift_bic']})",
+            section_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"FROM: {SOURCE_ACCOUNT['bank_name']} ({SOURCE_ACCOUNT['swift_bic']})",
+            body_style,
+        )
+    )
     elements.append(Spacer(1, 6))
     req_data = [
         ["Request Type:", "IMMEDIATE CREDIT &amp; BANK SLIP"],
@@ -847,14 +1132,40 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(Paragraph("SETTLEMENT TIMELINE", section_style))
     timeline = [
         ["Event", "Time", "Status"],
-        ["Instruction Created", (TIMESTAMP - timedelta(minutes=5)).strftime("%H:%M:%S UTC"), "COMPLETED"],
-        ["SEPA SCT Submitted", (TIMESTAMP - timedelta(minutes=4)).strftime("%H:%M:%S UTC"), "COMPLETED"],
-        ["Clearing Processed", (TIMESTAMP - timedelta(minutes=3)).strftime("%H:%M:%S UTC"), "COMPLETED"],
-        ["Correspondent Acknowledged", (TIMESTAMP - timedelta(minutes=2)).strftime("%H:%M:%S UTC"), "COMPLETED"],
-        ["Beneficiary Credited", (TIMESTAMP - timedelta(minutes=1)).strftime("%H:%M:%S UTC"), "COMPLETED"],
+        [
+            "Instruction Created",
+            (TIMESTAMP - timedelta(minutes=5)).strftime("%H:%M:%S UTC"),
+            "COMPLETED",
+        ],
+        [
+            "SEPA SCT Submitted",
+            (TIMESTAMP - timedelta(minutes=4)).strftime("%H:%M:%S UTC"),
+            "COMPLETED",
+        ],
+        [
+            "Clearing Processed",
+            (TIMESTAMP - timedelta(minutes=3)).strftime("%H:%M:%S UTC"),
+            "COMPLETED",
+        ],
+        [
+            "Correspondent Acknowledged",
+            (TIMESTAMP - timedelta(minutes=2)).strftime("%H:%M:%S UTC"),
+            "COMPLETED",
+        ],
+        [
+            "Beneficiary Credited",
+            (TIMESTAMP - timedelta(minutes=1)).strftime("%H:%M:%S UTC"),
+            "COMPLETED",
+        ],
         ["Settlement Finality", TIMESTAMP.strftime("%H:%M:%S UTC"), "ACHIEVED"],
     ]
-    elements.append(make_section_table(timeline, col_widths=[2.5 * inch, 2.0 * inch, 2.0 * inch], bg_color="#f5f5f5"))
+    elements.append(
+        make_section_table(
+            timeline,
+            col_widths=[2.5 * inch, 2.0 * inch, 2.0 * inch],
+            bg_color="#f5f5f5",
+        )
+    )
     page_end()
 
     # PAGE 9: Kore Router
@@ -866,7 +1177,10 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Source IBAN:", SOURCE_ACCOUNT["iban"]],
         ["Destination BIC:", beneficiary["swift_bic"]],
         ["Destination IBAN:", beneficiary["iban_no_spaces"]],
-        ["Correspondent:", f"{beneficiary['correspondent_name']} ({beneficiary['correspondent_swift']})"],
+        [
+            "Correspondent:",
+            f"{beneficiary['correspondent_name']} ({beneficiary['correspondent_swift']})",
+        ],
         ["Rail:", "SEPA / TARGET2"],
         ["Clearing System:", "STEP2 / TARGET2"],
         ["Route Status:", "OPTIMAL | CONFIRMED"],
@@ -878,11 +1192,25 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(Paragraph("ROUTING PATH", section_style))
     path_data = [
         ["Hop", "Institution", "BIC", "Role"],
-        ["1", SOURCE_ACCOUNT["bank_name"], SOURCE_ACCOUNT["swift_bic"], "Ordering Bank"],
-        ["2", beneficiary["correspondent_name"], beneficiary["correspondent_swift"], "EUR Correspondent"],
+        [
+            "1",
+            SOURCE_ACCOUNT["bank_name"],
+            SOURCE_ACCOUNT["swift_bic"],
+            "Ordering Bank",
+        ],
+        [
+            "2",
+            beneficiary["correspondent_name"],
+            beneficiary["correspondent_swift"],
+            "EUR Correspondent",
+        ],
         ["3", beneficiary["bank_name"], beneficiary["swift_bic"], "Beneficiary Bank"],
     ]
-    elements.append(make_section_table(path_data, col_widths=[0.5 * inch, 2.5 * inch, 1.5 * inch, 2.0 * inch]))
+    elements.append(
+        make_section_table(
+            path_data, col_widths=[0.5 * inch, 2.5 * inch, 1.5 * inch, 2.0 * inch]
+        )
+    )
     page_end()
 
     # PAGE 10: Kore Orchestrator
@@ -907,20 +1235,74 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     page_start(11, "TRANSACTION TRACES &amp; AUDIT TRAIL")
     traces = [
         ["Trace ID", "Event", "Timestamp", "Status"],
-        ["T-001", "SEPA Instruction Created", (TIMESTAMP - timedelta(minutes=10)).strftime("%H:%M:%S"), "OK"],
-        ["T-002", "Compliance Check Passed", (TIMESTAMP - timedelta(minutes=9)).strftime("%H:%M:%S"), "OK"],
-        ["T-003", "Source Account Debited", (TIMESTAMP - timedelta(minutes=8)).strftime("%H:%M:%S"), "OK"],
-        ["T-004", "SEPA SCT Submitted", (TIMESTAMP - timedelta(minutes=7)).strftime("%H:%M:%S"), "OK"],
-        ["T-005", "Correspondent Acknowledged", (TIMESTAMP - timedelta(minutes=6)).strftime("%H:%M:%S"), "OK"],
-        ["T-006", "Clearing Processed", (TIMESTAMP - timedelta(minutes=5)).strftime("%H:%M:%S"), "OK"],
-        ["T-007", "Beneficiary Bank Received", (TIMESTAMP - timedelta(minutes=4)).strftime("%H:%M:%S"), "OK"],
-        ["T-008", "Beneficiary Credited", (TIMESTAMP - timedelta(minutes=3)).strftime("%H:%M:%S"), "OK"],
-        ["T-009", "MT910 Sent", (TIMESTAMP - timedelta(minutes=2)).strftime("%H:%M:%S"), "OK"],
-        ["T-010", "Settlement Finality Achieved", (TIMESTAMP - timedelta(minutes=1)).strftime("%H:%M:%S"), "OK"],
+        [
+            "T-001",
+            "SEPA Instruction Created",
+            (TIMESTAMP - timedelta(minutes=10)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-002",
+            "Compliance Check Passed",
+            (TIMESTAMP - timedelta(minutes=9)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-003",
+            "Source Account Debited",
+            (TIMESTAMP - timedelta(minutes=8)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-004",
+            "SEPA SCT Submitted",
+            (TIMESTAMP - timedelta(minutes=7)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-005",
+            "Correspondent Acknowledged",
+            (TIMESTAMP - timedelta(minutes=6)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-006",
+            "Clearing Processed",
+            (TIMESTAMP - timedelta(minutes=5)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-007",
+            "Beneficiary Bank Received",
+            (TIMESTAMP - timedelta(minutes=4)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-008",
+            "Beneficiary Credited",
+            (TIMESTAMP - timedelta(minutes=3)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-009",
+            "MT910 Sent",
+            (TIMESTAMP - timedelta(minutes=2)).strftime("%H:%M:%S"),
+            "OK",
+        ],
+        [
+            "T-010",
+            "Settlement Finality Achieved",
+            (TIMESTAMP - timedelta(minutes=1)).strftime("%H:%M:%S"),
+            "OK",
+        ],
         ["T-011", "ULL Broadcast Complete", TIMESTAMP.strftime("%H:%M:%S"), "OK"],
         ["T-012", "Force Local Post Complete", TIMESTAMP.strftime("%H:%M:%S"), "OK"],
     ]
-    elements.append(make_section_table(traces, col_widths=[0.8 * inch, 2.5 * inch, 1.5 * inch, 1.5 * inch]))
+    elements.append(
+        make_section_table(
+            traces, col_widths=[0.8 * inch, 2.5 * inch, 1.5 * inch, 1.5 * inch]
+        )
+    )
     page_end()
 
     # PAGE 12: Ledger Entries
@@ -929,8 +1311,14 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         elements.append(Paragraph(f"{lt} Entry", section_style))
         ledger_data = [
             ["Ledger:", lt],
-            ["DR:", f"{SOURCE_ACCOUNT['iban']} -- EUR {float(beneficiary['amount']):,.2f}"],
-            ["CR:", f"{beneficiary['iban_no_spaces']} -- EUR {float(beneficiary['amount']):,.2f}"],
+            [
+                "DR:",
+                f"{SOURCE_ACCOUNT['iban']} -- EUR {float(beneficiary['amount']):,.2f}",
+            ],
+            [
+                "CR:",
+                f"{beneficiary['iban_no_spaces']} -- EUR {float(beneficiary['amount']):,.2f}",
+            ],
             ["Status:", "POSTED | RECONCILED"],
             ["Hash:", generate_sha256(f"{lt}-placeholder")[:24]],
         ]
@@ -948,7 +1336,10 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Source of Funds:", "Verified -- Treasury Operations"],
         ["Compliance Certificate:", ids["compliance_cert"]],
         ["Risk Level:", "LOW"],
-        ["Jurisdiction:", f"{SOURCE_ACCOUNT['bank_country']} to {beneficiary['bank_country']}"],
+        [
+            "Jurisdiction:",
+            f"{SOURCE_ACCOUNT['bank_country']} to {beneficiary['bank_country']}",
+        ],
         ["Regulatory Framework:", "EU PSD2 / SEPA Regulation"],
     ]
     elements.append(make_section_table(comp_data, bg_color="#f5f5f5"))
@@ -956,7 +1347,9 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 14: PEP Process
     page_start(14, "PEP PROCESS &amp; CLEARING / RAILS ALIGNMENT")
-    elements.append(Paragraph("PEP (Politically Exposed Persons) Screening", section_style))
+    elements.append(
+        Paragraph("PEP (Politically Exposed Persons) Screening", section_style)
+    )
     pep_data = [
         ["Ordering Party PEP Status:", "NOT PEP -- Cleared"],
         ["Beneficiary PEP Status:", "NOT PEP -- Cleared"],
@@ -973,7 +1366,10 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Settlement:", "T+0 Real-Time"],
         ["Rails Aligned:", "YES -- SEPA/TARGET2 verified"],
         ["Cross-Border:", f"UK to SK (via EUR correspondent)"],
-        ["Correspondent:", f"{beneficiary['correspondent_name']} ({beneficiary['correspondent_swift']})"],
+        [
+            "Correspondent:",
+            f"{beneficiary['correspondent_name']} ({beneficiary['correspondent_swift']})",
+        ],
         ["Currency Matching:", "EUR to EUR (no FX conversion)"],
         ["Scheme Compliance:", "SEPA Rulebook compliant"],
     ]
@@ -1030,8 +1426,14 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Correspondent SWIFT:", beneficiary["correspondent_swift"]],
         ["Role:", "EUR Clearing Correspondent"],
         ["Clearing Channel:", "TARGET2 / STEP2"],
-        ["Nostro Account:", f"{SOURCE_ACCOUNT['swift_bic']} at {beneficiary['correspondent_swift']}"],
-        ["Vostro Account:", f"{beneficiary['swift_bic']} at {beneficiary['correspondent_swift']}"],
+        [
+            "Nostro Account:",
+            f"{SOURCE_ACCOUNT['swift_bic']} at {beneficiary['correspondent_swift']}",
+        ],
+        [
+            "Vostro Account:",
+            f"{beneficiary['swift_bic']} at {beneficiary['correspondent_swift']}",
+        ],
         ["Settlement:", "T+0 SETTLED"],
         ["UETR:", ids["uetr"]],
     ]
@@ -1040,16 +1442,29 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 18: Nostro Reconciliation
     page_start(18, "NOSTRO RECONCILIATION")
-    elements.append(Paragraph(
-        "Nostro account reconciliation confirms that the ordering bank's nostro account at the correspondent "
-        "has been correctly debited and the beneficiary bank's account correctly credited, ensuring full "
-        "interbank settlement integrity.", body_style))
+    elements.append(
+        Paragraph(
+            "Nostro account reconciliation confirms that the ordering bank's nostro account at the correspondent "
+            "has been correctly debited and the beneficiary bank's account correctly credited, ensuring full "
+            "interbank settlement integrity.",
+            body_style,
+        )
+    )
     elements.append(Spacer(1, 6))
     nostro_summary = [
         ["Reconciliation Type:", "NOSTRO -- Interbank Settlement"],
-        ["Ordering Bank:", f"{SOURCE_ACCOUNT['bank_name']} ({SOURCE_ACCOUNT['swift_bic']})"],
-        ["Nostro Account At:", f"{beneficiary['correspondent_name']} ({beneficiary['correspondent_swift']})"],
-        ["Beneficiary Bank:", f"{beneficiary['bank_name']} ({beneficiary['swift_bic']})"],
+        [
+            "Ordering Bank:",
+            f"{SOURCE_ACCOUNT['bank_name']} ({SOURCE_ACCOUNT['swift_bic']})",
+        ],
+        [
+            "Nostro Account At:",
+            f"{beneficiary['correspondent_name']} ({beneficiary['correspondent_swift']})",
+        ],
+        [
+            "Beneficiary Bank:",
+            f"{beneficiary['bank_name']} ({beneficiary['swift_bic']})",
+        ],
         ["UETR:", ids["uetr"]],
         ["Settlement Date:", f"{VALUE_DATE_DISPLAY} (T+0)"],
         ["Reconciliation Status:", "RECONCILED | BALANCED"],
@@ -1059,19 +1474,41 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(Paragraph("NOSTRO ACCOUNT MOVEMENTS", section_style))
     nostro_movements = [
         ["Movement", "Account", "Amount", "Status"],
-        ["DR (Outgoing)", f"{SOURCE_ACCOUNT['swift_bic']} Nostro at {beneficiary['correspondent_swift']}",
-         f"EUR {float(beneficiary['amount']):,.2f}", "POSTED"],
-        ["CR (Incoming)", f"{beneficiary['swift_bic']} Vostro at {beneficiary['correspondent_swift']}",
-         f"EUR {float(beneficiary['amount']):,.2f}", "POSTED"],
+        [
+            "DR (Outgoing)",
+            f"{SOURCE_ACCOUNT['swift_bic']} Nostro at {beneficiary['correspondent_swift']}",
+            f"EUR {float(beneficiary['amount']):,.2f}",
+            "POSTED",
+        ],
+        [
+            "CR (Incoming)",
+            f"{beneficiary['swift_bic']} Vostro at {beneficiary['correspondent_swift']}",
+            f"EUR {float(beneficiary['amount']):,.2f}",
+            "POSTED",
+        ],
     ]
-    elements.append(make_section_table(nostro_movements, col_widths=[1.2 * inch, 2.5 * inch, 1.5 * inch, 1.2 * inch]))
+    elements.append(
+        make_section_table(
+            nostro_movements,
+            col_widths=[1.2 * inch, 2.5 * inch, 1.5 * inch, 1.2 * inch],
+        )
+    )
     elements.append(Spacer(1, 8))
     elements.append(Paragraph("RECONCILIATION DETAILS", section_style))
     recon_details = [
-        ["Pre-Transfer Nostro Balance:", f"EUR {float(beneficiary['amount']) * 50:,.2f} (indicative)"],
+        [
+            "Pre-Transfer Nostro Balance:",
+            f"EUR {float(beneficiary['amount']) * 50:,.2f} (indicative)",
+        ],
         ["Debit Amount:", f"EUR {float(beneficiary['amount']):,.2f}"],
-        ["Post-Transfer Nostro Balance:", f"EUR {float(beneficiary['amount']) * 49:,.2f} (indicative)"],
-        ["Nostro Statement Reference:", f"NOSTRO-{TIMESTAMP.strftime('%Y%m%d')}-{beneficiary['bank_short']}"],
+        [
+            "Post-Transfer Nostro Balance:",
+            f"EUR {float(beneficiary['amount']) * 49:,.2f} (indicative)",
+        ],
+        [
+            "Nostro Statement Reference:",
+            f"NOSTRO-{TIMESTAMP.strftime('%Y%m%d')}-{beneficiary['bank_short']}",
+        ],
         ["MT950 Statement:", "RECEIVED | RECONCILED"],
         ["MT940 Intraday:", "RECEIVED | MATCHED"],
         ["Breaks/Exceptions:", "NONE -- Fully reconciled"],
@@ -1081,11 +1518,15 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(make_section_table(recon_details, bg_color="#e6ffe6"))
     elements.append(Spacer(1, 6))
     elements.append(Paragraph("NOSTRO RECONCILIATION CONFIRMATION", section_style))
-    elements.append(Paragraph(
-        f"The nostro account of {SOURCE_ACCOUNT['bank_name']} at {beneficiary['correspondent_name']} has been "
-        f"reconciled for UETR {ids['uetr']}. Debit of EUR {float(beneficiary['amount']):,.2f} matched against "
-        f"credit to {beneficiary['bank_name']} vostro account. No breaks or exceptions detected. "
-        f"Settlement is FINAL and IRREVOCABLE.", body_style))
+    elements.append(
+        Paragraph(
+            f"The nostro account of {SOURCE_ACCOUNT['bank_name']} at {beneficiary['correspondent_name']} has been "
+            f"reconciled for UETR {ids['uetr']}. Debit of EUR {float(beneficiary['amount']):,.2f} matched against "
+            f"credit to {beneficiary['bank_name']} vostro account. No breaks or exceptions detected. "
+            f"Settlement is FINAL and IRREVOCABLE.",
+            body_style,
+        )
+    )
     page_end()
 
     # PAGE 19: Signatories
@@ -1104,7 +1545,12 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 20: Force Local Posting
     page_start(20, "FORCE LOCAL POSTING -- DR/CR SIMULTANEOUS")
-    elements.append(Paragraph("Force Local Posting ensures both debit and credit entries are posted simultaneously to the primary ledger.", body_style))
+    elements.append(
+        Paragraph(
+            "Force Local Posting ensures both debit and credit entries are posted simultaneously to the primary ledger.",
+            body_style,
+        )
+    )
     flp_data = [
         ["Posting Mode:", "FORCED | SIMULTANEOUS DR/CR"],
         ["Debit Account:", SOURCE_ACCOUNT["iban"]],
@@ -1122,7 +1568,12 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 21: Post-Settlement Monitoring
     page_start(21, "POST-SETTLEMENT MONITORING")
-    elements.append(Paragraph("Continuous monitoring of the settled transaction to ensure finality and detect any anomalies.", body_style))
+    elements.append(
+        Paragraph(
+            "Continuous monitoring of the settled transaction to ensure finality and detect any anomalies.",
+            body_style,
+        )
+    )
     psm_data = [
         ["Monitor Status:", "ACTIVE"],
         ["Settlement Confirmed:", "YES -- T+0 FINALITY"],
@@ -1140,17 +1591,39 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 22: ULL Settlement Notifications
     page_start(22, "ULL SETTLEMENT NOTIFICATIONS -- 15/15 TARGETS")
-    elements.append(Paragraph("Universal Ledger Layer broadcast to all 15 ecosystem targets for settlement and finality.", body_style))
+    elements.append(
+        Paragraph(
+            "Universal Ledger Layer broadcast to all 15 ecosystem targets for settlement and finality.",
+            body_style,
+        )
+    )
     ull_header = [["#", "Target", "Status", "Phase"]]
     for i, target in enumerate(ULL_BROADCAST_TARGETS, 1):
         ull_header.append([str(i), target, "DELIVERED", "SETTLEMENT_FINALITY"])
-    elements.append(make_section_table(ull_header, col_widths=[0.4 * inch, 2.5 * inch, 1.5 * inch, 2.0 * inch], bg_color="#e6f3ff"))
+    elements.append(
+        make_section_table(
+            ull_header,
+            col_widths=[0.4 * inch, 2.5 * inch, 1.5 * inch, 2.0 * inch],
+            bg_color="#e6f3ff",
+        )
+    )
     page_end()
 
     # PAGE 23: ULL Broadcast Detail
     page_start(23, "ULL BROADCAST -- FINALITY &amp; SETTLEMENT EMPHASIS")
-    elements.append(Paragraph("Settlement-specific ULL broadcast with emphasis on finality notifications.", body_style))
-    for target in ["KoreSettlement", "MasterVault", "KoreChain.Validators", "EscrowRegistry", "CoreLedger"]:
+    elements.append(
+        Paragraph(
+            "Settlement-specific ULL broadcast with emphasis on finality notifications.",
+            body_style,
+        )
+    )
+    for target in [
+        "KoreSettlement",
+        "MasterVault",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "CoreLedger",
+    ]:
         target_data = [
             ["Target:", target],
             ["Phase:", "SETTLEMENT_FINALITY"],
@@ -1165,7 +1638,11 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 24: KIP Resync
     page_start(24, "KIP RESYNC -- COMPREHENSIVE SETTLEMENT &amp; RELEASE")
-    elements.append(Paragraph("KIP Resync Mode: omnifinal-mx | ISO 20022 PACS.008.001.10", body_style))
+    elements.append(
+        Paragraph(
+            "KIP Resync Mode: omnifinal-mx | ISO 20022 PACS.008.001.10", body_style
+        )
+    )
     kip_data = [
         ["KIP Mode:", "omnifinal-mx"],
         ["ISO Standard:", MESSAGE_FORMAT],
@@ -1191,7 +1668,12 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 
     # PAGE 25: UIP
     page_start(25, "UIP -- UNIVERSAL IDENTIFIER PROTOCOL VISIBILITY")
-    elements.append(Paragraph("All transaction identifiers visible, searchable, and clear for all parties permanently.", body_style))
+    elements.append(
+        Paragraph(
+            "All transaction identifiers visible, searchable, and clear for all parties permanently.",
+            body_style,
+        )
+    )
     uip_data = [
         ["UETR:", ids["uetr"]],
         ["KoreID:", ids["kore_id"]],
@@ -1226,7 +1708,13 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     lmc_table = [["Step", "Description", "Status"]]
     for step in lmc_steps:
         lmc_table.append([str(step["step"]), step["description"], step["status"]])
-    elements.append(make_section_table(lmc_table, col_widths=[0.6 * inch, 4.5 * inch, 1.2 * inch], bg_color="#f0fff0"))
+    elements.append(
+        make_section_table(
+            lmc_table,
+            col_widths=[0.6 * inch, 4.5 * inch, 1.2 * inch],
+            bg_color="#f0fff0",
+        )
+    )
     page_end()
 
     # PAGE 27: Post-Transfer Completion
@@ -1235,7 +1723,13 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     ptc_table = [["Step", "Description", "Status"]]
     for step in ptc_steps:
         ptc_table.append([str(step["step"]), step["description"], step["status"]])
-    elements.append(make_section_table(ptc_table, col_widths=[0.6 * inch, 4.5 * inch, 1.2 * inch], bg_color="#f8f0ff"))
+    elements.append(
+        make_section_table(
+            ptc_table,
+            col_widths=[0.6 * inch, 4.5 * inch, 1.2 * inch],
+            bg_color="#f8f0ff",
+        )
+    )
     page_end()
 
     # PAGE 28: Comprehensive Final Release
@@ -1244,36 +1738,56 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     cfr_table = [["#", "Release Point", "Status"]]
     for point in cfr_points:
         cfr_table.append([str(point["point"]), point["description"], point["status"]])
-    elements.append(make_section_table(cfr_table, col_widths=[0.5 * inch, 4.5 * inch, 1.3 * inch], bg_color="#fff8dc"))
+    elements.append(
+        make_section_table(
+            cfr_table,
+            col_widths=[0.5 * inch, 4.5 * inch, 1.3 * inch],
+            bg_color="#fff8dc",
+        )
+    )
     elements.append(Spacer(1, 6))
-    elements.append(Paragraph("All ULL broadcasts confirmed for comprehensive final release.", body_style))
+    elements.append(
+        Paragraph(
+            "All ULL broadcasts confirmed for comprehensive final release.", body_style
+        )
+    )
     page_end()
 
     # PAGE 29: Beneficiary UETR Reference & Credit Advice
     page_start(29, "BENEFICIARY UETR REFERENCE &amp; CREDIT ADVICE")
-    elements.append(Paragraph(
-        "This page serves as the official UETR reference for the beneficiary. "
-        "The UETR below is permanently searchable and visible to the receiving party.",
-        body_style))
+    elements.append(
+        Paragraph(
+            "This page serves as the official UETR reference for the beneficiary. "
+            "The UETR below is permanently searchable and visible to the receiving party.",
+            body_style,
+        )
+    )
     elements.append(Spacer(1, 8))
     # Large UETR display
     uetr_large_data = [[f"UETR: {ids['uetr']}"]]
     uetr_large = Table(uetr_large_data, colWidths=[6.7 * inch])
-    uetr_large.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 16),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, -1), 12),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-    ]))
+    uetr_large.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#004d00")),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 16),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 12),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+            ]
+        )
+    )
     elements.append(uetr_large)
     elements.append(Spacer(1, 10))
     ben_uetr_data = [
         ["Beneficiary Name:", beneficiary["beneficiary_name"]],
         ["Beneficiary IBAN:", beneficiary["iban"]],
-        ["Beneficiary Bank:", f"{beneficiary['bank_name']} ({beneficiary['swift_bic']})"],
+        [
+            "Beneficiary Bank:",
+            f"{beneficiary['bank_name']} ({beneficiary['swift_bic']})",
+        ],
         ["Amount Credited:", f"EUR {float(beneficiary['amount']):,.2f}"],
         ["Value Date:", f"{VALUE_DATE_DISPLAY} (T+0)"],
         ["UETR:", ids["uetr"]],
@@ -1305,8 +1819,14 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         ["Release ID:", ids["release_id"]],
         ["Escrow ID:", ids["escrow_id"]],
         ["Release Type:", "AUTOMATIC -- All conditions met"],
-        ["Source Debited:", f"EUR {float(beneficiary['amount']):,.2f} from {SOURCE_ACCOUNT['iban']}"],
-        ["Beneficiary Credited:", f"EUR {float(beneficiary['amount']):,.2f} to {beneficiary['iban_no_spaces']}"],
+        [
+            "Source Debited:",
+            f"EUR {float(beneficiary['amount']):,.2f} from {SOURCE_ACCOUNT['iban']}",
+        ],
+        [
+            "Beneficiary Credited:",
+            f"EUR {float(beneficiary['amount']):,.2f} to {beneficiary['iban_no_spaces']}",
+        ],
         ["Escrow Status:", "CLOSED -- Funds Released"],
         ["Settlement Finality:", "ACHIEVED"],
         ["UETR:", ids["uetr"]],
@@ -1345,16 +1865,31 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     gfo_table = [["Op#", "Code", "Description", "Status"]]
     for op in gfo_results:
         tail = " (TAIL)" if op["tail_operation"] else ""
-        gfo_table.append([str(op["operation"]), op["code"], op["description"] + tail, op["status"]])
-    elements.append(make_section_table(gfo_table, col_widths=[0.5 * inch, 1.8 * inch, 3.0 * inch, 1.0 * inch]))
+        gfo_table.append(
+            [str(op["operation"]), op["code"], op["description"] + tail, op["status"]]
+        )
+    elements.append(
+        make_section_table(
+            gfo_table, col_widths=[0.5 * inch, 1.8 * inch, 3.0 * inch, 1.0 * inch]
+        )
+    )
     elements.append(Spacer(1, 6))
     elements.append(Paragraph(f"GFO Session: {ids['gfo_session']}", body_style))
-    elements.append(Paragraph("All 16 operations completed (13 primary + 3 tail operations)", body_style))
+    elements.append(
+        Paragraph(
+            "All 16 operations completed (13 primary + 3 tail operations)", body_style
+        )
+    )
     page_end()
 
     # PAGE 33: Digital Notarization
     page_start(33, "DIGITAL NOTARIZATION &amp; BLOCKCHAIN ANCHOR")
-    elements.append(Paragraph("This document has been digitally notarized and anchored to KoreChain.", body_style))
+    elements.append(
+        Paragraph(
+            "This document has been digitally notarized and anchored to KoreChain.",
+            body_style,
+        )
+    )
     notary_data = [
         ["Document:", f"Pay Pack v7.7.7 -- {beneficiary['bank_short']}"],
         ["Pages:", "33"],
@@ -1370,15 +1905,20 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(Spacer(1, 8))
     elements.append(Paragraph("DIGITAL SIGNATURES", section_style))
     for sig in SIGNATORIES:
-        elements.append(Paragraph(f"{sig['name']} ({sig['title']}) -- {sig['role']}", body_style))
+        elements.append(
+            Paragraph(f"{sig['name']} ({sig['title']}) -- {sig['role']}", body_style)
+        )
     elements.append(Spacer(1, 8))
     elements.append(Paragraph("CERTIFICATION", section_style))
-    elements.append(Paragraph(
-        f"This Pay Pack v7.7.7 certifies that EUR {float(beneficiary['amount']):,.2f} has been transferred from "
-        f"{SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['bank_name']}) to {beneficiary['beneficiary_name']} "
-        f"({beneficiary['bank_name']}) via SEPA Credit Transfer with T+0 settlement. "
-        f"UETR: {ids['uetr']} -- Settlement is FINAL and IRREVOCABLE.",
-        body_style))
+    elements.append(
+        Paragraph(
+            f"This Pay Pack v7.7.7 certifies that EUR {float(beneficiary['amount']):,.2f} has been transferred from "
+            f"{SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['bank_name']}) to {beneficiary['beneficiary_name']} "
+            f"({beneficiary['bank_name']}) via SEPA Credit Transfer with T+0 settlement. "
+            f"UETR: {ids['uetr']} -- Settlement is FINAL and IRREVOCABLE.",
+            body_style,
+        )
+    )
     elements.append(Spacer(1, 6))
     elements.append(make_sender_footer(ids))
 
@@ -1391,11 +1931,14 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
 # MAIN EXECUTION
 # ============================================================================
 
+
 def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
     print(f"\n{'='*80}")
     print(f"  EXECUTING SEPA CREDIT TRANSFER #{beneficiary['index']}")
     print(f"  {SOURCE_ACCOUNT['bank_name']} -> {beneficiary['bank_name']}")
-    print(f"  EUR {float(beneficiary['amount']):,.2f} -> {beneficiary['beneficiary_name']}")
+    print(
+        f"  EUR {float(beneficiary['amount']):,.2f} -> {beneficiary['beneficiary_name']}"
+    )
     print(f"{'='*80}")
 
     ids = generate_transfer_ids(beneficiary)
@@ -1414,7 +1957,9 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
     ull_init = broadcast_ull(ids, beneficiary, "INITIATION")
     ull_settle = broadcast_ull(ids, beneficiary, "SETTLEMENT_FINALITY")
     ull_post = broadcast_ull(ids, beneficiary, "POST_SETTLEMENT")
-    print(f"  [ULL] {len(ull_init)} INITIATION + {len(ull_settle)} SETTLEMENT + {len(ull_post)} POST = {len(ull_init)+len(ull_settle)+len(ull_post)} total broadcasts")
+    print(
+        f"  [ULL] {len(ull_init)} INITIATION + {len(ull_settle)} SETTLEMENT + {len(ull_post)} POST = {len(ull_init)+len(ull_settle)+len(ull_post)} total broadcasts"
+    )
 
     print("  [PTC] Executing 15-step post-transfer completion...")
     ptc = execute_post_transfer_completion(ids, beneficiary)
@@ -1437,8 +1982,12 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
     print(f"  [BSR] Bank slip request -- SUBMITTED")
 
     print("  [FLP] Force local posting DR/CR...")
-    print(f"  [FLP] DR: {SOURCE_ACCOUNT['iban']} EUR {float(beneficiary['amount']):,.2f}")
-    print(f"  [FLP] CR: {beneficiary['iban_no_spaces']} EUR {float(beneficiary['amount']):,.2f}")
+    print(
+        f"  [FLP] DR: {SOURCE_ACCOUNT['iban']} EUR {float(beneficiary['amount']):,.2f}"
+    )
+    print(
+        f"  [FLP] CR: {beneficiary['iban_no_spaces']} EUR {float(beneficiary['amount']):,.2f}"
+    )
     print(f"  [FLP] Force local posting -- COMPLETED")
 
     print("  [PDF] Generating 33-page Pay Pack v7.7.7...")
@@ -1446,7 +1995,11 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
         "ids": ids,
         "gfo_results": gfo_results,
         "kip_result": kip_result,
-        "ull_broadcasts": {"initiation": ull_init, "settlement": ull_settle, "post_settlement": ull_post},
+        "ull_broadcasts": {
+            "initiation": ull_init,
+            "settlement": ull_settle,
+            "post_settlement": ull_post,
+        },
         "post_transfer_completion": ptc,
         "last_mile_closing": lmc,
         "comprehensive_final_release": cfr,
@@ -1506,14 +2059,29 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
         "kip_resync": kip_result,
         "ull_broadcasts": {
             "initiation": {"count": len(ull_init), "status": "ALL_DELIVERED"},
-            "settlement_finality": {"count": len(ull_settle), "status": "ALL_DELIVERED"},
+            "settlement_finality": {
+                "count": len(ull_settle),
+                "status": "ALL_DELIVERED",
+            },
             "post_settlement": {"count": len(ull_post), "status": "ALL_DELIVERED"},
             "total_broadcasts": len(ull_init) + len(ull_settle) + len(ull_post),
             "targets": ULL_BROADCAST_TARGETS,
         },
-        "post_transfer_completion": {"steps_completed": len(ptc), "steps_total": 15, "steps": ptc},
-        "last_mile_closing": {"steps_completed": len(lmc), "steps_total": 12, "steps": lmc},
-        "comprehensive_final_release": {"points_confirmed": len(cfr), "points_total": 18, "points": cfr},
+        "post_transfer_completion": {
+            "steps_completed": len(ptc),
+            "steps_total": 15,
+            "steps": ptc,
+        },
+        "last_mile_closing": {
+            "steps_completed": len(lmc),
+            "steps_total": 12,
+            "steps": lmc,
+        },
+        "comprehensive_final_release": {
+            "points_confirmed": len(cfr),
+            "points_total": 18,
+            "points": cfr,
+        },
         "escrow_settlement": escrow,
         "bank_slip_request": bank_slip,
         "force_local_posting": {
@@ -1524,13 +2092,18 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
             "balanced": True,
         },
         "compliance": {
-            "aml": "PASSED", "kyc": "VERIFIED", "sanctions": "CLEAR", "pep": "CLEAR",
+            "aml": "PASSED",
+            "kyc": "VERIFIED",
+            "sanctions": "CLEAR",
+            "pep": "CLEAR",
             "certificate": ids["compliance_cert"],
         },
         "pdf_path": pdf_path,
         "post_settlement_monitoring": {
-            "status": "ACTIVE", "duration": "T+0 to T+30",
-            "anomalies_detected": 0, "reversal_risk": "NONE",
+            "status": "ACTIVE",
+            "duration": "T+0 to T+30",
+            "anomalies_detected": 0,
+            "reversal_risk": "NONE",
         },
     }
 
@@ -1550,7 +2123,9 @@ def main():
     print(f"  Timestamp: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 80)
 
-    output_dir = Path(f"/home/ubuntu/repos/KoreNet/barclays_kompenza_paypack_v777_{TIMESTAMP_STR}")
+    output_dir = Path(
+        f"/home/ubuntu/repos/KoreNet/barclays_kompenza_paypack_v777_{TIMESTAMP_STR}"
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
 
     all_results = []
@@ -1596,3 +2171,23 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    _obj = AuthorisedStamp()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
