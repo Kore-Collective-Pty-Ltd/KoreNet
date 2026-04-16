@@ -56,6 +56,8 @@ def get_jwt_and_lick():
     except Exception:
         jwt = os.getenv("KORENET_PROD_TOKEN")
         lick = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         return jwt, lick
 
 

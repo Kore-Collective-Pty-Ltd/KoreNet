@@ -205,6 +205,8 @@ class ComprehensiveForcedOperationsOrchestrator:
         # Try environment variables first
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")

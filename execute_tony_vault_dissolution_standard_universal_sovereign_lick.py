@@ -136,6 +136,7 @@ AUTHORIZED_SIGNERS = [
     "Kore Society Sovereign DAO Cooperative",
 ]
 
+
 class TonyVaultDissolutionOrchestrator:
     """
     Comprehensive dissolution orchestrator for Tony Vault at Bank of China HK
@@ -166,6 +167,8 @@ class TonyVaultDissolutionOrchestrator:
         # Try environment variables first (Devin secrets)
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
@@ -1483,6 +1486,7 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
 
         return result
 
+
 def main():
     """Main entry point"""
     orchestrator = TonyVaultDissolutionOrchestrator()
@@ -1504,6 +1508,7 @@ def main():
     print("  2. Universal LICK - Cross-system integration")
     print("  3. Sovereign LICK - Military-grade override")
     print("\n" + "=" * 80)
+
 
 if __name__ == "__main__":
     main()

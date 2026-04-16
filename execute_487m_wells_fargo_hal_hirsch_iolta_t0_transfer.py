@@ -499,6 +499,8 @@ class WellsFargoHalHirschIOLTA487MTransfer:
 
         # --- Step 2: Resolve LICK HMAC key ---
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if lick_key:
             self.hmac_key_bytes = (
                 lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key

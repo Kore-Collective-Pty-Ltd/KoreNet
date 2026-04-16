@@ -283,6 +283,8 @@ SCHWAB_1 = PaymentContext(
 # ============================================================================
 def get_hmac_key() -> bytes:
     key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         try:
             return bytes.fromhex(key)
