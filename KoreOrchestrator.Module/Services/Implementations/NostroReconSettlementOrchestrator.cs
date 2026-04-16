@@ -1043,7 +1043,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     run_id = runId
                 }
             };
-            await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", batchPayload, ct);
+            var batchResponse = await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", batchPayload, ct);
+            batchResponse.EnsureSuccessStatusCode();
 
             // Generate per-entry transaction hashes and persist entries in parallel
             var entryTxHashes = new ConcurrentDictionary<string, string>();
@@ -1083,7 +1084,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                             added_at = timestamp
                         }
                     };
-                    await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", entryPayload, ct);
+                    var entryResponse = await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", entryPayload, ct);
+                    entryResponse.EnsureSuccessStatusCode();
 
                     // Update payment state to SETTLED + SPENDABLE
                     await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct);
