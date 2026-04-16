@@ -131,7 +131,7 @@ KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 # Execution Configuration
 SEQUENTIAL_RUNS = 2
 PARALLEL_RUNS = 100
-PARALLEL_CONCURRENCY = 30
+PARALLEL_CONCURRENCY = 10
 
 # ======-----------------------------------------------------------------------
 # ALL KORENET MODULES AND SERVICES
