@@ -119,6 +119,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
           {{- end }}
           volumeMounts:
