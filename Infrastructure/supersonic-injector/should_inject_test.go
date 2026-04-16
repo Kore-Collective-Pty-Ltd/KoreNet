@@ -9,47 +9,78 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func TestShouldInjectSupersonic_AnnotationTrueSkips(t *testing.T) {
-	// Matches what the webhook actually writes on successful injection.
+// Pure-function tests for shouldInjectSupersonic: cover both opt-out
+// surfaces (documented deployment label + webhook-written pod-template
+// annotation) and the keyword heuristic.
+
+func TestShouldInjectSupersonic_DeploymentLabelTrueSkips(t *testing.T) {
+	// Documented opt-out: users set supersonic-injected="true" as a
+	// deployment-level label to disable injection
+	// (Infrastructure/SUPERSONIC_AUTO_INJECTION.md, "Disabling
+	// Auto-Injection → For specific deployment").
 	if shouldInjectSupersonic(
+		map[string]string{"supersonic-injected": "true"},
+		nil,
+		"bitcoin-validator",
+	) {
+		t.Fatal("expected skip when deployment label supersonic-injected=true is set")
+	}
+}
+
+func TestShouldInjectSupersonic_DeploymentLabelFalseDoesNotSkip(t *testing.T) {
+	if !shouldInjectSupersonic(
+		map[string]string{"supersonic-injected": "false"},
+		nil,
+		"bitcoin-validator",
+	) {
+		t.Fatal("expected injection when deployment label value is not 'true'")
+	}
+}
+
+func TestShouldInjectSupersonic_PodAnnotationTrueSkips(t *testing.T) {
+	// Webhook self-idempotency: when we've already written the marker
+	// to the pod template, don't re-render a patch on re-admission.
+	if shouldInjectSupersonic(
+		nil,
 		map[string]string{"supersonic-injected": "true"},
 		"bitcoin-validator",
 	) {
-		t.Fatal("expected skip when pod-template annotation already marks injected")
+		t.Fatal("expected skip when pod-template annotation supersonic-injected=true is set")
 	}
 }
 
-func TestShouldInjectSupersonic_AnnotationFalseDoesNotSkip(t *testing.T) {
-	// A stray / explicit non-"true" value should not be treated as already-injected.
+func TestShouldInjectSupersonic_PodAnnotationFalseDoesNotSkip(t *testing.T) {
 	if !shouldInjectSupersonic(
+		nil,
 		map[string]string{"supersonic-injected": "false"},
 		"bitcoin-validator",
 	) {
-		t.Fatal("expected injection when annotation value is not 'true'")
+		t.Fatal("expected injection when pod-template annotation value is not 'true'")
 	}
 }
 
-func TestShouldInjectSupersonic_NilAnnotationsBlockchainKeyword(t *testing.T) {
+func TestShouldInjectSupersonic_NilBothBlockchainKeywordInjects(t *testing.T) {
 	for _, name := range []string{"bitcoin-validator", "ethereum-node", "korechain-bridge", "bsc-validator"} {
-		if !shouldInjectSupersonic(nil, name) {
-			t.Errorf("expected injection for keyword match %q with nil annotations", name)
+		if !shouldInjectSupersonic(nil, nil, name) {
+			t.Errorf("expected injection for keyword match %q with nil labels and annotations", name)
 		}
 	}
 }
 
 func TestShouldInjectSupersonic_NonBlockchainNameSkipped(t *testing.T) {
 	for _, name := range []string{"frontend", "backend", "api", "worker"} {
-		if shouldInjectSupersonic(nil, name) {
+		if shouldInjectSupersonic(nil, nil, name) {
 			t.Errorf("expected skip for non-matching name %q", name)
 		}
 	}
 }
 
-// Regression: the previous implementation consulted deployment.Labels
-// for the "supersonic-injected" marker, but this webhook writes that
-// marker to Spec.Template.Annotations — so a deployment label alone
-// must not cause a keyword-matching deployment to be skipped.
-func TestMutateDeployment_DeploymentLabelDoesNotSuppressInjection(t *testing.T) {
+// End-to-end tests through mutateDeployment confirming both opt-out
+// surfaces short-circuit the webhook before any patch is emitted.
+
+func TestMutateDeployment_DeploymentLabelSuppressesInjection(t *testing.T) {
+	// Documented opt-out. A keyword-matching deployment that explicitly
+	// opts out via the top-level label must not be mutated.
 	d := &appsv1.Deployment{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:   "bitcoin-validator",
@@ -73,14 +104,14 @@ func TestMutateDeployment_DeploymentLabelDoesNotSuppressInjection(t *testing.T) 
 	if !resp.Allowed {
 		t.Fatalf("expected Allowed=true, got %+v", resp)
 	}
-	if len(resp.Patch) == 0 {
-		t.Fatal("expected a patch — deployment label must not suppress injection when the pod-template annotation is absent")
+	if len(resp.Patch) != 0 {
+		t.Errorf("expected no patch when deployment label opts out, got %s", string(resp.Patch))
 	}
 }
 
-// Positive idempotency case: when the pod-template annotation is
-// already set, mutateDeployment must return Allowed=true with no patch.
 func TestMutateDeployment_PodTemplateAnnotationSuppressesInjection(t *testing.T) {
+	// Self-idempotency: second pass through the webhook after the first
+	// successful injection must emit no patch.
 	d := &appsv1.Deployment{
 		ObjectMeta: metav1.ObjectMeta{Name: "bitcoin-validator"},
 		Spec: appsv1.DeploymentSpec{
