@@ -1801,6 +1801,14 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 "Direct health check for {Module} ({Endpoint}) failed, falling back to API gateway",
                 module.Name, module.Endpoint);
         }
+        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            // HttpClient.Timeout elapsed — the subdomain's TLS listener is not
+            // responding.  Fall through to the gateway paths instead of aborting.
+            _logger.LogDebug(ex,
+                "Direct health check for {Module} ({Endpoint}) timed out, falling back to API gateway",
+                module.Name, module.Endpoint);
+        }
 
         // Path 2: Try the API gateway's cross-module health endpoint.
         // The gateway has its own module registry; if the module is registered
