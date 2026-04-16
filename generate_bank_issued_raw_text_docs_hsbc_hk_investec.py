@@ -57,6 +57,8 @@ HSBC_HK_API_BASE = "https://api.hsbc.com.hk/banking/v1"
 INVESTEC_API_BASE = "https://openapi.investec.com/za/pb/v1"
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
 # --- KoreNet Endpoints --------------------------------------------------------
 SWIFT_REGENERATE_ENDPOINT = f"{KORENET_API_BASE}/api/v1/swift/regenerate-messages"

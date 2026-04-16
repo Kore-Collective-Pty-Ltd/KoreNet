@@ -97,6 +97,8 @@ class LICKSignatureGenerator:
 
     def __init__(self):
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         self.signatures = {}
 
     def generate_signature(
@@ -207,6 +209,8 @@ class LepusMineralsFNBTransferWorkflow:
     def generate_lick_signature(self, payload: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         canonical_string = f"{payload}\n{timestamp}"
         signature = hmac.new(
             lick_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256

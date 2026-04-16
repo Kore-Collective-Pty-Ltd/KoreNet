@@ -283,6 +283,8 @@ def generate_lick_signature(
     payload: str, timestamp: int, variant: str = "LICK_STANDARD"
 ) -> str:
     secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     message = f"{payload}{timestamp}{variant}"
     return hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
 

@@ -75,6 +75,8 @@ class BofARollbackSettlement:
         print("\n[1/10] Fetching LICK authentication secret...")
 
         self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if self.lick_secret:
             print(f"✅ LICK secret retrieved from environment")
             return self.lick_secret

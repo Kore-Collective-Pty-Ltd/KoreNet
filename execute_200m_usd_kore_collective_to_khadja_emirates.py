@@ -145,6 +145,8 @@ class EscrowSettlementOrchestrator:
 
         env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
         env_lick = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_lick:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if env_jwt and env_lick and PRODUCTION_MODE:
             logger.info("✅ Using production secrets from environment variables")
