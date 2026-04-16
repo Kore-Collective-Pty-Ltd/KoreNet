@@ -26,6 +26,10 @@ class KoreNet3BKIPWithdrawalWorkflow:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
             hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not hmac_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             signature = hmac.new(
                 hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()

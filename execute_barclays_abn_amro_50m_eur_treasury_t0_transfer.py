@@ -71,6 +71,8 @@ except ImportError:
 
 # Configuration
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 TRANSFER_AMOUNT = Decimal("50000000.00")
 TRANSFER_CURRENCY = "EUR"
 TRANSFER_REFERENCE = "KORE COLLECTIVE - TREASURY REALLOCATION - T+0"
