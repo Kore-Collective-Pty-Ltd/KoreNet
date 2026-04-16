@@ -64,7 +64,7 @@ class CapitecCardTopUp5MZAR:
             ) from e
 
     def generate_lick_signature(self, payload_json, hmac_key, timestamp):
-        message = f"{timestamp}{payload_json}"
+        message = f"{payload_json}\n{timestamp}"
         signature = hmac.new(
             hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
@@ -84,7 +84,7 @@ class CapitecCardTopUp5MZAR:
             )
 
         timestamp = str(int(time.time()))
-        payload_json = json.dumps(payload_dict, separators=(",", ":"))
+        payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
         signature = self.generate_lick_signature(payload_json, hmac_key, timestamp)
 
         return {
@@ -842,18 +842,52 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
         workflow_results["steps"]["comprehensive_documentation"] = doc_result
 
         workflow_results["end_time"] = datetime.now(timezone.utc).isoformat()
-        workflow_results["overall_status"] = "COMPLETED"
 
-        print("\n" + "=" * 80)
-        print("🎉 WORKFLOW COMPLETED SUCCESSFULLY!")
+        # Check if any step after card loading failed
+        failed_steps = [
+            name
+            for name, step_result in workflow_results["steps"].items()
+            if isinstance(step_result, dict) and not step_result.get("success", True)
+        ]
+        if failed_steps:
+            workflow_results["overall_status"] = "PARTIAL_FAILURE"
+            workflow_results["failed_steps"] = failed_steps
+            print("\n" + "=" * 80)
+            print(f"⚠️  WORKFLOW COMPLETED WITH FAILURES: {', '.join(failed_steps)}")
+        else:
+            workflow_results["overall_status"] = "COMPLETED"
+            print("\n" + "=" * 80)
+            print("🎉 WORKFLOW COMPLETED SUCCESSFULLY!")
         print("=" * 80)
+        step_icons = {
+            name: "❌" if name in failed_steps else "✅"
+            for name in workflow_results["steps"]
+        }
         print(f"✅ Card Loaded: R{load_result.get('amount', 5000000):,.2f}")
-        print(f"✅ Balance Verified: R{balance_result.get('balance', 5000000):,.2f}")
-        print(f"✅ Vault Release: {release_result.get('release_code', 'COMPLETED')}")
-        print(f"✅ KIP Resync: {kip_result.get('kip_id', 'COMPLETED')}")
-        print(f"✅ ULL Broadcast: {broadcast_result.get('broadcast_id', 'COMPLETED')}")
-        print(f"✅ Master Vault Sync: {sync_result.get('sync_id', 'COMPLETED')}")
-        print(f"✅ Documentation: Generated")
+        print(
+            f"{step_icons.get('balance_verification', '✅')} Balance Verified: "
+            f"R{balance_result.get('balance', 5000000):,.2f}"
+        )
+        print(
+            f"{step_icons.get('vault_fund_release', '✅')} Vault Release: "
+            f"{release_result.get('release_code', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('kip_resync', '✅')} KIP Resync: "
+            f"{kip_result.get('kip_id', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('ull_broadcast', '✅')} ULL Broadcast: "
+            f"{broadcast_result.get('broadcast_id', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('master_vault_sync', '✅')} Master Vault Sync: "
+            f"{sync_result.get('sync_id', 'COMPLETED')}"
+        )
+        print(
+            f"{step_icons.get('comprehensive_documentation', '✅')} "
+            f"Documentation: Generated"
+        )
         print("=" * 80)
         print(
             f"⏰ Total Duration: {workflow_results['end_time']} - {workflow_results['start_time']}"

@@ -42,8 +42,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def _get_auth_headers() -> Dict[str, str]:
-    """Build production authentication headers with LICK signing."""
+def _get_auth_headers(payload_dict: Dict[str, Any]) -> Dict[str, str]:
+    """Build production authentication headers with LICK signing.
+
+    The HMAC signature is computed over the JSON-serialised request body
+    concatenated with the timestamp (body-first), matching the server-side
+    ``LickAuthenticationMiddleware`` verification order.
+    """
     token = os.getenv("JWT_BEARER")
     if not token:
         raise RuntimeError(
@@ -57,9 +62,10 @@ def _get_auth_headers() -> Dict[str, str]:
             "cannot sign requests without LICK HMAC key"
         )
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    payload = f"comprehensive-workflow:{timestamp}"
+    body_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
+    message = f"{body_json}\n{timestamp}"
     signature = hmac_mod.new(
-        hmac_key.encode(), payload.encode(), hashlib.sha256
+        hmac_key.encode(), message.encode(), hashlib.sha256
     ).hexdigest()
     return {
         "Authorization": f"Bearer {token}",
@@ -81,14 +87,18 @@ def _api_call_with_retry(
     """Execute an API call with Repeat 3 retry logic."""
     last_error: Exception | None = None
     for attempt in range(1, REPEAT_COUNT + 1):
-        headers = _get_auth_headers()
         try:
             logger.info(
                 f"[{description}] attempt {attempt}/{REPEAT_COUNT} -> {method} {url}"
             )
             if method == "POST":
-                resp = requests.post(url, json=payload, headers=headers, timeout=30)
+                headers = _get_auth_headers(payload)
+                body_bytes = json.dumps(
+                    payload, separators=(",", ":"), sort_keys=True
+                ).encode("utf-8")
+                resp = requests.post(url, data=body_bytes, headers=headers, timeout=30)
             else:
+                headers = _get_auth_headers({})
                 resp = requests.get(url, headers=headers, timeout=30)
             resp.raise_for_status()
             return resp.json()
@@ -105,14 +115,18 @@ def _api_call_with_retry(
 def _publish_event(event_type: str, data: Dict[str, Any]) -> None:
     """Publish an event to EventHub for audit trail."""
     try:
-        headers = _get_auth_headers()
+        event_payload = {
+            "eventType": event_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "data": data,
+        }
+        headers = _get_auth_headers(event_payload)
+        event_bytes = json.dumps(
+            event_payload, separators=(",", ":"), sort_keys=True
+        ).encode("utf-8")
         requests.post(
             f"{EVENTHUB_URL}/api/v1/events",
-            json={
-                "eventType": event_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "data": data,
-            },
+            data=event_bytes,
             headers=headers,
             timeout=10,
         )
