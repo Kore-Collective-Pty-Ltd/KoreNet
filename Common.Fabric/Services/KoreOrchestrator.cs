@@ -139,12 +139,12 @@ public class KoreOrchestrator : IKoreOrchestrator
         {
             var response = await client.PostAsJsonAsync("http://korenet-korerouter.default.svc.cluster.local/api/router/update-tables",
                 new { timestamp = DateTime.UtcNow }, ct);
-            return new KoreRouterResult(0, 0, VERSION, false, DateTime.UtcNow);
+            return new KoreRouterResult(0, 0, VERSION, true, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreOrchestrator] UpdateKoreRoutingTables failed");
-            return new KoreRouterResult(0, 0, VERSION, true, DateTime.UtcNow);
+            return new KoreRouterResult(0, 0, VERSION, false, DateTime.UtcNow);
         }
     }
 

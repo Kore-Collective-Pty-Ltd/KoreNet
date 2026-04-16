@@ -74,12 +74,12 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
                 return new UetrGenerationResult(string.Empty, paymentId, DateTime.UtcNow, false, $"HTTP {(int)response.StatusCode}");
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
             var uetr = result.TryGetProperty("uetr", out var u) ? u.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
-            return new UetrGenerationResult(uetr, paymentId, DateTime.UtcNow, false);
+            return new UetrGenerationResult(uetr, paymentId, DateTime.UtcNow, true);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "UETR generation failed for payment {PaymentId}", paymentId);
-            return new UetrGenerationResult(Guid.NewGuid().ToString(), paymentId, DateTime.UtcNow, true);
+            return new UetrGenerationResult(Guid.NewGuid().ToString(), paymentId, DateTime.UtcNow, false);
         }
     }
 
