@@ -179,7 +179,7 @@ jobs:
         run: |
           # Get the ArgoCD admin password for CLI access
           ARGOCD_PASSWORD=$(kubectl -n ${{ env.ARGOCD_NAMESPACE }} get secret argocd-initial-admin-secret \
-            -o jsonpath="{.data.password}" 2>/dev/null | base64 -d)
+            -o jsonpath="{.data.password}" 2>/dev/null | base64 -d) || true
 
           if [ -z "$ARGOCD_PASSWORD" ]; then
             echo "Could not retrieve ArgoCD admin password. Manual sync may be needed."
