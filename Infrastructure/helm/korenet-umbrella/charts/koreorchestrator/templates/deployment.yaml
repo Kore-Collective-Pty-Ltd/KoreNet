@@ -30,7 +30,6 @@ spec:
         - name: grpc
           containerPort: 50051
           protocol: TCP
-        {{- if .Values.healthCheck.enabled }}
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
@@ -38,6 +37,7 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
+        {{- if .Values.healthCheck.enabled }}
         livenessProbe:
           httpGet:
             path: {{ .Values.healthCheck.path }}
@@ -59,6 +59,8 @@ spec:
             {{- .valueFrom | toYaml | nindent 12 }}
           {{- else }}
           value: {{ .value | default "" | quote }}
+          {{- end }}
+        {{- end }}
         - name: MicrosoftGraph__TenantId
           valueFrom:
             secretKeyRef:
@@ -74,8 +76,6 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-client-secret
-          {{- end }}
-        {{- end }}
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
