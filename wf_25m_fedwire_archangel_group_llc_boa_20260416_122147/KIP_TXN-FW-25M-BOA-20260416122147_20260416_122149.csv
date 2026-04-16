@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,TXN-FW-25M-BOA-20260416122147
+transaction_core,uetr,d5e27c0e-d372-4564-934d-553e029a56b8
+transaction_core,trn,TRN20260416122149
+transaction_core,amount,"USD 25,000,000.00"
+transaction_core,beneficiary,"Archangel Group, LLC"
+transaction_core,beneficiary_account,291042311362
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20260416-115B1B
+vault_evidence,settlement_tx_id,KESF-20260416-57B6CA7E
+compliance,certificate,CC-20260416-115B1B
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-FW-04162647/70CF-5BF4
+assurance,release_id,REL-20260416122149
+assurance,verification_hash,7aa18967907c3d3a92c87d0a187529316d0217cb21db806b43384584439ae076
