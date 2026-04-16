@@ -237,8 +237,13 @@ def generate_lick_signatures():
         f"{ACCOUNT_NUMBER}{STATEMENT_DATE.isoformat()}".encode()
     ).hexdigest()
 
-    # Get HMAC key from environment or use default
-    hmac_key = os.getenv("KORE_LICK_HMAC_KEY").encode()
+    # Get HMAC key from environment
+    _hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not _hmac_key:
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."
+        )
+    hmac_key = _hmac_key.encode()
 
     for variant in LICK_VARIANTS:
         timestamp = int(STATEMENT_DATE.timestamp() * 1000)
