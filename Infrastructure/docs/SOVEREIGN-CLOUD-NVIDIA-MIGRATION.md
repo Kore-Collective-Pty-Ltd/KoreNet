@@ -408,22 +408,15 @@ global:
     nodePool:
       vmSize: Standard_NC24ads_A100_v4  # or Standard_ND96amsr_A100_v4
       nodeCount: 4
-      osDisk: 256
+      osDiskSizeGb: 256
       accelerator: nvidia-a100
     triton:
       enabled: true
       replicas: 2
       modelRepository: "azureblob://korenet-models"
-    hummingbird:
-      enabled: true
-      gpuRequest: 1
-      modelSize: "7B"
-      inferenceLatencySLA: 100ms
-    sentinel:
-      mlEnabled: true
-      gpuRequest: 1
-      fraudDetectionModel: "sentinel-fraud-v3"
-      amlModel: "sentinel-aml-v2"
+    # Note: hummingbird and sentinel are top-level chart sections
+    # in values-sovereign.yaml, not nested under global.nvidia.
+    # See the values file for the authoritative structure.
 
   # Confidential computing
   confidentialComputing:
@@ -446,8 +439,10 @@ global:
   keyVault:
     enabled: false  # Disabled - migrated to Managed HSM
 
+  # TLS: global.tls.enabled is NOT set here — the SecretProviderClass
+  # and cert-manager templates require servicePrincipal and certificates
+  # sub-fields provided by values-prod-tls.yaml or --set flags.
   tls:
-    enabled: true
     mtls: true
     certificateSource: korenet-mhsm  # HSM-backed certificates
     wildcardCert: wildcardcloudcert
