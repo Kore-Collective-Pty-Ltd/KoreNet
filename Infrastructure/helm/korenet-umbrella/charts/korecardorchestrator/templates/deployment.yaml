@@ -5,6 +5,8 @@ metadata:
   labels: {{ include "korecardorchestrator.labels" . | nindent 4 }}
     orchestration: card
     category: {{ .Values.category | default "infrastructure" }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
