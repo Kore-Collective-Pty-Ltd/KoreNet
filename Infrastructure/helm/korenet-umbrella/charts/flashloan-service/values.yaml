@@ -45,6 +45,8 @@ ingress:
   - secretName: wildcardcloudcert
     hosts:
     - flashloan-service.korenet.cloud
+nodeSelector:
+  kubernetes.io/arch: amd64
 resources:
   limits:
     cpu: 500m
