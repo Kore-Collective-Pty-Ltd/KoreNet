@@ -27,18 +27,9 @@ public class ServiceJwtTokenHandler : DelegatingHandler
     public ServiceJwtTokenHandler(IOptions<JwtValidationOptions> jwtOptions)
     {
         var opts = jwtOptions.Value;
-        // Use the same secret resolution chain as inbound JWT validation
-        // (JwtValidationOptions.CreateTokenValidationParameters) to ensure
-        // outgoing tokens are signed with the same key that the receiving
-        // API validates against. This includes the IConfiguration-backed
-        // SecretKey property, not just environment variables.
-        _jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                     ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-                     ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-                     ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                     ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-                     ?? (string.IsNullOrEmpty(opts.SecretKey) ? null : opts.SecretKey)
-                     ?? JwtValidationOptions.DefaultSecretKey;
+        // Use the centralised secret resolution chain to ensure outgoing tokens
+        // are signed with the same key that the receiving API validates against.
+        _jwtSecret = JwtValidationOptions.ResolveSecret(opts);
         _issuer = opts.Issuer;
         _audience = opts.Audience;
     }
@@ -74,7 +65,10 @@ public class ServiceJwtTokenHandler : DelegatingHandler
     private string GenerateServiceToken()
     {
         var keyBytes = JwtValidationOptions.GetKeyBytes(_jwtSecret);
-        var securityKey = new SymmetricSecurityKey(keyBytes);
+        var securityKey = new SymmetricSecurityKey(keyBytes)
+        {
+            KeyId = JwtValidationOptions.DeriveKeyId(keyBytes)
+        };
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]

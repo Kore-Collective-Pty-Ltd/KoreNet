@@ -15,6 +15,7 @@ using Common.Fabric.Clients;
 using KoreNet.Common.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using KoreOrchestrator.Module.Services.Implementations;
+using Common.Fabric.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,14 +52,61 @@ builder.Services.AddComprehensiveSwagger();
 
 // JWT Authentication with centralized HMAC validation
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
+var jwtSection = builder.Configuration.GetSection("JwtValidation");
+var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
+var tvp = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+
+// Initialize the manual HMAC validator with the same key bytes used by
+// JwtValidationOptions so signature verification matches token generation.
+var jwtSecret = JwtValidationOptions.ResolveSecret(jwtOpts);
+JwtManualValidator.Initialize(JwtValidationOptions.GetKeyBytes(jwtSecret));
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<JwtValidationOptions>() ?? new JwtValidationOptions();
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
-        options.TokenValidationParameters = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+        options.TokenValidationParameters = tvp;
+        // ASP.NET Core 10's framework-bundled JsonWebTokenHandler rejects kid-less
+        // HMAC tokens with IDX10517 and ignores IssuerSigningKeyResolver, KeyId,
+        // and TryAllIssuerSigningKeys. The only reliable workaround is to validate
+        // the JWT manually in OnMessageReceived using System.Security.Cryptography
+        // HMAC-SHA256, bypassing IdentityModel entirely for signature verification.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var authHeader = context.Request.Headers["Authorization"].ToString();
+                if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    return Task.CompletedTask;
+
+                var rawToken = authHeader["Bearer ".Length..].Trim();
+                try
+                {
+                    var principal = JwtManualValidator.ValidateHmacToken(rawToken, tvp);
+                    if (principal != null)
+                    {
+                        context.Principal = principal;
+                        context.Success();
+                    }
+                }
+                catch (SecurityTokenException ex)
+                {
+                    // Token was positively identified as HS256 but failed validation
+                    // (bad signature, expired, wrong issuer, etc.) — fail immediately
+                    // so the default handler doesn't re-process with confusing IDX10517.
+                    Log.Warning("OnMessageReceived manual JWT validation failed: {Error}", ex.Message);
+                    context.Fail(ex);
+                }
+                catch (Exception ex)
+                {
+                    // Unexpected error (malformed base64, JSON parse, etc.) — log and
+                    // let the default handler attempt validation.
+                    Log.Warning("OnMessageReceived unexpected error: {Error}", ex.Message);
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
