@@ -58,13 +58,7 @@ var tvp = JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
 
 // Initialize the manual HMAC validator with the same key bytes used by
 // JwtValidationOptions so signature verification matches token generation.
-var jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-    ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-    ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-    ?? (string.IsNullOrEmpty(jwtOpts.SecretKey) ? null : jwtOpts.SecretKey)
-    ?? JwtValidationOptions.DefaultSecretKey;
+var jwtSecret = JwtValidationOptions.ResolveSecret(jwtOpts);
 JwtManualValidator.Initialize(JwtValidationOptions.GetKeyBytes(jwtSecret));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
