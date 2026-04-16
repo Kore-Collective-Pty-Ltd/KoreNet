@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
 
@@ -345,3 +346,4 @@ if __name__ == "__main__":
         import traceback
 
         traceback.print_exc()
+        sys.exit(1)
