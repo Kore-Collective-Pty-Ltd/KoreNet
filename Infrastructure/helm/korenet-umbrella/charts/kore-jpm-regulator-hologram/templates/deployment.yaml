@@ -117,10 +117,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            - name: ASPNETCORE_URLS
-              value: "http://+:8080"
-            - name: ASPNETCORE_HTTP_PORTS
-              value: "8080" 
           {{- end }}
           volumeMounts:
             - name: krpt-config
