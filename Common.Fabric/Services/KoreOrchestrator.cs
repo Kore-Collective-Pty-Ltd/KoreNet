@@ -139,12 +139,12 @@ public class KoreOrchestrator : IKoreOrchestrator
         {
             var response = await client.PostAsJsonAsync("http://korenet-korerouter.default.svc.cluster.local/api/router/update-tables",
                 new { timestamp = DateTime.UtcNow }, ct);
-            return new KoreRouterResult(0, 0, VERSION, false, DateTime.UtcNow);
+            return new KoreRouterResult(0, 0, VERSION, true, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreOrchestrator] UpdateKoreRoutingTables failed");
-            return new KoreRouterResult(0, 0, VERSION, true, DateTime.UtcNow);
+            return new KoreRouterResult(0, 0, VERSION, false, DateTime.UtcNow);
         }
     }
 
@@ -162,36 +162,6 @@ public class KoreOrchestrator : IKoreOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreOrchestrator] ExecuteKoreNowOperation failed operationId={OperationId}", operationId);
-        // ═══════════════════════════════════════════════════════════════
-        // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
-        // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
-        try
-        {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
-            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
-
-            // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
-            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
-
-            // 3. Query Transaction Store
-            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
-
-            // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
-        }
-        catch (Exception _orchEx)
-        {
-            _logger.LogError(_orchEx, "[KoreOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
-        }
-
-
-
             return new KoreNowResult(operationId, operationType, false, string.Empty, DateTime.UtcNow);
         }
     }
