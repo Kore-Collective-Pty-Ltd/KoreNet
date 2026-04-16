@@ -58,7 +58,12 @@ TRANSFER_CONFIG = {
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_secret:
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY environment variable not set — "
+            "cannot sign requests without LICK HMAC key"
+        )
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
@@ -79,7 +84,12 @@ def get_lick_headers(body_dict):
 
 def get_jwt_token():
     """Generate JWT token for API authentication (manual implementation)"""
-    jwt_secret = os.getenv("KORENET_JWT_SECRET", "KoreNet-SuperAdmin-Secret-2024")
+    jwt_secret = os.getenv("KORENET_JWT_SECRET")
+    if not jwt_secret:
+        raise RuntimeError(
+            "KORENET_JWT_SECRET environment variable not set — "
+            "cannot generate JWT without production secret"
+        )
 
     # JWT Header
     header = {"alg": "HS256", "typ": "JWT"}
