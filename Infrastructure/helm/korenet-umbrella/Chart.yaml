@@ -1365,3 +1365,11 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/unified-account-view
   condition: unified-account-view.enabled
+- name: cards-portal
+  version: 7.7.7
+  repository: file://./charts/cards-portal
+  condition: cards-portal.enabled
+- name: card-pairing-portal
+  version: 7.7.7
+  repository: file://./charts/card-pairing-portal
+  condition: card-pairing-portal.enabled
