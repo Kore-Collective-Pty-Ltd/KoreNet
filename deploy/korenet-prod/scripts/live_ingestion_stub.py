@@ -108,7 +108,7 @@ def ingest_infrastructure() -> dict:
         len(resources),
         RESOURCE_GROUP,
     )
-    return resources
+    return {"resources": resources}
 
 
 def ingest_aks_clusters() -> dict:
