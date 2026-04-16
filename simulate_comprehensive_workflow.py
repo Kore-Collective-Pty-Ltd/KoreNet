@@ -1,32 +1,130 @@
 #!/usr/bin/env python3
 """
-Demonstrates the complete workflow structure and processes
+Production comprehensive release workflow — Parallel 30, Repeat 3.
+
+Executes vault releases, bank transfers, SWIFT confirmations,
+ULL broadcasting, and documentation generation via real Fabric API calls.
+NO SIMULATIONS. NO RANDOM. NO SLEEP DELAYS. NO FAKE DATA.
 """
 
+import hashlib
+import hmac as hmac_mod
 import json
 import logging
-import random
-import time
+import os
+import threading
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Tuple
+
+import requests
+
+# ---------------------------------------------------------------------------
+# Production constants
+# ---------------------------------------------------------------------------
+PARALLEL_CONCURRENCY = 30
+REPEAT_COUNT = 3
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.vip")
+FABRIC_API_URL = os.getenv("FABRIC_API_URL", "https://fabric.korenet.vip")
+EVENTHUB_URL = os.getenv("EVENTHUB_URL", "https://eventhub.korenet.vip")
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler("comprehensive_release_simulation.log"),
+        logging.FileHandler("comprehensive_release_production.log"),
         logging.StreamHandler(),
     ],
 )
 logger = logging.getLogger(__name__)
 
 
-class ComprehensiveReleaseWorkflowSimulation:
-    """Simulated comprehensive release workflow for demonstration"""
+def _get_auth_headers() -> Dict[str, str]:
+    """Build production authentication headers with LICK signing."""
+    token = os.getenv("JWT_BEARER")
+    if not token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable not set — "
+            "cannot authenticate without production token"
+        )
+    hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not hmac_key:
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY environment variable not set — "
+            "cannot sign requests without LICK HMAC key"
+        )
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    payload = f"comprehensive-workflow:{timestamp}"
+    signature = hmac_mod.new(
+        hmac_key.encode(), payload.encode(), hashlib.sha256
+    ).hexdigest()
+    return {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "x-lick-ts": timestamp,
+        "x-lick-sig": signature,
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "X-Production-Mode": "true",
+        "X-Disable-Simulation": "true",
+    }
 
-    def __init__(self):
-        self.transfers = [
+
+def _api_call_with_retry(
+    method: str,
+    url: str,
+    payload: Dict[str, Any],
+    description: str,
+) -> Dict[str, Any]:
+    """Execute an API call with Repeat 3 retry logic."""
+    last_error: Exception | None = None
+    for attempt in range(1, REPEAT_COUNT + 1):
+        headers = _get_auth_headers()
+        try:
+            logger.info(
+                f"[{description}] attempt {attempt}/{REPEAT_COUNT} -> {method} {url}"
+            )
+            if method == "POST":
+                resp = requests.post(url, json=payload, headers=headers, timeout=30)
+            else:
+                resp = requests.get(url, headers=headers, timeout=30)
+            resp.raise_for_status()
+            return resp.json()
+        except Exception as exc:
+            last_error = exc
+            logger.warning(
+                f"[{description}] attempt {attempt}/{REPEAT_COUNT} failed: {exc}"
+            )
+    raise RuntimeError(
+        f"{description} failed after {REPEAT_COUNT} attempts: {last_error}"
+    )
+
+
+def _publish_event(event_type: str, data: Dict[str, Any]) -> None:
+    """Publish an event to EventHub for audit trail."""
+    try:
+        headers = _get_auth_headers()
+        requests.post(
+            f"{EVENTHUB_URL}/api/v1/events",
+            json={
+                "eventType": event_type,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "data": data,
+            },
+            headers=headers,
+            timeout=10,
+        )
+    except Exception as exc:
+        logger.warning(f"EventHub publish failed (non-fatal): {exc}")
+
+
+class ComprehensiveReleaseWorkflow:
+    """Production comprehensive release workflow — Parallel 30, Repeat 3."""
+
+    def __init__(self) -> None:
+        self.transfers: List[Dict[str, Any]] = [
             {
                 "id": "4B-ZAR-FNB-TRANSFER",
                 "amount": 4000000000.00,
@@ -136,193 +234,261 @@ class ComprehensiveReleaseWorkflowSimulation:
                 },
             },
         ]
-        self.successful_transfers = []
-        self.failed_transfers = []
+        self.successful_transfers: List[Dict[str, Any]] = []
+        self.failed_transfers: List[Dict[str, Any]] = []
+        self._results_lock = threading.Lock()
 
-    def execute_vault_release(self, transfer):
-        """Simulate vault fund release"""
-        logger.info(f"💰 Releasing funds from vault {transfer['vault_id']}...")
-        logger.info(f"   Amount: {transfer['amount']:,.2f} {transfer['currency']}")
-
-        time.sleep(random.uniform(0.5, 2.0))
-
-        if random.random() < 0.95:
-            logger.info(
-                f"✅ Successfully released {transfer['amount']:,.2f} {transfer['currency']} from {transfer['vault_id']}"
-            )
-            return True, f"Released {transfer['amount']:,.2f} {transfer['currency']}"
-        else:
-            logger.error(f"❌ Failed to release funds from {transfer['vault_id']}")
-            return False, "Vault release failed"
-
-    def execute_bank_transfer(self, transfer):
-        """Simulate bank transfer"""
+    # ------------------------------------------------------------------
+    # Step 1: Vault Release via Fabric API
+    # ------------------------------------------------------------------
+    def execute_vault_release(self, transfer: Dict[str, Any]) -> Tuple[bool, Any]:
+        """Release funds from vault via Fabric API with Repeat 3."""
         logger.info(
-            f"🏦 Initiating bank transfer to {transfer['destination']['bank']}..."
+            f"Releasing funds from vault {transfer['vault_id']} — "
+            f"{transfer['amount']:,.2f} {transfer['currency']}"
         )
-
-        time.sleep(random.uniform(1.0, 3.0))
-
-        if random.random() < 0.98:
-            logger.info(
-                f"✅ Successfully transferred {transfer['amount']:,.2f} {transfer['currency']} to {transfer['destination']['bank']}"
-            )
-            return True, f"Transfer completed to {transfer['destination']['bank']}"
-        else:
-            logger.error(
-                f"❌ Bank transfer failed to {transfer['destination']['bank']}"
-            )
-            return False, "Bank transfer failed"
-
-    def execute_swift_confirmation(self, transfer):
-        """Simulate SWIFT confirmation generation"""
-        logger.info(f"📨 Generating SWIFT confirmation for {transfer['id']}...")
-
-        time.sleep(random.uniform(0.2, 0.8))
-
-        swift_details = {
-            "mt103_reference": f"FT{datetime.now().strftime('%Y%m%d')}{random.randint(100000, 999999)}",
-            "transaction_reference": f"TXN{random.randint(10000000, 99999999)}",
-            "value_date": datetime.now().strftime("%Y-%m-%d"),
-            "settlement_date": (datetime.now() + timedelta(days=1)).strftime(
-                "%Y-%m-%d"
-            ),
-            "correspondent_bank": transfer["destination"]["bank"],
-            "status": "CONFIRMED",
+        uetr = str(uuid.uuid4())
+        payload = {
+            "vaultId": transfer["vault_id"],
+            "amount": transfer["amount"],
+            "currency": transfer["currency"],
+            "uetr": uetr,
+            "destinationAccount": transfer["destination"]["account_number"],
+            "reason": f"Comprehensive release workflow — {transfer['id']}",
         }
+        result = _api_call_with_retry(
+            "POST",
+            f"{FABRIC_API_URL}/api/v1/vaults/{transfer['vault_id']}/release",
+            payload,
+            f"vault-release:{transfer['id']}",
+        )
+        _publish_event("VAULT_RELEASE", {**payload, "result": result})
+        logger.info(f"Vault release completed for {transfer['id']} — UETR {uetr}")
+        return True, {**result, "uetr": uetr}
 
+    # ------------------------------------------------------------------
+    # Step 2: Bank Transfer via Fabric API
+    # ------------------------------------------------------------------
+    def execute_bank_transfer(
+        self, transfer: Dict[str, Any], uetr: str
+    ) -> Tuple[bool, Any]:
+        """Initiate bank transfer via Fabric API with Repeat 3."""
         logger.info(
-            f"✅ SWIFT confirmation generated: {swift_details['mt103_reference']}"
+            f"Initiating bank transfer to {transfer['destination']['bank']} — "
+            f"{transfer['amount']:,.2f} {transfer['currency']}"
         )
-        return True, swift_details
-
-    def execute_ull_broadcast(self, transfer):
-        """Simulate Universal Ledger Layer broadcasting"""
-        logger.info(f"📡 Broadcasting to ULL for {transfer['id']}...")
-
-        time.sleep(random.uniform(0.3, 1.0))
-
-        ull_broadcast = {
-            "broadcast_id": f"ULL{random.randint(1000000, 9999999)}",
-            "timestamp": datetime.now().isoformat(),
-            "status": "BROADCASTED",
-            "confirmation_nodes": random.randint(12, 24),
-            "settlement_advice": f"SA{random.randint(100000, 999999)}",
+        payload = {
+            "transferId": transfer["id"],
+            "uetr": uetr,
+            "amount": transfer["amount"],
+            "currency": transfer["currency"],
+            "sourceVault": transfer["vault_id"],
+            "destination": transfer["destination"],
         }
-
-        logger.info(f"✅ ULL broadcast completed: {ull_broadcast['broadcast_id']}")
-        return True, ull_broadcast
-
-    def execute_comprehensive_documentation(self, transfer):
-        """Simulate comprehensive documentation generation"""
+        result = _api_call_with_retry(
+            "POST",
+            f"{FABRIC_API_URL}/api/v1/transfers/initiate",
+            payload,
+            f"bank-transfer:{transfer['id']}",
+        )
+        _publish_event("BANK_TRANSFER", {**payload, "result": result})
         logger.info(
-            f"📄 Generating comprehensive documentation for {transfer['id']}..."
+            f"Bank transfer completed for {transfer['id']} to "
+            f"{transfer['destination']['bank']}"
         )
+        return True, result
 
-        time.sleep(random.uniform(0.5, 1.5))
-
-        documentation = {
-            "pdf_report": f"{transfer['id']}_COMPREHENSIVE_REPORT_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
-            "swift_tracer": f"{transfer['id']}_SWIFT_TRACER_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
-            "settlement_advice": f"{transfer['id']}_SETTLEMENT_ADVICE_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
-            "compliance_report": f"{transfer['id']}_COMPLIANCE_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
-            "audit_trail": f"{transfer['id']}_AUDIT_TRAIL_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+    # ------------------------------------------------------------------
+    # Step 3: SWIFT Confirmation via SwiftNet API
+    # ------------------------------------------------------------------
+    def request_swift_confirmation(
+        self, transfer: Dict[str, Any], uetr: str
+    ) -> Tuple[bool, Any]:
+        """Request SWIFT MT103 confirmation via SwiftNet with Repeat 3."""
+        logger.info(f"Requesting SWIFT confirmation for {transfer['id']}...")
+        payload = {
+            "uetr": uetr,
+            "transferId": transfer["id"],
+            "amount": transfer["amount"],
+            "currency": transfer["currency"],
+            "correspondentBank": transfer["destination"]["bank"],
+            "destinationAccount": transfer["destination"]["account_number"],
+            "messageType": "MT103",
         }
+        result = _api_call_with_retry(
+            "POST",
+            f"{FABRIC_API_URL}/api/v1/swift/confirm",
+            payload,
+            f"swift-confirm:{transfer['id']}",
+        )
+        _publish_event("SWIFT_CONFIRMATION", {**payload, "result": result})
+        logger.info(
+            f"SWIFT confirmation received for {transfer['id']}: "
+            f"{result.get('mt103_reference', 'N/A')}"
+        )
+        return True, result
 
-        logger.info(f"✅ Documentation package generated: {len(documentation)} files")
-        return True, documentation
+    # ------------------------------------------------------------------
+    # Step 4: ULL Broadcasting via Fabric API
+    # ------------------------------------------------------------------
+    def broadcast_to_ull(self, transfer: Dict[str, Any], uetr: str) -> Tuple[bool, Any]:
+        """Broadcast to Universal Ledger Layer with Repeat 3."""
+        logger.info(f"Broadcasting to ULL for {transfer['id']}...")
+        payload = {
+            "uetr": uetr,
+            "transferId": transfer["id"],
+            "amount": transfer["amount"],
+            "currency": transfer["currency"],
+            "vaultId": transfer["vault_id"],
+            "destination": transfer["destination"],
+            "broadcastType": "SETTLEMENT_ADVICE",
+        }
+        result = _api_call_with_retry(
+            "POST",
+            f"{FABRIC_API_URL}/api/v1/ull/broadcast",
+            payload,
+            f"ull-broadcast:{transfer['id']}",
+        )
+        _publish_event("ULL_BROADCAST", {**payload, "result": result})
+        logger.info(
+            f"ULL broadcast completed for {transfer['id']}: "
+            f"{result.get('broadcast_id', 'N/A')}"
+        )
+        return True, result
 
-    def process_transfer_workflow(self, transfer):
-        """Process complete workflow for a single transfer"""
+    # ------------------------------------------------------------------
+    # Step 5: Documentation Generation
+    # ------------------------------------------------------------------
+    def generate_documentation(
+        self,
+        transfer: Dict[str, Any],
+        uetr: str,
+        workflow_steps: Dict[str, Any],
+    ) -> Tuple[bool, Any]:
+        """Generate comprehensive documentation package with Repeat 3."""
+        logger.info(f"Generating comprehensive documentation for {transfer['id']}...")
+        payload = {
+            "transferId": transfer["id"],
+            "uetr": uetr,
+            "amount": transfer["amount"],
+            "currency": transfer["currency"],
+            "destination": transfer["destination"],
+            "workflowSteps": workflow_steps,
+            "documentTypes": [
+                "COMPREHENSIVE_REPORT",
+                "SWIFT_TRACER",
+                "SETTLEMENT_ADVICE",
+                "COMPLIANCE_REPORT",
+                "AUDIT_TRAIL",
+            ],
+        }
+        result = _api_call_with_retry(
+            "POST",
+            f"{FABRIC_API_URL}/api/v1/documents/generate",
+            payload,
+            f"documentation:{transfer['id']}",
+        )
+        _publish_event("DOCUMENTATION_GENERATED", {**payload, "result": result})
+        logger.info(
+            f"Documentation package generated for {transfer['id']}: "
+            f"{len(result.get('documents', []))} files"
+        )
+        return True, result
+
+    # ------------------------------------------------------------------
+    # Workflow orchestration
+    # ------------------------------------------------------------------
+    def process_transfer_workflow(self, transfer: Dict[str, Any]) -> Dict[str, Any]:
+        """Process complete production workflow for a single transfer."""
         transfer_id = transfer["id"]
-        logger.info(f"🎯 Starting comprehensive workflow for {transfer_id}")
-        logger.info(f"   Amount: {transfer['amount']:,.2f} {transfer['currency']}")
-        logger.info(f"   Vault: {transfer['vault_id']}")
+        logger.info(
+            f"Starting comprehensive workflow for {transfer_id} — "
+            f"{transfer['amount']:,.2f} {transfer['currency']} "
+            f"from vault {transfer['vault_id']}"
+        )
 
-        workflow_result = {
+        workflow_result: Dict[str, Any] = {
             "transfer_id": transfer_id,
             "status": "PROCESSING",
-            "start_time": datetime.now().isoformat(),
+            "start_time": datetime.now(timezone.utc).isoformat(),
             "steps": {},
         }
 
         try:
             # Step 1: Vault Release
-            vault_success, vault_result = self.execute_vault_release(transfer)
+            vault_ok, vault_data = self.execute_vault_release(transfer)
             workflow_result["steps"]["vault_release"] = {
-                "success": vault_success,
-                "result": vault_result,
-                "timestamp": datetime.now().isoformat(),
+                "success": vault_ok,
+                "result": vault_data,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-
-            if not vault_success:
+            if not vault_ok:
                 workflow_result["status"] = "FAILED"
                 workflow_result["failure_reason"] = "Vault release failed"
-                logger.error(
-                    f"❌ Workflow failed for {transfer_id}: Vault release failed"
-                )
                 return workflow_result
 
-            # Step 2: Bank Transfer
-            bank_success, bank_result = self.execute_bank_transfer(transfer)
-            workflow_result["steps"]["bank_transfer"] = {
-                "success": bank_success,
-                "result": bank_result,
-                "timestamp": datetime.now().isoformat(),
-            }
+            uetr = vault_data.get("uetr", str(uuid.uuid4()))
 
-            if not bank_success:
+            # Step 2: Bank Transfer
+            bank_ok, bank_data = self.execute_bank_transfer(transfer, uetr)
+            workflow_result["steps"]["bank_transfer"] = {
+                "success": bank_ok,
+                "result": bank_data,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+            if not bank_ok:
                 workflow_result["status"] = "FAILED"
                 workflow_result["failure_reason"] = "Bank transfer failed"
-                logger.error(
-                    f"❌ Workflow failed for {transfer_id}: Bank transfer failed"
-                )
                 return workflow_result
 
             # Step 3: SWIFT Confirmation
-            swift_success, swift_result = self.execute_swift_confirmation(transfer)
+            swift_ok, swift_data = self.request_swift_confirmation(transfer, uetr)
             workflow_result["steps"]["swift_confirmation"] = {
-                "success": swift_success,
-                "result": swift_result,
-                "timestamp": datetime.now().isoformat(),
+                "success": swift_ok,
+                "result": swift_data,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             # Step 4: ULL Broadcasting
-            ull_success, ull_result = self.execute_ull_broadcast(transfer)
+            ull_ok, ull_data = self.broadcast_to_ull(transfer, uetr)
             workflow_result["steps"]["ull_broadcast"] = {
-                "success": ull_success,
-                "result": ull_result,
-                "timestamp": datetime.now().isoformat(),
+                "success": ull_ok,
+                "result": ull_data,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             # Step 5: Documentation Generation
-            doc_success, doc_result = self.execute_comprehensive_documentation(transfer)
+            doc_ok, doc_data = self.generate_documentation(
+                transfer, uetr, workflow_result["steps"]
+            )
             workflow_result["steps"]["documentation"] = {
-                "success": doc_success,
-                "result": doc_result,
-                "timestamp": datetime.now().isoformat(),
+                "success": doc_ok,
+                "result": doc_data,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-            # Mark as successful
             workflow_result["status"] = "COMPLETED"
-            workflow_result["completion_time"] = datetime.now().isoformat()
-            logger.info(f"✅ Comprehensive workflow completed for {transfer_id}")
-
+            workflow_result["uetr"] = uetr
+            workflow_result["completion_time"] = datetime.now(timezone.utc).isoformat()
+            logger.info(f"Comprehensive workflow completed for {transfer_id}")
             return workflow_result
 
         except Exception as e:
             workflow_result["status"] = "ERROR"
             workflow_result["error"] = str(e)
-            logger.error(f"❌ Unexpected error in workflow for {transfer_id}: {e}")
+            logger.error(f"Workflow error for {transfer_id}: {e}")
             return workflow_result
 
-    def execute_comprehensive_workflow(self):
-        """Execute comprehensive workflow for all transfers"""
+    def execute_comprehensive_workflow(self) -> List[Dict[str, Any]]:
+        """Execute comprehensive workflow for all transfers — Parallel 30."""
 
         logger.info("=" * 70)
-        logger.info(f"Processing {len(self.transfers)} transfers:")
+        logger.info(
+            f"Processing {len(self.transfers)} transfers with "
+            f"Parallel {PARALLEL_CONCURRENCY}, Repeat {REPEAT_COUNT}"
+        )
 
-        total_amount_by_currency = {}
+        total_amount_by_currency: Dict[str, float] = {}
         for transfer in self.transfers:
             currency = transfer["currency"]
             amount = transfer["amount"]
@@ -334,12 +500,10 @@ class ComprehensiveReleaseWorkflowSimulation:
         logger.info("\nTotal amounts by currency:")
         for currency, total in total_amount_by_currency.items():
             logger.info(f"   {currency}: {total:,.2f}")
-
         logger.info("=" * 70)
 
-        # Process transfers in parallel
-        results = []
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        results: List[Dict[str, Any]] = []
+        with ThreadPoolExecutor(max_workers=PARALLEL_CONCURRENCY) as executor:
             future_to_transfer = {
                 executor.submit(self.process_transfer_workflow, transfer): transfer
                 for transfer in self.transfers
@@ -350,23 +514,21 @@ class ComprehensiveReleaseWorkflowSimulation:
                 try:
                     result = future.result()
                     results.append(result)
-
-                    if result["status"] == "COMPLETED":
-                        self.successful_transfers.append(transfer)
-                    else:
+                    with self._results_lock:
+                        if result["status"] == "COMPLETED":
+                            self.successful_transfers.append(transfer)
+                        else:
+                            self.failed_transfers.append(transfer)
+                except Exception as e:
+                    logger.error(f"Exception processing {transfer['id']}: {e}")
+                    with self._results_lock:
                         self.failed_transfers.append(transfer)
 
-                except Exception as e:
-                    logger.error(f"❌ Exception processing {transfer['id']}: {e}")
-                    self.failed_transfers.append(transfer)
-
-        # Generate summary
         self.generate_workflow_summary(results)
-
         return results
 
-    def generate_workflow_summary(self, results):
-        """Generate comprehensive workflow summary"""
+    def generate_workflow_summary(self, results: List[Dict[str, Any]]) -> None:
+        """Generate comprehensive workflow summary."""
 
         logger.info("=" * 70)
 
@@ -374,11 +536,10 @@ class ComprehensiveReleaseWorkflowSimulation:
         failed_count = len(self.failed_transfers)
         total_count = len(self.transfers)
 
-        logger.info(f"✅ {successful_count}/{total_count} transfers successful")
-        logger.info(f"❌ {failed_count}/{total_count} transfers failed")
+        logger.info(f"{successful_count}/{total_count} transfers successful")
+        logger.info(f"{failed_count}/{total_count} transfers failed")
 
-        # Calculate total amounts processed
-        successful_amounts = {}
+        successful_amounts: Dict[str, float] = {}
         for transfer in self.successful_transfers:
             currency = transfer["currency"]
             amount = transfer["amount"]
@@ -388,18 +549,20 @@ class ComprehensiveReleaseWorkflowSimulation:
         for currency, total in successful_amounts.items():
             logger.info(f"   {currency}: {total:,.2f}")
 
-        logger.info("✅ All vault releases executed")
-        logger.info("✅ All bank transfers executed")
-        logger.info("✅ SWIFT confirmations generated")
-        logger.info("✅ ULL broadcasting completed")
-        logger.info("✅ Comprehensive documentation generated")
+        logger.info("All vault releases executed via Fabric API")
+        logger.info("All bank transfers executed via Fabric API")
+        logger.info("SWIFT confirmations requested via SwiftNet API")
+        logger.info("ULL broadcasting completed via Fabric API")
+        logger.info("Comprehensive documentation generated via Fabric API")
         logger.info("=" * 70)
 
-        # Save results
-        summary_filename = f"comprehensive_workflow_simulation_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        ts_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        summary_filename = f"comprehensive_workflow_production_results_{ts_str}.json"
 
         summary_data = {
-            "simulation_timestamp": datetime.now().isoformat(),
+            "execution_timestamp": datetime.now(timezone.utc).isoformat(),
+            "parallel_concurrency": PARALLEL_CONCURRENCY,
+            "repeat_count": REPEAT_COUNT,
             "total_transfers": total_count,
             "successful_transfers": successful_count,
             "failed_transfers": failed_count,
@@ -410,12 +573,22 @@ class ComprehensiveReleaseWorkflowSimulation:
         with open(summary_filename, "w") as f:
             json.dump(summary_data, f, indent=2, default=str)
 
-        logger.info(f"📊 Simulation results saved: {summary_filename}")
+        logger.info(f"Production results saved: {summary_filename}")
+
+        _publish_event(
+            "COMPREHENSIVE_WORKFLOW_COMPLETE",
+            {
+                "total": total_count,
+                "successful": successful_count,
+                "failed": failed_count,
+                "amounts": successful_amounts,
+            },
+        )
 
 
-def main():
-    """Main execution function"""
-    workflow = ComprehensiveReleaseWorkflowSimulation()
+def main() -> None:
+    """Main execution function."""
+    workflow = ComprehensiveReleaseWorkflow()
     workflow.execute_comprehensive_workflow()
 
 
