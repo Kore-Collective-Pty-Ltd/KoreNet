@@ -452,11 +452,13 @@ global:
     grpcEnabled: true
 
   database:
+    # Flat keys — consumed by secrets.yaml and configmap.yaml templates
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    sslMode: verify-full  # Upgraded from 'Require' for sovereign production
+    # Sovereign-specific extensions (aspirational — templates don't consume these yet)
     postgresql:
       enabled: true
-      host: korenetprog.postgres.database.azure.com
-      port: 5432
-      sslMode: verify-full  # Upgraded from 'require' to 'verify-full'
       cmkEncryption: true
       cmkKeyName: KORE-DB-ENCRYPTION-KEY
       cmkKeyVault: korenet-mhsm
