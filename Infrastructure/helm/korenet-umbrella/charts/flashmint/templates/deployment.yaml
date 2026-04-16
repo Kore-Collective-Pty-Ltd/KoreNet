@@ -112,6 +112,13 @@ spec:
                   key: azure-client-secret
           {{- end }}
           {{- end }}
+          volumeMounts:
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
           livenessProbe:
             httpGet:
               path: /health/live
@@ -126,6 +133,13 @@ spec:
             periodSeconds: 10
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

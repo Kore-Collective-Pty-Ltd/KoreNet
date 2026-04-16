@@ -122,12 +122,26 @@ spec:
                   key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
           {{- end }}
+          volumeMounts:
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
             {{- toYaml .Values.readinessProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
