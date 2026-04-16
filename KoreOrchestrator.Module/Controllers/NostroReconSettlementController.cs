@@ -1,3 +1,4 @@
+using KoreOrchestrator.Module.Configuration;
 using KoreOrchestrator.Module.Models;
 using KoreOrchestrator.Module.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -34,6 +35,8 @@ public class NostroReconSettlementController : ControllerBase
     /// settles all payments that pass reconciliation, and produces a unified view.
     /// </summary>
     [HttpPost("honour-all")]
+    [AllowAnonymous]
+    [ValidateLickSignature]
     public async Task<IActionResult> HonourAllPayments(
         [FromBody] HonourAllPaymentsRequest request, CancellationToken ct)
     {
@@ -92,8 +95,9 @@ public class NostroReconSettlementController : ControllerBase
     /// Convenience endpoint for quick execution.
     /// </summary>
     [HttpPost("honour-all/execute")]
+    [AllowAnonymous]
+    [ValidateLickSignature]
     public async Task<IActionResult> ExecuteHonourAll(
-        [FromQuery] string lickSignature,
         [FromQuery] string? bankId = null,
         [FromQuery] string? currency = null,
         CancellationToken ct = default)
@@ -102,7 +106,6 @@ public class NostroReconSettlementController : ControllerBase
         {
             BankId = bankId,
             Currency = currency,
-            LickSignature = lickSignature,
             CorrectHistorical = true,
             SettlementRail = "Auto"
         };
@@ -116,6 +119,8 @@ public class NostroReconSettlementController : ControllerBase
     /// Shows what would happen if honour-all was executed.
     /// </summary>
     [HttpPost("honour-all/dry-run")]
+    [AllowAnonymous]
+    [ValidateLickSignature]
     public async Task<IActionResult> DryRunHonourAll(
         [FromBody] HonourAllPaymentsRequest request, CancellationToken ct)
     {
