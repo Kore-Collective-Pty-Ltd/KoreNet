@@ -15,6 +15,7 @@ using Common.Fabric.Clients;
 using KoreNet.Common.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using KoreOrchestrator.Module.Services.Implementations;
+using Common.Fabric.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -95,9 +96,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                         context.Success();
                     }
                 }
+                catch (SecurityTokenException ex)
+                {
+                    // Token was positively identified as HS256 but failed validation
+                    // (bad signature, expired, wrong issuer, etc.) — fail immediately
+                    // so the default handler doesn't re-process with confusing IDX10517.
+                    Log.Warning("OnMessageReceived manual JWT validation failed: {Error}", ex.Message);
+                    context.Fail(ex);
+                }
                 catch (Exception ex)
                 {
-                    Log.Warning("OnMessageReceived manual JWT validation failed: {Error}", ex.Message);
+                    // Unexpected error (malformed base64, JSON parse, etc.) — log and
+                    // let the default handler attempt validation.
+                    Log.Warning("OnMessageReceived unexpected error: {Error}", ex.Message);
                 }
                 return Task.CompletedTask;
             }
