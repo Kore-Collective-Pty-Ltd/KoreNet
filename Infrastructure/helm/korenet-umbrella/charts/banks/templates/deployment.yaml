@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: {{ include "banks.fullname" . }}
   labels: {{ include "banks.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -117,11 +119,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            - name: Azure__Storage__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: storage-connection-string
             - name: LICK__HmacKey
               valueFrom:
                 secretKeyRef:
