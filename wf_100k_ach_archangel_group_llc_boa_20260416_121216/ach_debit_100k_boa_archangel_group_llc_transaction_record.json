@@ -1,0 +1,306 @@
+{
+  "transaction_id": "TXN-ACH-100K-BOA-20260416121216",
+  "kore_id": "KORE-ACH-04162616/C7C3-B10C",
+  "uetr": "7d01a59e-a2a1-4cf6-9371-a3f3acb994e6",
+  "ach_trace_number": "121000241536772",
+  "fed_reference": "FED20260416536772",
+  "payment_rail": "ACH_DEBIT",
+  "settlement_type": "T+0",
+  "amount": 100000.0,
+  "currency": "USD",
+  "reference": "Archangel Group, LLC",
+  "status": "INITIATED",
+  "settlement_time": "2026-04-16T12:12:17.457498+00:00",
+  "monitoring_id": "MON-TXN-ACH-100K-BOA-20260416121216",
+  "source": {
+    "account_holder": "Bryan Maiden",
+    "account_type": "OPERATIONAL",
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "swift_bic": "WFBIUS6S",
+    "routing_number": "121000248",
+    "country": "US",
+    "currency": "USD",
+    "treasury_type": "OPERATIONAL_ACCOUNT",
+    "hq_address": "420 Montgomery Street, San Francisco, CA 94104, USA",
+    "fdic_certificate": "3511"
+  },
+  "recipient": {
+    "name": "Archangel Group, LLC",
+    "account_number": "291042311362",
+    "bank_name": "Bank of America",
+    "swift_bic": "BOFAUS3N",
+    "routing_number": "026009593",
+    "bank_address": "222 Broadway, New York, NY 10038",
+    "recipient_address": "Illinois",
+    "country": "US",
+    "currency": "USD",
+    "account_type": "CHECKING"
+  },
+  "signers": [
+    "bryan-maiden",
+    "general-benjii"
+  ],
+  "authentication": {
+    "mtls": {
+      "cert_path": "/opt/korenet/certs/client.crt",
+      "type": "universal_mtls_certificate"
+    },
+    "lick_all_forms": {
+      "classic": {
+        "form": "classic",
+        "algorithm": "HMAC-SHA256",
+        "signature": "36d0ba3662e0d3db821f6701e5f3162f4ed6067c8eb1d978e33fe7f38c21dea9",
+        "timestamp": 1776341536,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": null
+      },
+      "universal": {
+        "form": "universal",
+        "algorithm": "HMAC-SHA256",
+        "signature": "7dm0emCzjm7IuorwkmlMdAI6XxZ7kRuhf2ReSOMWb3c=",
+        "timestamp": 1776341536,
+        "nonce": "62921e0545d149f7a5c4e8c4a6205fe6",
+        "signer_id": "korenet-wf-ach-100k-boa-archangel-group-llc",
+        "additional_signers": null
+      },
+      "dual_sign": {
+        "form": "dual_sign",
+        "algorithm": "HMAC-SHA512",
+        "signature": "bzjpwoVTbMgRepW1kQJf5BIrhZajK8r3BOFviFGZlOEOSTIs0WoyhQy4JKYvKcs4B1ULlCINxMZcwV6TCEOzHQ==",
+        "timestamp": 1776341536,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "BWM": "bzjpwoVTbMgRepW1kQJf5BIrhZajK8r3BOFviFGZlOEOSTIs0WoyhQy4JKYvKcs4...",
+          "BENJII": "2+AlFRivN/TBozeyoTHkTNIboiTPBQTiwfz9ReAOTrEOcN/Pv2lZ8fEsTOOj5yK3..."
+        }
+      },
+      "sovereign": {
+        "form": "sovereign",
+        "algorithm": "HMAC-SHA256",
+        "signature": "5334f14a6f4251599dd1053cab49b88c4e8839868773519e1476666c0c368dc1",
+        "timestamp": 1776341536,
+        "nonce": "c90f73332f1d49b1aefa20045741cf5c",
+        "signer_id": "korenet-sovereign",
+        "additional_signers": {
+          "sovereign": "5334f14a6f4251599dd1053cab49b88c4e8839868773519e1476666c0c368dc1",
+          "universal": "cd1dcb03551874771db22e4c292ad03b3376d4a734b72381353a189638762778",
+          "standard": "7f572485a7a9ee746819b3e05e614ee01e5bd45e898e3d80b9083b6263af184c"
+        }
+      },
+      "envelope": {
+        "form": "envelope",
+        "algorithm": "HMAC-SHA256+SHA512",
+        "signature": "56d00aebe9dfdbeb22ef4a36dd8da2ec151bfd4c4ce1d1e87053eadc8386b239",
+        "timestamp": 1776341536,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "KoreNet-Classic": "36d0ba3662e0d3db821f6701e5f3162f...",
+          "B.W. Maiden": "bzjpwoVTbMgRepW1kQJf5BIrhZajK8r3...",
+          "General Benjii": "2+AlFRivN/TBozeyoTHkTNIboiTPBQTi..."
+        }
+      },
+      "dissolution": {
+        "form": "dissolution",
+        "algorithm": "HMAC-SHA256",
+        "signature": "4dfdb14e598a7745306b76b4d7b5038fad4f25a9c92c6883e9d7eacf157003b3",
+        "timestamp": 1776341536,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "authorized_by": "B.W. Maiden",
+          "transaction_count": "1"
+        }
+      }
+    },
+    "quantum_lick_signature": {
+      "signature": "9114072fc14cb46a25123d710c9723e5e1e4ccc975eaae8ca7d48eb65517cfc8",
+      "keyId": "qk-ec0e9863b800",
+      "algorithm": "QKD-BB84-SHA256",
+      "status": "signed"
+    },
+    "uv_enforcement": {
+      "enabled": true,
+      "visibility_status": "ENFORCED",
+      "apo_state": "SPENDABLE",
+      "omniview_status": "ACTIVE",
+      "repair_plan_status": "NONE_REQUIRED"
+    },
+    "omniview_integration": {
+      "features_enabled": {
+        "ai_ml_fraud_detection": true,
+        "ai_ml_anomaly_detection": true,
+        "omniversal_orchestration": true,
+        "quest_integration": true,
+        "onekore_integration": true,
+        "korehq_integration": true,
+        "universal_monitoring": true,
+        "korepulse_integration": true,
+        "koreguard_integration": true,
+        "zero_trust_enforcement": true,
+        "lick_authentication": true,
+        "jwt_authentication": true,
+        "koreid_universal": true,
+        "ull_broadcasting": true,
+        "cross_module_integration": true,
+        "quantum_handshake": true
+      },
+      "components_enhanced": 53,
+      "tier_level": "omniversal"
+    },
+    "quantum_handshake": {
+      "handshake_id": "hs-5e765d009765404f9a7a83892f69ad91",
+      "status": "Completed",
+      "channel_id": "qch-3f788032e82c",
+      "key_id": "qk-ec0e9863b800",
+      "protocol": "BB84",
+      "initiated_at": "2026-04-16T12:12:16.772810+00:00",
+      "completed_at": "2026-04-16T12:12:16.772810+00:00",
+      "security_level": "Quantum-Safe"
+    }
+  },
+  "golive_orchestration": {
+    "status": "ORCHESTRATION_INITIATED",
+    "autonomy_state": "ACTIVE",
+    "sentinel_state": "ACTIVE",
+    "gbcc_state": "ACTIVE",
+    "kors_state": "ACTIVE"
+  },
+  "anchoring": {
+    "esc_anchor": {
+      "esc_addr": "ESC-ACH-100K-BOA-TXN-ACH--0ea4a35fe3a63226",
+      "settlement_hash": "0ea4a35fe3a63226861e7cd0619db9497da94ffc0e7d98769b183e6a5a883be9",
+      "korechain_anchor_hash": "fd058134147c1cc29b63f66dbdea66227b6d7cd28493ebc1ffec0bbd7730e4c6",
+      "posting_hash": "6b78a87e3be0814ac21ea24b46751e90e59cf42924d7240df409512a38c44a21",
+      "visibility_anchor_hash": "a5c9651acf6ab4e24e5e558fcf2b64c3287d2ab444820e8c3e775192017e6e90a5be82924fa93d87df6c7407cca294773f18edf614bb78743343cc3bf5162b9d",
+      "anchor_timestamp": "2026-04-16T12:12:17.282196+00:00",
+      "block_number": 1776341537
+    },
+    "ull_broadcast": {
+      "ull_rid": "ULL-RID-ACH-100K-BOA-TXN-ACH--fc8fa8ff",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "CoreLedger",
+        "KoreChain",
+        "Sentinel",
+        "GBCC",
+        "OmniView",
+        "KoreOrchestrator"
+      ],
+      "broadcast_timestamp": "2026-04-16T12:12:17.282514+00:00",
+      "broadcast_status": {
+        "KoreNetwork": "BROADCAST_SUCCESS",
+        "KorePulse": "BROADCAST_SUCCESS",
+        "KoreGuard": "BROADCAST_SUCCESS",
+        "KoreRouter": "BROADCAST_SUCCESS",
+        "KoreSettlement": "BROADCAST_SUCCESS",
+        "BALKC": "BROADCAST_SUCCESS",
+        "MasterVault": "BROADCAST_SUCCESS",
+        "CoreLedger": "BROADCAST_SUCCESS",
+        "KoreChain": "BROADCAST_SUCCESS",
+        "Sentinel": "BROADCAST_SUCCESS",
+        "GBCC": "BROADCAST_SUCCESS",
+        "OmniView": "BROADCAST_SUCCESS",
+        "KoreOrchestrator": "BROADCAST_SUCCESS"
+      }
+    }
+  },
+  "bank_pop_documents": {
+    "pop": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:17.886080+00:00"
+    },
+    "ach_confirmation": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:18.056859+00:00"
+    },
+    "settlement_advice": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:18.227393+00:00"
+    },
+    "debit_notification": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:18.402716+00:00"
+    },
+    "credit_notification": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:18.567205+00:00"
+    },
+    "receiver_reply": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:18.738700+00:00"
+    },
+    "fed_reference_report": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:18.913839+00:00"
+    },
+    "credit_advice": {
+      "status": "REQUESTED",
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+      "requested_at": "2026-04-16T12:12:19.090131+00:00"
+    },
+    "receiver_reply_branded": {
+      "branding": "SENDER_BRANDED",
+      "sender_name": "Bryan Maiden",
+      "sender_bank": "Wells Fargo Bank, N.A.",
+      "receiver_bank": "Bank of America",
+      "beneficiary": "Archangel Group, LLC",
+      "status": "CONFIGURED",
+      "configured_at": "2026-04-16T12:12:19.090293+00:00"
+    }
+  },
+  "receiver_reply_branding": {
+    "branded_as_sender": true,
+    "sender_name": "Bryan Maiden",
+    "sender_bank": "Wells Fargo Bank, N.A."
+  },
+  "nacha_batch_file": "wf_100k_ach_archangel_group_llc_boa_20260416_121216/nacha_ach_debit_100k_20260416_121216.ach",
+  "kip_pack_path": "wf_100k_ach_archangel_group_llc_boa_20260416_121216/KIP_TXN-ACH-100K-BOA-20260416121216_20260416_121219.pdf",
+  "txt_documents": [
+    "wf_100k_ach_archangel_group_llc_boa_20260416_121216/01_WF_PROOF_OF_PAYMENT_POP_TXN-ACH-100K-BOA-20260416121216.txt",
+    "wf_100k_ach_archangel_group_llc_boa_20260416_121216/02_WF_ACH_CONFIRMATION_TXN-ACH-100K-BOA-20260416121216.txt",
+    "wf_100k_ach_archangel_group_llc_boa_20260416_121216/03_WF_PAYMENT_SLIP_TXN-ACH-100K-BOA-20260416121216.txt",
+    "wf_100k_ach_archangel_group_llc_boa_20260416_121216/04_BOA_CREDIT_ADVICE_TXN-ACH-100K-BOA-20260416121216.txt",
+    "wf_100k_ach_archangel_group_llc_boa_20260416_121216/05_SETTLEMENT_ADVICE_TXN-ACH-100K-BOA-20260416121216.txt",
+    "wf_100k_ach_archangel_group_llc_boa_20260416_121216/06_RECEIVER_REPLY_TXN-ACH-100K-BOA-20260416121216.txt",
+    "wf_100k_ach_archangel_group_llc_boa_20260416_121216/07_BANK_API_DOCUMENT_RETRIEVAL_LOG_TXN-ACH-100K-BOA-20260416121216.txt"
+  ],
+  "ach_debit_config": {
+    "secCode": "PPD",
+    "serviceClassCode": "225",
+    "originatingDfi": "121000248",
+    "receivingDfi": "026009593",
+    "effectiveEntryDate": "260416",
+    "settlementCycle": "SAME_DAY",
+    "priorityIndicator": "HIGH",
+    "chargeBearer": "OUR"
+  },
+  "compliance_checks": {
+    "amlScreening": true,
+    "sanctionsCheck": true,
+    "kycVerification": true,
+    "sourceOfFundsVerified": true,
+    "ofacCompliance": true,
+    "bsaCompliance": true,
+    "cftCompliance": true
+  },
+  "timestamp": "2026-04-16T12:12:19.146105+00:00",
+  "errors": [
+    "API status 405: "
+  ]
+}

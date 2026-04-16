@@ -11,12 +11,12 @@ This script populates:
 Run: python3 tools/seed_nostro_and_payments.py
 """
 
+import hashlib
 import os
+import random
 import sys
 import uuid
-import random
-import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 try:
     import psycopg2
@@ -37,9 +37,12 @@ DB_PASS = os.environ["DB_PASS"]  # Required — set via environment variable
 
 def get_connection():
     return psycopg2.connect(
-        host=DB_HOST, port=DB_PORT, dbname=DB_NAME,
-        user=DB_USER, sslmode="require",
-        **{"password": DB_PASS}
+        host=DB_HOST,
+        port=DB_PORT,
+        dbname=DB_NAME,
+        user=DB_USER,
+        sslmode="require",
+        **{"password": DB_PASS},
     )
 
 
@@ -211,29 +214,70 @@ NOSTRO_ACCOUNTS = [
 
 # Payment types and statuses for historical data
 PAYMENT_TYPES = [
-    "SWIFT_MT103", "SWIFT_MT202", "RTGS", "EFT", "BANKSERV",
-    "ACH", "CROSS_BORDER", "INTRA_BANK", "TREASURY_TRANSFER",
+    "SWIFT_MT103",
+    "SWIFT_MT202",
+    "RTGS",
+    "EFT",
+    "BANKSERV",
+    "ACH",
+    "CROSS_BORDER",
+    "INTRA_BANK",
+    "TREASURY_TRANSFER",
 ]
 
 CUSTOMER_NAMES = [
-    "Sasol Limited", "MTN Group", "Shoprite Holdings", "Naspers Limited",
-    "Anglo American Platinum", "Gold Fields Limited", "Sibanye Stillwater",
-    "Discovery Limited", "Capitec Bank", "Vodacom Group",
-    "Clicks Group", "Tiger Brands", "Woolworths Holdings", "Bidvest Group",
-    "Remgro Limited", "Sanlam Limited", "Old Mutual", "Momentum Metropolitan",
-    "Telkom SA", "MultiChoice Group", "Aspen Pharmacare", "Sappi Limited",
-    "Kumba Iron Ore", "Exxaro Resources", "Harmony Gold Mining",
-    "Mediclinic International", "Netcare Limited", "Life Healthcare",
-    "Dis-Chem Pharmacies", "Mr Price Group", "Truworths International",
-    "The Foschini Group", "Pick n Pay Stores", "Massmart Holdings",
-    "Imperial Logistics", "Barloworld Limited", "Super Group",
-    "KoreNet Treasury", "KoreNet Settlement", "KoreNet Escrow",
+    "Sasol Limited",
+    "MTN Group",
+    "Shoprite Holdings",
+    "Naspers Limited",
+    "Anglo American Platinum",
+    "Gold Fields Limited",
+    "Sibanye Stillwater",
+    "Discovery Limited",
+    "Capitec Bank",
+    "Vodacom Group",
+    "Clicks Group",
+    "Tiger Brands",
+    "Woolworths Holdings",
+    "Bidvest Group",
+    "Remgro Limited",
+    "Sanlam Limited",
+    "Old Mutual",
+    "Momentum Metropolitan",
+    "Telkom SA",
+    "MultiChoice Group",
+    "Aspen Pharmacare",
+    "Sappi Limited",
+    "Kumba Iron Ore",
+    "Exxaro Resources",
+    "Harmony Gold Mining",
+    "Mediclinic International",
+    "Netcare Limited",
+    "Life Healthcare",
+    "Dis-Chem Pharmacies",
+    "Mr Price Group",
+    "Truworths International",
+    "The Foschini Group",
+    "Pick n Pay Stores",
+    "Massmart Holdings",
+    "Imperial Logistics",
+    "Barloworld Limited",
+    "Super Group",
+    "KoreNet Treasury",
+    "KoreNet Settlement",
+    "KoreNet Escrow",
 ]
 
 GL_ACCOUNTS = [
-    "GL-1001-NOSTRO-ZAR", "GL-1002-NOSTRO-USD", "GL-1003-NOSTRO-EUR",
-    "GL-1004-NOSTRO-GBP", "GL-1005-NOSTRO-KES", "GL-1006-NOSTRO-NGN",
-    "GL-2001-SETTLEMENT", "GL-2002-CLEARING", "GL-3001-ESCROW",
+    "GL-1001-NOSTRO-ZAR",
+    "GL-1002-NOSTRO-USD",
+    "GL-1003-NOSTRO-EUR",
+    "GL-1004-NOSTRO-GBP",
+    "GL-1005-NOSTRO-KES",
+    "GL-1006-NOSTRO-NGN",
+    "GL-2001-SETTLEMENT",
+    "GL-2002-CLEARING",
+    "GL-3001-ESCROW",
 ]
 
 
@@ -242,9 +286,10 @@ def seed_nostro_accounts(conn):
     print("\n=== Seeding Nostro Accounts ===")
     cur = conn.cursor()
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     for acct in NOSTRO_ACCOUNTS:
-        cur.execute("""
+        cur.execute(
+            """
             INSERT INTO nostro_accounts (
                 nostro_account_id, vault_id, bank_name, swift_code,
                 account_number, currency, jurisdiction, current_balance,
@@ -266,14 +311,16 @@ def seed_nostro_accounts(conn):
                 status = 'Active',
                 is_active = true,
                 updated_at = EXCLUDED.updated_at
-        """, {
-            **acct,
-            "intermediary_bank": acct.get("intermediary_bank", ""),
-            "intermediary_swift": acct.get("intermediary_swift", ""),
-            "created_at": now - timedelta(days=365),
-            "updated_at": now,
-            "kore_id": generate_kore_id("NOSTRO"),
-        })
+        """,
+            {
+                **acct,
+                "intermediary_bank": acct.get("intermediary_bank", ""),
+                "intermediary_swift": acct.get("intermediary_swift", ""),
+                "created_at": now - timedelta(days=365),
+                "updated_at": now,
+                "kore_id": generate_kore_id("NOSTRO"),
+            },
+        )
 
     conn.commit()
     print(f"  Seeded {len(NOSTRO_ACCOUNTS)} nostro accounts")
@@ -284,12 +331,13 @@ def seed_payment_authorizations(conn):
     print("\n=== Seeding Payment Authorizations ===")
     cur = conn.cursor()
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     count = 0
     for acct in NOSTRO_ACCOUNTS:
         for ptype in ["SWIFT_MT103", "RTGS", "EFT", "CROSS_BORDER"]:
             auth_id = f"AUTH-{acct['nostro_account_id']}-{ptype}"
-            cur.execute("""
+            cur.execute(
+                """
                 INSERT INTO nostro_payment_authorizations (
                     authorization_id, vault_id, nostro_account_id, payment_type,
                     daily_limit, transaction_limit, allowed_currencies,
@@ -303,17 +351,28 @@ def seed_payment_authorizations(conn):
                     %s, %s, %s,
                     %s, %s, %s, %s, %s
                 ) ON CONFLICT (authorization_id) DO NOTHING
-            """, (
-                auth_id, acct["vault_id"], acct["nostro_account_id"], ptype,
-                acct["maximum_balance"] * 0.1, acct["maximum_balance"] * 0.02,
-                acct["currency"],
-                "SWIFT,RTGS,EFT,BANKSERV,ACH",
-                True, 2,
-                "Bryan Maiden,System",
-                True, True,
-                "Active", True,
-                now - timedelta(days=365), now - timedelta(days=365), now,
-            ))
+            """,
+                (
+                    auth_id,
+                    acct["vault_id"],
+                    acct["nostro_account_id"],
+                    ptype,
+                    acct["maximum_balance"] * 0.1,
+                    acct["maximum_balance"] * 0.02,
+                    acct["currency"],
+                    "SWIFT,RTGS,EFT,BANKSERV,ACH",
+                    True,
+                    2,
+                    "Bryan Maiden,System",
+                    True,
+                    True,
+                    "Active",
+                    True,
+                    now - timedelta(days=365),
+                    now - timedelta(days=365),
+                    now,
+                ),
+            )
             count += 1
 
     conn.commit()
@@ -325,7 +384,7 @@ def seed_historical_payments(conn, num_payments=500):
     print(f"\n=== Seeding {num_payments} Historical Payments ===")
     cur = conn.cursor()
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     start_date = now - timedelta(days=365)
 
     statuses_weights = [
@@ -345,7 +404,9 @@ def seed_historical_payments(conn, num_payments=500):
         acct = random.choice(NOSTRO_ACCOUNTS)
         status = random.choice(statuses)
         days_ago = random.randint(0, 365)
-        created = start_date + timedelta(days=days_ago, hours=random.randint(0, 23), minutes=random.randint(0, 59))
+        created = start_date + timedelta(
+            days=days_ago, hours=random.randint(0, 23), minutes=random.randint(0, 59)
+        )
 
         # Amount varies by currency
         if acct["currency"] == "ZAR":
@@ -366,8 +427,16 @@ def seed_historical_payments(conn, num_payments=500):
         settlement_ref = f"SREF-{created.strftime('%Y%m%d')}-{i:06d}"
         branch_code = f"{random.randint(100, 999)}{random.randint(100, 999)}"
 
-        settled_at = created + timedelta(hours=random.randint(1, 48)) if status in ("Settled", "Reconciled") else None
-        reconciled_at = settled_at + timedelta(hours=random.randint(1, 24)) if status == "Reconciled" and settled_at else None
+        settled_at = (
+            created + timedelta(hours=random.randint(1, 48))
+            if status in ("Settled", "Reconciled")
+            else None
+        )
+        reconciled_at = (
+            settled_at + timedelta(hours=random.randint(1, 24))
+            if status == "Reconciled" and settled_at
+            else None
+        )
         gl_posted = status in ("Settled", "Reconciled")
         posted_at = settled_at if gl_posted else None
 
@@ -375,7 +444,8 @@ def seed_historical_payments(conn, num_payments=500):
         last_error = f"Settlement timeout after 30s" if status == "Failed" else None
 
         try:
-            cur.execute("""
+            cur.execute(
+                """
                 INSERT INTO settlement_transactions (
                     id, payment_id, status, gl_posted, amount, currency,
                     customer_id, customer_name, bank_name, bank_swift,
@@ -391,14 +461,34 @@ def seed_historical_payments(conn, num_payments=500):
                     %s, %s, %s, %s,
                     %s, %s
                 ) ON CONFLICT (payment_id) DO NOTHING
-            """, (
-                str(uuid.uuid4()), payment_id, status, gl_posted, amount, acct["currency"],
-                generate_kore_id("CUST"), customer, acct["bank_name"], acct["swift_code"],
-                acct["vault_id"], settlement_ref, uetr, acct["account_number"],
-                branch_code, gl_account, description, None,
-                created, settled_at, posted_at, reconciled_at,
-                last_error, random.randint(0, 3) if status == "Failed" else 0,
-            ))
+            """,
+                (
+                    str(uuid.uuid4()),
+                    payment_id,
+                    status,
+                    gl_posted,
+                    amount,
+                    acct["currency"],
+                    generate_kore_id("CUST"),
+                    customer,
+                    acct["bank_name"],
+                    acct["swift_code"],
+                    acct["vault_id"],
+                    settlement_ref,
+                    uetr,
+                    acct["account_number"],
+                    branch_code,
+                    gl_account,
+                    description,
+                    None,
+                    created,
+                    settled_at,
+                    posted_at,
+                    reconciled_at,
+                    last_error,
+                    random.randint(0, 3) if status == "Failed" else 0,
+                ),
+            )
             count += 1
         except Exception as e:
             print(f"  Warning: Failed to insert payment {i}: {e}")
@@ -413,7 +503,7 @@ def seed_nostro_transactions(conn, num_txns=200):
     print(f"\n=== Seeding {num_txns} Nostro Transactions ===")
     cur = conn.cursor()
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     start_date = now - timedelta(days=365)
 
     count = 0
@@ -429,15 +519,22 @@ def seed_nostro_transactions(conn, num_txns=200):
         else:
             amount = round(random.uniform(10_000, 5_000_000), 2)
 
-        status = random.choice(["Completed", "Completed", "Completed", "Pending", "Failed"])
+        status = random.choice(
+            ["Completed", "Completed", "Completed", "Pending", "Failed"]
+        )
         txn_id = f"NTX-{created.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         payment_id = f"PAY-{created.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         uetr = generate_uetr()
         executed_at = created if status == "Completed" else None
-        settlement_date = (created + timedelta(days=random.choice([0, 1, 2]))) if status == "Completed" else None
+        settlement_date = (
+            (created + timedelta(days=random.choice([0, 1, 2])))
+            if status == "Completed"
+            else None
+        )
 
         try:
-            cur.execute("""
+            cur.execute(
+                """
                 INSERT INTO nostro_transactions (
                     transaction_id, payment_id, uetr, source_vault_id,
                     target_nostro_account_id, amount, currency,
@@ -451,14 +548,25 @@ def seed_nostro_transactions(conn, num_txns=200):
                     %s, %s, %s,
                     %s, %s
                 ) ON CONFLICT (transaction_id) DO NOTHING
-            """, (
-                txn_id, payment_id, uetr, acct["vault_id"],
-                acct["nostro_account_id"], amount, acct["currency"],
-                f"NREF-{i:06d}", f"Nostro funding {acct['bank_name']}",
-                status,
-                executed_at, settlement_date, created,
-                "Bryan Maiden,System", True,
-            ))
+            """,
+                (
+                    txn_id,
+                    payment_id,
+                    uetr,
+                    acct["vault_id"],
+                    acct["nostro_account_id"],
+                    amount,
+                    acct["currency"],
+                    f"NREF-{i:06d}",
+                    f"Nostro funding {acct['bank_name']}",
+                    status,
+                    executed_at,
+                    settlement_date,
+                    created,
+                    "Bryan Maiden,System",
+                    True,
+                ),
+            )
             count += 1
         except Exception as e:
             print(f"  Warning: Failed to insert nostro txn {i}: {e}")
@@ -472,7 +580,7 @@ def seed_nostro_ledger(conn, num_entries=300):
     print(f"\n=== Seeding {num_entries} Nostro Ledger Entries ===")
     cur = conn.cursor()
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     start_date = now - timedelta(days=365)
 
     regions = ["ZA", "US", "EU", "UK", "KE", "NG", "GH"]
@@ -484,7 +592,15 @@ def seed_nostro_ledger(conn, num_entries=300):
         created = start_date + timedelta(days=days_ago, hours=random.randint(0, 23))
         region = random.choice(regions)
         direction = random.choice(directions)
-        currency = {"ZA": "ZAR", "US": "USD", "EU": "EUR", "UK": "GBP", "KE": "KES", "NG": "NGN", "GH": "GHS"}[region]
+        currency = {
+            "ZA": "ZAR",
+            "US": "USD",
+            "EU": "EUR",
+            "UK": "GBP",
+            "KE": "KES",
+            "NG": "NGN",
+            "GH": "GHS",
+        }[region]
 
         if currency == "ZAR":
             amount = round(random.uniform(10_000, 25_000_000), 2)
@@ -493,14 +609,21 @@ def seed_nostro_ledger(conn, num_entries=300):
         else:
             amount = round(random.uniform(5_000, 10_000_000), 2)
 
-        status = random.choice(["MATCHED", "MATCHED", "MATCHED", "UNMATCHED", "PENDING", "EXCEPTION"])
+        status = random.choice(
+            ["MATCHED", "MATCHED", "MATCHED", "UNMATCHED", "PENDING", "EXCEPTION"]
+        )
         txn_id = f"NLED-{created.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         nostro_ref = f"NREF-{uuid.uuid4().hex[:12].upper()}"
         mirror_ref = f"MREF-{uuid.uuid4().hex[:12].upper()}"
-        processed_at = created + timedelta(minutes=random.randint(1, 120)) if status == "MATCHED" else None
+        processed_at = (
+            created + timedelta(minutes=random.randint(1, 120))
+            if status == "MATCHED"
+            else None
+        )
 
         try:
-            cur.execute("""
+            cur.execute(
+                """
                 INSERT INTO nostro_ledger (
                     region, txn_id, amount, currency, direction,
                     status, created_at, processed_at, nostro_ref, mirror_ref, updated_at
@@ -508,10 +631,21 @@ def seed_nostro_ledger(conn, num_entries=300):
                     %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s, %s
                 )
-            """, (
-                region, txn_id, amount, currency, direction,
-                status, created, processed_at, nostro_ref, mirror_ref, now,
-            ))
+            """,
+                (
+                    region,
+                    txn_id,
+                    amount,
+                    currency,
+                    direction,
+                    status,
+                    created,
+                    processed_at,
+                    nostro_ref,
+                    mirror_ref,
+                    now,
+                ),
+            )
             count += 1
         except Exception as e:
             print(f"  Warning: Failed to insert ledger entry {i}: {e}")
@@ -542,12 +676,14 @@ def print_summary(conn):
         print(f"  {label}: {count:,}")
 
     # Payment status breakdown
-    cur.execute("""
+    cur.execute(
+        """
         SELECT status, count(*), sum(amount)
         FROM settlement_transactions
         GROUP BY status
         ORDER BY count(*) DESC
-    """)
+    """
+    )
     rows = cur.fetchall()
     if rows:
         print("\n  Settlement Transaction Status Breakdown:")
@@ -555,12 +691,14 @@ def print_summary(conn):
             print(f"    {status}: {count:,} txns, {total:,.2f} total")
 
     # Nostro account balances
-    cur.execute("""
+    cur.execute(
+        """
         SELECT bank_name, currency, current_balance
         FROM nostro_accounts
         WHERE is_active = true
         ORDER BY current_balance DESC
-    """)
+    """
+    )
     rows = cur.fetchall()
     if rows:
         print("\n  Active Nostro Account Balances:")
@@ -573,7 +711,7 @@ def print_summary(conn):
 def main():
     print("KoreNet Nostro & Historical Payment Seeder")
     print(f"Database: {DB_HOST}/{DB_NAME}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
 
     conn = get_connection()
 

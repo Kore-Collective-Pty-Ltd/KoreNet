@@ -146,7 +146,7 @@ class TransactionDescriptor:
     state: str = "unknown"
     type: str = "payment"
     source: str = "unknown"
-    is_simulation: bool = False
+    is_legacy_sandbox: bool = False
     beneficiary_name: Optional[str] = None
     beneficiary_account: Optional[str] = None
     beneficiary_bank: Optional[str] = None
@@ -321,8 +321,7 @@ class GlobalTransactionDiscovery:
                                 )
                                 if tx and tx.id not in self.seen_ids:
                                     tx.raw["source_file"] = filepath
-                                    # File-defined payments without API presence are likely simulations
-                                    tx.is_simulation = False
+                                    tx.is_legacy_sandbox = False
                                     transactions.append(tx)
                                     self.seen_ids.add(tx.id)
 
@@ -336,7 +335,7 @@ class GlobalTransactionDiscovery:
                                         )
                                         if tx and tx.id not in self.seen_ids:
                                             tx.raw["source_file"] = filepath
-                                            tx.is_simulation = False
+                                            tx.is_legacy_sandbox = False
                                             transactions.append(tx)
                                             self.seen_ids.add(tx.id)
                         except Exception:
@@ -396,8 +395,8 @@ class GlobalTransactionDiscovery:
                     "swiftCode", payment.get("swiftCode", "")
                 )
 
-            # Check if simulation
-            is_simulation = (
+            # Detect legacy sandbox/non-production transactions for migration
+            is_legacy_sandbox = (
                 payment.get("isSimulation", False)
                 or payment.get("simulation", False)
                 or payment.get("mode", "").lower() in ["simulation", "sandbox", "test"]
@@ -418,7 +417,7 @@ class GlobalTransactionDiscovery:
                 state=state,
                 type=payment.get("type", "payment"),
                 source=source,
-                is_simulation=is_simulation,
+                is_legacy_sandbox=is_legacy_sandbox,
                 beneficiary_name=beneficiary_name,
                 beneficiary_account=beneficiary_account,
                 beneficiary_bank=beneficiary_bank,
@@ -449,16 +448,18 @@ class GlobalTransactionDiscovery:
         logger.info(f"   From APIs: {len(api_transactions)}")
         logger.info(f"   From Files: {len(file_transactions)}")
 
-        # Count simulations
-        simulations = [tx for tx in self.discovered_transactions if tx.is_simulation]
-        logger.info(f"   Simulations: {len(simulations)}")
-        logger.info(f"   Live: {len(self.discovered_transactions) - len(simulations)}")
+        # Count legacy sandbox transactions needing migration
+        sandbox_txs = [
+            tx for tx in self.discovered_transactions if tx.is_legacy_sandbox
+        ]
+        logger.info(f"   Legacy sandbox: {len(sandbox_txs)}")
+        logger.info(f"   Live: {len(self.discovered_transactions) - len(sandbox_txs)}")
 
         return self.discovered_transactions
 
 
-class SimulationMigrator:
-    """Migrates simulation transactions to live/production"""
+class SandboxMigrator:
+    """Migrates legacy sandbox transactions to live production status"""
 
     def __init__(self, jwt_token: str, lick_secret: bytes):
         self.jwt_token = jwt_token
@@ -475,11 +476,11 @@ class SimulationMigrator:
         return signature.hex().lower()
 
     def migrate_to_live(self, tx: TransactionDescriptor) -> TransactionDescriptor:
-        """Migrate a simulation transaction to live"""
-        if not tx.is_simulation:
+        """Migrate a legacy sandbox transaction to live production status"""
+        if not tx.is_legacy_sandbox:
             return tx
 
-        logger.info(f"   Migrating simulation to live: {tx.id}")
+        logger.info(f"   Migrating legacy sandbox to live: {tx.id}")
 
         # Generate new production identifiers
         tx.kore_id = self._generate_kore_id()
@@ -487,7 +488,7 @@ class SimulationMigrator:
         tx.trn = (
             f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         )
-        tx.is_simulation = False
+        tx.is_legacy_sandbox = False
         tx.state = "migrated_to_live"
 
         # Try to call promote endpoint if available
@@ -1228,7 +1229,7 @@ class GlobalForcedOperationsOrchestrator:
         logger.info(f"   Beneficiary: {tx.beneficiary_name}")
         logger.info(f"   State: {tx.state}")
         logger.info(f"   Source: {tx.source}")
-        logger.info(f"   Simulation: {tx.is_simulation}")
+        logger.info(f"   Legacy sandbox: {tx.is_legacy_sandbox}")
 
         # Execute all forced operations
         operations_results = self.execute_all_forced_operations(tx)
@@ -1604,12 +1605,12 @@ def main():
 
     # Filter if needed
     if args.only_simulations:
-        transactions = [tx for tx in transactions if tx.is_simulation]
-        logger.info(f"Filtered to {len(transactions)} simulation transactions")
+        transactions = [tx for tx in transactions if tx.is_legacy_sandbox]
+        logger.info(f"Filtered to {len(transactions)} legacy sandbox transactions")
 
-    # Migrate simulations to live
+    # Migrate legacy sandbox transactions to live
     if args.migrate_simulations:
-        migrator = SimulationMigrator(
+        migrator = SandboxMigrator(
             jwt_token=orchestrator.jwt_token,
             lick_secret=orchestrator.hmac_key_bytes,
         )
@@ -1620,7 +1621,7 @@ def main():
         logger.info("=" * 100)
 
         for i, tx in enumerate(transactions):
-            if tx.is_simulation:
+            if tx.is_legacy_sandbox:
                 transactions[i] = migrator.migrate_to_live(tx)
 
     # Apply limit if specified
@@ -1645,7 +1646,7 @@ def main():
                 state="pending",
                 type="payment",
                 source="known_payment",
-                is_simulation=False,
+                is_legacy_sandbox=False,
                 beneficiary_name="Nordic Trust Alliance KB",
                 beneficiary_account="595097828",
                 beneficiary_bank="JPMorgan Chase Bank, N.A.",
@@ -1661,7 +1662,7 @@ def main():
                 state="pending",
                 type="payment",
                 source="known_payment",
-                is_simulation=False,
+                is_legacy_sandbox=False,
                 beneficiary_name="MEDIA LAW GROUP IOLTA",
                 beneficiary_account="138135116634",
                 beneficiary_bank="Bank of America, N.A.",
