@@ -231,7 +231,7 @@ namespace KoreNet.API.Controllers
 
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)
-                    parameters.Add(kv.Key, kv.Value?.ToString());
+                    parameters.Add(kv.Key, CoerceParameterValue(kv.Key, kv.Value));
 
                 await conn.ExecuteAsync(sql, parameters);
 
@@ -277,8 +277,8 @@ namespace KoreNet.API.Controllers
 
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)
-                    parameters.Add(kv.Key, kv.Value?.ToString());
-                parameters.Add("_pk_id", entityId);
+                    parameters.Add(kv.Key, CoerceParameterValue(kv.Key, kv.Value));
+                parameters.Add("_pk_id", CoerceParameterValue(pkColumn.Trim('"'), entityId));
 
                 var rows = await conn.ExecuteAsync(sql, parameters);
 
@@ -289,6 +289,62 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "Failed to update entity {EntityType}/{EntityId}", entityType, entityId);
                 return StatusCode(500, new { error = "An internal error occurred while updating the entity." });
             }
+        }
+
+        /// <summary>
+        /// Coerce a parameter value to the appropriate CLR type so Npgsql maps it
+        /// to the correct PostgreSQL type (e.g. Guid for uuid columns, decimal for
+        /// numeric columns, DateTime for timestamp columns).  Falls back to the
+        /// string representation for anything unrecognised.
+        /// </summary>
+        private static object? CoerceParameterValue(string columnName, object? value)
+        {
+            if (value == null) return null;
+            var str = value.ToString();
+            if (str == null) return null;
+
+            // UUID columns — "id" or any column ending with "_id"
+            if (columnName == "id" || columnName.EndsWith("_id", StringComparison.Ordinal))
+            {
+                if (Guid.TryParse(str, out var guid))
+                    return guid;
+            }
+
+            // Numeric / money columns
+            if (columnName is "amount" or "balance" or "current_balance" or "expected_balance"
+                or "net_position" or "fee" or "rate")
+            {
+                if (decimal.TryParse(str, System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out var dec))
+                    return dec;
+            }
+
+            // Boolean columns
+            if (columnName.StartsWith("is_", StringComparison.Ordinal)
+                || columnName.StartsWith("gl_", StringComparison.Ordinal)
+                || columnName is "matched" or "reconciled" or "frozen")
+            {
+                if (bool.TryParse(str, out var b))
+                    return b;
+            }
+
+            // Integer columns
+            if (columnName is "retry_count" or "row_version" or "sequence")
+            {
+                if (int.TryParse(str, out var i))
+                    return i;
+            }
+
+            // Timestamp columns
+            if (columnName.EndsWith("_at", StringComparison.Ordinal)
+                || columnName is "created" or "updated" or "timestamp")
+            {
+                if (DateTime.TryParse(str, System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.RoundtripKind, out var dt))
+                    return dt;
+            }
+
+            return str;
         }
 
         /// <summary>
