@@ -85,6 +85,8 @@ def execute_quantum_postman_escrow():
 
     jwt_secret = os.getenv("JWT_API_KEY")
     lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     if not jwt_secret or not lick_secret:
         print(

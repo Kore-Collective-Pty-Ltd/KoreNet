@@ -323,6 +323,8 @@ class CapitecTreasury3kPayShapExecutor:
         # 1. Pre-issued bearer token + LICK key (highest priority)
         preissued = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         lick_raw = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_raw:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if preissued and lick_raw:
             logger.info("Using pre-issued bearer token + LICK key from environment")
             try:

@@ -98,6 +98,8 @@ def generate_lick_signature(payload: dict, lick_type: str = "universal") -> dict
     """Generate LICK signature for broadcast authentication"""
     timestamp = datetime.now(timezone.utc)
     secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     payload_str = json.dumps(payload, sort_keys=True)
     message = f"{payload_str}{timestamp.isoformat()}"
