@@ -182,7 +182,8 @@ namespace KoreNet.API.Controllers
                 await conn.OpenAsync();
 
                 var sql = $"SELECT * FROM {tableName} WHERE {pkColumn} = @id LIMIT 1";
-                var result = await conn.QueryFirstOrDefaultAsync(sql, new { id = entityId });
+                var coercedId = CoerceParameterValue(pkColumn.Trim('"'), entityId);
+                var result = await conn.QueryFirstOrDefaultAsync(sql, new { id = coercedId });
 
                 if (result == null)
                     return NotFound(new { error = $"{entityType} {entityId} not found" });
@@ -304,7 +305,7 @@ namespace KoreNet.API.Controllers
             if (str == null) return null;
 
             // UUID columns — "id" or any column ending with "_id"
-            if (columnName == "id" || columnName.EndsWith("_id", StringComparison.Ordinal))
+            if (columnName.Equals("id", StringComparison.OrdinalIgnoreCase) || columnName.EndsWith("_id", StringComparison.OrdinalIgnoreCase))
             {
                 if (Guid.TryParse(str, out var guid))
                     return guid;
@@ -320,8 +321,7 @@ namespace KoreNet.API.Controllers
             }
 
             // Boolean columns
-            if (columnName.StartsWith("is_", StringComparison.Ordinal)
-                || columnName.StartsWith("gl_", StringComparison.Ordinal)
+            if (columnName.StartsWith("is_", StringComparison.OrdinalIgnoreCase)
                 || columnName is "matched" or "reconciled" or "frozen")
             {
                 if (bool.TryParse(str, out var b))
