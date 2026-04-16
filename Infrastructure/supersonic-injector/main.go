@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/ioutil"
 	"log"
 	"net/http"
@@ -73,13 +74,77 @@ func hasSupersonicEnv(containers []corev1.Container) bool {
 	return false
 }
 
-func injectSupersonicEnv(containers []corev1.Container) []corev1.Container {
-	for i := range containers {
-		if !hasSupersonicEnv([]corev1.Container{containers[i]}) {
-			containers[i].Env = append(containers[i].Env, supersonicEnvVars...)
+// jsonPatchOp is a single RFC 6902 JSON Patch operation. The admission
+// webhook returns these (marshaled as a JSON array) when PatchType is
+// set to admissionv1.PatchTypeJSONPatch.
+type jsonPatchOp struct {
+	Op    string      `json:"op"`
+	Path  string      `json:"path"`
+	Value interface{} `json:"value,omitempty"`
+}
+
+// containerHasSupersonicEnv reports whether the given container already
+// has the SUPERSONIC_ENABLED env var (our idempotency marker).
+func containerHasSupersonicEnv(c corev1.Container) bool {
+	for _, env := range c.Env {
+		if env.Name == "SUPERSONIC_ENABLED" {
+			return true
 		}
 	}
-	return containers
+	return false
+}
+
+// buildSupersonicPatch returns the RFC 6902 operations required to
+// inject SUPERSONIC_* env vars into every container that doesn't already
+// have them, plus the `supersonic-injected=true` pod-template annotation.
+// Returns an empty slice if nothing needs changing.
+func buildSupersonicPatch(deployment *appsv1.Deployment) []jsonPatchOp {
+	var ops []jsonPatchOp
+
+	containers := deployment.Spec.Template.Spec.Containers
+	for i, c := range containers {
+		if containerHasSupersonicEnv(c) {
+			continue
+		}
+		if len(c.Env) == 0 {
+			// Container has no env slice at all — add it wholesale.
+			ops = append(ops, jsonPatchOp{
+				Op:    "add",
+				Path:  fmt.Sprintf("/spec/template/spec/containers/%d/env", i),
+				Value: supersonicEnvVars,
+			})
+			continue
+		}
+		// Append each supersonic env var to the existing slice.
+		for _, env := range supersonicEnvVars {
+			ops = append(ops, jsonPatchOp{
+				Op:    "add",
+				Path:  fmt.Sprintf("/spec/template/spec/containers/%d/env/-", i),
+				Value: env,
+			})
+		}
+	}
+
+	// Mark the pod template as injected (idempotency for future
+	// admission reviews and visibility for operators). If the
+	// annotations map doesn't exist yet, create it in a single op.
+	if deployment.Spec.Template.Annotations == nil {
+		ops = append(ops, jsonPatchOp{
+			Op:   "add",
+			Path: "/spec/template/metadata/annotations",
+			Value: map[string]string{
+				"supersonic-injected": "true",
+			},
+		})
+	} else if deployment.Spec.Template.Annotations["supersonic-injected"] != "true" {
+		ops = append(ops, jsonPatchOp{
+			Op:    "add",
+			Path:  "/spec/template/metadata/annotations/supersonic-injected",
+			Value: "true",
+		})
+	}
+
+	return ops
 }
 
 func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionResponse {
@@ -111,17 +176,15 @@ func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionRes
 		}
 	}
 
-	log.Printf("Injecting Supersonic into %s", deployment.Name)
-	deployment.Spec.Template.Spec.Containers = injectSupersonicEnv(deployment.Spec.Template.Spec.Containers)
-
-	if deployment.Spec.Template.Annotations == nil {
-		deployment.Spec.Template.Annotations = make(map[string]string)
+	patch := buildSupersonicPatch(&deployment)
+	if len(patch) == 0 {
+		// Nothing to change — allow without a patch.
+		return &admissionv1.AdmissionResponse{Allowed: true}
 	}
-	deployment.Spec.Template.Annotations["supersonic-injected"] = "true"
 
-	marshaledDeployment, err := json.Marshal(deployment)
+	patchBytes, err := json.Marshal(patch)
 	if err != nil {
-		log.Printf("Could not marshal deployment: %v", err)
+		log.Printf("Could not marshal JSON patch: %v", err)
 		return &admissionv1.AdmissionResponse{
 			Result: &metav1.Status{
 				Message: err.Error(),
@@ -129,13 +192,13 @@ func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionRes
 		}
 	}
 
+	log.Printf("Injecting Supersonic into %s (%d patch op(s))", deployment.Name, len(patch))
+
+	pt := admissionv1.PatchTypeJSONPatch
 	return &admissionv1.AdmissionResponse{
-		Allowed: true,
-		Patch:   marshaledDeployment,
-		PatchType: func() *admissionv1.PatchType {
-			pt := admissionv1.PatchTypeJSONPatch
-			return &pt
-		}(),
+		Allowed:   true,
+		Patch:     patchBytes,
+		PatchType: &pt,
 	}
 }
 
