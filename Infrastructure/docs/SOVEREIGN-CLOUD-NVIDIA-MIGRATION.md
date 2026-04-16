@@ -240,12 +240,12 @@ azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY
 azure-managed-hsm://korenet-mhsm/KORE-LICK-HMAC-KEY
 ```
 
-Affected modules requiring key reference updates:
-- `KoreMesh.Module/Program.cs` (line 179)
-- `Sentinel.Persona.Module/Program.cs` (line 187)
-- `KoreValues.Module/Program.cs` (line 190)
-- `KoreRouter.Module/Program.cs` (line 200)
-- `Binance.Module/appsettings.json` (lines 17, 22)
+Affected modules requiring key reference updates (search for `azure-key-vault://koreconfigsa`):
+- `KoreMesh.Module/Program.cs` — `hmacSecret` config
+- `Sentinel.Persona.Module/Program.cs` — `hmacSecret` config
+- `KoreValues.Module/Program.cs` — `hmacSecret` config
+- `KoreRouter.Module/Program.cs` — `hmacSecret` config
+- `Binance.Module/appsettings.json` — `HmacSecret` in LICK and JWT sections
 - All Python execution scripts referencing `koreconfigsa.vault.azure.net`
 
 ---
