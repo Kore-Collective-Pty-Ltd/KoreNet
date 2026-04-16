@@ -1285,6 +1285,7 @@ class StandardBankAgape18MZART0Transfer:
 
         try:
             escrow_payload = {
+                "action": "create_escrow",
                 "escrowType": "MULTISIG_ESCROW",
                 "platform": "KoreNet Escrow Framework",
                 "contractType": "Multisig Escrow with on-chain anchor and off-chain bank settlement",
@@ -1333,7 +1334,7 @@ class StandardBankAgape18MZART0Transfer:
                 self.escrow_contract_id = f"DRYRUN-ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/create",
+                    f"{API_BASE_URL}/postpaymentreport/orchestrator/execute",
                     data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1342,10 +1343,15 @@ class StandardBankAgape18MZART0Transfer:
 
                 if response.status_code in [200, 201, 202]:
                     result = response.json()
-                    self.escrow_contract_id = result.get(
-                        "escrowContractId",
-                        f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-                    )
+                    server_escrow_id = result.get("escrowContractId")
+                    if server_escrow_id:
+                        self.escrow_contract_id = server_escrow_id
+                    else:
+                        self.escrow_contract_id = f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+                        logger.warning(
+                            "Server did not return escrowContractId — using client-generated ID: "
+                            f"{self.escrow_contract_id}"
+                        )
                     logger.info(
                         f"Escrow contract created: {self.escrow_contract_id}"
                     )
@@ -1715,6 +1721,7 @@ class StandardBankAgape18MZART0Transfer:
 
         try:
             ull_payload = {
+                "action": "ull_broadcast",
                 "entityId": self.transaction_id,
                 "entityType": "PAYMENT_TRANSFER",
                 "eventType": "SETTLEMENT_BROADCAST",
@@ -1772,7 +1779,7 @@ class StandardBankAgape18MZART0Transfer:
                 successful_recipients = ull_payload["recipients"]
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/v1/ull/broadcast",
+                    f"{API_BASE_URL}/postpaymentreport/orchestrator/execute",
                     data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1786,9 +1793,15 @@ class StandardBankAgape18MZART0Transfer:
                     # replace with a real UUID so downstream references are meaningful.
                     if not broadcast_id or broadcast_id == "00000000-0000-0000-0000-000000000000":
                         broadcast_id = f"ULL-{str(uuid.uuid4()).upper()}"
-                    successful_recipients = result.get(
-                        "successfulRecipients", ull_payload["recipients"]
-                    )
+                    if "successfulRecipients" in result:
+                        successful_recipients = result["successfulRecipients"]
+                    else:
+                        successful_recipients = ull_payload["recipients"]
+                        logger.warning(
+                            "Server did not return successfulRecipients — assuming all "
+                            f"{len(successful_recipients)} recipients succeeded. "
+                            "Actual delivery status is unverified."
+                        )
                     logger.info(f"ULL broadcast successful: {broadcast_id}")
                 else:
                     raise RuntimeError(
@@ -1887,6 +1900,7 @@ class StandardBankAgape18MZART0Transfer:
                 # Step B: Ledger sync via GodmodeOrchestrator
                 logger.info("  Executing ledger sync...")
                 ledger_payload = {
+                    "action": "ledger_sync",
                     "SyncScope": "FULL",
                     "AuditTarget": "ALL",
                     "IncludeSystems": [
@@ -1902,7 +1916,7 @@ class StandardBankAgape18MZART0Transfer:
                 ledger_body = json.dumps(ledger_payload, separators=(",", ":"), sort_keys=True)
                 ledger_headers = self.get_authenticated_headers(ledger_payload)
                 ledger_response = requests.post(
-                    f"{API_BASE_URL}/v1/ledger/sync",
+                    f"{API_BASE_URL}/postpaymentreport/orchestrator/execute",
                     data=ledger_body,
                     headers=ledger_headers,
                     timeout=TIMEOUT,
@@ -1913,7 +1927,14 @@ class StandardBankAgape18MZART0Transfer:
                         f"Ledger sync returned {ledger_response.status_code}: {ledger_response.text[:500]}"
                     )
                 ledger_result = ledger_response.json()
-                settlement_id = ledger_result.get("syncId", f"SET-{int(time.time())}")
+                server_sync_id = ledger_result.get("syncId")
+                if server_sync_id:
+                    settlement_id = server_sync_id
+                else:
+                    settlement_id = f"SET-{int(time.time())}"
+                    logger.warning(
+                        f"Server did not return syncId — using client-generated ID: {settlement_id}"
+                    )
                 logger.info(
                     f"  Ledger sync completed: {settlement_id} "
                     f"({ledger_result.get('successfulSyncs', 0)}/{ledger_result.get('totalSystems', 0)} systems)"
