@@ -896,13 +896,13 @@ def generate_nacha_ach_batch(
         "6"
         "27"
         "02600959"
-        "0"
+        "3"
         f"{RECIPIENT['account_number']:17}"
         f"{amount_cents:010d}"
         f"{'ARCHANGELGRP':15}"
         f"{'ARCHANGEL GROUP LLC':22}"
         "  "
-        "0"
+        "1"
         f"{ach_trace}"
     )
 
