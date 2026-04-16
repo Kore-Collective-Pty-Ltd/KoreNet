@@ -125,7 +125,7 @@ def generate_lick_signature(
 ) -> str:
     """Generate LICK HMAC-SHA256 signature for specified variant"""
     if secret is None:
-        secret = os.getenv("KORE_LICK_HMAC_KEY", "KORE-LICK-PRODUCTION-KEY")
+        secret = os.getenv("KORE_LICK_HMAC_KEY")
 
     message = f"{variant}:{body}\n{timestamp}"
     signature = hmac.new(

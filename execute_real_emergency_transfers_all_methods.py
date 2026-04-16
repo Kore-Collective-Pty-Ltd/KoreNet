@@ -66,7 +66,7 @@ def fetch_lick_hmac_key_from_azure():
         return secret.value
     except Exception as e:
         print(f"âš ï¸ Azure Key Vault access failed: {e}")
-        return os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
+        return os.getenv("KORE_LICK_HMAC_KEY")
 
 
 def generate_lick_signature(body: str, timestamp: str, hmac_key: str) -> str:

@@ -31,7 +31,7 @@ class DrLiStrydomComprehensiveReleaseWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
             signature = hmac.new(
                 hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
