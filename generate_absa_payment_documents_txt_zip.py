@@ -37,7 +37,7 @@ import uuid
 import zipfile
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 # =============================================================================
 # TIMESTAMPS & GLOBALS
@@ -50,10 +50,12 @@ TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 # API / AUTH CONFIGURATION
 # =============================================================================
 
-LICK_HMAC_SECRET = os.getenv(
-    "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-lick-key"),
-)
+_lick_secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not _lick_secret:
+    raise RuntimeError(
+        "LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set"
+    )
+LICK_HMAC_SECRET: str = _lick_secret
 
 # =============================================================================
 # ENTITY CONFIG
