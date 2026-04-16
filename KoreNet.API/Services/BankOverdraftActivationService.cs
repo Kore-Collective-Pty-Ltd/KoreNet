@@ -31,6 +31,8 @@ namespace KoreNet.API.Services
     /// </summary>
     public sealed class BankOverdraftActivationService : IBankOverdraftActivationService
     {
+        private const string ServiceVersion = "7.7.9";
+
         private readonly ILogger<BankOverdraftActivationService> _logger;
         private readonly IConfiguration _configuration;
         private readonly IServiceScopeFactory _scopeFactory;
@@ -69,7 +71,7 @@ namespace KoreNet.API.Services
 
             // Europe
             ["BARCGB22"] = "https://api.barclays.co.uk",
-            ["HSBCKENW"] = "https://api.hsbc.co.uk",
+            ["HBUKGB4B"] = "https://api.hsbc.co.uk",
             ["DEUTDEFF"] = "https://api.db.com",
             ["UBSWCHZH"] = "https://api.ubs.com",
             ["ABNANL2A"] = "https://api.abnamro.nl",
@@ -117,7 +119,7 @@ namespace KoreNet.API.Services
 
             // Europe
             ["BARCGB22"] = "BARCLAYS",
-            ["HSBCKENW"] = "HSBC UK",
+            ["HBUKGB4B"] = "HSBC UK",
             ["DEUTDEFF"] = "DEUTSCHE BANK",
             ["UBSWCHZH"] = "UBS",
             ["ABNANL2A"] = "ABN AMRO",
@@ -185,9 +187,9 @@ namespace KoreNet.API.Services
             ["BARCLAYS"] = "BARCGB22",
             ["BARCLAYS BANK"] = "BARCGB22",
             ["BARCLAYS UK"] = "BARCGB22",
-            ["HSBC UK"] = "HSBCKENW",
-            ["HSBC-UK"] = "HSBCKENW",
-            ["HSBC UK BANK"] = "HSBCKENW",
+            ["HSBC UK"] = "HBUKGB4B",
+            ["HSBC-UK"] = "HBUKGB4B",
+            ["HSBC UK BANK"] = "HBUKGB4B",
             ["DEUTSCHE BANK"] = "DEUTDEFF",
             ["DEUTSCHE"] = "DEUTDEFF",
             ["UBS"] = "UBSWCHZH",
@@ -238,7 +240,7 @@ namespace KoreNet.API.Services
             _httpClient = httpClientFactory.CreateClient("BankOverdraftActivation");
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-OverdraftActivation/7.7.9");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", $"KoreNet-OverdraftActivation/{ServiceVersion}");
         }
 
         public async Task<BankOverdraftActivationResult> ActivateOverdraftAsync(
@@ -450,7 +452,7 @@ namespace KoreNet.API.Services
                     {
                         kore_activation_id = activationId,
                         kore_allocation_id = request.AllocationId,
-                        source = "KORENET_OVERDRAFT_ACTIVATION_V7.7.9",
+                        source = $"KORENET_OVERDRAFT_ACTIVATION_V{ServiceVersion}",
                         auth_stack = "LICK_ALL|UV_ALL|QUANTUM|OMNIVISION|MTLS|SUPERADMIN|GODMODE|SOVEREIGN|CREDIT_AUTHORITY",
                         rail_type = railType,
                         timestamp = DateTime.UtcNow.ToString("O")
@@ -586,7 +588,7 @@ namespace KoreNet.API.Services
                     initiatedBy = request.InitiatedBy,
                     authStack = "LICK_ALL|UV_ALL|QUANTUM|OMNIVISION|MTLS|SUPERADMIN|GODMODE|SOVEREIGN|CREDIT_AUTHORITY",
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    version = "7.7.8"
+                    version = ServiceVersion
                 };
 
                 await eventPublisher.PublishAsync("bank.overdraft.activated", eventPayload, ct);
@@ -935,7 +937,7 @@ namespace KoreNet.API.Services
             // Timestamps and nonce
             httpRequest.Headers.Add("X-KoreNet-Timestamp", timestamp);
             httpRequest.Headers.Add("X-KoreNet-Nonce", nonce);
-            httpRequest.Headers.Add("X-KoreNet-Version", "7.7.8");
+            httpRequest.Headers.Add("X-KoreNet-Version", ServiceVersion);
         }
 
         private async Task<string> GetBankAccessTokenAsync(string swiftCode, CancellationToken ct)
@@ -1091,7 +1093,7 @@ namespace KoreNet.API.Services
                 "BOFAUS3N" => "BofaApi",
                 "WFBIUS6S" => "WellsFargoApi",
                 "BARCGB22" => "BarclaysApi",
-                "HSBCKENW" => "HsbcApi",
+                "HBUKGB4B" => "HsbcApi",
                 "DEUTDEFF" => "DeutscheApi",
                 "UBSWCHZH" => "UbsApi",
                 "ABNANL2A" => "AbnAmroApi",
