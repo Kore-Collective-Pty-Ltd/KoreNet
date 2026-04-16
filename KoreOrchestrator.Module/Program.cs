@@ -177,7 +177,7 @@ builder.Services.AddHttpClient("KoreNetService", client =>
                     // SAN entries: "DNS Name=*.korenet.cloud" (Windows) / "DNS:*.korenet.cloud" (Linux)
                     // Anchored to prevent suffix spoofing (e.g. *.korenet.cloud.evil.com)
                     if (System.Text.RegularExpressions.Regex.IsMatch(sanValue,
-                            @"\*\.korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                            @"(?:DNS[:\s=]+)\*\.korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
                         || System.Text.RegularExpressions.Regex.IsMatch(sanValue,
                             @"(?:DNS[:\s=]+)korenet\.cloud(\s*,|\s*$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                     {
