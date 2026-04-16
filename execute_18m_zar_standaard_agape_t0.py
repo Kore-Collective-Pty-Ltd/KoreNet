@@ -1333,7 +1333,7 @@ class StandardBankAgape18MZART0Transfer:
                 self.escrow_contract_id = f"DRYRUN-ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/create",
+                    f"{API_BASE_URL}/postpaymentreport/orchestrator/execute",
                     data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1772,7 +1772,7 @@ class StandardBankAgape18MZART0Transfer:
                 successful_recipients = ull_payload["recipients"]
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/v1/ull/broadcast",
+                    f"{API_BASE_URL}/postpaymentreport/orchestrator/execute",
                     data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1902,7 +1902,7 @@ class StandardBankAgape18MZART0Transfer:
                 ledger_body = json.dumps(ledger_payload, separators=(",", ":"), sort_keys=True)
                 ledger_headers = self.get_authenticated_headers(ledger_payload)
                 ledger_response = requests.post(
-                    f"{API_BASE_URL}/v1/ledger/sync",
+                    f"{API_BASE_URL}/postpaymentreport/orchestrator/execute",
                     data=ledger_body,
                     headers=ledger_headers,
                     timeout=TIMEOUT,
