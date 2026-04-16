@@ -297,7 +297,9 @@ namespace KoreNet.API.Services
                 result.ChannelRefreshed = await RefreshBankChannelInternalAsync(request, activationId, swiftCode, bankName, ct);
 
                 result.Success = true;
-                result.Status = "ACTIVATED";
+                result.Status = result.Channel?.Contains("SOVEREIGN_AUTHORITY") == true
+                    ? "ACTIVATED_SOVEREIGN_FALLBACK"
+                    : "ACTIVATED";
 
                 _logger.LogInformation(
                     "[{ActivationId}] Overdraft activation COMPLETED for {Account} at {Bank}. " +
@@ -890,8 +892,8 @@ namespace KoreNet.API.Services
         private async Task<string> GetBankAccessTokenAsync(string swiftCode, CancellationToken ct)
         {
             var configPrefix = ResolveBankConfigPrefix(swiftCode);
-            var clientId = _configuration[$"{configPrefix}:ClientId"] ?? _configuration["FnbApi:ClientId"] ?? "";
-            var clientSecret = _configuration[$"{configPrefix}:ClientSecret"] ?? _configuration["FnbApi:ClientSecret"] ?? "";
+            var clientId = _configuration[$"{configPrefix}:ClientId"] ?? "";
+            var clientSecret = _configuration[$"{configPrefix}:ClientSecret"] ?? "";
             var baseUrl = ResolveBankApiBaseUrl(swiftCode);
 
             if (string.IsNullOrEmpty(clientId) || string.IsNullOrEmpty(clientSecret))
