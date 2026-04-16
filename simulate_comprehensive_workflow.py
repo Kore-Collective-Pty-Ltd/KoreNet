@@ -513,8 +513,8 @@ class ComprehensiveReleaseWorkflow:
                 transfer = future_to_transfer[future]
                 try:
                     result = future.result()
-                    results.append(result)
                     with self._results_lock:
+                        results.append(result)
                         if result["status"] == "COMPLETED":
                             self.successful_transfers.append(transfer)
                         else:
