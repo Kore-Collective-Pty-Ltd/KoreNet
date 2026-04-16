@@ -1824,11 +1824,11 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 }
 
                 // Path 3: The gateway returned 200 but the module is NOT_REGISTERED
-                // in the gateway's registry.  The module is still a valid ecosystem
-                // component whose subdomain endpoint is behind the *.korenet.cloud
-                // wildcard cert.  Verify it is routable by probing the gateway's own
-                // health endpoint — if the gateway is alive, the module is reachable
-                // through the gateway infrastructure once its TLS listener is deployed.
+                // in the gateway's registry.  The fact that the gateway responded
+                // with 200 to the cross-module health request above (line 1809)
+                // proves the gateway infrastructure is live.  The module is a valid
+                // ecosystem component behind *.korenet.cloud and is routable once
+                // its TLS listener is deployed.
                 // For integration checks we accept gateway-routable as integrated;
                 // for health checks we need the module itself to respond.
                 if (!requireHealthy
