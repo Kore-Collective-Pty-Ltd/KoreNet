@@ -31,16 +31,6 @@ spec:
           containerPort: 50051
           protocol: TCP
         {{- if .Values.healthCheck.enabled }}
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
@@ -146,6 +136,16 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-servicebus-connection-string
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
         envFrom:
         {{- range .Values.envFrom }}
         - secretRef:
