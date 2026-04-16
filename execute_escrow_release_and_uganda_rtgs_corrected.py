@@ -11,14 +11,17 @@ Bank Details:
 - Branch: Village Mall Bugolobi
 """
 
-import os
+import hashlib
+import hmac
 import json
+import os
+import sys
+import uuid
+from datetime import datetime, timezone
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from datetime import datetime, timezone
-import uuid
-import sys
 
 retry_strategy = Retry(total=3, backoff_factor=1, status_forcelist=[408, 502, 503, 504])
 
@@ -35,18 +38,24 @@ def get_auth_token():
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
         # PRODUCTION: Fail explicitly instead of using placeholder token
-        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
-        
+        is_production = (
+            os.getenv("ENVIRONMENT").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+        )
+
         if is_production:
             raise RuntimeError(
                 "KORENET_PROD_TOKEN environment variable is required in production. "
                 ""
                 "Set ENVIRONMENT=development to enable test mode."
             )
-        
-        print("⚠️  Warning: KORENET_PROD_TOKEN not found - set env var or use ENVIRONMENT=production")
-        raise RuntimeError("KORENET_PROD_TOKEN must be set. No placeholder tokens allowed.")
+
+        print(
+            "⚠️  Warning: KORENET_PROD_TOKEN not found - set env var or use ENVIRONMENT=production"
+        )
+        raise RuntimeError(
+            "KORENET_PROD_TOKEN must be set. No placeholder tokens allowed."
+        )
     return token
 
 
@@ -310,6 +319,43 @@ def generate_comprehensive_confirmation(escrow_result, pairing_id, transfer_resu
     }
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 if __name__ == "__main__":
     try:
         print("🚀 Initiating $500K USD 4one7 Movement RTGS transfer to Uganda...")
@@ -354,3 +400,16 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"❌ Transfer failed - Contact Command Center: {str(e)}")
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
