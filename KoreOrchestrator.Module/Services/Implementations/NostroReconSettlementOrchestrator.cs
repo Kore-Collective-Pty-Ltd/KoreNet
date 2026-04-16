@@ -1108,7 +1108,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         return;
                     }
 
-                    // Update payment state to SETTLED + SPENDABLE (throw on failure to prevent false settlement)
+                    // Update payment state to SETTLED (throw on failure to prevent false settlement)
                     await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", ct, throwOnFailure: true);
 
                     // Only record as settled AFTER persistence and state update succeed
