@@ -40,9 +40,21 @@ func init() {
 	_ = admissionv1.AddToScheme(runtimeScheme)
 }
 
-func shouldInjectSupersonic(labels map[string]string, name string) bool {
-	if labels != nil {
-		if val, ok := labels["supersonic-injected"]; ok && val == "true" {
+// shouldInjectSupersonic reports whether the admission webhook should
+// attempt injection for a deployment with the given pod-template
+// annotations and name. It returns false either because:
+//   - the pod template already carries our "supersonic-injected=true"
+//     annotation (the marker this webhook writes on successful injection)
+//   - or because the deployment name does not match any of our
+//     blockchain-service keyword heuristics.
+//
+// Historically this check consulted deployment-level labels, but the
+// webhook never writes that key to labels — only to the pod template's
+// annotations — so the label form was dead code and could never match
+// a prior injection done by this webhook.
+func shouldInjectSupersonic(annotations map[string]string, name string) bool {
+	if annotations != nil {
+		if val, ok := annotations["supersonic-injected"]; ok && val == "true" {
 			return false
 		}
 	}
@@ -151,7 +163,7 @@ func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionRes
 
 	log.Printf("Reviewing deployment: %s/%s", deployment.Namespace, deployment.Name)
 
-	if !shouldInjectSupersonic(deployment.Labels, deployment.Name) {
+	if !shouldInjectSupersonic(deployment.Spec.Template.Annotations, deployment.Name) {
 		log.Printf("Skipping injection for %s (not a blockchain service)", deployment.Name)
 		return &admissionv1.AdmissionResponse{
 			Allowed: true,
