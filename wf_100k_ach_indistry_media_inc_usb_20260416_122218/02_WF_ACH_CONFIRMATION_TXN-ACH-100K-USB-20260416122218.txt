@@ -1,0 +1,23 @@
+================================================================================
+WELLS FARGO BANK — ACH DEBIT CONFIRMATION
+================================================================================
+
+Confirmation Date:     April 16, 2026 12:22:21 UTC
+ACH Trace Number:      121000242138731
+FED Reference:         FED20260416138731
+Transaction ID:        TXN-ACH-100K-USB-20260416122218
+UETR:                  1a5e2763-1b9b-42d2-a1eb-8d528638de2a
+SEC Code:              PPD
+Service Class:         225 (Debits Only)
+Settlement Method:     Same Day ACH (T+0)
+
+Originating DFI:       121000248 (Wells Fargo)
+Receiving DFI:         071904779 (US Bank)
+Amount Debited:        $100,000.00 USD
+Debit Account:         Bryan Maiden
+Credit Account:        199379771132 (Indistry Media, Inc.)
+Reference:             Indistry Media, Inc.
+
+Status:                SETTLED
+Federal Reserve Ack:   RECEIVED
+================================================================================
