@@ -151,6 +151,33 @@ func TestBuildSupersonicPatch_MultipleContainersMixed(t *testing.T) {
 	}
 }
 
+func TestBuildSupersonicPatch_PartiallyInjectedMultiContainer(t *testing.T) {
+	// One container already has SUPERSONIC_ENABLED, the other does not.
+	// The webhook must still inject into the second container.
+	d := newDeployment(
+		"korechain-bridge",
+		map[string]string{"supersonic-injected": "true"},
+		append([]corev1.EnvVar{{Name: "SUPERSONIC_ENABLED", Value: "true"}}, supersonicEnvVars[1:]...),
+		[]corev1.EnvVar{{Name: "FOO", Value: "bar"}}, // needs injection
+	)
+
+	ops := buildSupersonicPatch(d)
+	if len(ops) == 0 {
+		t.Fatal("expected patch ops for partially-injected deployment, got none")
+	}
+
+	mutated := applyPatch(t, d, ops)
+	if got := len(mutated.Spec.Template.Spec.Containers); got != 2 {
+		t.Fatalf("expected 2 containers, got %d", got)
+	}
+	assertHasSupersonic(t, mutated.Spec.Template.Spec.Containers[1])
+
+	// First container should be unchanged.
+	if mutated.Spec.Template.Spec.Containers[0].Env[0].Name != "SUPERSONIC_ENABLED" {
+		t.Errorf("first container env was modified unexpectedly")
+	}
+}
+
 func TestBuildSupersonicPatch_AlreadyInjectedContainerSkipped(t *testing.T) {
 	d := newDeployment(
 		"tron-validator",
@@ -215,6 +242,45 @@ func TestMutateDeployment_EmitsValidJSONPatchBytes(t *testing.T) {
 		t.Fatalf("unmarshal mutated: %v", err)
 	}
 	assertHasSupersonic(t, out.Spec.Template.Spec.Containers[0])
+}
+
+func TestMutateDeployment_PartiallyInjectedMultiContainer(t *testing.T) {
+	// Regression: the old hasSupersonicEnv early-out would skip the entire
+	// deployment if ANY container already had SUPERSONIC_ENABLED, leaving
+	// the other containers un-injected.
+	d := newDeployment(
+		"korechain-bridge",
+		nil,
+		append([]corev1.EnvVar{{Name: "SUPERSONIC_ENABLED", Value: "true"}}, supersonicEnvVars[1:]...),
+		[]corev1.EnvVar{{Name: "APP", Value: "sidecar"}}, // needs injection
+	)
+	raw, err := json.Marshal(d)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	ar := mustAdmissionReview(t, raw)
+
+	resp := mutateDeployment(ar)
+	if !resp.Allowed {
+		t.Fatalf("expected Allowed=true, got %+v", resp)
+	}
+	if len(resp.Patch) == 0 {
+		t.Fatal("expected patch for partially-injected deployment, got none")
+	}
+
+	patch, err := jsonpatch.DecodePatch(resp.Patch)
+	if err != nil {
+		t.Fatalf("decode patch: %v", err)
+	}
+	mutated, err := patch.Apply(raw)
+	if err != nil {
+		t.Fatalf("apply patch: %v", err)
+	}
+	var out appsv1.Deployment
+	if err := json.Unmarshal(mutated, &out); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	assertHasSupersonic(t, out.Spec.Template.Spec.Containers[1])
 }
 
 func TestMutateDeployment_SkipsNonBlockchainNames(t *testing.T) {
