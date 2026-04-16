@@ -282,7 +282,7 @@ LEDGER_LAYERS = [
 def generate_lick_signature(
     payload: str, timestamp: int, variant: str = "LICK_STANDARD"
 ) -> str:
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-secret-key")
+    secret = os.getenv("KORE_LICK_HMAC_KEY")
     message = f"{payload}{timestamp}{variant}"
     return hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
 
