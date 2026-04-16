@@ -111,7 +111,7 @@ def get_session():
 
 def generate_lick_signature(payload, timestamp):
     """Generate LICK HMAC signature for authentication"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default-lick-key")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     canonical_string = (
         json.dumps(payload, separators=(",", ":"), sort_keys=True)
         + "\n"

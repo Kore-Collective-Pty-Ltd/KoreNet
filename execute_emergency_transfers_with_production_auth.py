@@ -49,7 +49,7 @@ def generate_production_jwt_token() -> str:
 
 def generate_lick_signature(body: str, timestamp: str) -> str:
     """Generate LICK HMAC signature for authentication"""
-    hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
+    hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
 
     if isinstance(hmac_key, str):
         key_bytes = hmac_key.encode("utf-8")

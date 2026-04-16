@@ -139,7 +139,7 @@ def get_production_jwt_token():
 
 def generate_lick_signature(payload, timestamp):
     """Generate universal LICK HMAC signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-production-key-2024")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
 
     canonical_string = (
         json.dumps(payload, separators=(",", ":"), sort_keys=True)
