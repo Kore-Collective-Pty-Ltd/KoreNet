@@ -79,7 +79,7 @@ def get_lick_hmac_key():
         print(f"Warning: Could not fetch LICK key from Key Vault: {e}")
 
     # Fallback to environment variable
-    return os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
+    return os.getenv("KORE_LICK_HMAC_KEY")
 
 
 def execute_fabric_transfer():

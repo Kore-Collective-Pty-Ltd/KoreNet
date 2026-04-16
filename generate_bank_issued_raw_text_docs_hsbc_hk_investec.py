@@ -56,7 +56,7 @@ KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 HSBC_HK_API_BASE = "https://api.hsbc.com.hk/banking/v1"
 INVESTEC_API_BASE = "https://openapi.investec.com/za/pb/v1"
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 
 # --- KoreNet Endpoints --------------------------------------------------------
 SWIFT_REGENERATE_ENDPOINT = f"{KORENET_API_BASE}/api/v1/swift/regenerate-messages"

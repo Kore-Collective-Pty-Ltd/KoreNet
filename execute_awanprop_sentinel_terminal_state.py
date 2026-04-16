@@ -79,7 +79,7 @@ COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
 
 # LICK Protocol
-LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "UNIVERSAL_SOVEREIGN_OMEGA_LICK_KEY")
+LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Authorized Signatories (4 required)
 AUTHORIZED_SIGNATORIES = [
