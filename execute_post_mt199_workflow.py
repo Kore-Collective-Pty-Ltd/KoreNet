@@ -834,8 +834,8 @@ def main():
     print(f"   UETR: {payment_data['uetr']}")
     print()
 
-    lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "demo-key-for-development-only")
-    if lick_key == "demo-key-for-development-only":
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+    if not lick_key:
         print("⚠️  Using demo LICK key (production key not found in environment)")
     else:
         print(f"✅ LICK key loaded: {lick_key[:10]}...")
