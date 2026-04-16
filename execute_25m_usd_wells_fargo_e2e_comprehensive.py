@@ -887,9 +887,9 @@ def main():
 
     lick_key = os.environ.get(
         "JWT_SECRET",
-        os.environ.get("KORE_LICK_HMAC_KEY", "demo-key-for-development-only"),
+        os.environ.get("KORE_LICK_HMAC_KEY", ""),
     )
-    if lick_key == "demo-key-for-development-only":
+    if not lick_key:
         print("⚠️  Using demo LICK key (production key not found in environment)")
     else:
         print(f"✅ LICK key loaded from environment")
