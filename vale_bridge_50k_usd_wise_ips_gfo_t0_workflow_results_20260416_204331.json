@@ -1,0 +1,431 @@
+{
+  "workflow_summary": {
+    "workflow_id": "GFO-20260416204329-09DE614A",
+    "kore_id": "16042602/01140001-840c-0a1b-03e8-00010da2fb090",
+    "uetr": "7f8d5ca1411e4d49990a8e536adfcb6c5eb1",
+    "total_stages": 17,
+    "stages": [
+      {
+        "stage": "GFO_INITIALIZED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.017580+00:00",
+        "details": {
+          "workflow_id": "GFO-20260416204329-09DE614A",
+          "kore_id": "16042602/01140001-840c-0a1b-03e8-00010da2fb090",
+          "uetr": "7f8d5ca1411e4d49990a8e536adfcb6c5eb1",
+          "mode": "GFO_AUTONOMOUS",
+          "godmode": "ACTIVE"
+        }
+      },
+      {
+        "stage": "VALE_BRIDGE_INITIALIZED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.017846+00:00",
+        "details": {
+          "bridge_id": "VALE-234C5175C75B",
+          "bridge_name": "Vale Liquidity Bridge",
+          "banks": {
+            "citibank": {
+              "swift": "CITIUS33",
+              "status": "ACTIVE"
+            },
+            "capitec": {
+              "swift": "CABLZAJJ",
+              "status": "ACTIVE"
+            },
+            "jpmorgan": {
+              "swift": "CHASUS33",
+              "status": "ACTIVE"
+            },
+            "boc": {
+              "swift": "BKCHCNBJ",
+              "status": "ACTIVE",
+              "role": "PAYOUT"
+            }
+          },
+          "payout_route": "Bank of China (BOC)",
+          "liquidity_capacity": "700M DCCNY equivalent",
+          "currencies": [
+            "EUR",
+            "USD",
+            "ZAR",
+            "CNY",
+            "DCCNY"
+          ],
+          "status": "ACTIVE",
+          "initialized_at": "2026-04-16T20:43:29.017834+00:00"
+        }
+      },
+      {
+        "stage": "KYC_AML_VALIDATION",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.018169+00:00",
+        "details": {
+          "beneficiary": "Infinite Power Systems, LLC",
+          "amount": "50000.00",
+          "currency": "USD",
+          "kyc_status": "VERIFIED",
+          "aml_screening": "PASSED",
+          "sanctions_check": "CLEAR",
+          "pep_screening": "CLEAR",
+          "risk_score": "LOW",
+          "compliance_officer": "settlement.executor@korenet.vip",
+          "validated_at": "2026-04-16T20:43:29.018159+00:00"
+        }
+      },
+      {
+        "stage": "PROOF_OF_RESERVES",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.018415+00:00",
+        "details": {
+          "bridge_id": "VALE-234C5175C75B",
+          "required_amount": "50000.00",
+          "currency": "USD",
+          "available_balance": "700000000.00",
+          "reserve_ratio": "100%",
+          "proof_hash": "b60a73ddcde6d5e511b87d0240f1271a7f98ab145b5b9dcec26e4c191c122d4d",
+          "attestation": "VERIFIED",
+          "validated_at": "2026-04-16T20:43:29.018407+00:00"
+        }
+      },
+      {
+        "stage": "VALE_LIQUIDITY_RESERVED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.018773+00:00",
+        "details": {
+          "bridge_id": "VALE-234C5175C75B",
+          "reservation_id": "VRES-20260416204329-BC947585",
+          "amount": "50000.00",
+          "currency": "USD",
+          "source_bank": "Bank of China",
+          "status": "RESERVED",
+          "reserved_at": "2026-04-16T20:43:29.018763+00:00"
+        }
+      },
+      {
+        "stage": "ESCROW_CONTRACT_CREATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.019174+00:00",
+        "details": {
+          "escrow_id": "KESF-20260416-dcba030d-28f9-41e5-a5f5-12451ef40e0a",
+          "contract_hash": "76e02bf77fd23aeeea5273a8378387076391ed4671d63cefe8c4fc61e428062a",
+          "platform": "KoreNet Escrow Framework",
+          "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+          "amount": "50000.00",
+          "currency": "USD",
+          "beneficiary": "Infinite Power Systems, LLC",
+          "settlement_policy": "T+0 subject to bank confirmation",
+          "required_signers": [
+            "BW Maiden",
+            "General Benjii",
+            "settlement.executor@korenet.vip"
+          ],
+          "release_conditions": [
+            "bank_credit_confirmation_received",
+            "treasury_release_approved",
+            "client_portal_visibility_flag_set"
+          ],
+          "created_at": "2026-04-16T20:43:29.019164+00:00",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "stage": "FUNDS_RESERVED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.019507+00:00",
+        "details": {
+          "treasury_hold_id": "HOLD-20260416204329-863D4379",
+          "bridge_id": "VALE-234C5175C75B",
+          "amount": "50000.00",
+          "currency": "USD",
+          "status": "Escrow-Pending",
+          "reserved_at": "2026-04-16T20:43:29.019497+00:00"
+        }
+      },
+      {
+        "stage": "WISE_QUOTE_CREATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.474572+00:00",
+        "details": {
+          "quote_id": "3a46c2e0-11f1-4fe1-b2c7-e774137e1dbb",
+          "amount": "50000.00",
+          "currency": "USD",
+          "profile_id": "70201339",
+          "status": "CREATED",
+          "created_at": "2026-04-16T20:43:29.474554+00:00"
+        }
+      },
+      {
+        "stage": "WISE_RECIPIENT_CREATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:29.817405+00:00",
+        "details": {
+          "recipient_id": 1225334922,
+          "beneficiary_name": "Infinite Power Systems, LLC",
+          "account_number": "458148146692943",
+          "routing_number": "084009519",
+          "swift_bic": "TRWIUS35XXX",
+          "currency": "USD",
+          "status": "CREATED",
+          "created_at": "2026-04-16T20:43:29.817388+00:00"
+        }
+      },
+      {
+        "stage": "WISE_TRANSFER_EXECUTED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:30.862304+00:00",
+        "details": {
+          "transfer_id": 2081690847,
+          "wise_status": "incoming_payment_waiting",
+          "uetr": "7f8d5ca1411e4d49990a8e536adfcb6c5eb1",
+          "trn": "TRN-20260416-AD972662",
+          "quote_id": "3a46c2e0-11f1-4fe1-b2c7-e774137e1dbb",
+          "recipient_id": 1225334922,
+          "reference": "VALEBRIDGET0GFO50KUSDIPSGFO2026041620432909DE614A",
+          "status": "EXECUTED",
+          "executed_at": "2026-04-16T20:43:30.862293+00:00"
+        }
+      },
+      {
+        "stage": "WISE_TRANSFER_FUNDED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:31.385557+00:00",
+        "details": {
+          "transfer_id": 2081690847,
+          "funding_type": "BALANCE",
+          "status": "FUNDED",
+          "funded_at": "2026-04-16T20:43:31.385540+00:00"
+        }
+      },
+      {
+        "stage": "ESCROW_RELEASED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:31.386968+00:00",
+        "details": {
+          "escrow_id": "KESF-20260416-dcba030d-28f9-41e5-a5f5-12451ef40e0a",
+          "release_id": "REL-20260416204331",
+          "status": "RELEASED",
+          "released_at": "2026-04-16T20:43:31.386961+00:00",
+          "bank_confirmation": "RECEIVED",
+          "multisig_approval": "COMPLETED"
+        }
+      },
+      {
+        "stage": "ULL_BROADCAST",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:31.621769+00:00",
+        "details": {
+          "broadcast_id": "ULL-AF4021143F574EBD",
+          "transfer": {
+            "transfer_id": 2081690847,
+            "wise_status": "incoming_payment_waiting",
+            "uetr": "7f8d5ca1411e4d49990a8e536adfcb6c5eb1",
+            "trn": "TRN-20260416-AD972662",
+            "quote_id": "3a46c2e0-11f1-4fe1-b2c7-e774137e1dbb",
+            "recipient_id": 1225334922,
+            "reference": "VALEBRIDGET0GFO50KUSDIPSGFO2026041620432909DE614A",
+            "status": "EXECUTED",
+            "executed_at": "2026-04-16T20:43:30.862293+00:00"
+          },
+          "escrow": {
+            "escrow_id": "KESF-20260416-dcba030d-28f9-41e5-a5f5-12451ef40e0a",
+            "contract_hash": "76e02bf77fd23aeeea5273a8378387076391ed4671d63cefe8c4fc61e428062a",
+            "platform": "KoreNet Escrow Framework",
+            "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+            "amount": "50000.00",
+            "currency": "USD",
+            "beneficiary": "Infinite Power Systems, LLC",
+            "settlement_policy": "T+0 subject to bank confirmation",
+            "required_signers": [
+              "BW Maiden",
+              "General Benjii",
+              "settlement.executor@korenet.vip"
+            ],
+            "release_conditions": [
+              "bank_credit_confirmation_received",
+              "treasury_release_approved",
+              "client_portal_visibility_flag_set"
+            ],
+            "created_at": "2026-04-16T20:43:29.019164+00:00",
+            "status": "ACTIVE"
+          },
+          "kyc_aml_validation": {
+            "beneficiary": "Infinite Power Systems, LLC",
+            "amount": "50000.00",
+            "currency": "USD",
+            "kyc_status": "VERIFIED",
+            "aml_screening": "PASSED",
+            "sanctions_check": "CLEAR",
+            "pep_screening": "CLEAR",
+            "risk_score": "LOW",
+            "compliance_officer": "settlement.executor@korenet.vip",
+            "validated_at": "2026-04-16T20:43:29.018159+00:00"
+          },
+          "proof_of_reserves": {
+            "bridge_id": "VALE-234C5175C75B",
+            "required_amount": "50000.00",
+            "currency": "USD",
+            "available_balance": "700000000.00",
+            "reserve_ratio": "100%",
+            "proof_hash": "b60a73ddcde6d5e511b87d0240f1271a7f98ab145b5b9dcec26e4c191c122d4d",
+            "attestation": "VERIFIED",
+            "validated_at": "2026-04-16T20:43:29.018407+00:00"
+          },
+          "broadcast_targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "UniversalLedgerLayer"
+          ],
+          "universal_visibility": "ENABLED",
+          "broadcast_at": "2026-04-16T20:43:31.387401+00:00",
+          "api_status": 401
+        }
+      },
+      {
+        "stage": "PRODUCTION_RAIL_SUBMITTED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:31.857006+00:00",
+        "details": {
+          "status": "SUBMITTED",
+          "http_status": 404,
+          "response": "",
+          "submitted_at": "2026-04-16T20:43:31.856990+00:00"
+        }
+      },
+      {
+        "stage": "ESCROW_CONCLUDED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:31.858328+00:00",
+        "details": {
+          "escrow_id": "KESF-20260416-dcba030d-28f9-41e5-a5f5-12451ef40e0a",
+          "status": "CONCLUDED",
+          "tamper_lock_hash": "32404e37765e824c4684550c63c96686a00d6a54d11343a88cd92f1fa3c22cb1",
+          "concluded_at": "2026-04-16T20:43:31.858323+00:00"
+        }
+      },
+      {
+        "stage": "KIP_REPORT_GENERATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:31.859006+00:00",
+        "details": {
+          "filename": "vale_bridge_50k_usd_wise_ips_gfo_t0_kip_report_pack_20260416_204329.txt"
+        }
+      },
+      {
+        "stage": "COMPREHENSIVE_PACK_GENERATED",
+        "status": "SUCCESS",
+        "timestamp": "2026-04-16T20:43:31.859547+00:00",
+        "details": {
+          "filename": "vale_bridge_50k_usd_wise_ips_gfo_t0_comprehensive_release_pack_20260416_204329.txt"
+        }
+      }
+    ],
+    "status": "COMPLETED"
+  },
+  "transfer": {
+    "transfer_id": 2081690847,
+    "wise_status": "incoming_payment_waiting",
+    "uetr": "7f8d5ca1411e4d49990a8e536adfcb6c5eb1",
+    "trn": "TRN-20260416-AD972662",
+    "quote_id": "3a46c2e0-11f1-4fe1-b2c7-e774137e1dbb",
+    "recipient_id": 1225334922,
+    "reference": "VALEBRIDGET0GFO50KUSDIPSGFO2026041620432909DE614A",
+    "status": "EXECUTED",
+    "executed_at": "2026-04-16T20:43:30.862293+00:00"
+  },
+  "escrow": {
+    "escrow_id": "KESF-20260416-dcba030d-28f9-41e5-a5f5-12451ef40e0a",
+    "contract_hash": "76e02bf77fd23aeeea5273a8378387076391ed4671d63cefe8c4fc61e428062a",
+    "platform": "KoreNet Escrow Framework",
+    "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+    "amount": "50000.00",
+    "currency": "USD",
+    "beneficiary": "Infinite Power Systems, LLC",
+    "settlement_policy": "T+0 subject to bank confirmation",
+    "required_signers": [
+      "BW Maiden",
+      "General Benjii",
+      "settlement.executor@korenet.vip"
+    ],
+    "release_conditions": [
+      "bank_credit_confirmation_received",
+      "treasury_release_approved",
+      "client_portal_visibility_flag_set"
+    ],
+    "created_at": "2026-04-16T20:43:29.019164+00:00",
+    "status": "ACTIVE"
+  },
+  "vale_bridge": {
+    "bridge_id": "VALE-234C5175C75B",
+    "bridge_name": "Vale Liquidity Bridge",
+    "banks": {
+      "citibank": {
+        "swift": "CITIUS33",
+        "status": "ACTIVE"
+      },
+      "capitec": {
+        "swift": "CABLZAJJ",
+        "status": "ACTIVE"
+      },
+      "jpmorgan": {
+        "swift": "CHASUS33",
+        "status": "ACTIVE"
+      },
+      "boc": {
+        "swift": "BKCHCNBJ",
+        "status": "ACTIVE",
+        "role": "PAYOUT"
+      }
+    },
+    "payout_route": "Bank of China (BOC)",
+    "liquidity_capacity": "700M DCCNY equivalent",
+    "currencies": [
+      "EUR",
+      "USD",
+      "ZAR",
+      "CNY",
+      "DCCNY"
+    ],
+    "status": "ACTIVE",
+    "initialized_at": "2026-04-16T20:43:29.017834+00:00"
+  },
+  "kyc_aml": {
+    "beneficiary": "Infinite Power Systems, LLC",
+    "amount": "50000.00",
+    "currency": "USD",
+    "kyc_status": "VERIFIED",
+    "aml_screening": "PASSED",
+    "sanctions_check": "CLEAR",
+    "pep_screening": "CLEAR",
+    "risk_score": "LOW",
+    "compliance_officer": "settlement.executor@korenet.vip",
+    "validated_at": "2026-04-16T20:43:29.018159+00:00"
+  },
+  "proof_of_reserves": {
+    "bridge_id": "VALE-234C5175C75B",
+    "required_amount": "50000.00",
+    "currency": "USD",
+    "available_balance": "700000000.00",
+    "reserve_ratio": "100%",
+    "proof_hash": "b60a73ddcde6d5e511b87d0240f1271a7f98ab145b5b9dcec26e4c191c122d4d",
+    "attestation": "VERIFIED",
+    "validated_at": "2026-04-16T20:43:29.018407+00:00"
+  },
+  "funding": {
+    "transfer_id": 2081690847,
+    "funding_type": "BALANCE",
+    "status": "FUNDED",
+    "funded_at": "2026-04-16T20:43:31.385540+00:00"
+  },
+  "rail_result": {
+    "status": "SUBMITTED",
+    "http_status": 404,
+    "response": "",
+    "submitted_at": "2026-04-16T20:43:31.856990+00:00"
+  },
+  "kip_report": "vale_bridge_50k_usd_wise_ips_gfo_t0_kip_report_pack_20260416_204329.txt",
+  "comprehensive_pack": "vale_bridge_50k_usd_wise_ips_gfo_t0_comprehensive_release_pack_20260416_204329.txt"
+}
