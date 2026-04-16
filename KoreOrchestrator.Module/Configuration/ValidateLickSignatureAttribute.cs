@@ -28,7 +28,7 @@ public class ValidateLickSignatureAttribute : ActionFilterAttribute
         if (string.IsNullOrEmpty(hmacSecret))
         {
             logger.LogError("LICK HMAC secret not configured — rejecting request");
-            context.Result = new ObjectResult(new { error = "Server misconfiguration: LICK HMAC secret not available" })
+            context.Result = new ObjectResult(new { error = "Internal server error" })
             {
                 StatusCode = 500
             };
@@ -53,19 +53,20 @@ public class ValidateLickSignatureAttribute : ActionFilterAttribute
             return;
         }
 
-        if (string.IsNullOrEmpty(timestampStr) || !DateTime.TryParse(timestampStr, out var timestamp))
+        if (string.IsNullOrEmpty(timestampStr) || !long.TryParse(timestampStr, out var epochSeconds))
         {
             logger.LogWarning("LICK timestamp missing or invalid on {Method} {Path}", request.Method, request.Path);
             context.Result = new UnauthorizedObjectResult(new
             {
                 error = "LICK timestamp required",
-                hint = "Provide lickTimestamp query parameter or x-lick-ts header in ISO 8601 format"
+                hint = "Provide lickTimestamp query parameter or x-lick-ts header as Unix epoch seconds"
             });
             return;
         }
 
-        // Check clock skew
-        var skew = Math.Abs((DateTime.UtcNow - timestamp.ToUniversalTime()).TotalSeconds);
+        // Check clock skew using Unix epoch (consistent with LickSigner and all other LICK callers)
+        var nowEpoch = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var skew = Math.Abs(nowEpoch - epochSeconds);
         if (skew > MaxClockSkewSeconds)
         {
             logger.LogWarning("LICK timestamp expired: skew={Skew}s, max={Max}s", skew, MaxClockSkewSeconds);
