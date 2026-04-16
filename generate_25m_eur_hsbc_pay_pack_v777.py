@@ -103,6 +103,8 @@ class EUR25MHSBCPayPackWorkflow:
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.jwt_token = os.getenv("JWT_BEARER")
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         self.user_email = "bryan@korenet.cloud"
         self.marjorie_config = get_marjorie_vault_config()
 

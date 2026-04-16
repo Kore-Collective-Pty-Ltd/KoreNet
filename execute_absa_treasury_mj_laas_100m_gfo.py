@@ -339,6 +339,10 @@ class ABSATreasuryMJLaas100MGFO:
             logger.info("Using JWT_BEARER token from Devin secrets")
             self.jwt_token = jwt_bearer
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not lick_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if lick_key:
                 self.hmac_key_bytes = (
                     lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
@@ -349,6 +353,8 @@ class ABSATreasuryMJLaas100MGFO:
         # Priority 2: Use JWT_SECRET to generate token
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")

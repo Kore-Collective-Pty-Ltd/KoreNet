@@ -261,6 +261,8 @@ DARK_GREEN = colors.HexColor("#003300")
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault"""
     key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         try:
             return bytes.fromhex(key)
@@ -527,6 +529,10 @@ class StandardBankEIBKhadijah450MOrchestrator:
 
             # Get LICK secret from environment
             self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+            if not self.lick_secret:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
 
             self.results["phases"].append(
                 {

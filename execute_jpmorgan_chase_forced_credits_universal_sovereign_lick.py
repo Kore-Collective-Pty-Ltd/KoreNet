@@ -162,6 +162,7 @@ JPMORGAN_CHASE_PAYMENTS = [
     },
 ]
 
+
 class JPMorganChaseUniversalSovereignLickForcedCredit:
     """
     Comprehensive forced credit executor for JP Morgan and Chase payments
@@ -190,6 +191,8 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
         # Try environment variables first (Devin secrets)
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
@@ -1090,6 +1093,7 @@ Document Hash: SHA256-{hashlib.sha256(json.dumps(result, default=str).encode()).
 
         return summary
 
+
 def main():
     """Main entry point"""
     logger.info("Starting JP Morgan/Chase Forced Credit Execution")
@@ -1106,6 +1110,7 @@ def main():
     else:
         logger.error("Forced credit execution failed!")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

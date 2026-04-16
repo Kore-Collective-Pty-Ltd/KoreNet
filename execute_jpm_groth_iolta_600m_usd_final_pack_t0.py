@@ -164,6 +164,8 @@ class JPMGrothIOLTATransfer:
 
         # Fetch secrets
         self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         self.jwt_secret = os.getenv("JWT_SECRET", os.getenv("KORENET_JWT_SECRET"))
 
         # Create output directory

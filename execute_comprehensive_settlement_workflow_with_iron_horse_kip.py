@@ -266,6 +266,10 @@ class ComprehensiveSettlementWorkflow:
         """Fetch LICK HMAC key from environment or use fallback"""
         try:
             env_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not env_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if env_key:
                 try:
                     return base64.b64decode(env_key)

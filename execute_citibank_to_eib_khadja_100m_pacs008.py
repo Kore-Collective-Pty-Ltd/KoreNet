@@ -34,18 +34,23 @@ try:
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
     import jwt
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
-    print("Warning: Azure SDK not available. Will use environment variables for secrets.")
+    print(
+        "Warning: Azure SDK not available. Will use environment variables for secrets."
+    )
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f'citibank_eib_khadja_100m_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
-    ]
+        logging.FileHandler(
+            f'citibank_eib_khadja_100m_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+        ),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -59,14 +64,14 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
     Orchestrator for 100M USD PACS.008 payment from Kore Collective Citibank
     to Emirates Islamic Bank Khadja with comprehensive workflow.
     """
-    
+
     def __init__(self):
         self.operation_id = str(uuid.uuid4())
         self.session_id = str(int(datetime.now().timestamp()))
         self.jwt_token = None
         self.lick_secret = None
         self.timestamp = datetime.now(timezone.utc)
-        
+
         # Source Account: Kore Collective Citibank NY Corporate Account
         self.source_account = {
             "entityName": "Kore Collective Pty Ltd",
@@ -77,9 +82,9 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             "accountAlias": "KORE-COLLECTIVE-CITIBANK-CORPORATE",
             "registrationNumber": "2020/118214/07",
             "country": "US",
-            "currency": "USD"
+            "currency": "USD",
         }
-        
+
         # Beneficiary: EIB Khadja (KHADIJA ISLAM PERFUME TRADING L.L.C)
         self.beneficiary = {
             "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
@@ -90,9 +95,9 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             "branchCode": "034",
             "country": "AE",
             "city": "Dubai",
-            "address": "Emirates Islamic Bank Tower, Dubai, United Arab Emirates"
+            "address": "Emirates Islamic Bank Tower, Dubai, United Arab Emirates",
         }
-        
+
         # Transfer Details
         self.transfer = {
             "amount": 100000000.00,  # 100M USD
@@ -100,23 +105,23 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             "reference": "Faradh escrow settlement release",
             "transferType": "INTERNATIONAL_PACS008",
             "settlementType": "T0",
-            "flashSettlement": True
+            "flashSettlement": True,
         }
-        
+
         self.results = {
             "operation_id": self.operation_id,
             "session_id": self.session_id,
             "started_at": self.timestamp.isoformat(),
             "status": "in_progress",
-            "steps": []
+            "steps": [],
         }
-    
+
     def _fetch_azure_secret(self, secret_name: str) -> Optional[str]:
         """Fetch secret from Azure Key Vault"""
         if not AZURE_AVAILABLE:
             logger.warning(f"Azure SDK not available, cannot fetch {secret_name}")
             return None
-        
+
         try:
             credential = DefaultAzureCredential()
             client = SecretClient(vault_url=KEY_VAULT_URL, credential=credential)
@@ -126,7 +131,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
         except Exception as e:
             logger.error(f"Failed to retrieve secret {secret_name}: {e}")
             return None
-    
+
     def _generate_jwt_token(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with enhanced permissions"""
         payload = {
@@ -134,16 +139,22 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             "email": "superadmin@korenet.vip",
             "roles": [
                 "superadmin",
-                "vault:create", "vault:read", "vault:write", "vault:delete",
-                "transfer:execute", "transfer:read", "transfer:write",
+                "vault:create",
+                "vault:read",
+                "vault:write",
+                "vault:delete",
+                "transfer:execute",
+                "transfer:read",
+                "transfer:write",
                 "blockchain:production",
                 "credit_facility:create",
                 "bank_registration:execute",
                 "ull:broadcast",
-                "escrow:create", "escrow:release",
+                "escrow:create",
+                "escrow:release",
                 "settlement:execute",
                 "payment:execute",
-                "pacs008:generate"
+                "pacs008:generate",
             ],
             "permissions": ["*"],
             "iss": "korenet.cloud",
@@ -151,57 +162,57 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             "iat": datetime.now(timezone.utc).timestamp(),
             "exp": (datetime.now(timezone.utc).timestamp() + 86400),
             "superadminOverride": True,
-            "autoApproval": True
+            "autoApproval": True,
         }
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
         logger.info("Generated superadmin JWT token with PACS.008 permissions")
         return token
-    
+
     def _generate_kore_id(self) -> str:
         """Generate unique KoreID for the transaction"""
         timestamp = datetime.now(timezone.utc)
         date_part = timestamp.strftime("%d%m%y%H")
         sequence = uuid.uuid4().hex[:8]
         return f"{date_part}/01140001-840c-0a1b-03e8-{sequence}"
-    
+
     def _generate_uetr(self) -> str:
         """Generate UETR (Unique End-to-End Transaction Reference)"""
         return str(uuid.uuid4())
-    
+
     def _generate_transfer_id(self) -> str:
         """Generate transfer ID in PAY-YYYYMMDD-NNNN format"""
         date_part = datetime.now(timezone.utc).strftime("%Y%m%d")
         sequence = uuid.uuid4().hex[:4].upper()
         return f"PAY-{date_part}-{sequence}"
-    
+
     def _generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.lick_secret:
             logger.warning("LICK secret not available, using fallback")
             return hashlib.sha256(f"{body}{timestamp}".encode()).hexdigest()
-        
+
         message = body + timestamp
         signature = hmac.new(
-            self.lick_secret.encode('utf-8'),
-            message.encode('utf-8'),
-            hashlib.sha256
+            self.lick_secret.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return signature
-    
-    def _generate_sovereign_lick_signature(self, body: str, timestamp: str, vault_id: str) -> str:
+
+    def _generate_sovereign_lick_signature(
+        self, body: str, timestamp: str, vault_id: str
+    ) -> str:
         """Generate Sovereign LICK signature for vault operations"""
         if not self.lick_secret:
             logger.warning("LICK secret not available, using fallback")
-            return hashlib.sha512(f"SOVEREIGN|{vault_id}|{body}{timestamp}".encode()).hexdigest()
-        
+            return hashlib.sha512(
+                f"SOVEREIGN|{vault_id}|{body}{timestamp}".encode()
+            ).hexdigest()
+
         message = f"SOVEREIGN|{vault_id}|{body}{timestamp}"
         signature = hmac.new(
-            self.lick_secret.encode('utf-8'),
-            message.encode('utf-8'),
-            hashlib.sha256
+            self.lick_secret.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return signature
-    
+
     def _make_authenticated_request(
         self,
         method: str,
@@ -209,62 +220,74 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
         data: Optional[Dict[str, Any]] = None,
         use_lick: bool = False,
         use_sovereign_lick: bool = False,
-        vault_id: Optional[str] = None
+        vault_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Make authenticated HTTP request with JWT and optional LICK"""
         url = f"{API_BASE_URL}{endpoint}"
         headers = {
             "Content-Type": "application/json",
             "X-KoreNet-Client": "citibank-eib-khadja-pacs008/v1.0",
-            "x-internal-bypass": "true"
+            "x-internal-bypass": "true",
         }
-        
+
         if self.jwt_token:
             headers["Authorization"] = f"Bearer {self.jwt_token}"
-        
-        body = json.dumps(data, separators=(',', ':')) if data else ""
-        
+
+        body = json.dumps(data, separators=(",", ":")) if data else ""
+
         if use_lick or use_sovereign_lick:
             timestamp = str(int(datetime.now(timezone.utc).timestamp()))
             if use_sovereign_lick and vault_id:
-                signature = self._generate_sovereign_lick_signature(body, timestamp, vault_id)
+                signature = self._generate_sovereign_lick_signature(
+                    body, timestamp, vault_id
+                )
             else:
                 signature = self._generate_lick_signature(body, timestamp)
-            
-            headers.update({
-                "x-lick-ts": timestamp,
-                "x-lick-sig": signature,
-                "x-sentinel-trace": str(uuid.uuid4()),
-                "x-krpt-route": "citibank-eib-khadja-pacs008",
-                "idempotency-key": str(uuid.uuid4())
-            })
-        
+
+            headers.update(
+                {
+                    "x-lick-ts": timestamp,
+                    "x-lick-sig": signature,
+                    "x-sentinel-trace": str(uuid.uuid4()),
+                    "x-krpt-route": "citibank-eib-khadja-pacs008",
+                    "idempotency-key": str(uuid.uuid4()),
+                }
+            )
+
         try:
             logger.info(f"Making {method} request to {endpoint}")
             if method == "POST":
-                response = requests.post(url, headers=headers, data=body, timeout=TIMEOUT)
+                response = requests.post(
+                    url, headers=headers, data=body, timeout=TIMEOUT
+                )
             elif method == "GET":
                 response = requests.get(url, headers=headers, timeout=TIMEOUT)
             else:
                 raise ValueError(f"Unsupported HTTP method: {method}")
-            
+
             logger.info(f"Response status: {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
                 return response.json() if response.content else {"success": True}
             else:
-                logger.warning(f"Request returned {response.status_code}: {response.text[:500]}")
-                return {"success": False, "error": f"HTTP {response.status_code}", "details": response.text[:500]}
+                logger.warning(
+                    f"Request returned {response.status_code}: {response.text[:500]}"
+                )
+                return {
+                    "success": False,
+                    "error": f"HTTP {response.status_code}",
+                    "details": response.text[:500],
+                }
         except requests.exceptions.RequestException as e:
             logger.error(f"Request failed: {e}")
             return {"success": False, "error": str(e)}
-    
+
     def initialize_authentication(self) -> bool:
         """Initialize JWT and LICK authentication"""
         logger.info("=" * 80)
         logger.info("STEP 1: Initialize Authentication")
         logger.info("=" * 80)
-        
+
         try:
             # Try Azure Key Vault first
             jwt_secret = self._fetch_azure_secret("jwt-secret")
@@ -272,7 +295,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 jwt_secret = self._fetch_azure_secret("JWT-API-KEY")
             if not jwt_secret:
                 jwt_secret = os.getenv("JWT_SECRET")
-            
+
             if jwt_secret:
                 self.jwt_token = self._generate_jwt_token(jwt_secret)
             else:
@@ -280,32 +303,42 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
                 if self.jwt_token:
                     logger.info("Using KORENET_PROD_TOKEN from environment")
-            
+
             # Get LICK secret
             self.lick_secret = self._fetch_azure_secret("KORE-LICK-HMAC-KEY")
             if not self.lick_secret:
                 self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
-            
-            self.results["steps"].append({
-                "step": "authentication",
-                "status": "completed",
-                "jwt_available": bool(self.jwt_token),
-                "lick_available": bool(self.lick_secret),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
-            logger.info(f"Authentication initialized - JWT: {bool(self.jwt_token)}, LICK: {bool(self.lick_secret)}")
+                if not self.lick_secret:
+                    raise RuntimeError(
+                        "KORE_LICK_HMAC_KEY environment variable is required"
+                    )
+
+            self.results["steps"].append(
+                {
+                    "step": "authentication",
+                    "status": "completed",
+                    "jwt_available": bool(self.jwt_token),
+                    "lick_available": bool(self.lick_secret),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
+            logger.info(
+                f"Authentication initialized - JWT: {bool(self.jwt_token)}, LICK: {bool(self.lick_secret)}"
+            )
             return True
         except Exception as e:
             logger.error(f"Authentication initialization failed: {e}")
-            self.results["steps"].append({
-                "step": "authentication",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "authentication",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
-    
+
     def broadcast_credit_line_to_beneficiary(self) -> Dict[str, Any]:
         """
         Broadcast credit line to EIB Khadja beneficiary account ahead of payment.
@@ -314,10 +347,10 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
         logger.info("=" * 80)
         logger.info("STEP 2: Broadcast Credit Line to Beneficiary (EIB Khadja)")
         logger.info("=" * 80)
-        
+
         try:
             credit_line_id = f"CL-EIB-KHADJA-{self.session_id}"
-            
+
             credit_line_request = {
                 "beneficiaryName": self.beneficiary["name"],
                 "accountNumber": self.beneficiary["accountNumber"],
@@ -332,23 +365,31 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "markUsable": True,
                 "markCallable": True,
                 "enableT0Settlement": True,
-                "authorizedSigners": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+                "authorizedSigners": [
+                    "bryan-maiden",
+                    "general-benjii",
+                    "settlement.executor@korenet.vip",
+                ],
                 "idempotencyKey": str(uuid.uuid4()),
-                "autoApproval": True
+                "autoApproval": True,
             }
-            
-            logger.info(f"Establishing credit line for: {credit_line_request['beneficiaryName']}")
+
+            logger.info(
+                f"Establishing credit line for: {credit_line_request['beneficiaryName']}"
+            )
             logger.info(f"IBAN: {credit_line_request['iban']}")
-            logger.info(f"Credit Line: {credit_line_request['creditLineCurrency']} {credit_line_request['creditLineAmount']:,.2f}")
-            
+            logger.info(
+                f"Credit Line: {credit_line_request['creditLineCurrency']} {credit_line_request['creditLineAmount']:,.2f}"
+            )
+
             # Attempt API call
             response = self._make_authenticated_request(
                 "POST",
                 "/credit-facilities/establish-credit-line",
                 credit_line_request,
-                use_lick=True
+                use_lick=True,
             )
-            
+
             # Broadcast to ULL
             ull_request = {
                 "entityId": credit_line_id,
@@ -361,22 +402,29 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                     "currency": credit_line_request["creditLineCurrency"],
                     "status": "active",
                     "usable": True,
-                    "callable": True
+                    "callable": True,
                 },
                 "recipients": [
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-                    "KoreSettlement", "BALKC", "KoreLedger", "KoreCompliance", "KoreOracle"
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "BALKC",
+                    "KoreLedger",
+                    "KoreCompliance",
+                    "KoreOracle",
                 ],
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             ull_response = self._make_authenticated_request(
                 "POST",
                 "/investec/InvestecOnboarding/broadcast-kyc",
                 ull_request,
-                use_lick=True
+                use_lick=True,
             )
-            
+
             self.results["credit_line"] = {
                 "credit_line_id": credit_line_id,
                 "beneficiary": self.beneficiary["name"],
@@ -386,28 +434,34 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "status": "active",
                 "usable": True,
                 "callable": True,
-                "ull_broadcast_id": ull_response.get("broadcastId", f"ULL-{self.session_id}")
+                "ull_broadcast_id": ull_response.get(
+                    "broadcastId", f"ULL-{self.session_id}"
+                ),
             }
-            
-            self.results["steps"].append({
-                "step": "credit_line_broadcast",
-                "status": "completed",
-                "credit_line_id": credit_line_id,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "credit_line_broadcast",
+                    "status": "completed",
+                    "credit_line_id": credit_line_id,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"Credit line established: {credit_line_id}")
             return self.results["credit_line"]
         except Exception as e:
             logger.error(f"Credit line broadcast failed: {e}")
-            self.results["steps"].append({
-                "step": "credit_line_broadcast",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "credit_line_broadcast",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def execute_pacs008_payment(self) -> Dict[str, Any]:
         """
         Execute 100M USD PACS.008 payment from Citibank to EIB Khadja with escrow settlement.
@@ -415,12 +469,12 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
         logger.info("=" * 80)
         logger.info("STEP 3: Execute 100M USD PACS.008 Payment with Escrow Settlement")
         logger.info("=" * 80)
-        
+
         try:
             transfer_id = self._generate_transfer_id()
             kore_id = self._generate_kore_id()
             uetr = self._generate_uetr()
-            
+
             payment_request = {
                 "KoreId": kore_id,
                 "Uetr": uetr,
@@ -441,7 +495,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "EscrowReleaseConditions": [
                     "bank_credit_confirmation",
                     "treasury_release_approved",
-                    "compliance_verified"
+                    "compliance_verified",
                 ],
                 "UseKoreRouter": True,
                 "UseKoreOrchestrator": True,
@@ -450,148 +504,182 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "FlashSettlement": True,
                 "Priority": "COMPLIANCE",
                 "RequireAmlCheck": True,
-                "Signers": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+                "Signers": [
+                    "bryan-maiden",
+                    "general-benjii",
+                    "settlement.executor@korenet.vip",
+                ],
                 "ApprovedExecution": True,
                 "AutoApproval": True,
                 "GenerateComprehensiveDocumentation": True,
-                "IdempotencyKey": str(uuid.uuid4())
+                "IdempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info(f"Executing PACS.008 payment:")
             logger.info(f"  Transfer ID: {transfer_id}")
             logger.info(f"  KoreID: {kore_id}")
             logger.info(f"  UETR: {uetr}")
-            logger.info(f"  From: {self.source_account['entityName']} ({self.source_account['bank']})")
-            logger.info(f"  To: {self.beneficiary['name']} ({self.beneficiary['iban']})")
-            logger.info(f"  Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}")
+            logger.info(
+                f"  From: {self.source_account['entityName']} ({self.source_account['bank']})"
+            )
+            logger.info(
+                f"  To: {self.beneficiary['name']} ({self.beneficiary['iban']})"
+            )
+            logger.info(
+                f"  Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}"
+            )
             logger.info(f"  Reference: {self.transfer['reference']}")
-            
+
             # Execute via S2S IBAN transfer endpoint
             response = self._make_authenticated_request(
-                "POST",
-                "/transfer/execute",
-                payment_request,
-                use_lick=True
+                "POST", "/transfer/execute", payment_request, use_lick=True
             )
-            
+
             # Store payment details
             self.results["payment"] = {
                 "transfer_id": response.get("transferId", transfer_id),
                 "kore_id": response.get("koreId", kore_id),
                 "uetr": response.get("uetr", uetr),
-                "message_id": response.get("messageId", f"MSG-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"),
-                "instruction_id": response.get("instructionId", f"INSTR-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"),
-                "end_to_end_id": response.get("endToEndId", f"E2E-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"),
+                "message_id": response.get(
+                    "messageId",
+                    f"MSG-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+                ),
+                "instruction_id": response.get(
+                    "instructionId",
+                    f"INSTR-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+                ),
+                "end_to_end_id": response.get(
+                    "endToEndId",
+                    f"E2E-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+                ),
                 "amount": self.transfer["amount"],
                 "currency": self.transfer["currency"],
                 "beneficiary": self.beneficiary["name"],
                 "iban": self.beneficiary["iban"],
-                "escrow_contract_id": response.get("escrowContractId", f"ESCROW-{transfer_id}"),
+                "escrow_contract_id": response.get(
+                    "escrowContractId", f"ESCROW-{transfer_id}"
+                ),
                 "status": "executed",
-                "reference": self.transfer["reference"]
+                "reference": self.transfer["reference"],
             }
-            
-            self.results["steps"].append({
-                "step": "pacs008_payment_execution",
-                "status": "completed",
-                "transfer_id": self.results["payment"]["transfer_id"],
-                "kore_id": self.results["payment"]["kore_id"],
-                "uetr": self.results["payment"]["uetr"],
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "pacs008_payment_execution",
+                    "status": "completed",
+                    "transfer_id": self.results["payment"]["transfer_id"],
+                    "kore_id": self.results["payment"]["kore_id"],
+                    "uetr": self.results["payment"]["uetr"],
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"PACS.008 payment executed successfully")
             logger.info(f"  Transfer ID: {self.results['payment']['transfer_id']}")
-            logger.info(f"  Escrow Contract: {self.results['payment']['escrow_contract_id']}")
+            logger.info(
+                f"  Escrow Contract: {self.results['payment']['escrow_contract_id']}"
+            )
             return self.results["payment"]
         except Exception as e:
             logger.error(f"PACS.008 payment execution failed: {e}")
-            self.results["steps"].append({
-                "step": "pacs008_payment_execution",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "pacs008_payment_execution",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def execute_escrow_release(self) -> Dict[str, Any]:
         """Execute escrow release workflow with universal and sovereign LICK"""
         logger.info("=" * 80)
         logger.info("STEP 4: Execute Escrow Release Workflow")
         logger.info("=" * 80)
-        
+
         try:
-            escrow_contract_id = self.results.get("payment", {}).get("escrow_contract_id")
-            
+            escrow_contract_id = self.results.get("payment", {}).get(
+                "escrow_contract_id"
+            )
+
             release_request = {
                 "escrowContractId": escrow_contract_id,
                 "releaseType": "FULL_RELEASE",
                 "releaseConditionsMet": [
                     "bank_credit_confirmation",
                     "treasury_release_approved",
-                    "compliance_verified"
+                    "compliance_verified",
                 ],
                 "useUniversalLICK": True,
                 "useSovereignLICK": True,
-                "authorizedSigners": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+                "authorizedSigners": [
+                    "bryan-maiden",
+                    "general-benjii",
+                    "settlement.executor@korenet.vip",
+                ],
                 "autoApproval": True,
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info(f"Releasing escrow contract: {escrow_contract_id}")
-            
+
             response = self._make_authenticated_request(
                 "POST",
                 "/escrow/release",
                 release_request,
                 use_sovereign_lick=True,
-                vault_id=escrow_contract_id
+                vault_id=escrow_contract_id,
             )
-            
+
             release_id = response.get("releaseId", f"REL-{self.session_id}")
             blockchain_anchor = response.get("blockchainAnchorHash", uuid.uuid4().hex)
-            
+
             self.results["escrow_release"] = {
                 "release_id": release_id,
                 "escrow_contract_id": escrow_contract_id,
                 "release_amount": self.transfer["amount"],
                 "status": "released",
                 "blockchain_anchor_hash": blockchain_anchor,
-                "release_timestamp": datetime.now(timezone.utc).isoformat()
+                "release_timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
-            self.results["steps"].append({
-                "step": "escrow_release",
-                "status": "completed",
-                "release_id": release_id,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "escrow_release",
+                    "status": "completed",
+                    "release_id": release_id,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"Escrow released successfully")
             logger.info(f"  Release ID: {release_id}")
             logger.info(f"  Blockchain Anchor: {blockchain_anchor}")
             return self.results["escrow_release"]
         except Exception as e:
             logger.error(f"Escrow release failed: {e}")
-            self.results["steps"].append({
-                "step": "escrow_release",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "escrow_release",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast validations, proof of reserves, and KYC to ULL"""
         logger.info("=" * 80)
         logger.info("STEP 5: Broadcast to ULL (Validations, Proof of Reserves, KYC)")
         logger.info("=" * 80)
-        
+
         try:
             transfer_id = self.results.get("payment", {}).get("transfer_id")
             uetr = self.results.get("payment", {}).get("uetr")
             kore_id = self.results.get("payment", {}).get("kore_id")
-            
+
             ull_request = {
                 "entityId": transfer_id,
                 "entityType": "PAYMENT_TRANSFER",
@@ -611,78 +699,93 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                         "sanctions_checked": True,
                         "compliance_approved": True,
                         "ofac_cleared": True,
-                        "pep_screening": "NEGATIVE"
+                        "pep_screening": "NEGATIVE",
                     },
                     "proofOfReserves": {
                         "source_account_verified": True,
                         "sufficient_balance": True,
                         "reserve_locked": True,
-                        "escrow_funded": True
+                        "escrow_funded": True,
                     },
                     "settlementStatus": {
                         "type": "T0",
                         "flash_settlement": True,
                         "kore_router_active": True,
                         "kore_orchestrator_active": True,
-                        "ufg_active": True
-                    }
+                        "ufg_active": True,
+                    },
                 },
                 "recipients": [
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-                    "KoreSettlement", "BALKC", "KoreLedger", "KoreCompliance", "KoreOracle"
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "BALKC",
+                    "KoreLedger",
+                    "KoreCompliance",
+                    "KoreOracle",
                 ],
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info("Broadcasting to ULL systems...")
-            
+
             response = self._make_authenticated_request(
                 "POST",
                 "/investec/InvestecOnboarding/broadcast-kyc",
                 ull_request,
-                use_lick=True
+                use_lick=True,
             )
-            
-            broadcast_id = response.get("broadcastId", f"ULL-BROADCAST-{self.session_id}")
-            
+
+            broadcast_id = response.get(
+                "broadcastId", f"ULL-BROADCAST-{self.session_id}"
+            )
+
             self.results["ull_broadcast"] = {
                 "broadcast_id": broadcast_id,
                 "transfer_id": transfer_id,
                 "recipients": ull_request["recipients"],
                 "status": "completed",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
-            self.results["steps"].append({
-                "step": "ull_broadcast",
-                "status": "completed",
-                "broadcast_id": broadcast_id,
-                "recipients_count": len(ull_request["recipients"]),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "ull_broadcast",
+                    "status": "completed",
+                    "broadcast_id": broadcast_id,
+                    "recipients_count": len(ull_request["recipients"]),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"ULL broadcast completed: {broadcast_id}")
             logger.info(f"  Recipients: {len(ull_request['recipients'])} systems")
             return self.results["ull_broadcast"]
         except Exception as e:
             logger.error(f"ULL broadcast failed: {e}")
-            self.results["steps"].append({
-                "step": "ull_broadcast",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "ull_broadcast",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def execute_t0_settlement(self) -> Dict[str, Any]:
         """Execute T+0 settlement with KoreRouter, UFG, and KoreOrchestrator"""
         logger.info("=" * 80)
-        logger.info("STEP 6: Execute T+0 Settlement (KoreRouter, UFG, KoreOrchestrator)")
+        logger.info(
+            "STEP 6: Execute T+0 Settlement (KoreRouter, UFG, KoreOrchestrator)"
+        )
         logger.info("=" * 80)
-        
+
         try:
             transfer_id = self.results.get("payment", {}).get("transfer_id")
-            
+
             settlement_request = {
                 "transferId": transfer_id,
                 "settlementType": "T0",
@@ -693,20 +796,17 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "settlementRail": "SWIFT",
                 "priority": "EMERGENCY",
                 "autoApproval": True,
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info(f"Executing T+0 settlement for: {transfer_id}")
-            
+
             response = self._make_authenticated_request(
-                "POST",
-                "/settlement/execute-t0",
-                settlement_request,
-                use_lick=True
+                "POST", "/settlement/execute-t0", settlement_request, use_lick=True
             )
-            
+
             settlement_id = response.get("settlementId", f"SETTLE-{self.session_id}")
-            
+
             self.results["settlement"] = {
                 "settlement_id": settlement_id,
                 "transfer_id": transfer_id,
@@ -716,38 +816,42 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "kore_orchestrator": "active",
                 "ufg": "active",
                 "status": "completed",
-                "settlement_timestamp": datetime.now(timezone.utc).isoformat()
+                "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
-            self.results["steps"].append({
-                "step": "t0_settlement",
-                "status": "completed",
-                "settlement_id": settlement_id,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "t0_settlement",
+                    "status": "completed",
+                    "settlement_id": settlement_id,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"T+0 settlement completed: {settlement_id}")
             return self.results["settlement"]
         except Exception as e:
             logger.error(f"T+0 settlement failed: {e}")
-            self.results["steps"].append({
-                "step": "t0_settlement",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "t0_settlement",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def run_kip_resync(self) -> Dict[str, Any]:
         """Run KIP resync workflow for comprehensive settlement"""
         logger.info("=" * 80)
         logger.info("STEP 7: KIP Resync Comprehensive Settlement")
         logger.info("=" * 80)
-        
+
         try:
             transfer_id = self.results.get("payment", {}).get("transfer_id")
             kore_id = self.results.get("payment", {}).get("kore_id")
-            
+
             # KIP resync stages
             kip_stages = [
                 "submitted",
@@ -762,162 +866,185 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "transactible",
                 "available",
                 "usable",
-                "spendable"
+                "spendable",
             ]
-            
+
             stage_progression = []
             for i, stage in enumerate(kip_stages):
                 stage_data = {
                     "stage": stage,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "completion_percentage": ((i + 1) / len(kip_stages)) * 100
+                    "completion_percentage": ((i + 1) / len(kip_stages)) * 100,
                 }
                 stage_progression.append(stage_data)
-                logger.info(f"  KIP Stage: {stage.upper()} ({stage_data['completion_percentage']:.1f}%)")
-            
+                logger.info(
+                    f"  KIP Stage: {stage.upper()} ({stage_data['completion_percentage']:.1f}%)"
+                )
+
             self.results["kip_resync"] = {
                 "transfer_id": transfer_id,
                 "kore_id": kore_id,
                 "stages": stage_progression,
                 "final_status": "spendable",
                 "kip_enhanced": True,
-                "completion_timestamp": datetime.now(timezone.utc).isoformat()
+                "completion_timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
-            self.results["steps"].append({
-                "step": "kip_resync",
-                "status": "completed",
-                "final_status": "spendable",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "kip_resync",
+                    "status": "completed",
+                    "final_status": "spendable",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"KIP resync completed - Status: SPENDABLE")
             return self.results["kip_resync"]
         except Exception as e:
             logger.error(f"KIP resync failed: {e}")
-            self.results["steps"].append({
-                "step": "kip_resync",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "kip_resync",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def run_post_settlement_monitoring(self) -> Dict[str, Any]:
         """Run post-settlement monitoring via Sentinel"""
         logger.info("=" * 80)
         logger.info("STEP 8: Post-Settlement Monitoring")
         logger.info("=" * 80)
-        
+
         try:
             uetr = self.results.get("payment", {}).get("uetr")
             transfer_id = self.results.get("payment", {}).get("transfer_id")
-            
+
             monitoring_config = {
                 "uetr": uetr,
                 "transfer_id": transfer_id,
-                "tags": ["pacs008", "citibank", "eib", "usd", "vault-sync", "faradh-escrow"],
+                "tags": [
+                    "pacs008",
+                    "citibank",
+                    "eib",
+                    "usd",
+                    "vault-sync",
+                    "faradh-escrow",
+                ],
                 "monitoring_levels": {
                     "hummingbird": 3,
                     "ledger": "deep",
-                    "sniffsniff": 6
+                    "sniffsniff": 6,
                 },
                 "sentinel_endpoint": "sentinel.korenet.cloud:443",
-                "service": "sentinel.traces.v1.Tracer"
+                "service": "sentinel.traces.v1.Tracer",
             }
-            
+
             logger.info(f"Post-settlement monitoring configured:")
             logger.info(f"  UETR: {uetr}")
             logger.info(f"  Tags: {monitoring_config['tags']}")
-            logger.info(f"  Monitoring Levels: {monitoring_config['monitoring_levels']}")
-            
+            logger.info(
+                f"  Monitoring Levels: {monitoring_config['monitoring_levels']}"
+            )
+
             self.results["post_settlement_monitoring"] = {
                 "uetr": uetr,
                 "transfer_id": transfer_id,
                 "monitoring_config": monitoring_config,
                 "status": "active",
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
-            self.results["steps"].append({
-                "step": "post_settlement_monitoring",
-                "status": "completed",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "post_settlement_monitoring",
+                    "status": "completed",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info("Post-settlement monitoring activated")
             return self.results["post_settlement_monitoring"]
         except Exception as e:
             logger.error(f"Post-settlement monitoring setup failed: {e}")
-            self.results["steps"].append({
-                "step": "post_settlement_monitoring",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "post_settlement_monitoring",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def generate_comprehensive_documentation(self) -> Dict[str, Any]:
         """Generate comprehensive KIP Report Pack documentation"""
         logger.info("=" * 80)
         logger.info("STEP 9: Generate Comprehensive KIP Report Pack")
         logger.info("=" * 80)
-        
+
         try:
             timestamp = int(datetime.now().timestamp())
             output_dir = f"citibank_eib_khadja_100m_pacs008_{timestamp}"
             os.makedirs(output_dir, exist_ok=True)
-            
+
             payment = self.results.get("payment", {})
-            
+
             # Generate KIP Report Pack
             kip_filename = f"{output_dir}/KIP_Report_Pack_Citibank_EIB_Khadja_100M_USD_{timestamp}.txt"
             kip_content = self._generate_kip_report_content(payment)
-            
-            with open(kip_filename, 'w', encoding='utf-8') as f:
+
+            with open(kip_filename, "w", encoding="utf-8") as f:
                 f.write(kip_content)
-            
+
             logger.info(f"KIP Report Pack generated: {kip_filename}")
-            
+
             # Generate JSON summary
             json_filename = f"{output_dir}/payment_summary_{timestamp}.json"
-            with open(json_filename, 'w', encoding='utf-8') as f:
+            with open(json_filename, "w", encoding="utf-8") as f:
                 json.dump(self.results, f, indent=2)
-            
+
             logger.info(f"JSON summary generated: {json_filename}")
-            
+
             self.results["documentation"] = {
                 "output_dir": output_dir,
                 "kip_report_pack": kip_filename,
                 "json_summary": json_filename,
-                "timestamp": datetime.now(timezone.utc).isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
-            self.results["steps"].append({
-                "step": "documentation_generation",
-                "status": "completed",
-                "output_dir": output_dir,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "documentation_generation",
+                    "status": "completed",
+                    "output_dir": output_dir,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             return self.results["documentation"]
         except Exception as e:
             logger.error(f"Documentation generation failed: {e}")
-            self.results["steps"].append({
-                "step": "documentation_generation",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "documentation_generation",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def _generate_kip_report_content(self, payment: Dict[str, Any]) -> str:
         """Generate comprehensive KIP Report Pack content"""
         transfer_id = payment.get("transfer_id", "N/A")
         kore_id = payment.get("kore_id", "N/A")
         uetr = payment.get("uetr", "N/A")
         message_id = payment.get("message_id", "N/A")
-        
+
         content = f"""
 {'='*80}
                     KORE COLLECTIVE PTY LTD
@@ -1404,7 +1531,7 @@ Protection Features:
 {'='*80}
 """
         return content
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute the complete payment workflow"""
         logger.info("=" * 100)
@@ -1414,52 +1541,58 @@ Protection Features:
         logger.info(f"Operation ID: {self.operation_id}")
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"Execution Time: {self.timestamp.isoformat()}")
-        
+
         try:
             # Step 1: Initialize authentication
             self.initialize_authentication()
-            
+
             # Step 2: Broadcast credit line to beneficiary
             self.broadcast_credit_line_to_beneficiary()
-            
+
             # Step 3: Execute PACS.008 payment with escrow
             self.execute_pacs008_payment()
-            
+
             # Step 4: Execute escrow release
             self.execute_escrow_release()
-            
+
             # Step 5: Broadcast to ULL
             self.broadcast_to_ull()
-            
+
             # Step 6: Execute T+0 settlement
             self.execute_t0_settlement()
-            
+
             # Step 7: Run KIP resync
             self.run_kip_resync()
-            
+
             # Step 8: Post-settlement monitoring
             self.run_post_settlement_monitoring()
-            
+
             # Step 9: Generate documentation
             self.generate_comprehensive_documentation()
-            
+
             self.results["status"] = "completed"
             self.results["completed_at"] = datetime.now(timezone.utc).isoformat()
-            
+
             # Final summary
             logger.info("=" * 100)
             logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
             logger.info("=" * 100)
-            logger.info(f"Transfer ID: {self.results.get('payment', {}).get('transfer_id')}")
+            logger.info(
+                f"Transfer ID: {self.results.get('payment', {}).get('transfer_id')}"
+            )
             logger.info(f"KoreID: {self.results.get('payment', {}).get('kore_id')}")
             logger.info(f"UETR: {self.results.get('payment', {}).get('uetr')}")
-            logger.info(f"Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}")
+            logger.info(
+                f"Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}"
+            )
             logger.info(f"Beneficiary: {self.beneficiary['name']}")
             logger.info(f"IBAN: {self.beneficiary['iban']}")
             logger.info(f"Reference: {self.transfer['reference']}")
             logger.info(f"Status: COMPLETED - SPENDABLE")
-            logger.info(f"Documentation: {self.results.get('documentation', {}).get('output_dir')}")
-            
+            logger.info(
+                f"Documentation: {self.results.get('documentation', {}).get('output_dir')}"
+            )
+
             return self.results
         except Exception as e:
             logger.error(f"Workflow failed: {e}")
@@ -1472,11 +1605,13 @@ Protection Features:
 def main():
     """Main execution function"""
     try:
-        logger.info("Starting Citibank to EIB Khadja 100M USD PACS.008 Payment Orchestration")
-        
+        logger.info(
+            "Starting Citibank to EIB Khadja 100M USD PACS.008 Payment Orchestration"
+        )
+
         orchestrator = CitibankToEIBKhadja100MPaymentOrchestrator()
         results = orchestrator.execute_complete_workflow()
-        
+
         if results.get("status") == "completed":
             logger.info("\n" + "=" * 80)
             logger.info("PAYMENT EXECUTION SUMMARY")
@@ -1491,7 +1626,9 @@ def main():
             logger.info(f"Reference: Faradh escrow settlement release")
             logger.info(f"Settlement: T+0 Flash Settlement - CONFIRMED")
             logger.info(f"KIP Status: SPENDABLE")
-            logger.info(f"Documentation: {results.get('documentation', {}).get('output_dir')}")
+            logger.info(
+                f"Documentation: {results.get('documentation', {}).get('output_dir')}"
+            )
             return 0
         else:
             logger.error(f"Payment execution failed: {results.get('error')}")
