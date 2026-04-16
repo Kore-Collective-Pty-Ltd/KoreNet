@@ -194,6 +194,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
                 // Update unified view entries with per-entry settlement info
                 var txHashLookup = settlementResult.EntryTxHashes;
+                var settlementFailureCount = 0;
                 foreach (var entry in settleableBatchEntries)
                 {
                     var uv = result.UnifiedView.FirstOrDefault(u => u.PaymentId == entry.PaymentId);
@@ -209,8 +210,15 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         else
                         {
                             uv.SettlementStatus = "Failed";
+                            settlementFailureCount++;
                         }
                     }
+                }
+
+                // Increment PaymentsFailed for entries that failed during settlement
+                if (settlementFailureCount > 0)
+                {
+                    result.PaymentsFailed += settlementFailureCount;
                 }
             }
             else if (request.DryRun)
@@ -1048,12 +1056,12 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 try
                 {
                     // Generate production transaction hash for this entry
+                    var nonce = GenerateSecureHex(16);
+                    var timestamp = DateTime.UtcNow.ToString("O");
                     var entryTxHash = GenerateTransactionHash(
-                        batchId, entry.PaymentId, entry.Amount, entry.Currency, runId);
+                        batchId, entry.PaymentId, entry.Amount, entry.Currency, runId, nonce, timestamp);
 
-                    entryTxHashes[entry.PaymentId] = entryTxHash;
-
-                    // Persist settlement entry to fabric-data with tx hash
+                    // Persist settlement entry to fabric-data with tx hash and nonce/timestamp for audit verification
                     var entryPayload = new
                     {
                         entity_type = "settlement_entry",
@@ -1068,9 +1076,11 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                             destination_account = entry.UnifiedView.DestinationAccount ?? "",
                             type = entry.UnifiedView.Rail,
                             tx_hash = entryTxHash,
+                            tx_nonce = nonce,
+                            tx_timestamp = timestamp,
                             status = "Settled",
-                            settled_at = DateTime.UtcNow.ToString("O"),
-                            added_at = DateTime.UtcNow.ToString("O")
+                            settled_at = timestamp,
+                            added_at = timestamp
                         }
                     };
                     await CreateHttpClient().PostAsJsonAsync($"{_fabricApiEndpoint}/entities", entryPayload, ct);
@@ -1078,6 +1088,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     // Update payment state to SETTLED + SPENDABLE
                     await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", "SPENDABLE", ct);
 
+                    // Only record as settled AFTER persistence and state update succeed
+                    entryTxHashes[entry.PaymentId] = entryTxHash;
                     settledAmounts.Add(entry.Amount);
 
                     _logger.LogDebug(
@@ -1109,14 +1121,15 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             result.TotalAmount = batchTotalAmount;
             result.EntryTxHashes = new Dictionary<string, string>(entryTxHashes);
 
-            // Update batch status to Settled with merkle root
+            // Update batch status based on settlement completeness
+            var batchStatus = batchEntryCount == entries.Count ? "Settled" : "PartiallySettled";
             await CreateHttpClient().PutAsJsonAsync(
                 $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}",
                 new
                 {
                     updates = new
                     {
-                        status = "Settled",
+                        status = batchStatus,
                         tx_hash = batchTxHash,
                         settled_count = batchEntryCount,
                         settled_amount = batchTotalAmount,
@@ -1160,15 +1173,14 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     /// <summary>
     /// Generate a production transaction hash for a settlement entry.
     /// Uses HMAC-SHA256 with the LICK secret key over a deterministic payload
-    /// containing batch ID, payment ID, amount, currency, and a cryptographic nonce.
-    /// The hash is verifiable: given the same inputs and nonce, the same hash is produced.
+    /// containing batch ID, payment ID, amount, currency, nonce, and timestamp.
+    /// The nonce and timestamp are persisted alongside the hash in fabric-data
+    /// so the hash can be independently re-derived for audit verification.
     /// </summary>
     private string GenerateTransactionHash(
-        string batchId, string paymentId, decimal amount, string currency, string runId)
+        string batchId, string paymentId, decimal amount, string currency, string runId,
+        string nonce, string timestamp)
     {
-        var nonce = GenerateSecureHex(16);
-        var timestamp = DateTime.UtcNow.ToString("O");
-
         // Deterministic payload: all settlement-relevant fields
         var payload = $"KORE-SETTLE|{batchId}|{paymentId}|{amount:F2}|{currency}|{runId}|{nonce}|{timestamp}";
 
@@ -1189,7 +1201,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
     private string ComputeBatchMerkleRoot(string batchId, List<string> entryHashes)
     {
         if (entryHashes.Count == 0)
-            return GenerateTransactionHash(batchId, "EMPTY", 0m, "NONE", batchId);
+            return GenerateTransactionHash(batchId, "EMPTY", 0m, "NONE", batchId,
+                GenerateSecureHex(16), DateTime.UtcNow.ToString("O"));
 
         // Build merkle tree from sorted entry hashes
         var currentLevel = entryHashes.Select(h => Encoding.UTF8.GetBytes(h)).ToList();
