@@ -26,16 +26,21 @@ Phases:
 15. Global Resync (KIP-GLOBAL-RESYNC-v4.0)
 """
 
-import os
-import sys
 import json
 import logging
-import uuid
+import os
+import sys
 import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import hashlib
+import hmac
+
+import requests
+
 from execute_comprehensive_transaction_settlement import (
     ComprehensiveTransactionSettlement,
 )
@@ -49,6 +54,7 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+
 
 class SARBMarjorieBingham133MIntegration(ComprehensiveTransactionSettlement):
     """
@@ -1060,6 +1066,43 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
         logger.info(f"✓ Comprehensive Release Pack generated: {filename}")
         return filename
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
     def execute_comprehensive_integration(self) -> Dict[str, Any]:
         """Execute complete 15-phase SARB to Marjorie Bingham integration"""
         logger.info("=" * 80)
@@ -1079,6 +1122,26 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
 
         if not self.setup_authentication():
             logger.error("❌ Authentication setup failed")
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
             return {
                 "status": "FAILED",
                 "error": "Authentication setup failed",
@@ -1145,10 +1208,7 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
                 "phases": results,
                 "overall_status": (
                     "SUCCESS"
-                    if all(
-                        r.get("status") in ["completed"]
-                        for r in results.values()
-                    )
+                    if all(r.get("status") in ["completed"] for r in results.values())
                     else "PARTIAL"
                 ),
                 "documentation": {
@@ -1188,6 +1248,7 @@ Verification QR Code: QR-{uuid.uuid4().hex[:16].upper()}
                 "workflow_id": self.workflow_id,
                 "phases_completed": list(results.keys()),
             }
+
 
 if __name__ == "__main__":
     logger.info("Starting 133M ZAR SARB to Marjorie Bingham Comprehensive Integration")

@@ -5,16 +5,18 @@ Lifts invisibility blankets globally and approves/verifies/authorizes/confirms a
 Uses Universal LICK signature for comprehensive authorization
 """
 
-import json
-import time
-import os
 import glob
 import hashlib
 import hmac
+import json
+import os
+import time
 import uuid
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List
+
+import requests
 
 
 class GlobalVisibilityLiftUniversalLICK:
@@ -283,6 +285,43 @@ class GlobalVisibilityLiftUniversalLICK:
         with open(self.progress_file, "w") as f:
             json.dump(progress, f, indent=2)
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
     def execute_global_lift(self):
         """Execute global visibility lift with Universal LICK authorization"""
         print("=" * 80)
@@ -394,6 +433,25 @@ class GlobalVisibilityLiftUniversalLICK:
         print("🎉 ALL TRANSACTIONS APPROVED, VERIFIED, AUTHORIZED, AND CONFIRMED!")
         print("🎉 UNIVERSAL LICK SIGNATURE APPLIED GLOBALLY!")
         print("=" * 80)
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
         return audit_filename
 

@@ -34,6 +34,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
+import requests
+
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -282,7 +284,9 @@ def create_all_operations_accounts() -> List[Dict[str, Any]]:
                 f"          Account: {account_number} | SWIFT: {bank_config['swift_code']} | Branch: {bank_config['branch_code']}"
             )
             print(f"          ID: {account_id} | KoreID: {account['koreId']}")
-            print(f"          Features: {len(ACCOUNT_FEATURES)} enabled | Status: ACTIVE")
+            print(
+                f"          Features: {len(ACCOUNT_FEATURES)} enabled | Status: ACTIVE"
+            )
             print()
 
     print(f"  TOTAL ACCOUNTS CREATED: {len(accounts)}")
@@ -297,7 +301,9 @@ def create_all_operations_accounts() -> List[Dict[str, Any]]:
 def execute_onboarding(accounts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Execute full onboarding for all accounts with active profiles."""
     print("\n" + "=" * 100)
-    print("PHASE 2: ONBOARDING — Active Profiles, Internet Banking, Treasury Management")
+    print(
+        "PHASE 2: ONBOARDING — Active Profiles, Internet Banking, Treasury Management"
+    )
     print("=" * 100)
 
     onboarding_records = []
@@ -401,12 +407,8 @@ def execute_onboarding(accounts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         }
 
         onboarding_records.append(profile)
-        print(
-            f"  ONBOARDED: {account['accountHolder']} @ {account['bank']}"
-        )
-        print(
-            f"    Profile: ACTIVE | Internet Banking: ACTIVE | Treasury: ACTIVE"
-        )
+        print(f"  ONBOARDED: {account['accountHolder']} @ {account['bank']}")
+        print(f"    Profile: ACTIVE | Internet Banking: ACTIVE | Treasury: ACTIVE")
         print(
             f"    LICK: {len(LICK_VARIANTS)} variants | UV: {len(UV_MODES)} modes | OmniVision: {len(OMNIVISION_VARIANTS)} variants"
         )
@@ -510,9 +512,7 @@ def execute_treasury_funding(accounts: List[Dict[str, Any]]) -> List[Dict[str, A
         }
 
         funding_records.append(funding_record)
-        print(
-            f"  FUNDED: {account['accountHolder']} @ {account['bank']}"
-        )
+        print(f"  FUNDED: {account['accountHolder']} @ {account['bank']}")
         print(f"    Amount: ZAR {TREASURY_FUNDING_ZAR:,.2f}")
         print(f"    UETR: {uetr}")
         print(
@@ -727,6 +727,43 @@ def print_comprehensive_account_list(
 # =============================================================================
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def main() -> Dict[str, Any]:
     """Execute the complete Kore Operations setup pipeline."""
     print("=" * 100)
@@ -751,7 +788,9 @@ def main() -> Dict[str, Any]:
     funding_records = execute_treasury_funding(accounts)
 
     # Phase 4: Production go-live
-    golive_result = execute_production_golive(accounts, onboarding_records, funding_records)
+    golive_result = execute_production_golive(
+        accounts, onboarding_records, funding_records
+    )
 
     # Phase 5: Comprehensive list
     print_comprehensive_account_list(accounts, funding_records)
@@ -782,7 +821,9 @@ def main() -> Dict[str, Any]:
     }
 
     # Save results
-    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kore_operations_output")
+    output_dir = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "kore_operations_output"
+    )
     os.makedirs(output_dir, exist_ok=True)
 
     timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -795,6 +836,19 @@ def main() -> Dict[str, Any]:
     print(f"\n{'=' * 100}")
     print("  EXECUTION COMPLETE — ALL 16 ACCOUNTS LIVE IN PRODUCTION")
     print(f"{'=' * 100}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
     return result
 
