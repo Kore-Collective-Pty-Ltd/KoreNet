@@ -46,7 +46,7 @@ def _get_auth_headers(payload_dict: Dict[str, Any]) -> Dict[str, str]:
     """Build production authentication headers with LICK signing.
 
     The HMAC signature is computed over the JSON-serialised request body
-    concatenated with the timestamp, matching the server-side
+    concatenated with the timestamp (body-first), matching the server-side
     ``LickAuthenticationMiddleware`` verification order.
     """
     token = os.getenv("JWT_BEARER")
@@ -63,7 +63,7 @@ def _get_auth_headers(payload_dict: Dict[str, Any]) -> Dict[str, str]:
         )
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(payload_dict, separators=(",", ":"))
-    message = f"{timestamp}{body_json}"
+    message = f"{body_json}{timestamp}"
     signature = hmac_mod.new(
         hmac_key.encode(), message.encode(), hashlib.sha256
     ).hexdigest()
