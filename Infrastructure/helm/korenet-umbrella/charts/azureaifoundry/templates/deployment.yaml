@@ -21,16 +21,6 @@ spec:
         - name: http
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
@@ -126,6 +116,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-client-secret
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
