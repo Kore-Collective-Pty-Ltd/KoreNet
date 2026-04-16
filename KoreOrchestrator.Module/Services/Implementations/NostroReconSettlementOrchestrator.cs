@@ -969,13 +969,17 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
         try
         {
             // Flat payload matching settlement_transactions table schema.
-            // Only columns that exist on the table: status, settled_at, metadata, etc.
+            // Only columns that exist on the table: status, settled_at, reconciled_at, etc.
             // The table does NOT have current_state, visibility_state, or updated_at columns.
             var updatePayload = new Dictionary<string, object>
             {
-                ["status"] = newState,
-                ["settled_at"] = DateTime.UtcNow.ToString("O")
+                ["status"] = newState
             };
+
+            if (string.Equals(newState, "SETTLED", StringComparison.OrdinalIgnoreCase))
+                updatePayload["settled_at"] = DateTime.UtcNow.ToString("O");
+            else if (string.Equals(newState, "RECONCILED", StringComparison.OrdinalIgnoreCase))
+                updatePayload["reconciled_at"] = DateTime.UtcNow.ToString("O");
 
             var response = await CreateHttpClient().PutAsJsonAsync(
                 $"{_fabricApiEndpoint}/entities/payment/{Uri.EscapeDataString(paymentId)}", updatePayload, ct);
