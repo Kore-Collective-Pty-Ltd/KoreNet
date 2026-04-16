@@ -87,15 +87,18 @@ def _api_call_with_retry(
     """Execute an API call with Repeat 3 retry logic."""
     last_error: Exception | None = None
     for attempt in range(1, REPEAT_COUNT + 1):
-        headers = _get_auth_headers(payload)
         try:
             logger.info(
                 f"[{description}] attempt {attempt}/{REPEAT_COUNT} -> {method} {url}"
             )
-            body_bytes = json.dumps(payload, separators=(",", ":")).encode("utf-8")
             if method == "POST":
+                headers = _get_auth_headers(payload)
+                body_bytes = json.dumps(
+                    payload, separators=(",", ":"), sort_keys=True
+                ).encode("utf-8")
                 resp = requests.post(url, data=body_bytes, headers=headers, timeout=30)
             else:
+                headers = _get_auth_headers({})
                 resp = requests.get(url, headers=headers, timeout=30)
             resp.raise_for_status()
             return resp.json()
@@ -118,7 +121,9 @@ def _publish_event(event_type: str, data: Dict[str, Any]) -> None:
             "data": data,
         }
         headers = _get_auth_headers(event_payload)
-        event_bytes = json.dumps(event_payload, separators=(",", ":")).encode("utf-8")
+        event_bytes = json.dumps(
+            event_payload, separators=(",", ":"), sort_keys=True
+        ).encode("utf-8")
         requests.post(
             f"{EVENTHUB_URL}/api/v1/events",
             data=event_bytes,
