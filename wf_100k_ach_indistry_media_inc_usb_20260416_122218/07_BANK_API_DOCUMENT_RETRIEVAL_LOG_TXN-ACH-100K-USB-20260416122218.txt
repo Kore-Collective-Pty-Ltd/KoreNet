@@ -1,0 +1,52 @@
+================================================================================
+BANK API — DOCUMENT RETRIEVAL LOG
+================================================================================
+
+Retrieval Timestamp:   2026-04-16T12:22:21.061Z
+Transaction ID:        TXN-ACH-100K-USB-20260416122218
+KoreID:                KORE-ACH-04162618/0FAF-209F
+
+Document: pop
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:19.854956+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: ach_confirmation
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:20.028369+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: settlement_advice
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:20.187688+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: debit_notification
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:20.370404+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: credit_notification
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:20.546178+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: receiver_reply
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:20.717124+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: fed_reference_report
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:20.888132+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: credit_advice
+  Status:    REQUESTED
+  Requested: 2026-04-16T12:22:21.061356+00:00
+  Note:      ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+Document: receiver_reply_branded
+  Status:    CONFIGURED
+
+================================================================================
