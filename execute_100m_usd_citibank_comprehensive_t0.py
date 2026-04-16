@@ -53,6 +53,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 class CitibankT0Settlement:
     """Execute 100M USD Citibank T+0 Settlement with Comprehensive KIP Workflow"""
 
@@ -118,6 +119,8 @@ class CitibankT0Settlement:
 
         jwt_secret = os.getenv("JWT_SECRET")
         lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_secret:
             logger.info("✅ Using environment variables for authentication")
@@ -976,6 +979,7 @@ T+0 FLASH SETTLEMENT
 
         return True
 
+
 def main():
     """Main execution function"""
     settlement = CitibankT0Settlement()
@@ -990,6 +994,7 @@ def main():
     else:
         logger.error("PRODUCTION SETTLEMENT FAILED")
         return False
+
 
 if __name__ == "__main__":
     sys.exit(0 if main() else 1)

@@ -76,12 +76,15 @@ PAYMENT_CONFIG = {
     },
 }
 
+
 def validate_environment() -> None:
     """Validate required environment variables at runtime"""
     global JWT_SECRET, LICK_HMAC_KEY
 
     jwt_secret_str = os.getenv("JWT_SECRET")
     lick_hmac_key_str = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_hmac_key_str:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     if not jwt_secret_str:
         logger.error("❌ JWT_SECRET environment variable is required")
@@ -96,17 +99,20 @@ def validate_environment() -> None:
     JWT_SECRET = jwt_secret_str.encode()
     LICK_HMAC_KEY = lick_hmac_key_str.encode()
 
+
 def mask_account_number(account_number: str) -> str:
     """Mask account number showing only last 4 digits for logging"""
     if not account_number or len(account_number) <= 4:
         return "****"
     return "*" * (len(account_number) - 4) + account_number[-4:]
 
+
 def generate_kore_id() -> str:
     """Generate KoreID for transaction"""
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
+
 
 def generate_lick_signature(body: dict) -> tuple:
     """Generate LICK authentication signature using dedicated LICK HMAC key"""
@@ -115,6 +121,7 @@ def generate_lick_signature(body: dict) -> tuple:
     message = f"{body_str}\n{timestamp}".encode()
     signature = hmac.new(LICK_HMAC_KEY, message, hashlib.sha256).hexdigest()
     return timestamp, signature
+
 
 def get_auth_headers(body: Optional[dict] = None) -> Dict[str, str]:
     """Get authentication headers with LICK signature"""
@@ -136,6 +143,7 @@ def get_auth_headers(body: Optional[dict] = None) -> Dict[str, str]:
 
     return headers
 
+
 def log_request(method: str, url: str, headers: Dict[str, str]) -> None:
     """Log request with sensitive headers redacted"""
     safe_headers = headers.copy()
@@ -144,6 +152,7 @@ def log_request(method: str, url: str, headers: Dict[str, str]) -> None:
     if "x-lick-sig" in safe_headers:
         safe_headers["x-lick-sig"] = "[REDACTED]"
     logger.debug(f"{method} {url} - Headers: {safe_headers}")
+
 
 async def orchestrate_transfer(
     kore_id: str, transaction_data: Dict[str, Any]
@@ -216,6 +225,7 @@ async def orchestrate_transfer(
         logger.warning(f"⚠️ Orchestration unexpected error: {str(e)}")
         return {"status": "FALLBACK", "error": str(e)}
 
+
 async def route_payment(kore_id: str) -> Dict[str, Any]:
     """
     Phase 2: Route payment through KoreRouter
@@ -272,6 +282,7 @@ async def route_payment(kore_id: str) -> Dict[str, Any]:
     except Exception as e:
         logger.warning(f"⚠️ Router unexpected error: {str(e)}")
         return {"route": {"rail": "SARB_RTGS", "estimated_time": "5s"}}
+
 
 async def deploy_escrow_contract(kore_id: str) -> Dict[str, Any]:
     """
@@ -353,6 +364,7 @@ async def deploy_escrow_contract(kore_id: str) -> Dict[str, Any]:
             "escrow_id": f"ESC-{kore_id}",
             "status": "FALLBACK",
         }
+
 
 async def execute_nostro_transfer(kore_id: str, escrow_id: str) -> Dict[str, Any]:
     """
@@ -459,6 +471,7 @@ async def execute_nostro_transfer(kore_id: str, escrow_id: str) -> Dict[str, Any
             "error": str(e),
         }
 
+
 async def merge_common_ledger(kore_id: str, transaction_id: str) -> Dict[str, Any]:
     """
     Phase 5: Common Ledger Merge
@@ -541,6 +554,7 @@ async def merge_common_ledger(kore_id: str, transaction_id: str) -> Dict[str, An
             "error": str(e),
         }
 
+
 async def broadcast_to_ull(kore_id: str, transaction_id: str) -> Dict[str, Any]:
     """
     Phase 6: ULL Broadcasting
@@ -618,6 +632,7 @@ async def broadcast_to_ull(kore_id: str, transaction_id: str) -> Dict[str, Any]:
             "error": str(e),
         }
 
+
 async def execute_release_workflow(
     kore_id: str, transaction_id: str, escrow_id: str
 ) -> Dict[str, Any]:
@@ -694,6 +709,7 @@ async def execute_release_workflow(
             "success": False,
             "error": str(e),
         }
+
 
 async def generate_comprehensive_documentation(
     kore_id: str,
@@ -866,6 +882,7 @@ async def generate_comprehensive_documentation(
             "error": str(e),
         }
 
+
 async def main():
     """Main execution function"""
     validate_environment()
@@ -1002,6 +1019,7 @@ async def main():
         results["error"] = str(e)
         results["execution_end"] = datetime.now(timezone.utc).isoformat()
         return results
+
 
 if __name__ == "__main__":
     # Production mode only

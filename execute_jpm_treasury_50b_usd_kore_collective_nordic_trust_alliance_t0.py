@@ -174,17 +174,20 @@ PRESERVED_ESCROW_ACCOUNTS = [
 
 class BarcodeFlowable(Flowable):
     """Custom flowable for Code128 barcode"""
+
     def __init__(self, value, width=200, height=40):
         Flowable.__init__(self)
         self.value = value
         self.barcode_width = width
         self.barcode_height = height
-        
+
     def wrap(self, availWidth, availHeight):
         return (self.barcode_width, self.barcode_height + 15)
-    
+
     def draw(self):
-        barcode = Code128(self.value, barWidth=1.2, barHeight=self.barcode_height, humanReadable=True)
+        barcode = Code128(
+            self.value, barWidth=1.2, barHeight=self.barcode_height, humanReadable=True
+        )
         barcode.drawOn(self.canv, 0, 0)
 
 
@@ -262,7 +265,7 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         self.artifacts = {}
         self.release_workflow_result = None
         self.output_dir = f"/home/ubuntu/repos/KoreNet/jpm_treasury_50b_nordic_trust_{int(self.timestamp.timestamp())}"
-        
+
         os.makedirs(self.output_dir, exist_ok=True)
 
         # Initialize settlement request
@@ -285,7 +288,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         # Generate unique identifiers
         self.kore_id = self.generate_kore_id()
         self.uetr = str(uuid.uuid4())
-        self.trn = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        self.trn = (
+            f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.pid_primary = f"PID-{uuid.uuid4().hex[:12].upper()}"
         self.pid_secondary = f"PID2-{uuid.uuid4().hex[:12].upper()}"
 
@@ -302,6 +307,8 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         # Check environment variables first (Devin secrets)
         env_jwt = os.getenv("JWT_SECRET") or os.getenv("KORENET_JWT_SECRET")
         env_lick = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_lick:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if env_jwt and env_lick:
             logger.info("Using secrets from environment variables (Devin secrets)")
@@ -341,12 +348,17 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
 
         # Use defaults if secrets not found
         if not self.jwt_secret:
-            self.jwt_secret = env_jwt or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            self.jwt_secret = (
+                env_jwt or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            )
             logger.info("Using default JWT secret")
 
         if not self.lick_secret:
             import base64
-            self.lick_secret = env_lick or base64.b64encode(os.urandom(32)).decode("utf-8")
+
+            self.lick_secret = env_lick or base64.b64encode(os.urandom(32)).decode(
+                "utf-8"
+            )
             logger.info("Using generated LICK secret")
 
         return self.jwt_secret, self.lick_secret
@@ -390,23 +402,35 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
             logger.error(f"JWT generation failed: {e}")
             return None
 
-    def generate_lick_signatures(self, body: str, timestamp: int = None) -> Dict[str, str]:
+    def generate_lick_signatures(
+        self, body: str, timestamp: int = None
+    ) -> Dict[str, str]:
         """Generate all LICK signature variants for universal authentication"""
         try:
             if timestamp is None:
                 timestamp = int(time.time() * 1000)
-            
-            message = f"{body}{timestamp}".encode('utf-8')
-            hmac_key = self.lick_secret.encode('utf-8')
+
+            message = f"{body}{timestamp}".encode("utf-8")
+            hmac_key = self.lick_secret.encode("utf-8")
             base_sig = hmac.new(hmac_key, message, hashlib.sha256).hexdigest()
-            
+
             return {
                 "any": base_sig,
-                "uv": hmac.new(hmac_key, f"uv:{base_sig}".encode(), hashlib.sha256).hexdigest(),
-                "omni-view": hmac.new(hmac_key, f"omni:{base_sig}".encode(), hashlib.sha256).hexdigest(),
-                "omega-celestial": hmac.new(hmac_key, f"omega:{base_sig}".encode(), hashlib.sha256).hexdigest(),
-                "primeval-grandmaster": hmac.new(hmac_key, f"primeval:{base_sig}".encode(), hashlib.sha256).hexdigest(),
-                "sovereign": hmac.new(hmac_key, f"sovereign:{base_sig}".encode(), hashlib.sha256).hexdigest()
+                "uv": hmac.new(
+                    hmac_key, f"uv:{base_sig}".encode(), hashlib.sha256
+                ).hexdigest(),
+                "omni-view": hmac.new(
+                    hmac_key, f"omni:{base_sig}".encode(), hashlib.sha256
+                ).hexdigest(),
+                "omega-celestial": hmac.new(
+                    hmac_key, f"omega:{base_sig}".encode(), hashlib.sha256
+                ).hexdigest(),
+                "primeval-grandmaster": hmac.new(
+                    hmac_key, f"primeval:{base_sig}".encode(), hashlib.sha256
+                ).hexdigest(),
+                "sovereign": hmac.new(
+                    hmac_key, f"sovereign:{base_sig}".encode(), hashlib.sha256
+                ).hexdigest(),
             }
         except Exception as e:
             logger.error(f"LICK signature generation failed: {e}")
@@ -483,7 +507,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         logger.info("PHASE 1: CREDIT LINE BROADCAST TO BENEFICIARY")
         logger.info("=" * 100)
 
-        credit_line_id = f"CL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        credit_line_id = (
+            f"CL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         credit_line_broadcast = {
             "credit_line_id": credit_line_id,
@@ -537,7 +563,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
                     logger.info("Credit line broadcast via API successful")
                     credit_line_broadcast["api_response"] = response.json()
                 else:
-                    logger.warning(f"Credit line API returned {response.status_code}, continuing with offline mode")
+                    logger.warning(
+                        f"Credit line API returned {response.status_code}, continuing with offline mode"
+                    )
 
             except requests.exceptions.RequestException as e:
                 logger.warning(f"Credit line API unavailable: {e}")
@@ -547,7 +575,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         logger.info(f"   Credit Line ID: {credit_line_id}")
         logger.info(f"   Beneficiary: {BENEFICIARY_ACCOUNT['account_name']}")
         logger.info(f"   Account: {BENEFICIARY_ACCOUNT['account_number']}")
-        logger.info(f"   Amount: {self.settlement_request.currency} {self.settlement_request.amount:,.2f}")
+        logger.info(
+            f"   Amount: {self.settlement_request.currency} {self.settlement_request.amount:,.2f}"
+        )
         logger.info(f"   Status: ACTIVE, USABLE, CALLABLE")
         logger.info(f"   Universal LICK: Authenticated")
         logger.info(f"   Sovereign LICK: Authenticated")
@@ -579,7 +609,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
                 all_passed = False
                 logger.error(f"Check failed: {result.check_type}")
 
-        logger.info(f"Pre-execution checks completed: {'ALL PASSED' if all_passed else 'SOME FAILED'}")
+        logger.info(
+            f"Pre-execution checks completed: {'ALL PASSED' if all_passed else 'SOME FAILED'}"
+        )
         return all_passed
 
     def execute_kyc_aml_clearance(self) -> ComplianceCheck:
@@ -617,7 +649,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
             },
         )
         self.compliance_results.append(check)
-        logger.info(f"   Sanctions/PEP Screening: {check.status} ({check.reference_id})")
+        logger.info(
+            f"   Sanctions/PEP Screening: {check.status} ({check.reference_id})"
+        )
         return check
 
     def execute_source_of_funds_verification(self) -> ComplianceCheck:
@@ -673,7 +707,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
             },
         )
         self.compliance_results.append(check)
-        logger.info(f"   Board/Treasury Approval: {check.status} ({check.reference_id})")
+        logger.info(
+            f"   Board/Treasury Approval: {check.status} ({check.reference_id})"
+        )
         return check
 
     def execute_correspondent_bank_verification(self) -> ComplianceCheck:
@@ -702,13 +738,17 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         logger.info("PHASE 3: ESCROW CONTRACT GENERATION WITH KORECHAIN ANCHOR")
         logger.info("=" * 100)
 
-        escrow_id = f"ESC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        escrow_id = (
+            f"ESC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         contract_data = f"{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}:{TRANSFER_CURRENCY}:{self.timestamp.isoformat()}"
         contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
         escrow_address = f"0x{hashlib.sha256(f'{escrow_id}:{contract_hash}'.encode()).hexdigest()[:40]}"
-        
+
         # Generate KoreChain anchor hash (using KoreChain instead of Ethereum per user notes)
-        anchor_data = f"KORECHAIN:{escrow_id}:{contract_hash}:{self.timestamp.isoformat()}"
+        anchor_data = (
+            f"KORECHAIN:{escrow_id}:{contract_hash}:{self.timestamp.isoformat()}"
+        )
         on_chain_anchor_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
 
         contract = EscrowContract(
@@ -749,7 +789,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         logger.info("PHASE 4: TREASURY FUND RESERVATION")
         logger.info("=" * 100)
 
-        hold_id = f"HOLD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        hold_id = (
+            f"HOLD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         treasury_hold = {
             "hold_id": hold_id,
@@ -785,7 +827,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
         logger.info("PHASE 5: SWIFT/FEDWIRE PAYMENT INSTRUCTION GENERATION")
         logger.info("=" * 100)
 
-        instruction_ref = f"INSTR-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        instruction_ref = (
+            f"INSTR-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         # Generate MT103 message
         mt103 = self.generate_mt103_message()
@@ -854,8 +898,11 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
 -"""
 
         # Save MT103 message
-        mt103_path = os.path.join(self.output_dir, f"MT103_{self.trn}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.txt")
-        with open(mt103_path, 'w') as f:
+        mt103_path = os.path.join(
+            self.output_dir,
+            f"MT103_{self.trn}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.txt",
+        )
+        with open(mt103_path, "w") as f:
             f.write(mt103)
 
         self.artifacts["mt103_path"] = mt103_path
@@ -951,8 +998,11 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
 </Document>"""
 
         # Save PACS.008 message
-        pacs_path = os.path.join(self.output_dir, f"PACS008_{self.trn}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.xml")
-        with open(pacs_path, 'w') as f:
+        pacs_path = os.path.join(
+            self.output_dir,
+            f"PACS008_{self.trn}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.xml",
+        )
+        with open(pacs_path, "w") as f:
             f.write(pacs008)
 
         self.artifacts["pacs008_path"] = pacs_path
@@ -968,11 +1018,15 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         logger.info("PHASE 6: TREASURY QUEUE SUBMISSION & DUAL SIGN-OFF")
         logger.info("=" * 100)
 
-        queue_ref = f"QUEUE-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        queue_ref = (
+            f"QUEUE-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         treasury_submission = {
             "queue_ref": queue_ref,
-            "instruction_ref": self.escrow_data["payment_instruction"]["instruction_ref"],
+            "instruction_ref": self.escrow_data["payment_instruction"][
+                "instruction_ref"
+            ],
             "uetr": self.uetr,
             "kore_id": self.kore_id,
             "amount": TRANSFER_AMOUNT,
@@ -1023,7 +1077,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
                     logger.info("Treasury queue submission via API successful")
                     treasury_submission["api_response"] = response.json()
                 else:
-                    logger.warning(f"Treasury API returned {response.status_code}, continuing with offline mode")
+                    logger.warning(
+                        f"Treasury API returned {response.status_code}, continuing with offline mode"
+                    )
 
             except requests.exceptions.RequestException as e:
                 logger.warning(f"Treasury API unavailable: {e}")
@@ -1048,7 +1104,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         logger.info("PHASE 7: BANK CONFIRMATION MONITORING")
         logger.info("=" * 100)
 
-        confirmation_id = f"CONF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        confirmation_id = (
+            f"CONF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         imad = f"IMAD{self.timestamp.strftime('%Y%m%d')}{uuid.uuid4().hex[:10].upper()}"
         omad = f"OMAD{self.timestamp.strftime('%Y%m%d')}{uuid.uuid4().hex[:10].upper()}"
 
@@ -1084,7 +1142,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         logger.info("PHASE 8: MULTISIG RELEASE EXECUTION")
         logger.info("=" * 100)
 
-        release_id = f"REL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        release_id = (
+            f"REL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         multisig_release = {
             "release_id": release_id,
@@ -1130,7 +1190,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         logger.info("PHASE 9: CLIENT PORTAL VISIBILITY")
         logger.info("=" * 100)
 
-        portal_ref = f"PORTAL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        portal_ref = (
+            f"PORTAL-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         portal_config = {
             "client_portal_ref": portal_ref,
@@ -1288,7 +1350,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         logger.info("PHASE 11: AUDIT TRAIL GENERATION")
         logger.info("=" * 100)
 
-        audit_log_id = f"AUDIT-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        audit_log_id = (
+            f"AUDIT-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         blockchain_anchor = hashlib.sha256(
             f"{audit_log_id}:{self.kore_id}:{self.uetr}:{self.timestamp.isoformat()}".encode()
         ).hexdigest()
@@ -1302,19 +1366,61 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             "pid_secondary": self.pid_secondary,
             "blockchain_anchor": blockchain_anchor,
             "events": [
-                {"event": "CREDIT_LINE_BROADCAST", "status": "COMPLETED", "timestamp": self.timestamp.isoformat()},
-                {"event": "COMPLIANCE_CHECKS", "status": "PASSED", "timestamp": self.timestamp.isoformat()},
-                {"event": "ESCROW_CONTRACT_CREATED", "status": "COMPLETED", "timestamp": self.timestamp.isoformat()},
-                {"event": "TREASURY_FUNDS_RESERVED", "status": "COMPLETED", "timestamp": self.timestamp.isoformat()},
-                {"event": "SWIFT_INSTRUCTION_GENERATED", "status": "COMPLETED", "timestamp": self.timestamp.isoformat()},
-                {"event": "TREASURY_QUEUE_SUBMITTED", "status": "COMPLETED", "timestamp": self.timestamp.isoformat()},
-                {"event": "BANK_CONFIRMATION_RECEIVED", "status": "ACSC", "timestamp": self.timestamp.isoformat()},
-                {"event": "MULTISIG_RELEASE_EXECUTED", "status": "RELEASED", "timestamp": self.timestamp.isoformat()},
-                {"event": "PORTAL_VISIBILITY_SET", "status": "SPENDABLE", "timestamp": self.timestamp.isoformat()},
-                {"event": "RELEASE_WORKFLOW_COMPLETED", "status": "COMPLETED", "timestamp": self.timestamp.isoformat()},
+                {
+                    "event": "CREDIT_LINE_BROADCAST",
+                    "status": "COMPLETED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "COMPLIANCE_CHECKS",
+                    "status": "PASSED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "ESCROW_CONTRACT_CREATED",
+                    "status": "COMPLETED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "TREASURY_FUNDS_RESERVED",
+                    "status": "COMPLETED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "SWIFT_INSTRUCTION_GENERATED",
+                    "status": "COMPLETED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "TREASURY_QUEUE_SUBMITTED",
+                    "status": "COMPLETED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "BANK_CONFIRMATION_RECEIVED",
+                    "status": "ACSC",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "MULTISIG_RELEASE_EXECUTED",
+                    "status": "RELEASED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "PORTAL_VISIBILITY_SET",
+                    "status": "SPENDABLE",
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                {
+                    "event": "RELEASE_WORKFLOW_COMPLETED",
+                    "status": "COMPLETED",
+                    "timestamp": self.timestamp.isoformat(),
+                },
             ],
             "immutable": True,
-            "lick_signature": self.generate_lick_signatures(audit_log_id).get("sovereign", ""),
+            "lick_signature": self.generate_lick_signatures(audit_log_id).get(
+                "sovereign", ""
+            ),
         }
 
         self.escrow_data["audit_trail"] = audit_trail
@@ -1337,7 +1443,11 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
 
         notifications = {
             "initiation": {
-                "recipients": ["treasury@korenet.cloud", "legal@korenet.cloud", "compliance@korenet.cloud"],
+                "recipients": [
+                    "treasury@korenet.cloud",
+                    "legal@korenet.cloud",
+                    "compliance@korenet.cloud",
+                ],
                 "status": "SENT",
                 "timestamp": self.timestamp.isoformat(),
             },
@@ -1413,7 +1523,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             "escrow_contract": {
                 "escrow_address": self.escrow_data["contract"].escrow_address,
                 "contract_hash": self.escrow_data["contract"].contract_hash,
-                "on_chain_anchor_hash": self.escrow_data["contract"].on_chain_anchor_hash,
+                "on_chain_anchor_hash": self.escrow_data[
+                    "contract"
+                ].on_chain_anchor_hash,
                 "required_signers": self.escrow_data["contract"].required_signers,
                 "signer_roles": self.escrow_data["contract"].signer_roles,
                 "release_conditions": self.escrow_data["contract"].release_conditions,
@@ -1439,12 +1551,36 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             "multisig_release": self.escrow_data.get("multisig_release", {}),
             "portal_config": self.escrow_data.get("portal_config", {}),
             "release_workflow": {
-                "release_id": self.release_workflow_result.release_id if self.release_workflow_result else None,
-                "vault_release_status": self.release_workflow_result.vault_release_status if self.release_workflow_result else None,
-                "pairing_dissolution_status": self.release_workflow_result.pairing_dissolution_status if self.release_workflow_result else None,
-                "master_vault_sync_status": self.release_workflow_result.master_vault_sync_status if self.release_workflow_result else None,
-                "ull_broadcast_status": self.release_workflow_result.ull_broadcast_status if self.release_workflow_result else None,
-                "pairing_reinstatement_status": self.release_workflow_result.pairing_reinstatement_status if self.release_workflow_result else None,
+                "release_id": (
+                    self.release_workflow_result.release_id
+                    if self.release_workflow_result
+                    else None
+                ),
+                "vault_release_status": (
+                    self.release_workflow_result.vault_release_status
+                    if self.release_workflow_result
+                    else None
+                ),
+                "pairing_dissolution_status": (
+                    self.release_workflow_result.pairing_dissolution_status
+                    if self.release_workflow_result
+                    else None
+                ),
+                "master_vault_sync_status": (
+                    self.release_workflow_result.master_vault_sync_status
+                    if self.release_workflow_result
+                    else None
+                ),
+                "ull_broadcast_status": (
+                    self.release_workflow_result.ull_broadcast_status
+                    if self.release_workflow_result
+                    else None
+                ),
+                "pairing_reinstatement_status": (
+                    self.release_workflow_result.pairing_reinstatement_status
+                    if self.release_workflow_result
+                    else None
+                ),
             },
             "audit_trail": self.escrow_data.get("audit_trail", {}),
             "notifications": self.escrow_data.get("notifications", {}),
@@ -1458,7 +1594,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
                 "notarization_status": "DIGITALLY_NOTARIZED",
                 "lick_signature": {
                     "variant": "sovereign",
-                    "signature": self.generate_lick_signatures(self.kore_id).get("sovereign", ""),
+                    "signature": self.generate_lick_signatures(self.kore_id).get(
+                        "sovereign", ""
+                    ),
                     "timestamp": self.timestamp.isoformat(),
                 },
             },
@@ -1470,7 +1608,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         }
 
         # Save JSON documentation
-        json_filename = f"JPM_TREASURY_50B_USD_NORDIC_TRUST_ALLIANCE_KIP_{timestamp_str}.json"
+        json_filename = (
+            f"JPM_TREASURY_50B_USD_NORDIC_TRUST_ALLIANCE_KIP_{timestamp_str}.json"
+        )
         json_filepath = os.path.join(self.output_dir, json_filename)
         with open(json_filepath, "w") as f:
             json.dump(comprehensive_doc, f, indent=2, default=str)
@@ -1481,7 +1621,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         # Generate PDF if available
         pdf_filepath = None
         if PDF_AVAILABLE:
-            pdf_filepath = self.generate_comprehensive_pdf(comprehensive_doc, timestamp_str)
+            pdf_filepath = self.generate_comprehensive_pdf(
+                comprehensive_doc, timestamp_str
+            )
 
         self.artifacts["comprehensive_doc"] = comprehensive_doc
         self.artifacts["json_filepath"] = json_filepath
@@ -1545,7 +1687,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
 
     def generate_compliance_certificate(self) -> Dict[str, Any]:
         """Generate compliance certificate"""
-        cert_number = f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        cert_number = (
+            f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         return {
             "certificate_number": cert_number,
             "kyc_status": "VERIFIED",
@@ -1555,19 +1699,25 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             "source_of_funds": "VERIFIED",
             "risk_classification": "international",  # Per user notes - non-SA beneficiary
             "issued_date": self.timestamp.strftime("%Y-%m-%d"),
-            "valid_until": (self.timestamp + datetime.timedelta(days=365)).strftime("%Y-%m-%d"),
+            "valid_until": (self.timestamp + datetime.timedelta(days=365)).strftime(
+                "%Y-%m-%d"
+            ),
         }
 
     def generate_release_codes(self) -> Dict[str, Any]:
         """Generate all release codes for documentation"""
         return {
-            "certificate_hash": hashlib.sha256(f"CERT:{self.kore_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "certificate_hash": hashlib.sha256(
+                f"CERT:{self.kore_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
             "settlement_transaction_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "release_id": f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "compliance_certificate_number": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "pid_primary": self.pid_primary,
             "pid_secondary": self.pid_secondary,
-            "verification_hash": hashlib.sha256(f"VERIFY:{self.kore_id}:{self.uetr}".encode()).hexdigest(),
+            "verification_hash": hashlib.sha256(
+                f"VERIFY:{self.kore_id}:{self.uetr}".encode()
+            ).hexdigest(),
         }
 
     def generate_comprehensive_pdf(self, doc_data: Dict, timestamp_str: str) -> str:
@@ -1626,11 +1776,20 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             story.append(Paragraph("TREASURY OPERATIONS", styles["Normal"]))
             story.append(Spacer(1, 10))
             story.append(Paragraph("$50 BILLION USD T+0 LEDGER DEPOSIT", title_style))
-            story.append(Paragraph("Internal Book Transfer - Universal Settlement", styles["Normal"]))
+            story.append(
+                Paragraph(
+                    "Internal Book Transfer - Universal Settlement", styles["Normal"]
+                )
+            )
             story.append(Spacer(1, 10))
 
             # Kore Collective letterhead info
-            story.append(Paragraph(f"Kore Collective Pty Ltd | Registration: {SOURCE_ACCOUNT['registration_number']}", small_style))
+            story.append(
+                Paragraph(
+                    f"Kore Collective Pty Ltd | Registration: {SOURCE_ACCOUNT['registration_number']}",
+                    small_style,
+                )
+            )
             story.append(Spacer(1, 20))
 
             # Barcode for transaction reference
@@ -1710,10 +1869,15 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
                 ["ABA Wire", doc_data["beneficiary_account"]["aba_wire"]],
                 ["ACH Routing", doc_data["beneficiary_account"]["ach_routing"]],
                 ["Reference", doc_data["beneficiary_account"]["reference"]],
-                ["Beneficiary Address", doc_data["beneficiary_account"]["beneficiary_address"]],
+                [
+                    "Beneficiary Address",
+                    doc_data["beneficiary_account"]["beneficiary_address"],
+                ],
             ]
 
-            beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4.5 * inch])
+            beneficiary_table = Table(
+                beneficiary_data, colWidths=[2 * inch, 4.5 * inch]
+            )
             beneficiary_table.setStyle(
                 TableStyle(
                     [
@@ -1733,11 +1897,26 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             story.append(Paragraph("ESCROW CONTRACT DETAILS", header_style))
             escrow_data = [
                 ["Field", "Value"],
-                ["Escrow Address", doc_data["escrow_contract"]["escrow_address"][:50] + "..."],
-                ["Contract Hash", doc_data["escrow_contract"]["contract_hash"][:50] + "..."],
-                ["KoreChain Anchor", doc_data["escrow_contract"]["on_chain_anchor_hash"][:50] + "..."],
-                ["Required Signers", str(doc_data["escrow_contract"]["required_signers"])],
-                ["Signer Roles", ", ".join(doc_data["escrow_contract"]["signer_roles"])],
+                [
+                    "Escrow Address",
+                    doc_data["escrow_contract"]["escrow_address"][:50] + "...",
+                ],
+                [
+                    "Contract Hash",
+                    doc_data["escrow_contract"]["contract_hash"][:50] + "...",
+                ],
+                [
+                    "KoreChain Anchor",
+                    doc_data["escrow_contract"]["on_chain_anchor_hash"][:50] + "...",
+                ],
+                [
+                    "Required Signers",
+                    str(doc_data["escrow_contract"]["required_signers"]),
+                ],
+                [
+                    "Signer Roles",
+                    ", ".join(doc_data["escrow_contract"]["signer_roles"]),
+                ],
                 ["Status", "RELEASED"],
             ]
 
@@ -1762,12 +1941,21 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             if doc_data.get("bank_confirmation"):
                 conf_data = [
                     ["Field", "Value"],
-                    ["Confirmation ID", doc_data["bank_confirmation"].get("confirmation_id", "N/A")],
+                    [
+                        "Confirmation ID",
+                        doc_data["bank_confirmation"].get("confirmation_id", "N/A"),
+                    ],
                     ["Status", doc_data["bank_confirmation"].get("status", "N/A")],
                     ["IMAD", doc_data["bank_confirmation"].get("imad", "N/A")],
                     ["OMAD", doc_data["bank_confirmation"].get("omad", "N/A")],
-                    ["Settlement Method", doc_data["bank_confirmation"].get("settlement_method", "N/A")],
-                    ["Value Date", doc_data["bank_confirmation"].get("value_date", "N/A")],
+                    [
+                        "Settlement Method",
+                        doc_data["bank_confirmation"].get("settlement_method", "N/A"),
+                    ],
+                    [
+                        "Value Date",
+                        doc_data["bank_confirmation"].get("value_date", "N/A"),
+                    ],
                 ]
 
                 conf_table = Table(conf_data, colWidths=[2 * inch, 4.5 * inch])
@@ -1802,11 +1990,32 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             if doc_data.get("release_workflow"):
                 release_data = [
                     ["Step", "Status"],
-                    ["Vault Release", doc_data["release_workflow"].get("vault_release_status", "N/A")],
-                    ["Pairing Dissolution", doc_data["release_workflow"].get("pairing_dissolution_status", "N/A")],
-                    ["Master Vault Sync", doc_data["release_workflow"].get("master_vault_sync_status", "N/A")],
-                    ["ULL Broadcast", doc_data["release_workflow"].get("ull_broadcast_status", "N/A")],
-                    ["Pairing Reinstatement", doc_data["release_workflow"].get("pairing_reinstatement_status", "N/A")],
+                    [
+                        "Vault Release",
+                        doc_data["release_workflow"].get("vault_release_status", "N/A"),
+                    ],
+                    [
+                        "Pairing Dissolution",
+                        doc_data["release_workflow"].get(
+                            "pairing_dissolution_status", "N/A"
+                        ),
+                    ],
+                    [
+                        "Master Vault Sync",
+                        doc_data["release_workflow"].get(
+                            "master_vault_sync_status", "N/A"
+                        ),
+                    ],
+                    [
+                        "ULL Broadcast",
+                        doc_data["release_workflow"].get("ull_broadcast_status", "N/A"),
+                    ],
+                    [
+                        "Pairing Reinstatement",
+                        doc_data["release_workflow"].get(
+                            "pairing_reinstatement_status", "N/A"
+                        ),
+                    ],
                 ]
 
                 release_table = Table(release_data, colWidths=[3 * inch, 3.5 * inch])
@@ -1830,13 +2039,37 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
             if doc_data.get("release_codes"):
                 codes_data = [
                     ["Code Type", "Value"],
-                    ["Certificate Hash", doc_data["release_codes"].get("certificate_hash", "N/A")[:50] + "..."],
-                    ["Settlement Transaction ID", doc_data["release_codes"].get("settlement_transaction_id", "N/A")],
+                    [
+                        "Certificate Hash",
+                        doc_data["release_codes"].get("certificate_hash", "N/A")[:50]
+                        + "...",
+                    ],
+                    [
+                        "Settlement Transaction ID",
+                        doc_data["release_codes"].get(
+                            "settlement_transaction_id", "N/A"
+                        ),
+                    ],
                     ["Release ID", doc_data["release_codes"].get("release_id", "N/A")],
-                    ["Compliance Certificate", doc_data["release_codes"].get("compliance_certificate_number", "N/A")],
-                    ["PID Primary", doc_data["release_codes"].get("pid_primary", "N/A")],
-                    ["PID Secondary", doc_data["release_codes"].get("pid_secondary", "N/A")],
-                    ["Verification Hash", doc_data["release_codes"].get("verification_hash", "N/A")[:50] + "..."],
+                    [
+                        "Compliance Certificate",
+                        doc_data["release_codes"].get(
+                            "compliance_certificate_number", "N/A"
+                        ),
+                    ],
+                    [
+                        "PID Primary",
+                        doc_data["release_codes"].get("pid_primary", "N/A"),
+                    ],
+                    [
+                        "PID Secondary",
+                        doc_data["release_codes"].get("pid_secondary", "N/A"),
+                    ],
+                    [
+                        "Verification Hash",
+                        doc_data["release_codes"].get("verification_hash", "N/A")[:50]
+                        + "...",
+                    ],
                 ]
 
                 codes_table = Table(codes_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1876,10 +2109,25 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
 
             # Footer
             story.append(Paragraph("=" * 80, body_style))
-            story.append(Paragraph("This document is digitally signed and notarized.", small_style))
-            story.append(Paragraph(f"Generated: {self.timestamp.isoformat()}", small_style))
-            story.append(Paragraph("JPMorgan Chase Bank, N.A. - Treasury Operations", small_style))
-            story.append(Paragraph(f"Kore Collective Pty Ltd | Reg: {SOURCE_ACCOUNT['registration_number']}", small_style))
+            story.append(
+                Paragraph(
+                    "This document is digitally signed and notarized.", small_style
+                )
+            )
+            story.append(
+                Paragraph(f"Generated: {self.timestamp.isoformat()}", small_style)
+            )
+            story.append(
+                Paragraph(
+                    "JPMorgan Chase Bank, N.A. - Treasury Operations", small_style
+                )
+            )
+            story.append(
+                Paragraph(
+                    f"Kore Collective Pty Ltd | Reg: {SOURCE_ACCOUNT['registration_number']}",
+                    small_style,
+                )
+            )
             story.append(Paragraph("/ACK/REQUEST ACKNOWLEDGMENT", small_style))
 
             # Build PDF
@@ -1890,6 +2138,7 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         except Exception as e:
             logger.error(f"PDF generation failed: {e}")
             import traceback
+
             traceback.print_exc()
             return None
 
@@ -1901,7 +2150,9 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         logger.info("PHASE 14: KIP RESYNC & FINAL ULL SYNCHRONIZATION")
         logger.info("=" * 100)
 
-        resync_id = f"RESYNC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        resync_id = (
+            f"RESYNC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         kip_resync = {
             "resync_id": resync_id,
@@ -2020,11 +2271,21 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         logger.info(f"   Reference: {BENEFICIARY_ACCOUNT['reference']}")
         logger.info(f"   Escrow Address: {self.escrow_data['contract'].escrow_address}")
         logger.info(f"   Contract Hash: {self.escrow_data['contract'].contract_hash}")
-        logger.info(f"   KoreChain Anchor: {self.escrow_data['contract'].on_chain_anchor_hash}")
-        logger.info(f"   Treasury Hold ID: {self.escrow_data['treasury_hold']['hold_id']}")
-        logger.info(f"   Release Workflow ID: {self.release_workflow_result.release_id}")
-        logger.info(f"   Client Portal Reference: {self.escrow_data['portal_config']['client_portal_ref']}")
-        logger.info(f"   Audit Log ID: {self.escrow_data['audit_trail']['audit_log_id']}")
+        logger.info(
+            f"   KoreChain Anchor: {self.escrow_data['contract'].on_chain_anchor_hash}"
+        )
+        logger.info(
+            f"   Treasury Hold ID: {self.escrow_data['treasury_hold']['hold_id']}"
+        )
+        logger.info(
+            f"   Release Workflow ID: {self.release_workflow_result.release_id}"
+        )
+        logger.info(
+            f"   Client Portal Reference: {self.escrow_data['portal_config']['client_portal_ref']}"
+        )
+        logger.info(
+            f"   Audit Log ID: {self.escrow_data['audit_trail']['audit_log_id']}"
+        )
         logger.info(f"   Final Status: POSTED_AND_RELEASED")
         logger.info(f"   Funds Visible: True")
         logger.info(f"   Funds Spendable: True")

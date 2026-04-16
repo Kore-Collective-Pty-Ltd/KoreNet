@@ -157,6 +157,8 @@ def generate_lick_signature(payload, timestamp):
     ) or get_azure_key_vault_secret("KORE_LICK_HMAC_KEY")
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     if isinstance(lick_key, str) and lick_key.startswith("base64:"):
         lick_key = base64.b64decode(lick_key[7:]).decode()

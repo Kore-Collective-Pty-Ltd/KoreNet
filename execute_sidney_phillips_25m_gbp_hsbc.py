@@ -69,6 +69,8 @@ def generate_uetr() -> str:
 
 def generate_lick_signature(body: str, timestamp: str) -> str:
     secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     canonical = body + "\n" + timestamp
     signature = hmac.new(
         secret.encode(), canonical.encode(), hashlib.sha256
