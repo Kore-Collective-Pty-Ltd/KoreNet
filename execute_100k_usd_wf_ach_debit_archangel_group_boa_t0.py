@@ -892,17 +892,18 @@ def generate_nacha_ach_batch(
     )
 
     amount_cents = int(PAYMENT_AMOUNT * 100)
+    rdfi_routing = RECIPIENT["routing_number"]
     entry_detail = (
         "6"
         "27"
-        "02600959"
-        "0"
+        f"{rdfi_routing[:8]}"
+        f"{rdfi_routing[8]}"
         f"{RECIPIENT['account_number']:17}"
         f"{amount_cents:010d}"
         f"{'ARCHANGELGRP':15}"
         f"{'ARCHANGEL GROUP LLC':22}"
         "  "
-        "0"
+        "1"
         f"{ach_trace}"
     )
 
@@ -911,11 +912,12 @@ def generate_nacha_ach_batch(
     ]
     addenda = "7" "05" f"{ffc_info}" "0001" "0000001"
 
+    entry_hash = int(rdfi_routing[:8]) % 10**10
     batch_control = (
         "8"
         "225"
         "000001"
-        f"{'':10}"
+        f"{entry_hash:010d}"
         f"{amount_cents:012d}"
         f"{'0':012}"
         "1234567890"

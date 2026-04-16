@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,TXN-ACH-100K-CFG-20260416122221
+transaction_core,uetr,0378c3ef-021e-42d8-8496-5e1aabb67257
+transaction_core,trn,TRN20260416122224
+transaction_core,amount,"USD 100,000.00"
+transaction_core,beneficiary,"Indistry Media, Inc."
+transaction_core,beneficiary_account,202585403434
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20260416-94ABDB
+vault_evidence,settlement_tx_id,KESF-20260416-E93CAC09
+compliance,certificate,CC-20260416-94ABDB
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-ACH-04162621/9596-2429
+assurance,release_id,REL-20260416122224
+assurance,verification_hash,825a77c0fef00f341bd29072aaa126aa54c08e09a56e20cecc91fab5a8d9dae7

@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,TXN-ACH-100K-BOA-20260416122209
+transaction_core,uetr,4f6612a7-a29d-4f8c-875d-3ee1c4d42fe9
+transaction_core,trn,TRN20260416122211
+transaction_core,amount,"USD 100,000.00"
+transaction_core,beneficiary,"Archangel Group, LLC"
+transaction_core,beneficiary_account,291042311362
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20260416-0B5B70
+vault_evidence,settlement_tx_id,KESF-20260416-4E2950F4
+compliance,certificate,CC-20260416-0B5B70
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-ACH-04162609/CF7F-C87C
+assurance,release_id,REL-20260416122211
+assurance,verification_hash,fc16317bd791f2653be28e92bcc38d921e27c63c7dfe19870e7bb9e3d2d417be
