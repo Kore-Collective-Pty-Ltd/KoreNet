@@ -44,7 +44,7 @@ namespace Common.Fabric.Services
         private readonly ILogger<QuantumInfiniteOrchestrator> _logger;
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
-        private const int PARALLEL_CONCURRENCY = 30;
+        private const int PARALLEL_CONCURRENCY = 10;
 
         // Quantum Dimensions for infinite state management
         private static readonly QuantumDimension[] QuantumDimensions = new[]

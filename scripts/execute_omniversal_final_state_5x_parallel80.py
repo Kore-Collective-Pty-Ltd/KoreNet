@@ -53,7 +53,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 VERSION = "9.0.0-OMNIVERSAL-FINAL-STATE"
-PARALLEL_CONCURRENCY = 30
+PARALLEL_CONCURRENCY = 10
 EXECUTION_ROUNDS = 5
 
 # All Component Definitions

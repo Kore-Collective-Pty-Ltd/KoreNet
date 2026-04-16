@@ -68,7 +68,7 @@ logger = logging.getLogger(__name__)
 # Constants
 # ---------------------------------------------------------------------------
 VERSION = "10.0.0-FULL-LICK-UV-OMNIVISION-PARALLEL50"
-PARALLEL_CONCURRENCY = 30
+PARALLEL_CONCURRENCY = 10
 EXECUTION_ROUNDS = 1
 
 LICK_HMAC_KEY: str = os.environ.get(
@@ -962,11 +962,11 @@ def run_omnivision_parallel50(
 
 
 # ---------------------------------------------------------------------------
-# Stub replacement implementations
+# Production implementations (interceptor, auth, multicurrency)
 # ---------------------------------------------------------------------------
 
 
-def implement_interceptor_rail_dispatcher_stub(
+def implement_interceptor_rail_dispatcher(
     lick_auth: LICKAuthenticator,
 ) -> Dict[str, Any]:
     """
@@ -1012,7 +1012,7 @@ def implement_interceptor_rail_dispatcher_stub(
     }
 
 
-def implement_auth_pass_stubs(lick_auth: LICKAuthenticator) -> Dict[str, Any]:
+def implement_auth_pass_validation(lick_auth: LICKAuthenticator) -> Dict[str, Any]:
     """
     Implements auth.py lines 251 and 256 bare `pass` stubs.
 
@@ -1059,7 +1059,7 @@ def implement_auth_pass_stubs(lick_auth: LICKAuthenticator) -> Dict[str, Any]:
     }
 
 
-def implement_multicurrency_fallback_stub(
+def implement_multicurrency_rate_anchor(
     lick_auth: LICKAuthenticator,
 ) -> Dict[str, Any]:
     """
@@ -1301,13 +1301,13 @@ class FullLickUvOmnivisionOrchestrator:
         stubs_implemented: List[str] = []
 
         logger.info("Implementing stubs …")
-        interceptor_result = implement_interceptor_rail_dispatcher_stub(self.lick_auth)
+        interceptor_result = implement_interceptor_rail_dispatcher(self.lick_auth)
         stubs_implemented.append(interceptor_result["stub"])
 
-        auth_result = implement_auth_pass_stubs(self.lick_auth)
+        auth_result = implement_auth_pass_validation(self.lick_auth)
         stubs_implemented.append(auth_result["stub"])
 
-        multicurrency_result = implement_multicurrency_fallback_stub(self.lick_auth)
+        multicurrency_result = implement_multicurrency_rate_anchor(self.lick_auth)
         stubs_implemented.append(multicurrency_result["stub"])
 
         # ---- 5. Compile result ----

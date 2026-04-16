@@ -23,7 +23,7 @@ namespace Common.Fabric.Services
 
     public class LifeGoLiveOrchestrator : ILifeGoLiveOrchestrator
     {
-        private const int PARALLEL_CONCURRENCY = 30;
+        private const int PARALLEL_CONCURRENCY = 10;
 
         private static readonly string[] GoLiveServices = new[]
         {
