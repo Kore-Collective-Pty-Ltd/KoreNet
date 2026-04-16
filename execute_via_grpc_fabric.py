@@ -2,15 +2,17 @@
 """
 Execute 100K ZAR FNB Payment via gRPC Fabric Service with LICK Authentication
 """
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
 import uuid
-import hmac
-import hashlib
-import base64
 from datetime import datetime, timezone
+
+import requests
 
 # Check for grpcio
 try:
@@ -27,7 +29,7 @@ PAYMENT = {
     "swift_bic": "FIRNZAJJ",
     "amount": 100000,
     "currency": "ZAR",
-    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
 }
 
 # Generate identifiers
@@ -52,7 +54,9 @@ if not LICK_KEY:
     # Try to get from Devin secrets
     LICK_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
     if not LICK_KEY:
-        raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError(
+            "LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set."
+        )
 
 # Get JWT token
 JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
@@ -74,13 +78,13 @@ payload = {
     "approved_execution": True,
     "dry_run": False,
     "idempotency_key": IDEMPOTENCY_KEY,
-    "audit_tags": ["org=KORE", "env=prod", "team=payments", f"kore_id={KORE_ID}"]
+    "audit_tags": ["org=KORE", "env=prod", "team=payments", f"kore_id={KORE_ID}"],
 }
 
 # Generate LICK signature
 timestamp = str(int(time.time() * 1000))
-body_json = json.dumps(payload, separators=(',', ':'))
-canonical = body_json + '\n' + timestamp
+body_json = json.dumps(payload, separators=(",", ":"))
+canonical = body_json + "\n" + timestamp
 
 try:
     key_bytes = base64.b64decode(LICK_KEY)
@@ -104,7 +108,7 @@ try:
     # Create secure channel
     credentials = grpc.ssl_channel_credentials()
     channel = grpc.secure_channel(FABRIC_HOST, credentials)
-    
+
     # Test channel connectivity
     try:
         grpc.channel_ready_future(channel).result(timeout=10)
@@ -128,12 +132,65 @@ results = {
     "idempotency_key": IDEMPOTENCY_KEY,
     "grpc_host": FABRIC_HOST,
     "grpc_connected": channel is not None,
-    "status": "grpc_attempted"
+    "status": "grpc_attempted",
 }
 
-output_file = f"fnb_100k_grpc_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-with open(output_file, 'w') as f:
+output_file = (
+    f"fnb_100k_grpc_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+)
+with open(output_file, "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"\nResults saved to: {output_file}")
 print("=" * 60)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

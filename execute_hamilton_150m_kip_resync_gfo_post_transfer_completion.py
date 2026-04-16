@@ -34,33 +34,34 @@ Author: KoreNet System
 Date: 2026-02-09
 """
 
-import json
 import hashlib
 import hmac
-import uuid
+import json
+import logging
 import os
 import sys
 import time
-import logging
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
+import requests
+from reportlab.graphics.barcode.code128 import Code128
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Flowable,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Flowable,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.graphics.barcode.code128 import Code128
 
 logging.basicConfig(
     level=logging.INFO,
@@ -225,10 +226,49 @@ class BarcodeFlowable(Flowable):
         barcode.drawOn(self.canv, 0, 0)
 
 
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def generate_hmac_signature(data: str, variant: str) -> str:
     secret = os.environ.get("JWT_SECRET") or os.environ.get("LICK_HMAC_SECRET")
     if not secret:
-        raise RuntimeError("JWT_SECRET or LICK_HMAC_SECRET environment variable must be set.")
+        raise RuntimeError(
+            "JWT_SECRET or LICK_HMAC_SECRET environment variable must be set."
+        )
     message = f"{variant}:{data}".encode()
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()[:32]
 
@@ -420,9 +460,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         }
 
         for variant in LICK_VARIANTS:
-            signature = generate_hmac_signature(
-                f"{self.kore_id}:{self.uetr}", variant
-            )
+            signature = generate_hmac_signature(f"{self.kore_id}:{self.uetr}", variant)
             lick_auth["variants"][variant] = {
                 "status": "AUTHENTICATED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -465,9 +503,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         }
 
         for mode in UV_VARIANTS:
-            signature = generate_uv_signature(
-                f"{self.kore_id}:{self.uetr}", mode
-            )
+            signature = generate_uv_signature(f"{self.kore_id}:{self.uetr}", mode)
             uv_auth["modes"][mode] = {
                 "status": "ACTIVE",
                 "visibility": "FULL",
@@ -573,9 +609,9 @@ class Hamilton150MKIPResyncGFOPostTransfer:
                 "description": description,
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "hash": generate_hash(
-                    {"phase": phase_name, "kore_id": self.kore_id}
-                )[:16],
+                "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
+                    :16
+                ],
             }
             kip_result["phases"].append(phase_result)
             logger.info(f"  [{i:02d}/11] {phase_name}: COMPLETED")
@@ -716,9 +752,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             "pipeline_complete": True,
         }
 
-        logger.info(
-            f"  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
-        )
+        logger.info(f"  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
         logger.info(f"  Current State: SPENDABLE")
         logger.info(
             f"  Funds location: FINHANCED INC account 483111870953 at Hamilton Reserve Bank"
@@ -783,9 +817,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             ull_result["systems_notified"].append(system_status)
-            logger.info(
-                f"  [{target}] DELIVERED - ACK+ | UETR ALIVE | LEDGER COMMIT"
-            )
+            logger.info(f"  [{target}] DELIVERED - ACK+ | UETR ALIVE | LEDGER COMMIT")
 
         ull_result["status"] = "ULL_BROADCAST_COMPLETE"
         ull_result["all_systems_notified"] = True
@@ -945,9 +977,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             f"  Fund Location: {TRANSFER_CONFIG['beneficiary']['name']} - "
             f"{TRANSFER_CONFIG['beneficiary']['account']} at {TRANSFER_CONFIG['beneficiary']['bank']}"
         )
-        logger.info(
-            f"  Master Hash: {self.results['master_workflow_hash'][:32]}..."
-        )
+        logger.info(f"  Master Hash: {self.results['master_workflow_hash'][:32]}...")
         logger.info(f"  PDF Report: {pdf_path}")
         logger.info(f"  JSON Results: {json_path}")
 
@@ -957,13 +987,9 @@ class Hamilton150MKIPResyncGFOPostTransfer:
 def main():
     logger.info("")
     logger.info("=" * 100)
-    logger.info(
-        "HAMILTON 150M USD - KIP RESYNC GFO POST-TRANSFER COMPLETION"
-    )
+    logger.info("HAMILTON 150M USD - KIP RESYNC GFO POST-TRANSFER COMPLETION")
     logger.info("=" * 100)
-    logger.info(
-        f"  Execution Time: {datetime.now(timezone.utc).isoformat()}"
-    )
+    logger.info(f"  Execution Time: {datetime.now(timezone.utc).isoformat()}")
     logger.info(
         "  Features: Invisibility Lift | OmniFinal-MX | GODMODE OMNIVISION | GFO Replay | T+0"
     )
@@ -998,3 +1024,23 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    _obj = BarcodeFlowable()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

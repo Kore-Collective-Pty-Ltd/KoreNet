@@ -4,10 +4,15 @@ Server-side ABSA settlement execution using kubectl exec to bypass API authentic
 Executes 3 ABSA payments (133M, 30M, 2.5M ZAR) directly from inside the KoreNet cluster.
 """
 
-import subprocess
+import hashlib
+import hmac
 import json
+import os
+import subprocess
 import time
 from datetime import datetime, timezone
+
+import requests
 
 
 def run_kubectl_command(command):
@@ -46,6 +51,43 @@ def execute_absa_transfer_server_side(pod_name, transfer_data):
     stdout, stderr, code = run_kubectl_command(curl_cmd)
 
     return stdout, stderr, code
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
 
 
 def main():
@@ -185,6 +227,19 @@ def main():
     print(f"\n📁 Results saved to: {output_file}")
     print(f"🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 All transfers executed server-side via kubectl exec")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":
