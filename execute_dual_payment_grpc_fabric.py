@@ -28,6 +28,8 @@ from payments_pb2_grpc import PaymentsStub
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
 
 def generate_lick_signature(body_json, timestamp, hmac_secret):

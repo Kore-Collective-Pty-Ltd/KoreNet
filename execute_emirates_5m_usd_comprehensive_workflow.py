@@ -24,6 +24,8 @@ class Emirates5MWorkflow:
         self.api_base_url = "https://api.korenet.cloud"
         self.jwt_token = os.getenv("JWT_BEARER")
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         self.user_email = os.getenv("KORENET_USER_EMAIL", "system@korenet.cloud")
 
         if not self.jwt_token:
