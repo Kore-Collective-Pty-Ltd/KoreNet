@@ -119,14 +119,29 @@ public static class JwtManualValidator
                 throw new SecurityTokenException($"Invalid audience: '{aud}'");
         }
 
-        // Build ClaimsPrincipal from payload
+        // Build ClaimsPrincipal from payload — expand JSON array claims
+        // (e.g. "role": ["admin","user"]) into individual Claim objects
+        // so that User.IsInRole() and [Authorize(Roles=...)] work correctly.
         var claims = new List<Claim>();
         foreach (var prop in root.EnumerateObject())
         {
-            var value = prop.Value.ValueKind == JsonValueKind.String
-                ? prop.Value.GetString() ?? string.Empty
-                : prop.Value.GetRawText();
-            claims.Add(new Claim(prop.Name, value));
+            if (prop.Value.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in prop.Value.EnumerateArray())
+                {
+                    var itemValue = item.ValueKind == JsonValueKind.String
+                        ? item.GetString() ?? string.Empty
+                        : item.GetRawText();
+                    claims.Add(new Claim(prop.Name, itemValue));
+                }
+            }
+            else
+            {
+                var value = prop.Value.ValueKind == JsonValueKind.String
+                    ? prop.Value.GetString() ?? string.Empty
+                    : prop.Value.GetRawText();
+                claims.Add(new Claim(prop.Name, value));
+            }
         }
 
         var identity = new ClaimsIdentity(claims, "Bearer", "sub", "role");
