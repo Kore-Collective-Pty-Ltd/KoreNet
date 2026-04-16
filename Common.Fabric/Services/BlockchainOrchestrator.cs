@@ -31,7 +31,7 @@ public class BlockchainOrchestrator : IBlockchainOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<BlockchainOrchestrator> _logger;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     private static readonly string[] ChainIds = ["KORECHAIN-MAIN", "KORECHAIN-EVM", "KORECHAIN-COSMOS", "KORECHAIN-STELLAR", "KORECHAIN-RIPPLE"];
     private static readonly string[] LedgerIds = ["LEDGER-SETTLEMENTS", "LEDGER-NOSTRO", "LEDGER-RAILS", "LEDGER-TREASURY", "LEDGER-SOVEREIGN"];

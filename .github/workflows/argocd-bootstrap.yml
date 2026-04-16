@@ -40,6 +40,22 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Install ArgoCD CLI
+        env:
+          ARGOCD_VERSION: ${{ github.event.inputs.argocd_version || 'v2.13.3' }}
+        run: |
+          curl -sSL -o /usr/local/bin/argocd \
+            "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
+          chmod +x /usr/local/bin/argocd
+          argocd version --client || echo "WARNING: ArgoCD CLI install verification failed"
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          kubelogin-version: 'latest'
+
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -61,13 +77,6 @@ jobs:
         with:
           resource-group: ${{ env.RESOURCE_GROUP }}
           cluster-name: ${{ github.event.inputs.cluster_target || 'akskoreneet' }}
-
-      - name: Install kubelogin
-        uses: azure/use-kubelogin@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          kubelogin-version: 'latest'
 
       - name: Convert kubeconfig for non-interactive login
         run: |
@@ -132,15 +141,6 @@ jobs:
             | kubectl apply -f -
             echo "Repository credentials configured for Kore-Collective-Pty-Ltd org."
           fi
-
-      - name: Install ArgoCD CLI
-        env:
-          ARGOCD_VERSION: ${{ github.event.inputs.argocd_version || 'v2.13.3' }}
-        run: |
-          curl -sSL -o argocd \
-            "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
-          chmod +x argocd
-          sudo mv argocd /usr/local/bin/
 
       - name: Register remote AKS clusters with ArgoCD
         env:

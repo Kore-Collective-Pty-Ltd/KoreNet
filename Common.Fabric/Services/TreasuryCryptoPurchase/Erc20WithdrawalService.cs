@@ -20,7 +20,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 {
     public class Erc20WithdrawalService : IErc20WithdrawalService
     {
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly ILogger<Erc20WithdrawalService> _logger;
         private readonly IAuditTrail _auditTrail;

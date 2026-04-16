@@ -85,7 +85,7 @@ namespace Common.Fabric.Services
 
     public class KORSOrchestrator : IKORSOrchestrator
     {
-        private const int PARALLEL_CONCURRENCY = 30;
+        private const int PARALLEL_CONCURRENCY = 10;
 
         private static readonly string[] RoutingNodes = new[]
         {

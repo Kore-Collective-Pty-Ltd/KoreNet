@@ -52,7 +52,7 @@ public class GlobalNostroOrchestrator : IGlobalNostroOrchestrator
 {
     private readonly ILogger<GlobalNostroOrchestrator> _logger;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     private static readonly string[] CorrespondentBankSwiftCodes = new[]
@@ -227,7 +227,7 @@ public class GlobalNostroOrchestrator : IGlobalNostroOrchestrator
         }
 
 
-        return new GlobalNostroOrchestrationResult(orchId, reconciled, topUps, true, DateTime.UtcNow);
+        return new GlobalNostroOrchestrationResult(orchId, reconciled, topUps, false, DateTime.UtcNow);
     }
 
     // ======================================================
