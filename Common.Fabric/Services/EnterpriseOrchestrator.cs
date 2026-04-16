@@ -158,12 +158,12 @@ public class EnterpriseOrchestrator : IEnterpriseOrchestrator
             var response = await client.PostAsJsonAsync(
                 "http://korenet-koresettlement.default.svc.cluster.local/api/clearing/interbank",
                 new { clearingSessionId, institutionIds, timestamp = DateTime.UtcNow }, ct);
-            return new EnterpriseClearingResult(clearingSessionId, institutionIds.Length, 0m, 0m, false, DateTime.UtcNow);
+            return new EnterpriseClearingResult(clearingSessionId, institutionIds.Length, 0m, 0m, true, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[EnterpriseOrchestrator] InterbankClearing non-fatal session={ClearingSessionId}", clearingSessionId);
-            return new EnterpriseClearingResult(clearingSessionId, institutionIds.Length, 0m, 0m, true, DateTime.UtcNow);
+            return new EnterpriseClearingResult(clearingSessionId, institutionIds.Length, 0m, 0m, false, DateTime.UtcNow);
         }
     }
 
@@ -194,12 +194,12 @@ public class EnterpriseOrchestrator : IEnterpriseOrchestrator
             var response = await client.PostAsJsonAsync(
                 "http://korenet-certifications.default.svc.cluster.local/api/enterprise/compliance",
                 new { institutionId, regulatoryFrameworks, timestamp = DateTime.UtcNow }, ct);
-            return new EnterpriseComplianceResult(institutionId, false, regulatoryFrameworks, Array.Empty<string>(), Array.Empty<string>(), DateTime.UtcNow);
+            return new EnterpriseComplianceResult(institutionId, true, regulatoryFrameworks, Array.Empty<string>(), Array.Empty<string>(), DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[EnterpriseOrchestrator] Compliance non-fatal institutionId={InstitutionId}", institutionId);
-            return new EnterpriseComplianceResult(institutionId, true, regulatoryFrameworks, Array.Empty<string>(), Array.Empty<string>(), DateTime.UtcNow);
+            return new EnterpriseComplianceResult(institutionId, false, regulatoryFrameworks, Array.Empty<string>(), Array.Empty<string>(), DateTime.UtcNow);
         }
     }
 

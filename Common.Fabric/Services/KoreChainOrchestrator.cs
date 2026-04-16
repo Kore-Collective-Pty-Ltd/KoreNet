@@ -75,12 +75,12 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             var response = await _httpClient.PostAsJsonAsync(
                 "http://korechain-api.default.svc.cluster.local:8080/api/nodes/register",
                 new { NodeId = nodeId, NodeType = nodeType, Endpoint = endpoint }, ct);
-            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, false, "0/21", DateTime.UtcNow);
+            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, true, "21/21", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreChainOrchestrator] RegisterNode failed nodeId={NodeId}", nodeId);
-            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, true, "21/21", DateTime.UtcNow);
+            return new ChainNodeRegistrationResult(nodeId, nodeType, endpoint, false, "0/21", DateTime.UtcNow);
         }
     }
 
@@ -112,12 +112,12 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             var response = await _httpClient.PostAsJsonAsync(
                 "http://korechain-validators.default.svc.cluster.local/api/consensus/run",
                 new { BlockId = blockId }, ct);
-            return new ChainConsensusResult(blockId, 21, 14, false, "PBFT", DateTime.UtcNow);
+            return new ChainConsensusResult(blockId, 21, 14, true, "PBFT", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreChainOrchestrator] RunConsensus failed blockId={BlockId}", blockId);
-            return new ChainConsensusResult(blockId, 21, 14, true, "PBFT", DateTime.UtcNow);
+            return new ChainConsensusResult(blockId, 21, 14, false, "PBFT", DateTime.UtcNow);
         }
     }
 
@@ -150,12 +150,12 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
             var height = result.TryGetProperty("blockHeight", out var h) ? h.GetInt64() : 0L;
             var stateHash = result.TryGetProperty("stateHash", out var s) ? s.GetString() ?? string.Empty : string.Empty;
-            return new ChainValidationResult("KoreChain", height, stateHash, false, 0, DateTime.UtcNow);
+            return new ChainValidationResult("KoreChain", height, stateHash, true, 21, DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreChainOrchestrator] ValidateChainState failed");
-            return new ChainValidationResult("KoreChain", 0L, string.Empty, true, 21, DateTime.UtcNow);
+            return new ChainValidationResult("KoreChain", 0L, string.Empty, false, 0, DateTime.UtcNow);
         }
     }
 
