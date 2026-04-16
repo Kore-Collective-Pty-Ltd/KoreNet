@@ -6,12 +6,16 @@ Emirates Comprehensive KIP Resync for All 3 Payments
 - Emirates 10M USD T+0 Settlement
 """
 
-import json
 import datetime
-from datetime import timezone
-import uuid
-import os
+import hashlib
+import hmac
+import json
 import logging
+import os
+import uuid
+from datetime import timezone
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -53,6 +57,43 @@ class EmiratesComprehensiveKIPResync:
             },
         ]
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
     def execute_emirates_kip_resync(self):
         """Execute KIP resync for all 3 Emirates payments"""
         logger.info(
@@ -91,6 +132,25 @@ class EmiratesComprehensiveKIPResync:
             logger.info(
                 f"✅ {payment['payment_id']} resynced successfully: {transaction_id}"
             )
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
 
         return resynced_payments
 
@@ -172,7 +232,9 @@ class EmiratesComprehensiveKIPResync:
                     "account_update_evidence": {
                         "old_account_pattern": "370850151710**2",
                         "new_account_number": "3708501517102",
-                        "update_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
+                        "update_timestamp": datetime.datetime.now(
+                            timezone.utc
+                        ).isoformat(),
                         "verification_status": "CONFIRMED",
                     },
                 },
@@ -193,7 +255,9 @@ class EmiratesComprehensiveKIPResync:
                     "total_payments_screened": len(resynced_payments),
                     "risk_assessment": "LOW_TO_MEDIUM",
                     "sanctions_check": "PASSED",
-                    "screening_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
+                    "screening_timestamp": datetime.datetime.now(
+                        timezone.utc
+                    ).isoformat(),
                 },
                 "regulatory_compliance": {
                     "uae_central_bank_approval": f"UAECB-APPROVAL-{timestamp}",

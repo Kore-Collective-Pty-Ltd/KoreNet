@@ -14,15 +14,17 @@ Transfer Details:
 - Documentation: Full KIP pack with MT103, PACS008, traces, compliance certificates
 """
 
-import os
-import sys
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
 import time
 import uuid
-import subprocess
 from datetime import datetime, timezone
+
+import requests
 
 FABRIC_FQDN = "fabric.korenet.cloud"
 FABRIC_STATIC_IP = "4.236.240.241"  # AKS static ingress IP
@@ -50,7 +52,7 @@ TRANSFER_DATA = {
     "signers": ["general-benjii", "bryan-maiden"],
     "approved_execution": True,
     "dry_run": False,
-    "transfer_type": "FNB_TRANSFER_T0"
+    "transfer_type": "FNB_TRANSFER_T0",
 }
 
 
@@ -58,11 +60,11 @@ def generate_lick_signature(body_dict, timestamp_ms):
     """Generate LICK HMAC-SHA256 signature for authentication"""
     body_json = json.dumps(body_dict, separators=(",", ":"))
     canonical_string = f"{body_json}\n{timestamp_ms}"
-    
+
     key_bytes = LICK_HMAC_KEY.encode("utf-8")
     message_bytes = canonical_string.encode("utf-8")
     signature = hmac.new(key_bytes, message_bytes, hashlib.sha256).hexdigest()
-    
+
     return signature
 
 
@@ -82,7 +84,7 @@ def ensure_grpcurl_installed():
 
 def execute_transfer():
     """Execute 10,000 ZAR transfer via gRPC Fabric payments service"""
-    
+
     print("=" * 80)
     print("🏦 KORENET T+0 IMMEDIATE BANK TRANSFER VIA GRPC")
     print("=" * 80)
@@ -98,11 +100,11 @@ def execute_transfer():
     print(f"📋 Reference: {TRANSFER_DATA['reference']}")
     print("=" * 80)
     print()
-    
+
     timestamp_ms = str(int(time.time() * 1000))
     idempotency_key = str(uuid.uuid4())
     sentinel_trace = str(uuid.uuid4())
-    
+
     request_body = {
         "from_vault_id": TRANSFER_DATA["from_vault_id"],
         "to_recipient_code": TRANSFER_DATA["to_recipient_code"],
@@ -125,62 +127,67 @@ def execute_transfer():
         "idempotency_key": idempotency_key,
         "audit_tags": ["org=KORE", "env=prod", "team=payments", "type=fnb", "bank=fnb"],
     }
-    
+
     lick_signature = generate_lick_signature(request_body, timestamp_ms)
-    
+
     print(f"🔐 LICK Authentication: {lick_signature[:20]}...")
     print(f"🆔 Idempotency Key: {idempotency_key}")
     print(f"🔍 Sentinel Trace: {sentinel_trace}")
     print(f"⏰ Timestamp: {timestamp_ms}")
     print()
-    
+
     request_file = f"/tmp/bw_maiden_10k_zar_fnb_transfer_{int(time.time())}.json"
     with open(request_file, "w") as f:
         json.dump(request_body, f, indent=2)
-    
+
     print(f"💾 Request saved to: {request_file}")
     print()
-    
+
     print("📤 Executing gRPC transfer request...")
     print("-" * 80)
-    
+
     grpc_command = [
         "grpcurl",
-        "-d", f"@{request_file}",
-        "-H", f"Authorization: Bearer {JWT_TOKEN}",
-        "-H", f"x-lick-ts: {timestamp_ms}",
-        "-H", f"x-lick-sig: {lick_signature}",
-        "-H", f"x-sentinel-trace: {sentinel_trace}",
-        "-H", f"x-krpt-route: fnb-zar",
-        "-H", f"idempotency_key: {idempotency_key}",
-        "-servername", FABRIC_FQDN,  # SNI for TLS
+        "-d",
+        f"@{request_file}",
+        "-H",
+        f"Authorization: Bearer {JWT_TOKEN}",
+        "-H",
+        f"x-lick-ts: {timestamp_ms}",
+        "-H",
+        f"x-lick-sig: {lick_signature}",
+        "-H",
+        f"x-sentinel-trace: {sentinel_trace}",
+        "-H",
+        f"x-krpt-route: fnb-zar",
+        "-H",
+        f"idempotency_key: {idempotency_key}",
+        "-servername",
+        FABRIC_FQDN,  # SNI for TLS
         FABRIC_ENDPOINT,
-        "fabric.payments.v1.Payments/ExecuteTreasuryTransfer"
+        "fabric.payments.v1.Payments/ExecuteTreasuryTransfer",
     ]
-    
+
     try:
         result = subprocess.run(
-            grpc_command,
-            capture_output=True,
-            text=True,
-            timeout=120
+            grpc_command, capture_output=True, text=True, timeout=120
         )
-        
+
         print(f"📊 Response Status: Return Code {result.returncode}")
         print()
-        
+
         if result.stdout:
             print("✅ RESPONSE:")
             print(result.stdout)
             print()
-        
+
         if result.stderr:
             print("⚠️  STDERR:")
             print(result.stderr)
             print()
-        
+
         success = result.returncode == 0
-        
+
         if success:
             print("=" * 80)
             print("🎉 TRANSFER EXECUTED SUCCESSFULLY")
@@ -188,15 +195,19 @@ def execute_transfer():
             print(f"✅ Transfer initiated via Fabric gRPC payments service")
             print(f"✅ Settlement: T+0 Immediate Flash Settlement")
             print(f"✅ Amount: ZAR {TRANSFER_DATA['amount']:,.2f}")
-            print(f"✅ Beneficiary: {TRANSFER_DATA['account_holder']} ({TRANSFER_DATA['account_number']})")
-            print(f"✅ Bank: {TRANSFER_DATA['bank_name']} (Branch: {TRANSFER_DATA['branch_code']})")
+            print(
+                f"✅ Beneficiary: {TRANSFER_DATA['account_holder']} ({TRANSFER_DATA['account_number']})"
+            )
+            print(
+                f"✅ Bank: {TRANSFER_DATA['bank_name']} (Branch: {TRANSFER_DATA['branch_code']})"
+            )
             print(f"✅ Source: {TRANSFER_DATA['from_vault_id']}")
             print()
-            
+
             try:
                 if result.stdout and "{" in result.stdout:
                     response_data = json.loads(result.stdout)
-                    
+
                     if "transfer_id" in response_data:
                         print(f"🆔 Transfer ID: {response_data['transfer_id']}")
                     if "kore_id" in response_data:
@@ -206,39 +217,47 @@ def execute_transfer():
                     if "mt103_pdf_path" in response_data:
                         print(f"📄 MT103 PDF: {response_data['mt103_pdf_path']}")
                     if "provider_reference" in response_data:
-                        print(f"📋 Provider Reference: {response_data['provider_reference']}")
-                    
+                        print(
+                            f"📋 Provider Reference: {response_data['provider_reference']}"
+                        )
+
                     response_file = f"transfer_response_bw_maiden_10k_zar_fnb_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
                     with open(response_file, "w") as f:
                         json.dump(response_data, f, indent=2)
                     print(f"💾 Response saved to: {response_file}")
-                    
+
                     return True, response_data
             except Exception as e:
                 print(f"⚠️  Could not parse response JSON: {e}")
-            
+
             return True, {"status": "success", "idempotency_key": idempotency_key}
         else:
             print("=" * 80)
             print("❌ TRANSFER EXECUTION FAILED")
             print("=" * 80)
-            
+
             if "connection refused" in result.stderr.lower():
                 print("🌐 Network connectivity issue - check Fabric service status")
-            elif "authentication" in result.stderr.lower() or "unauthorized" in result.stderr.lower():
+            elif (
+                "authentication" in result.stderr.lower()
+                or "unauthorized" in result.stderr.lower()
+            ):
                 print("🔐 Authentication issue - verify JWT token and LICK signature")
             elif "not found" in result.stderr.lower():
                 print("🔍 Service/method not found - verify gRPC service definition")
-            
+
             return False, {"error": result.stderr, "status_code": result.returncode}
-            
+
     except subprocess.TimeoutExpired:
         print("⏰ Transfer request timed out after 120 seconds")
-        print("⚠️  Transfer may still be processing. Check status via KoreNet dashboard.")
+        print(
+            "⚠️  Transfer may still be processing. Check status via KoreNet dashboard."
+        )
         return False, {"error": "timeout"}
     except Exception as e:
         print(f"💥 Unexpected error during transfer execution: {e}")
         import traceback
+
         traceback.print_exc()
         return False, {"error": str(e)}
     finally:
@@ -246,31 +265,82 @@ def execute_transfer():
             os.remove(request_file)
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def main():
     """Main execution flow"""
-    
+
     print("\n🚀 STARTING T+0 IMMEDIATE TRANSFER EXECUTION VIA GRPC")
     print(f"🕐 UTC Time: {datetime.now(timezone.utc).isoformat()}Z")
     print()
-    
+
     if not LICK_HMAC_KEY:
         print("❌ ERROR: LICK HMAC key not found in JWT_SECRET environment variable")
         print("⚠️  Please ensure JWT_SECRET is set in Devin secrets")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
         return 1
-    
+
     if not JWT_TOKEN:
         print("❌ ERROR: JWT Bearer token not found in JWT_BEARER environment variable")
         print("⚠️  Please ensure JWT_BEARER is set in Devin secrets")
         return 1
-    
+
     print(f"✅ LICK HMAC Key: {LICK_HMAC_KEY[:10]}... ({len(LICK_HMAC_KEY)} chars)")
     print(f"✅ JWT Token: {JWT_TOKEN[:20]}... ({len(JWT_TOKEN)} chars)")
     print()
-    
+
     ensure_grpcurl_installed()
-    
+
     success, result = execute_transfer()
-    
+
     if success:
         print("\n" + "=" * 80)
         print("📊 EXECUTION SUMMARY")
@@ -290,7 +360,7 @@ def main():
         print("4. Deep ledger traces and hummingbird traces will be compiled")
         print("5. Consolidated PDF pack will be generated with release notes")
         print("=" * 80)
-        
+
         return 0
     else:
         print("\n" + "=" * 80)

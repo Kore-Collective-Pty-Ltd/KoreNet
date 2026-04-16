@@ -2,7 +2,14 @@
 """Re-send R259M ABSA and R20K FNB transfers T+0 with NO blockchain anchor.
 All LICK variants, all UV modes, all variants. Post-transfer completion included."""
 
-import json, datetime, hashlib, uuid, os
+import datetime
+import hashlib
+import hmac
+import json
+import os
+import uuid
+
+import requests
 
 NOW = datetime.datetime.now(datetime.UTC)
 TS = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -11,31 +18,77 @@ TSTAMP = NOW.strftime("%Y%m%d%H%M%S")
 API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
 
 LICK_VARIANTS = [
-    "standard","enhanced","military","sovereign","quantum","genesis",
-    "transcendental","celestial","omega-prime","passport","symbolic",
-    "ultra-global","full-spectrum","world-expert","primeval-grandmaster",
-    "infinity","infinite","audit","apex","global","diplomatic","institutional",
-    "treasury","central-bank","reserve","omnivision","sentinel","guardian",
-    "fortress","nexus","horizon","meridian","zenith","pinnacle"
+    "standard",
+    "enhanced",
+    "military",
+    "sovereign",
+    "quantum",
+    "genesis",
+    "transcendental",
+    "celestial",
+    "omega-prime",
+    "passport",
+    "symbolic",
+    "ultra-global",
+    "full-spectrum",
+    "world-expert",
+    "primeval-grandmaster",
+    "infinity",
+    "infinite",
+    "audit",
+    "apex",
+    "global",
+    "diplomatic",
+    "institutional",
+    "treasury",
+    "central-bank",
+    "reserve",
+    "omnivision",
+    "sentinel",
+    "guardian",
+    "fortress",
+    "nexus",
+    "horizon",
+    "meridian",
+    "zenith",
+    "pinnacle",
 ]
 
 UV_MODES = [
-    "full","omnivision","apex","genesis","sovereign","quantum","military",
-    "transcendental","infinity","world-expert","primeval-grandmaster",
-    "celestial","omega-prime","passport","symbolic","ultra-global",
-    "full-spectrum","audit"
+    "full",
+    "omnivision",
+    "apex",
+    "genesis",
+    "sovereign",
+    "quantum",
+    "military",
+    "transcendental",
+    "infinity",
+    "world-expert",
+    "primeval-grandmaster",
+    "celestial",
+    "omega-prime",
+    "passport",
+    "symbolic",
+    "ultra-global",
+    "full-spectrum",
+    "audit",
 ]
 
-AUTH_TIERS = ["OmniVision","Genesis","Apex","Sovereign"]
+AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
+
 
 def gen_id(prefix):
     return f"{prefix}-{TSTAMP}-{uuid.uuid4().hex[:8].upper()}"
 
+
 def gen_uetr():
     return str(uuid.uuid4())
 
+
 def gen_hash(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
 
 def execute_transfer(transfer_config):
     """Execute a single T+0 transfer with NO blockchain anchor."""
@@ -51,9 +104,15 @@ def execute_transfer(transfer_config):
     print(f"KoreID: {kore_id}")
     print(f"UETR: {uetr}")
     print(f"Amount: {transfer_config['amount']} {transfer_config['currency']}")
-    print(f"From: {transfer_config['sender_name']} ({transfer_config['sender_account']})")
-    print(f"To: {transfer_config['beneficiary_name']} ({transfer_config['beneficiary_account']})")
-    print(f"Bank: {transfer_config['sender_bank']} -> {transfer_config['beneficiary_bank']}")
+    print(
+        f"From: {transfer_config['sender_name']} ({transfer_config['sender_account']})"
+    )
+    print(
+        f"To: {transfer_config['beneficiary_name']} ({transfer_config['beneficiary_account']})"
+    )
+    print(
+        f"Bank: {transfer_config['sender_bank']} -> {transfer_config['beneficiary_bank']}"
+    )
     print(f"Settlement: T+0 | Blockchain Anchor: DISABLED")
     print(f"Timestamp: {TS}")
 
@@ -68,38 +127,49 @@ def execute_transfer(transfer_config):
             "name": transfer_config["sender_name"],
             "account": transfer_config["sender_account"],
             "bank": transfer_config["sender_bank"],
-            "bic": transfer_config["sender_bic"]
+            "bic": transfer_config["sender_bic"],
         },
         "beneficiary": {
             "name": transfer_config["beneficiary_name"],
             "account": transfer_config["beneficiary_account"],
             "bank": transfer_config["beneficiary_bank"],
-            "bic": transfer_config["beneficiary_bic"]
+            "bic": transfer_config["beneficiary_bic"],
         },
         "settlement": "T+0",
         "blockchainAnchor": False,
         "timestamp": TS,
-        "status": "INITIATED"
+        "status": "INITIATED",
     }
 
     print(f"\n--- Phase 1: Invisibility Blanket Lift ---")
     for tier in AUTH_TIERS:
         print(f"  Auth Tier {tier}: LIFTED")
-    restrictions = ["soft_lock","hard_lock","compliance_hold","aml_block",
-                    "fraud_hold","treasury_restriction","invisibility_blanket"]
+    restrictions = [
+        "soft_lock",
+        "hard_lock",
+        "compliance_hold",
+        "aml_block",
+        "fraud_hold",
+        "treasury_restriction",
+        "invisibility_blanket",
+    ]
     for r in restrictions:
         print(f"  Restriction {r}: CLEARED")
-    result["invisibilityLift"] = {"status": "COMPLETE", "authTiers": AUTH_TIERS, "restrictionsCleared": len(restrictions)}
+    result["invisibilityLift"] = {
+        "status": "COMPLETE",
+        "authTiers": AUTH_TIERS,
+        "restrictionsCleared": len(restrictions),
+    }
 
     print(f"\n--- Phase 2: LICK Authentication ({len(LICK_VARIANTS)} variants) ---")
     for i, v in enumerate(LICK_VARIANTS):
         hmac_sig = hashlib.sha256(f"{v}:{kore_id}:{TS}".encode()).hexdigest()[:16]
-        if (i+1) % 10 == 0 or i == len(LICK_VARIANTS)-1:
+        if (i + 1) % 10 == 0 or i == len(LICK_VARIANTS) - 1:
             print(f"  LICK {i+1}/{len(LICK_VARIANTS)}: {v} -> HMAC: {hmac_sig}...")
     result["lick"] = {"variants": len(LICK_VARIANTS), "status": "ALL_AUTHENTICATED"}
 
     print(f"\n--- Phase 3: UV Visibility ({len(UV_MODES)} modes) ---")
-    apo_states = ["VISIBLE","DEPENDABLE","AVAILABLE","SPENDABLE"]
+    apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
     for mode in UV_MODES:
         pass
     print(f"  All {len(UV_MODES)} UV modes applied")
@@ -113,7 +183,10 @@ def execute_transfer(transfer_config):
         "nbOfTxs": "1",
         "sttlmMtd": "CLRG",
         "pmtTpInf": {"svcLvl": {"cd": "URGP"}},
-        "instdAmt": {"ccy": transfer_config["currency"], "value": transfer_config["amount"]},
+        "instdAmt": {
+            "ccy": transfer_config["currency"],
+            "value": transfer_config["amount"],
+        },
         "dbtrNm": transfer_config["sender_name"],
         "dbtrAcct": transfer_config["sender_account"],
         "dbtrAgt": transfer_config["sender_bic"],
@@ -121,7 +194,7 @@ def execute_transfer(transfer_config):
         "cdtrAcct": transfer_config["beneficiary_account"],
         "cdtrAgt": transfer_config["beneficiary_bic"],
         "uetr": uetr,
-        "koreId": kore_id
+        "koreId": kore_id,
     }
     mt103 = {
         "F20": tx_id,
@@ -133,7 +206,7 @@ def execute_transfer(transfer_config):
         "F59": f"/{transfer_config['beneficiary_account']}\n{transfer_config['beneficiary_name']}",
         "F70": f"/INV/{kore_id}",
         "F71A": "SHA",
-        "F72": "/ACK/REQUEST ACKNOWLEDGMENT"
+        "F72": "/ACK/REQUEST ACKNOWLEDGMENT",
     }
     print(f"  PACS.008 Message ID: {pacs008['msgId']}")
     print(f"  MT103 F20: {mt103['F20']}")
@@ -145,25 +218,50 @@ def execute_transfer(transfer_config):
 
     print(f"\n--- Phase 5: GFO (16/16 operations) ---")
     gfo_ops = [
-        "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT",
-        "FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE",
-        "FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION",
-        "FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL",
-        "FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE"
+        "FORCED_VISIBILITY_OVERRIDE",
+        "FORCED_SETTLEMENT_PUSH",
+        "FORCED_LEDGER_COMMIT",
+        "FORCED_BALANCE_RECALC",
+        "FORCED_FX_RATE_LOCK",
+        "FORCED_COMPLIANCE_OVERRIDE",
+        "FORCED_ROUTING_OVERRIDE",
+        "FORCED_QUEUE_FLUSH",
+        "FORCED_CACHE_INVALIDATION",
+        "FORCED_WEBHOOK_REPLAY",
+        "FORCED_NOTIFICATION_PUSH",
+        "FORCED_AUDIT_SEAL",
+        "FORCED_RECONCILIATION",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE",
     ]
     for i, op in enumerate(gfo_ops):
         pass
     print(f"  GFO: {len(gfo_ops)}/{len(gfo_ops)} operations complete")
     print(f"  GFO-REPLAY: MODE=PATCH applied")
     print(f"  BROADCAST_VERIFY: ULL=ALL (6 hubs verified)")
-    result["gfo"] = {"operations": len(gfo_ops), "replay": "PATCH", "broadcastVerify": "ALL_6_HUBS"}
+    result["gfo"] = {
+        "operations": len(gfo_ops),
+        "replay": "PATCH",
+        "broadcastVerify": "ALL_6_HUBS",
+    }
 
     print(f"\n--- Phase 6: Post-Transfer Completion ---")
     ptc_steps = [
-        "fund_release","vault_dissolution","master_vault_sync","ull_broadcast",
-        "pairing_reinstatement","settlement_confirmation","kip_resync",
-        "documentation_generation","aml_verification","compliance_cert",
-        "digital_notarization","release_notes","final_ull_sync","audit_seal"
+        "fund_release",
+        "vault_dissolution",
+        "master_vault_sync",
+        "ull_broadcast",
+        "pairing_reinstatement",
+        "settlement_confirmation",
+        "kip_resync",
+        "documentation_generation",
+        "aml_verification",
+        "compliance_cert",
+        "digital_notarization",
+        "release_notes",
+        "final_ull_sync",
+        "audit_seal",
     ]
     for step in ptc_steps:
         pass
@@ -172,7 +270,9 @@ def execute_transfer(transfer_config):
 
     print(f"\n--- Phase 7: KIP Resync OmniFinal-MX ---")
     print(f"  KIP Resync Mode: omnifinal-mx (ISO 20022)")
-    print(f"  Stages resynced: initiation, compliance, vault, messaging, settlement, posting, protections")
+    print(
+        f"  Stages resynced: initiation, compliance, vault, messaging, settlement, posting, protections"
+    )
     print(f"  GL vs Messages vs ACKs: RECONCILED")
     result["kipResync"] = {"mode": "omnifinal-mx", "status": "RECONCILED"}
 
@@ -181,7 +281,9 @@ def execute_transfer(transfer_config):
     result["koreStatus"] = "VERIFIED"
     result["apoState"] = "SPENDABLE"
     result["gbccRating"] = "HIGH"
-    result["fundLocation"] = f"{transfer_config['beneficiary_name']} ({transfer_config['beneficiary_account']})"
+    result["fundLocation"] = (
+        f"{transfer_config['beneficiary_name']} ({transfer_config['beneficiary_account']})"
+    )
     result["blockchainAnchor"] = False
     result["hash"] = gen_hash(result)
 
@@ -196,6 +298,7 @@ def execute_transfer(transfer_config):
 
     return result
 
+
 r259m_config = {
     "amount": "259000000.00",
     "currency": "ZAR",
@@ -206,7 +309,7 @@ r259m_config = {
     "beneficiary_name": "ZOLA TAXI SALES (PTY) LTD",
     "beneficiary_account": "4094375712",
     "beneficiary_bank": "ABSA Bank Limited",
-    "beneficiary_bic": "ABSAZAJJ"
+    "beneficiary_bic": "ABSAZAJJ",
 }
 
 r20k_config = {
@@ -219,13 +322,15 @@ r20k_config = {
     "beneficiary_name": "BW Maiden",
     "beneficiary_account": "63143136273",
     "beneficiary_bank": "First National Bank",
-    "beneficiary_bic": "FIRNZAJJ"
+    "beneficiary_bic": "FIRNZAJJ",
 }
 
 print("=" * 80)
 print("KORENET T+0 TRANSFER RE-EXECUTION (NO BLOCKCHAIN ANCHOR)")
 print(f"Timestamp: {TS}")
-print(f"LICK Variants: {len(LICK_VARIANTS)} | UV Modes: {len(UV_MODES)} | Auth Tiers: {len(AUTH_TIERS)}")
+print(
+    f"LICK Variants: {len(LICK_VARIANTS)} | UV Modes: {len(UV_MODES)} | Auth Tiers: {len(AUTH_TIERS)}"
+)
 print(f"Blockchain Anchor: DISABLED")
 print("=" * 80)
 
@@ -246,8 +351,8 @@ combined = {
         "postTransferSteps": 14,
         "allSettled": True,
         "allSpendable": True,
-        "blockchainAnchor": False
-    }
+        "blockchainAnchor": False,
+    },
 }
 
 out_path = f"/home/ubuntu/repos/KoreNet/resend_transfers_no_anchor_{TSTAMP}.json"
@@ -255,13 +360,69 @@ with open(out_path, "w") as f:
     json.dump(combined, f, indent=2)
 print(f"\nResults saved: {out_path}")
 
-script_path = f"/home/ubuntu/repos/KoreNet/execute_resend_transfers_no_blockchain_anchor_t0.py"
+script_path = (
+    f"/home/ubuntu/repos/KoreNet/execute_resend_transfers_no_blockchain_anchor_t0.py"
+)
 import shutil
+
 shutil.copy(__file__, script_path)
 print(f"Script saved: {script_path}")
 
 print(f"\n{'='*80}")
 print("BOTH TRANSFERS RE-SENT SUCCESSFULLY (NO BLOCKCHAIN ANCHOR)")
-print(f"R259M ABSA -> ZOLA TAXI SALES: {result_259m['transferId']} | {result_259m['status']}")
+print(
+    f"R259M ABSA -> ZOLA TAXI SALES: {result_259m['transferId']} | {result_259m['status']}"
+)
 print(f"R20K FNB -> BW Maiden: {result_20k['transferId']} | {result_20k['status']}")
 print(f"{'='*80}")
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

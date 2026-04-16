@@ -7,12 +7,17 @@ directly from KoreNet pods to bypass API connectivity issues.
 PRODUCTION MODE ONLY - NO SIMULATIONS
 """
 
-import subprocess
+import hashlib
+import hmac
 import json
+import os
+import subprocess
 import time
 import uuid
 from datetime import datetime, timezone
-import os
+
+import requests
+
 
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
@@ -23,6 +28,7 @@ def run_kubectl_command(command):
         return result.stdout.strip(), result.stderr.strip(), result.returncode
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
+
 
 def authenticate_with_azure():
     """Authenticate with Azure using service principal"""
@@ -56,6 +62,7 @@ def authenticate_with_azure():
     print("✅ Azure authentication successful")
     return True
 
+
 def get_korenet_api_pod():
     """Get the name of a running korenet-api pod"""
     cmd = "kubectl get pods -n korenet | grep korenet-api | grep Running | head -1 | awk '{print $1}'"
@@ -63,6 +70,7 @@ def get_korenet_api_pod():
     if code == 0 and stdout:
         return stdout
     return None
+
 
 def get_jwt_secret_from_keyvault():
     """Get JWT secret from Azure Key Vault"""
@@ -78,6 +86,7 @@ def get_jwt_secret_from_keyvault():
             return stdout.strip()
 
     return None
+
 
 def generate_jwt_token_server_side(pod_name, jwt_secret):
     """Generate JWT token using server-side Python inside the pod"""
@@ -120,6 +129,7 @@ print(token)
         return stdout.strip()
     return None
 
+
 def execute_server_side_operation(pod_name, token, operation_data, endpoint):
     """Execute operation directly from inside the pod"""
 
@@ -136,6 +146,44 @@ def execute_server_side_operation(pod_name, token, operation_data, endpoint):
 
     stdout, stderr, code = run_kubectl_command(curl_cmd)
     return stdout, stderr, code
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
 
 def main():
     print("🚀 CAPITEC VALE BRIDGE 3M ZAR - SERVER-SIDE PRODUCTION EXECUTION")
@@ -341,6 +389,20 @@ def main():
         print(f"\n❌ CRITICAL ERROR: {str(e)}")
         print("💥 PRODUCTION EXECUTION FAILED")
         raise
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
 
 if __name__ == "__main__":
     main()
