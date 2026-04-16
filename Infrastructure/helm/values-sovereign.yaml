@@ -95,6 +95,11 @@ global:
     publishEvents: true
     subscribeEvents: true
 
+  # NOTE: global.messaging is aspirational sovereign config.  Existing templates
+  # (configmap.yaml, secrets.yaml) consume global.messageBus.* from the base
+  # values.yaml, which is preserved through Helm's deep merge.  When sovereign
+  # templates are built they should consume these keys and the base messageBus
+  # path can be retired.
   messaging:
     azureServiceBus:
       enabled: true
@@ -177,7 +182,7 @@ global:
         - "*.identity.azure.net"       # Managed identity endpoint
         - "*.monitor.azure.com"        # Azure Monitor telemetry
         - "*.azurecr.io"               # Container image pulls from ACR
-        - "*.blob.core.windows.net"    # Azure Blob Storage for Triton model repository
+        - "korenetmodels.blob.core.windows.net"  # Triton model repository (scoped to sovereign storage account)
 
   # NVIDIA GPU infrastructure
   nvidia:
