@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: {{ include "kore-jpm-visibility-godmode.fullname" . }}
   labels: {{ include "kore-jpm-visibility-godmode.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
