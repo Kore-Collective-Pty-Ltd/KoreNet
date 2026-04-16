@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
@@ -20,21 +22,42 @@ namespace Common.Fabric.Auth
         public const string DefaultSecretKey = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
 
         /// <summary>
+        /// Resolves the JWT secret from environment variables, configuration, or default.
+        /// Resolution order: KORENET_JWT_SECRET → JWT__SecretKey → JwtValidation__SecretKey
+        /// → JWT_SECRET → JWT_SECRET_KEY → options.SecretKey → DefaultSecretKey.
+        /// Centralised here so callers (CreateTokenValidationParameters,
+        /// JwtAuthenticationExtensions, ServiceJwtTokenHandler) share one chain.
+        /// </summary>
+        public static string ResolveSecret(JwtValidationOptions? options = null)
+        {
+            return Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                   ?? (string.IsNullOrEmpty(options?.SecretKey) ? null : options!.SecretKey)
+                   ?? DefaultSecretKey;
+        }
+
+        /// <summary>
         /// Creates TokenValidationParameters with proper HMAC-SHA256 validation.
         /// Secret resolution: env vars → IConfiguration → DefaultSecretKey.
         /// Key bytes derived via GetKeyBytes (UTF-8 default, opt-in base64: prefix).
         /// </summary>
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions? options = null)
         {
-            var secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-                         ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                         ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-                         ?? (string.IsNullOrEmpty(options?.SecretKey) ? null : options!.SecretKey)
-                         ?? DefaultSecretKey;
+            var secret = ResolveSecret(options);
 
             byte[] keyBytes = GetKeyBytes(secret);
+            var signingKey = new SymmetricSecurityKey(keyBytes)
+            {
+                // Deterministic KeyId derived from the key material. IdentityModel's
+                // JsonWebTokenHandler rejects tokens whose kid header doesn't match
+                // any IssuerSigningKey.KeyId (IDX10517). By assigning a stable KeyId
+                // here and including the same kid in outgoing tokens
+                // (ServiceJwtTokenHandler), the kid-match succeeds on all .NET versions.
+                KeyId = DeriveKeyId(keyBytes)
+            };
 
             return new TokenValidationParameters
             {
@@ -43,18 +66,31 @@ namespace Common.Fabric.Auth
                 ValidateAudience = true,
                 ValidAudience = options?.Audience ?? "api.korenet.cloud",
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+                IssuerSigningKey = signingKey,
+                // IssuerSigningKeyResolver bypasses kid-matching entirely — returns
+                // our HMAC key regardless of the token's kid header value (or absence).
+                // ASP.NET Core 10's framework-bundled IdentityModel may override the
+                // KeyId we set above, so the resolver is the reliable fallback for
+                // kid-less tokens from external callers.
+                IssuerSigningKeyResolver = (token, securityToken, kid, parameters) =>
+                    new List<SecurityKey> { signingKey },
+                TryAllIssuerSigningKeys = true,
                 RequireExpirationTime = true,
                 ValidateLifetime = true,
                 RequireSignedTokens = true,
-                ClockSkew = TimeSpan.FromMinutes(5),
-                // Try all configured signing keys regardless of the token's kid header.
-                // Without this, tokens with a kid that doesn't match the SymmetricSecurityKey's
-                // KeyId (which is empty for HMAC keys) are rejected with IDX10503/IDX10517,
-                // even though the key itself is correct. This is required for service-to-service
-                // JWT auth where the ServiceJwtTokenHandler issues tokens.
-                TryAllIssuerSigningKeys = true
+                ClockSkew = TimeSpan.FromMinutes(5)
             };
+        }
+
+        /// <summary>
+        /// Derives a deterministic, collision-resistant KeyId from the raw key bytes.
+        /// This is a truncated Base64url-encoded SHA-256 hash of the key material.
+        /// </summary>
+        public static string DeriveKeyId(byte[] keyBytes)
+        {
+            byte[] hash = SHA256.HashData(keyBytes);
+            return Convert.ToBase64String(hash, 0, 8)
+                .Replace('+', '-').Replace('/', '_').TrimEnd('=');
         }
 
         /// <summary>
