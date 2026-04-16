@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -36,9 +37,10 @@ public interface IOmegaCelestialOrchestrator
 public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 {
     private readonly ILogger<OmegaCelestialOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     #region QU.E.S.T. Quantum-Secured Infrastructure
 
@@ -171,11 +173,13 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
         IConfiguration? configuration = null,
-        IHttpClientFactory? httpClientFactory = null)
+        IHttpClientFactory? httpClientFactory = null,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _logger = logger;
+        _railsService = railsService;
         _configuration = configuration!;
         _httpClient = httpClientFactory?.CreateClient("OmegaCelestialOrchestrator") ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
     }

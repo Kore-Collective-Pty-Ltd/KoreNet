@@ -40,7 +40,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
 {
     private readonly ILogger<GlobalUetrOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     private static readonly string[] UetrBroadcastTargets =
     {
@@ -74,7 +74,7 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
                 return new UetrGenerationResult(string.Empty, paymentId, DateTime.UtcNow, false, $"HTTP {(int)response.StatusCode}");
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
             var uetr = result.TryGetProperty("uetr", out var u) ? u.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
-            return new UetrGenerationResult(uetr, paymentId, DateTime.UtcNow, true);
+            return new UetrGenerationResult(uetr, paymentId, DateTime.UtcNow, false);
         }
         catch (Exception ex)
         {

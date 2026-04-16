@@ -55,7 +55,7 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION
 # ============================================================================
 
-PARALLEL_CONCURRENCY = 30
+PARALLEL_CONCURRENCY = 10
 EXECUTION_ROUNDS = 5
 
 # KoreNet API Configuration

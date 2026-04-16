@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -39,8 +40,9 @@ public record GlobalBridgeOrchestrationResult(string OrchestrationId, int Bridge
 public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
 {
     private readonly ILogger<KoreBridgeOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     private static readonly (string Source, string Destination)[] BridgePairs =
@@ -70,11 +72,13 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
     private readonly IAuditTrail _auditTrail;
     public KoreBridgeOrchestrator(ILogger<KoreBridgeOrchestrator> logger, IHttpClientFactory httpClientFactory,
         ILickSigner lickSigner,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _logger = logger;
+        _railsService = railsService;
         _httpClient = httpClientFactory.CreateClient("KoreBridgeOrchestrator");
         _logger.LogInformation("[KoreBridgeOrchestrator] v{Version} initialized — {Count} bridge pairs", VERSION, BridgePairs.Length);
     }
@@ -88,7 +92,7 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
             var response = await _httpClient.PostAsJsonAsync(
                 "http://korenet-sovereignbridge.default.svc.cluster.local/api/bridge/connect",
                 new { BridgeId = bridgeId, SourceChain = sourceChain, DestinationChain = destinationChain }, ct);
-            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, true, "CONNECTED", DateTime.UtcNow);
+            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, false, "ERROR", DateTime.UtcNow);
         }
         catch (Exception ex)
         {

@@ -42,7 +42,7 @@ public class TranscendentUniversalOrchestrator : ITranscendentUniversalOrchestra
 {
     private readonly ILogger<TranscendentUniversalOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     // 12 Liquidity Dimensions for multi-dimensional liquidity management
     private static readonly List<LiquidityDimension> LiquidityDimensions = new()

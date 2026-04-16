@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 VERSION = "7.7.7"
 ACR = "korenetsacr.azurecr.io"
 NAMESPACE = "default"
-PARALLEL_CONCURRENCY = 30
+PARALLEL_CONCURRENCY = 10
 CHART_PATH = "./korenet-umbrella/charts"
 
 # All LICK Authentication Variants

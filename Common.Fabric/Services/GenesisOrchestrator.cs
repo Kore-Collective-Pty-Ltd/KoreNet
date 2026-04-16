@@ -72,7 +72,7 @@ public class GenesisOrchestrator : IGenesisOrchestrator
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
     private readonly IMessageBus _messageBus;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
     private const string GENESIS_STATE = "CELESTIAL_QUANTUM_SOVEREIGN";
