@@ -116,6 +116,12 @@ global:
       cmkKeyName: KORE-REDIS-ENCRYPTION-KEY
       cmkKeyVault: korenet-mhsm
 
+  # Flat Redis keys consumed by existing templates (configmap.yaml uses global.redis.*)
+  redis:
+    host: korenet-redis.redis.cache.windows.net
+    port: 6380
+    ssl: true
+
   grpc:
     enabled: true
     port: 50051
@@ -130,11 +136,13 @@ global:
       hsmBacked: true
 
   database:
+    # Flat keys consumed by existing templates (secrets.yaml, configmap.yaml)
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    sslMode: verify-full  # Upgraded from 'Require' for sovereign production
+    # Sovereign-specific extensions (aspirational — templates don't consume these yet)
     postgresql:
       enabled: true
-      host: korenetprog.postgres.database.azure.com
-      port: 5432
-      sslMode: verify-full
       cmkEncryption: true
       cmkKeyName: KORE-DB-ENCRYPTION-KEY
       cmkKeyVault: korenet-mhsm
