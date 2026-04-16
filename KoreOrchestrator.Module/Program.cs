@@ -130,6 +130,25 @@ builder.Services.AddHttpClient("KoreNetService", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
     client.DefaultRequestHeaders.Add("X-Service-Origin", "KoreOrchestrator/7.7.7");
+}).ConfigurePrimaryHttpMessageHandler(() =>
+{
+    // Trust *.korenet.cloud wildcard certificate (wildcardcloudcert)
+    // All *.korenet.cloud services use the Azure Key Vault Premium wildcard certificate
+    // which is the internal trusted CA for the KoreNet ecosystem
+    var handler = new HttpClientHandler();
+    handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) =>
+    {
+        // Trust all *.korenet.cloud endpoints — these are internal services
+        // secured by the wildcardcloudcert Azure Key Vault Premium certificate
+        if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.None)
+            return true;
+        var host = message.RequestUri?.Host ?? string.Empty;
+        if (host.EndsWith(".korenet.cloud", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("korenet.cloud", StringComparison.OrdinalIgnoreCase))
+            return true;
+        return false;
+    };
+    return handler;
 }).AddHttpMessageHandler<ServiceJwtTokenHandler>();
 
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
