@@ -106,6 +106,8 @@ if not KORENET_PROD_TOKEN:
         "JWT_BEARER or KORENET_PROD_TOKEN environment variable must be set."
     )
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"

@@ -182,6 +182,8 @@ class ComprehensiveKIPPResync:
         """Fetch required secrets from Azure Key Vault"""
         jwt_secret = os.getenv("JWT_SECRET")
         lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_secret:
             logger.info("✅ Using environment variables for authentication")

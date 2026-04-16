@@ -334,6 +334,8 @@ KAIROS_PAYMENTS = [
 # ============================================================================
 def get_hmac_key() -> bytes:
     key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         return key.encode()
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
