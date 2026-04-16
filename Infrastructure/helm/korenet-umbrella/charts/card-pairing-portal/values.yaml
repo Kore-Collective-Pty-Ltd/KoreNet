@@ -6,7 +6,7 @@ image:
   tag: 7.7.7
 
 imagePullSecrets:
-  - name: acr-secret
+  - name: korenetsacr-secret
 
 nameOverride: ""
 fullnameOverride: card-pairing-portal
