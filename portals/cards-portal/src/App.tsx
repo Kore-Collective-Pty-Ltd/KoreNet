@@ -315,7 +315,8 @@ function CardIssuanceTab() {
         setWorkflowSteps([...steps])
         throw new Error(data.error || `Issue failed (${res.status})`)
       }
-      const cardId = data.externalCardId || data.ExternalCardId || data.cardId || 'N/A'
+      const cardObj = data.card || data
+      const cardId = cardObj.externalCardId || cardObj.ExternalCardId || cardObj.cardId || data.cardId || 'N/A'
       steps = doUpdateStep(steps, 1, 'done', `Card ${cardId} issued (${scheme} ${productTier})`)
       setWorkflowSteps([...steps])
 
@@ -323,7 +324,7 @@ function CardIssuanceTab() {
       steps = doUpdateStep(steps, 2, 'done', `${cardType} ${scheme} ${productTier} card ready for activation`)
       setWorkflowSteps([...steps])
 
-      setResult({ cardId, cardType, scheme, productTier, koreId, cardholderName, status: data.status || 'ISSUED', issuedAt: new Date().toISOString() })
+      setResult({ cardId, cardType, scheme, productTier, koreId, cardholderName, status: cardObj.status || data.status || 'ISSUED', issuedAt: new Date().toISOString() })
       setStep('success')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
@@ -452,6 +453,7 @@ function VirtualCardsTab() {
           currency: 'ZAR',
           productId: `PRODUCT-VIRTUAL-${walletProvider}`,
           cardholderName: deviceName || 'Portal Device',
+          physicalCardId,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -460,13 +462,14 @@ function VirtualCardsTab() {
         setWorkflowSteps([...steps])
         throw new Error(data.error || `Virtual card creation failed (${res.status})`)
       }
-      const virtualId = data.virtualMirrorId || data.VirtualMirrorId || data.id || 'N/A'
+      const cardObj = data.card || data
+      const virtualId = cardObj.virtualMirrorId || cardObj.VirtualMirrorId || cardObj.id || cardObj.cardId || 'N/A'
       steps = doUpdateStep(steps, 1, 'done', `Virtual mirror ${virtualId} created`); setWorkflowSteps([...steps])
 
       steps = doUpdateStep(steps, 2, 'running'); setWorkflowSteps([...steps])
       steps = doUpdateStep(steps, 2, 'done', `Ready for ${walletProvider.replace('_', ' ')} provisioning`); setWorkflowSteps([...steps])
 
-      setResult({ physicalCardId, virtualId, walletProvider, deviceName: deviceName || 'Portal Device', status: 'CREATED', tokenStatus: data.tokenStatus || 'ACTIVE' })
+      setResult({ physicalCardId, virtualId, walletProvider, deviceName: deviceName || 'Portal Device', status: 'CREATED', tokenStatus: cardObj.tokenStatus || data.tokenStatus || 'ACTIVE' })
       setStep('success')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
@@ -559,7 +562,12 @@ function CardManagementTab() {
       const res = await fetch(`${API_BASE}/api/bff/cards/${encodeURIComponent(cardId)}`)
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || `Status lookup failed (${res.status})`)
-      setStatusResult(data)
+      // BFF wraps response as { card, vaultBalance, transactions, fraudScore }
+      const cardData = data.card || data
+      const flat: Record<string, unknown> = typeof cardData === 'object' && cardData !== null ? { ...cardData } : {}
+      if (data.vaultBalance) flat.vaultBalance = data.vaultBalance
+      if (data.fraudScore) flat.fraudScore = data.fraudScore
+      setStatusResult(flat)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
     } finally {
@@ -571,15 +579,27 @@ function CardManagementTab() {
     if (!cardId) { setError('Card ID is required.'); return }
     setLoading(true); setError(''); setActionResult(null)
     try {
-      const res = await fetch(`${API_BASE}/api/bff/cards/${encodeURIComponent(cardId)}/${action}`, {
+      // Map portal actions to BFF endpoint conventions
+      let bffAction = action
+      let body: Record<string, unknown> = { reason: `Portal action: ${action}` }
+      if (action === 'freeze' || action === 'suspend') {
+        bffAction = 'freeze'
+        body = { freeze: true, reason: `Portal action: ${action}` }
+      } else if (action === 'unsuspend') {
+        bffAction = 'freeze'
+        body = { freeze: false, reason: `Portal action: unsuspend` }
+      }
+      const res = await fetch(`${API_BASE}/api/bff/cards/${encodeURIComponent(cardId)}/${bffAction}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: `Portal action: ${action}` }),
+        body: JSON.stringify(body),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || `Action failed (${res.status})`)
       setActionResult(`${action.charAt(0).toUpperCase() + action.slice(1)} executed successfully`)
-      setStatusResult(data)
+      // BFF may wrap response as { success, message, card } or return flat card data
+      const cardData = data.card || data
+      setStatusResult(typeof cardData === 'object' && cardData !== null ? { ...cardData } : data)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
     } finally {
