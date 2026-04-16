@@ -633,7 +633,6 @@ def _section(heading_elem, *content_elems):
 def build_surety_bond_section(st):
     """Build Surety Bond Certificate section for Hamilton Reserve."""
     story = []
-    bc = HexColor(HAMILTON_CONFIG["brand_color"])
     bond_id = f"SB-HAMILTON-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
     cert_hash = gen_cert_hash(f"{bond_id}-{HAMILTON_CONFIG['vault_id']}-{TS_STR}")
 
