@@ -892,13 +892,13 @@ def generate_nacha_ach_batch(
         "6"
         "27"
         "09131122"
-        "0"
+        "9"
         f"{RECIPIENT['account_number']:17}"
         f"{amount_cents:010d}"
         f"{'INDISTRY MED':15}"
         f"{'INDISTRY MEDIA INC':22}"
         "  "
-        "0"
+        "1"
         f"{ach_trace}"
     )
 
