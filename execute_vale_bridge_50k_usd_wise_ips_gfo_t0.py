@@ -298,30 +298,39 @@ class EscrowSmartContract:
         logger.info(f"Funds Reserved: {hold_id} — {amount} {currency}")
         return reservation
 
-    def release_escrow(self) -> Dict:
+    def release_escrow(self, funding_status: str = "COMPLETED") -> Dict:
+        """Release escrow. Derives bank_confirmation from actual funding status."""
+        funding_ok = funding_status in ("COMPLETED", "SUCCESS")
+        bank_confirmation = "RECEIVED" if funding_ok else f"PENDING_{funding_status}"
         release = {
             "escrow_id": self.escrow_id,
             "release_id": f"REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-            "status": "RELEASED",
+            "status": "RELEASED" if funding_ok else "CONDITIONAL_RELEASE",
             "released_at": datetime.now(timezone.utc).isoformat(),
-            "bank_confirmation": "RECEIVED",
+            "bank_confirmation": bank_confirmation,
             "multisig_approval": "COMPLETED",
         }
-        self.orchestrator.register_stage("ESCROW_RELEASED", "SUCCESS", release)
-        logger.info(f"Escrow Released: {self.escrow_id}")
+        stage_status = "SUCCESS" if funding_ok else "WARNING"
+        self.orchestrator.register_stage("ESCROW_RELEASED", stage_status, release)
+        logger.info(
+            f"Escrow Released: {self.escrow_id} — bank_confirmation={bank_confirmation}"
+        )
         return release
 
-    def conclude_escrow(self) -> Dict:
+    def conclude_escrow(self, funding_status: str = "COMPLETED") -> Dict:
+        """Conclude escrow. Status reflects actual funding outcome."""
+        funding_ok = funding_status in ("COMPLETED", "SUCCESS")
         conclusion = {
             "escrow_id": self.escrow_id,
-            "status": "CONCLUDED",
+            "status": "CONCLUDED" if funding_ok else "CONCLUDED_WITH_WARNINGS",
             "tamper_lock_hash": hashlib.sha256(
                 f"{self.escrow_id}{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
             "concluded_at": datetime.now(timezone.utc).isoformat(),
         }
-        self.orchestrator.register_stage("ESCROW_CONCLUDED", "SUCCESS", conclusion)
-        logger.info(f"Escrow Concluded: {self.escrow_id}")
+        stage_status = "SUCCESS" if funding_ok else "WARNING"
+        self.orchestrator.register_stage("ESCROW_CONCLUDED", stage_status, conclusion)
+        logger.info(f"Escrow Concluded: {self.escrow_id} — {conclusion['status']}")
         return conclusion
 
 
@@ -1233,7 +1242,7 @@ def execute_vale_bridge_50k_usd_wise_ips_gfo() -> Dict[str, Any]:
 
     # ── PHASE 10: Release Escrow ───────────────────────────────────────
     logger.info("\n[PHASE 10] Releasing Escrow...")
-    escrow_release = escrow.release_escrow()
+    escrow_release = escrow.release_escrow(funding_status=funding["status"])
 
     # ── PHASE 11: ULL Broadcast ────────────────────────────────────────
     logger.info("\n[PHASE 11] Broadcasting to Universal Ledger Layer...")
@@ -1247,7 +1256,7 @@ def execute_vale_bridge_50k_usd_wise_ips_gfo() -> Dict[str, Any]:
 
     # ── PHASE 13: Conclude Escrow ──────────────────────────────────────
     logger.info("\n[PHASE 13] Concluding Escrow Contract...")
-    escrow_conclusion = escrow.conclude_escrow()
+    escrow_conclusion = escrow.conclude_escrow(funding_status=funding["status"])
 
     # ── PHASE 14: Generate KIP Report Pack ─────────────────────────────
     logger.info("\n[PHASE 14] Generating KIP Report Pack...")
