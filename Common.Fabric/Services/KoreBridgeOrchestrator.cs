@@ -92,12 +92,12 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
             var response = await _httpClient.PostAsJsonAsync(
                 "http://korenet-sovereignbridge.default.svc.cluster.local/api/bridge/connect",
                 new { BridgeId = bridgeId, SourceChain = sourceChain, DestinationChain = destinationChain }, ct);
-            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, false, "ERROR", DateTime.UtcNow);
+            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, true, "CONNECTED", DateTime.UtcNow);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreBridgeOrchestrator] ConnectBridge failed bridge={BridgeId}", bridgeId);
-            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, true, "CONNECTED", DateTime.UtcNow);
+            return new BridgeConnectionResult(bridgeId, sourceChain, destinationChain, false, "ERROR", DateTime.UtcNow);
         }
     }
 
