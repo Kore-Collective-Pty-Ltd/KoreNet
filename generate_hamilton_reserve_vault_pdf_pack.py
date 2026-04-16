@@ -77,6 +77,7 @@ KORE_REG = "2020/118214/07"
 KORE_BLUE = HexColor("#003366")
 KORE_GOLD = HexColor("#D4AF37")
 KORE_GREEN = HexColor("#00A676")
+EUR_USD_RATE = 1.08
 
 # --- Branding Asset Paths -----------------------------------------------------
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -441,7 +442,7 @@ def get_styles():
 # --- Page Decorators ----------------------------------------------------------
 
 
-def kore_nation_header_footer(canvas_obj, doc, bank_config=None, doc_title=""):
+def kore_nation_header_footer(canvas_obj, doc, doc_title=""):
     """Draw Kore Nation branded header and footer on every page."""
     c = canvas_obj
     w, h = A4
@@ -678,7 +679,7 @@ def build_surety_bond_section(st):
             "Total USD Equivalent:",
             fmt_amount(
                 HAMILTON_CONFIG["surety_amount_usd_equiv"]
-                + (HAMILTON_CONFIG["eur_holdings"] * 1.08),
+                + (HAMILTON_CONFIG["eur_holdings"] * EUR_USD_RATE),
                 "USD",
             ),
         ],
@@ -904,7 +905,7 @@ def build_bank_issued_certificate_section(st):
             "Total USD Equivalent:",
             fmt_amount(
                 HAMILTON_CONFIG["surety_amount_usd_equiv"]
-                + (HAMILTON_CONFIG["eur_holdings"] * 1.08),
+                + (HAMILTON_CONFIG["eur_holdings"] * EUR_USD_RATE),
                 "USD",
             ),
         ],
@@ -1300,7 +1301,7 @@ def build_vault_summary_section(st):
             "Total USD Equivalent:",
             fmt_amount(
                 HAMILTON_CONFIG["surety_amount_usd_equiv"]
-                + (HAMILTON_CONFIG["eur_holdings"] * 1.08),
+                + (HAMILTON_CONFIG["eur_holdings"] * EUR_USD_RATE),
                 "USD",
             ),
         ],
@@ -1579,6 +1580,7 @@ def build_black_screen_section(st, output_dir):
     img = PILImage.new("RGB", (width_px, height_px), color=(5, 10, 15))
     draw = ImageDraw.Draw(img)
 
+    use_anchors = True
     try:
         font_large = ImageFont.truetype(
             "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 72
@@ -1597,6 +1599,7 @@ def build_black_screen_section(st, output_dir):
         font_medium = font_large
         font_small = font_large
         font_tiny = font_large
+        use_anchors = False
 
     brand_hex = HAMILTON_CONFIG["brand_color"].lstrip("#")
     brand_rgb = tuple(int(brand_hex[i : i + 2], 16) for i in (0, 2, 4))
@@ -1609,13 +1612,15 @@ def build_black_screen_section(st, output_dir):
             outline=brand_dim,
         )
 
+    anchor_kw = {"anchor": "mm"} if use_anchors else {}
+
     y = 60
     draw.text(
         (width_px // 2, y),
         f"KORE NATION  |  {HAMILTON_CONFIG['bank_name'].upper()}",
         font=font_large,
         fill=kore_gold_rgb,
-        anchor="mm",
+        **anchor_kw,
     )
     y += 90
     draw.text(
@@ -1623,7 +1628,7 @@ def build_black_screen_section(st, output_dir):
         "SOVEREIGN VAULT  |  SYSTEM LEDGER VIEW",
         font=font_medium,
         fill=brand_rgb,
-        anchor="mm",
+        **anchor_kw,
     )
     y += 70
     draw.text(
@@ -1631,7 +1636,7 @@ def build_black_screen_section(st, output_dir):
         f"Vault ID: {HAMILTON_CONFIG['vault_id']}",
         font=font_small,
         fill=brand_dim,
-        anchor="mm",
+        **anchor_kw,
     )
     y += 80
 
@@ -1662,7 +1667,7 @@ def build_black_screen_section(st, output_dir):
             "Total USD Equiv",
             fmt_amount(
                 HAMILTON_CONFIG["surety_amount_usd_equiv"]
-                + (HAMILTON_CONFIG["eur_holdings"] * 1.08),
+                + (HAMILTON_CONFIG["eur_holdings"] * EUR_USD_RATE),
                 "USD",
             ),
         ),
@@ -1697,7 +1702,7 @@ def build_black_screen_section(st, output_dir):
         f"CoreLedger Export  |  {TS_DISPLAY}",
         font=font_small,
         fill=brand_dim,
-        anchor="mm",
+        **anchor_kw,
     )
     y += 50
     draw.text(
@@ -1705,7 +1710,7 @@ def build_black_screen_section(st, output_dir):
         "KORE NATION SEAL VERIFIED  |  CONFIDENTIAL",
         font=font_tiny,
         fill=kore_gold_rgb,
-        anchor="mm",
+        **anchor_kw,
     )
 
     png_path = os.path.join(output_dir, f"HAMILTON_Black_Screen_{TS_STR}.png")
@@ -1833,7 +1838,7 @@ def build_pacs008_section(st):
             "Total USD Equivalent:",
             fmt_amount(
                 HAMILTON_CONFIG["pacs008_amount"]
-                + (HAMILTON_CONFIG["eur_holdings"] * 1.08),
+                + (HAMILTON_CONFIG["eur_holdings"] * EUR_USD_RATE),
                 "USD",
             ),
         ],
@@ -2137,7 +2142,6 @@ def generate_consolidated_vault_pdf(output_dir):
         kore_nation_header_footer(
             cv,
             d,
-            HAMILTON_CONFIG,
             "HAMILTON RESERVE VAULT DOCUMENTATION",
         )
 
