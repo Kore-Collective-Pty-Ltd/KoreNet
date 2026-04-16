@@ -265,7 +265,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
                 operation = "record_payment"
             });
             var content = new StringContent(payload, Encoding.UTF8, "application/json");
-            using var response = await client.PostAsync("https://treasury.korenet.cloud/api/v1/payments/record", content, ct);
+            using var response = await client.PostAsync("api/v1/treasury/payments/record", content, ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -299,7 +299,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
                 operation = "register_virtual_account"
             });
             var content = new StringContent(payload, Encoding.UTF8, "application/json");
-            using var response = await client.PostAsync("https://treasury.korenet.cloud/api/v1/accounts/virtual/register", content, ct);
+            using var response = await client.PostAsync("api/v1/treasury/accounts/virtual/register", content, ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -331,7 +331,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
                 operation = "validate_limits"
             });
             var content = new StringContent(payload, Encoding.UTF8, "application/json");
-            using var response = await client.PostAsync("https://treasury.korenet.cloud/api/v1/transactions/validate-limits", content, ct);
+            using var response = await client.PostAsync("api/v1/treasury/transactions/validate-limits", content, ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -354,7 +354,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         {
             var client = _httpClientFactory.CreateClient("KoreNetService");
             using var response = await client.GetAsync(
-                $"https://treasury.korenet.cloud/api/v1/transactions/{Uri.EscapeDataString(transactionId)}", ct);
+                $"api/v1/treasury/transactions/{Uri.EscapeDataString(transactionId)}", ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -380,7 +380,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
             var client = _httpClientFactory.CreateClient("KoreNetService");
             var queryParams = $"?koreId={Uri.EscapeDataString(request.KoreId ?? "")}&currency={Uri.EscapeDataString(request.Currency ?? "")}";
             using var response = await client.GetAsync(
-                $"https://treasury.korenet.cloud/api/v1/transactions{queryParams}", ct);
+                $"api/v1/treasury/transactions{queryParams}", ct);
 
             if (response.IsSuccessStatusCode)
             {
