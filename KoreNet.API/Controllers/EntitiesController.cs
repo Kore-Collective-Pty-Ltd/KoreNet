@@ -322,6 +322,7 @@ namespace KoreNet.API.Controllers
 
             // Boolean columns
             if (columnName.StartsWith("is_", StringComparison.OrdinalIgnoreCase)
+                || columnName.StartsWith("gl_", StringComparison.OrdinalIgnoreCase)
                 || columnName is "matched" or "reconciled" or "frozen")
             {
                 if (bool.TryParse(str, out var b))
@@ -336,7 +337,7 @@ namespace KoreNet.API.Controllers
             }
 
             // Timestamp columns
-            if (columnName.EndsWith("_at", StringComparison.Ordinal)
+            if (columnName.EndsWith("_at", StringComparison.OrdinalIgnoreCase)
                 || columnName is "created" or "updated" or "timestamp")
             {
                 if (DateTime.TryParse(str, System.Globalization.CultureInfo.InvariantCulture,
