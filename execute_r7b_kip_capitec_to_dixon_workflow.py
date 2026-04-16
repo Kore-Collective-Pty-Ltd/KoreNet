@@ -30,7 +30,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
             signature = hmac.new(
                 hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
@@ -98,7 +98,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
             print(f"⚠️  KIP payment API failed: {e}")
             return {
                 "status": "failed",
-                "payment_id": f"sim_dixon_r7b_{int(time.time())}",
+                "payment_id": f"failed_dixon_r7b_{int(time.time())}",
                 "source_account": self.source_account,
                 "destination_account": self.destination_account,
                 "beneficiary_name": self.beneficiary_name,

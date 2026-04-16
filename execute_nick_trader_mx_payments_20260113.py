@@ -250,7 +250,7 @@ def generate_end_to_end_id() -> str:
 def generate_lick_signature(body: str, timestamp: str, secret: str = None) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not secret:
-        secret = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-secret-key")
+        secret = os.getenv("KORE_LICK_HMAC_KEY")
     canonical_string = f"{body}\n{timestamp}"
     signature = hmac.new(
         secret.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256

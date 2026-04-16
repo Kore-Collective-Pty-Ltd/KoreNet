@@ -37,7 +37,7 @@ router = APIRouter(prefix="/api/v1", tags=["Pipeline"])
 # CONFIGURATION
 # ===============------------------------------------------------------------
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-secret-key-2024")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 VISA_API_KEY = os.getenv("VISA_API_KEY")
 VISA_API_SECRET = os.getenv("VISA_API_SECRET")
 VISA_API_URL = os.getenv("VISA_API_URL", "https://api.visa.com")

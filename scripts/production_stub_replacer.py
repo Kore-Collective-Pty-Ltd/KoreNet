@@ -17,24 +17,41 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
+)
 logger = logging.getLogger("ProductionStubReplacer")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Directories to skip
 SKIP_DIRS = {
-    ".venv", "korenet-env", ".git", "node_modules", "__pycache__",
-    ".pytest_cache", "korenet-env/Lib", ".agents",
+    ".venv",
+    "korenet-env",
+    ".git",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    "korenet-env/Lib",
+    ".agents",
 }
 
 # Files to skip (test files, proto-generated, third-party)
 SKIP_FILE_PATTERNS = {
-    "test_", "tests/", "_pb2_grpc.py", "_pb2.py", "korenet-env/",
-    ".venv/", "check_grpc_stubs.py", "replace_simulations.py",
-    "production_stub_replacer.py", "PRODUCTION_STUB_AUDIT_REPORT.md",
-    "production_compliance_audit.py", "comprehensive_topology_validation.py",
-    "scripts/generate_triage_csv.py", "tests/test_fail_gate_enforcer.py",
+    "test_",
+    "tests/",
+    "_pb2_grpc.py",
+    "_pb2.py",
+    "korenet-env/",
+    ".venv/",
+    "check_grpc_stubs.py",
+    "replace_simulations.py",
+    "production_stub_replacer.py",
+    "PRODUCTION_STUB_AUDIT_REPORT.md",
+    "production_compliance_audit.py",
+    "comprehensive_topology_validation.py",
+    "scripts/generate_triage_csv.py",
+    "tests/test_fail_gate_enforcer.py",
     "tests/test_sovereign_engines.py",
 }
 
@@ -58,7 +75,7 @@ def fix_fallback_jwt_secret(content: str, filepath: str) -> Tuple[str, int]:
     # Replace with: raise RuntimeError("Production enforcement: JWT_SECRET env var required")
     old_pattern = re.compile(
         r'(\s+)fallback_secret\s*=\s*hashlib\.sha256\(f?"KORE-JWT-\{self\.session_id\}"\.encode\(\)\)\.hexdigest\(\)',
-        re.MULTILINE
+        re.MULTILINE,
     )
     for match in old_pattern.finditer(content):
         indent = match.group(1)
@@ -75,7 +92,7 @@ def fix_fallback_jwt_secret(content: str, filepath: str) -> Tuple[str, int]:
     # Pattern: fallback_secret = hashlib.sha256(\n ... KORE-JWT ...
     old_pattern2 = re.compile(
         r'(\s+)fallback_secret\s*=\s*hashlib\.sha256\(\s*\n?\s*f?"KORE-JWT[^"]*"\.encode\(\)\s*\n?\s*\)\.hexdigest\(\)',
-        re.MULTILINE
+        re.MULTILINE,
     )
     for match in old_pattern2.finditer(content):
         indent = match.group(1)
@@ -126,40 +143,40 @@ def fix_setup_fallback_credentials(content: str, filepath: str) -> Tuple[str, in
 
     # Replace the method body of _setup_fallback_credentials
     pattern = re.compile(
-        r'(    def _setup_fallback_credentials\(self\):\n)'
-        r'(.*?)(?=\n    def |\nclass |\Z)',
-        re.DOTALL
+        r"(    def _setup_fallback_credentials\(self\):\n)"
+        r"(.*?)(?=\n    def |\nclass |\Z)",
+        re.DOTALL,
     )
     for match in pattern.finditer(content):
         method_sig = match.group(1)
         old_body = match.group(0)
         new_body = (
-            '    def _setup_fallback_credentials(self):\n'
+            "    def _setup_fallback_credentials(self):\n"
             '        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""\n'
-            '        raise RuntimeError(\n'
+            "        raise RuntimeError(\n"
             '            "Production enforcement: Azure Key Vault credentials are required. "\n'
             '            "No fallback credential generation allowed in production. "\n'
             '            "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."\n'
-            '        )\n'
+            "        )\n"
         )
         content = content.replace(old_body, new_body, 1)
         count += 1
 
     # Replace _generate_fallback_jwt method body
     pattern2 = re.compile(
-        r'(    def _generate_fallback_jwt\(self\)[^:]*:\n)'
-        r'(.*?)(?=\n    def |\nclass |\Z)',
-        re.DOTALL
+        r"(    def _generate_fallback_jwt\(self\)[^:]*:\n)"
+        r"(.*?)(?=\n    def |\nclass |\Z)",
+        re.DOTALL,
     )
     for match in pattern2.finditer(content):
         old_body = match.group(0)
         new_body = (
-            '    def _generate_fallback_jwt(self) -> str:\n'
+            "    def _generate_fallback_jwt(self) -> str:\n"
             '        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""\n'
-            '        raise RuntimeError(\n'
+            "        raise RuntimeError(\n"
             '            "Production enforcement: JWT_SECRET env var is required. "\n'
             '            "No fallback JWT generation allowed in production."\n'
-            '        )\n'
+            "        )\n"
         )
         content = content.replace(old_body, new_body, 1)
         count += 1
@@ -173,25 +190,30 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
 
     # Pattern: lick_secret = "kore-lick-secret-key-2024" or similar
     hardcoded_patterns = [
-        (r'(\s*)(lick_secret\s*=\s*"kore-lick-secret-key-2024".*)',
-         'lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
-         '{indent}if not lick_secret:\n'
-         '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")'),
-
-        (r'(\s*)(LICK_SECRET\s*=\s*"kore-lick-secret-key-2024")',
-         'LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")\n'
-         '{indent}if not LICK_SECRET:\n'
-         '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")'),
-
-        (r'(\s*)(secret\s*=\s*os\.getenv\("KORE_LICK_HMAC_KEY",\s*"kore-lick-secret-key"\))',
-         'secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
-         '{indent}if not secret:\n'
-         '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'),
-
-        (r'(\s*)(secret\s*=\s*os\.getenv\("LICK_SECRET",\s*"kore-lick-secret-key-2024"\))',
-         'secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET")\n'
-         '{indent}if not secret:\n'
-         '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'),
+        (
+            r'(\s*)(lick_secret\s*=\s*"kore-lick-secret-key-2024".*)',
+            'lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
+            "{indent}if not lick_secret:\n"
+            '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")',
+        ),
+        (
+            r'(\s*)(LICK_SECRET\s*=\s*"kore-lick-secret-key-2024")',
+            'LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")\n'
+            "{indent}if not LICK_SECRET:\n"
+            '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")',
+        ),
+        (
+            r'(\s*)(secret\s*=\s*os\.getenv\("KORE_LICK_HMAC_KEY",\s*"kore-lick-secret-key"\))',
+            'secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
+            "{indent}if not secret:\n"
+            '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")',
+        ),
+        (
+            r'(\s*)(secret\s*=\s*os\.getenv\("LICK_SECRET",\s*"kore-lick-secret-key-2024"\))',
+            'secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET")\n'
+            "{indent}if not secret:\n"
+            '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")',
+        ),
     ]
 
     for pattern_str, replacement_template in hardcoded_patterns:
@@ -244,7 +266,9 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
         count += 1
 
     # Pattern: fallback_key = "kore-lick-settlement-key-2025"
-    fb_pattern4 = re.compile(r'(\s+)(fallback_key\s*=\s*"kore-lick-settlement-key-\d+")')
+    fb_pattern4 = re.compile(
+        r'(\s+)(fallback_key\s*=\s*"kore-lick-settlement-key-\d+")'
+    )
     for match in fb_pattern4.finditer(content):
         indent = match.group(1)
         old_text = match.group(0)
@@ -312,13 +336,13 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
         old_text = match.group(0)
         new_text = (
             f'{indent}jwt_secret = os.environ.get("JWT_SECRET")\n'
-            f'{indent}if not jwt_secret:\n'
+            f"{indent}if not jwt_secret:\n"
             f'{indent}    raise RuntimeError("Production enforcement: JWT_SECRET env var is required. No fallback keys allowed.")'
         )
         content = content.replace(old_text, new_text, 1)
         count += 1
 
-    # Pattern: fallback_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-production-key-2024")
+    # Pattern: fallback_key = os.getenv("KORE_LICK_HMAC_KEY")
     fb_pattern10 = re.compile(
         r'(\s+)(fallback_key\s*=\s*os\.getenv\("KORE_LICK_HMAC_KEY",\s*"korenet-lick-hmac-production-key-\d+"\))'
     )
@@ -327,7 +351,7 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
         old_text = match.group(0)
         new_text = (
             f'{indent}fallback_key = os.environ.get("KORE_LICK_HMAC_KEY")\n'
-            f'{indent}if not fallback_key:\n'
+            f"{indent}if not fallback_key:\n"
             f'{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'
         )
         content = content.replace(old_text, new_text, 1)
@@ -387,13 +411,22 @@ def fix_local_generation_fallbacks(content: str, filepath: str) -> Tuple[str, in
 
     # Pattern: logger.warning(..., using local escrow/release/settlement: {e}")
     # Replace the warning + local fallback with re-raise
-    local_ops = ["escrow", "release", "settlement", "broadcast", "assignment",
-                 "registration", "pairing", "execution", "mode"]
+    local_ops = [
+        "escrow",
+        "release",
+        "settlement",
+        "broadcast",
+        "assignment",
+        "registration",
+        "pairing",
+        "execution",
+        "mode",
+    ]
     for op in local_ops:
         lg_pattern2 = re.compile(
             rf'(\s+)logger\.warning\(f"[^"]*using local {op}[^"]*"\)\n'
-            rf'(\s+)(return .*)',
-            re.MULTILINE
+            rf"(\s+)(return .*)",
+            re.MULTILINE,
         )
         # Only replace if there's a clear return after the warning
         # This is conservative - we replace the warning with a raise
@@ -402,10 +435,10 @@ def fix_local_generation_fallbacks(content: str, filepath: str) -> Tuple[str, in
             old_text = match.group(0)
             # Keep the warning but add a raise after it instead of the return
             new_text = (
-                f'{indent}raise RuntimeError(\n'
+                f"{indent}raise RuntimeError(\n"
                 f'{indent}    "Production enforcement: API call for {op} is required. "\n'
                 f'{indent}    f"No local {op} fallback allowed in production. Error: {{e}}"\n'
-                f'{indent})'
+                f"{indent})"
             )
             content = content.replace(old_text, new_text, 1)
             count += 1
@@ -426,7 +459,7 @@ def fix_hardcoded_default_hmac_in_init(content: str, filepath: str) -> Tuple[str
         old_text = match.group(0)
         new_text = (
             f'{indent}self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")\n'
-            f'{indent}if not self.lick_hmac_key:\n'
+            f"{indent}if not self.lick_hmac_key:\n"
             f'{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'
         )
         content = content.replace(old_text, new_text, 1)
@@ -518,24 +551,24 @@ def fix_hsm_software_stubs(content: str, filepath: str) -> Tuple[str, int]:
     # Fix get_public_key placeholder
     old_pubkey = '        # In production, this would extract the actual public key from HSM\n        # Pending HSM PKCS#11 integration\n        return f"PUBLIC_KEY_{key_id}"'
     new_pubkey = (
-        '        try:\n'
-        '            from azure.identity import DefaultAzureCredential\n'
-        '            from azure.keyvault.keys import KeyClient\n'
-        '\n'
+        "        try:\n"
+        "            from azure.identity import DefaultAzureCredential\n"
+        "            from azure.keyvault.keys import KeyClient\n"
+        "\n"
         '            vault_url = os.environ.get("AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/")\n'
-        '            credential = DefaultAzureCredential()\n'
-        '            key_client = KeyClient(vault_url, credential)\n'
-        '            key = key_client.get_key(key_id)\n'
-        '            if key.key and key.key.n:\n'
-        '                import base64\n'
+        "            credential = DefaultAzureCredential()\n"
+        "            key_client = KeyClient(vault_url, credential)\n"
+        "            key = key_client.get_key(key_id)\n"
+        "            if key.key and key.key.n:\n"
+        "                import base64\n"
         '                return base64.b64encode(key.key.n).decode("utf-8")\n'
-        '            return str(key.key)\n'
-        '        except ImportError:\n'
-        '            raise RuntimeError(\n'
+        "            return str(key.key)\n"
+        "        except ImportError:\n"
+        "            raise RuntimeError(\n"
         '                "Production enforcement: Azure SDK required for public key retrieval. "\n'
         '                "No placeholder public keys allowed."\n'
-        '            )\n'
-        '        except Exception as e:\n'
+        "            )\n"
+        "        except Exception as e:\n"
         '            raise RuntimeError(f"Production enforcement: Public key retrieval failed: {e}")'
     )
 
@@ -713,11 +746,15 @@ def main():
                     filepath, fixes, applied = future.result()
                     if fixes > 0:
                         rel_path = os.path.relpath(filepath, str(REPO_ROOT))
-                        logger.info(f"  Fixed {rel_path}: {', '.join(applied)} ({fixes} fixes)")
+                        logger.info(
+                            f"  Fixed {rel_path}: {', '.join(applied)} ({fixes} fixes)"
+                        )
                         pass_fixes += fixes
                         pass_modified += 1
 
-        logger.info(f"Pass {repeat}: {pass_modified} files modified, {pass_fixes} total fixes")
+        logger.info(
+            f"Pass {repeat}: {pass_modified} files modified, {pass_fixes} total fixes"
+        )
         grand_total_fixes += pass_fixes
         grand_total_files_modified += pass_modified
 
@@ -726,7 +763,9 @@ def main():
             break
 
     logger.info(f"\n{'='*80}")
-    logger.info(f"COMPLETE: {grand_total_files_modified} files modified, {grand_total_fixes} total fixes across all passes")
+    logger.info(
+        f"COMPLETE: {grand_total_files_modified} files modified, {grand_total_fixes} total fixes across all passes"
+    )
     logger.info(f"{'='*80}")
 
     return grand_total_fixes

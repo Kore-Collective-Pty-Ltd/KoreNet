@@ -41,7 +41,7 @@ class KoreNetTransactionRollbackWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
             signature = hmac.new(
                 hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
@@ -95,7 +95,7 @@ class KoreNetTransactionRollbackWorkflow:
             print(f"⚠️  Quantum rollback API failed: {e}")
             return {
                 "status": "failed",
-                "rollback_id": f"sim_quantum_{int(time.time())}",
+                "rollback_id": f"failed_quantum_{int(time.time())}",
                 "rollback_type": "quantum_timelock_auto_rollback",
                 "transactions_reversed": len(self.transactions_to_rollback),
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
@@ -193,7 +193,8 @@ class KoreNetTransactionRollbackWorkflow:
                         "status": "completed",
                     },
                 ],
-                "rollback_completion_time": datetime.now(timezone.utc).isoformat() + "Z",
+                "rollback_completion_time": datetime.now(timezone.utc).isoformat()
+                + "Z",
             },
         }
 
