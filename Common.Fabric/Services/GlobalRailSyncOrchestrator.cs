@@ -40,7 +40,7 @@ public class GlobalRailSyncOrchestrator : IGlobalRailSyncOrchestrator
 {
     private readonly ILogger<GlobalRailSyncOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     private static readonly string[] KnownRails =
     {
