@@ -109,7 +109,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-          {{- end }}
             {{- range .Values.envFromSecrets }}
             - name: {{ .name }}
               valueFrom:
@@ -132,6 +131,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+          {{- end }}
           envFrom:
             - configMapRef:
                 name: jpm-config
@@ -169,7 +169,6 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-{{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -180,3 +179,4 @@ spec:
         {{- if .Values.volumes }}
         {{- toYaml .Values.volumes | nindent 8 }}
         {{- end }}
+{{- end }}
