@@ -180,6 +180,8 @@ class HSBCHKToBofAE2ESettlement:
             return self.lick_hmac_key
 
         key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if key:
             self.lick_hmac_key = key
             logger.info("✅ LICK HMAC key loaded from environment")

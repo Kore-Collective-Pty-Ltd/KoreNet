@@ -192,6 +192,8 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
         # Try environment variables first (Devin secrets)
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
@@ -249,6 +251,10 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
                     )
                 # Try to get LICK key from environment
                 lick_key_env = os.getenv("KORE_LICK_HMAC_KEY")
+                if not lick_key_env:
+                    raise RuntimeError(
+                        "KORE_LICK_HMAC_KEY environment variable is required"
+                    )
                 if lick_key_env:
                     self.hmac_key_bytes = (
                         lick_key_env.encode("utf-8")

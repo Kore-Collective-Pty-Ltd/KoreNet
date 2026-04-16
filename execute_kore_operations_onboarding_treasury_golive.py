@@ -194,6 +194,8 @@ def get_lick_key() -> str:
     if jwt_secret:
         return jwt_secret
     lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if lick_key:
         return lick_key
     return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"

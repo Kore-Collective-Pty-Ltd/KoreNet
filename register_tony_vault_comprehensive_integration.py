@@ -204,6 +204,8 @@ class TonyVaultRegistrationOrchestrator:
     def _get_lick_hmac_key(self) -> bytes:
         """Get LICK HMAC key for authentication"""
         key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         return key.encode("utf-8") if isinstance(key, str) else key
 
     def generate_lick_signature(self, payload: dict, timestamp: str) -> str:

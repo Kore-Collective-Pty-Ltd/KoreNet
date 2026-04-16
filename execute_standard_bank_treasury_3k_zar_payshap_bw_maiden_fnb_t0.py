@@ -207,13 +207,19 @@ def _fetch_credentials_from_keyvault() -> None:
 # --- Credential initialization: env var first, then Key Vault fallback ---
 # Env var takes priority to prevent stale KV tokens overriding known-good runtime tokens.
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
-LICK_HMAC_SECRET = os.getenv("LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET")))
+LICK_HMAC_SECRET = os.getenv(
+    "LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))
+)
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 
 if not KORENET_PROD_TOKEN or not LICK_HMAC_SECRET:
     _fetch_credentials_from_keyvault()
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET")))
+    LICK_HMAC_SECRET = os.getenv(
+        "LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))
+    )
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
 # Fabric gRPC service config
 PAYMENTS_SERVICE = "fabric.payments.v1.Payments"
@@ -935,8 +941,12 @@ def execute_release_workflow(
 
     # Step 6: Settlement confirmation — PERMANENTLY DISABLED
     # CNF-5F741B09D4 = ACCEPTED_SETTLEMENT_COMPLETED — never re-settle
-    logger.info("Release Step 6: Settlement confirmation SKIPPED (CNF-5F741B09D4 already ACCEPTED_SETTLEMENT_COMPLETED)")
-    if False:  # CNF-5F741B09D4 = ACCEPTED_SETTLEMENT_COMPLETED — IMMUTABLE — never re-settle
+    logger.info(
+        "Release Step 6: Settlement confirmation SKIPPED (CNF-5F741B09D4 already ACCEPTED_SETTLEMENT_COMPLETED)"
+    )
+    if (
+        False
+    ):  # CNF-5F741B09D4 = ACCEPTED_SETTLEMENT_COMPLETED — IMMUTABLE — never re-settle
         confirm_payload = {
             "kore_id": kore_id,
             "uetr": uetr,

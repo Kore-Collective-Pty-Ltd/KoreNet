@@ -74,6 +74,8 @@ ACCOUNT_DETAILS = {
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key"""
     key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         try:
             import base64
