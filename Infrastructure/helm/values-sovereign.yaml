@@ -158,6 +158,7 @@ global:
         - "login.microsoftonline.com"  # Azure AD for workload identity
         - "*.identity.azure.net"       # Managed identity endpoint
         - "*.monitor.azure.com"        # Azure Monitor telemetry
+        - "*.azurecr.io"               # Container image pulls from ACR
 
   # NVIDIA GPU infrastructure
   nvidia:
