@@ -972,6 +972,8 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             var updatePayload = new Dictionary<string, object>
             {
                 ["status"] = newState,
+                ["current_state"] = newState,
+                ["visibility_state"] = visibilityState,
                 ["settled_at"] = DateTime.UtcNow.ToString("O")
             };
 
@@ -979,9 +981,13 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 $"{_fabricApiEndpoint}/entities/payment/{Uri.EscapeDataString(paymentId)}", updatePayload, ct);
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogDebug(
+                var statusCode = (int)response.StatusCode;
+                _logger.LogWarning(
                     "NostroReconSettlement: Payment state update for {PaymentId} returned {Status}",
-                    paymentId, (int)response.StatusCode);
+                    paymentId, statusCode);
+                if (throwOnFailure)
+                    throw new HttpRequestException(
+                        $"Payment state update for {paymentId} returned {statusCode}");
             }
         }
         catch (Exception ex)
@@ -1135,7 +1141,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             {
                 ["status"] = batchStatus,
                 ["settled_at"] = DateTime.UtcNow.ToString("O"),
-                ["metadata"] = $"{{\"tx_hash\":\"{batchTxHash}\",\"settled_count\":{batchEntryCount},\"settled_amount\":{batchTotalAmount:F2}}}"
+                ["metadata"] = $"{{\"tx_hash\":\"{batchTxHash}\",\"settled_count\":{batchEntryCount},\"settled_amount\":{batchTotalAmount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}}}"
             };
             await CreateHttpClient().PutAsJsonAsync(
                 $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}",
