@@ -74,7 +74,10 @@ public class ServiceJwtTokenHandler : DelegatingHandler
     private string GenerateServiceToken()
     {
         var keyBytes = JwtValidationOptions.GetKeyBytes(_jwtSecret);
-        var securityKey = new SymmetricSecurityKey(keyBytes);
+        var securityKey = new SymmetricSecurityKey(keyBytes)
+        {
+            KeyId = JwtValidationOptions.DeriveKeyId(keyBytes)
+        };
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]
