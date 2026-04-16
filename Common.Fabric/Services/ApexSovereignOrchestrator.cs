@@ -241,8 +241,8 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         ILogger<ApexSovereignOrchestrator> logger,
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
-        IHttpClientFactory? httpClientFactory = null,
-        IRailsService railsService)
+        IRailsService railsService,
+        IHttpClientFactory? httpClientFactory = null)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
