@@ -1078,19 +1078,9 @@ korenetCloudIngress:
   defaultPort: 80
   services:
     # ── Core API ──
-    - subdomain: api
-      serviceName: korenet-api
-      port: 80
-      cors: true
-      rateLimit: { connections: 20, rpm: 300 }
-    - subdomain: fabric
-      serviceName: fabric-service
-      port: 50051
-      grpc: true
-    - subdomain: fabric-data
-      serviceName: fabric-data-service
-      port: 50051
-      grpc: true
+    # NOTE: api.korenet.cloud is handled by ingress.yaml (path-based routing with rewrite-target)
+    # NOTE: fabric.korenet.cloud and fabric-data.korenet.cloud are handled by
+    #       ingress.yaml (korenet-fabric-grpc) with correct gRPC backend-protocol and 600s timeouts
     - subdomain: koreid
       serviceName: koreid-service
       port: 8080
