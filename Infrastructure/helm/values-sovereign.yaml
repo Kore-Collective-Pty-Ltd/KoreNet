@@ -151,6 +151,9 @@ global:
         - "*.postgres.database.azure.com"
         - "*.redis.cache.windows.net"
         - "*.servicebus.windows.net"
+        - "login.microsoftonline.com"  # Azure AD for workload identity
+        - "*.identity.azure.net"       # Managed identity endpoint
+        - "*.monitor.azure.com"        # Azure Monitor telemetry
 
   # NVIDIA GPU infrastructure
   nvidia:
@@ -239,6 +242,10 @@ sentinel:
       gpuRequest: 1
 
 # Azure managed services - no in-cluster instances
+# Root-level keyVault override (matches path in values-prod.yaml to ensure proper layering)
+keyVault:
+  enabled: false
+
 postgresql:
   enabled: false
 
@@ -479,7 +486,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "4.5.2"
+    tag: "7.7.7"
   ingress:
     host: globalmesh.korenet.cloud
     tls: true
