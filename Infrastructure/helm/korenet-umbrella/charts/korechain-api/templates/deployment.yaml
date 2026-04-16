@@ -91,6 +91,21 @@ spec:
               name: korenet-secrets
               key: azure-servicebus-connection-string
         {{- with .Values.volumeMounts }}
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
         volumeMounts:
         {{- toYaml . | nindent 8 }}
         {{- end }}
