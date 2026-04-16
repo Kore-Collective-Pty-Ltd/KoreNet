@@ -450,7 +450,12 @@ async def cross_service_search(
 async def execute_service_search(
     service: str, query: str, filters: Optional[Dict]
 ) -> List[SearchResult]:
-    """Simulate search within a specific service"""
+    """Execute search within a specific service.
+
+    In production, this raises RuntimeError — real service search endpoints
+    must be configured.  In development/test environments it returns
+    sample results for integration testing only.
+    """
 
     import os
 
