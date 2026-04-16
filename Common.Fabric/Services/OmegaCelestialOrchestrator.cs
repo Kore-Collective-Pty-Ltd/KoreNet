@@ -172,8 +172,8 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         ILogger<OmegaCelestialOrchestrator> logger,
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
-        IConfiguration? configuration = null,
         IRailsService railsService,
+        IConfiguration? configuration = null,
         IHttpClientFactory? httpClientFactory = null)
     {
         _lickSigner = lickSigner;
