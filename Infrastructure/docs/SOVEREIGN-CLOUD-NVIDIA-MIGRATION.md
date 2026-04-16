@@ -219,8 +219,10 @@ az keyvault security-domain download \
   --sd-quorum 3 \
   --security-domain-file korenet-security-domain.json
 
-# Migrate LICK HMAC key from standard Key Vault to Managed HSM
-az keyvault key import \
+# Create new HSM-backed LICK HMAC key in Managed HSM
+# (use 'create' to generate a new key; use 'import' with --byok-file
+#  only if migrating existing key material from standard Key Vault)
+az keyvault key create \
   --hsm-name korenet-mhsm \
   --name KORE-LICK-HMAC-KEY \
   --protection hsm \
