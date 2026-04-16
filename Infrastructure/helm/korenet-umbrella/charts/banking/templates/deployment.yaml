@@ -120,11 +120,15 @@ spec:
           {{- end }}
           {{- if .Values.livenessProbe }}
           volumeMounts:
+            - name: sentinel-config
+              mountPath: /app/config/sentinel
             - name: krpt-config
-              mountPath: /config/krpt
-              readOnly: true
+              mountPath: /app/config/krpt
             - name: sentinel-config
               mountPath: /config/sentinel
+              readOnly: true
+            - name: krpt-config
+              mountPath: /config/krpt
               readOnly: true
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
@@ -143,7 +147,9 @@ spec:
       volumes:
         - name: krpt-config
           configMap:
-            name: korenet-krpt-yaml
+            name: krpt-config-files
+            optional: true
         - name: sentinel-config
           configMap:
-            name: korenet-sentinel-yaml
+            name: sentinel-escalation-files
+            optional: true
