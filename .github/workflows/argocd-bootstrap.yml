@@ -107,10 +107,11 @@ jobs:
           fi
 
       - name: Configure ArgoCD repo credential
+        env:
+          TOKEN: ${{ secrets.ARGOCD_GITHUB_TOKEN }}
         run: |
           # ArgoCD needs credentials to pull from the private GitHub repo.
           # Uses a GitHub PAT stored in ARGOCD_GITHUB_TOKEN secret.
-          TOKEN="${{ secrets.ARGOCD_GITHUB_TOKEN }}"
           if [ -z "$TOKEN" ]; then
             echo "WARNING: ARGOCD_GITHUB_TOKEN secret is not set."
             echo "ArgoCD will only be able to sync public repos."
