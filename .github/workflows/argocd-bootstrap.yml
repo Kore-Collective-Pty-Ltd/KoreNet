@@ -28,6 +28,7 @@ permissions:
 env:
   RESOURCE_GROUP: korenetprod
   ARGOCD_NAMESPACE: argocd
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
   bootstrap-argocd:
@@ -44,11 +45,22 @@ jobs:
         env:
           ARGOCD_VERSION: ${{ github.event.inputs.argocd_version || 'v2.13.3' }}
         run: |
-          curl -sSL -o argocd \
+          set -e
+          echo "Downloading ArgoCD CLI ${ARGOCD_VERSION}..."
+          curl -fsSL -o argocd \
             "https://github.com/argoproj/argo-cd/releases/download/${ARGOCD_VERSION}/argocd-linux-amd64"
+          FILE_SIZE=$(stat --printf='%s' argocd)
+          echo "Downloaded argocd binary: ${FILE_SIZE} bytes"
+          if [ "$FILE_SIZE" -lt 1000 ]; then
+            echo "ERROR: ArgoCD binary is too small (${FILE_SIZE} bytes) — download likely failed."
+            exit 1
+          fi
+          file argocd
           chmod +x argocd
           sudo mv argocd /usr/local/bin/argocd
-          argocd version --client || echo "WARNING: ArgoCD CLI install verification failed"
+          echo "Verifying ArgoCD CLI..."
+          argocd version --client
+          echo "ArgoCD CLI installed successfully."
 
       - name: Install kubelogin
         uses: azure/use-kubelogin@v1
@@ -79,8 +91,20 @@ jobs:
           resource-group: ${{ env.RESOURCE_GROUP }}
           cluster-name: ${{ github.event.inputs.cluster_target || 'akskoreneet' }}
 
+      - name: Verify tool availability
+        run: |
+          echo "=== Checking installed tools ==="
+          echo "argocd: $(which argocd 2>/dev/null || echo 'NOT FOUND')"
+          echo "kubectl: $(which kubectl 2>/dev/null || echo 'NOT FOUND')"
+          echo "kubelogin: $(which kubelogin 2>/dev/null || echo 'NOT FOUND')"
+          echo "az: $(which az 2>/dev/null || echo 'NOT FOUND')"
+          echo "jq: $(which jq 2>/dev/null || echo 'NOT FOUND')"
+          echo "helm: $(which helm 2>/dev/null || echo 'NOT FOUND')"
+          echo "=== All tools checked ==="
+
       - name: Convert kubeconfig for non-interactive login
         run: |
+          set -e
           kubelogin convert-kubeconfig -l spn \
             --client-id "${{ secrets.AZURE_CLIENT_ID }}" \
             --client-secret "${{ secrets.AZURE_CLIENT_SECRET }}" \
