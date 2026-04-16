@@ -842,10 +842,22 @@ QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
         workflow_results["steps"]["comprehensive_documentation"] = doc_result
 
         workflow_results["end_time"] = datetime.now(timezone.utc).isoformat()
-        workflow_results["overall_status"] = "COMPLETED"
 
-        print("\n" + "=" * 80)
-        print("🎉 WORKFLOW COMPLETED SUCCESSFULLY!")
+        # Check if any step after card loading failed
+        failed_steps = [
+            name
+            for name, step_result in workflow_results["steps"].items()
+            if isinstance(step_result, dict) and not step_result.get("success", True)
+        ]
+        if failed_steps:
+            workflow_results["overall_status"] = "PARTIAL_FAILURE"
+            workflow_results["failed_steps"] = failed_steps
+            print("\n" + "=" * 80)
+            print(f"⚠️  WORKFLOW COMPLETED WITH FAILURES: {', '.join(failed_steps)}")
+        else:
+            workflow_results["overall_status"] = "COMPLETED"
+            print("\n" + "=" * 80)
+            print("🎉 WORKFLOW COMPLETED SUCCESSFULLY!")
         print("=" * 80)
         print(f"✅ Card Loaded: R{load_result.get('amount', 5000000):,.2f}")
         print(f"✅ Balance Verified: R{balance_result.get('balance', 5000000):,.2f}")
