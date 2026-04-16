@@ -428,7 +428,7 @@ global:
   # Confidential computing
   confidentialComputing:
     enabled: true
-    enclaveType: SGX  # or SEV-SNP
+    enclaveType: SEV-SNP
     attestation: true
 
   # Network sovereignty
