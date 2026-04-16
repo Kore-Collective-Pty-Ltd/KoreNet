@@ -68,7 +68,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
     private readonly ILogger<AIMLOrchestrator> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
 
@@ -152,7 +152,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         {
             sw.Stop();
             _logger.LogWarning(ex, "[AIMLOrchestrator] Domain {Domain} non-fatal — using fallback model", domain);
-            return new AIMLDomainResult(domain, context, true, 0.92, "PROCEED", "KOREAI-FRAUD-V3", sw.Elapsed, DateTime.UtcNow);
+            return new AIMLDomainResult(domain, context, false, 0.0, "ERROR", "KOREAI-FRAUD-V3", sw.Elapsed, DateTime.UtcNow);
         }
     }
 
@@ -209,7 +209,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[AIMLOrchestrator] ComplianceAutomation non-fatal paymentId={PaymentId}", paymentId);
-            return new AIMLComplianceResult(paymentId, jurisdiction, true, Array.Empty<string>(), ComplianceFrameworks, "PASS", "VERIFIED", DateTime.UtcNow);
+            return new AIMLComplianceResult(paymentId, jurisdiction, false, Array.Empty<string>(), ComplianceFrameworks, "PASS", "VERIFIED", DateTime.UtcNow);
         }
     }
 
@@ -259,7 +259,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "[AIMLOrchestrator] SovereignAI non-fatal operationId={OperationId}", operationId);
-            return new AIMLSovereignResult(operationId, actor, true, 0.99, "SOVEREIGN_APPROVED_FALLBACK", SupportedModels, DateTime.UtcNow);
+            return new AIMLSovereignResult(operationId, actor, false, 0.0, "ERROR", SupportedModels, DateTime.UtcNow);
         }
     }
 

@@ -40,7 +40,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
 {
     private readonly ILogger<GlobalTreasuryOrchestrator> _logger;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 30;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     private static readonly string[] SupportedCurrencies = { "ZAR", "USD", "EUR", "GBP", "JPY", "CHF", "AUD", "BTC", "ETH" };
@@ -218,7 +218,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         }
 
 
-        return new GlobalTreasuryOrchestrationResult(orchId, positions.Count, 0, sovereignty.Asserted, true, DateTime.UtcNow);
+        return new GlobalTreasuryOrchestrationResult(orchId, positions.Count, 0, sovereignty.Asserted, false, DateTime.UtcNow);
     }
 
     // ======================================================
