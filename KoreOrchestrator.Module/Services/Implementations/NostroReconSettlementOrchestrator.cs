@@ -1036,10 +1036,11 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 runId, batchId, entries.Count, parallelism);
 
             // Persist settlement batch to fabric-data (flat payload matching settlement_transactions table)
+            var batchUuid = Guid.NewGuid().ToString();
             var batchPayload = new Dictionary<string, object>
             {
                 ["entity_type"] = "settlement_batch",
-                ["id"] = batchId,
+                ["id"] = batchUuid,
                 ["payment_id"] = batchId,
                 ["settlement_reference"] = batchId,
                 ["description"] = batchName,
@@ -1078,7 +1079,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     var entryPayload = new Dictionary<string, object>
                     {
                         ["entity_type"] = "settlement_entry",
-                        ["id"] = $"{batchId}-{entry.PaymentId}",
+                        ["id"] = Guid.NewGuid().ToString(),
                         ["payment_id"] = entry.PaymentId,
                         ["settlement_reference"] = batchId,
                         ["amount"] = entry.Amount,
@@ -1144,7 +1145,7 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 ["metadata"] = $"{{\"tx_hash\":\"{batchTxHash}\",\"settled_count\":{batchEntryCount},\"settled_amount\":{batchTotalAmount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}}}"
             };
             await CreateHttpClient().PutAsJsonAsync(
-                $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchId)}",
+                $"{_fabricApiEndpoint}/entities/settlement_batch/{Uri.EscapeDataString(batchUuid)}",
                 batchUpdatePayload, ct);
 
             await _auditTrail.LogAsync("NostroReconSettlement.BatchSettled", new
