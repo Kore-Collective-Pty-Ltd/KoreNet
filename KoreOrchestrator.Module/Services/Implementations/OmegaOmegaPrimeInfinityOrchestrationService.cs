@@ -1855,6 +1855,10 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 }
             }
         }
+        catch (TaskCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw; // Caller-requested cancellation — propagate, don't swallow.
+        }
         catch (Exception ex)
         {
             _logger.LogWarning(ex,
