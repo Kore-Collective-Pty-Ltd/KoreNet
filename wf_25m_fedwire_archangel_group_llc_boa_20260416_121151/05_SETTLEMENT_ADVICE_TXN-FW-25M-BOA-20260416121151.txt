@@ -1,0 +1,21 @@
+================================================================================
+FEDERAL RESERVE — FEDWIRE SETTLEMENT ADVICE
+================================================================================
+
+Settlement Date:       April 16, 2026
+Settlement Type:       Same Day Fedwire (T+0)
+FED Reference:         FED20260416511421
+Fedwire IMAD:             121000241511421
+UETR:                  ae8d8cd5-d8ca-4942-bce7-d91cd4890c47
+
+Originating DFI:       121000248 — Wells Fargo Bank, N.A.
+Receiving DFI:         026009593 — Bank of America
+Amount:                $25,000,000.00 USD
+Debit:                 Bryan Maiden (Wells Fargo)
+Credit:                Archangel Group, LLC (Bank of America)
+Account:               291042311362
+Reference:             Archangel Group, LLC
+
+Settlement Status:     SETTLED
+Federal Reserve ACK:   CONFIRMED
+================================================================================
