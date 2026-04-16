@@ -63,17 +63,6 @@ func shouldInjectSupersonic(labels map[string]string, name string) bool {
 	return false
 }
 
-func hasSupersonicEnv(containers []corev1.Container) bool {
-	for _, container := range containers {
-		for _, env := range container.Env {
-			if env.Name == "SUPERSONIC_ENABLED" {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // jsonPatchOp is a single RFC 6902 JSON Patch operation. The admission
 // webhook returns these (marshaled as a JSON array) when PatchType is
 // set to admissionv1.PatchTypeJSONPatch.
@@ -164,13 +153,6 @@ func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionRes
 
 	if !shouldInjectSupersonic(deployment.Labels, deployment.Name) {
 		log.Printf("Skipping injection for %s (not a blockchain service)", deployment.Name)
-		return &admissionv1.AdmissionResponse{
-			Allowed: true,
-		}
-	}
-
-	if hasSupersonicEnv(deployment.Spec.Template.Spec.Containers) {
-		log.Printf("Skipping injection for %s (already has Supersonic)", deployment.Name)
 		return &admissionv1.AdmissionResponse{
 			Allowed: true,
 		}
