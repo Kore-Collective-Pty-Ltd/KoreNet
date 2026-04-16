@@ -1079,8 +1079,12 @@ korenetCloudIngress:
   services:
     # ── Core API ──
     # NOTE: api.korenet.cloud is handled by ingress.yaml (path-based routing with rewrite-target)
-    # NOTE: fabric.korenet.cloud and fabric-data.korenet.cloud are handled by
-    #       ingress.yaml (korenet-fabric-grpc) with correct gRPC backend-protocol and 600s timeouts
+    # NOTE: fabric.korenet.cloud is handled by ingress.yaml (korenet-fabric-grpc)
+    #       with correct gRPC backend-protocol, enable-http2, and 600s timeouts
+    - subdomain: fabric-data
+      serviceName: fabric-data-service
+      port: 50051
+      grpc: true
     - subdomain: koreid
       serviceName: koreid-service
       port: 8080
