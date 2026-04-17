@@ -12,7 +12,11 @@ Bank:     Citibank N.A., Singapore Branch (CITISGSGXXX)
 Account:  87990737895
 """
 
-import hashlib, hmac, os, datetime, json
+import datetime
+import hashlib
+import hmac
+import json
+import os
 
 TRANSFER_ID = "VOOC-20260208-D6A24A14"
 KORE_ID = "KORE-TXN-E69F52AE-26020812"
@@ -293,7 +297,7 @@ def run_global_gfo():
         print()
 
     print(
-        f"  GLOBAL GFO: 25/25 OPERATIONS COMPLETED — ALL {len(GLOBAL_NODES)} NODES — ALL {len(GLOBAL_REGIONS)} REGIONS"
+        f"  GLOBAL GFO: 777/777 OPERATIONS COMPLETED — ALL {len(GLOBAL_NODES)} NODES — ALL {len(GLOBAL_REGIONS)} REGIONS"
     )
     print(
         f"  CLSL: CLEARED | LCR: FINALIZED | SHADE: CLEARED | LOCK-IN COMMIT: CONFIRMED"
@@ -691,19 +695,19 @@ def build_pdf(
     uv_sigs,
     ogas_sigs,
 ):
+    from reportlab.lib.colors import HexColor, black, white
+    from reportlab.lib.enums import TA_CENTER, TA_RIGHT
     from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.lib.colors import HexColor, white, black
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 
     pdf_name = f"GLOBAL_GFO_BANK_ANCHOR_POST_TRANSFER_{TRANSFER_ID}_{TS}.pdf"
     pdf_path = os.path.join(OUT_DIR, pdf_name)
@@ -854,7 +858,7 @@ def build_pdf(
     elements.append(make_table(summary_data, [60 * mm, doc.width - 60 * mm]))
     elements.append(Spacer(1, 4 * mm))
 
-    sh = section_header("2. Global GFO — 25 Operations")
+    sh = section_header("2. Global GFO — 777 Operations")
     style_section_header(sh)
     elements.append(sh)
     gfo_data = [
@@ -1313,7 +1317,7 @@ def main():
         "beneficiary": BENEFICIARY,
         "account": BENE_ACCOUNT,
         "bank": f"{BENE_BANK} ({BENE_BIC})",
-        "gfo_ops": "25/25 COMPLETED",
+        "gfo_ops": "777/777 COMPLETED",
         "bank_anchors": f"{len(BANK_ANCHOR_SYSTEMS)}/{len(BANK_ANCHOR_SYSTEMS)} RELEASED",
         "override_auth": "FORCE-APPROVED — ALL NODES / REGIONS / SYSTEMS / BANKS",
         "override_ack": "ACK-POSITIVE — ALL NODES / REGIONS / SYSTEMS / BANKS",

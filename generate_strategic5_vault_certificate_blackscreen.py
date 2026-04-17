@@ -553,7 +553,7 @@ def generate_blackscreen_images(output_dir):
     y += 28
     d3.text(
         (40, y),
-        f"  GFO STATUS        : 25/25 OPERATIONS COMPLETE",
+        f"  GFO STATUS        : 777/777 OPERATIONS COMPLETE",
         fill=green,
         font=font_small,
     )

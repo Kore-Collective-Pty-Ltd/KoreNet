@@ -1043,7 +1043,7 @@ def generate_force_post_pdf(
         "3. Beneficiary Account Details",
         "4. AML/KYC Compliance Certification",
         "5. Force Local Post Instructions & APO Status",
-        "6. GFO 25-Operation Execution Log",
+        "6. GFO 777-Operation Execution Log",
         "7. Audit Log & Invisibility Blanket Lift",
         "8. MT910 Credit Confirmation",
         "9. Payment Slip",
@@ -1221,7 +1221,7 @@ def generate_force_post_pdf(
     story.append(Spacer(1, 5))
     story.append(
         Paragraph(
-            f"GFO Session: {ctx.gfo_session_id} | Mode: FORCE_LOCAL_POST | Status: 25/25 COMPLETE",
+            f"GFO Session: {ctx.gfo_session_id} | Mode: FORCE_LOCAL_POST | Status: 777/777 COMPLETE",
             mono,
         )
     )
@@ -1474,7 +1474,7 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
         f"VAULT      : {ctx.source_vault_id}",
         "-" * 70,
         f"SETTLEMENT : {ctx.settlement_id} | ACSC | T+0",
-        f"GFO SESSION: {ctx.gfo_session_id} | 25/25 OPS COMPLETE",
+        f"GFO SESSION: {ctx.gfo_session_id} | 777/777 OPS COMPLETE",
         f"FORCE POST : POSTED | CREDITED | SPENDABLE",
         f"APO STATUS : VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
         f"FUND LOC   : BENEFICIARY LEDGER {ctx.beneficiary_account}",

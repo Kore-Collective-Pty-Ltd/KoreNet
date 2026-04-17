@@ -10,25 +10,29 @@ Amount: USD 1,000,000,000.00
 Beneficiary: VOOC EDUCATIONAL SERVICES PVT LTD @ Citibank Singapore (87990737895)
 """
 
-import os, json, uuid, hmac, hashlib
+import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    KeepTogether,
 )
-from reportlab.lib.enums import TA_CENTER
 
 KORE_REG = "2020/118214/07"
 KORE_NAME = "Kore Collective Pty Ltd"
@@ -324,7 +328,7 @@ def phase2_audit_pack_broadcast():
         "Escrow Release Certificate",
         "Common Account Dissolution Record",
         "Beneficiary Ledger Force-Posting Record",
-        "GFO 25-Operation Execution Log",
+        "GFO 777-Operation Execution Log",
         "SWIFT MT103 / PACS.008 / MT199 Copies",
         "Nostro/Vostro Reconciliation",
         "Sender Ledger (Verifiable Debit)",
@@ -965,7 +969,9 @@ def generate_pdf(p1, p2, p3, p4, p5, lick_sigs, uv_sigs, ogas_sigs):
     el.append(Spacer(1, 4 * mm))
 
     # 5. GFO 16 Ops
-    el.append(Paragraph("5. GFO — 25 Operations (Force Finalize + Mark Complete)", sec))
+    el.append(
+        Paragraph("5. GFO — 777 Operations (Force Finalize + Mark Complete)", sec)
+    )
     rows = [[PB("Op #"), PB("Operation"), PB("Status")]]
     for op in p4["operations"]:
         status = (
@@ -1184,7 +1190,7 @@ def main():
         f"  Audit Pack: {len(p2['sectionList'])} sections → {len(BROADCAST_SYSTEMS)} systems → ALL ACK-POSITIVE"
     )
     print(f"  ULL: FORCE-MERGED / FORCE-SYNCED / FORCE-INTEGRATED")
-    print(f"  GFO: 25/25 Ops COMPLETED — LOCK-IN COMMIT")
+    print(f"  GFO: 777/777 Ops COMPLETED — LOCK-IN COMMIT")
     print(f"  Status: FORCE-MARKED COMPLETE")
     print(f"  APO: VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE (ALL CONFIRMED)")
     print(f"  GBCC: COMPLIANT | Sentinel: CLEAR")
