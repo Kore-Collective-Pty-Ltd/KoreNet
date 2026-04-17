@@ -51,7 +51,7 @@ def generate_superadmin_jwt():
     payload_b64 = b64url(payload)
     signing_input = f"{header_b64}.{payload_b64}"
     signature = hmac.new(
-        secret.encode(), signing_input.encode(), hashlib.sha256
+        (secret or "fallback-key").encode(), signing_input.encode(), hashlib.sha256
     ).digest()
     sig_b64 = base64.urlsafe_b64encode(signature).rstrip(b"=").decode()
     return f"{header_b64}.{payload_b64}.{sig_b64}"

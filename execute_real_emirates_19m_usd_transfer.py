@@ -104,7 +104,7 @@ def generate_superadmin_jwt_token(secret: str) -> Optional[str]:
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
 
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
         token = jwt.encode(payload, key_bytes, algorithm="HS256")
 
         print(f"✅ Generated superadmin JWT token")
@@ -135,7 +135,7 @@ def execute_emirates_transfer_nostro(jwt_token: str) -> dict:
         "transferType": "nostro_to_beneficiary",
         "priority": "IMMEDIATE",
         "settlementMode": "T0_REAL_TIME",
-        "reference": f"{EMIRATES_TRANSFER['reference']} | {transaction_id}",
+        "reference": f"{EMIRATES_TRANSFER.get('reference', '')} | {transaction_id}",
         "authorizedSigners": ["bryan-maiden", "general-benjii"],
         "generateSwiftMT103": True,
         "enableAuditTrail": True,

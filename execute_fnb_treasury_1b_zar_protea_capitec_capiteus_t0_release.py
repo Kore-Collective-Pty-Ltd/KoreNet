@@ -87,7 +87,9 @@ SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 KIO_ENDPOINT = os.getenv("KIO_ENDPOINT", "https://kio.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -96,7 +98,9 @@ LICK_HMAC_SECRET = os.getenv(
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -356,7 +360,7 @@ def get_output_dir() -> Path:
 
 
 class BarcodeFlowable(Flowable):
-    def __init__(self, value, width=180, height=30):
+    def __init__(self, value=None, width=180, height=30):
         Flowable.__init__(self)
         self.value = value
         self.barcode_width = width
@@ -409,7 +413,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -575,7 +589,7 @@ def get_lick_key_bytes() -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
@@ -711,7 +725,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             f"  Destination: {ssi['beneficiaryName']} @ {ssi['destinationBank']} ({ssi['destinationBIC']})"
         )
         print(f"  Amount: {format_currency(ssi['amount'], ssi['currency'])}")
-        print(f"  Status: {ssi['status']}")
+        print(f"  Status: {ssi.get('status', 'unknown')}")
         return ssi
 
     # =========================================================================
@@ -807,7 +821,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(
             f"  GBCC FNB: {GBCC_CONFIG_FNB['risk_class']} | CAPITEC: {GBCC_CONFIG_CAPITEC['risk_class']}"
         )
-        print(f"  Status: {session['status']}")
+        print(f"  Status: {session.get('status', 'unknown')}")
         return session
 
     # =========================================================================
@@ -852,7 +866,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"  Amount: {format_currency(contract['amount'], contract['currency'])}")
         print(f"  Layers: 6 (ALL ACTIVE)")
         print(f"  Auto Approval: ENABLED")
-        print(f"  Status: {contract['status']}")
+        print(f"  Status: {contract.get('status', 'unknown')}")
         return contract
 
     # =========================================================================
@@ -877,7 +891,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         self.results["escrow_lock"] = lock
         print(f"  Lock ID: {lock['lockId']}")
         print(f"  Amount Locked: {format_currency(lock['amount'], lock['currency'])}")
-        print(f"  Status: {lock['status']}")
+        print(f"  Status: {lock.get('status', 'unknown')}")
         return lock
 
     # =========================================================================
@@ -925,7 +939,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"  Clearing Rail: {routing['clearingRail']}")
         for hop in routing["routingPath"]:
             print(f"    Hop {hop['hop']}: {hop['entity']} ({hop['type']})")
-        print(f"  Status: {routing['status']}")
+        print(f"  Status: {routing.get('status', 'unknown')}")
         return routing
 
     # =========================================================================
@@ -980,14 +994,14 @@ class FNBProtea1BCapitecCapiteusT0Release:
         }
         self.results["pacs008"] = pacs008
         print(f"  Message ID: {pacs008['messageId']}")
-        print(f"  UETR: {pacs008['uetr']}")
+        print(f"  UETR: {pacs008.get('uetr', '')}")
         print(f"  KoreID: {pacs008['koreId']}")
         print(f"  Amount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
         print(f"  Debtor: {pacs008['debtor']['name']}")
         print(
             f"  Creditor: {pacs008['creditor']['name']} ({pacs008['creditor']['account']})"
         )
-        print(f"  Status: {pacs008['status']}")
+        print(f"  Status: {pacs008.get('status', 'unknown')}")
         return pacs008
 
     # =========================================================================
@@ -1025,7 +1039,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(
             f"  Credit: {BENEFICIARY_ACCOUNT['accountName']} ({posting['creditAccount']})"
         )
-        print(f"  Status: {posting['status']}")
+        print(f"  Status: {posting.get('status', 'unknown')}")
         return posting
 
     # =========================================================================
@@ -1098,7 +1112,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"  Lift ID: {blanket_lift['liftId']}")
         print(f"  APO: {blanket_lift['apoProgression']}")
         print(f"  Fund Location: {blanket_lift['fundLocation']}")
-        print(f"  Status: {blanket_lift['status']}")
+        print(f"  Status: {blanket_lift.get('status', 'unknown')}")
         return blanket_lift
 
     # =========================================================================
@@ -1126,7 +1140,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(
             f"  Beneficiary: {dynamics['beneficiary']} ({dynamics['beneficiaryAccount']})"
         )
-        print(f"  Status: {dynamics['status']}")
+        print(f"  Status: {dynamics.get('status', 'unknown')}")
         return dynamics
 
     # =========================================================================
@@ -1156,7 +1170,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"  MT910 Reference: {mt910['mt910Ref']}")
         print(f"  Beneficiary: {mt910['beneficiary']} ({mt910['beneficiaryAccount']})")
         print(f"  Amount: {format_currency(mt910['amount'], mt910['currency'])}")
-        print(f"  Status: {mt910['status']}")
+        print(f"  Status: {mt910.get('status', 'unknown')}")
         return mt910
 
     # =========================================================================
@@ -1240,7 +1254,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"  Kore Status: {forced_posting['koreStatus']}")
         print(f"  APO State: {forced_posting['apoState']}")
         print(f"  Auto Approval: ENABLED")
-        print(f"  Status: {forced_posting['status']}")
+        print(f"  Status: {forced_posting.get('status', 'unknown')}")
         return forced_posting
 
     # =========================================================================
@@ -1379,7 +1393,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"  Closing ID: {last_mile['closingId']}")
         print(f"  Final Reconciliation: RECONCILED (Variance: ZAR 0.00)")
         print(f"  Transaction Lifecycle: CLOSED")
-        print(f"  Status: {last_mile['status']}")
+        print(f"  Status: {last_mile.get('status', 'unknown')}")
         return last_mile
 
     # =========================================================================
@@ -1424,9 +1438,11 @@ class FNBProtea1BCapitecCapiteusT0Release:
         self.results["final_release"] = release_result
         print(f"  Release ID: {release_result['releaseId']}")
         for step in release_result["releaseSteps"]:
-            print(f"  Step {step['step']}: {step['action']} - {step['status']}")
+            print(
+                f"  Step {step['step']}: {step['action']} - {step.get('status', 'unknown')}"
+            )
         print(f"  Auto Approval: ENABLED")
-        print(f"  Status: {release_result['status']}")
+        print(f"  Status: {release_result.get('status', 'unknown')}")
         return release_result
 
     # =========================================================================
@@ -1479,7 +1495,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         )
         for layer in escrow_settlement["layerSettlement"]:
             print(f"    Layer {layer['layer']} ({layer['name']}): SETTLED")
-        print(f"  Status: {escrow_settlement['status']}")
+        print(f"  Status: {escrow_settlement.get('status', 'unknown')}")
         return escrow_settlement
 
     # =========================================================================
@@ -1520,7 +1536,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"  Anchor ID: {anchor['anchorId']}")
         print(f"  Blockchain Hash: {anchor['blockchainHash'][:32]}...")
         print(f"  KoreChain Block: {anchor['koreChainBlock']}")
-        print(f"  Status: {anchor['status']}")
+        print(f"  Status: {anchor.get('status', 'unknown')}")
         return anchor
 
     # =========================================================================
@@ -1571,8 +1587,8 @@ class FNBProtea1BCapitecCapiteusT0Release:
         }
         self.results["post_settlement_monitoring"] = monitoring
         print(f"  Monitoring ID: {monitoring['monitoringId']}")
-        print(f"  Vault: {monitoring['vaultStatus']['status']}")
-        print(f"  Payment: {monitoring['paymentStatus']['status']}")
+        print(f"  Vault: {monitoring['vaultStatus'].get('status', 'unknown')}")
+        print(f"  Payment: {monitoring['paymentStatus'].get('status', 'unknown')}")
         print(f"  GBCC FNB: {monitoring['gbccMonitoring']['fnb']['sla_status']}")
         print(
             f"  GBCC CAPITEC: {monitoring['gbccMonitoring']['capitec']['sla_status']}"
@@ -1580,7 +1596,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(
             f"  Hub Node: UETR Visible={monitoring['hubNodeConnectivity']['uetr_visible']}"
         )
-        print(f"  Status: {monitoring['status']}")
+        print(f"  Status: {monitoring.get('status', 'unknown')}")
         return monitoring
 
     # =========================================================================
@@ -1867,7 +1883,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         # Deep Ledger Trace
         elements.append(Paragraph("DEEP LEDGER TRACE (LEVELS 3-5)", header_style))
         for hop in self.build_trace("deep_ledger", 5):
-            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop['status']}"
+            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop.get('status', 'unknown')}"
             if "accountNumber" in hop:
                 hop_text += f" - Account: {hop['accountNumber']}"
             elements.append(Paragraph(hop_text, normal_style))
@@ -1883,7 +1899,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             for hop in self.build_trace(trace_name.lower(), 5):
                 elements.append(
                     Paragraph(
-                        f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop['status']}",
+                        f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop.get('status', 'unknown')}",
                         normal_style,
                     )
                 )

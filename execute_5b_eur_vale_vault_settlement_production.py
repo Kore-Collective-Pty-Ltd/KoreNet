@@ -39,7 +39,7 @@ class ValeVaultSettlementProduction:
         self.timestamp = datetime.now(timezone.utc)
         self.production_token = os.getenv(
             "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        ) or os.getenv("JWT_BEARER")
+        ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         self.api_base_url = "https://api.korenet.cloud/api/v1"
         self.settlement_results = {}
 

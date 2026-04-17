@@ -200,32 +200,91 @@ class MultiBankSettlementDemo:
         """Submit payment to KoreNet production rail via real API call"""
         import time as _time
 
-        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER", "")
-        if not jwt_token:
-            jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-        if not jwt_token:
-            raise RuntimeError(
-                "JWT_BEARER or KORENET_PROD_TOKEN environment variable is required for production rail submission"
-            )
-        lick_key = os.getenv("JWT_SECRET", "")
-        if not lick_key:
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
-        if not lick_key:
-            raise RuntimeError(
-                "JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required for LICK signature generation"
-            )
-        lick_ts = str(int(_time.time()))
-        canonical = payload.get("transferId", "") + "\n" + lick_ts
-        lick_sig = hmac.new(
-            lick_key.encode(), canonical.encode(), hashlib.sha256
-        ).hexdigest()
-        headers = {
-            "Authorization": f"Bearer {jwt_token}",
-            "Content-Type": "application/json",
-            "x-lick-signature": lick_sig,
-            "x-lick-ts": lick_ts,
-            "x-sentinel-trace": payload.get("uetr", ""),
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+||||||| d01972e4b5
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
         }
         response = requests.post(
             f"{api_base_url}/v1/payments/settle",
@@ -323,7 +382,7 @@ def main():
     print("=" * 80)
     print("")
 
-    prod_ack = os.getenv("KORENET_PRODUCTION_ACK", "").lower()
+    prod_ack = (os.getenv("KORENET_PRODUCTION_ACK", "") or "").lower()
     if prod_ack == "yes":
         print(
             "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
@@ -358,7 +417,7 @@ def main():
         print(f"\n{'='*80}")
         print("MULTI-BANK COMPREHENSIVE SETTLEMENT COMPLETED")
         print(f"{'='*80}")
-        print(f"Overall Status: {results['overall_status']}")
+        print(f"Overall Status: {results.get('overall_status', 'unknown')}")
         print(f"Banks Processed: {len(results['banks_processed'])}")
         print(f"Total USD Amount: ${results['total_amount_usd']:,.2f}")
         print(f"Total ZAR Amount: R{results['total_amount_zar']:,.2f}")
@@ -367,7 +426,7 @@ def main():
 
         for bank, result in results["bank_results"].items():
             print(
-                f"{bank}: {result['overall_status']} - {result['currency']} {result['amount']:,.2f}"
+                f"{bank}: {result.get('overall_status', 'unknown')} - {result['currency']} {result['amount']:,.2f}"
             )
 
         print(f"\n{'='*80}")

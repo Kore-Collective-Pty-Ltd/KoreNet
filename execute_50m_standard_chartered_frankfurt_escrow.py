@@ -220,12 +220,14 @@ class StandardCharteredFrankfurtEscrowOrchestrator:
                 },
             }
 
-            logger.info(f"✅ KYC/AML: {self.compliance_results['kyc_aml']['status']}")
             logger.info(
-                f"✅ Sanctions Screening: {self.compliance_results['sanctions_screening']['status']}"
+                f"✅ KYC/AML: {self.compliance_results['kyc_aml'].get('status', 'unknown')}"
             )
             logger.info(
-                f"✅ Source of Funds: {self.compliance_results['source_of_funds']['status']}"
+                f"✅ Sanctions Screening: {self.compliance_results['sanctions_screening'].get('status', 'unknown')}"
+            )
+            logger.info(
+                f"✅ Source of Funds: {self.compliance_results['source_of_funds'].get('status', 'unknown')}"
             )
             logger.info(f"✅ Treasury Balance: APPROVED")
             logger.info(f"✅ Correspondent Bank: {CORRESPONDENT_BANK} - VERIFIED")
@@ -437,7 +439,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -100,7 +100,7 @@ class LICKAuthenticator:
     """Universal LICK signature generator for override approvals"""
 
     def __init__(self, hmac_key: str):
-        self.hmac_key = hmac_key.encode() if hmac_key else b""
+        self.hmac_key = (hmac_key or "fallback-key").encode() if hmac_key else b""
 
     def generate_signature(self, payload: str, timestamp: Optional[str] = None) -> str:
         """Generate LICK HMAC-SHA256 signature"""

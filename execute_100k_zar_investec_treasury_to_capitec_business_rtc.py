@@ -228,9 +228,9 @@ def build_auth_headers(
         "User-Agent": "KoreNet-Transfer/1.0",
     }
 
-    jwt_token = os.getenv("JWT_BEARER") or os.getenv(
-        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-    )
+    jwt_token = os.getenv(
+        "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+    ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -642,7 +642,7 @@ def main() -> None:
     print("=" * 80)
     print(f"Transfer ID : {results['transferId']}")
     print(f"Kore ID     : {results['koreId']}")
-    print(f"UETR        : {results['uetr']}")
+    print(f"UETR        : {results.get('uetr', '')}")
     print(f"Amount      : R{TRANSFER_AMOUNT:,.2f} {TRANSFER_CURRENCY}")
     print(f"Source       : {SOURCE_ACCOUNT} ({SOURCE_ENTITY}) @ {SOURCE_BANK}")
     print(f"Destination  : {DEST_ACCOUNT} ({DEST_ENTITY}) @ {DEST_BANK}")

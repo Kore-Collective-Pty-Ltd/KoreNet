@@ -1,3 +1,5 @@
+import requests
+
 #!/usr/bin/env python3
 """
 Standard Bank Operational Account to FNB Ambient Morrison Connect - GoLive T+0 Payment
@@ -618,7 +620,7 @@ def validate_source_account() -> Dict[str, Any]:
     logger.info("=" * 100)
     logger.info("VALIDATION SUMMARY")
     logger.info("=" * 100)
-    logger.info(f"Status: {validation_result['status']}")
+    logger.info(f"Status: {validation_result.get('status', 'unknown')}")
     logger.info(f"Valid: {validation_result['valid']}")
 
     if validation_result["errors"]:
@@ -1154,7 +1156,7 @@ def main():
     logger.info("=" * 100)
     logger.info(f"Status: {'SUCCESS ✓' if result['success'] else 'FAILED ✗'}")
     logger.info(f"Transaction ID: {result['kore_id']}")
-    logger.info(f"UETR: {result['uetr']}")
+    logger.info(f"UETR: {result.get('uetr', '')}")
     logger.info(f"Amount: ZAR {result['amount']:,.2f}")
     logger.info(f"Settlement Type: {result['settlement_type']}")
     logger.info(f"Orchestrator: {result['orchestrator']}")
@@ -1164,7 +1166,7 @@ def main():
         logger.info(f"API Response: {json.dumps(result['api_response'], indent=2)}")
 
     if result.get("error"):
-        logger.error(f"Error: {result['error']}")
+        logger.error(f"Error: {result.get('error', '')}")
 
     logger.info("=" * 100)
 

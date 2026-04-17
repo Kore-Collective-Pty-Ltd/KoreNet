@@ -156,7 +156,7 @@ class AfricanBankRailsSyncOrchestrator:
         self.summary = execution_summary
         self.transfer = execution_summary["transfer"]
         self.kore_id = self.transfer["kore_id"]
-        self.uetr = self.transfer["uetr"]
+        self.uetr = self.transfer.get("uetr", "")
         self.trn = self.transfer["trn"]
         self.amount = self.transfer["amount"]
         self.currency = self.transfer["currency"]
@@ -195,7 +195,7 @@ class AfricanBankRailsSyncOrchestrator:
         lick_auth["status"] = "ALL_21_VARIANTS_AUTHENTICATED"
 
         print(f"\n  Master Signature: {lick_auth['master_signature'][:32]}...")
-        print(f"  Status: {lick_auth['status']}")
+        print(f"  Status: {lick_auth.get('status', 'unknown')}")
 
         return lick_auth
 
@@ -233,7 +233,7 @@ class AfricanBankRailsSyncOrchestrator:
 
         print(f"\n  OmniVision GodMode: ENABLED")
         print(f"  Master Signature: {uv_auth['master_signature'][:32]}...")
-        print(f"  Status: {uv_auth['status']}")
+        print(f"  Status: {uv_auth.get('status', 'unknown')}")
 
         return uv_auth
 
@@ -321,7 +321,7 @@ class AfricanBankRailsSyncOrchestrator:
             f"PAPSS:{self.kore_id}:{self.uetr}:{self.amount}".encode()
         ).hexdigest()
 
-        print(f"\n  PAPSS Sync Status: {papss_sync['status']}")
+        print(f"\n  PAPSS Sync Status: {papss_sync.get('status', 'unknown')}")
         print(f"  Sync Hash: {papss_sync['sync_hash'][:32]}...")
 
         return papss_sync
@@ -412,7 +412,7 @@ class AfricanBankRailsSyncOrchestrator:
             f"EAC:{self.kore_id}:{self.uetr}:{self.amount}".encode()
         ).hexdigest()
 
-        print(f"\n  EAC-RTGS Sync Status: {eac_sync['status']}")
+        print(f"\n  EAC-RTGS Sync Status: {eac_sync.get('status', 'unknown')}")
         print(f"  Node Desk Crossed: {eac_sync['node_desk_crossed']}")
         print(f"  Sync Hash: {eac_sync['sync_hash'][:32]}...")
 
@@ -472,7 +472,7 @@ class AfricanBankRailsSyncOrchestrator:
 
         print(f"\n  All Hubs Connected: {hub_verification['all_hubs_connected']}")
         print(f"  UETR Tracking Enabled: {hub_verification['uetr_tracking_enabled']}")
-        print(f"  Status: {hub_verification['status']}")
+        print(f"  Status: {hub_verification.get('status', 'unknown')}")
 
         return hub_verification
 
@@ -733,7 +733,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -789,7 +799,7 @@ def submit_to_production_rail(self, payload):
         print("\n" + "=" * 80)
         print("AFRICAN BANK RAILS SYNC - FINAL STATUS")
         print("=" * 80)
-        print(f"  Status: {result['status']}")
+        print(f"  Status: {result.get('status', 'unknown')}")
         print(f"  Node Desk Crossed: {result['node_desk_crossed']}")
         print(f"  Funds Available: {result['funds_available']}")
         print(f"  APO State: {result['apo_state']}")
@@ -853,8 +863,8 @@ def main():
     print("=" * 80)
     print(f"  Sync ID: {result.get('sync_id', None)}")
     print(f"  KoreID: {result['kore_id']}")
-    print(f"  UETR: {result['uetr']}")
-    print(f"  Status: {result['status']}")
+    print(f"  UETR: {result.get('uetr', '')}")
+    print(f"  Status: {result.get('status', 'unknown')}")
     print(f"  Node Desk Crossed: {result['node_desk_crossed']}")
     print(f"  Funds Available: {result['funds_available']}")
     print(f"  APO State: {result['apo_state']}")

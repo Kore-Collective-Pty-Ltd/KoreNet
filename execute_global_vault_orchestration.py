@@ -76,7 +76,7 @@ LICK_SECRET = os.getenv(
 )
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -342,7 +342,7 @@ class ErrorTracker:
                 print(f"\n{i}. [{err['timestamp']}] {err['operation']}")
                 print(f"   Vault: {err['vault_id']}")
                 print(f"   Type: {err['error_type']}")
-                print(f"   Message: {err['message']}")
+                print(f"   Message: {err.get('message', '')}")
                 if err["details"]:
                     print(f"   Details: {json.dumps(err['details'], indent=2)}")
 
@@ -351,7 +351,7 @@ class ErrorTracker:
             for i, warn in enumerate(self.warnings, 1):
                 print(f"\n{i}. [{warn['timestamp']}] {warn['operation']}")
                 print(f"   Vault: {warn['vault_id']}")
-                print(f"   Message: {warn['message']}")
+                print(f"   Message: {warn.get('message', '')}")
 
         if not self.errors and not self.warnings:
             print("\nNo errors or warnings occurred during orchestration.")
@@ -389,7 +389,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -654,7 +664,7 @@ class GlobalVaultOrchestrator:
 
         print(f"  Restriction ID: {self.restrictions['restriction_id']}")
         print(f"  Types Imported: {len(self.restrictions['restriction_types'])}")
-        print(f"  Status: {self.restrictions['status']}")
+        print(f"  Status: {self.restrictions.get('status', 'unknown')}")
 
         return {"status": "SUCCESS", "restrictions": self.restrictions}
 
@@ -670,7 +680,7 @@ class GlobalVaultOrchestrator:
         for restriction in self.restrictions.get("restriction_types", []):
             revocation = {
                 "restriction_type": restriction["type"],
-                "previous_status": restriction["status"],
+                "previous_status": restriction.get("status", "unknown"),
                 "new_status": "REVOKED",
                 "revocation_timestamp": datetime.now(timezone.utc).isoformat(),
                 "revocation_authority": "GFO_PROTOCOL",
@@ -1242,7 +1252,8 @@ class GlobalVaultOrchestrator:
                 for err in error_summary["errors"][:10]:  # First 10 errors
                     elements.append(
                         Paragraph(
-                            f"- {err['operation']}: {err['message']}", styles["Normal"]
+                            f"- {err['operation']}: {err.get('message', '')}",
+                            styles["Normal"],
                         )
                     )
 

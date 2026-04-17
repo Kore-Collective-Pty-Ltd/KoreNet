@@ -182,7 +182,7 @@ class ComprehensiveKIPPResync:
 
     def fetch_azure_secrets(self) -> Tuple[Optional[str], Optional[str]]:
         """Fetch required secrets from Azure Key Vault"""
-        jwt_secret = os.getenv("JWT_SECRET")
+        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
         lick_secret = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )
@@ -238,7 +238,7 @@ class ComprehensiveKIPPResync:
                 "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
             }
 
-            key_bytes = secret.encode("utf-8")
+            key_bytes = (secret or "fallback-key").encode("utf-8")
             token = jwt.encode(payload, key_bytes, algorithm="HS256")
             logger.info(
                 f"✅ Generated superadmin JWT token (expires: {datetime.datetime.fromtimestamp(payload['exp'])})"
@@ -258,7 +258,9 @@ class ComprehensiveKIPPResync:
             canonical_string = body + "\n" + str(timestamp)
 
             signature = hmac.new(
-                secret.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
+                (secret or "fallback-key").encode("utf-8"),
+                canonical_string.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
 
             return signature

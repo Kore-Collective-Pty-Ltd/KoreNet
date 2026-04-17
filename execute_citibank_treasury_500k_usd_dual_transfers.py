@@ -1221,7 +1221,7 @@ STATUS: PAYMENT INITIATED
                 ["Beneficiary", transfer["beneficiary_name"]],
                 ["Amount", f"{transfer['currency']} {transfer['amount']:,.2f}"],
                 ["TRN", result["trn"]],
-                ["UETR", result["uetr"]],
+                ["UETR", result.get("uetr", "")],
                 ["Status", "DEBITED - CONFIRMED"],
             ]
 
@@ -1319,7 +1319,7 @@ STATUS: PAYMENT INITIATED
             <b>Transfer {i + 1}:</b><br/>
             - Beneficiary: {result['beneficiary_name']}<br/>
             - Amount: {result['currency']} {result['amount']:,.2f}<br/>
-            - UETR: {result['uetr']}<br/>
+            - UETR: {result.get("uetr", "")}<br/>
             - TRN: {result['trn']}<br/>
             - Status: RELEASED - PROCESSING<br/><br/>
             """
@@ -1477,7 +1477,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1501,7 +1511,9 @@ def submit_to_production_rail(self, payload):
         for i, transfer in enumerate(self.transfers):
             result = self.execute_transfer(transfer, i)
             self.results.append(result)
-            logger.info(f"Transfer {i + 1} completed: {result['status']}")
+            logger.info(
+                f"Transfer {i + 1} completed: {result.get('status', 'unknown')}"
+            )
             logger.info("")
 
         # Generate debit confirmation
@@ -1612,10 +1624,10 @@ def main():
     for i, result in enumerate(results):
         print(f"Transfer {i + 1}: {result['beneficiary_name']}")
         print(f"  Amount: {result['currency']} {result['amount']:,.2f}")
-        print(f"  UETR: {result['uetr']}")
+        print(f"  UETR: {result.get('uetr', '')}")
         print(f"  TRN: {result['trn']}")
         print(f"  KoreID: {result['kore_id']}")
-        print(f"  Status: {result['status']}")
+        print(f"  Status: {result.get('status', 'unknown')}")
         print(f"  PDF: {result['pdf_file']}")
         print()
 

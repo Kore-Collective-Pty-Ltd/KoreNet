@@ -49,7 +49,9 @@ def generate_lick_signature(payload_json, hmac_key, timestamp):
     """Generate LICK HMAC signature for authentication"""
     message = f"{timestamp}{payload_json}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 

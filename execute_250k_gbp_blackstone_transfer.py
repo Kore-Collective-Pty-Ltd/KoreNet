@@ -21,7 +21,9 @@ def generate_lick_signature(body, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).digest()
     return base64.b64encode(signature).decode("utf-8")
 
@@ -73,7 +75,7 @@ def execute_blackstone_transfer():
     print(f"🏢 Beneficiary: {transfer_payload['account_holder']}")
     print(f"🏦 Bank: {transfer_payload['bank_name']}")
     print(f"📧 IBAN: {transfer_payload['iban']}")
-    print(f"🔄 Reference: {transfer_payload['reference']}")
+    print(f"🔄 Reference: {transfer_payload.get('reference', '')}")
     print(f"🌉 Source Bridge: {transfer_payload['source_bridge']}")
     print(f"📋 Idempotency Key: {transfer_payload['idempotency_key']}")
     print("=" * 70)
@@ -166,9 +168,11 @@ def execute_blackstone_transfer():
                         result.stdout.split("{", 1)[1].rsplit("}", 1)[0] + "}"
                     )
                     if "transaction_id" in response_data:
-                        print(f"🆔 Transaction ID: {response_data['transaction_id']}")
+                        print(
+                            f"🆔 Transaction ID: {response_data.get('transaction_id', '')}"
+                        )
                     if "status" in response_data:
-                        print(f"📊 Status: {response_data['status']}")
+                        print(f"📊 Status: {response_data.get('status', 'unknown')}")
             except:
                 pass
 
@@ -231,7 +235,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

@@ -112,7 +112,7 @@ Analysis Timestamp: {self.transfer_data['timestamp']}
 SECTION 1: TRANSACTION IDENTIFICATION
 Transfer ID: {self.transfer_data['transferId']}
 KoreID: {self.transfer_data['koreId']}
-UETR: {self.transfer_data['uetr']}
+UETR: {self.transfer_data.get("uetr", "")}
 Amount: {self.transfer_data['currency']} {self.transfer_data['amount']:,.2f}
 Settlement Mode: {self.transfer_data['settlementMode']}
 Classification: PROFESSIONAL_SERVICES_PAYMENT
@@ -125,12 +125,12 @@ Transaction Status:
 - Compliance Status: STANDARD_ENHANCED
 
 MT910 Credit Advice Status:
-- SARB MT910 Request: {self.mt910_details['sarbRequest']['status']}
+- SARB MT910 Request: {self.mt910_details['sarbRequest'].get("status", "unknown")}
   * Endpoint: {self.mt910_details['sarbRequest']['endpoint']}
   * LICK Auth: {self.mt910_details['sarbRequest']['lickAuthentication']}
   * Timestamp: {self.mt910_details['sarbRequest']['timestamp']}
   
-- FNB Settlement Instructions: {self.mt910_details['fnbRequest']['status']}
+- FNB Settlement Instructions: {self.mt910_details['fnbRequest'].get("status", "unknown")}
   * Endpoint: {self.mt910_details['fnbRequest']['endpoint']}
   * Actions: {', '.join(self.mt910_details['fnbRequest']['actions'])}
   * LICK Auth: {self.mt910_details['fnbRequest']['lickAuthentication']}
@@ -438,7 +438,7 @@ SARB MT910 Request (2025-10-04T23:07:46Z):
 - Headers Generated:
   * x-lick-ts: Unix timestamp
   * x-lick-sig: HMAC signature of body+timestamp
-  * x-sentinel-trace: {self.transfer_data['uetr']}
+  * x-sentinel-trace: {self.transfer_data.get("uetr", "")}
   * X-KoreNet-Source: korenet-sarb-mt910-request
   * X-Transaction-Priority: URGENT
 - Authentication Status: VERIFIED_CORRECT_GENERATION
@@ -452,7 +452,7 @@ FNB Settlement Instructions (2025-10-04T23:23:54Z):
 - LICK Headers Generated:
   * x-lick-ts: Unix timestamp
   * x-lick-sig: HMAC signature of body+timestamp
-  * x-sentinel-trace: {self.transfer_data['uetr']}
+  * x-sentinel-trace: {self.transfer_data.get("uetr", "")}
   * X-KoreNet-Source: korenet-fnb-settlement-request
   * X-Transaction-Priority: STANDARD
 - API Key Header: Authorization: Bearer {{api_key}}
@@ -680,7 +680,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
