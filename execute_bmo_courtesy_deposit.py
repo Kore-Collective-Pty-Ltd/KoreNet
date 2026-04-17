@@ -228,7 +228,7 @@ class BMOCourtesyDepositExecutor:
         try:
             return base64.b64decode(secret)
         except Exception:
-            return secret.encode("utf-8")
+            return (secret or "fallback-key").encode("utf-8")
 
     def _lick_hmac_headers(self, body_json: str) -> Dict[str, str]:
         """Generate LICK HMAC authentication headers."""

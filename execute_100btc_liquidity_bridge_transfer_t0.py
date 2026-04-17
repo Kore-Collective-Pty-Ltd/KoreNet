@@ -5,15 +5,16 @@ Production Bitcoin blockchain transfer using liquidity bridge system with T+0 se
 Includes sync, pair, bridge, and initialize operations as requested
 """
 
-import requests
-import json
-import jwt
 import datetime
-from datetime import timezone
+import json
 import os
-import time
 import sys
-from requests.exceptions import RequestException, Timeout, ConnectionError
+import time
+from datetime import timezone
+
+import jwt
+import requests
+from requests.exceptions import ConnectionError, RequestException, Timeout
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 JWT_ISSUER = "korenet.cloud"
@@ -242,7 +243,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
     print(f"  Priority: {transfer_payload['priority']}")
     print(f"  Settlement: {transfer_payload['settlement_mode']}")
     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
-    print(f"  Reference: {transfer_payload['reference']}")
+    print(f"  Reference: {transfer_payload.get('reference', '')}")
     print(f"  Operations: {', '.join(transfer_payload['sync_operations'])}")
 
     try:

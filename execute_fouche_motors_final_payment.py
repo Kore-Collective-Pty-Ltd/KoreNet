@@ -98,7 +98,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -121,7 +131,7 @@ def submit_to_production_rail(self, payload):
         print(f"Beneficiary: {self.beneficiary['name']}")
         print(f"Account: {self.beneficiary['account_number']}")
         print(f"Bank: {self.beneficiary['bank']}")
-        print(f"Reference: {self.beneficiary['reference']}")
+        print(f"Reference: {self.beneficiary.get('reference', '')}")
         print(f"=" * 80)
 
         payment_result = {
@@ -149,7 +159,7 @@ def submit_to_production_rail(self, payload):
                 "account_number": self.beneficiary["account_number"],
                 "branch_code": self.beneficiary["branch_code"],
                 "swift_code": self.beneficiary["swift_code"],
-                "reference": self.beneficiary["reference"],
+                "reference": self.beneficiary.get("reference", ""),
                 "email": self.beneficiary["email"],
             },
             "transaction": {
@@ -168,7 +178,7 @@ def submit_to_production_rail(self, payload):
                 "ordering_institution": f":52A:{self.source_account['swift_code']}\n{self.source_account['bank']}",
                 "beneficiary_bank": f":57A:{self.beneficiary['swift_code']}\n{self.beneficiary['bank']}",
                 "beneficiary": f":59:/{self.beneficiary['account_number']}\n{self.beneficiary['name']}",
-                "remittance_info": f":70:{self.beneficiary['reference']}\nKoreID: {kore_id}",
+                "remittance_info": f":70:{self.beneficiary.get('reference', '')}\nKoreID: {kore_id}",
                 "details_of_charges": ":71A:SHA",
             },
             "korenet_infrastructure": {
@@ -289,7 +299,7 @@ if __name__ == "__main__":
     executor = FoucheMotorsPaymentExecutor()
     result = executor.execute_payment()
 
-    print(f"\nFINAL STATUS: {result['status'].upper()}")
+    print(f"\nFINAL STATUS: {result.get('status', 'unknown').upper()}")
     print(f"PAYMENT COMPLETED: R {result.get('transaction', None)['amount']:,.2f} ZAR")
     print(f"BENEFICIARY: {result['beneficiary']['name']}")
     print(f"ACCOUNT: {result['beneficiary']['account_number']}")

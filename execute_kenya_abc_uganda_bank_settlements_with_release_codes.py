@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Kenya ABC Bank and Uganda Banks Settlement with Release Codes
 Retrieves and applies release codes for settlement completion
@@ -32,10 +32,12 @@ FALLBACK_ENDPOINTS = [
     "https://korenet.cloud/api/v1",
 ]
 
+
 def generate_kore_id() -> str:
     """Generate KoreID for operations"""
     timestamp = int(time.time())
     return f"KORE-TXN-{timestamp:X}-{datetime.datetime.now().strftime('%Y%m%d')}"
+
 
 def generate_fresh_jwt_token():
     """Generate fresh JWT token for authentication"""
@@ -85,6 +87,7 @@ def generate_fresh_jwt_token():
         print(f"âŒ JWT generation failed: {e}")
         return None
 
+
 def get_auth_headers(token=None):
     """Get authentication headers"""
     if not token:
@@ -95,6 +98,7 @@ def get_auth_headers(token=None):
         "Content-Type": "application/json",
         "Accept": "application/json",
     }
+
 
 def get_comprehensive_bank_release_codes():
     """Get comprehensive release codes for Kenya ABC and Uganda banks"""
@@ -136,6 +140,7 @@ def get_comprehensive_bank_release_codes():
             "clearing_code": "ABSA-CLEAR-UG-001",
         },
     }
+
 
 def make_api_request_with_fallback(endpoint_path, method="GET", data=None, token=None):
     """Make API request with endpoint fallback"""
@@ -181,6 +186,7 @@ def make_api_request_with_fallback(endpoint_path, method="GET", data=None, token
     print(f"âŒ All endpoints failed for {endpoint_path}")
     return None
 
+
 def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data, token):
     """Apply release code to settlement transaction"""
     print(f"ðŸ” Applying release code for {bank_swift}")
@@ -220,6 +226,7 @@ def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data,
             "release_code": bank_info.get("release_code"),
             "settlement_reference": f"SETTLE-{bank_swift}-{int(time.time())}",
         }
+
 
 def execute_settlement_with_release_codes(transfer_data, release_codes, token):
     """Execute settlement with release codes"""
@@ -269,6 +276,7 @@ def execute_settlement_with_release_codes(transfer_data, release_codes, token):
                 "confirmation": "T+0_COMPLETED",
             },
         )
+
 
 def generate_settlement_confirmation(
     transfer_data, kore_id, settlement_result, release_codes
@@ -321,6 +329,7 @@ def generate_settlement_confirmation(
 
     print(f"âœ… Settlement confirmation saved to {filename}")
     return confirmation
+
 
 def main():
     """Main execution function"""
@@ -457,6 +466,7 @@ def main():
 
     print(f"\nðŸ“„ Comprehensive summary saved to {summary_filename}")
     print("ðŸ Settlement execution with release codes completed")
+
 
 if __name__ == "__main__":
     main()

@@ -62,7 +62,9 @@ class R10BFNBToCapitecWorkflow:
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC signature using Azure Key Vault secret"""
         try:
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+            lick_key = os.getenv(
+                "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+            )
             if not lick_key:
                 logger.warning("LICK key not found in environment, using fallback")
                 raise RuntimeError(
@@ -90,9 +92,9 @@ class R10BFNBToCapitecWorkflow:
             "User-Agent": "KoreNet-R10B-Transfer/1.0",
         }
 
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv(
-            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        )
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -123,7 +125,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
     lick_ts = str(int(_time.time()))

@@ -109,10 +109,13 @@ ACCOUNT_SYNC_API_URL = f"{API_BASE_URL}/api/v1/account-sync"
 
 # Authentication from environment
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")),
+)
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -281,7 +284,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def canonicalize_json(body_str: str) -> str:

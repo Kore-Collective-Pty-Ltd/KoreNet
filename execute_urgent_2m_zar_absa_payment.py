@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Urgent 2M ZAR Payment to ABSA Account 4051895797
 Execute urgent flash credit payment with force execution

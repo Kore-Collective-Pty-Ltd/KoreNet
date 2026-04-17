@@ -127,9 +127,9 @@ class WoolworthsPaymentOrchestrator:
 
     def generate_jwt_token(self) -> str:
         """Generate JWT token for API authentication"""
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv(
-            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        )
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if jwt_token:
             logger.info("✅ Using JWT token from environment")
             return jwt_token
@@ -142,7 +142,9 @@ class WoolworthsPaymentOrchestrator:
 
     def get_lick_key(self) -> Optional[str]:
         """Get LICK HMAC key from environment"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+        )
         if not lick_key:
             logger.warning("⚠️ LICK key not found in environment")
         return lick_key

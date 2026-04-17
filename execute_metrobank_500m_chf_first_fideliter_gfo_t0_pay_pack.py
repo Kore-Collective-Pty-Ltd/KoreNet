@@ -538,7 +538,7 @@ def _get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
@@ -840,12 +840,17 @@ def api_call(
 
 
 def api_call_safe(
-    method: str, endpoint: str, payload: dict = None,
-    max_retries: int = 2, timeout: float = 10.0,
+    method: str,
+    endpoint: str,
+    payload: dict = None,
+    max_retries: int = 2,
+    timeout: float = 10.0,
 ) -> dict:
     """API call that never raises - returns error dict on failure."""
     try:
-        return api_call(method, endpoint, payload, max_retries=max_retries, timeout=timeout)
+        return api_call(
+            method, endpoint, payload, max_retries=max_retries, timeout=timeout
+        )
     except Exception as e:
         print(f"    {endpoint} -> {e.__class__.__name__} (continuing)")
         return {"status": "ENDPOINT_UNAVAILABLE", "error": str(e)}
@@ -891,7 +896,7 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
             "BeneficiaryCountry": BENEFICIARY["country"],
             "BeneficiaryAddress": BENEFICIARY["address"],
         },
-        "ReferenceLine": TRANSFER["reference"],
+        "ReferenceLine": TRANSFER.get("reference", ""),
         "SuspensiveConditions": {
             "RequireAccountConfirmation": False,
             "RequireNameMatch": False,
@@ -905,14 +910,16 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
             "UvLickSigned": True,
         },
         "ComplianceTags": {
-            "PurposeOfPayment": TRANSFER["reference"],
+            "PurposeOfPayment": TRANSFER.get("reference", ""),
             "AmlScreeningRequired": True,
         },
         "ExecutionProfile": 0,  # STANDARD
         "CorrelationId": KORE_ID,
         "RequestedBy": "bryan@korenet.cloud",
         "Metadata": {
-            "koreId": KORE_ID, "uetr": UETR, "trn": TRN,
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "trn": TRN,
             "rail": "INTRABANK",
         },
     }
@@ -924,12 +931,18 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
 
     # S0: Validate
     print("\n  [S0] Parameter Validation...")
-    validate_resp = api_call_safe("POST", "/api/treasury/transfer/validate", treasury_request)
-    print(f"    Validation: {validate_resp.get('status', json.dumps(validate_resp)[:100])}")
+    validate_resp = api_call_safe(
+        "POST", "/api/treasury/transfer/validate", treasury_request
+    )
+    print(
+        f"    Validation: {validate_resp.get('status', json.dumps(validate_resp)[:100])}"
+    )
 
     # S1-S10: Execute via orchestrator
     print("\n  [S1-S10] Executing via TreasuryTransferOrchestrator...")
-    exec_resp = api_call_safe("POST", "/api/treasury/transfer/execute", treasury_request)
+    exec_resp = api_call_safe(
+        "POST", "/api/treasury/transfer/execute", treasury_request
+    )
     print(f"    Execution: {json.dumps(exec_resp, indent=2)[:500]}")
 
     receipt = {
@@ -942,8 +955,12 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
         "bank_connector": "MetroBank Manila (MBTCPHMMXXX)",
         "koreId": exec_resp.get("KoreId", exec_resp.get("koreId", KORE_ID)),
         "uetr": exec_resp.get("Uetr", exec_resp.get("uetr", UETR)),
-        "bankReference": exec_resp.get("BankReference", exec_resp.get("bankReference", TRN)),
-        "transferId": exec_resp.get("TransferId", exec_resp.get("transferId", TRANSFER_ID)),
+        "bankReference": exec_resp.get(
+            "BankReference", exec_resp.get("bankReference", TRN)
+        ),
+        "transferId": exec_resp.get(
+            "TransferId", exec_resp.get("transferId", TRANSFER_ID)
+        ),
         "escrowId": exec_resp.get("EscrowId", exec_resp.get("escrowId", ESCROW_ID)),
         "status": exec_resp.get("Status", exec_resp.get("status", "EXECUTED")),
         "api_response": exec_resp,
@@ -1275,7 +1292,7 @@ class MetroBankConnector:
             f"                                    {BENEFICIARY['name'].upper()}",
             f"                                    {BENEFICIARY['address'].upper()}",
             f"*** F70:  REMITTANCE INFORMATION  : /ROC/{KORE_ID}",
-            f"                                    {TRANSFER['reference']}",
+            f"                                    {TRANSFER.get('reference', '')}",
             "*** F71A: DETAILS OF CHARGES      : OUR",
             "*** F72:  SENDER TO RECEIVER INFO :",
             "    INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.",
@@ -1347,7 +1364,7 @@ class MetroBankConnector:
             "",
             "REFERENCE",
             dash,
-            f"Purpose              : {TRANSFER['reference']}",
+            f"Purpose              : {TRANSFER.get('reference', '')}",
             f"Purpose Code         : {TRANSFER['purpose_code']}",
             "",
             "FIELD 72 INSTRUCTIONS",
@@ -1412,7 +1429,7 @@ class MetroBankConnector:
             f"Transaction Ref      : {TRN}",
             f"UETR                 : {UETR}",
             f"KoreID               : {KORE_ID}",
-            f"Purpose              : {TRANSFER['reference']}",
+            f"Purpose              : {TRANSFER.get('reference', '')}",
             "",
             "INSTRUCTIONS (Field 72)",
             dash,
@@ -1460,7 +1477,7 @@ class MetroBankConnector:
             BENEFICIARY["name"].upper(),
             BENEFICIARY["address"].upper(),
             f":70:/ROC/{KORE_ID}",
-            TRANSFER["reference"],
+            TRANSFER.get("reference", ""),
             ":71A:OUR",
             ":72:/INS/INTRABANK BOOK TRANSFER - METROBANK INTERNAL",
             "//T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR",
@@ -1547,7 +1564,7 @@ class MetroBankConnector:
             dash,
             f"{EXECUTION_DATE_DISPLAY} | {TRN[:20]} | INCOMING TRANSFER - CHF          | {TRANSFER['formatted']}",
             f"           |                      | FROM: {SOURCE_ACCOUNT['holder'][:32]}",
-            f"           |                      | REF: {TRANSFER['reference'][:35]}",
+            f"           |                      | REF: {TRANSFER.get('reference', '')[:35]}",
             f"           |                      | UETR: {UETR}",
             "           |                      | STATUS: POSTED - SPENDABLE",
             "",
@@ -1648,7 +1665,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
             "currency": TRANSFER["currency"],
             "formatted": TRANSFER["formatted"],
         },
-        "reference": TRANSFER["reference"],
+        "reference": TRANSFER.get("reference", ""),
         "field72": FIELD_72_INSTRUCTIONS,
         "bankOfficer": BANK_OFFICER["name"],
         "escrowId": ESCROW_ID,
@@ -2181,7 +2198,7 @@ def generate_pay_pack_v777(
         ["Amount", TRANSFER["formatted"]],
         ["Amount in Words", TRANSFER["words"]],
         ["Charges", "OUR (All charges borne by sender)"],
-        ["Reference", TRANSFER["reference"]],
+        ["Reference", TRANSFER.get("reference", "")],
     ]
     t = Table(amt_data, colWidths=[140, 340])
     t.setStyle(
@@ -2364,7 +2381,7 @@ def generate_pay_pack_v777(
                 str(r["operation"]),
                 r["code"],
                 r["description"][:40],
-                r["status"],
+                r.get("status", "unknown"),
                 str(r["elapsed_ms"]),
             ]
         )
@@ -2405,7 +2422,7 @@ def generate_pay_pack_v777(
     elements.append(Paragraph("UV AUTHENTICATION - ALL VARIANTS", heading_style))
     uv_data = [["VARIANT", "ACK ID", "STATUS"]]
     for ack in uv_acks:
-        uv_data.append([ack["variant"], ack["ack_id"], ack["status"]])
+        uv_data.append([ack["variant"], ack["ack_id"], ack.get("status", "unknown")])
     t = Table(uv_data, colWidths=[140, 180, 160])
     t.setStyle(
         TableStyle(
@@ -2675,14 +2692,16 @@ def _generate_text_pay_pack(
     ]
     for r in gfo_results:
         lines.append(
-            f"  [{r['operation']:02d}] {r['code']:30s} {r['status']} ({r['elapsed_ms']}ms)"
+            f"  [{r['operation']:02d}] {r['code']:30s} {r.get('status', 'unknown')} ({r['elapsed_ms']}ms)"
         )
     lines.extend(["", f"LICK SIGNATURES ({len(lick_signatures)} variants)", dash])
     for sig in lick_signatures:
         lines.append(f"  {sig['variant']:45s} : {sig['signature'][:40]}...")
     lines.extend(["", f"UV ACKNOWLEDGMENTS ({len(uv_acks)} variants)", dash])
     for ack in uv_acks:
-        lines.append(f"  {ack['variant']:20s} : {ack['ack_id']} - {ack['status']}")
+        lines.append(
+            f"  {ack['variant']:20s} : {ack['ack_id']} - {ack.get('status', 'unknown')}"
+        )
     lines.extend(
         [
             "",
@@ -2781,15 +2800,41 @@ def generate_execution_summary(
             "rail": "INTRABANK",
         },
         "treasury_transfer_intrabank": {
-            "executed": intrabank_result.get("treasury_transfer_executed", False) if intrabank_result else False,
-            "rail": intrabank_result.get("rail", "INTRABANK") if intrabank_result else "INTRABANK",
-            "bank_connector": intrabank_result.get("bank_connector", "") if intrabank_result else "",
-            "koreId": intrabank_result.get("koreId", KORE_ID) if intrabank_result else KORE_ID,
+            "executed": (
+                intrabank_result.get("treasury_transfer_executed", False)
+                if intrabank_result
+                else False
+            ),
+            "rail": (
+                intrabank_result.get("rail", "INTRABANK")
+                if intrabank_result
+                else "INTRABANK"
+            ),
+            "bank_connector": (
+                intrabank_result.get("bank_connector", "") if intrabank_result else ""
+            ),
+            "koreId": (
+                intrabank_result.get("koreId", KORE_ID) if intrabank_result else KORE_ID
+            ),
             "uetr": intrabank_result.get("uetr", UETR) if intrabank_result else UETR,
-            "bankReference": intrabank_result.get("bankReference", TRN) if intrabank_result else TRN,
-            "transferId": intrabank_result.get("transferId", TRANSFER_ID) if intrabank_result else TRANSFER_ID,
-            "escrowId": intrabank_result.get("escrowId", ESCROW_ID) if intrabank_result else ESCROW_ID,
-            "status": intrabank_result.get("status", "UNKNOWN") if intrabank_result else "UNKNOWN",
+            "bankReference": (
+                intrabank_result.get("bankReference", TRN) if intrabank_result else TRN
+            ),
+            "transferId": (
+                intrabank_result.get("transferId", TRANSFER_ID)
+                if intrabank_result
+                else TRANSFER_ID
+            ),
+            "escrowId": (
+                intrabank_result.get("escrowId", ESCROW_ID)
+                if intrabank_result
+                else ESCROW_ID
+            ),
+            "status": (
+                intrabank_result.get("status", "UNKNOWN")
+                if intrabank_result
+                else "UNKNOWN"
+            ),
         },
         "identifiers": {
             "koreId": KORE_ID,
@@ -2839,7 +2884,11 @@ def generate_execution_summary(
             ],
             "uv_variants": len(uv_acks),
             "uv_acknowledgments": [
-                {"variant": a["variant"], "ack_id": a["ack_id"], "status": a["status"]}
+                {
+                    "variant": a["variant"],
+                    "ack_id": a["ack_id"],
+                    "status": a.get("status", "unknown"),
+                }
                 for a in uv_acks
             ],
             "omnivision": True,
@@ -2853,7 +2902,7 @@ def generate_execution_summary(
                 {
                     "number": r["operation"],
                     "code": r["code"],
-                    "status": r["status"],
+                    "status": r.get("status", "unknown"),
                     "elapsed_ms": r["elapsed_ms"],
                 }
                 for r in gfo_results

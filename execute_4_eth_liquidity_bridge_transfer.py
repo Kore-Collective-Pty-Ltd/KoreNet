@@ -177,7 +177,7 @@ def execute_liquidity_bridge_eth_transfer():
     print(f"  Priority: {transfer_payload['priority']}")
     print(f"  Settlement: {transfer_payload['settlement_mode']}")
     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
-    print(f"  Reference: {transfer_payload['reference']}")
+    print(f"  Reference: {transfer_payload.get('reference', '')}")
     print(f"  Operations: {', '.join(transfer_payload['sync_operations'])}")
 
     try:
