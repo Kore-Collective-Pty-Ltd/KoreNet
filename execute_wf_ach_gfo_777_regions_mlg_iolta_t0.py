@@ -58,9 +58,6 @@ import requests
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 API_V1 = f"{API_BASE}/api/v1"
 
-PFX_PATH = os.environ.get("BRYAN_SUPERADMIN_PFX", "/tmp/bryan-korenet-superadmin.pfx")
-PFX_PASSPHRASE = os.environ.get("BRYAN_SUPERADMIN_PFX_PASSPHRASE", "")
-
 JWT_PATH_PRIMARY = "/tmp/session_jwt.txt"
 JWT_PATH_FALLBACK = "/tmp/superadmin_jwt.txt"
 LICK_KEY_PATH = "/tmp/lick_bryan_maiden.txt"  # base64-encoded
