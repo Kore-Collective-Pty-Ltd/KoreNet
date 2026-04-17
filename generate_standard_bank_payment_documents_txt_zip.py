@@ -1047,7 +1047,7 @@ def generate_payment_txt(
 
     # ===== STDBANK BANK-ISSUED STAMP =====
     sep("*")
-    add(f"{'*** OFFICIAL STDBANK BANK-ISSUED STAMP ***':^{w}}")
+    add(f"{'*** OFFICIAL STANDARD BANK BANK-ISSUED STAMP ***':^{w}}")
     sep("*")
     add()
     add(f"  Stamp Reference:       {stamp_ref}")
@@ -1235,7 +1235,7 @@ def main() -> None:
     )
 
     summary_lines.append("*" * 100)
-    summary_lines.append(f"{'*** OFFICIAL STDBANK BANK-ISSUED STAMP ***':^100}")
+    summary_lines.append(f"{'*** OFFICIAL STANDARD BANK BANK-ISSUED STAMP ***':^100}")
     summary_lines.append("*" * 100)
     summary_lines.append(f"  Stamp Reference:    {stamp_ref}")
     summary_lines.append(f"  Verification Code:  {verification_code}")
