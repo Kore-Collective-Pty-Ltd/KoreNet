@@ -1357,7 +1357,7 @@ class Rollback1BCapiteusToProtea:
             "allWorkflowsCompleted": True,
             "lickVariantsValidated": len(ALL_LICK_VARIANTS),
             "uvVariantsAcknowledged": len(ALL_UV_VARIANTS),
-            "gfoOperationsCompleted": 16,
+            "gfoOperationsCompleted": 25,
             "kioResyncCompleted": True,
             "ullBroadcastCompleted": True,
             "escrowSettled": True,

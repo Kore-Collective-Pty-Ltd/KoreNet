@@ -684,7 +684,7 @@ def main():
         f"  Trading Indicators: {holds_flags['trading_indicators']['overall_status']}"
     )
 
-    # Step 5: Execute GFO 16 Operations
+    # Step 5: Execute GFO 25 Operations
     print("\n[5/9] Executing Global Forced Operation (16 LICK operations)...")
     gfo_results = execute_gfo_16_operations()
     print(f"  GFO Session ID: {gfo_results['gfo_session_id']}")

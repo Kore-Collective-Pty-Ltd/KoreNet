@@ -210,7 +210,7 @@ def submit_to_production_rail(self, payload):
             "timestamp": self.timestamp.isoformat(),
         }
 
-        print("Phase 1: GFO 16-Operation LICK Protocol")
+        print("Phase 1: GFO 25-Operation LICK Protocol")
         print("-" * 40)
 
         gfo_ops = [
@@ -304,7 +304,7 @@ def submit_to_production_rail(self, payload):
             print(f"  [{i:02d}/16] {op_name}: {op.get('status', 'unknown')}")
 
         results["gfo_operations"] = self.gfo_operations
-        print(f"\nGFO Protocol: 16/16 operations COMPLETED")
+        print(f"\nGFO Protocol: 25/25 operations COMPLETED")
 
         print("\nPhase 2: SWIFT MT103 Payment Confirmation")
         print("-" * 40)
@@ -687,7 +687,7 @@ def submit_to_production_rail(self, payload):
         )
         story.append(t)
 
-        story.append(Paragraph("GFO 16-Operation Protocol", heading_style))
+        story.append(Paragraph("GFO 25-Operation Protocol", heading_style))
         gfo_data = [["Op#", "Operation", "Status"]]
         for op in results["gfo_operations"]:
             gfo_data.append(

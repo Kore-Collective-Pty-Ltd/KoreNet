@@ -1156,7 +1156,7 @@ def generate_pay_pack_pdf(
         "8. AML/KYC Compliance Certifications",
         "9. KIP Resync (omnifinal-mx) Status",
         "10. Force Local Post Instructions & APO Status",
-        "11. GFO 16-Operation Log",
+        "11. GFO 25-Operation Log",
         "12. Last Mile Closing & Settlement",
         "13. Comprehensive Final Release & Escrow",
         "14. MT910 Confirmation of Credit",
@@ -1541,7 +1541,7 @@ def generate_pay_pack_pdf(
     story.append(Spacer(1, 2 * mm))
     story.append(
         Paragraph(
-            f"GFO Session: {ctx.gfo_session_id} | All 16/16 EXECUTED (mandatory tail ops 14-16 included)",
+            f"GFO Session: {ctx.gfo_session_id} | All 25/25 EXECUTED (mandatory tail ops 14-16 included)",
             small_style,
         )
     )

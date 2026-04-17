@@ -128,7 +128,7 @@ namespace Common.Fabric
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
             
             // Global Release Orchestrator - Comprehensive global release and account orchestration
-            // Version 7.7.7 - All 17 LICK variants, 16 GFO operations, ledger sync merge, ULL broadcast override
+            // Version 7.7.7 - All 17 LICK variants, 25 GFO operations, ledger sync merge, ULL broadcast override
             // Features: Global force release, global force final release, auth/ack override, beneficiary ledger release,
             // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
@@ -329,7 +329,7 @@ namespace Common.Fabric
 
             // Global Clearing Resolution Orchestrator - System-wide clearing resolution coordination
             // Version 7.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
-            // Features: GFO protocol (16 LICK operations), ULL broadcast to all targets, global visibility metrics,
+            // Features: GFO protocol (25 LICK operations), ULL broadcast to all targets, global visibility metrics,
             // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
             services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
 
@@ -337,12 +337,12 @@ namespace Common.Fabric
             // Version 7.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
             // Features: Transaction finalization, ledger reconciliation, nostro/vostro reconciliation,
             // escrow closing (with preservation of critical accounts like BOC 20B, Investec 20B),
-            // GFO closing protocol (16 LICK operations), EOD position reporting, ULL broadcast
+            // GFO closing protocol (25 LICK operations), EOD position reporting, ULL broadcast
             services.AddScoped<ILastMileClosingService, LastMileClosingService>();
 
             // Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
             // Version 7.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
-            // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (16 LICK operations),
+            // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (25 LICK operations),
             // multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain), ULL broadcast to 10 targets,
             // escrow conclusion with smart contract finalization, individual vault release documentation (PDF),
             // comprehensive global closing report pack, escrow preservation (BOC 20B, Investec 20B = 40B USD),
@@ -958,7 +958,7 @@ namespace Common.Fabric
                         services.AddScoped<IEmailService, MicrosoftGraphEmailService>();
 
             // Universal Variant Orchestration Service - Comprehensive cross-integration with entire KoreNet ecosystem
-            // Version 8.8.8 - ALL LICK variants, ALL UV variants, GFO protocol (16 operations), PASA rail crossing
+            // Version 8.8.8 - ALL LICK variants, ALL UV variants, GFO protocol (25 operations), PASA rail crossing
             // Integrates: UV, OmniVision, Celestial, Sovereign, Quantum, Audit, Global, Omega, Ultra, Infinity,
             // Prime, Genesis, Transcendental, Passport, Symbolic, World Expert, Military variants
             services.AddScoped<IUniversalVariantOrchestrationService, UniversalVariantOrchestrationService>();

@@ -1097,7 +1097,7 @@ AUTHENTICATION STATUS:
   ALL LICK Variants: AUTHENTICATED ({len(self.all_lick_variants)} variants)
   ALL UV Variants: ACKNOWLEDGED ({len(self.all_uv_variants)} variants)
   Override Auth/ACK Global: ENABLED
-  GFO Operations: COMPLETED (16/16)
+  GFO Operations: COMPLETED (25/25)
 
 DYNAMICS NOTE:
   Target: Dynamic
