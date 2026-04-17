@@ -650,9 +650,10 @@ def main():
 
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
     if not lick_key:
-        print("⚠️  No LICK key found in environment (production key required)")
-    else:
-        print(f"✅ LICK key loaded: {lick_key[:10]}...")
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY environment variable is required for LICK signature generation"
+        )
+    print(f"✅ LICK key loaded: {lick_key[:10]}...")
     print()
 
     print("📨 Step 1: Generating MT199 Nudge Message...")
