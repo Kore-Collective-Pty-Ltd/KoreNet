@@ -2171,7 +2171,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
 
 
 # =============================================================================
-# GFO 16-OPERATION PROTOCOL
+# GFO 777-OPERATION PROTOCOL
 # =============================================================================
 
 
@@ -2235,11 +2235,6 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
 
 
 def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
-    print("\n" + "=" * 80)
-    print("KORE ORCHESTRATOR - 33-PHASE SOVEREIGN ORCHESTRATION")
-    print("Rail: INTRABANK (Standard Bank Internal)")
-    print("=" * 80)
-
     phases = [
         "INIT",
         "AUTH",
@@ -2276,6 +2271,13 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         "FINALIZE",
     ]
 
+    total_phases = len(phases)
+
+    print("\n" + "=" * 80)
+    print(f"KORE ORCHESTRATOR - {total_phases}-PHASE SOVEREIGN ORCHESTRATION")
+    print("Rail: INTRABANK (Standard Bank Internal)")
+    print("=" * 80)
+
     orchestrator_payload = {
         "koreId": KORE_ID,
         "uetr": UETR,
@@ -2309,6 +2311,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
     return {
         "orchestrator_executed": True,
         "phases_completed": len(phase_results),
+        "total_phases": total_phases,
         "phases": phase_results,
         "api_response": resp,
     }
@@ -2663,7 +2666,7 @@ def generate_pay_pack_v777(
 
     # GFO
     elements.append(PageBreak())
-    elements.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", heading_style))
+    elements.append(Paragraph("GFO 777-OPERATION PROTOCOL LOG", heading_style))
     gfo_data = [["OP", "CODE", "DESCRIPTION", "STATUS", "TIME (ms)"]]
     for r in gfo_results:
         gfo_data.append(
@@ -3039,7 +3042,7 @@ def main() -> None:
         f"  GFO Operations   : {len(gfo_results)}/{len(GFO_777_OPERATIONS)} COMPLETED"
     )
     print(
-        f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
+        f"  Orchestrator     : {orchestrator_result.get('phases_completed', 0)}/{orchestrator_result.get('total_phases', 0)} COMPLETED"
     )
     print(f"  LICK Signatures  : {len(lick_signatures)} variants")
     print(f"  UV Acks          : {len(uv_acks)} variants")
