@@ -396,7 +396,7 @@ class BastionProductionPaymentExecutor:
                     "AccountNumber": payment["account"],
                     "Currency": payment["currency"],
                     "Amount": payment["amount"],
-                    "Reference": payment["reference"],
+                    "Reference": payment.get("reference", ""),
                     "FlashSettle": True,
                     "Anchoring": True,
                     "SourceBridge": "VALE",
@@ -416,7 +416,7 @@ class BastionProductionPaymentExecutor:
                     "AccountId": payment["account"],
                     "Amount": payment["amount"],
                     "Currency": payment["currency"],
-                    "Reference": payment["reference"],
+                    "Reference": payment.get("reference", ""),
                     "Signers": [
                         "general.benjii@korenet.vip",
                         "bw.maiden.governor@korenet.vip",
@@ -559,7 +559,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

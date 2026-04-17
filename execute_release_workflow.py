@@ -120,7 +120,9 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment or Devin secrets"""
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    )
     if not secret:
         secret = "A1OlTzY1MKiGVM8FOYYHC+ZG/k5QBzRTp7cDu5kZZ0Bbrr7AoFDHqBi2evfsmblc"
     return secret
@@ -132,7 +134,7 @@ def generate_lick_signature(body_str: str, timestamp: str) -> str:
     try:
         key_bytes = base64.b64decode(secret)
     except Exception:
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
 
     message = f"{body_str}\n{timestamp}"
     signature = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()

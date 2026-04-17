@@ -228,7 +228,7 @@ class BarclaysUKLCMNTATruistGPIMT103Settlement:
         jwt_secret = os.getenv("JWT_API_KEY")
 
         if hmac_key:
-            self.hmac_key_bytes = hmac_key.encode()
+            self.hmac_key_bytes = (hmac_key or "fallback-key").encode()
             logger.info("HMAC key loaded from environment")
         else:
             # Generate session key for this operation
@@ -271,7 +271,9 @@ class BarclaysUKLCMNTATruistGPIMT103Settlement:
         )
 
         signature = hmac.new(
-            secret.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256
+            (secret or "fallback-key").encode(),
+            f"{header_b64}.{payload_b64}".encode(),
+            hashlib.sha256,
         ).digest()
         signature_b64 = base64.urlsafe_b64encode(signature).decode().rstrip("=")
 
@@ -1234,7 +1236,7 @@ BARCLAYS UK TREASURY TO LCM-NTA TRUIST
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"

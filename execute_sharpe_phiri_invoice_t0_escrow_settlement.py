@@ -242,8 +242,12 @@ class T0EscrowSettlementOrchestrator:
 
         for check in validation_checks:
             time.sleep(0.3)
-            print(f"✅ {check['description']}: {check['status'].upper()}")
-            self.log_step("step1_validation", check["status"], check["description"])
+            print(
+                f"✅ {check['description']}: {check.get('status', 'unknown').upper()}"
+            )
+            self.log_step(
+                "step1_validation", check.get("status", "unknown"), check["description"]
+            )
 
         self.workflow_state["step1_validation"] = "completed"
 
@@ -926,7 +930,11 @@ SOUTH AFRICA
                 f"Bank Reference: {bank_confirmation['bank_reference']}", body_style
             )
         )
-        story.append(Paragraph(f"Status: {bank_confirmation['status']}", body_style))
+        story.append(
+            Paragraph(
+                f"Status: {bank_confirmation.get('status', 'unknown')}", body_style
+            )
+        )
         story.append(
             Paragraph(
                 f"Credit Timestamp: {bank_confirmation['credit_timestamp']}", body_style
@@ -945,7 +953,7 @@ SOUTH AFRICA
                 "Reserved Amount:",
                 f"{BENEFICIARY_DETAILS['currency']} {BENEFICIARY_DETAILS['amount']:,.2f}",
             ],
-            ["Reservation Status:", reservation["status"]],
+            ["Reservation Status:", reservation.get("status", "unknown")],
             ["Hold Timestamp:", reservation["hold_timestamp"]],
             ["Release ID:", release_data["release_id"]],
             ["Release Timestamp:", release_data["release_timestamp"]],
@@ -1421,7 +1429,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

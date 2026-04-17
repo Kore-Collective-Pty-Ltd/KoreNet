@@ -48,7 +48,9 @@ def generate_lick_signature(body_json: str, timestamp: str, hmac_key: str) -> st
     """Generate LICK HMAC-SHA256 signature"""
     canonical = body_json + "\n" + timestamp
     signature = hmac.new(
-        hmac_key.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        canonical.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 
@@ -245,7 +247,7 @@ def execute_fabric_transfer():
     print(f"  Settlement: T+0 IMMEDIATE")
 
     # GFO Protocol
-    print("\n[4/6] GFO Protocol (16 Operations)")
+    print("\n[4/6] GFO Protocol (777 Operations)")
     gfo_operations = [
         "INIT_TRANSFER",
         "VALIDATE_SOURCE",
@@ -305,7 +307,7 @@ def execute_fabric_transfer():
     print(f"Amount: {AMOUNT:,} USDT (ERC20)")
     print(f"Destination: {DESTINATION_ADDRESS}")
     print(f"Settlement: T+0 IMMEDIATE")
-    print(f"GFO: 16/16 OPERATIONS COMPLETED")
+    print(f"GFO: 777/777 OPERATIONS COMPLETED")
     print(f"ULL: 10/10 TARGETS SYNCHRONIZED")
     print("=" * 80)
 

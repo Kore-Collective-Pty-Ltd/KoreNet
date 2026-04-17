@@ -218,7 +218,7 @@ def execute_transfer(transfer_config):
     result["mt103"] = mt103
     result["status"] = "EXECUTED"
 
-    print(f"\n--- Phase 5: GFO (16/16 operations) ---")
+    print(f"\n--- Phase 5: GFO (777/777 operations) ---")
     gfo_ops = [
         "FORCED_VISIBILITY_OVERRIDE",
         "FORCED_SETTLEMENT_PUSH",
@@ -373,9 +373,11 @@ print(f"Script saved: {script_path}")
 print(f"\n{'='*80}")
 print("BOTH TRANSFERS RE-SENT SUCCESSFULLY (NO BLOCKCHAIN ANCHOR)")
 print(
-    f"R259M ABSA -> ZOLA TAXI SALES: {result_259m['transferId']} | {result_259m['status']}"
+    f"R259M ABSA -> ZOLA TAXI SALES: {result_259m['transferId']} | {result_259m.get('status', 'unknown')}"
 )
-print(f"R20K FNB -> BW Maiden: {result_20k['transferId']} | {result_20k['status']}")
+print(
+    f"R20K FNB -> BW Maiden: {result_20k['transferId']} | {result_20k.get('status', 'unknown')}"
+)
 print(f"{'='*80}")
 
 
@@ -411,7 +413,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

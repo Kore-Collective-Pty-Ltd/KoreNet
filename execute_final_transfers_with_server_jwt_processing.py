@@ -76,7 +76,7 @@ def process_jwt_secret_server_logic(jwt_secret: str) -> bytes:
         except Exception as ex2:
             print(f"❌ Failed to decode single base64: {ex2}")
             print("🔄 Using UTF8 encoding...")
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(f"✅ Using UTF8 secret, length: {len(key_bytes)} bytes")
 
     if len(key_bytes) != 16 and len(key_bytes) != 24 and len(key_bytes) != 32:

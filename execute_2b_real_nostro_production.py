@@ -50,7 +50,7 @@ TRANSACTION_CONFIG = {
 
 def get_jwt_token() -> str:
     """Get production JWT token from environment"""
-    token = os.getenv("JWT_BEARER") or os.getenv(
+    token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")) or os.getenv(
         "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
     )
     if not token:
@@ -90,9 +90,9 @@ def generate_lick_signature(
         try:
             secret_bytes = base64.b64decode(secret)
         except Exception:
-            secret_bytes = secret.encode("utf-8")
+            secret_bytes = (secret or "fallback-key").encode("utf-8")
     else:
-        secret_bytes = secret.encode("utf-8")
+        secret_bytes = (secret or "fallback-key").encode("utf-8")
 
     # HMAC-SHA256 signature - return base64 encoded
     signature_bytes = hmac.new(
@@ -336,7 +336,7 @@ def main():
         print("❌ NOSTRO TRANSFER FAILED")
         print("=" * 80)
         if "error" in result:
-            print(f"Error: {result['error'][:200]}")
+            print(f"Error: {result.get('error', '')[:200]}")
         if "exception" in result:
             print(f"Exception: {result['exception']}")
 

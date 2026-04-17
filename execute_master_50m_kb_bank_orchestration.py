@@ -117,7 +117,17 @@ class MasterOrchestrator:
         )
         if response.status_code >= 400:
             print(f"Production rail response: {response.status_code}")
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
 
     def execute_script(self, script_path: Path, description: str) -> Dict[str, Any]:
         """Execute a Python script and capture results"""
@@ -384,7 +394,7 @@ class MasterOrchestrator:
         logger.info(f"   Successful: {successful_operations}")
         logger.info(f"   Failed: {total_operations - successful_operations}")
         logger.info(f"   Success Rate: {self.execution_summary['success_rate']}")
-        logger.info(f"   Status: {self.execution_summary['status']}")
+        logger.info(f"   Status: {self.execution_summary.get('status', 'unknown')}")
 
         return summary_filename
 

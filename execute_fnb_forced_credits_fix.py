@@ -1116,7 +1116,7 @@ class BankOfficerLetterGenerator:
         lines.append(f"Settlement Ref:      {fix.settlement_reference or 'N/A'}")
         lines.append(f"Bank Reference:      {fix.bank_reference or 'N/A'}")
         if fix.gfo_operations:
-            lines.append(f"GFO Operations:      {len(fix.gfo_operations)}/16 completed")
+            lines.append(f"GFO Operations:      {len(fix.gfo_operations)}/25 completed")
         if fix.apo_advancement:
             lines.append(f"APO Advancement:     {' -> '.join(fix.apo_advancement)}")
         if fix.errors:

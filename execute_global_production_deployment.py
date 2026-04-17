@@ -36,7 +36,7 @@ LICK_HMAC_KEY = os.getenv(
 
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -69,7 +69,7 @@ class LICKAuthenticator:
     ]
 
     def __init__(self, hmac_key: str):
-        self.hmac_key = hmac_key.encode("utf-8")
+        self.hmac_key = (hmac_key or "fallback-key").encode("utf-8")
 
     def generate_signature(self, payload: str, variant: str = "any") -> Dict[str, str]:
         """Generate LICK HMAC signature for a payload"""

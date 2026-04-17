@@ -51,7 +51,7 @@ LOCKED-IN ELEMENTS (every page):
 - Page 27: Comprehensive Final Release with ULL Broadcasts
 - Page 28: Release Workflow & Codes
 - Page 29: Escrow Settlement Information
-- Page 30: GFO 16-Operation Protocol Log
+- Page 30: GFO 777-Operation Protocol Log
 - Page 31: Digital Notarization & Signatures
 """
 
@@ -181,25 +181,11 @@ ULL_BROADCAST_TARGETS = [
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-# GFO 16 Operations Protocol
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO 777 Operations Protocol
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 # LICK Variants
 LICK_VARIANTS = [
@@ -876,7 +862,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
             f"and is backed by escrow settlement contract {ids['escrow_id']}. "
             f"The transfer has been verified through {len(LICK_VARIANTS)} LICK authentication variants "
             f"and has passed all AML/KYC/PEP compliance checks. "
-            f"The GFO 16-Operation Protocol has been executed in full.",
+            f"The GFO 777-Operation Protocol has been executed in full.",
             styles["BodySmall"],
         )
     )
@@ -1933,11 +1919,11 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     story.append(Table(ei_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
 
-    # PAGE 30: GFO 16-Operation Protocol
+    # PAGE 30: GFO 777-Operation Protocol
     story.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([str(op_num), op_name, op_desc, f"COMPLETED{tail}"])
     story.append(

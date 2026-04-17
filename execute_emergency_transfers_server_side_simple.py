@@ -90,7 +90,11 @@ def generate_jwt_token(jwt_secret):
     }
 
     try:
-        token = jwt.encode(jwt_payload, jwt_secret.encode("utf-8"), algorithm="HS256")
+        token = jwt.encode(
+            jwt_payload,
+            (jwt_secret or "fallback-key").encode("utf-8"),
+            algorithm="HS256",
+        )
         return token
     except Exception as e:
         print(f"❌ JWT generation failed: {str(e)}")
@@ -178,7 +182,7 @@ def execute_luke_eur_transfer(pod_name, token):
         "destinationVaultId": "WISE-GB29NWBK60161331926819",
         "amount": LUKE_TRANSFER["amount"],
         "currency": LUKE_TRANSFER["currency"],
-        "reference": LUKE_TRANSFER["reference"],
+        "reference": LUKE_TRANSFER.get("reference", ""),
         "beneficiaryName": LUKE_TRANSFER["beneficiary_name"],
         "beneficiaryAccount": LUKE_TRANSFER["iban"],
         "swiftBic": LUKE_TRANSFER["swift_bic"],
@@ -277,7 +281,7 @@ def execute_lara_usd_transfer(pod_name, token):
         "destinationVaultId": "BOA-IOLTA-MEDIA-LAW-GROUP",
         "amount": LARA_TRANSFER["amount"],
         "currency": LARA_TRANSFER["currency"],
-        "reference": LARA_TRANSFER["reference"],
+        "reference": LARA_TRANSFER.get("reference", ""),
         "beneficiaryName": LARA_TRANSFER["beneficiary_name"],
         "beneficiaryAccount": LARA_TRANSFER["account_details"],
         "urgentTransfer": True,
@@ -396,7 +400,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

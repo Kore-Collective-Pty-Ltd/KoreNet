@@ -1,11 +1,11 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List
 
 import requests
@@ -36,7 +36,9 @@ def generate_production_superadmin_jwt() -> str:
         "role": "superadmin",
         "scope": "full-access",
         "iat": datetime.datetime.now(timezone.utc).timestamp(),
-        "exp": (datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24)).timestamp(),
+        "exp": (
+            datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24)
+        ).timestamp(),
         "iss": "korenet-production",
         "aud": "korenet-api",
     }

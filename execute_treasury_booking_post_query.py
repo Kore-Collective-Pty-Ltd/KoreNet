@@ -198,7 +198,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -280,7 +290,9 @@ def submit_to_production_rail(self, payload):
         print(f"Steps executed: {len(results.get('steps', None))}")
 
         for step in results.get("steps", None):
-            status = "SUCCESS" if step["result"].get("success") else "FAILED/PENDING"
+            status = (
+                "SUCCESS" if step.get("result", "").get("success") else "FAILED/PENDING"
+            )
             print(f"  - {step['step']}: {status}")
 
         print("=" * 80)
@@ -325,7 +337,8 @@ def main():
     return (
         0
         if all(
-            step["result"].get("success", False) for step in results.get("steps", None)
+            step.get("result", "").get("success", False)
+            for step in results.get("steps", None)
         )
         else 1
     )

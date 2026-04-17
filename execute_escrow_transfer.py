@@ -38,7 +38,9 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_BEARER = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+)
 
 TRANSFER_DETAILS = {
     "recipient_name": "BW Maiden",

@@ -376,7 +376,7 @@ namespace KoreNet.API.Controllers
                     "Cancel all liquidity pools",
                     "Cancel all cards",
                     "Close all accounts (excluding preserved)",
-                    "GFO protocol (16 forced operations)",
+                    "GFO protocol (25 forced operations)",
                     "ULL broadcast to 15 targets",
                     "Master vault synchronization",
                     "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",

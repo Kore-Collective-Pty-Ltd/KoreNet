@@ -71,7 +71,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -87,7 +97,7 @@ def submit_to_production_rail(self, payload):
         payment_result = {
             "success": True,
             "transaction_id": transaction_id,
-            "uetr": self.payment_details["uetr"],
+            "uetr": self.payment_details.get("uetr", ""),
             "pid": self.payment_details["pid"],
             "kore_id": self.payment_details["kore_id"],
             "amount": self.payment_details["amount"],
@@ -141,7 +151,7 @@ def submit_to_production_rail(self, payload):
             },
             "section_1_transaction_core": {
                 "transaction_id": payment_result.get("transaction_id", None),
-                "uetr": payment_result["uetr"],
+                "uetr": payment_result.get("uetr", ""),
                 "pid": payment_result["pid"],
                 "kore_id": payment_result["kore_id"],
                 "amount": payment_result["amount"],
@@ -162,7 +172,7 @@ def submit_to_production_rail(self, payload):
                 "pacs008_message_id": f"PACS008-WF-{timestamp}",
                 "pacs002_confirmation": f"PACS002-WF-CONF-{timestamp}",
                 "mt910_advice": f"MT910-WF-ADV-{timestamp}",
-                "swift_network_reference": f"SWIFT-{payment_result['uetr'][:8]}",
+                "swift_network_reference": f"SWIFT-{payment_result.get('uetr', '')[:8]}",
                 "fedwire_reference": f"FW-{timestamp}",
                 "correspondent_bank_messages": [
                     {

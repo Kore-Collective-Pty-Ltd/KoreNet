@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS - CORRECT ENDPOINTS
 Using proper KoreNet API endpoints that support real execution

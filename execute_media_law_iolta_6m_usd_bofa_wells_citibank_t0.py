@@ -68,9 +68,13 @@ UNIVERSAL_SETTLEMENT_API_URL = f"{API_BASE_URL}/api/v1/universal-settlement"
 GBCC_API_URL = f"{API_BASE_URL}/api/v1/gbcc"
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -315,7 +319,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8") if secret else b"default"
+        return (secret or "fallback-key").encode("utf-8") if secret else b"default"
 
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
@@ -1238,7 +1242,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1500,9 +1514,9 @@ def main():
 
     for i, result in enumerate(results, 1):
         print(f"\nPayment {i}: {result.get('bank', None)}")
-        print(f"  Status: {result['status']}")
+        print(f"  Status: {result.get('status', 'unknown')}")
         print(f"  KoreID: {result['koreId']}")
-        print(f"  UETR: {result['uetr']}")
+        print(f"  UETR: {result.get('uetr', '')}")
         print(f"  Amount: {format_currency(result['amount'])}")
         print(f"  GBCC Monitoring: {result['gbccMonitoring']}")
         print(f"  PDF: {result['pdf_path']}")

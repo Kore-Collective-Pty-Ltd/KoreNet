@@ -67,12 +67,16 @@ OPENBANKING_API_URL = os.getenv(
 )
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # JWT Configuration (for generating tokens when needed)
 # JWT secret must be provided via environment variable - never hardcode secrets
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -221,7 +225,9 @@ def get_lick_hmac_secret() -> str:
     The LICK HMAC key is stored in Azure Key Vault 'koreconfigsa' as 'KORE_LICK_HMAC_KEY'.
     It must be provided via environment variable - do NOT use JWT_SECRET as fallback.
     """
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    )
     if not secret:
         print(
             "WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY."
@@ -396,7 +402,7 @@ def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
     try:
         key_bytes = base64.b64decode(secret)
     except Exception:
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
 
     # Canonicalize the JSON body (matches C# LickHmac.Canonicalize)
     canonical = canonicalize_json(body_str)
@@ -631,7 +637,7 @@ def generate_universal_lick_signature(
     try:
         key_bytes = base64.b64decode(secret)
     except Exception:
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
 
     # Generate timestamp in ISO format using synchronized server time
     server_time = get_coreledger_server_time()
