@@ -4,7 +4,7 @@ DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED
 
 BANK: Standard Bank of South Africa Limited
 BRANCH: Standard Bank Midrand
-DATE: 17/04/2026  TIME: 18:45:41 UTC
+DATE: 17/04/2026  TIME: 18:53:26 UTC
 RAIL: INTRABANK
 
 CREDIT ADVICE
@@ -30,9 +30,9 @@ Originator SWIFT     : SBZAZAJJXXX
 
 REFERENCES
 ------------------------------------------------------------------------------
-Transaction Ref      : KC-STDBANK-ZAR-INTRA-2026-04-17-888A90
-UETR                 : 293ce3f26f434cb3b92200e89708dc75
-KoreID               : KORE-TXN-17042601/67E64561-2144
+Transaction Ref      : KC-STDBANK-ZAR-INTRA-2026-04-17-94BB69
+UETR                 : af251c3e776d4ad7981a4092289347c8
+KoreID               : KORE-TXN-17042601/A67B0D0B-CFB3
 Purpose              : Intrabank treasury transfer to HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA
 
 ==============================================================================
