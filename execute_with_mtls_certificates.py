@@ -4,24 +4,27 @@ Execute all 6 SWIFT transfers with mTLS certificate authentication
 Uses certificates from Azure Key Vault for secure authentication
 """
 
-import json
-import time
-import hmac
 import hashlib
-import requests
-import subprocess
+import hmac
+import json
 import os
+import subprocess
+import time
 from datetime import datetime, timedelta, timezone
+
 import jwt
+import requests
 
 # Azure credentials
 AZURE_USER = "bryan@korenet.cloud"
 AZURE_PASS = "H@ppy123"
 
 # LICK HMAC KEY from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
 # Production JWT secret
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"

@@ -5,11 +5,11 @@ Using webhook endpoint that bypasses authentication issues
 """
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import uuid
+from datetime import timezone
 from decimal import Decimal
 
 import requests
@@ -145,7 +145,7 @@ def execute_pacs_webhook_transfer():
 
             results_file = f"dixon_1b_zar_pacs_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(results_file, "w") as f:
-                json.dump(result, f, indent=2)
+                json.dump(result, f, indent=2, default=str)
             logger.info(f"Results saved to: {results_file}")
 
             return result

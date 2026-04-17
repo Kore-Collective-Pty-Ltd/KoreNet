@@ -4,13 +4,14 @@ Execute 100M USD Transfer from Investec Nostro to BOC Hong Kong with MT199 Nudge
 Includes force credit, comprehensive documentation, and full trace analysis
 """
 
-import requests
 import json
+import logging
+import os
 import time
 import uuid
-import os
-import logging
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -47,7 +48,7 @@ BOC_HK_CONFIG = {
 
 def get_auth_token():
     """Get production authentication token"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         logger.warning("⚠️ KORENET_PROD_TOKEN not found, using fallback authentication")
         return "fallback-server-side-execution"

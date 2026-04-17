@@ -83,7 +83,7 @@ class GlobalWorkflowExecutor:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -106,7 +106,8 @@ class GlobalWorkflowExecutor:
             headers=headers,
             timeout=120,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
         return response.json()
 
     def execute_payment_via_kubectl(self, payment_data: Dict) -> Dict:

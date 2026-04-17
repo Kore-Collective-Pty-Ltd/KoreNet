@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-import requests
 import json
 import sys
 from datetime import datetime, timezone
+
+import requests
 
 
 def execute_real_usdc_transfer():
@@ -39,7 +40,7 @@ def execute_real_usdc_transfer():
 
         if response.status_code == 200:
             result = response.json()
-            print(f"Transfer Response: {json.dumps(result, indent=2)}")
+            print(f"Transfer Response: {json.dumps(result, indent=2, default=str)}")
 
             if "blockchainTxId" in result:
                 transaction_hash = result["blockchainTxId"]
@@ -84,7 +85,7 @@ def execute_real_usdc_transfer():
         if response.status_code == 200:
             result = response.json()
             print(
-                f"Direct blockchain transfer response: {json.dumps(result, indent=2)}"
+                f"Direct blockchain transfer response: {json.dumps(result, indent=2, default=str)}"
             )
 
             if "transactionHash" in result or "transactionId" in result:
@@ -121,7 +122,9 @@ def execute_real_usdc_transfer():
 
         if response.status_code == 200:
             result = response.json()
-            print(f"Bunker withdrawal response: {json.dumps(result, indent=2)}")
+            print(
+                f"Bunker withdrawal response: {json.dumps(result, indent=2, default=str)}"
+            )
 
             if "transactionHash" in result:
                 transaction_hash = result["transactionHash"]
@@ -154,7 +157,9 @@ def execute_real_usdc_transfer():
 
         if response.status_code == 200:
             result = response.json()
-            print(f"Production blockchain response: {json.dumps(result, indent=2)}")
+            print(
+                f"Production blockchain response: {json.dumps(result, indent=2, default=str)}"
+            )
 
             if "transactionId" in result:
                 transaction_hash = result["transactionId"]

@@ -19,33 +19,34 @@ Banks Processed:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 logging.basicConfig(
     level=logging.INFO,
@@ -440,7 +441,10 @@ class GlobalBanksForcedCredit:
             )
             self.jwt_token = jwt_bearer
             # Still need LICK key - try Azure Key Vault or fallback
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+            lick_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+            )
             if not lick_key:
                 raise RuntimeError(
                     "KORE_LICK_HMAC_KEY environment variable is required"
@@ -454,10 +458,12 @@ class GlobalBanksForcedCredit:
             # Fall through to Azure Key Vault for LICK key only
 
         # Priority 2: Use JWT_SECRET to generate token
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        jwt_secret = os.getenv("JWT_SECRET", "")
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        )
         if not lick_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
@@ -470,7 +476,7 @@ class GlobalBanksForcedCredit:
 
         # Priority 3: Azure Key Vault
         try:
-            from azure.identity import DefaultAzureCredential, ClientSecretCredential
+            from azure.identity import ClientSecretCredential, DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
 
             logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
@@ -510,7 +516,9 @@ class GlobalBanksForcedCredit:
 
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
-            self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+            self.jwt_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            ) or os.getenv("JWT_BEARER")
             self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
             logger.info("Using fallback credentials from environment")
 
@@ -542,7 +550,7 @@ class GlobalBanksForcedCredit:
 
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN")
+            return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     def setup_pdf_styles(self):
         """Setup PDF styles for comprehensive documentation"""

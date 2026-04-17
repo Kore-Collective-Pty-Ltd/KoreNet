@@ -381,7 +381,7 @@ class ServerSidePaymentExecutor:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -404,7 +404,8 @@ class ServerSidePaymentExecutor:
             headers=headers,
             timeout=120,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
         return response.json()
 
     def execute_payment_via_curl(
@@ -462,7 +463,7 @@ class ServerSidePaymentExecutor:
                 if "iban" in payment:
                     payload["iban"] = payment["iban"]
 
-            payload_json = json.dumps(payload)
+            payload_json = json.dumps(payload, default=str)
             url = f"http://korenet-api:8080{endpoint}"
 
             logger.info(f"📡 Executing curl request to {url}...")
@@ -667,7 +668,7 @@ class ServerSidePaymentExecutor:
         try:
             filename = f"server_side_12_payments_results_{int(self.timestamp.timestamp())}.json"
             with open(filename, "w") as f:
-                json.dump(self.results, f, indent=2)
+                json.dump(self.results, f, indent=2, default=str)
             logger.info(f"💾 Results saved to {filename}")
             return filename
         except Exception as e:

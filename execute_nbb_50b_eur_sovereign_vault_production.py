@@ -838,7 +838,7 @@ class NBBSovereignVaultOrchestrator:
         }
 
         with open(filename, "w") as f:
-            json.dump(cert_data, f, indent=2)
+            json.dump(cert_data, f, indent=2, default=str)
 
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)

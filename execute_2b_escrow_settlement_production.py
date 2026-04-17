@@ -53,7 +53,7 @@ class ProductionEscrowSettlement:
         self.uetr = str(uuid.uuid4())
         self.results = {}
 
-        self.jwt_secret = os.getenv("JWT_SECRET")
+        self.jwt_secret = os.getenv("JWT_SECRET", "")
 
         print("=" * 80)
         print("KORENET PRODUCTION ESCROW SETTLEMENT")
@@ -289,13 +289,13 @@ class ProductionEscrowSettlement:
     def get_bank_credit_confirmation(self) -> Dict[str, Any]:
         """Get bank credit confirmation via SWIFT gpi tracker API"""
         import requests
-        
+
         print("\n[6/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
-        
+
         api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        token = os.getenv("KORENET_PROD_TOKEN")
-        
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+
         headers = {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
@@ -507,7 +507,7 @@ class ProductionEscrowSettlement:
         }
 
         with open(doc_filename, "w") as f:
-            json.dump(documentation, f, indent=2)
+            json.dump(documentation, f, indent=2, default=str)
 
         print(f"✅ Comprehensive Documentation Generated")
         print(f"   Documentation File: {doc_filename}")
@@ -655,7 +655,7 @@ def main():
         f"escrow_settlement_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     )
     with open(result_filename, "w") as f:
-        json.dump(result, f, indent=2)
+        json.dump(result, f, indent=2, default=str)
 
     print(f"\nFinal result saved to: {result_filename}")
 

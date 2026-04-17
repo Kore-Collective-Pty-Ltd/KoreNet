@@ -103,7 +103,7 @@ def execute_nostro_transfer():
             try:
                 result = response.json()
                 print(f"✅ Nostro transfer executed successfully!")
-                print(f"📄 Response: {json.dumps(result, indent=2)}")
+                print(f"📄 Response: {json.dumps(result, indent=2, default=str)}")
 
                 generate_comprehensive_documentation(nostro_data, result)
                 return True
@@ -174,7 +174,7 @@ def try_alternative_endpoints(headers, nostro_data):
                 print(f"✅ Transfer successful via {endpoint}")
                 try:
                     result = response.json()
-                    print(f"📄 Response: {json.dumps(result, indent=2)}")
+                    print(f"📄 Response: {json.dumps(result, indent=2, default=str)}")
                 except:
                     print(f"📄 Response: {response.text}")
 
@@ -260,7 +260,7 @@ def generate_comprehensive_documentation(transfer_data, response_data):
 
     doc_filename = f"/tmp/kip_comprehensive_package_50k_zar_bw_maiden_{timestamp}.json"
     with open(doc_filename, "w") as f:
-        json.dump(documentation, f, indent=2)
+        json.dump(documentation, f, indent=2, default=str)
 
     print(f"✅ Comprehensive KIP Package generated: {doc_filename}")
 

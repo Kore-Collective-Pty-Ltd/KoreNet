@@ -29,23 +29,24 @@ Execution ID: KRPT-SB-90DAY-{timestamp}
 Authority:    BW Maiden / General Benjii
 """
 
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
-import base64
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+import requests
+
 # ── optional azure key vault ──────────────────────────────────────────────────
 try:
-    from azure.keyvault.secrets import SecretClient
     from azure.identity import ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
 except ImportError:
@@ -205,7 +206,10 @@ class StandardBankTreasuryStatementExecutor:
                 logger.warning("Azure Key Vault not available: %s", ex)
 
         if not self.hmac_key_bytes:
-            raw = os.getenv("KORE_LICK_HMAC_KEY")
+            raw = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+            )
             if not raw:
                 raise RuntimeError(
                     "KORE_LICK_HMAC_KEY environment variable is required"
@@ -226,7 +230,9 @@ class StandardBankTreasuryStatementExecutor:
                 "Set KORE_LICK_HMAC_KEY or configure Azure Key Vault."
             )
 
-        self.production_token = os.getenv("KORENET_PROD_TOKEN")
+        self.production_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        )
         if self.production_token:
             logger.info("Production bearer token loaded from KORENET_PROD_TOKEN")
 

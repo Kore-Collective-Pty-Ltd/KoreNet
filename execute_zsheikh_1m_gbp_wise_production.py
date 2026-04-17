@@ -3,11 +3,12 @@
 PRODUCTION EXECUTION - 1M GBP to Z. Sheikh via Wise API
 Direct Wise API execution with Vale bridge documentation
 """
-import requests
 import json
 import time
-from datetime import datetime, timezone
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 # Wise Production API Token
 WISE_API_TOKEN = "98b819fc-c185-4a69-ab95-08eb5737dcf7"
@@ -229,7 +230,7 @@ def execute_wise_production_transfer():
 
     output_file = f"zsheikh_1m_gbp_production_result_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, "w") as f:
-        json.dump(result, f, indent=2)
+        json.dump(result, f, indent=2, default=str)
 
     print("\n" + "=" * 80)
     print("🎉 PRODUCTION TRANSFER EXECUTED SUCCESSFULLY!")
