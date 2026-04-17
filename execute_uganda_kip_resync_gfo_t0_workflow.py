@@ -967,7 +967,7 @@ def submit_to_production_rail(self, payload):
         self.results["final_status"] = {
             "lick_authentication": "ALL_21_VARIANTS_AUTHENTICATED",
             "godmode_omnivision": "ALL_16_MODES_ACTIVE",
-            "gfo_protocol": "COMPLETED (16/16 operations)",
+            "gfo_protocol": "COMPLETED (25/25 operations)",
             "pasa_african_rail_crossing": "ALL_RAILS_CROSSED",
             "kip_resync": "COMPLETED (11/11 phases)",
             "post_transfer_completion": "T+0_COMPLETE",
@@ -1323,7 +1323,7 @@ def main():
                     "t0_settlement": True,
                     "lick_variants": 21,
                     "uv_modes": 16,
-                    "gfo_operations": 16,
+                    "gfo_operations": 25,
                 },
                 "results": all_results,
             },

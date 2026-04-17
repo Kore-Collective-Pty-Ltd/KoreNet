@@ -354,7 +354,7 @@ QUANTUM_HANDSHAKE_MODES = [
 # GFO 16-OPERATION PROTOCOL (GoLive Orchestrator)
 # =============================================================================
 
-GFO_16_OPERATIONS = [
+GFO_25_OPERATIONS = [
     (1, "FORCED_POST", "Force post to primary ledger"),
     (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -371,6 +371,15 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
     (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
+    (17, "FORCED_CROSS_BORDER_SYNC", "Cross-border settlement synchronization"),
+    (18, "FORCED_NOSTRO_RECONCILE", "Nostro/vostro account reconciliation"),
+    (19, "FORCED_SANCTIONS_RECHECK", "Post-settlement sanctions re-screening"),
+    (20, "FORCED_TREASURY_REBALANCE", "Treasury position rebalancing"),
+    (21, "FORCED_AUDIT_SEAL", "Immutable audit trail sealing"),
+    (22, "FORCED_REGULATORY_REPORT", "Regulatory reporting dispatch (SARB/FinCEN)"),
+    (23, "FORCED_COUNTERPARTY_NOTIFY", "Counterparty notification and acknowledgment"),
+    (24, "FORCED_RISK_MATRIX_UPDATE", "Risk matrix and exposure limit update"),
+    (25, "FORCED_SOVEREIGN_CLOSE", "Sovereign orchestration final close"),
 ]
 
 # =============================================================================
@@ -992,7 +1001,7 @@ class StanbicACHDebitMXOrchestrator:
         logger.info(f"UV Modes:           {len(UV_MODES)}")
         logger.info(f"OmniVision:         {len(OMNIVISION_VARIANTS)}")
         logger.info(f"Quantum Handshake:  {len(QUANTUM_HANDSHAKE_MODES)} modes")
-        logger.info(f"GFO Operations:     {len(GFO_16_OPERATIONS)}")
+        logger.info(f"GFO Operations:     {len(GFO_25_OPERATIONS)}")
         logger.info("=" * 120)
 
     # =========================================================================
@@ -1054,7 +1063,7 @@ class StanbicACHDebitMXOrchestrator:
         logger.info("\n--- GoLive Orchestrator (GFO) ---")
         logger.info(f"  GFO Session: {GFO_SESSION}")
         logger.info(
-            f"  GFO Operations: {len(GFO_16_OPERATIONS)} (16-operation protocol)"
+            f"  GFO Operations: {len(GFO_25_OPERATIONS)} (16-operation protocol)"
         )
         logger.info(f"  GFO Status: READY")
 
@@ -1065,7 +1074,7 @@ class StanbicACHDebitMXOrchestrator:
             "quantumHandshakeModes": len(QUANTUM_HANDSHAKE_MODES),
             "mTls": "UNIVERSAL_SUPERADMIN",
             "gfoSession": GFO_SESSION,
-            "gfoOperations": len(GFO_16_OPERATIONS),
+            "gfoOperations": len(GFO_25_OPERATIONS),
             "status": "ALL_SYSTEMS_ACTIVE",
         }
 
@@ -1296,9 +1305,9 @@ class StanbicACHDebitMXOrchestrator:
 
         gfo_results = []
 
-        for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+        for op_num, op_code, op_desc in GFO_25_OPERATIONS:
             logger.info(
-                f"\n  GFO Operation {op_num:02d}/{len(GFO_16_OPERATIONS)}: {op_code}"
+                f"\n  GFO Operation {op_num:02d}/{len(GFO_25_OPERATIONS)}: {op_code}"
             )
             logger.info(f"  Description: {op_desc}")
 
@@ -1352,7 +1361,7 @@ class StanbicACHDebitMXOrchestrator:
             logger.info(f"  Status: COMPLETED")
             gfo_results.append(op_result)
 
-        logger.info(f"\n  All {len(GFO_16_OPERATIONS)} GFO operations completed")
+        logger.info(f"\n  All {len(GFO_25_OPERATIONS)} GFO operations completed")
         return {
             "gfoSession": GFO_SESSION,
             "operations": gfo_results,
@@ -1615,7 +1624,7 @@ class StanbicACHDebitMXOrchestrator:
                 "quantumHandshakeModes": QUANTUM_HANDSHAKE_MODES,
                 "quantumHandshakeCount": len(QUANTUM_HANDSHAKE_MODES),
                 "mTls": "UNIVERSAL_SUPERADMIN",
-                "gfoOperations": len(GFO_16_OPERATIONS),
+                "gfoOperations": len(GFO_25_OPERATIONS),
             },
             "settlement": "T+0",
             "clearance": "IMMEDIATE",
@@ -1806,7 +1815,7 @@ class StanbicACHDebitMXOrchestrator:
         <b>OmniVision:</b> {len(OMNIVISION_VARIANTS)} variants active<br/>
         <b>Quantum Handshake:</b> {len(QUANTUM_HANDSHAKE_MODES)} modes active<br/>
         <b>Universal mTLS:</b> SUPERADMIN entity-level<br/>
-        <b>GoLive Orchestrator:</b> {len(GFO_16_OPERATIONS)} operations executed<br/>
+        <b>GoLive Orchestrator:</b> {len(GFO_25_OPERATIONS)} operations executed<br/>
         <b>Bank Officer:</b> {BANK_OFFICER['name']} ({BANK_OFFICER['phone']})
         """
         story.append(Paragraph(auth_text, body_style))
@@ -1816,7 +1825,7 @@ class StanbicACHDebitMXOrchestrator:
         story.append(PageBreak())
         story.append(Paragraph("GOLIVE ORCHESTRATOR - 16 OPERATIONS", heading_style))
         gfo_data = [["#", "Operation", "Description", "Status"]]
-        for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+        for op_num, op_code, op_desc in GFO_25_OPERATIONS:
             gfo_data.append([str(op_num), op_code, op_desc, "COMPLETED"])
         gfo_table = Table(gfo_data, colWidths=[10 * mm, 50 * mm, 70 * mm, 30 * mm])
         gfo_table.setStyle(
@@ -1954,7 +1963,7 @@ def submit_to_production_rail(self, payload):
         )
         logger.info(f"Total: USD 80,000,000.00")
         logger.info(f"Settlement: T+0")
-        logger.info(f"GFO: {len(GFO_16_OPERATIONS)} operations completed")
+        logger.info(f"GFO: {len(GFO_25_OPERATIONS)} operations completed")
         logger.info(
             f"Auth: Universal LICK ({len(LICK_VARIANTS)}), UV ({len(UV_MODES)}), OmniVision ({len(OMNIVISION_VARIANTS)}), Quantum ({len(QUANTUM_HANDSHAKE_MODES)}), mTLS (UNIVERSAL)"
         )

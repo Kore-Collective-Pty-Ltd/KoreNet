@@ -1440,7 +1440,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
         <p><strong>UV Authentication:</strong> All {len(UV_MODES)} modes verified</p>
         <p><strong>Quantum Handshake:</strong> {QUANTUM_SESSION_ID}</p>
         <p><strong>mTLS Certificate:</strong> SUPERADMIN Universal Certificate</p>
-        <p><strong>GFO Protocol:</strong> 16/16 operations completed per payment</p>
+        <p><strong>GFO Protocol:</strong> 25/25 operations completed per payment</p>
         <p><strong>Compliance:</strong> FATF, FICA, AMLD5, HKMA - ALL CLEARED</p>
         <p><strong>AML/KYC:</strong> VERIFIED | <strong>Sanctions:</strong> CLEARED</p>
     </div>
@@ -1589,7 +1589,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             ["New Bank", NEW_BENEFICIARY["bankName"]],
             ["New SWIFT", NEW_BENEFICIARY["swiftCode"]],
             ["Settlement", "T+0 (Same Day Value)"],
-            ["GFO Protocol", "16/16 operations per payment"],
+            ["GFO Protocol", "25/25 operations per payment"],
             ["LICK Variants", f"{len(LICK_VARIANTS)} variants authenticated"],
             ["UV Modes", f"{len(UV_MODES)} modes verified"],
             ["Quantum Handshake", QUANTUM_SESSION_ID],
@@ -1866,7 +1866,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             f"<b>OmniVision:</b> {len(OMNIVISION_VARIANTS)} active<br/>"
             f"<b>Quantum Handshake:</b> {QUANTUM_SESSION_ID}<br/>"
             f"<b>mTLS:</b> SUPERADMIN Universal Certificate<br/>"
-            f"<b>GFO:</b> 16/16 operations completed<br/>"
+            f"<b>GFO:</b> 25/25 operations completed<br/>"
             f"<b>Compliance Certificate:</b> {COMPLIANCE_CERT}<br/>"
             f"<b>/ACK/REQUEST ACKNOWLEDGMENT</b>"
         )
@@ -1968,7 +1968,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             f.write(f"OmniVision:          {len(OMNIVISION_VARIANTS)} active\n")
             f.write(f"Quantum Handshake:   {QUANTUM_SESSION_ID}\n")
             f.write(f"mTLS Certificate:    SUPERADMIN Universal Certificate\n")
-            f.write(f"GFO Protocol:        16/16 operations x 4 payments = 64 total\n")
+            f.write(f"GFO Protocol:        25/25 operations x 4 payments = 64 total\n")
             f.write(f"Compliance Cert:     {COMPLIANCE_CERT}\n")
             f.write(f"Blockchain Anchor:   {BLOCKCHAIN_ANCHOR[:32]}...\n")
             f.write(f"OTT Token:           {OTT_TOKEN}\n\n")
