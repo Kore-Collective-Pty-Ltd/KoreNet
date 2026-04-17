@@ -268,24 +268,29 @@ class MultiBankSettlementDemo:
             "completion_time": datetime.now(timezone.utc).isoformat(),
         }
 
-        # Submit to production rail
-        try:
-            rail_result = self.submit_to_production_rail(
-                {
-                    "transferId": getattr(
-                        self, "transfer_id", getattr(self, "kore_id", "")
-                    ),
-                    "uetr": getattr(self, "uetr", ""),
-                    "amount": getattr(self, "amount", 0),
-                    "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
-                    "settlementMode": "PRODUCTION_RAIL",
-                }
-            )
-            self.logger.info(f"Production rail settlement: {rail_result}")
-        except Exception as e:
-            self.logger.error(f"Production rail submission failed: {e}")
-            raise
+        # Submit each bank settlement to production rail
+        for bank_key, bank_result in results.items():
+            try:
+                rail_result = self.submit_to_production_rail(
+                    {
+                        "transferId": bank_result["transaction_id"],
+                        "uetr": bank_result["phases"]["phase_2_settlement"].get(
+                            "settlement_id", ""
+                        ),
+                        "amount": bank_result["amount"],
+                        "currency": bank_result["currency"],
+                        "status": "SETTLED",
+                        "settlementMode": "PRODUCTION_RAIL",
+                    }
+                )
+                self.logger.info(
+                    f"Production rail settlement for {bank_key}: {rail_result}"
+                )
+            except Exception as e:
+                self.logger.error(
+                    f"Production rail submission failed for {bank_key}: {e}"
+                )
+                raise
 
         return summary
 
