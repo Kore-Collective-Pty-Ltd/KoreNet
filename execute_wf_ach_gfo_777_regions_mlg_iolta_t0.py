@@ -374,7 +374,7 @@ class KoreNetClient:
         self.lick_key = _load_secret(LICK_KEY_PATH)
         self.mtls = _mtls()
         self.session_id = (
-            f"GFO-777-{_dt.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-"
+            f"GFO-777-{_dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d%H%M%S')}-"
             f"{uuid.uuid4().hex[:8].upper()}"
         )
 
@@ -460,7 +460,7 @@ class KoreNetClient:
 # ---------------------------------------------------------------------------
 
 
-def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> str:
+def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, Any]:
     """Open a quantum handshake session for this transaction."""
     body = {
         "sessionId": client.session_id,
@@ -489,7 +489,7 @@ def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> str:
         or f"QH-{uuid.uuid4().hex[:16].upper()}"
     )
     rec["quantum_handshake_id"] = qid
-    return rec  # type: ignore[return-value]
+    return rec
 
 
 def _run_gfo_777_for_txn(
@@ -841,7 +841,7 @@ def main() -> int:
 
     try:
         client = KoreNetClient()
-    except FailClosed as e:
+    except (FailClosed, FileNotFoundError, OSError) as e:
         (root / "DELIVERY_FAILED_INIT.txt").write_text(
             f"Init failed — {e}\n{_now_iso()}\n"
         )
