@@ -1,5 +1,5 @@
 ==============================================================================
-SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER - BANK ISSUED COPY
+SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER - SYSTEM GENERATED COPY
 ==============================================================================
 
 Date: 17/04/2026  Time: 11:45:35 UTC
@@ -13,7 +13,7 @@ Network Delivery Status  : Network Ack
 Priority/Delivery        : Urgent / Same Day
 Message Input Reference  : 2604171145SBZAZAJJPACS008-STDB
 Message Output Reference : 2604171145SBZAZAJJPACS008-STDB
-***UETR                  : b87ae61480a94920af86e46c32293fe6
+***UETR                  : b87ae614-80a9-4920-af86-e46c32293fe6
 
 ------------------------------ Message Header --------------------------------
 Swift Input: ISO 20022 MX-103 (PACS.008) CASH TRANSFER

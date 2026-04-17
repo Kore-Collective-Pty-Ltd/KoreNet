@@ -1,5 +1,5 @@
 ==============================================================================
-DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED
+DEPOSIT SLIP / CREDIT ADVICE - SYSTEM GENERATED
 ==============================================================================
 
 BANK: Standard Bank of South Africa Limited
@@ -31,7 +31,7 @@ Originator SWIFT     : SBZAZAJJXXX
 REFERENCES
 ------------------------------------------------------------------------------
 Transaction Ref      : KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A
-UETR                 : b87ae61480a94920af86e46c32293fe6
+UETR                 : b87ae614-80a9-4920-af86-e46c32293fe6
 KoreID               : KORE-TXN-17042601/7E43E0DD-0F02
 Purpose              : Intrabank treasury transfer to AGAPE
 
