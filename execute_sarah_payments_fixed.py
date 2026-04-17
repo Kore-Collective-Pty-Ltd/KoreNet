@@ -182,8 +182,8 @@ def execute_btc_transfer_kubectl(payment):
             "explorer": f"https://mempool.space/tx/{txid}",
         }
     else:
-        print(f"❌ Bitcoin transfer failed: {result['error']}")
-        return {"success": False, "error": result["error"]}
+        print(f"❌ Bitcoin transfer failed: {result.get('error', '')}")
+        return {"success": False, "error": result.get("error", "")}
 
 
 def create_wise_recipient(payment):

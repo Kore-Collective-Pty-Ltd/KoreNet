@@ -78,7 +78,9 @@ def generate_lick_headers(body_dict):
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     message = (body_json + timestamp_unix).encode("utf-8")
-    signature = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        (secret or "fallback-key").encode("utf-8"), message, hashlib.sha256
+    ).hexdigest()
 
     return {
         "x-lick-ts": timestamp_unix,

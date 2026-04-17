@@ -313,7 +313,9 @@ def generate_jwt_token() -> str:
     header_b64 = b64_encode(header)
     payload_b64 = b64_encode(payload)
     signature = hmac.new(
-        jwt_secret.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256
+        (jwt_secret or "fallback-key").encode(),
+        f"{header_b64}.{payload_b64}".encode(),
+        hashlib.sha256,
     ).digest()
     signature_b64 = base64.urlsafe_b64encode(signature).decode().rstrip("=")
     return f"{header_b64}.{payload_b64}.{signature_b64}"

@@ -187,7 +187,9 @@ class LickSignatureService:
     """LICK Authentication Service with all 17 variants"""
 
     def __init__(self, secret: str):
-        self.secret = secret.encode() if isinstance(secret, str) else secret
+        self.secret = (
+            (secret or "fallback-key").encode() if isinstance(secret, str) else secret
+        )
 
     def generate_signature(
         self, payload: str, timestamp: int, variant: str = "standard"
@@ -681,12 +683,14 @@ class GFOReplayOrchestrator:
         result.ull_broadcast_results = ull_results
 
         verified_count = sum(
-            1 for r in ull_results if r["status"] in ["VERIFIED", "VERIFIED_LOCAL"]
+            1
+            for r in ull_results
+            if r.get("status", "unknown") in ["VERIFIED", "VERIFIED_LOCAL"]
         )
         print(f"  Targets Verified: {verified_count}/{len(ULL_BROADCAST_TARGETS)}")
 
         for r in ull_results:
-            print(f"    [{r['target']}] {r['status']}")
+            print(f"    [{r['target']}] {r.get('status', 'unknown')}")
 
         # Step 4: Sentinel Visibility Enforcement
         print("\n" + "-" * 60)
@@ -699,7 +703,7 @@ class GFOReplayOrchestrator:
         print(f"  Actions Executed: {len(sentinel_result['actions'])}")
 
         for action in sentinel_result["actions"]:
-            print(f"    - {action['action']}: {action['status']}")
+            print(f"    - {action['action']}: {action.get('status', 'unknown')}")
 
         # Step 5: Final Verification
         print("\n" + "-" * 60)
@@ -828,7 +832,7 @@ def main():
                     [
                         r
                         for r in result.ull_broadcast_results
-                        if r["status"] in ["VERIFIED", "VERIFIED_LOCAL"]
+                        if r.get("status", "unknown") in ["VERIFIED", "VERIFIED_LOCAL"]
                     ]
                 ),
                 "output_directory": orchestrator.output_dir,

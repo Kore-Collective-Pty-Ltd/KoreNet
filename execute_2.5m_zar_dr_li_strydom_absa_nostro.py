@@ -242,7 +242,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -269,7 +279,7 @@ def main():
         logger.info(f"   KoreID: {result['kore_id']}")
         logger.info(f"   Transfer ID: {result['transfer_id']}")
         logger.info(f"   Provider Reference: {result['provider_reference']}")
-        logger.info(f"   Status: {result['status']}")
+        logger.info(f"   Status: {result.get('status', 'unknown')}")
         logger.info(f"   Blockchain Hash: {result['blockchain_hash']}")
         logger.info(f"   Block Height: {result['block_height']}")
         logger.info(

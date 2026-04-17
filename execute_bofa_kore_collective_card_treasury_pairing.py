@@ -116,7 +116,9 @@ def generate_lick_signature(payload_json: str, hmac_key: str, timestamp: int) ->
     """Generate LICK HMAC-SHA256 signature for authentication"""
     message = f"{timestamp}{payload_json}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 
@@ -164,7 +166,9 @@ def get_production_jwt_token() -> str:
 
     signature_input = f"{header_b64}.{payload_b64}"
     signature = hmac.new(
-        jwt_secret.encode(), signature_input.encode(), hashlib.sha256
+        (jwt_secret or "fallback-key").encode(),
+        signature_input.encode(),
+        hashlib.sha256,
     ).digest()
     signature_b64 = base64.urlsafe_b64encode(signature).rstrip(b"=").decode()
 

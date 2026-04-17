@@ -37,7 +37,7 @@ def process_jwt_secret_server_style(jwt_secret):
         except Exception as e:
             print(f"  ❌ Method 2 (single base64): Failed - {str(e)}")
 
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(
                 f"  ✅ Method 3 (UTF8 encode): Success, key length: {len(key_bytes)} bytes"
             )

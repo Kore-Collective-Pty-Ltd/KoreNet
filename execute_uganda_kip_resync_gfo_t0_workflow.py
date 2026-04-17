@@ -403,7 +403,7 @@ class UgandaKIPResyncGFOWorkflow:
         lick_auth["status"] = "ALL_21_VARIANTS_AUTHENTICATED"
 
         print(f"\n    Master Signature: {lick_auth['master_signature'][:32]}...")
-        print(f"    Status: {lick_auth['status']}")
+        print(f"    Status: {lick_auth.get('status', 'unknown')}")
 
         self.results["lick_authentication"] = lick_auth
         return lick_auth
@@ -443,7 +443,7 @@ class UgandaKIPResyncGFOWorkflow:
 
         print(f"\n    GODMODE OMNIVISION: ENABLED")
         print(f"    Master Signature: {uv_auth['master_signature'][:32]}...")
-        print(f"    Status: {uv_auth['status']}")
+        print(f"    Status: {uv_auth.get('status', 'unknown')}")
 
         self.results["godmode_omnivision"] = uv_auth
         return uv_auth
@@ -501,7 +501,7 @@ class UgandaKIPResyncGFOWorkflow:
         print(
             f"    Tail Operations: FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE"
         )
-        print(f"    Status: {gfo_result['status']}")
+        print(f"    Status: {gfo_result.get('status', 'unknown')}")
 
         self.results["gfo_operations"] = gfo_result
         return gfo_result
@@ -921,7 +921,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -975,7 +985,9 @@ def submit_to_production_rail(self, payload):
         print(f"\n{'='*80}")
         print(f"WORKFLOW COMPLETE")
         print(f"{'='*80}")
-        print(f"  Status: {self.results['final_status']['overall_status']}")
+        print(
+            f"  Status: {self.results['final_status'].get('overall_status', 'unknown')}"
+        )
         print(f"  Funds Credited: {self.results['final_status']['funds_credited']}")
         print(
             f"  Node Desk Crossed: {self.results['final_status']['node_desk_crossed']}"
@@ -1144,7 +1156,7 @@ def generate_comprehensive_pdf(results: List[Dict[str, Any]], output_dir: str) -
         payment_data = [
             ["Workflow ID", result["workflow_id"]],
             ["KoreID", result["kore_id"]],
-            ["UETR", result["uetr"]],
+            ["UETR", result.get("uetr", "")],
             ["TRN", result["trn"]],
             [
                 "Amount",
@@ -1163,7 +1175,7 @@ def generate_comprehensive_pdf(results: List[Dict[str, Any]], output_dir: str) -
             ["KIP Resync Status", result["final_status"]["kip_resync"]],
             ["T+0 Status", result["final_status"]["post_transfer_completion"]],
             ["APO State", result["final_status"]["apo_state"]],
-            ["Overall Status", result["final_status"]["overall_status"]],
+            ["Overall Status", result["final_status"].get("overall_status", "unknown")],
         ]
 
         payment_table = Table(payment_data, colWidths=[150, 300])

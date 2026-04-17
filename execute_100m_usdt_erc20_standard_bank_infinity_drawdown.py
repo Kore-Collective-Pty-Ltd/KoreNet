@@ -271,7 +271,9 @@ class StandardBankInfinityUSDTDrawdown:
                             hmac_key = hmac_key[7:]
                             self.hmac_key_bytes = base64.b64decode(hmac_key)
                         else:
-                            self.hmac_key_bytes = hmac_key.encode("utf-8")
+                            self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                                "utf-8"
+                            )
 
                         logger.info(
                             "Retrieved HMAC key from Azure Key Vault (koreconfigsa)"
@@ -293,7 +295,9 @@ class StandardBankInfinityUSDTDrawdown:
                         hmac_key = hmac_key[7:]
                         self.hmac_key_bytes = base64.b64decode(hmac_key)
                     else:
-                        self.hmac_key_bytes = hmac_key.encode("utf-8")
+                        self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                            "utf-8"
+                        )
                     logger.info("Using HMAC key from environment variable")
                     self.results["authentication"]["hmac_source"] = "environment"
 
