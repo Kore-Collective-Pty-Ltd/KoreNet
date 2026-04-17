@@ -1,13 +1,13 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 EMERGENCY TRANSFER: 150,000 USD to Lara at Bank of America IOLTA
 Media Law Group - Emergency Legal Services Payment
 """
 import datetime
-from datetime import timezone
 import json
 import os
 import uuid
+from datetime import timezone
 
 import jwt
 import requests

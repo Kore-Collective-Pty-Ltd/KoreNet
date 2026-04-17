@@ -1,16 +1,16 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Server-side Execution for 20B Fund Release Operations
 Alternative execution method using server-side processing with IP fallback
 """
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timezone
 
 import jwt
 import requests

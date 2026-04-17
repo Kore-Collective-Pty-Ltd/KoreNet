@@ -37,7 +37,7 @@ def execute_transfer():
     )
     print(f"Amount: {transfer_payload['currency']} {transfer_payload['amount']:,.2f}")
     print(f"Source: {transfer_payload['vaultId']}")
-    print(f"Reference: {transfer_payload['reference']}")
+    print(f"Reference: {transfer_payload.get('reference', '')}")
     print(f"Signers: {', '.join(transfer_payload['signers'])}")
     print("=" * 80)
     print()

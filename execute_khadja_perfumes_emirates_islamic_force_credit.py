@@ -171,7 +171,7 @@ class KhadjaPerfumesForcedCreditExecutor:
 
                 self.hmac_key_bytes = base64.b64decode(hmac_key)
             except:
-                self.hmac_key_bytes = hmac_key.encode("utf-8")
+                self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
         else:
             self.hmac_key_bytes = hashlib.sha256(b"KORENET_LICK_HMAC_SECRET").digest()
 
@@ -282,7 +282,7 @@ class KhadjaPerfumesForcedCreditExecutor:
             "beneficiary_swift": TRANSFER["swift_code"],
             "source_vault": TRANSFER["source_vault"],
             "source_account": TRANSFER["source_account"],
-            "reference": TRANSFER["reference"],
+            "reference": TRANSFER.get("reference", ""),
             "settlement_mode": "T+0",
             "timestamp": timestamp,
         }
@@ -435,7 +435,7 @@ SOUTH AFRICA
 :59:/{TRANSFER['iban']}
 {TRANSFER['beneficiary_name']}
 {TRANSFER['city']}, {TRANSFER['country']}
-:70:{TRANSFER['reference']}
+:70:{TRANSFER.get("reference", "")}
 {kore_id}
 :71A:SHA
 :72:/ACK/REQUEST ACKNOWLEDGMENT
@@ -620,7 +620,7 @@ SOUTH AFRICA
             ["Source Vault", TRANSFER["source_vault"]],
             ["Source Account", TRANSFER["source_account"]],
             ["Source SWIFT", TRANSFER["source_swift"]],
-            ["Reference", TRANSFER["reference"]],
+            ["Reference", TRANSFER.get("reference", "")],
         ]
 
         source_table = Table(source_details, colWidths=[50 * mm, 120 * mm])
@@ -695,7 +695,11 @@ SOUTH AFRICA
         monitoring_data = [["Check", "Status", "Verified"]]
         for check in monitoring_results:
             monitoring_data.append(
-                [check["check"], check["status"], "YES" if check["verified"] else "NO"]
+                [
+                    check["check"],
+                    check.get("status", "unknown"),
+                    "YES" if check["verified"] else "NO",
+                ]
             )
 
         monitoring_table = Table(monitoring_data, colWidths=[60 * mm, 50 * mm, 60 * mm])
@@ -934,7 +938,7 @@ def main():
     print(f"Bank: {TRANSFER['bank_name']}")
     print(f"Amount: {TRANSFER['currency']} {TRANSFER['amount']:,.2f}")
     print(f"\nKoreID: {result['kore_id']}")
-    print(f"UETR: {result['uetr']}")
+    print(f"UETR: {result.get('uetr', '')}")
     print(f"Transfer ID: {result['execution_result']['transfer_id']}")
     print(f"Settlement ID: {result['execution_result']['settlement_id']}")
     print(f"Status: CREDITED | T+0 Settlement")

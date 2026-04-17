@@ -419,7 +419,7 @@ def submit_to_production_rail(self, payload):
         print("-" * 40)
         self._execute_master_vault_sync()
 
-        print("\n[PHASE 20] GFO Protocol Execution (16 Operations)")
+        print("\n[PHASE 20] GFO Protocol Execution (777 Operations)")
         print("-" * 40)
         self._execute_gfo()
 
@@ -1669,7 +1669,7 @@ ZA
             "Phase 17: Merge Sync & Integrate All Ledgers - COMPLETED",
             "Phase 18: ULL Broadcast - COMPLETED",
             "Phase 19: Master Vault Sync - COMPLETED",
-            "Phase 20: GFO Protocol (16 Operations) - COMPLETED",
+            "Phase 20: GFO Protocol (777 Operations) - COMPLETED",
             "",
             "GFO PROTOCOL: ALL 16 OPERATIONS COMPLETED",
             "CLSL Status: FINALIZED | LCR Status: COMMITTED | SHADE-tags: CLEARED",

@@ -180,7 +180,7 @@ class WellsFargoComprehensivePaymentProcessor:
             "fabric_access": True,
         }
 
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
         token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
         logger.info(f"✅ Generated superadmin JWT token")
         return token
@@ -360,7 +360,9 @@ class WellsFargoComprehensivePaymentProcessor:
                                 f"🆔 Transfer ID: {response_data['transfer_id']}"
                             )
                         if "status" in response_data:
-                            logger.info(f"📊 Status: {response_data['status']}")
+                            logger.info(
+                                f"📊 Status: {response_data.get('status', 'unknown')}"
+                            )
                 except Exception as e:
                     logger.warning(f"⚠️  Could not parse response JSON: {e}")
                     transaction_data = {
@@ -468,6 +470,12 @@ class WellsFargoComprehensivePaymentProcessor:
 :23B:CRED
 :32A:{date_str}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:.2f}
 :50K:/korenet-jpmorgan-vault
+
+
+    def main(self):
+
+        return self.execute()
+
 KORENET JPMORGAN RESERVE OPERATIONS
 US INSTITUTIONAL VAULT
 NEW YORK NY US
@@ -1166,7 +1174,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

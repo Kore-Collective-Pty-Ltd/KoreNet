@@ -32,7 +32,7 @@ print(f"From: {transfer_data['vaultId']}")
 print(
     f"To: {transfer_data['beneficiaryName']} - FNB {transfer_data['accountId']} (Branch: {transfer_data['branchCode']})"
 )
-print(f"Purpose: {transfer_data['reference']}")
+print(f"Purpose: {transfer_data.get('reference', '')}")
 print(f"API: {API_ENDPOINT}")
 print("=" * 80)
 print()

@@ -155,13 +155,13 @@ def execute_e2e_payment_via_grpc(transfer_config: dict) -> dict:
     logger.info(
         f"Amount: {transfer_config['currency']} {transfer_config['amount']:,.2f}"
     )
-    logger.info(f"UETR: {transfer_config['uetr']}")
+    logger.info(f"UETR: {transfer_config.get('uetr', '')}")
     logger.info(f"KoreID: {transfer_config['kore_id']}")
     logger.info(f"Fabric Host: {FABRIC_HOST}")
 
     request_dict = {
         "kore_id": transfer_config["kore_id"],
-        "uetr": transfer_config["uetr"],
+        "uetr": transfer_config.get("uetr", ""),
         "persona_type": transfer_config["persona_type"],
         "amount": transfer_config["amount"],
         "currency": transfer_config["currency"],
@@ -170,7 +170,7 @@ def execute_e2e_payment_via_grpc(transfer_config: dict) -> dict:
         "beneficiary_name": transfer_config["beneficiary_name"],
         "beneficiary_account": transfer_config["beneficiary_account"],
         "beneficiary_bank_bic": transfer_config["beneficiary_bank_bic"],
-        "reference": transfer_config["reference"],
+        "reference": transfer_config.get("reference", ""),
         "priority": transfer_config["priority"],
         "preferred_rails": transfer_config["preferred_rails"],
         "require_aml_check": True,
@@ -207,7 +207,7 @@ def execute_e2e_payment_via_grpc(transfer_config: dict) -> dict:
 
     request = omniversal_integration_pb2.E2EPaymentRequest(
         kore_id=transfer_config["kore_id"],
-        uetr=transfer_config["uetr"],
+        uetr=transfer_config.get("uetr", ""),
         persona_type=transfer_config["persona_type"],
         amount=transfer_config["amount"],
         currency=transfer_config["currency"],
@@ -216,7 +216,7 @@ def execute_e2e_payment_via_grpc(transfer_config: dict) -> dict:
         beneficiary_name=transfer_config["beneficiary_name"],
         beneficiary_account=transfer_config["beneficiary_account"],
         beneficiary_bank_bic=transfer_config["beneficiary_bank_bic"],
-        reference=transfer_config["reference"],
+        reference=transfer_config.get("reference", ""),
         priority=transfer_config["priority"],
         preferred_rails=transfer_config["preferred_rails"],
         require_aml_check=True,
@@ -449,7 +449,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -498,7 +508,7 @@ def main():
 
             if result["success"] and result.get("trn"):
                 report = generate_comprehensive_report_pack(
-                    result["kore_id"], result["uetr"], result["trn"]
+                    result["kore_id"], result.get("uetr", ""), result["trn"]
                 )
                 result["report_pack"] = report
 
@@ -518,15 +528,15 @@ def main():
         for r in results:
             logger.info(f"  - {r['transfer_name']}")
             logger.info(f"    KoreID: {r['kore_id']}")
-            logger.info(f"    UETR: {r['uetr']}")
+            logger.info(f"    UETR: {r.get('uetr', '')}")
             logger.info(f"    TRN: {r['trn']}")
-            logger.info(f"    Status: {r['status']}")
+            logger.info(f"    Status: {r.get('status', 'unknown')}")
 
     if failed:
         logger.info("\nFailed Transfers:")
         for f in failed:
             logger.info(f"  - {f['transfer_name']}")
-            logger.info(f"    Error: {f['error']}")
+            logger.info(f"    Error: {f.get('error', '')}")
 
     logger.info("=" * 80)
 

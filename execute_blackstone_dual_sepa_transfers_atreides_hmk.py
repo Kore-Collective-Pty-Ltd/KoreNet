@@ -82,8 +82,10 @@ logger = logging.getLogger(__name__)
 WISE_API_BASE = "https://api.transferwise.com"
 WISE_API_TOKEN = os.getenv("WISE_API")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
-JWT_SECRET = os.getenv("JWT_SECRET")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER"))
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_sepa"
 

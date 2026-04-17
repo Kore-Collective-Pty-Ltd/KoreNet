@@ -82,9 +82,13 @@ ORCHESTRATOR_API_URL = os.getenv(
     "ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud"
 )
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -359,7 +363,9 @@ def generate_jwt_token_manual() -> str:
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    )
     if not secret:
         secret = JWT_SECRET
     return secret
@@ -381,7 +387,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret, validate=True)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
@@ -559,7 +565,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
             if resp.status_code in [200, 201]:
                 api_ssi = resp.json()
                 ssi["ssiId"] = api_ssi.get("ssiId", ssi["ssiId"])
-                ssi["status"] = api_ssi.get("status", ssi["status"])
+                ssi["status"] = api_ssi.get("status", ssi.get("status", "unknown"))
                 print(f"  SSI API: {resp.status_code} OK")
             else:
                 print(f"  SSI API: {resp.status_code} - proceeding with local SSI")
@@ -571,7 +577,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         print(f"  Settlement Rail: {ssi['settlementRail']}")
         print(f"  Clearing System: {ssi['clearingSystem']}")
         print(f"  Instrument Type: {ssi['instrumentType']}")
-        print(f"  Status: {ssi['status']}")
+        print(f"  Status: {ssi.get('status', 'unknown')}")
 
         return ssi
 
@@ -632,7 +638,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         self.results["orchestrator"] = orchestrator_payload
         print(f"  Orchestrator ID: {orchestrator_payload['orchestratorId']}")
         print(f"  Workflow ID: {orchestrator_payload['workflowId']}")
-        print(f"  Status: {orchestrator_payload['status']}")
+        print(f"  Status: {orchestrator_payload.get('status', 'unknown')}")
 
         return orchestrator_payload
 
@@ -682,7 +688,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         print(f"  Escrow ID: {escrow_result['escrowId']}")
         print(f"  Escrow Address: {escrow_result['escrowAddress']}")
         print(f"  Contract Hash: {escrow_result['contractHash'][:32]}...")
-        print(f"  Status: {escrow_result['status']}")
+        print(f"  Status: {escrow_result.get('status', 'unknown')}")
 
         return escrow_result
 
@@ -711,7 +717,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         self.results["escrow"]["status"] = EscrowStatus.FUNDS_LOCKED.value
         print(f"  Lock ID: {lock_result['lockId']}")
         print(f"  Amount Locked: ZAR {lock_result['amount']:,.2f}")
-        print(f"  Status: {lock_result['status']}")
+        print(f"  Status: {lock_result.get('status', 'unknown')}")
 
         return lock_result
 
@@ -779,7 +785,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         print(f"  Settlement Rail: {routing_result['settlementRail']}")
         print(f"  Instrument Type: {routing_result['instrumentType']}")
         print(f"  Routing Score: {routing_result['routingScore']}")
-        print(f"  Status: {routing_result['status']}")
+        print(f"  Status: {routing_result.get('status', 'unknown')}")
 
         return routing_result
 
@@ -1024,7 +1030,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
 
         self.results["mt103"] = mt103
         print(f"  Message ID: {mt103['messageId']}")
-        print(f"  UETR: {mt103['uetr']}")
+        print(f"  UETR: {mt103.get('uetr', '')}")
         print(f"  GPI Status: {mt103['gpiStatus']}")
         print(f"  Risk Assessment: {mt103['riskAssessment']}")
 
@@ -1093,7 +1099,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         self.results["pacs008"] = pacs008
         print(f"  Message ID: {pacs008['messageId']}")
         print(f"  UETR: {pacs008['creditTransferTransaction']['paymentId']['uetr']}")
-        print(f"  Status: {pacs008['status']}")
+        print(f"  Status: {pacs008.get('status', 'unknown')}")
 
         return pacs008
 
@@ -1135,7 +1141,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         self.results["compliance"] = compliance
         print(f"  Certificate ID: {compliance['certificateId']}")
         print(f"  Compliance Status: {compliance['complianceStatus']}")
-        print(f"  AML Status: {compliance['amlScreening']['status']}")
+        print(f"  AML Status: {compliance['amlScreening'].get('status', 'unknown')}")
         print(f"  Risk Score: {compliance['riskScore']}")
 
         return compliance
@@ -1250,9 +1256,13 @@ class InvestecTreasuryToStandardBankSamosGDO:
         self.results["nostro_reconciliation"] = reconciliation
         print(f"  Reconciliation ID: {reconciliation['reconciliationId']}")
         print(f"  Nostro Account: {reconciliation['nostroAccount']}")
-        print(f"  Debit Status: {reconciliation['debitReconciliation']['status']}")
-        print(f"  Credit Status: {reconciliation['creditReconciliation']['status']}")
-        print(f"  Overall Status: {reconciliation['status']}")
+        print(
+            f"  Debit Status: {reconciliation['debitReconciliation'].get('status', 'unknown')}"
+        )
+        print(
+            f"  Credit Status: {reconciliation['creditReconciliation'].get('status', 'unknown')}"
+        )
+        print(f"  Overall Status: {reconciliation.get('status', 'unknown')}")
 
         return reconciliation
 
@@ -1285,7 +1295,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         print(
             f"  Synced Balance: ZAR {sync_result['syncedBalances']['availableBalance']:,.2f}"
         )
-        print(f"  Status: {sync_result['status']}")
+        print(f"  Status: {sync_result.get('status', 'unknown')}")
 
         return sync_result
 
@@ -1316,7 +1326,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         self.results["ull_broadcast"] = broadcast_result
         print(f"\n  Broadcast ID: {broadcast_result['broadcastId']}")
         print(f"  Total Targets: {len(ULL_TARGETS)}")
-        print(f"  Status: {broadcast_result['status']}")
+        print(f"  Status: {broadcast_result.get('status', 'unknown')}")
 
         return broadcast_result
 
@@ -1392,8 +1402,10 @@ class InvestecTreasuryToStandardBankSamosGDO:
         print(f"  Release ID: {release_result['releaseId']}")
         print(f"  Escrow ID: {release_result['escrowId']}")
         for step in release_result["releaseSteps"]:
-            print(f"  Step {step['step']}: {step['action']} - {step['status']}")
-        print(f"  Status: {release_result['status']}")
+            print(
+                f"  Step {step['step']}: {step['action']} - {step.get('status', 'unknown')}"
+            )
+        print(f"  Status: {release_result.get('status', 'unknown')}")
 
         return release_result
 
@@ -1776,7 +1788,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
         elements.append(Paragraph("DEEP LEDGER TRACE (LEVEL 5)", header_style))
         trace_hops = self.build_trace("deep_ledger", 5)
         for hop in trace_hops:
-            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop['status']}"
+            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop.get('status', 'unknown')}"
             if "accountNumber" in hop:
                 hop_text += f" - Account: {hop['accountNumber']}"
             if "branchCode" in hop:

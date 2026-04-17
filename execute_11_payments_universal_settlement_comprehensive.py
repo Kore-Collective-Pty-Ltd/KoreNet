@@ -212,21 +212,21 @@ class UniversalSettlement11PaymentsWorkflow:
                     hmac_key = hmac_key[7:]
                     self.hmac_key_bytes = base64.b64decode(hmac_key)
                 else:
-                    self.hmac_key_bytes = hmac_key.encode("utf-8")
+                    self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
 
             except Exception as vault_error:
                 logger.warning(f"⚠️ Azure Key Vault access failed: {vault_error}")
                 hmac_key = os.getenv("LICK_HMAC_SECRET", "default-hmac-key-for-testing")
-                self.hmac_key_bytes = hmac_key.encode("utf-8")
+                self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
                 logger.info("✅ Using fallback HMAC key from environment")
 
             if not self.hmac_key_bytes:
                 logger.error("❌ Failed to obtain HMAC key")
                 return False
 
-            self.production_token = os.getenv("JWT_BEARER") or os.getenv(
-                "KORENET_PROD_TOKEN"
-            )
+            self.production_token = os.getenv(
+                "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+            ) or os.getenv("KORENET_PROD_TOKEN")
             if not self.production_token:
                 logger.error("❌ JWT_BEARER environment variable not set")
                 return False

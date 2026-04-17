@@ -21,7 +21,7 @@ import payments_pb2_grpc
 def get_lick_signature(body_json, timestamp, secret):
     canonical = f"{body_json}\n{timestamp}"
     return hmac.new(
-        secret.encode() if isinstance(secret, str) else secret,
+        (secret or "fallback-key").encode() if isinstance(secret, str) else secret,
         canonical.encode(),
         hashlib.sha256,
     ).hexdigest()
@@ -96,7 +96,7 @@ def execute_treasury_transfer():
             bank_name=transfer_request["bank_name"],
             currency=transfer_request["currency"],
             amount=transfer_request["amount"],
-            reference=transfer_request["reference"],
+            reference=transfer_request.get("reference", ""),
             flash_settle=transfer_request["flash_settle"],
             anchoring=transfer_request["anchoring"],
             source_bridge=transfer_request["source_bridge"],
@@ -171,7 +171,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

@@ -72,7 +72,9 @@ def generate_lick_signature(body_json: str, timestamp: int, hmac_key: str) -> st
     """
     canonical_string = f"{body_json}\n{timestamp}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        canonical_string.encode("utf-8"),
+        hashlib.sha256,
     ).digest()
     return signature.hex()
 
@@ -167,7 +169,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

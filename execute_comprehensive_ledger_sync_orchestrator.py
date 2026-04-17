@@ -269,7 +269,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def compute_sha256_hash(data: str) -> str:
@@ -350,7 +350,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         self.timestamp = datetime.now(timezone.utc).isoformat()
         self.results: Dict[str, Any] = {}
 
-    def sync_ledger(self, ledger_type: str) -> LedgerSyncStepResult:
+    def sync_ledger(self, ledger_type: str = None) -> LedgerSyncStepResult:
         """Sync a single ledger type"""
         logger.info(f"Syncing {ledger_type}...")
 

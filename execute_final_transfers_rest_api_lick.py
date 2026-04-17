@@ -141,7 +141,9 @@ def execute_rest_api_transfer(transfer_payload, endpoint, description, hmac_key_
                         if "transfer_id" in response_data:
                             print(f"🆔 Transfer ID: {response_data['transfer_id']}")
                         if "status" in response_data:
-                            print(f"📊 Status: {response_data['status']}")
+                            print(
+                                f"📊 Status: {response_data.get('status', 'unknown')}"
+                            )
                         if "kore_id" in response_data:
                             print(f"🔗 Kore ID: {response_data['kore_id']}")
 
@@ -343,12 +345,14 @@ def main():
 
     print(f"\n📋 DETAILED RESULTS:")
     for i, result in enumerate(transaction_results, 1):
-        print(f"  {i}. {result['transfer']}: {result['status']}")
+        print(f"  {i}. {result['transfer']}: {result.get('status', 'unknown')}")
         if result.get("data", None):
-            print(f"     Transfer ID: {result['data'].get('transfer_id', 'N/A')}")
-            print(f"     Status: {result['data'].get('status', 'N/A')}")
+            print(
+                f"     Transfer ID: {result.get('data', '').get('transfer_id', 'N/A')}"
+            )
+            print(f"     Status: {result.get('data', '').get('status', 'N/A')}")
             if "kore_id" in result.get("data", None):
-                print(f"     Kore ID: {result['data'].get('kore_id', 'N/A')}")
+                print(f"     Kore ID: {result.get('data', '').get('kore_id', 'N/A')}")
 
     if successful_transfers == 3:
         print("\n🎉 ALL TRANSFERS COMPLETED SUCCESSFULLY!")
