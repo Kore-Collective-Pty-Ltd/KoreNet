@@ -90,9 +90,9 @@ class GlobalComprehensiveReleaseWorkflow:
                 logger.error("❌ Failed to obtain HMAC key")
                 return False
 
-            self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
-                "JWT_BEARER"
-            )
+            self.production_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            ) or os.getenv("JWT_BEARER")
             if not self.production_token:
                 logger.error("❌ KORENET_PROD_TOKEN environment variable not set")
                 return False

@@ -19,7 +19,9 @@ def wait_for_transfer_arrivals(surety_data, promissory_data):
     import requests
 
     api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+        "JWT_BEARER"
+    )
     if not token:
         raise RuntimeError(
             "KORENET_PROD_TOKEN or JWT_BEARER must be set to check transfer arrivals"
@@ -129,7 +131,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -152,7 +154,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 

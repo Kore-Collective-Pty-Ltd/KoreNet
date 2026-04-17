@@ -39,7 +39,7 @@ class GlobalPaymentExecutor:
         """Initialize authentication tokens from Azure Key Vault"""
         print("[*] Initializing authentication...")
 
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not self.jwt_token:
             print("[!] Generating superadmin JWT token...")
             self.jwt_token = self.generate_superadmin_token()

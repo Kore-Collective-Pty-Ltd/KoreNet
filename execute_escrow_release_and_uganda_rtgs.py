@@ -11,12 +11,13 @@ Bank Details:
 - Branch: Village Mall Bugolobi
 """
 
-import requests
 import json
-import urllib3
-from datetime import datetime
-import sys
 import os
+import sys
+from datetime import datetime
+
+import requests
+import urllib3
 from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -316,7 +317,7 @@ def generate_comprehensive_confirmation(
 
     filename = f"nomfc_escrow_release_uganda_rtgs_confirmation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
-        json.dump(confirmation, f, indent=2)
+        json.dump(confirmation, f, indent=2, default=str)
 
     print(f"\n📄 Comprehensive confirmation saved: {filename}")
     return filename
@@ -378,9 +379,7 @@ if __name__ == "__main__":
     )
     print(f"   ✅ RTGS Transfer: SWIFT MT103 generated for international transfer")
     print(f"   ✅ Compliance: All regulatory requirements met")
-    print(
-        f"   ✅  Infrastructure: Production mode via KoreNet API"
-    )
+    print(f"   ✅  Infrastructure: Production mode via KoreNet API")
 
     print(f"\n📋 Next Steps:")
     print(f"   1. Monitor transfer status via KoreNet dashboard")

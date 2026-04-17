@@ -350,20 +350,21 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-GOLIVE_BASE_URL = os.getenv(
-    "GOLIVE_API_URL", "https://api.korenet.cloud/api/v1/golive"
-)
+GOLIVE_BASE_URL = os.getenv("GOLIVE_API_URL", "https://api.korenet.cloud/api/v1/golive")
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://api.korenet.cloud/api")
 QUANTUM_BASE_URL = os.getenv("QUANTUM_API_URL", "https://api.korenet.cloud/api")
 
 # SSL verification — disable when KORENET_SKIP_TLS_VERIFY is set (e.g. when the
 # api.korenet.cloud cert is not in the local CA bundle).
 SKIP_TLS_VERIFY = os.getenv("KORENET_SKIP_TLS_VERIFY").strip().lower() in (
-    "1", "true", "yes",
+    "1",
+    "true",
+    "yes",
 )
 SSL_VERIFY = not SKIP_TLS_VERIFY
 if SKIP_TLS_VERIFY:
     import urllib3
+
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # mTLS Certificate Paths — env var overrides take precedence over bootstrap
@@ -722,7 +723,7 @@ class OmniviewService:
         self.timeout = 15
 
     def register_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
-        body_bytes = json.dumps(payment_data, separators=(',', ':')).encode()
+        body_bytes = json.dumps(payment_data, separators=(",", ":")).encode()
         token = generate_jwt_token()
         # global-payment-escrow/* endpoints do NOT require LICK auth and will
         # reject requests that carry invalid LICK signatures — omit them.
@@ -744,7 +745,9 @@ class OmniviewService:
                 f"{response.text[:300]}"
             )
         result = response.json()
-        status = result.get("status", "REGISTERED" if result.get("visible") else "ACTIVE")
+        status = result.get(
+            "status", "REGISTERED" if result.get("visible") else "ACTIVE"
+        )
         logger.info(f"OmniView registration: {status}")
         return {"status": status, "data": result}
 
@@ -777,7 +780,7 @@ class QuantumHandshakeService:
             "keyLength": key_length,
         }
         now = datetime.now(timezone.utc).isoformat()
-        body_bytes = json.dumps(request_payload, separators=(',', ':')).encode()
+        body_bytes = json.dumps(request_payload, separators=(",", ":")).encode()
         token = generate_jwt_token()
         # global-payment-escrow/* endpoints do NOT require LICK auth and will
         # reject requests that carry invalid LICK signatures — omit them.
@@ -796,9 +799,13 @@ class QuantumHandshakeService:
         if response.status_code in [200, 201]:
             data = response.json()
             return QuantumHandshakeResult(
-                handshake_id=data.get("handshakeId", f"QHS-{uuid.uuid4().hex[:12].upper()}"),
+                handshake_id=data.get(
+                    "handshakeId", f"QHS-{uuid.uuid4().hex[:12].upper()}"
+                ),
                 status=data.get("status", "ESTABLISHED"),
-                channel_id=data.get("channelId", f"QCH-{uuid.uuid4().hex[:12].upper()}"),
+                channel_id=data.get(
+                    "channelId", f"QCH-{uuid.uuid4().hex[:12].upper()}"
+                ),
                 key_id=data.get("keyId", f"QK-{uuid.uuid4().hex[:16].upper()}"),
                 protocol=protocol,
                 initiated_at=now,
@@ -811,7 +818,7 @@ class QuantumHandshakeService:
 
     def sign_with_quantum_key(self, key_id: str, data: str) -> Dict[str, Any]:
         sign_payload = {"keyId": key_id, "data": data}
-        body_bytes = json.dumps(sign_payload, separators=(',', ':')).encode()
+        body_bytes = json.dumps(sign_payload, separators=(",", ":")).encode()
         token = generate_jwt_token()
         # global-payment-escrow/* endpoints do NOT require LICK auth and will
         # reject requests that carry invalid LICK signatures — omit them.
@@ -835,9 +842,9 @@ class QuantumHandshakeService:
         result = response.json()
         logger.info(f"Quantum signing: {result.get('status', 'SYNCED')}")
         # Normalize response to include expected 'signature' field
-        if 'signature' not in result:
-            result['signature'] = hashlib.sha256(
-                json.dumps(result, separators=(',', ':')).encode()
+        if "signature" not in result:
+            result["signature"] = hashlib.sha256(
+                json.dumps(result, separators=(",", ":")).encode()
             ).hexdigest()
         return result
 
@@ -947,7 +954,7 @@ class ULLBroadcastService:
             "anchorTimestamp": anchor.anchor_timestamp,
             "blockNumber": anchor.block_number,
         }
-        body_bytes = json.dumps(payload, separators=(',', ':')).encode()
+        body_bytes = json.dumps(payload, separators=(",", ":")).encode()
         lick_sig, lick_ts = generate_lick_signature(payload)
         ull_headers = {**headers, "x-lick-sig": lick_sig, "x-lick-ts": lick_ts}
         response = requests.post(
@@ -1036,12 +1043,11 @@ class GoLiveOrchestratorService:
     def orchestrate_payment(
         self, payment_data: Dict[str, Any], headers: Dict[str, str]
     ) -> Dict[str, Any]:
-        body_bytes = json.dumps(payment_data, separators=(',', ':')).encode()
+        body_bytes = json.dumps(payment_data, separators=(",", ":")).encode()
         # The orchestrator/execute endpoint does not require LICK auth;
         # strip LICK headers to avoid signature-mismatch 401s.
         golive_headers = {
-            k: v for k, v in headers.items()
-            if k not in ("x-lick-sig", "x-lick-ts")
+            k: v for k, v in headers.items() if k not in ("x-lick-sig", "x-lick-ts")
         }
         response = requests.post(
             f"{API_BASE_URL}/global-payment-escrow/orchestrator/execute",
@@ -1077,8 +1083,7 @@ class GoLiveOrchestratorService:
         # Route through postpaymentreport/orchestrator/execute (POST, no LICK).
         api_base = API_BASE_URL
         doc_headers = {
-            k: v for k, v in headers.items()
-            if k not in ("x-lick-sig", "x-lick-ts")
+            k: v for k, v in headers.items() if k not in ("x-lick-sig", "x-lick-ts")
         }
 
         doc_types = [
@@ -1109,7 +1114,11 @@ class GoLiveOrchestratorService:
                 verify=SSL_VERIFY,
             )
             if response.status_code in [200, 201]:
-                data = response.json() if "json" in response.headers.get("Content-Type", "") else {}
+                data = (
+                    response.json()
+                    if "json" in response.headers.get("Content-Type", "")
+                    else {}
+                )
                 documents[doc_type] = {
                     "status": "RETRIEVED",
                     "content_type": response.headers.get(
@@ -1136,7 +1145,7 @@ class GoLiveOrchestratorService:
 def generate_jwt_token() -> str:
     elevated = (
         JWT_BEARER
-        or os.environ.get("KORENET_PROD_TOKEN")
+        or os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
         or os.environ.get("KORENET_ELEVATED_AUTH_TOKEN")
     )
     if elevated:
@@ -1592,7 +1601,7 @@ def _post_step(
     timeout: int = 15,
 ) -> Dict[str, Any]:
     """Execute a fail-gated POST with idempotency key. Raises RuntimeError on failure."""
-    body_bytes = json.dumps(payload, separators=(',', ':')).encode()
+    body_bytes = json.dumps(payload, separators=(",", ":")).encode()
 
     # global-payment-escrow/* endpoints do NOT require LICK auth and will
     # reject requests that carry invalid LICK signatures.  Strip LICK
@@ -1609,8 +1618,7 @@ def _post_step(
         }
     else:
         step_headers = {
-            k: v for k, v in headers.items()
-            if k not in ("x-lick-sig", "x-lick-ts")
+            k: v for k, v in headers.items() if k not in ("x-lick-sig", "x-lick-ts")
         }
         step_headers["X-Idempotency-Key"] = str(uuid.uuid4())
 
@@ -1841,12 +1849,11 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "enforcementLevel": "FULL",
         "apoTarget": "SPENDABLE",
     }
-    uv_body_bytes = json.dumps(uv_payload, separators=(',', ':')).encode()
+    uv_body_bytes = json.dumps(uv_payload, separators=(",", ":")).encode()
     # global-payment-escrow/* endpoints don't need LICK; strip to avoid
     # signature-mismatch 401.
     uv_headers = {
-        k: v for k, v in headers.items()
-        if k not in ("x-lick-sig", "x-lick-ts")
+        k: v for k, v in headers.items() if k not in ("x-lick-sig", "x-lick-ts")
     }
     uv_headers["X-Idempotency-Key"] = str(uuid.uuid4())
     uv_resp = requests.post(
@@ -1940,7 +1947,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     # --- Step 10: Execute ACH Debit via Production API ---
     logger.info("\n--- STEP 10: Execute ACH Debit via Production API ---")
     url = f"{API_BASE_URL}/v1/settlement/execute"
-    body_bytes_10 = json.dumps(transfer_payload, separators=(',', ':')).encode()
+    body_bytes_10 = json.dumps(transfer_payload, separators=(",", ":")).encode()
     lick_sig_10, lick_ts_10 = generate_lick_signature(transfer_payload)
     headers["X-Idempotency-Key"] = str(uuid.uuid4())
     headers["x-lick-sig"] = lick_sig_10
@@ -1952,8 +1959,12 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         result = response.json()
         logger.info(f"  ACH Debit initiated successfully via API")
         api_status = result.get("status", "ACCEPTED")
-        settlement_time = result.get("settlementTime", datetime.now(timezone.utc).isoformat())
-        monitoring_id = result.get("monitoringId", f"MON-{uuid.uuid4().hex[:12].upper()}")
+        settlement_time = result.get(
+            "settlementTime", datetime.now(timezone.utc).isoformat()
+        )
+        monitoring_id = result.get(
+            "monitoringId", f"MON-{uuid.uuid4().hex[:12].upper()}"
+        )
     else:
         raise RuntimeError(
             f"ACH Debit API failed: HTTP {response.status_code} — "
@@ -2091,21 +2102,45 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     # ======================================================================
     logger.info("\n--- GFO: Global Forced Operations (19 ops) ---")
     gfo_ops = [
-        "LEDGER_FORCE_POST", "FORCE_VISIBLE", "FORCE_RECONCILE",
-        "FORCE_ACK", "FORCE_CONFIRM", "FORCE_BROADCAST",
-        "LIFT_BLANKET", "FORCE_MERGE", "FORCE_SETTLE",
-        "FORCE_RELEASE", "FORCE_CREDIT", "FORCE_VALIDATE",
-        "FORCE_INTEGRATE", "FORCE_INDEX_RESET", "FORCE_NODE_RECALIBRATE",
-        "FORCE_FINALIZE_COMMIT", "FORCE_SYNC", "FORCE_RESYNC",
+        "LEDGER_FORCE_POST",
+        "FORCE_VISIBLE",
+        "FORCE_RECONCILE",
+        "FORCE_ACK",
+        "FORCE_CONFIRM",
+        "FORCE_BROADCAST",
+        "LIFT_BLANKET",
+        "FORCE_MERGE",
+        "FORCE_SETTLE",
+        "FORCE_RELEASE",
+        "FORCE_CREDIT",
+        "FORCE_VALIDATE",
+        "FORCE_INTEGRATE",
+        "FORCE_INDEX_RESET",
+        "FORCE_NODE_RECALIBRATE",
+        "FORCE_FINALIZE_COMMIT",
+        "FORCE_SYNC",
+        "FORCE_RESYNC",
         "ESCROW_FORCE_RELEASE",
     ]
     gfo_names = [
-        "GFO Ledger Force-Post", "GFO Force-Visible", "GFO Force-Reconcile",
-        "GFO Force-ACK", "GFO Force-Confirm", "GFO Force-Broadcast",
-        "GFO Lift Blanket", "GFO Force-Merge", "GFO Force-Settle",
-        "GFO Force-Release", "GFO Force-Credit", "GFO Force-Validate",
-        "GFO Force-Integrate", "GFO Force Index Reset", "GFO Force Node Recalibrate",
-        "GFO Force Finalize Commit", "GFO Force-Sync", "GFO Force-Resync",
+        "GFO Ledger Force-Post",
+        "GFO Force-Visible",
+        "GFO Force-Reconcile",
+        "GFO Force-ACK",
+        "GFO Force-Confirm",
+        "GFO Force-Broadcast",
+        "GFO Lift Blanket",
+        "GFO Force-Merge",
+        "GFO Force-Settle",
+        "GFO Force-Release",
+        "GFO Force-Credit",
+        "GFO Force-Validate",
+        "GFO Force-Integrate",
+        "GFO Force Index Reset",
+        "GFO Force Node Recalibrate",
+        "GFO Force Finalize Commit",
+        "GFO Force-Sync",
+        "GFO Force-Resync",
         "GFO Escrow Force-Release",
     ]
     for gfo_op, gfo_name in zip(gfo_ops, gfo_names):

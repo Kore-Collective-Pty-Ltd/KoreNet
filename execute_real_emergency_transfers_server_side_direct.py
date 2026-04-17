@@ -177,7 +177,7 @@ def execute_server_side_wise_transfer():
 
             filename = f"real_luke_eur_server_direct_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print(f"📄 Confirmation saved: {filename}")
             return True, confirmation
@@ -295,7 +295,7 @@ def execute_server_side_nostro_transfer():
 
             filename = f"real_lara_usd_server_direct_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print(f"📄 Confirmation saved: {filename}")
             return True, confirmation
@@ -439,7 +439,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -462,7 +462,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 

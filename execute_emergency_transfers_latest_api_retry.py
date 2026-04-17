@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 import os
-import jwt
 import uuid
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def execute_emergency_transfers_latest_retry():
@@ -18,7 +19,7 @@ def execute_emergency_transfers_latest_retry():
     print("=" * 70)
 
     jwt_bearer = os.getenv("JWT_BEARER")
-    jwt_secret = os.getenv("JWT_SECRET")
+    jwt_secret = os.getenv("JWT_SECRET", "")
 
     working_auth = None
 
@@ -185,7 +186,7 @@ def execute_emergency_transfers_latest_retry():
 
                         filename = f'{transfer["name"].lower().replace(" ", "_")}_latest_api_success_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
                         with open(filename, "w") as f:
-                            json.dump(confirmation, f, indent=2)
+                            json.dump(confirmation, f, indent=2, default=str)
 
                         print(f"Confirmation saved: {filename}")
                         success_count += 1

@@ -4,11 +4,12 @@ Execute all 6 payments from source account 1560706447
 All payments via internal HTTP API (server-side execution)
 """
 
-import requests
 import json
 import time
 import uuid
 from datetime import datetime, timezone
+
+import requests
 
 INTERNAL_API = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 SOURCE_ACCOUNT = "1560706447"
@@ -128,7 +129,9 @@ def execute_sa_bank_payment_internal(payment):
 
         if result["success"]:
             print(f"✅ SUCCESS: {payment['name']}")
-            print(f"   Response: {json.dumps(result['response'], indent=2)}")
+            print(
+                f"   Response: {json.dumps(result['response'], indent=2, default=str)}"
+            )
         else:
             print(f"❌ FAILED: {payment['name']}")
             print(f"   Status: {result['status_code']}")
@@ -192,7 +195,9 @@ def execute_gbp_payment_grpc():
 
         if result["success"]:
             print(f"✅ SUCCESS: {GBP_PAYMENT['name']}")
-            print(f"   Response: {json.dumps(result['response'], indent=2)}")
+            print(
+                f"   Response: {json.dumps(result['response'], indent=2, default=str)}"
+            )
         else:
             print(f"❌ FAILED: {GBP_PAYMENT['name']}")
             print(f"   Status: {result['status_code']}")
@@ -250,7 +255,7 @@ def main():
     with open(output_file, "w") as f:
         json.dump(
             {
-                "execution_time": datetime.now(timezone.utc).isoformat(),
+                "execution_time": datetime.now(timezone.utc, default=str).isoformat(),
                 "source_account": SOURCE_ACCOUNT,
                 "total_payments": 6,
                 "successful": len(successful),

@@ -344,7 +344,7 @@ def generate_comprehensive_documentation(transfer_data, workflow_results):
         f"investec_infinity_treasury_7.7t_comprehensive_documentation_{timestamp}.json"
     )
     with open(doc_filename, "w") as f:
-        json.dump(doc_data, f, indent=2)
+        json.dump(doc_data, f, indent=2, default=str)
 
     print(f"✅ Documentation saved: {doc_filename}")
     return doc_filename

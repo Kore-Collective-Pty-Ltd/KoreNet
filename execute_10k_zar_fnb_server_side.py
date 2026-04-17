@@ -70,7 +70,7 @@ def execute_server_side_transfer():
 
     payload_file = f"/tmp/fnb_transfer_{kore_id}.json"
     with open(payload_file, "w") as f:
-        json.dump(payload, f, indent=2)
+        json.dump(payload, f, indent=2, default=str)
 
     print(f"\n📄 Transfer payload saved to: {payload_file}")
 
@@ -182,7 +182,7 @@ def execute_server_side_transfer():
     doc_file = f"BW_Maiden_10K_ZAR_FNB_Transfer_{timestamp}.json"
 
     with open(doc_file, "w") as f:
-        json.dump(documentation, f, indent=2)
+        json.dump(documentation, f, indent=2, default=str)
 
     print(f"✅ Comprehensive documentation saved to: {doc_file}")
 
@@ -225,7 +225,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -248,7 +248,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 

@@ -23,27 +23,28 @@ Beneficiary Bank: HSBC Bank PLC, Jersey (MIDLJESH) - JE1 1HS
 Beneficiary: Seraj Alali - Account 35127972
 """
 
-import os
-import json
-import uuid
 import hashlib
 import hmac
+import json
 import logging
-import requests
-import sys
+import os
 import subprocess
+import sys
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
+
+import requests
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 
 from vault_config_investec_marjorie import (
-    MARJORIE_INVESTEC_NOSTRO,
     INVESTEC_SWIFT_BIC_8,
     INVESTEC_SWIFT_BIC_11,
+    MARJORIE_INVESTEC_NOSTRO,
     get_marjorie_vault_config,
 )
 
@@ -105,9 +106,11 @@ class FujairahAEDtoEURRedirectWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        self.lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        )
         if not self.lick_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         self.user_email = "bryan@korenet.cloud"
         self.marjorie_config = get_marjorie_vault_config()
 

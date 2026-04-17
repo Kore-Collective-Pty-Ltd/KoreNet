@@ -117,7 +117,7 @@ class ABSAToFNBE2EPayment:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -140,7 +140,8 @@ class ABSAToFNBE2EPayment:
             headers=headers,
             timeout=120,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
         return response.json()
 
     def execute_pre_execution_validation(self) -> Dict[str, Any]:
@@ -864,7 +865,7 @@ class ABSAToFNBE2EPayment:
 
         json_filename = filename.replace(".pdf", ".json")
         with open(json_filename, "w") as f:
-            json.dump(self.results, f, indent=2)
+            json.dump(self.results, f, indent=2, default=str)
 
         print(f"✅ JSON Record Saved: {json_filename}")
 

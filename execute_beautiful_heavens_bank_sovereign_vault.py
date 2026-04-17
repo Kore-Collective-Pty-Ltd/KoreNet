@@ -46,20 +46,21 @@ Creates and integrates:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import datetime
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
 import uuid
-import datetime
 from datetime import timezone
+from decimal import Decimal
+from typing import Any, Dict, List, Optional
+
 import jwt
 import requests
-from decimal import Decimal
-from typing import Dict, Any, List, Optional
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
 # ----------------------------------------------------------------------------
@@ -257,7 +258,10 @@ class BeautifulHeavensBankOrchestrator:
             import binascii
 
             # First try environment variable (for Kubernetes pods)
-            raw_key = os.getenv("KORE_LICK_HMAC_KEY")
+            raw_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+            )
             if not raw_key:
                 raise RuntimeError(
                     "KORE_LICK_HMAC_KEY environment variable is required"

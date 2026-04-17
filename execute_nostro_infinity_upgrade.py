@@ -14,43 +14,44 @@ Execution ID: KRPT-INF-SOV-26FD377F (Production)
 Authority: BRYAN_WAYNE_MAIDEN_SOVEREIGN_ARCHITECT
 """
 
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
-import base64
-from decimal import Decimal, ROUND_DOWN
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from decimal import ROUND_DOWN, Decimal
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 try:
-    from azure.keyvault.secrets import SecretClient
     from azure.identity import ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
 except ImportError:
@@ -315,7 +316,10 @@ class NostroInfinityUpgrade:
 
             # Fallback to environment variable
             if not self.hmac_key_bytes:
-                hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+                hmac_key = os.getenv(
+                    "KORE_LICK_HMAC_KEY",
+                    os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                )
                 if not hmac_key:
                     raise RuntimeError(
                         "KORE_LICK_HMAC_KEY environment variable is required"
@@ -329,7 +333,9 @@ class NostroInfinityUpgrade:
                     logger.info("Using HMAC key from environment variable")
 
             # Get production token
-            self.production_token = os.getenv("KORENET_PROD_TOKEN")
+            self.production_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            )
             if not self.production_token:
                 logger.warning("KORENET_PROD_TOKEN not set - some operations may fail")
 

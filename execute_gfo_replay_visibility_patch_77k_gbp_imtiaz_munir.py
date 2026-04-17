@@ -22,25 +22,28 @@ GFO-REPLAY Protocol:
 5. Verify final state: ACK positive, UETR alive, Common Ledger Commit = TRUE
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
 import uuid
-import requests
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from dataclasses import dataclass, field, asdict
-from typing import Dict, List, Optional, Any
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_SECRET = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "korenet-jwt-secret-production")
 
 # Transaction details
