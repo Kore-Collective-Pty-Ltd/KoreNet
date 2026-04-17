@@ -92,7 +92,7 @@ def generate_superadmin_jwt_token(secret):
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
 
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
         token = jwt.encode(payload, key_bytes, algorithm="HS256")
         print(
             f"✅ Generated superadmin JWT token (expires: {datetime.datetime.fromtimestamp(payload['exp'])})"

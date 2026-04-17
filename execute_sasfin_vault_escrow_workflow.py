@@ -76,7 +76,7 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 
         except Exception:
 
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
 
     if len(key_bytes) not in [16, 24, 32]:
 

@@ -167,7 +167,7 @@ def execute_payment(payment: Dict[str, Any]) -> Dict[str, Any]:
     if "iban" in payment:
         print(f"IBAN: {payment['iban']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
-    print(f"Reference: {payment['reference']}")
+    print(f"Reference: {payment.get('reference', '')}")
     print(f"{'-'*80}")
 
     try:

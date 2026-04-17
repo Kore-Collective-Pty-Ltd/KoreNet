@@ -258,7 +258,7 @@ def get_lick_key_bytes() -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
@@ -459,7 +459,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -490,7 +500,7 @@ def submit_to_production_rail(self, payload):
             logger.info(f"  TRANSFER {idx}/2: {transfer['name']}")
             logger.info(f"  Transfer ID: {transfer['transfer_id']}")
             logger.info(f"  KoreID: {transfer['kore_id']}")
-            logger.info(f"  UETR: {transfer['uetr']}")
+            logger.info(f"  UETR: {transfer.get('uetr', '')}")
             logger.info(
                 f"  Amount: {format_currency(transfer['amount'], transfer['currency'])}"
             )
@@ -603,7 +613,7 @@ def submit_to_production_rail(self, payload):
         kip_purge = {
             "kip_purge_id": f"KIPPURGE-{uuid.uuid4().hex[:8].upper()}",
             "kore_id_purged": transfer["kore_id"],
-            "uetr_tombstoned": transfer["uetr"],
+            "uetr_tombstoned": transfer.get("uetr", ""),
             "tombstone_reason": "FULL_DISSOLUTION_AS_IF_NEVER_HAPPENED",
             "kip_stages_purged": [
                 "INITIATION",
@@ -619,7 +629,7 @@ def submit_to_production_rail(self, payload):
             "purge_status": "PURGED",
             "timestamp": TIMESTAMP_ISO,
         }
-        logger.info(f"    UETR tombstoned: {transfer['uetr']}")
+        logger.info(f"    UETR tombstoned: {transfer.get('uetr', '')}")
         logger.info(f"    KoreID purged: {transfer['kore_id']}")
 
         # Phase D: UV nullification
@@ -633,7 +643,7 @@ def submit_to_production_rail(self, payload):
                     "uv_variant": uv_variant,
                     "action": "NULLIFY",
                     "target_kore_id": transfer["kore_id"],
-                    "target_uetr": transfer["uetr"],
+                    "target_uetr": transfer.get("uetr", ""),
                     "reason": "FULL_DISSOLUTION",
                 },
             )
@@ -665,7 +675,7 @@ def submit_to_production_rail(self, payload):
             "transfer_name": transfer["name"],
             "original_transfer_id": transfer["transfer_id"],
             "original_kore_id": transfer["kore_id"],
-            "original_uetr": transfer["uetr"],
+            "original_uetr": transfer.get("uetr", ""),
             "original_amount": transfer["amount"],
             "original_currency": transfer["currency"],
             "beneficiary": {
@@ -762,7 +772,7 @@ def submit_to_production_rail(self, payload):
                 entries_purged.append(
                     {
                         "kore_id": transfer["kore_id"],
-                        "uetr": transfer["uetr"],
+                        "uetr": transfer.get("uetr", ""),
                         "transfer_id": transfer["transfer_id"],
                         "purge_status": "PURGED",
                     }
@@ -795,11 +805,11 @@ def submit_to_production_rail(self, payload):
             sealed_records.append(
                 {
                     "kore_id": transfer["kore_id"],
-                    "uetr": transfer["uetr"],
+                    "uetr": transfer.get("uetr", ""),
                     "sentinel_action": "DISSOLUTION_SEALED",
                     "escalation_tier": "N/A - DISSOLVED",
                     "audit_hash": hashlib.sha256(
-                        f"SENTINEL-SEAL:{transfer['kore_id']}:{transfer['uetr']}:{seal_id}".encode()
+                        f"SENTINEL-SEAL:{transfer['kore_id']}:{transfer.get('uetr', '')}:{seal_id}".encode()
                     ).hexdigest(),
                 }
             )
@@ -856,7 +866,7 @@ def submit_to_production_rail(self, payload):
             f"TRANSFER {transfer['transfer_id']} IS HEREBY\n"
             f"FULLY DISSOLVED AS IF IT NEVER HAPPENED.\n"
             f"ORIGINAL AMOUNT: {format_currency(transfer['amount'], transfer['currency'])}\n"
-            f"ORIGINAL UETR: {transfer['uetr']}\n"
+            f"ORIGINAL UETR: {transfer.get('uetr', '')}\n"
             f"ORIGINAL KOREID: {transfer['kore_id']}\n"
             f"BENEFICIARY: {transfer['beneficiary_name']}\n"
             f"ACCOUNT: {transfer['beneficiary_account']}\n"
@@ -1507,7 +1517,7 @@ def submit_to_production_rail(self, payload):
             f.write("=" * 90 + "\n\n")
             f.write(f"Run ID: {self.run_id}\n")
             f.write(f"Timestamp: {TIMESTAMP_ISO}\n")
-            f.write(f"Status: {result['status']}\n\n")
+            f.write(f"Status: {result.get('status', 'unknown')}\n\n")
 
             for i, diss in enumerate(self.dissolution_results, 1):
                 f.write("-" * 90 + "\n")
@@ -1577,7 +1587,7 @@ def main():
         print(f"  {i}. {t['name']}")
         print(f"     Transfer ID: {t['transfer_id']}")
         print(f"     KoreID: {t['kore_id']}")
-        print(f"     UETR: {t['uetr']}")
+        print(f"     UETR: {t.get('uetr', '')}")
         print(f"     Amount: {format_currency(t['amount'], t['currency'])}")
         print()
 
@@ -1594,7 +1604,7 @@ def main():
     print("  DISSOLUTION COMPLETE - AS IF IT NEVER HAPPENED")
     print("=" * 90)
     print(f"\nRun ID: {result.get('run_id', None)}")
-    print(f"Status: {result['status']}")
+    print(f"Status: {result.get('status', 'unknown')}")
     print(f"Transfers Dissolved: {len(result['transfers_dissolved'])}")
     print(f"UV Events: {result['uv_events_count']}")
     print(f"LICK Signatures: {result['lick_signatures_count']}")

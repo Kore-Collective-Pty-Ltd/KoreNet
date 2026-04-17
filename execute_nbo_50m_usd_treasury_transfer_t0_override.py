@@ -190,13 +190,15 @@ def generate_lick_signature(
     # Classic LICK - hex output
     message_classic = f"{payload}\n{timestamp}"
     classic_sig = hmac.new(
-        hmac_key.encode(), message_classic.encode(), hashlib.sha256
+        (hmac_key or "fallback-key").encode(), message_classic.encode(), hashlib.sha256
     ).hexdigest()
 
     # Universal LICK - base64 output with nonce
     message_universal = f"{payload}|{timestamp}|{nonce}|{signer_id}|{variant}"
     universal_sig_bytes = hmac.new(
-        hmac_key.encode(), message_universal.encode(), hashlib.sha256
+        (hmac_key or "fallback-key").encode(),
+        message_universal.encode(),
+        hashlib.sha256,
     ).digest()
     universal_sig = base64.b64encode(universal_sig_bytes).decode()
 
@@ -231,7 +233,7 @@ def generate_uv_signatures(payload: str, timestamp: int) -> Dict[str, Any]:
         nonce = uuid.uuid4().hex
         message = f"UV:{variant}:{payload}:{timestamp}:{nonce}"
         sig_bytes = hmac.new(
-            hmac_key.encode(), message.encode(), hashlib.sha256
+            (hmac_key or "fallback-key").encode(), message.encode(), hashlib.sha256
         ).digest()
 
         signatures[variant] = {

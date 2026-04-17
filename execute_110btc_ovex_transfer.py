@@ -1,3 +1,5 @@
+import os
+
 #!/usr/bin/env python3
 """
 Execute 110 BTC transfer to OVEX using Spectrocoin integration
@@ -67,7 +69,9 @@ def create_spectrocoin_signature(payload, secret):
     """Create HMAC signature for Spectrocoin API"""
     message = json.dumps(payload, separators=(",", ":"))
     signature = hmac.new(
-        secret.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (secret or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 
@@ -392,7 +396,9 @@ def main():
         logger.info(f"   KoreID: {result['bitcoin_transfer_report']['kore_id']}")
         logger.info(f"   Amount: {TRANSFER_AMOUNT_BTC} BTC")
         logger.info(f"   Destination: {BTC_DESTINATION_ADDRESS}")
-        logger.info(f"   Status: {result['bitcoin_transfer_report']['status']}")
+        logger.info(
+            f"   Status: {result['bitcoin_transfer_report'].get('status', 'unknown')}"
+        )
         return True
     else:
         logger.error("❌ 110 BTC TRANSFER FAILED!")

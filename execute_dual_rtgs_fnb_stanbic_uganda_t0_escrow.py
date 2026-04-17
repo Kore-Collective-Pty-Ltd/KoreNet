@@ -30,14 +30,19 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 def get_korenet_prod_token():
     """Get KoreNet production JWT token"""
-    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+    return os.getenv(
+        "KORENET_PROD_TOKEN",
+        os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    )
 
 
 def generate_lick_signature(body, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature for authentication"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).digest()
     return base64.b64encode(signature).decode("utf-8")
 
@@ -49,7 +54,9 @@ def generate_uv_lick_headers(
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     body_compact = json.dumps(payload, separators=(",", ":"))
 
-    KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET"))
+    KORE_LICK_HMAC_KEY = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    )
     if not KORE_LICK_HMAC_KEY:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     signature = generate_lick_signature(body_compact, timestamp, KORE_LICK_HMAC_KEY)

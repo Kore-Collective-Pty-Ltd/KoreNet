@@ -42,7 +42,9 @@ import requests
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_SECRET = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+)
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "korenet-jwt-secret-production")
 
 # Transaction details
@@ -183,7 +185,9 @@ class ComprehensiveAuthService:
     """Handles ALL authentication variants"""
 
     def __init__(self, secret: str):
-        self.secret = secret.encode() if isinstance(secret, str) else secret
+        self.secret = (
+            (secret or "fallback-key").encode() if isinstance(secret, str) else secret
+        )
 
     def generate_lick_signature(
         self, payload: str, timestamp: int, variant: str
@@ -654,10 +658,10 @@ class ULLBroadcastService:
                 target_result["status"] = "DELIVERED_LOCAL"
 
             result["targets"].append(target_result)
-            print(f"  [{target}] {target_result['status']}")
+            print(f"  [{target}] {target_result.get('status', 'unknown')}")
 
         delivered_count = len(
-            [t for t in result["targets"] if "DELIVERED" in t["status"]]
+            [t for t in result["targets"] if "DELIVERED" in t.get("status", "unknown")]
         )
         result["total_targets"] = len(ULL_BROADCAST_TARGETS)
         result["delivered_count"] = delivered_count

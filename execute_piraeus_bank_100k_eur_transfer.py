@@ -448,7 +448,7 @@ class PiraeusTransferOrchestrator:
                 "swift": BENEFICIARY["swift_code"],
                 "beneficiary": BENEFICIARY["beneficiary_name"],
                 "ultimate_beneficiary": BENEFICIARY["ultimate_beneficiary"],
-                "reference": BENEFICIARY["reference"],
+                "reference": BENEFICIARY.get("reference", ""),
             },
             "conditions": {
                 "release_type": "AUTOMATIC",
@@ -822,7 +822,7 @@ class PiraeusTransferOrchestrator:
             "escrow": {
                 "escrow_id": escrow["escrow_id"],
                 "type": "E2E_SETTLEMENT",
-                "status": escrow["status"],
+                "status": escrow.get("status", "unknown"),
             },
             "settlement": {
                 "settlement_id": settlement.get("settlement_id", None),

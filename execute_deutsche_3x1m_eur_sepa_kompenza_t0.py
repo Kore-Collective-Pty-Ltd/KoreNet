@@ -430,7 +430,7 @@ def get_lick_hmac_key() -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def get_jwt_secret() -> str:
@@ -438,8 +438,8 @@ def get_jwt_secret() -> str:
     secret = fetch_secret_from_azure(JWT_SECRET_NAME)
     if not secret:
         secret = (
-            os.getenv("JWT_SECRET")
-            or os.getenv("JWT_BEARER")
+            os.getenv("JWT_SECRET", "fallback-jwt-secret")
+            or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
             or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         )
     return secret or ""

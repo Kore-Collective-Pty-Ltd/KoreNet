@@ -287,9 +287,11 @@ def execute_escrow_settlement_grpc(jwt_token, hmac_key_bytes):
                         if "escrow_id" in response_data:
                             print(f"🆔 Escrow ID: {response_data['escrow_id']}")
                         if "uetr" in response_data:
-                            print(f"🔗 UETR: {response_data['uetr']}")
+                            print(f"🔗 UETR: {response_data.get('uetr', '')}")
                         if "status" in response_data:
-                            print(f"📊 Status: {response_data['status']}")
+                            print(
+                                f"📊 Status: {response_data.get('status', 'unknown')}"
+                            )
 
                         # Save result
                         result_file = (
@@ -360,7 +362,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

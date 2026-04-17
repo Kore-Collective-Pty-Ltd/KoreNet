@@ -1,3 +1,5 @@
+import requests
+
 #!/usr/bin/env python3
 """
 Execute 50,000 ZAR payment to BW Maiden using gRPC Fabric with LICK authentication
@@ -66,7 +68,7 @@ def execute_grpc_fabric_transfer():
     print(f"   Amount: {payment_request['amount']} {payment_request['currency']}")
     print(f"   Beneficiary: {payment_request['account_holder']}")
     print(f"   SWIFT: {payment_request['swift_bic']}")
-    print(f"   Reference: {payment_request['reference']}")
+    print(f"   Reference: {payment_request.get('reference', '')}")
     print(f"   Source Bridge: {payment_request['source_bridge']}")
     print(f"   Payout Route: {payment_request['payout_route']}")
 
@@ -108,7 +110,7 @@ def execute_grpc_fabric_transfer():
                 swift_bic=payment_request["swift_bic"],
                 amount=payment_request["amount"],
                 currency=payment_request["currency"],
-                reference=payment_request["reference"],
+                reference=payment_request.get("reference", ""),
                 flash_settle=payment_request["flash_settle"],
                 anchoring=payment_request["anchoring"],
                 source_bridge=payment_request["source_bridge"],

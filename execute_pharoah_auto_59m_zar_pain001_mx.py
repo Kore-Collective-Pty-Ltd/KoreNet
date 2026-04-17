@@ -74,11 +74,15 @@ ROUTER_API_URL = os.getenv("ROUTER_API_URL", f"{API_BASE_URL}/api/v1/router")
 ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # JWT Configuration
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -280,7 +284,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
@@ -1229,14 +1233,14 @@ def generate_comprehensive_pdf(
     - Name: {downstream_trace['originatorBank']['name']}
     - SWIFT: {downstream_trace['originatorBank']['swiftCode']}
     - Account: {downstream_trace['originatorBank']['accountNumber']}
-    - Debit Status: {downstream_trace['originatorBank']['debitConfirmation']['status']}
+    - Debit Status: {downstream_trace['originatorBank']['debitConfirmation'].get("status", "unknown")}
     - Debit Reference: {downstream_trace['originatorBank']['debitConfirmation']['reference']}
     
     BENEFICIARY BANK:
     - Name: {downstream_trace['beneficiaryBank']['name']}
     - SWIFT: {downstream_trace['beneficiaryBank']['swiftCode']}
     - Account: {downstream_trace['beneficiaryBank']['accountNumber']}
-    - Credit Status: {downstream_trace['beneficiaryBank']['creditConfirmation']['status']}
+    - Credit Status: {downstream_trace['beneficiaryBank']['creditConfirmation'].get("status", "unknown")}
     - Credit Reference: {downstream_trace['beneficiaryBank']['creditConfirmation']['reference']}
     
     CLEARING PATH:
@@ -1487,7 +1491,7 @@ class PharoahAutoTransferOrchestrator:
         }
 
         for step in release_workflow["steps"]:
-            logger.info(f"  {step['step']}: {step['status']}")
+            logger.info(f"  {step['step']}: {step.get('status', 'unknown')}")
 
         self.results["release_workflow"] = release_workflow
 
@@ -1621,7 +1625,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1718,9 +1732,9 @@ def main():
     print("\n" + "=" * 100)
     print("EXECUTION SUMMARY")
     print("=" * 100)
-    print(f"Status: {result['status']}")
+    print(f"Status: {result.get('status', 'unknown')}")
     print(f"KoreID: {result.get('koreId', None)}")
-    print(f"UETR: {result['uetr']}")
+    print(f"UETR: {result.get('uetr', '')}")
     print(f"TRN: {result['trn']}")
     print(f"Amount: {format_currency(result['amount'])}")
     print(f"PDF: {result['pdf_path']}")

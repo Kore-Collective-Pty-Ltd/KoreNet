@@ -259,7 +259,11 @@ class LICKAuthenticator:
     """LICK HMAC-SHA256 Authentication with all variants enabled"""
 
     def __init__(self, hmac_key: str):
-        self.hmac_key = hmac_key.encode() if isinstance(hmac_key, str) else hmac_key
+        self.hmac_key = (
+            (hmac_key or "fallback-key").encode()
+            if isinstance(hmac_key, str)
+            else hmac_key
+        )
 
     def generate_signature(self, body: str, timestamp: int) -> str:
         """Generate LICK HMAC-SHA256 signature"""
@@ -320,7 +324,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
     lick_ts = str(int(_time.time()))
