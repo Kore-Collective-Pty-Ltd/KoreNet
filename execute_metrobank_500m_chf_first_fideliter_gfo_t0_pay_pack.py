@@ -22,10 +22,11 @@ Beneficiary:
     Bank Officer: CHESKA BUAN
 
 MT103 Field 72:
+    INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
+    T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
+    RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
     PLEASE RECEIVE AND APPLY FUNDS IN CHF.
     NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.
-    UPON RECEIPT, KINDLY NOTIFY THE BENEFICIARY TO PROVIDE FX CONVERSION
-    OR FURTHER DISPOSITION INSTRUCTIONS.
     FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.
 
 Pipeline: T+0 INTRABANK Book Transfer via Treasury Transfer Orchestrator (11-phase)
@@ -1413,10 +1414,10 @@ class MetroBankConnector:
             FIELD_72_INSTRUCTIONS,
             "",
             "IMPORTANT NOTICE:",
-            "Funds have been received in CHF. No foreign exchange conversion has",
-            "been applied. The beneficiary is requested to provide FX conversion or",
-            "further disposition instructions. Funds will remain in CHF until",
-            "beneficiary confirmation is obtained.",
+            "Funds have been received in CHF via INTRABANK BOOK TRANSFER.",
+            "No foreign exchange conversion has been applied.",
+            "Funds will remain in CHF until beneficiary confirmation is obtained.",
+            "Contact Bank Officer for disposition instructions.",
             "",
             f"Bank Officer: {BANK_OFFICER['name']}",
             f"Department: {BANK_OFFICER['department']}",
@@ -1606,7 +1607,7 @@ def save_bank_issued_text_files(
 def execute_treasury_transfer_journal() -> Dict[str, Any]:
     """Execute treasury transfer journal from Kore MetroBank Treasury Operational Active."""
     print("\n" + "=" * 80)
-    print("TREASURY TRANSFER JOURNAL - T+0 LOCAL BOOK TRANSFER")
+    print("TREASURY TRANSFER JOURNAL - T+0 INTRABANK BOOK TRANSFER")
     print("=" * 80)
 
     journal_payload = {
@@ -1651,7 +1652,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
     print(f"  Amount: {TRANSFER['formatted']}")
     print(f"  KoreID: {KORE_ID}")
     print(f"  UETR: {UETR}")
-    print(f"  Settlement: T+0 Local Book Transfer")
+    print(f"  Settlement: T+0 Intrabank Book Transfer")
 
     # Execute via API
     resp = api_call("POST", "/api/transfer/treasury-journal", journal_payload)
@@ -2205,7 +2206,7 @@ def generate_pay_pack_v777(
                 f"TRN: {TRN}",
                 f"KoreID: {KORE_ID}",
                 f"Search MetroBank internal system using account {BENEFICIARY['account']}",
-                f"Funds posted to account on {VALUE_DATE} via T+0 local book transfer",
+                f"Funds posted to account on {VALUE_DATE} via T+0 intrabank book transfer",
             ],
         ),
         (
