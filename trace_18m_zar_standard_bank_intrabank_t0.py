@@ -278,15 +278,15 @@ def trace_search_uetr():
         }
 
     search_endpoints = [
-        ("ledger",              "/api/v1/ledger/search-uetr"),
-        ("escrow",              "/api/v1/escrow/search-uetr"),
-        ("ull",                 "/api/v1/ull/search-uetr"),
-        ("korechain",           "/api/v1/korechain/search-uetr"),
-        ("post_payment_report", "/api/v1/postpaymentreport/search-uetr"),
-        ("settlement",          "/api/v1/settlement/search-uetr"),
-        ("compliance",          "/api/v1/compliance/search-uetr"),
-        ("treasury",            "/api/treasury/transfer/search-uetr"),
-        ("orchestrator",        "/api/v1/orchestrator/search-uetr"),
+        ("ledger",              "/v1/ledger/search-uetr"),
+        ("escrow",              "/v1/escrow/search-uetr"),
+        ("ull",                 "/v1/ull/search-uetr"),
+        ("korechain",           "/v1/korechain/search-uetr"),
+        ("post_payment_report", "/v1/postpaymentreport/search-uetr"),
+        ("settlement",          "/v1/settlement/search-uetr"),
+        ("compliance",          "/v1/compliance/search-uetr"),
+        ("treasury",            "/treasury/transfer/search-uetr"),
+        ("orchestrator",        "/v1/orchestrator/search-uetr"),
     ]
 
     search_payload = {
