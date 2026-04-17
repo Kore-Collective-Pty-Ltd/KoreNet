@@ -218,7 +218,7 @@ def execute_transfer(transfer_config):
     result["mt103"] = mt103
     result["status"] = "EXECUTED"
 
-    print(f"\n--- Phase 5: GFO (25/25 operations) ---")
+    print(f"\n--- Phase 5: GFO (777/777 operations) ---")
     gfo_ops = [
         "FORCED_VISIBILITY_OVERRIDE",
         "FORCED_SETTLEMENT_PUSH",

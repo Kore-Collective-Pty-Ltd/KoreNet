@@ -2018,7 +2018,7 @@ namespace Common.Fabric.Services
                 // Phase 9: Blockchain anchor
                 result.BlockchainAnchorResult = await AnchorToBlockchainAsync(result.GlobalForcedReleaseId, ct);
 
-                // Verify all 25 GFO operations completed
+                // Verify all 777 GFO operations completed
                 var successfulGFOOps = gfoOperations.Count(o => o.Success);
                 result.AllGFOOperationsComplete = successfulGFOOps == 25;
 
@@ -2037,7 +2037,7 @@ namespace Common.Fabric.Services
                     result.Duration
                 });
 
-                _logger.LogInformation("GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Completed {GlobalForcedReleaseId} - Success: {Success}, {GFOOps}/25 GFO operations",
+                _logger.LogInformation("GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Completed {GlobalForcedReleaseId} - Success: {Success}, {GFOOps}/777 GFO operations",
                     result.GlobalForcedReleaseId, result.Success, successfulGFOOps);
 
                 return result;

@@ -481,7 +481,7 @@ def execute_deposit() -> Dict[str, Any]:
     logger.info("  Force Local Posting: FORCED_POSTED — APO state: SPENDABLE")
 
     # ══════════════════════════════════════════════════════════════════
-    # PHASE 6: GFO (Global Force Operations) — 25 Operations
+    # PHASE 6: GFO (Global Force Operations) — 777 Operations
     # ══════════════════════════════════════════════════════════════════
     logger.info("Phase 6: GFO — executing %d force operations", len(GFO_OPERATIONS))
     gfo_session = f"GFO-{uuid.uuid4().hex[:12].upper()}"

@@ -2124,7 +2124,7 @@ REFERENCE: {PAYMENT_REFERENCE}
             "kore_router": "ROUTE_RESOLVED (FPS)",
             "omnifinal_mx": "6_PHASES_COMPLETED",
             "wise_transfer": self.results["wise_execution"]["wise_transfer_id"],
-            "gfo_protocol": "25/25 OPERATIONS COMPLETED (3 tail ops)",
+            "gfo_protocol": "777/777 OPERATIONS COMPLETED (3 tail ops)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",

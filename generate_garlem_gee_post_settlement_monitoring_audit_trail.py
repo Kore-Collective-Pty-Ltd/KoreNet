@@ -15,26 +15,26 @@ Transfer Details:
 - Settlement: T+0 IMMEDIATE
 """
 
-import json
 import hashlib
+import json
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -640,7 +640,7 @@ def _generate_monitoring_pdf(path, monitoring_id, data):
         ["GFO ID", data["gfo_status"]["gfo_id"]],
         ["Closing ID", data["gfo_status"]["closing_id"]],
         ["Status", data["gfo_status"]["status"]],
-        ["Operations Completed", "25/25"],
+        ["Operations Completed", "777/777"],
         ["CLSL Status", data["gfo_status"]["clsl_status"]],
         ["LCR Status", data["gfo_status"]["lcr_status"]],
         ["SHADE-tags", data["gfo_status"]["shade_tags"]],

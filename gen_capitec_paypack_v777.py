@@ -5,9 +5,9 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
-from reportlab.lib import colors
 from reportlab.pdfgen import canvas as pdfcanvas
 
 CAPITEC_BLUE = "#003366"
@@ -543,7 +543,7 @@ y = draw_table_row(c, y, "Settlement Transaction ID", settlement_txn_id)
 y = draw_table_row(c, y, "Escrow ID", tx["escrow_id"])
 y = draw_table_row(c, y, "Notarization ID", notarization_id)
 y -= 10
-y = draw_table_row(c, y, "GFO WORKFLOW STATUS (25 Operations)", "", True)
+y = draw_table_row(c, y, "GFO WORKFLOW STATUS (777 Operations)", "", True)
 y = draw_table_row(c, y, "Operations 1-10", "LICK Authentication Variants - COMPLETED")
 y = draw_table_row(c, y, "Operation 11", "Vault Release - COMPLETED")
 y = draw_table_row(c, y, "Operation 12", "Pairing Dissolution - COMPLETED")

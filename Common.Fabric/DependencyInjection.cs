@@ -128,7 +128,7 @@ namespace Common.Fabric
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
             
             // Global Release Orchestrator - Comprehensive global release and account orchestration
-            // Version 7.7.7 - All 17 LICK variants, 25 GFO operations, ledger sync merge, ULL broadcast override
+            // Version 7.7.7 - All 17 LICK variants, 777 GFO operations, ledger sync merge, ULL broadcast override
             // Features: Global force release, global force final release, auth/ack override, beneficiary ledger release,
             // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring

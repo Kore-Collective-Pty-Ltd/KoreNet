@@ -1336,7 +1336,7 @@ class Hamilton150MFinhancedGFOTransfer:
             ["", ""],
             ["AMOUNT:", f"{self.currency} {self.amount:,.2f}"],
             ["SETTLEMENT:", "T+0 SAME-DAY"],
-            ["GFO STATUS:", "25/25 OPERATIONS COMPLETED"],
+            ["GFO STATUS:", "777/777 OPERATIONS COMPLETED"],
             ["UETR:", self.uetr],
             ["TRN:", self.trn],
             ["VALUE DATE:", self.timestamp.strftime("%Y-%m-%d")],

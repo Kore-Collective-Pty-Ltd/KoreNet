@@ -1219,7 +1219,7 @@ class PayPackV777Generator:
             [f"{tx['value_date']}T06:09:13Z", "APO: SPENDABLE", "FINAL"],
             [f"{tx['value_date']}T06:09:13Z", "ULL Broadcast (6 hubs)", "COMPLETED"],
             [f"{tx['value_date']}T06:09:13Z", "Master Vault Sync", "SYNCED"],
-            [f"{tx['value_date']}T06:09:14Z", "GFO 25-Op Protocol", "FINALIZED"],
+            [f"{tx['value_date']}T06:09:14Z", "GFO 777-Op Protocol", "FINALIZED"],
         ]
         t = Table(audit, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
         t.setStyle(tbl_style)

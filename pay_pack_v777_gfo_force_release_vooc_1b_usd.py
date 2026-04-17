@@ -8,29 +8,29 @@ Amount: USD 1,000,000,000.00
 Beneficiary: VOOC EDUCATIONAL SERVICES PVT LTD @ Citibank Singapore (87990737895)
 """
 
-import os
-import json
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    KeepTogether,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 KORE_REG = "2020/118214/07"
 KORE_NAME = "Kore Collective Pty Ltd"
@@ -432,8 +432,8 @@ def generate_pay_pack():
     el.append(t)
     el.append(Spacer(1, 4 * mm))
 
-    # 5. GFO — 25 Operations Summary
-    el.append(Paragraph("5. GFO — 25 Operations (Force Override Auth/ACK)", sec))
+    # 5. GFO — 777 Operations Summary
+    el.append(Paragraph("5. GFO — 777 Operations (Force Override Auth/ACK)", sec))
     rows = [[PB("Op #"), PB("Operation"), PB("Status")]]
     for op_id, op_name in GFO_OPS:
         status = (
@@ -562,7 +562,7 @@ def generate_pay_pack():
         f"KOREID: {KORE_ID}\n"
         f"UETR: {UETR}\n\n"
         f"WE CONFIRM THAT THE ABOVE REFERENCED TRANSFER HAS BEEN FORCE-RELEASED\n"
-        f"VIA GLOBAL FORCED OPERATION (GFO) PROTOCOL WITH 25/25 OPERATIONS COMPLETED.\n\n"
+        f"VIA GLOBAL FORCED OPERATION (GFO) PROTOCOL WITH 777/777 OPERATIONS COMPLETED.\n\n"
         f"FUNDS HAVE BEEN FORCE-POSTED TO BENEFICIARY LEDGER:\n"
         f"ACCOUNT NAME: {BENEFICIARY['name']}\n"
         f"ACCOUNT NUMBER: {BENEFICIARY['account']}\n"

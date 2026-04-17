@@ -728,7 +728,7 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
-                // Execute all 25 GFO operations
+                // Execute all 777 GFO operations
                 for (int i = 1; i <= GFO_CLOSING_OPERATIONS; i++)
                 {
                     var operation = await ExecuteGFOClosingOperationAsync(gfoId, i, closingId, ct);

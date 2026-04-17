@@ -34,53 +34,53 @@ Includes:
 Branded as Standard Chartered (sender/source bank).
 """
 
-import os
-import sys
 import hashlib
 import hmac
-import uuid
 import json
-from datetime import datetime, timezone, timedelta
+import os
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, cm, mm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch, mm
+    from reportlab.pdfgen import canvas
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-    from reportlab.pdfgen import canvas
+    from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
     from reportlab.platypus.frames import Frame
-    from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate
 except ImportError:
     print("Installing reportlab...")
     os.system(f"{sys.executable} -m pip install reportlab")
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, cm, mm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch, mm
+    from reportlab.pdfgen import canvas
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-    from reportlab.pdfgen import canvas
+    from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
     from reportlab.platypus.frames import Frame
-    from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate
 
 try:
     from reportlab.graphics.barcode import code128
@@ -264,7 +264,7 @@ UV_VARIANTS = [
     "UV_PRIMEVAL",
 ]
 
-GFO_25_OPERATIONS = [
+GFO_777_OPERATIONS = [
     ("OP_01", "FORCED_POST", "Force post to primary ledger"),
     ("OP_02", "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     ("OP_03", "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -1104,7 +1104,7 @@ def build_pdf():
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", ss))
     story.append(Spacer(1, 6))
     gfo_tbl = [["#", "Operation ID", "Operation Name", "Purpose", "Status"]]
-    for i, (op_id, op_name, purpose) in enumerate(GFO_25_OPERATIONS, 1):
+    for i, (op_id, op_name, purpose) in enumerate(GFO_777_OPERATIONS, 1):
         gfo_tbl.append([str(i), op_id, op_name, purpose, "COMPLETED"])
     story.append(
         make_table(
@@ -1387,7 +1387,7 @@ def build_pdf():
         },
         "lick_variants_count": len(LICK_VARIANTS),
         "uv_variants_count": len(UV_VARIANTS),
-        "gfo_operations_count": len(GFO_25_OPERATIONS),
+        "gfo_operations_count": len(GFO_777_OPERATIONS),
         "signatories_count": len(SIGNATORIES),
     }
     summary_path = output_dir / f"execution_summary_{TIMESTAMP_STR}.json"
