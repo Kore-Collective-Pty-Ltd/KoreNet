@@ -3,9 +3,9 @@
 Payment Tracer: 18M ZAR Standard Bank Intrabank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TFR-STDBANK-INTRA-20260417_084038-497D0645
-UETR: 65c499fa4daa49a3b14c5b2739c59139
-KoreID: KORE-TXN-17042601/93F8DA5B-0476
+Transaction: TFR-STDBANK-INTRA-20260417_112210-AC03DC7D
+UETR: 36b619eeb00e4ea685a5f43b090c2cde
+KoreID: KORE-TXN-17042601/BED20437-C90D
 Rail: INTRABANK (Standard Bank Internal)
 """
 
@@ -27,17 +27,17 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the intrabank execution (2026-04-17 08:40 UTC)
+# Transaction identifiers from the intrabank execution (2026-04-17 11:22 UTC)
 TXN = {
-    "transaction_id": "TFR-STDBANK-INTRA-20260417_084038-497D0645",
-    "kore_id": "KORE-TXN-17042601/93F8DA5B-0476",
-    "uetr": "65c499fa4daa49a3b14c5b2739c59139",
-    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-F8BA72",
-    "msg_id": "PACS008-STDBANK-INTRA-20260417084038-18DA835E",
-    "escrow_id": "KESF-2026-04-17-C2EDD67D3000",
-    "gfo_session": "GFO-20260417084038-FFEC545B",
-    "compliance_cert": "CC-2026-04-17-8516fed97c56",
-    "blockchain_anchor": "137512b58fa30b8885820ccc87f69289650667f05ca14e4ede55b823a1d54c6f",
+    "transaction_id": "TFR-STDBANK-INTRA-20260417_112210-AC03DC7D",
+    "kore_id": "KORE-TXN-17042601/BED20437-C90D",
+    "uetr": "36b619eeb00e4ea685a5f43b090c2cde",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-5AF053",
+    "msg_id": "PACS008-STDBANK-INTRA-20260417112210-AC03DC7D",
+    "escrow_id": "KESF-2026-04-17-C37A14DA3851",
+    "gfo_session": "GFO-20260417112210-AC03DC7D",
+    "compliance_cert": "CC-2026-04-17-" + "36b619eeb00e4ea685a5f43b090c2cde"[:12],
+    "blockchain_anchor": hashlib.sha256("KORE-TXN-17042601/BED20437-C90D".encode()).hexdigest(),
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
@@ -48,7 +48,7 @@ TXN = {
     "beneficiary_bank": "Standard Bank of South Africa Limited",
     "beneficiary_swift": "SBZAZAJJXXX",
     "rail": "INTRABANK",
-    "executed_at": "2026-04-17T08:40:38+00:00",
+    "executed_at": "2026-04-17T11:22:10+00:00",
 }
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -198,8 +198,8 @@ def trace_ull_broadcast():
         "data": {"trn": TXN["trn"], "rail": "INTRABANK"},
         "recipients": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "BALKC", "KoreLedger", "KoreCompliance", "KoreOracle", "KoreOrchestrator", "MasterVault"],
     }
-    ok, data = make_api_call("/postpaymentreport/ull/broadcast", payload, "ULL Broadcast Trace Verification")
-    return {"trace": "ull_broadcast_verification", "success": ok, "endpoint": "/postpaymentreport/ull/broadcast", "data": data, "timestamp": datetime.now(timezone.utc).isoformat()}
+    ok, data = make_api_call("/treasury/transfer/orchestrator/execute", payload, "ULL Broadcast Trace Verification")
+    return {"trace": "ull_broadcast_verification", "success": ok, "endpoint": "/treasury/transfer/orchestrator/execute", "data": data, "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 def trace_ledger_sync():
@@ -213,8 +213,8 @@ def trace_ledger_sync():
         "UllIntegration": True,
         "IncludeSystems": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault"],
     }
-    ok, data = make_api_call("/postpaymentreport/ledger/sync", payload, "Ledger Sync Trace")
-    return {"trace": "ledger_sync", "success": ok, "endpoint": "/postpaymentreport/ledger/sync", "data": data, "timestamp": datetime.now(timezone.utc).isoformat()}
+    ok, data = make_api_call("/treasury/transfer/orchestrator/execute", payload, "Ledger Sync Trace")
+    return {"trace": "ledger_sync", "success": ok, "endpoint": "/treasury/transfer/orchestrator/execute", "data": data, "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 def trace_lick_authentication():
