@@ -522,7 +522,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
         logger.info(f"UETR: {self.uetr}")
         logger.info(f"Wise Profile ID: {self.wise_profile_id}")
 
-    def _fetch_wise_profile_id(self) -> str:
+    def _fetch_wise_profile_id(self, *args, **kwargs) -> str:
         headers = {
             "Authorization": f"Bearer {self.wise_api_token}",
             "Content-Type": "application/json",

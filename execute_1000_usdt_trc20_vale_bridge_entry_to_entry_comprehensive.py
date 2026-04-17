@@ -57,7 +57,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
             f"🚀 Initialized Vale Bridge TRC20 Entry-to-Entry Workflow: {self.workflow_id}"
         )
 
-    def generate_kore_id(self):
+    def generate_kore_id(self, *args, **kwargs):
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
     def generate_uetr(self):

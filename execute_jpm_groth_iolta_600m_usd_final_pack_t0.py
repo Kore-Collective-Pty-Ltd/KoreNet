@@ -2133,7 +2133,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -2160,7 +2160,7 @@ def main():
     transfer = JPMGrothIOLTATransfer()
     result = transfer.execute()
 
-    logger.info(f"Documentation available at: {result['output_directory']}")
+    logger.info(f"Documentation available at: {result.get('output_directory', None)}")
     logger.info(f"KoreID: {result['transfer_summary']['kore_id']}")
     logger.info(f"UETR: {result['transfer_summary']['uetr']}")
     logger.info(

@@ -205,7 +205,7 @@ class PaymentResult:
     visibility_status: str
     spendable_status: str
 
-    def execute_full_workflow(self):
+    def execute_full_workflow(self, *args, **kwargs):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute_full_workflow...")
         return {"status": "EXECUTED", "class": self.__class__.__name__}
@@ -1591,7 +1591,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
     # MAIN EXECUTION WORKFLOW
     # ==================================================================================
 
-    def execute_full_workflow(self):
+    def execute_full_workflow(self, *args, **kwargs):
         """Execute the complete E2E escrow settlement workflow with Omega Omega"""
         logger.info("\n" + "=" * 100)
         logger.info("BANK OF AMERICA TO HSBC HK (PAN PASIFIC MARITIME)")

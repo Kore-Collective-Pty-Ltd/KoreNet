@@ -37,7 +37,7 @@ class GlobalPaymentExecutor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def initialize_auth(self):
+    def initialize_auth(self, *args, **kwargs):
         """Initialize authentication tokens from Azure Key Vault"""
         print("[*] Initializing authentication...")
 

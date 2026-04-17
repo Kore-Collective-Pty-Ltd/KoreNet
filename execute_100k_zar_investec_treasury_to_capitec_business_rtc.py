@@ -348,7 +348,7 @@ class TransferOrchestrator:
 
     # ------ pipeline steps ------
 
-    def step_kore_orchestrator(self) -> Dict[str, Any]:
+    def step_kore_orchestrator(self, *args, **kwargs) -> Dict[str, Any]:
         """Step 1: Kore Orchestrator — initiate transfer workflow."""
         logger.info("STEP 1/9: Kore Orchestrator — initiating transfer workflow")
         payload = {

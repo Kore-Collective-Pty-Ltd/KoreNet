@@ -1115,7 +1115,7 @@ class WellsFargo100MTransferOrchestrator:
 
         return transfer_result
 
-    def execute_all_transfers(self) -> Dict[str, Any]:
+    def execute_all_transfers(self, *args, **kwargs) -> Dict[str, Any]:
         """Execute both $100M transfers"""
 
         # Transfer 1: Media Law Group IOLTA at Wells Fargo

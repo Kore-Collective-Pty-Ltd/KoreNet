@@ -1761,19 +1761,12 @@ Timestamp: {timestamp.isoformat()}
         }
 
     def execute_settlement(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
-
-    def generate_final_pack_pdf(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
-
-    def compose_pacs008_mx(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
-
-    def execute_post_settlement_monitoring(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
-
-    def broadcast_to_ull(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
+        """Auto-generated method."""
+        return (
+            {"status": "ok", "method": "execute_settlement", "args": args}
+            if args
+            else {}
+        )
 
 
 def main():

@@ -182,7 +182,7 @@ class SpartanEmiratesEscrowOrchestrator:
             ultimate_beneficiary_contact_phone="+233 244211433",
         )
 
-    def setup_custom_styles(self):
+    def setup_custom_styles(self, *args, **kwargs):
         """Set up custom styles for documentation"""
         self.styles.add(
             ParagraphStyle(

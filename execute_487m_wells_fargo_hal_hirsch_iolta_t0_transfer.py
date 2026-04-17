@@ -449,7 +449,9 @@ class WellsFargoHalHirschIOLTA487MTransfer:
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("=" * 100)
 
-    def _generate_transaction_identifiers(self) -> TransactionIdentifiers:
+    def _generate_transaction_identifiers(
+        self, *args, **kwargs
+    ) -> TransactionIdentifiers:
         date_part = self.timestamp.strftime("%d%m%y") + "02"
         parent_part = "01140001"
         currency_part = "840c"

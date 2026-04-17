@@ -158,7 +158,7 @@ class JPMTreasuryMXSettlementWorkflow:
             "beneficiary_address": "2417 N MIAMI AVE, MIAMI, FL 33127",
         }
 
-    def setup_authentication(self) -> bool:
+    def setup_authentication(self, *args, **kwargs) -> bool:
         """Setup LICK authentication with Azure Key Vault fallback"""
         logger.info("Setting up LICK authentication...")
 

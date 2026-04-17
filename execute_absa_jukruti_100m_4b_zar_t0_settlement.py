@@ -291,7 +291,7 @@ class ABSAJukrutiDualPaymentExecutor:
         logger.info(f"Payment 2: 4B ZAR T+0 Settlement")
         logger.info("=" * 100)
 
-    def generate_kore_id(self) -> str:
+    def generate_kore_id(self, *args, **kwargs) -> str:
         """Generate KoreID following the specification pattern"""
         timestamp = dt.now(timezone.utc).strftime("%d%m%y%S")
         random_part = uuid.uuid4().hex[:8].upper()
