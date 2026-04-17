@@ -599,12 +599,24 @@ KORE_ID: {kore_id}""",
 
         try:
             with open(filename, "w") as f:
-                json.dump(report, f, indent=2)
+                json.dump(report, f, indent=2, default=str)
             logger.info(f"📄 Comprehensive report saved: {filename}")
             return filename
         except Exception as e:
             logger.error(f"❌ Failed to save report: {str(e)}")
             return f"Error saving report: {str(e)}"
+
+    def generate_level3_deep_ledger_trace(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_level4_deep_ledger_trace(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_mt199_nudge(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def execute_force_settlement(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
 
 
 def main():

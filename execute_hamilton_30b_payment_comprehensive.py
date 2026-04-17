@@ -138,7 +138,7 @@ class HamiltonReserve30BPayment:
 
     def get_auth_headers(self):
         """Get production authentication headers"""
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not token:
             logger.warning("Missing KORENET_PROD_TOKEN, using auto-approval mode")
             return {

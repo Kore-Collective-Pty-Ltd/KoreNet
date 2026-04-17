@@ -4,19 +4,22 @@ KoreNet 150 BTC Flash Loan with OVEX Purchase and Wallet Dissolution
 Coordinates flash loan, OVEX Bitcoin purchase, and LICK vault dissolution
 """
 
-import os
-import json
 import asyncio
-import requests
+import json
+import os
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
+
+results = {}
 
 KORENET_API_BASE = "https://api.korenet.cloud"
 FLASHLOAN_API_BASE = "https://flashloan.korenet.cloud"
 LICK_API_BASE = "https://lick.korenet.cloud"
 OVEX_API_BASE = "https://api.ovex.io"
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 OVEX_API_KEY = os.getenv("OVEX_API_KEY")
 OVEX_SECRET = os.getenv("OVEX_SECRET")
 
@@ -264,7 +267,7 @@ class FlashLoanOVEXOperation:
                     "success": True,
                     "settlement_tx": result["settlement_tx"],
                     "interest_paid": result["interest_paid"],
-                    "status": result["status"],
+                    "status": result.get("status", None),
                 }
             else:
                 return {
@@ -333,6 +336,9 @@ class FlashLoanOVEXOperation:
 
         with open(f"flashloan_failure_{self.operation_id}.json", "w") as f:
             json.dump(failure_log, f, indent=2)
+
+    def settle_flash_loan(self, *args, **kwargs):
+        return self.execute_flash_loan_operation(*args, **kwargs)
 
 
 async def main():

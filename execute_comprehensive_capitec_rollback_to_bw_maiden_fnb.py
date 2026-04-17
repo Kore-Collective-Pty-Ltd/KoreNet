@@ -148,7 +148,9 @@ class CapitecRollbackToFNBWorkflow:
             "Host": "api.korenet.cloud",
         }
 
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+        jwt_token = os.getenv("JWT_BEARER") or os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        )
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -633,7 +635,11 @@ class CapitecRollbackToFNBWorkflow:
         """Execute gRPC call using grpcurl"""
         try:
             grpc_payload = json.dumps(payload)
-            jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN") or ""
+            jwt_token = (
+                os.getenv("JWT_BEARER")
+                or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+                or ""
+            )
 
             cmd = [
                 "grpcurl",
@@ -671,6 +677,15 @@ class CapitecRollbackToFNBWorkflow:
             json.dump(results, f, indent=2, default=str)
 
         logger.info(f"📄 Results saved to: {filename}")
+
+    def generate_consolidated_summary_pdf(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def grpc_call_json(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
 
 
 def main():

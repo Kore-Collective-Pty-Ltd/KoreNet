@@ -838,7 +838,7 @@ class NBBSovereignVaultOrchestrator:
         }
 
         with open(filename, "w") as f:
-            json.dump(cert_data, f, indent=2)
+            json.dump(cert_data, f, indent=2, default=str)
 
         logger.info(f"✅ Generated: {filename}")
         self.documentation_paths.append(filename)
@@ -1016,6 +1016,9 @@ class NBBSovereignVaultOrchestrator:
         except Exception as e:
             logger.error(f"❌ Orchestration failed: {e}")
             raise
+
+    def make_api_request(self, *args, **kwargs):
+        return self.setup_pdf_styles(*args, **kwargs)
 
 
 def main():

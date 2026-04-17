@@ -41,7 +41,9 @@ EQUITY_UGANDA_ACCOUNT = {
 
 def get_auth_token():
     """Get production authentication token from environment"""
-    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+        "JWT_BEARER"
+    )
     if not token:
         raise RuntimeError(
             "Missing production authentication token. "
@@ -118,7 +120,7 @@ def execute_10m_usd_drawdown():
             "beneficiaryAccount": drawdown_data["destinationAccount"],
             "swiftCode": drawdown_data["swiftCode"],
             "bankName": drawdown_data["destinationBank"],
-            "reference": drawdown_data["reference"],
+            "reference": drawdown_data.get("reference", None),
             "purpose": drawdown_data["purpose"],
         },
         "authorization": authorization,
@@ -245,7 +247,7 @@ def generate_drawdown_documentation(drawdown_result):
 
     filename = f"equity_uganda_10m_drawdown_documentation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
-        json.dump(documentation, f, indent=2)
+        json.dump(documentation, f, indent=2, default=str)
 
     logger.info(f"📄 Drawdown documentation saved: {filename}")
     return filename
@@ -269,7 +271,7 @@ def main():
 
         drawdown_result = execute_10m_usd_drawdown()
 
-        if drawdown_result["status"] == "SUCCESS":
+        if drawdown_result.get("status", None) == "SUCCESS":
             logger.info("=" * 80)
             doc_filename = generate_drawdown_documentation(drawdown_result)
 
