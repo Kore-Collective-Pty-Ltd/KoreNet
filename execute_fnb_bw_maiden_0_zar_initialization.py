@@ -12,30 +12,31 @@ This script:
 5. Generates comprehensive documentation (11 PDFs)
 """
 
+import base64
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import datetime
-import logging
-import requests
-import base64
 from datetime import datetime as dt
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.units import inch
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -43,7 +44,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
@@ -147,7 +148,7 @@ class FNBBWMaiden0ZARInitialization:
                     logger.info("✅ JWT token retrieved from Azure Key Vault")
                 except Exception as jwt_error:
                     logger.warning(f"⚠️ Failed to fetch JWT from Key Vault: {jwt_error}")
-                    self.jwt_token = os.getenv("JWT_BEARER")
+                    self.jwt_token = os.getenv("JWT_BEARER", "")
 
                 try:
                     hmac_secret = client.get_secret("KORE-LICK-HMAC-KEY")
@@ -165,7 +166,7 @@ class FNBBWMaiden0ZARInitialization:
                     )
                     self.lick_key = os.getenv("JWT_SECRET")
             else:
-                self.jwt_token = os.getenv("JWT_BEARER")
+                self.jwt_token = os.getenv("JWT_BEARER", "")
                 self.lick_key = os.getenv("JWT_SECRET")
                 logger.info("⚠️ Azure SDK not available - using environment variables")
 

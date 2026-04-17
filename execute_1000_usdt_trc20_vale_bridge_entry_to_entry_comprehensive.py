@@ -34,6 +34,7 @@ from reportlab.platypus import (
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class ValeBridgeTRC20EntryToEntryWorkflow:
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
@@ -56,7 +57,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
             f"🚀 Initialized Vale Bridge TRC20 Entry-to-Entry Workflow: {self.workflow_id}"
         )
 
-    def generate_kore_id(self):
+    def generate_kore_id(self, *args, **kwargs):
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
     def generate_uetr(self):
@@ -267,7 +268,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
         logger.info("🔍 PHASE 2: KoreLedger Reconciliation with Hash Verification")
 
         reconciliation_payload = {
-            "transfer_id": transfer_result["transfer_id"],
+            "transfer_id": transfer_result.get("transfer_id", None),
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "amount": self.transfer_amount,
@@ -322,7 +323,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
         logger.info("📡 PHASE 3: ULL Broadcasting to Distributed Systems")
 
         broadcast_payload = {
-            "transfer_id": transfer_result["transfer_id"],
+            "transfer_id": transfer_result.get("transfer_id", None),
             "reconciliation_id": reconciliation_result["reconciliation_id"],
             "kore_id": self.kore_id,
             "uetr": self.uetr,
@@ -381,7 +382,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
         )
 
         compliance_payload = {
-            "transfer_id": transfer_result["transfer_id"],
+            "transfer_id": transfer_result.get("transfer_id", None),
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "proof_types": ["ZK_PROOF", "QUANTUM_RESISTANT", "REGULATORY_COMPLIANCE"],
@@ -438,7 +439,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
         logger.info("🏦 PHASE 5: Bank-Final Status Marking")
 
         final_status_payload = {
-            "transfer_id": transfer_result["transfer_id"],
+            "transfer_id": transfer_result.get("transfer_id", None),
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "final_status": "CONFIRMED",
@@ -511,7 +512,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
             release_payload = {
                 "preserveEscrows": True,
                 "scope": "VALE_TRC20_BRIDGE_TRANSFER",
-                "transferId": transfer_result["transfer_id"],
+                "transferId": transfer_result.get("transfer_id", None),
                 "koreId": self.kore_id,
             }
 
@@ -529,7 +530,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
                 "includeULL": True,
                 "includeBridges": True,
                 "includeBlockchain": True,
-                "transferId": transfer_result["transfer_id"],
+                "transferId": transfer_result.get("transfer_id", None),
             }
 
             rel = self.grpc_call_json(
@@ -883,6 +884,10 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
 
         return all_results
 
+    def execute_kip_resync_workflow(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+
 def main():
     logger.info("🚀 VALE BRIDGE TRC20 ENTRY-TO-ENTRY COMPREHENSIVE SETTLEMENT")
     logger.info(f"🎯 Destination: TSqsh7NKUshYHA96oNL2daZgKovXkkz752")
@@ -911,6 +916,7 @@ def main():
         json.dump(results, f, indent=2, default=str)
 
     logger.info(f"💾 Results saved: {results_filename}")
+
 
 if __name__ == "__main__":
     main()

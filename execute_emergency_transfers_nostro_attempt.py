@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 import os
-from datetime import datetime, timezone
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 
 def attempt_emergency_transfers():
@@ -78,7 +79,7 @@ def attempt_emergency_transfers():
 
             filename = f'luke_eur_nostro_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print("✅ Luke EUR transfer successful!")
             print(
@@ -144,7 +145,7 @@ def attempt_emergency_transfers():
 
             filename = f'lara_usd_nostro_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print("✅ Lara USD transfer successful!")
             print(
