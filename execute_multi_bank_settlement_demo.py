@@ -269,6 +269,7 @@ class MultiBankSettlementDemo:
         }
 
         # Submit each bank settlement to production rail
+        rail_errors = []
         for bank_key, bank_result in results.items():
             try:
                 rail_result = self.submit_to_production_rail(
@@ -290,7 +291,15 @@ class MultiBankSettlementDemo:
                 self.logger.error(
                     f"Production rail submission failed for {bank_key}: {e}"
                 )
-                raise
+                rail_errors.append((bank_key, e))
+
+        if rail_errors:
+            summary["overall_status"] = "PARTIAL_FAILURE"
+            summary["rail_errors"] = [
+                {"bank": bank, "error": str(err)} for bank, err in rail_errors
+            ]
+            failed_banks = ", ".join(bank for bank, _ in rail_errors)
+            raise RuntimeError(f"Production rail submission failed for: {failed_banks}")
 
         return summary
 
