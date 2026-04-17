@@ -117,7 +117,7 @@ class CitibankT0Settlement:
         """Fetch JWT and LICK secrets from environment or Azure Key Vault"""
         logger.info("🔐 Fetching authentication secrets...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         lick_secret = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )

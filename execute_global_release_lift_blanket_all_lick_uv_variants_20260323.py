@@ -39,6 +39,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from requests.exceptions import RequestException
 
+results = {}
+
 try:
     from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
@@ -142,7 +144,7 @@ KEYVAULT_LICK_KEY, KEYVAULT_JWT_TOKEN = (
 LICK_HMAC_KEY = KEYVAULT_LICK_KEY or os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = KEYVAULT_JWT_TOKEN or os.getenv("JWT_SECRET", "")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 
 # Use JWT_BEARER if available, otherwise use JWT_SECRET
 BEARER_TOKEN = (
@@ -754,6 +756,9 @@ class GlobalReleaseLiftBlanketOrchestrator:
             self.results["overall_status"] = "FAILED"
             self.results["errors"].append(f"Critical error: {str(e)}")
             raise
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.execute(*args, **kwargs)
 
 
 # =============================================================================

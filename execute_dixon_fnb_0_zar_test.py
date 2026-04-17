@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 
 import requests
 
+results = {}
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -28,7 +30,7 @@ class DixonFNB0ZARTestPayment:
         self.kore_id = f"KORE-TXN-0ZAR-DIXON-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
 
-        self.jwt_token = os.getenv("JWT_BEARER")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
         self.lick_key = os.getenv("JWT_SECRET", "")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 

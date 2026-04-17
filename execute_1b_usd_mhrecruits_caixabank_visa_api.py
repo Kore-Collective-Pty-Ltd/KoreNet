@@ -53,6 +53,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+results = {}
+
 try:
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -1960,7 +1962,7 @@ def transmit_to_korenet_api(
             )
 
     transmission_result = {
-        "status": result["status"],
+        "status": result.get("status", None),
         "transferId": transfer_id,
         "koreId": kore_id,
         "uetr": uetr,
@@ -2501,7 +2503,7 @@ def execute_treasury_transfer() -> Dict[str, Any]:
             "transmission": str(transmission_path),
             "comprehensivePdf": pdf_path,
         },
-        "status": transmission_result["status"],
+        "status": transmission_result.get("status", None),
         "postSettlementMonitoring": monitoring_config,
     }
 

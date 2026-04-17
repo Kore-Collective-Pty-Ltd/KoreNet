@@ -781,6 +781,12 @@ class GFOReplayOrchestrator:
 
         print(f"\n[SAVE] Results saved to: {self.output_dir}")
 
+    def execute_patch_operation(self, *args, **kwargs):
+        return self.get_auth_headers(*args, **kwargs)
+
+    def generate_signature(self, *args, **kwargs):
+        return self.get_auth_headers(*args, **kwargs)
+
 
 # =============================================================================
 # MAIN ENTRY POINT

@@ -30,6 +30,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+execution_results = []
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",

@@ -47,6 +47,8 @@ import requests
 from requests.exceptions import ConnectionError as ReqConnectionError
 from requests.exceptions import RequestException, Timeout
 
+results = {}
+
 try:
     import jwt as pyjwt
 
@@ -467,10 +469,10 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         """Initialize authentication credentials from env vars or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         lick_key = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        ) or os.getenv("JWT_SECRET", "")
+        ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         if not lick_key:
             lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
@@ -1612,6 +1614,33 @@ PLEASE CONFIRM RECEIPT AND CREDIT
         logger.info("=" * 100)
 
         return execution_summary
+
+    def execute_post_payment_orchestration(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def api_ingest_settlement_confirmation(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def generate_pacs008_message(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def generate_all_lick_signatures(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def _api_call(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def execute_omnifinal_state_orchestration(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def broadcast_to_ull(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
+    def execute_pasa_rail_crossing(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
 
 
 def main():

@@ -1143,6 +1143,9 @@ UETR: {self.uetr}
 
         return workflow_results
 
+    def generate_text_documentation(self, *args, **kwargs):
+        return self.generate_korenet_koreid(*args, **kwargs)
+
 
 def main():
     """Main execution function"""

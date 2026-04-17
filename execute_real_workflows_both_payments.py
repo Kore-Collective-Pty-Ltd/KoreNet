@@ -9,19 +9,22 @@ Authentication: Production JWT Bearer token
 Mode: PRODUCTION (no simulations)
 """
 
-import os
+import hashlib
+import hmac
 import json
+import os
 import time
 import uuid
-import hmac
-import hashlib
-import requests
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Dict, Any, List
+from datetime import datetime, timezone
+from typing import Any, Dict, List
+
+import requests
+
+results = {}
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 PAYMENTS = [

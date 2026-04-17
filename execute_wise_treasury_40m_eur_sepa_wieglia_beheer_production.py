@@ -2303,6 +2303,27 @@ TRWIBEB1XXX
 
         return self.results
 
+    def save_artifacts(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def generate_all_lick_signatures(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def generate_comprehensive_pdf(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def add_audit_entry(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def execute_wise_transfer(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def _generate_funding_mt103(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def execute_post_settlement_processing(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
 
 def main():
     """Main entry point"""

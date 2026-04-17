@@ -146,7 +146,7 @@ def create_vault_to_bank_request(payment: Dict[str, Any]) -> Dict[str, Any]:
         "bankAccountId": payment["account_number"],
         "amount": payment["amount"],
         "currency": payment["currency"],
-        "reference": payment["reference"],
+        "reference": payment.get("reference", None),
         "signers": ["settlement.executor@korenet.vip", "General Benjii", "BW Maiden"],
         "swiftCode": payment["swift_code"],
         "beneficiaryName": payment["beneficiary_name"],
@@ -257,7 +257,7 @@ def execute_all_payments() -> Dict[str, Any]:
         result = execute_payment(payment)
         results.append(result)
 
-        if result["status"] == "SUCCESS":
+        if result.get("status", None) == "SUCCESS":
             successful += 1
         else:
             failed += 1

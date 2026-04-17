@@ -120,7 +120,7 @@ def execute_10m_usd_drawdown():
             "beneficiaryAccount": drawdown_data["destinationAccount"],
             "swiftCode": drawdown_data["swiftCode"],
             "bankName": drawdown_data["destinationBank"],
-            "reference": drawdown_data["reference"],
+            "reference": drawdown_data.get("reference", None),
             "purpose": drawdown_data["purpose"],
         },
         "authorization": authorization,
@@ -271,7 +271,7 @@ def main():
 
         drawdown_result = execute_10m_usd_drawdown()
 
-        if drawdown_result["status"] == "SUCCESS":
+        if drawdown_result.get("status", None) == "SUCCESS":
             logger.info("=" * 80)
             doc_filename = generate_drawdown_documentation(drawdown_result)
 

@@ -6,17 +6,20 @@ To: FR7630006000011234567890189 (BNPAFRPP) - Beneficiary Name
 With comprehensive KIP documentation, SWIFT MT103, and full release workflow
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import time
 import uuid
-import json
-import hmac
-import hashlib
-import logging
-import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -432,7 +435,7 @@ def execute_pain001_transfer():
         )
         logger.info(f"   Signers: {', '.join(transfer_request['signers'])}")
 
-        if not os.getenv("KORENET_PROD_TOKEN"):
+        if not os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")):
             logger.warning(
                 "⚠️ KORENET_PROD_TOKEN not available, using server-side execution"
             )

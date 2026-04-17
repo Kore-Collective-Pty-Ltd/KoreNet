@@ -171,7 +171,7 @@ def execute_transfer_with_mtls(transfer_name, transfer_data, cert_files):
         "amount": transfer_data["amount"],
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "uetr": transfer_data["uetr"],
         "settlementMode": "T+0",
         "escrowEnabled": True,
@@ -316,7 +316,7 @@ def main():
     results = []
     for transfer in transfers:
         success = execute_transfer_with_mtls(
-            transfer["name"], transfer["data"], cert_files
+            transfer["name"], transfer.get("data", None), cert_files
         )
         results.append((transfer["name"], success))
         time.sleep(2)  # Brief pause between transfers

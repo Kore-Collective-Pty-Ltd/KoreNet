@@ -25,7 +25,7 @@ WISE_API_BASE = "https://api.transferwise.com"
 
 WISE_API_TOKEN = os.getenv("WISE_API", os.getenv("WISE_API_TOKEN"))
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "Infinitepowersystemsllc")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
 BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME")
 BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
 LICK_HMAC_KEY_B64 = os.getenv(
@@ -148,7 +148,7 @@ def execute_btc_transfer(payment):
     balance_result = exec_bitcoin_cli(["getbalance"])
     if balance_result["success"]:
         try:
-            balance = float(balance_result["data"])
+            balance = float(balance_result.get("data", None))
             print(f"💰 Wallet Balance: {balance} BTC")
             if balance < payment["amount"]:
                 print(
@@ -173,7 +173,7 @@ def execute_btc_transfer(payment):
     result = exec_bitcoin_cli(cmd_args)
 
     if result["success"]:
-        txid = result["data"]
+        txid = result.get("data", None)
         print(f"✅ BITCOIN TRANSACTION BROADCASTED!")
         print(f"   TXID: {txid}")
         print(f"   Explorer: https://mempool.space/tx/{txid}")
