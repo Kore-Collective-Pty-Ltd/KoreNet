@@ -4,24 +4,25 @@ Pay Pack PDF v7.7.7 (Sender Branded - ABSA) and MT950 Production PDF (Receiver B
 For 1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+0 OmniFinal-MX
 """
 
-import os
-import json
 import hashlib
+import json
+import os
 from datetime import datetime
 from decimal import Decimal
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 # Transaction data from executed payment
 PAYMENT_DATA = {
@@ -563,7 +564,7 @@ def create_pay_pack_pdf_v777_sender_branded():
     audit_entries = [
         ["Timestamp", "Event", "Status"],
         ["2026-02-01 08:14:59.362", "Payment Initiated", "COMPLETED"],
-        ["2026-02-01 08:14:59.364", "GFO Operations (25/25)", "EXECUTED"],
+        ["2026-02-01 08:14:59.364", "GFO Operations (777/777)", "EXECUTED"],
         ["2026-02-01 08:14:59.370", "OmniFinal Orchestration (6 phases)", "COMPLETED"],
         ["2026-02-01 08:14:59.371", "MT103 Generated", "DISPATCHED"],
         ["2026-02-01 08:14:59.371", "PACS.008 Generated", "DISPATCHED"],

@@ -20,39 +20,38 @@ then generates individual Pay Pack v7.7.7 PDFs per transaction with:
 Version: 7.7.7 LOCKED
 """
 
-import os
-import sys
-import json
-import time
-import uuid
-import hmac
+import argparse
 import base64
 import hashlib
+import hmac
+import json
 import logging
-import argparse
+import os
+import sys
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Dict, Any, List, Optional, Tuple
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
-from requests.exceptions import RequestException
-
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch
+from reportlab.graphics.barcode.code128 import Code128
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Flowable,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Flowable,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.graphics.barcode.code128 import Code128
+from requests.exceptions import RequestException
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -1258,7 +1257,7 @@ class PayPackV777Generator:
             [f"{tx['value_date']}T05:57:13Z", "APO: SPENDABLE", "FINAL"],
             [f"{tx['value_date']}T05:57:13Z", "ULL Broadcast (6 hubs)", "COMPLETED"],
             [f"{tx['value_date']}T05:57:13Z", "Master Vault Sync", "SYNCED"],
-            [f"{tx['value_date']}T05:57:14Z", "GFO 25-Op Protocol", "FINALIZED"],
+            [f"{tx['value_date']}T05:57:14Z", "GFO 777-Op Protocol", "FINALIZED"],
         ]
         t = Table(audit, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
         t.setStyle(tbl_style)

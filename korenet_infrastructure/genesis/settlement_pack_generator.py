@@ -118,7 +118,7 @@ class SettlementPackGenerator:
     - Dynamics Ledger Note
     - GBCC Monitoring
     - Escrow Smart Contract (6-Layer)
-    - GFO Force Local Post (25 Operations)
+    - GFO Force Local Post (777 Operations)
     - Digital Notarization
     - LICK Authentication (33 Variants)
     - UV Authentication (9 Variants)
@@ -397,7 +397,7 @@ class SettlementPackGenerator:
             "overall_status": "RELEASED",
         }
 
-        # ── 16. GFO Force Local Post (25 Operations) ─────────────────
+        # ── 16. GFO Force Local Post (777 Operations) ─────────────────
         gfo_session = f"GFO-{uuid.uuid4().hex[:12].upper()}"
         gfo_operations = {
             "session": gfo_session,

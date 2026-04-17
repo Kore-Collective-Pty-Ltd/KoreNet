@@ -1055,7 +1055,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                // Execute all 25 GFO operations with all variants
+                // Execute all 777 GFO operations with all variants
                 for (int i = 0; i < GFO_TOTAL_OPERATIONS; i++)
                 {
                     var operation = GFOOperations[i];

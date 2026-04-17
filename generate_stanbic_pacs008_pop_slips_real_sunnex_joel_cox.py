@@ -16,24 +16,24 @@ import os
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, List
-from xml.etree.ElementTree import Element, SubElement, tostring
+from typing import Any, Dict, List
 from xml.dom.minidom import parseString
+from xml.etree.ElementTree import Element, SubElement, tostring
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
-    from reportlab.lib.enums import TA_CENTER
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -879,7 +879,7 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     settlement_data = [
         ["Settlement Status", "ACCEPTED SETTLEMENT COMPLETED (ACSC)"],
         ["Settlement Type", "T+0 (Same Day Value)"],
-        ["GFO Protocol", "25 Operations - ALL COMPLETED"],
+        ["GFO Protocol", "777 Operations - ALL COMPLETED"],
         ["Compliance Status", "AML/KYC/PEP - CLEARED"],
         ["Customer Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
     ]

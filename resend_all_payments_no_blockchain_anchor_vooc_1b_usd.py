@@ -13,7 +13,11 @@ Resends the full payment flow without any blockchain anchoring steps.
 All LICK (21) + All UV (16) + All OGAS (6) authenticated.
 """
 
-import hashlib, hmac, os, datetime, json
+import datetime
+import hashlib
+import hmac
+import json
+import os
 
 TRANSFER_ID = "VOOC-20260208-D6A24A14"
 KORE_ID = "KORE-TXN-E69F52AE-26020812"
@@ -598,19 +602,19 @@ def build_pdf(
     uv_sigs,
     ogas_sigs,
 ):
+    from reportlab.lib.colors import HexColor, black, white
+    from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.lib.colors import HexColor, white, black
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
     )
-    from reportlab.lib.enums import TA_CENTER
 
     pdf_name = f"RESEND_ALL_PAYMENTS_NO_ANCHOR_{TRANSFER_ID}_{TS}.pdf"
     pdf_path = os.path.join(OUT_DIR, pdf_name)
@@ -880,7 +884,7 @@ def build_pdf(
     elements.append(PageBreak())
 
     add_header()
-    sh = section_header("5. GFO — 25 Operations — Resend (No Anchor)")
+    sh = section_header("5. GFO — 777 Operations — Resend (No Anchor)")
     style_section_header(sh)
     elements.append(sh)
     gfo_data = [

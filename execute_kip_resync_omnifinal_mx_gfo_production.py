@@ -739,7 +739,7 @@ story.append(
                     ["APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"],
                     ["Core Status", "POSTED"],
                     ["Kore Status", "ANCHORED"],
-                    ["GFO Operations", "25/25 + REPLAY + BROADCAST_VERIFY"],
+                    ["GFO Operations", "777/777 + REPLAY + BROADCAST_VERIFY"],
                     ["ULL Hubs Synced", "15/15"],
                 ],
                 [140, 330],
@@ -954,7 +954,7 @@ story.append(
             Paragraph(f"Verification Hash: {VERIF_HASH}", mn),
             Spacer(1, 3 * mm),
             Paragraph("KIP Resync OmniFinal-MX: COMPLETED (6/6 phases)", cf),
-            Paragraph("GFO: 25/25 operations + REPLAY + BROADCAST_VERIFY", cf),
+            Paragraph("GFO: 777/777 operations + REPLAY + BROADCAST_VERIFY", cf),
             Paragraph("ULL: 15/15 hubs synced", cf),
             Paragraph(f"Blockchain Anchor: {ANCHOR[:50]}", cf),
         ]

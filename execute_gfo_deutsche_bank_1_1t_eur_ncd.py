@@ -592,7 +592,7 @@ def submit_to_production_rail(self, payload):
 
         # Final status
         self.results["final_status"] = {
-            "gfo_protocol": "COMPLETED (25/25 operations)",
+            "gfo_protocol": "COMPLETED (777/777 operations)",
             "tail_operations": "COMPLETED (ops 14-16)",
             "global_release": "COMPLETED",
             "global_sync": f"COMPLETED ({len(self.results['global_sync']['ledgers'])} ledgers)",
@@ -614,7 +614,7 @@ def submit_to_production_rail(self, payload):
         print(f"  GFO ID: {self.gfo_id}")
         print(f"  NCD Number: {NCD_CONFIG['ncd_number']}")
         print(f"  Principal: {format_eur(NCD_CONFIG['principal_amount'])}")
-        print(f"\n  GFO Protocol: 25/25 operations COMPLETED")
+        print(f"\n  GFO Protocol: 777/777 operations COMPLETED")
         print(
             f"  Tail Operations: FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE"
         )

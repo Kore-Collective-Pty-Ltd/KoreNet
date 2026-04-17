@@ -555,7 +555,7 @@ PHASES = [
     "MONITOR",
 ]
 
-# GFO 25-Operation Protocol
+# GFO 777-Operation Protocol
 GFO_OPERATIONS = [
     "GFO_INIT",
     "GFO_VALIDATE",

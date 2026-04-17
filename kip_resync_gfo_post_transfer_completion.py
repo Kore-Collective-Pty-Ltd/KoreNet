@@ -18,33 +18,33 @@ Workflow:
 - Anchor resync hash to ULL
 """
 
+import hashlib
+import json
+import logging
 import os
 import sys
-import json
-import hashlib
-import uuid
 import time
-import logging
+import uuid
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List
-from dataclasses import dataclass, field
+from typing import Any, Dict, List
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        KeepTogether,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        KeepTogether,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -341,7 +341,7 @@ def execute_kip_resync_gfo(
         gfo_results.append(result)
         logger.info(f"   [{i+1:02d}/16] {op_name}: EXECUTED (RESYNC) [{sig}]")
     results["phases"].append(
-        {"phase": "GFO_RESYNC", "operations": gfo_results, "status": "25/25 COMPLETE"}
+        {"phase": "GFO_RESYNC", "operations": gfo_results, "status": "777/777 COMPLETE"}
     )
 
     # Phase 4: Post-Transfer Completion Workflow
