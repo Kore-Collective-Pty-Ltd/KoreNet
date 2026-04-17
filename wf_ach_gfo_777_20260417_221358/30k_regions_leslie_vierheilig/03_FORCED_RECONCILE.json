@@ -1,0 +1,62 @@
+{
+  "request_url": "https://api.korenet.cloud/api/v1/reconciliation/force-reconcile",
+  "status_code": 200,
+  "response_headers": {
+    "Date": "Fri, 17 Apr 2026 22:13:59 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  },
+  "response_body": {
+    "success": true,
+    "operationId": "FORCED_RECONCILE-20260417-7A77DA60",
+    "operation": "FORCED_RECONCILE",
+    "opNumber": 3,
+    "totalOps": 19,
+    "transactionId": "TXN-ACH-30K-REG-20260417004755",
+    "koreId": "KOREID-BRYAN-MAIDEN",
+    "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+    "amount": 30000.0,
+    "currency": "USD",
+    "sessionId": "GFO-777-20260417221358-369BD26D",
+    "lick": {
+      "authenticated": true,
+      "signature": "887e51bb7328b64aadd705eeed621283c2c44892201b09106310a8fe46610dce",
+      "timestamp": "1776464039",
+      "nonce": "NONCE-202604172213593451",
+      "algorithm": "HMAC-SHA256"
+    },
+    "ull": {
+      "broadcast": true,
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC"
+      ],
+      "delivered": 7
+    },
+    "isTailOperation": false,
+    "clsl": "ACTIVE",
+    "lcr": "ACTIVE",
+    "shade": "ACTIVE",
+    "operationResult": {
+      "reconciliationType": "FULL",
+      "sourceLedger": "KORE_PRIMARY",
+      "targetLedger": "BANK_NOSTRO",
+      "reconciled": true,
+      "discrepancies": 0
+    },
+    "status": "EXECUTED",
+    "executedAt": "2026-04-17T22:13:59.345083Z"
+  },
+  "elapsed_ms": 252,
+  "timestamp_utc": "2026-04-17T22:13:59Z",
+  "mtls_used": false,
+  "operation_number": 3,
+  "operation_name": "FORCED_RECONCILE"
+}
