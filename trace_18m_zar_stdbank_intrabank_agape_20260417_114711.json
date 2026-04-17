@@ -12,7 +12,7 @@
   "transaction": {
     "transaction_id": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
     "kore_id": "KORE-TXN-17042601/7E43E0DD-0F02",
-    "uetr": "b87ae61480a94920af86e46c32293fe6",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
     "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
     "msg_id": "PACS008-STDBANK-INTRA-20260417114535-2B8DE8E1",
     "amount": "18,000,000.00",
@@ -50,10 +50,10 @@
       "endpoint": "/v1/escrow/postpaymentreport",
       "data": {
         "success": true,
-        "uetr": "b87ae61480a94920af86e46c32293fe6",
+        "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
         "pid": "KORE-TXN-17042601/7E43E0DD-0F02",
         "generatedAt": "2026-04-17T11:47:12.024187Z",
-        "reportPath": "/reports/postpayment_b87ae61480a94920af86e46c32293fe6_20260417114712.pdf",
+        "reportPath": "/reports/postpayment_b87ae614-80a9-4920-af86-e46c32293fe6_20260417114712.pdf",
         "components": [
           "PACS008 Message",
           "MT103 Official Confirmation",
