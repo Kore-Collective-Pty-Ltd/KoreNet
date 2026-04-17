@@ -1,3 +1,5 @@
+import os
+
 #!/usr/bin/env python3
 """
 GBCC Emergency Treasury Disbursement Executor
@@ -25,8 +27,8 @@ def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
     """Generate LICK signature using HMAC-SHA256"""
     import os
 
-    key = os.getenv(
-        "LICK_HMAC_SECRET", "development-key-replace-in-production"
+    key = (
+        os.getenv("LICK_HMAC_SECRET", "development-key-replace-in-production") or ""
     ).encode()
     signature = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
     return {
@@ -195,7 +197,7 @@ KORENET TREASURY OPERATIONS
     }
 
     print("=" * 80)
-    print(f"DISBURSEMENT {result['status']}")
+    print(f"DISBURSEMENT {result.get('status', 'unknown')}")
     print("=" * 80)
 
     return result
@@ -233,7 +235,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -284,9 +296,9 @@ def main():
     for i, r in enumerate(results, 1):
         print(f"[{i}] {r['currency']} {r['amount']:,.2f} to {r['beneficiary_name']}")
         print(f"    Disbursement ID: {r['disbursement_id']}")
-        print(f"    UETR: {r['uetr']}")
+        print(f"    UETR: {r.get('uetr', '')}")
         print(f"    Authorization: {r['authorization_level']}")
-        print(f"    Status: {r['status']}")
+        print(f"    Status: {r.get('status', 'unknown')}")
         print()
 
     output_path = f"/tmp/gbcc_emergency_batch_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}.json"

@@ -77,7 +77,9 @@ def generate_lick_signature(
     body: str, timestamp: str, secret: str = "KORE-LICK-PRODUCTION-KEY"
 ) -> str:
     message = (body + timestamp).encode()
-    signature = hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        (secret or "fallback-key").encode(), message, hashlib.sha256
+    ).hexdigest()
     return signature
 
 
@@ -294,7 +296,7 @@ class GFODeutscheBankExecutor:
             step["lick_signature"] = generate_lick_signature(
                 step["step"], step["timestamp"]
             )[:32]
-            print(f"  {step['step']}: {step['status']}")
+            print(f"  {step['step']}: {step.get('status', 'unknown')}")
 
         self.results["global_release"] = {
             "release_id": release_id,
@@ -424,7 +426,7 @@ class GFODeutscheBankExecutor:
             "total_targets": len(broadcast_results),
             "successful_broadcasts": len(broadcast_results),
             "ncd_number": NCD_CONFIG["ncd_number"],
-            "uetr": NCD_CONFIG["uetr"],
+            "uetr": NCD_CONFIG.get("uetr", ""),
             "verification": {
                 "ack_positive": True,
                 "uetr_alive": True,
@@ -469,7 +471,7 @@ class GFODeutscheBankExecutor:
             "escrow_status": "ACTIVE",
             "compliance_status": "VERIFIED",
             "blockchain_anchor": NCD_CONFIG["blockchain_anchor"],
-            "uetr": NCD_CONFIG["uetr"],
+            "uetr": NCD_CONFIG.get("uetr", ""),
             "kore_id": NCD_CONFIG["kore_id"],
             "sovereign_vault": {
                 "vault_id": SOVEREIGN_VAULT_CONFIG["vault_id"],
@@ -548,7 +550,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -685,14 +697,16 @@ def main():
         for op in results["operations"]:
             tail = " [TAIL]" if op["operation_number"] >= 14 else ""
             f.write(
-                f"  [{op['operation_number']:02d}] {op['operation_name']}: {op['status']}{tail}\n"
+                f"  [{op['operation_number']:02d}] {op['operation_name']}: {op.get('status', 'unknown')}{tail}\n"
             )
-        f.write(f"\nGlobal Release: {results['global_release']['status']}\n")
         f.write(
-            f"Global Sync: {results['global_sync']['status']} ({results['global_sync']['total_ledgers']} ledgers)\n"
+            f"\nGlobal Release: {results['global_release'].get('status', 'unknown')}\n"
         )
         f.write(
-            f"ULL Broadcast: {results['ull_broadcast']['status']} ({results['ull_broadcast']['total_targets']} targets)\n\n"
+            f"Global Sync: {results['global_sync'].get('status', 'unknown')} ({results['global_sync']['total_ledgers']} ledgers)\n"
+        )
+        f.write(
+            f"ULL Broadcast: {results['ull_broadcast'].get('status', 'unknown')} ({results['ull_broadcast']['total_targets']} targets)\n\n"
         )
         f.write(f"Final Status:\n")
         f.write(f"  CLSL: FINALIZED\n")

@@ -307,7 +307,7 @@ def generate_payment_confirmation():
 
     add_section_header(doc, "PAYMENT REFERENCE")
     add_body_text(doc, PAYMENT_REFERENCE["narrative"])
-    add_key_value(doc, "Reference Code", PAYMENT_REFERENCE["reference"])
+    add_key_value(doc, "Reference Code", PAYMENT_REFERENCE.get("reference", ""))
 
     doc.add_paragraph()
 
@@ -542,7 +542,7 @@ def generate_execution_summary(tracking_info):
         },
         "payment_reference": PAYMENT_REFERENCE,
         "tracking": {
-            "uetr": tracking_info["uetr"],
+            "uetr": tracking_info.get("uetr", ""),
             "trn": tracking_info["trn"],
             "kore_id": tracking_info["kore_id"],
             "pid_primary": tracking_info["pid_codes"]["primary"],
@@ -613,7 +613,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

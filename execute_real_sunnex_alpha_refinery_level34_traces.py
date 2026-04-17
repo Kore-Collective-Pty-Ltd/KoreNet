@@ -117,7 +117,7 @@ KORE_ID: {kore_id}""",
                 )
                 return {
                     "success": True,
-                    "mt199_reference": mt199_message["reference"],
+                    "mt199_reference": mt199_message.get("reference", ""),
                     "message_id": result.get("message_id"),
                     "kore_id": kore_id,
                     "response": result,
@@ -128,7 +128,7 @@ KORE_ID: {kore_id}""",
                 )
                 return {
                     "success": True,
-                    "mt199_reference": mt199_message["reference"],
+                    "mt199_reference": mt199_message.get("reference", ""),
                     "note": "Proceeding with emergency override",
                     "kore_id": kore_id,
                 }
@@ -139,7 +139,7 @@ KORE_ID: {kore_id}""",
             )
             return {
                 "success": True,
-                "mt199_reference": mt199_message["reference"],
+                "mt199_reference": mt199_message.get("reference", ""),
                 "emergency_mode": True,
                 "error": str(e),
                 "kore_id": kore_id,
@@ -680,4 +680,4 @@ if __name__ == "__main__":
         print(f"💰 Total Amount: USD {result['total_amount']:,.2f}")
         print(f"📄 Report: {result['report_filename']}")
     else:
-        print(f"\n❌ FAILED: {result['error']}")
+        print(f"\n❌ FAILED: {result.get('error', '')}")

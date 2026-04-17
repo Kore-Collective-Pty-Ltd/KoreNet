@@ -74,7 +74,7 @@ def execute_fnb_payment_with_production_jwt():
     print(f"   Beneficiary: {payment_data['beneficiary_name']}")
     print(f"   Account: {payment_data['beneficiary_account']}")
     print(f"   Bank: {payment_data['bank']} ({payment_data['swift_code']})")
-    print(f"   Reference: {payment_data['reference']}")
+    print(f"   Reference: {payment_data.get('reference', '')}")
 
     headers = {
         "Content-Type": "application/json",

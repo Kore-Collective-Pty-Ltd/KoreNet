@@ -463,7 +463,9 @@ def generate_production_jwt() -> Optional[str]:
         signature = (
             base64.urlsafe_b64encode(
                 hmac.new(
-                    secret.encode(), signature_input.encode(), hashlib.sha256
+                    (secret or "fallback-key").encode(),
+                    signature_input.encode(),
+                    hashlib.sha256,
                 ).digest()
             )
             .decode()

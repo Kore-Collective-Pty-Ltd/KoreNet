@@ -381,7 +381,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1155,7 +1165,7 @@ def generate_comprehensive_pdf(
 
         detail_data = [
             ["KoreID", t["kore_id"]],
-            ["UETR", t["uetr"]],
+            ["UETR", t.get("uetr", "")],
             ["TRN", t["trn"]],
             ["Amount", f"ZAR {t['amount']:,.2f}"],
             [

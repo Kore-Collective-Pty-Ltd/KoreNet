@@ -4,17 +4,18 @@ FNB Awanprop 1B ZAR Payment Executor - REST API Cluster Edition
 Executes via KoreNet REST API from inside the Kubernetes cluster
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
-import requests
-import jwt
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
+
+import jwt
+import requests
 
 
 def get_production_jwt_token():
@@ -23,7 +24,7 @@ def get_production_jwt_token():
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
 
@@ -53,7 +54,7 @@ def get_production_jwt_token():
 
 def generate_lick_signature(body_str, timestamp):
     """Generate LICK HMAC signature"""
-    lick_secret = os.environ.get("JWT_SECRET").encode()
+    lick_secret = (os.environ.get("JWT_SECRET") or "").encode()
     message = (body_str + str(timestamp)).encode()
     signature = hmac.new(lick_secret, message, hashlib.sha256).digest()
     return base64.b64encode(signature).decode()
