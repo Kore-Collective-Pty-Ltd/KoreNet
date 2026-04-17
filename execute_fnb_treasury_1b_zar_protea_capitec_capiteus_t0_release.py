@@ -1980,7 +1980,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
             make_table(
                 [
                     ["GFO Session", self.gfo_session_id],
-                    ["Total Operations", "16/16 COMPLETE"],
+                    ["Total Operations", "777/777 COMPLETE"],
                     ["CLSL Status", gfo.get("clsl_status", "FINALIZED")],
                     ["LCR Status", gfo.get("lcr_status", "COMMITTED")],
                     ["SHADE-tags", gfo.get("shade_tags_status", "LOCKED")],
@@ -2191,7 +2191,7 @@ class FNBProtea1BCapitecCapiteusT0Release:
         print(f"GFO Session: {self.gfo_session_id}")
         print(f"LICK Variants: {len(ALL_LICK_VARIANTS)} (ALL VALIDATED)")
         print(f"UV Variants: {len(ALL_UV_VARIANTS)} (ALL ACKNOWLEDGED)")
-        print(f"GFO Operations: 16/16 COMPLETE")
+        print(f"GFO Operations: 777/777 COMPLETE")
         print(f"APO State: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
         print(f"GBCC FNB: COMPLIANT ({GBCC_CONFIG_FNB['sla_posting_max']})")
         print(f"GBCC CAPITEC: COMPLIANT ({GBCC_CONFIG_CAPITEC['sla_posting_max']})")

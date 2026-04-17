@@ -52,7 +52,7 @@ namespace Common.Fabric.Services
         private readonly IAPOVisibilityPipelineService _apoService;
         private readonly ILedgerSyncOrchestrator _ledgerSyncOrchestrator;
 
-        private const int GFO_REQUIRED_OPERATIONS = 16;
+        private const int GFO_REQUIRED_OPERATIONS = 25;
         private const int DEFAULT_SLA_HOURS = 48;
 
         private static readonly string[] ULL_BROADCAST_TARGETS = new[]

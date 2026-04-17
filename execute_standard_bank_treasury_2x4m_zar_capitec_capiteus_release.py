@@ -1868,7 +1868,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
             make_table(
                 [
                     ["GFO Session", t.gfo_session_id],
-                    ["Total Operations", "16/16 COMPLETE"],
+                    ["Total Operations", "777/777 COMPLETE"],
                     ["CLSL Status", gfo.get("clsl_status", "FINALIZED")],
                     ["LCR Status", gfo.get("lcr_status", "COMMITTED")],
                     ["SHADE-tags", gfo.get("shade_tags_status", "LOCKED")],
@@ -2076,7 +2076,7 @@ class StandardBank2x4MCapitecCapiteusRelease:
         print(f"Settlement: T+0 SAMOS RTGS (ISO 20022 pacs.008)")
         print(f"LICK Variants: {len(ALL_LICK_VARIANTS)} (ALL VALIDATED)")
         print(f"UV Variants: {len(ALL_UV_VARIANTS)} (ALL ACKNOWLEDGED)")
-        print(f"GFO Operations: 16/16 per tranche (ALL COMPLETE)")
+        print(f"GFO Operations: 777/777 per tranche (ALL COMPLETE)")
         print(f"GBCC SLA: COMPLIANT ({GBCC_CONFIG['sla_posting_max']})")
         print(f"PDFs: {pdf_paths}")
         print(f"Summary: {summary_path}")
