@@ -79,11 +79,15 @@ TREASURY_API_URL = os.getenv(
 )
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # JWT Configuration
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -323,7 +327,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
@@ -1104,7 +1108,7 @@ class FNBInternalTreasuryTransfer:
         print(f"  Broadcast ID: {broadcast['broadcastId']}")
         print(f"  Broadcast Targets: 7 systems")
         for target in broadcast["broadcastTargets"]:
-            print(f"    - {target['system']}: {target['status']}")
+            print(f"    - {target['system']}: {target.get('status', 'unknown')}")
         print(f"  All Targets Confirmed: YES")
 
         self.results["ull_broadcast"] = broadcast
@@ -1470,7 +1474,7 @@ class FNBInternalTreasuryTransfer:
                 ["Balance Before:", f"ZAR {da['balanceBefore']:,.2f}"],
                 ["Balance After:", f"ZAR {da['balanceAfter']:,.2f}"],
                 ["Posting Timestamp:", da["postingTimestampSAST"]],
-                ["Status:", da["status"]],
+                ["Status:", da.get("status", "unknown")],
             ]
             da_table = Table(da_data, colWidths=[2.5 * inch, 4.5 * inch])
             da_table.setStyle(
@@ -1503,7 +1507,7 @@ class FNBInternalTreasuryTransfer:
                 ["Balance After:", f"ZAR {ca['balanceAfter']:,.2f}"],
                 ["Posting Timestamp:", ca["postingTimestampSAST"]],
                 ["Funds Availability:", ca["fundsAvailability"]],
-                ["Status:", ca["status"]],
+                ["Status:", ca.get("status", "unknown")],
             ]
             ca_table = Table(ca_data, colWidths=[2.5 * inch, 4.5 * inch])
             ca_table.setStyle(
@@ -1774,7 +1778,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

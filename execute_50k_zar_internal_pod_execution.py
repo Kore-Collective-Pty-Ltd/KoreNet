@@ -54,7 +54,7 @@ def execute_internal_transfer():
     print(f"   Beneficiary: {payment_data['beneficiary_name']}")
     print(f"   Account: {payment_data['beneficiary_account']}")
     print(f"   Bank: {payment_data['bank']} ({payment_data['swift_code']})")
-    print(f"   Reference: {payment_data['reference']}")
+    print(f"   Reference: {payment_data.get('reference', '')}")
 
     print("\n🔍 Checking for internal transfer tools...")
 
@@ -250,7 +250,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

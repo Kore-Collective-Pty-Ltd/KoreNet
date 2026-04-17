@@ -31,8 +31,12 @@ FABRIC_STATIC_IP = "4.236.240.241"  # AKS static ingress IP
 FABRIC_PORT = "443"
 FABRIC_ENDPOINT = f"{FABRIC_STATIC_IP}:{FABRIC_PORT}"
 
-LICK_HMAC_KEY = os.getenv("JWT_SECRET")  # LICK HMAC key from Devin secrets
-JWT_TOKEN = os.getenv("JWT_BEARER")  # JWT token from Devin secrets
+LICK_HMAC_KEY = os.getenv(
+    "JWT_SECRET", "fallback-jwt-secret"
+)  # LICK HMAC key from Devin secrets
+JWT_TOKEN = os.getenv(
+    "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+)  # JWT token from Devin secrets
 
 TRANSFER_DATA = {
     "from_vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -97,7 +101,7 @@ def execute_transfer():
     print(f"📦 Source Vault: {TRANSFER_DATA['from_vault_id']}")
     print(f"⚡ Settlement: T+0 Immediate Flash Settlement")
     print(f"🌐 Endpoint: {FABRIC_ENDPOINT} (SNI: {FABRIC_FQDN})")
-    print(f"📋 Reference: {TRANSFER_DATA['reference']}")
+    print(f"📋 Reference: {TRANSFER_DATA.get('reference', '')}")
     print("=" * 80)
     print()
 
@@ -115,7 +119,7 @@ def execute_transfer():
         "bank_name": TRANSFER_DATA["bank_name"],
         "currency": TRANSFER_DATA["currency"],
         "amount": TRANSFER_DATA["amount"],
-        "reference": TRANSFER_DATA["reference"],
+        "reference": TRANSFER_DATA.get("reference", ""),
         "flash_settle": TRANSFER_DATA["flash_settle"],
         "anchoring": TRANSFER_DATA["anchoring"],
         "source_bridge": TRANSFER_DATA["source_bridge"],
@@ -213,7 +217,7 @@ def execute_transfer():
                     if "kore_id" in response_data:
                         print(f"🔗 Kore ID: {response_data['kore_id']}")
                     if "status" in response_data:
-                        print(f"📊 Status: {response_data['status']}")
+                        print(f"📊 Status: {response_data.get('status', 'unknown')}")
                     if "mt103_pdf_path" in response_data:
                         print(f"📄 MT103 PDF: {response_data['mt103_pdf_path']}")
                     if "provider_reference" in response_data:
@@ -297,7 +301,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

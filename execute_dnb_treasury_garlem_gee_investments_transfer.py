@@ -695,7 +695,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1090,7 +1100,7 @@ def submit_to_production_rail(self, payload):
         print(f"  Events Tracked: {len(gpi_tracker['tracker_events'])}")
         for event in gpi_tracker["tracker_events"]:
             print(
-                f"    - {event['event_type']}: {event['status']} at {event['timestamp']}"
+                f"    - {event['event_type']}: {event.get('status', 'unknown')} at {event['timestamp']}"
             )
 
         self.results["phases"].append(
@@ -1123,7 +1133,7 @@ def submit_to_production_rail(self, payload):
         self.results["swift_messages"]["credit_confirmation"] = credit_confirmation
 
         print(f"  Confirmation ID: {credit_confirmation['confirmation_id']}")
-        print(f"  Status: {credit_confirmation['status']}")
+        print(f"  Status: {credit_confirmation.get('status', 'unknown')}")
         print(f"  Beneficiary: {credit_confirmation['beneficiary']['name']}")
         print(f"  Account: {credit_confirmation['beneficiary']['account']}")
         print(f"  Amount: {credit_confirmation['amount']['formatted']}")
@@ -1430,7 +1440,7 @@ def submit_to_production_rail(self, payload):
         credit_conf = self.results["swift_messages"]["credit_confirmation"]
         credit_data = [
             ["Confirmation ID", credit_conf["confirmation_id"]],
-            ["Status", credit_conf["status"]],
+            ["Status", credit_conf.get("status", "unknown")],
             ["Originator", credit_conf["originator"]["name"]],
             ["Originator Account", credit_conf["originator"]["account"]],
             ["Beneficiary", credit_conf["beneficiary"]["name"]],
@@ -1688,7 +1698,7 @@ if __name__ == "__main__":
     print("EXECUTION SUMMARY")
     print("=" * 100)
     print(f"KoreID: {results.get('kore_id', None)}")
-    print(f"UETR: {results['uetr']}")
+    print(f"UETR: {results.get('uetr', '')}")
     print(f"Status: EXECUTED - SETTLED - GFO COMPLETE - CONFIRMED")
     print(f"Output: {OUTPUT_DIR}")
     print("=" * 100)

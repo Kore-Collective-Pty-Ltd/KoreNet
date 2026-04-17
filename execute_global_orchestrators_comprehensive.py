@@ -32,7 +32,7 @@ from typing import Any, Dict, List
 import requests
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -288,7 +288,9 @@ def generate_lick_signature(
     if not secret:
         secret = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
     message = f"{payload}{timestamp}{variant}"
-    return hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(
+        (secret or "fallback-key").encode(), message.encode(), hashlib.sha256
+    ).hexdigest()
 
 
 def generate_all_lick_signatures(payload: str, timestamp: int) -> Dict[str, str]:

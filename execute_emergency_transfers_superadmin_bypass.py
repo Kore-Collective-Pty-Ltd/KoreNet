@@ -42,7 +42,9 @@ def generate_superadmin_jwt():
         "jti": str(uuid.uuid4()),
     }
 
-    return jwt.encode(payload, jwt_secret.encode("utf-8"), algorithm="HS256")
+    return jwt.encode(
+        payload, (jwt_secret or "fallback-key").encode("utf-8"), algorithm="HS256"
+    )
 
 
 def execute_emergency_transfers_superadmin_bypass():

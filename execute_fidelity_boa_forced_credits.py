@@ -179,7 +179,7 @@ class ForcedCreditExecutor:
 
                 self.hmac_key_bytes = base64.b64decode(hmac_key)
             except:
-                self.hmac_key_bytes = hmac_key.encode("utf-8")
+                self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
         else:
             self.hmac_key_bytes = hashlib.sha256(b"KORENET_LICK_HMAC_SECRET").digest()
 
@@ -441,7 +441,7 @@ SOUTH AFRICA
 :57A:{transfer['swift_code']}
 :59:/{transfer['account_number']}
 {transfer['beneficiary_name']}
-:70:{transfer['reference']}
+:70:{transfer.get("reference", "")}
 {kore_id}
 :71A:SHA
 :72:/ACK/REQUEST ACKNOWLEDGMENT
@@ -695,7 +695,11 @@ SOUTH AFRICA
         monitoring_data = [["Check", "Status", "Verified"]]
         for check in monitoring_results:
             monitoring_data.append(
-                [check["check"], check["status"], "YES" if check["verified"] else "NO"]
+                [
+                    check["check"],
+                    check.get("status", "unknown"),
+                    "YES" if check["verified"] else "NO",
+                ]
             )
 
         monitoring_table = Table(monitoring_data, colWidths=[60 * mm, 50 * mm, 60 * mm])
@@ -922,7 +926,7 @@ SOUTH AFRICA
                             "amount": r["transfer"]["amount"],
                             "currency": r["transfer"]["currency"],
                             "kore_id": r["kore_id"],
-                            "uetr": r["uetr"],
+                            "uetr": r.get("uetr", ""),
                             "escrow_id": r["escrow"]["escrow_id"],
                             "transfer_id": r["execution_result"]["transfer_id"],
                             "settlement_id": r["execution_result"]["settlement_id"],
@@ -963,7 +967,7 @@ def main():
         print(f"\n{r['transfer']['name']}:")
         print(f"  Amount: {r['transfer']['currency']} {r['transfer']['amount']:,.2f}")
         print(f"  KoreID: {r['kore_id']}")
-        print(f"  UETR: {r['uetr']}")
+        print(f"  UETR: {r.get('uetr', '')}")
         print(f"  Status: CREDITED | T+0 Settlement")
     print("\n" + "=" * 80)
     print("BANK CONFIRMATION PDFs:")

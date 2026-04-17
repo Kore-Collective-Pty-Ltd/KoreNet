@@ -1,13 +1,13 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Server-side Execution Fallback for 500k GBP Vale-Wise Bridge Transfer
 Alternative execution method using server-side processing
 """
 
 import datetime
-from datetime import timezone
 import json
 import os
+from datetime import timezone
 
 import jwt
 import requests
