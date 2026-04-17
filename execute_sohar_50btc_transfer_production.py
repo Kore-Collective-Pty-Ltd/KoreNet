@@ -5,14 +5,15 @@ Transfers 50 BTC from SOHAR-BANK-BTC-RESERVE to bc1q6d32l7349hmznmz9kvw7nfr9js4u
 Includes T+0 settlement, complete release workflow, and comprehensive documentation
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
-import requests
-from datetime import datetime, timezone
 import time
-import hashlib
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 FROM_VAULT_ID = "SOHAR-BANK-BTC-RESERVE"
@@ -23,7 +24,7 @@ KORE_ID = f"KORE-SOHAR-50BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S'
 
 def get_bearer_token():
     """Get production bearer token from environment"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         print("ERROR: KORENET_PROD_TOKEN environment variable not set")
         sys.exit(1)
@@ -46,7 +47,7 @@ def make_api_request(method, endpoint, data=None, description="API request"):
     print(f"Making {method} request: {description}")
     print(f"URL: {url}")
     if data:
-        print(f"Payload: {json.dumps(data, indent=2)}")
+        print(f"Payload: {json.dumps(data, indent=2, default=str)}")
     print(f"{'='*80}\n")
 
     try:
@@ -63,7 +64,7 @@ def make_api_request(method, endpoint, data=None, description="API request"):
 
         try:
             response_data = response.json()
-            print(f"Response: {json.dumps(response_data, indent=2)}")
+            print(f"Response: {json.dumps(response_data, indent=2, default=str)}")
         except:
             print(f"Response Text: {response.text}")
             response_data = {"raw_response": response.text}
@@ -260,7 +261,7 @@ def save_results(results):
     }
 
     with open(filename, "w") as f:
-        json.dump(output, f, indent=2)
+        json.dump(output, f, indent=2, default=str)
 
     print(f"\n{'='*80}")
     print(f"Results saved to: {filename}")

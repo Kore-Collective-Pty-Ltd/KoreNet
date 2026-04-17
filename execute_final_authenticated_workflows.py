@@ -15,7 +15,7 @@ import requests
 
 API_BASE = "https://api.korenet.cloud"
 
-JWT_SECRET = os.environ.get("JWT_SECRET")
+JWT_SECRET = os.environ.get("JWT_SECRET", "")
 if not JWT_SECRET:
     raise RuntimeError(
         "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required. "
