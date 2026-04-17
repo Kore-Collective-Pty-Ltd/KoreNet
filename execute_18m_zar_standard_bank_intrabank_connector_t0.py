@@ -35,6 +35,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sys
 import time
 import uuid
@@ -576,6 +577,12 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, str]]:
     return acks
 
 
+# RFC 4122 v4 UUID regex (used for UETR validation)
+_UUID_V4_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
+
 # =============================================================================
 # UETR PERPETUAL SYNC — broadcast UETR to all subsystems so it stays consistent
 # =============================================================================
@@ -595,13 +602,7 @@ def uetr_perpetual_sync(uetr: str) -> Dict[str, Any]:
 
     Returns a dict mapping each subsystem to its sync status.
     """
-    import re
-
-    uuid_re = re.compile(
-        r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-        re.IGNORECASE,
-    )
-    if not uuid_re.match(uetr):
+    if not _UUID_V4_RE.match(uetr):
         raise ValueError(
             f"UETR is not a valid RFC 4122 v4 UUID: {uetr!r}  "
             "Expected format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx (36 chars with dashes)"
@@ -663,13 +664,7 @@ def search_uetr(uetr: str) -> Dict[str, Any]:
     system, and whether the value is consistent (same RFC 4122 v4 UUID
     with dashes everywhere).
     """
-    import re
-
-    uuid_re = re.compile(
-        r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-        re.IGNORECASE,
-    )
-    if not uuid_re.match(uetr):
+    if not _UUID_V4_RE.match(uetr):
         raise ValueError(
             f"UETR is not a valid RFC 4122 v4 UUID: {uetr!r}  "
             "Expected format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx (36 chars with dashes)"
@@ -707,9 +702,7 @@ def search_uetr(uetr: str) -> Dict[str, Any]:
         found = False
         returned_uetr = None
         if isinstance(resp, dict):
-            found = resp.get("found", False) or resp.get("status") not in (
-                "ENDPOINT_UNAVAILABLE", None
-            )
+            found = bool(resp.get("found", False))
             returned_uetr = resp.get("uetr", resp.get("data", {}).get("uetr") if isinstance(resp.get("data"), dict) else None)
         consistent = returned_uetr == uetr if returned_uetr else None
         if found:
@@ -1841,8 +1834,10 @@ def main() -> None:
     print(f"  UV Acks          : {len(uv_acks)} variants")
     print(f"  Bank Documents   : {len(bank_documents)} retrieved")
     print(f"  Saved Files      : {len(saved_files)}")
+    uetr_pre_summary = uetr_search_pre.get("_summary", {})
     uetr_post_summary = uetr_search_post.get("_summary", {})
     print(f"  UETR Sync        : {uetr_sync_result.get('_summary', {}).get('synced', 0)}/{uetr_sync_result.get('_summary', {}).get('total', 0)} subsystems")
+    print(f"  UETR Search Pre  : {uetr_pre_summary.get('found_in', 0)}/{uetr_pre_summary.get('total_searched', 0)} found, consistent={uetr_pre_summary.get('all_consistent', 'N/A')}")
     print(f"  UETR Search Post : {uetr_post_summary.get('found_in', 0)}/{uetr_post_summary.get('total_searched', 0)} found, consistent={uetr_post_summary.get('all_consistent', 'N/A')}")
     print(f"  Pay Pack         : {Path(pay_pack_path).name}")
     print(f"  Summary          : {Path(summary_path).name}")
