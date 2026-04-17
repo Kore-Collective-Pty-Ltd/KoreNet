@@ -720,9 +720,6 @@ class PostSettlementArchivalWorkflowDemo:
 
         return workflow_results
 
-    def execute_api_call(self, *args, **kwargs):
-        return self.submit_to_production_rail(*args, **kwargs)
-
 
 def main():
     """Main execution function for post-settlement archival workflow"""
