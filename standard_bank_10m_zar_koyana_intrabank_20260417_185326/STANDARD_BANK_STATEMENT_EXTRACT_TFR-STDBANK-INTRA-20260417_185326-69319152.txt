@@ -14,7 +14,7 @@ DATE       | REF                  | DESCRIPTION                      | CREDIT
 17/04/2026 | KC-STDBANK-ZAR-INTRA | INTRABANK TRANSFER - ZAR         | ZAR 10,000,000.00
            |                      | FROM: Kore Collective Pty Ltd
            |                      | REF: Intrabank treasury transfer to HIS 
-           |                      | UETR: 293ce3f26f434cb3b92200e89708dc75
+           |                      | UETR: af251c3e776d4ad7981a4092289347c8
            |                      | STATUS: POSTED - SPENDABLE
            |                      | RAIL: INTRABANK (Standard Bank Internal)
 
