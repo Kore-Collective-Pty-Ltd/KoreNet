@@ -216,7 +216,7 @@ def _canonicalize(body: str) -> str:
 
 def _lick_sign(body: str, ts: str, key_b64: str) -> str:
     try:
-        key_bytes = base64.b64decode(key_b64, validate=False)
+        key_bytes = base64.b64decode(key_b64, validate=True)
     except Exception:
         key_bytes = key_b64.encode()
     canonical = _canonicalize(body)
@@ -262,7 +262,7 @@ class KoreNetClient:
         self.lick_key = _load_secret(LICK_KEY_PATH)
         self.mtls = _mtls()
         self.session_id = (
-            f"GFO-777-FULL-{_dt.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-"
+            f"GFO-777-FULL-{_dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d%H%M%S')}-"
             f"{uuid.uuid4().hex[:8].upper()}"
         )
         # Persistent HTTP session for keep-alive (important for 777 calls/txn).
@@ -566,7 +566,7 @@ def _generate_pay_pack(
 
     slug = txn["slug"]
     tid = txn["transactionId"]
-    ts = _dt.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_path = out_dir / f"PAY_PACK_V777_FULL_{slug.upper()}_{tid}_{ts}.pdf"
 
     WF_RED = colors.HexColor("#D4001A")
@@ -787,7 +787,7 @@ def _box(rows: List[List[str]], header_color) -> Any:
 
 
 def main() -> int:
-    ts = _dt.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
     root = pathlib.Path(f"wf_ach_gfo_777_full_{ts}")
     root.mkdir(parents=True, exist_ok=True)
 
