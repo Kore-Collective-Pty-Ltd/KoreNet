@@ -1107,7 +1107,7 @@ def generate_payment_txt(
 def main() -> None:
     """Generate all Standard Bank of South Africa Limited payment documents and package into ZIP."""
     print("=" * 100)
-    print("STD_BANK OFFICIAL PAYMENT DOCUMENTS - BRANDED & STAMPED TXT + ZIP")
+    print("STANDARD BANK OFFICIAL PAYMENT DOCUMENTS - BRANDED & STAMPED TXT + ZIP")
     print(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 100)
     print()
@@ -1126,7 +1126,9 @@ def main() -> None:
 
     # ===== PHASE 1: Generate TXT documents =====
     print("=" * 100)
-    print("PHASE 1: GENERATING BRANDED & STAMPED OFFICIAL STD_BANK PAYMENT DOCUMENTS")
+    print(
+        "PHASE 1: GENERATING BRANDED & STAMPED OFFICIAL STANDARD BANK PAYMENT DOCUMENTS"
+    )
     print("=" * 100)
     print()
 
@@ -1167,7 +1169,9 @@ def main() -> None:
     summary_lines: List[str] = []
     summary_lines.append("=" * 100)
     summary_lines.append(f"{'STANDARD BANK OF SOUTH AFRICA':^100}")
-    summary_lines.append(f"{'OFFICIAL PAYMENT SUMMARY - ALL STD_BANK PAYMENTS':^100}")
+    summary_lines.append(
+        f"{'OFFICIAL PAYMENT SUMMARY - ALL STANDARD BANK PAYMENTS':^100}"
+    )
     summary_lines.append(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
     summary_lines.append("=" * 100)
     summary_lines.append("")
