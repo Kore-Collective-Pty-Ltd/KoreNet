@@ -1,0 +1,39 @@
+==============================================================================
+CREDIT NOTIFICATION - INTRABANK BOOK TRANSFER
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+BIC: SBZAZAJJXXX
+DATE: 17/04/2026  TIME: 21:59:51 UTC
+RAIL: INTRABANK (Treasury Book Transfer)
+
+NOTIFICATION DETAILS
+------------------------------------------------------------------------------
+Notification Type    : INTRABANK CREDIT NOTIFICATION
+Transfer Reference   : KC-STDBANK-ZAR-INTRA-2026-04-17-069E97
+Transfer ID          : TFR-STDBANK-INTRA-20260417_215951-03925651
+UETR                 : 827eb213-fc00-4e46-9e26-9eb52e6001ed
+KoreID               : KORE-TXN-17042601/724AB9AC-7CC0
+
+CREDIT DETAILS
+------------------------------------------------------------------------------
+Account Credited     : 070319634
+Account Name         : AGAPE
+Amount               : ZAR 18,000,000.00
+Currency             : ZAR
+Value Date           : 2026-04-17
+Credit Status        : POSTED - SPENDABLE
+Transfer Method      : INTRABANK BOOK TRANSFER
+Clearing             : INTERNAL (no external clearing)
+
+SOURCE
+------------------------------------------------------------------------------
+Account Holder       : Kore Collective Pty Ltd
+Account Number       : 05100727463
+Bank                 : Standard Bank of South Africa Limited
+BIC                  : SBZAZAJJXXX
+
+This credit notification confirms the credit of the above amount to the
+beneficiary account via Standard Bank internal intrabank treasury rails.
+Funds are immediately available (T+0 settlement).
+==============================================================================
