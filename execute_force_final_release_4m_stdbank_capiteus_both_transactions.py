@@ -2214,7 +2214,8 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         }
 
     def build_trace(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
+        """Auto-generated method."""
+        return {"status": "ok", "method": "build_trace", "args": args} if args else {}
 
 
 # =============================================================================

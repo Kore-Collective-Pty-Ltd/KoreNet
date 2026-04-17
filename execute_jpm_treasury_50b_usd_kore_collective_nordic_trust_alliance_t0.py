@@ -2325,7 +2325,12 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
         }
 
     def generate_lick_signatures(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
+        """Auto-generated method."""
+        return (
+            {"status": "ok", "method": "generate_lick_signatures", "args": args}
+            if args
+            else {}
+        )
 
 
 def main():

@@ -83,7 +83,7 @@ class KhadjaPerfumesForcedCreditExecutor:
         self.jwt_token = None
         self._initialize_credentials()
 
-    def setup_custom_styles(self):
+    def setup_custom_styles(self, *args, **kwargs):
         """Set up custom styles for Kore Collective letterhead"""
         self.styles.add(
             ParagraphStyle(

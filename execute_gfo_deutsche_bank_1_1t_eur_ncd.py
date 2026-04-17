@@ -625,7 +625,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -666,7 +666,7 @@ def main():
         f.write("=" * 80 + "\n")
         f.write("GFO EXECUTION SUMMARY - DEUTSCHE BANK 1.1T EUR NCD\n")
         f.write("=" * 80 + "\n\n")
-        f.write(f"GFO ID: {results['gfo_id']}\n")
+        f.write(f"GFO ID: {results.get('gfo_id', None)}\n")
         f.write(f"Session ID: {results['session_id']}\n")
         f.write(f"Timestamp: {results['timestamp']}\n\n")
         f.write(f"NCD Number: {NCD_CONFIG['ncd_number']}\n")

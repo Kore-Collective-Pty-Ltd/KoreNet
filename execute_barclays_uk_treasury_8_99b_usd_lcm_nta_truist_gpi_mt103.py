@@ -215,7 +215,7 @@ class BarclaysUKLCMNTATruistGPIMT103Settlement:
 
         self._initialize_credentials()
 
-    def _initialize_credentials(self):
+    def _initialize_credentials(self, *args, **kwargs):
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
 

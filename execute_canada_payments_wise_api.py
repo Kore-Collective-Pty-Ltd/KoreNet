@@ -87,7 +87,7 @@ class CanadaPaymentsWiseWorkflow:
             },
         ]
 
-    def generate_kore_id(self) -> str:
+    def generate_kore_id(self, *args, **kwargs) -> str:
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
     def generate_uetr(self) -> str:

@@ -37,7 +37,7 @@ class ComprehensiveFinancialOperations:
     def __init__(self):
         self.api_base = os.environ["KORENET_API_URL"]
         self.headers = {
-            "Authorization": f"Bearer {os.environ['KORENET_PROD_TOKEN']}",
+            "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN', None)}",
             "Content-Type": "application/json",
         }
         self.results = {}

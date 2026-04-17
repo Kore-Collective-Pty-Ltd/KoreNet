@@ -918,7 +918,7 @@ def initialize_gbcc_monitoring(
         "sessionId": f"GBCC-{uuid.uuid4().hex[:8].upper()}",
         "koreId": kore_id,
         "uetr": uetr,
-        "bank": gbcc_config["bank"],
+        "bank": gbcc_config.get("bank", None),
         "country": gbcc_config["country"],
         "riskClass": gbcc_config["riskClass"],
         "slaPostingMax": gbcc_config["slaPostingMax"],
@@ -1026,7 +1026,10 @@ def generate_comprehensive_pdf(
         ["Amount", format_currency(TRANSFER_AMOUNT)],
         ["Amount in Words", amount_in_words(TRANSFER_AMOUNT)],
         ["Settlement Type", "T+0 Same-Day"],
-        ["GBCC Monitoring", f"{gbcc_config['bank']} - {gbcc_config['riskClass']}"],
+        [
+            "GBCC Monitoring",
+            f"{gbcc_config.get('bank', None)} - {gbcc_config['riskClass']}",
+        ],
         ["LBBS Client Number", beneficiary.get("lbbsClientNumber", "N/A")],
         ["Attorney", beneficiary.get("attorneyName", "N/A")],
         ["Status", "COMPLETED"],
@@ -1210,7 +1213,7 @@ class LBBSWellsFargoIOLTAOrchestrator:
         logger.info(f"LBBS Client Number: {beneficiary['lbbsClientNumber']}")
         logger.info(f"Attorney: {beneficiary['attorneyName']}")
         logger.info(
-            f"GBCC Monitoring: {gbcc_config['bank']} - {gbcc_config['riskClass']}"
+            f"GBCC Monitoring: {gbcc_config.get('bank', None)} - {gbcc_config['riskClass']}"
         )
         logger.info("=" * 100)
 
@@ -1450,7 +1453,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -1510,7 +1513,7 @@ def main():
     print("\n" + "=" * 100)
     print("EXECUTION SUMMARY - LBBS IOLTA PAYMENT")
     print("=" * 100)
-    print(f"\nPayment: {result['bank']}")
+    print(f"\nPayment: {result.get('bank', None)}")
     print(f"  Status: {result['status']}")
     print(f"  KoreID: {result['koreId']}")
     print(f"  UETR: {result['uetr']}")

@@ -140,7 +140,9 @@ class EscrowSettlementOrchestrator:
             value_date="T+0",
         )
 
-    def fetch_azure_secrets(self) -> Tuple[Optional[str], Optional[str]]:
+    def fetch_azure_secrets(
+        self, *args, **kwargs
+    ) -> Tuple[Optional[str], Optional[str]]:
         """Fetch JWT and LICK secrets from Azure Key Vault for production authentication"""
         logger.info("🔐 Fetching production secrets from Azure Key Vault...")
 

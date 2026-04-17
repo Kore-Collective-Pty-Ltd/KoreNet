@@ -121,7 +121,7 @@ class GlobalVaultSyncAndPairingRelease:
             "overall_status": "IN_PROGRESS",
         }
 
-    def setup_authentication(self) -> bool:
+    def setup_authentication(self, *args, **kwargs) -> bool:
         """Setup authentication using Azure Key Vault and environment variables"""
         try:
             logger.info("Setting up authentication...")

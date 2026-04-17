@@ -206,7 +206,7 @@ class ComprehensiveLICKWorkflow:
             "transfers": [],
         }
 
-    def initialize_lick_authentication(self) -> bool:
+    def initialize_lick_authentication(self, *args, **kwargs) -> bool:
         """Initialize LICK authentication"""
         print(f"🔐 Initializing LICK authentication...")
 

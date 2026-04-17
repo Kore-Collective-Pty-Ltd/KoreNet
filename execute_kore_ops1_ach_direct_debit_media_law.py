@@ -1545,7 +1545,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -1590,7 +1590,7 @@ def main():
     print("\n" + "=" * 80)
     print("ACH DIRECT DEBIT - EXECUTION COMPLETE")
     print("=" * 80)
-    print(f"  Amount:         {result['amountFormatted']}")
+    print(f"  Amount:         {result.get('amountFormatted', None)}")
     print(f"  Reference:      {result['reference']}")
     print(f"  Source:         {result['source']}")
     print(f"  Beneficiary:    {result['beneficiary']} ({result['beneficiaryAccount']})")

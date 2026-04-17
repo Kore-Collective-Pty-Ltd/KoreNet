@@ -237,7 +237,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
         logger.info(f"GFO Operations: 16 (including 3 mandatory tail operations)")
         logger.info("=" * 100)
 
-    def generate_kore_id(self) -> str:
+    def generate_kore_id(self, *args, **kwargs) -> str:
         """Generate KoreID following the specification pattern"""
         timestamp = dt.now(timezone.utc).strftime("%d%m%y%S")
         random_part = uuid.uuid4().hex[:8].upper()
