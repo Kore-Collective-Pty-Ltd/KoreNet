@@ -300,6 +300,31 @@ class KoreNetClient:
             h["x-quantum-handshake-id"] = quantum_handshake_id
         return h
 
+    def _headers_get(self) -> Dict[str, str]:
+        """Lightweight headers for GET requests — no Content-Type, no
+        idempotency_key (GETs are inherently idempotent). LICK signature
+        over an empty body is included so x-lick-verified is emitted if
+        the server chooses to verify."""
+        ts = str(int(time.time()))
+        sig = _lick_sign("", ts, self.lick_key)
+        return {
+            "Authorization": f"Bearer {self.jwt}",
+            "x-lick-ts": ts,
+            "x-lick-sig": sig,
+            "x-lick-signer": "bryan-maiden",
+            "x-sentinel-trace": str(uuid.uuid4()),
+            "x-krpt-route": "gfo-777-full-wf-ach",
+            "x-superadmin-override": "true",
+            "x-sovereign-authority": "true",
+            "x-quantum-handshake": "true",
+            "x-omnivision": "true",
+            "x-uv-variant": "omniversal",
+            "audit_tags": (
+                f"org=KORE,env=prod,team=payments,"
+                f"operation=gfo-777-full-wf-ach,session={self.session_id}"
+            ),
+        }
+
     def post(
         self,
         url: str,
@@ -356,6 +381,65 @@ class KoreNetClient:
                 f"{resp.text[:500]}"
             )
         return record
+
+    def get(
+        self,
+        url: str,
+        *,
+        timeout: int = 15,
+    ) -> Dict[str, Any]:
+        """Authenticated GET for UETR/tracker lookups. JWT + mTLS; LICK not
+        required by server for these read-only endpoints, but we include a
+        benign empty-body LICK signature so `x-lick-verified` is emitted if
+        the server chooses to verify.
+        """
+        headers = self._headers_get()
+        started = time.time()
+        try:
+            resp = self.http.get(
+                url,
+                headers=headers,
+                cert=self.mtls,
+                timeout=timeout,
+            )
+        except (requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout) as exc:
+            return {
+                "request_url": url,
+                "status_code": 0,
+                "response_headers": {},
+                "response_body": {"_error": str(exc)},
+                "elapsed_ms": int((time.time() - started) * 1000),
+                "timestamp_utc": _now_iso(),
+                "mtls_used": self.mtls is not None,
+            }
+        elapsed_ms = int((time.time() - started) * 1000)
+        try:
+            data = resp.json() if resp.text else {}
+        except Exception:
+            data = {"_raw": resp.text}
+        return {
+            "request_url": url,
+            "status_code": resp.status_code,
+            "response_headers": {
+                k: v
+                for k, v in resp.headers.items()
+                if k.lower()
+                in (
+                    "content-type",
+                    "date",
+                    "server",
+                    "x-sentinel-trace",
+                    "x-request-id",
+                    "x-lick-verified",
+                    "x-gfo-operation-id",
+                )
+            },
+            "response_body": data,
+            "elapsed_ms": elapsed_ms,
+            "timestamp_utc": _now_iso(),
+            "mtls_used": self.mtls is not None,
+        }
 
 
 # ---------------------------------------------------------------------------
@@ -508,18 +592,71 @@ def _run_gfo_777_for_txn(
                     flush=True,
                 )
 
-    # Best-effort UETR tracker post-finalize.
-    uetr_tracker_url = f"{API_V1}/uetr/search/{txn['uetr']}"
-    try:
-        body = {"uetr": txn["uetr"], "transactionId": txn["transactionId"]}
-        rec = client.post(uetr_tracker_url, body)
-        (out_dir / "99_UETR_TRACKER.json").write_text(
-            json.dumps(rec, indent=2, default=str)
+    # UETR tracker post-finalize — the canonical "is this UETR searchable /
+    # trackable / visible to the receiver bank?" check. We hit every UETR
+    # lookup endpoint that IS mounted on api.korenet.cloud (the old
+    # `/api/v1/uetr/search/{uetr}` path is a Python FastAPI router from
+    # `korenet_infrastructure/api/uetr_search_router.py` that is NOT deployed
+    # on the .NET KoreNet.API gateway, so it always 404s — confirmed via
+    # probing). We fail-closed if the primary searchable endpoint does not
+    # return 200 + `receiverVisibility.searchableByUetr=true`.
+    uetr = txn["uetr"]
+    tracker_urls: List[Tuple[str, str]] = [
+        (
+            "payments_search_uetr",
+            f"{API_BASE}/api/payments/search/uetr/{uetr}",
+        ),  # primary: searchableByUetr
+        (
+            "dashboard_search",
+            f"{API_BASE}/api/dashboard/search-by-uetr/{uetr}",
+        ),  # deep trace
+        (
+            "railsync_tracker",
+            f"{API_V1}/railsync/uetr/{uetr}/tracker",
+        ),  # SWIFT GPI tracker
+        (
+            "railsync_uv_status",
+            f"{API_V1}/railsync/uv/uetr/{uetr}/status",
+        ),  # UV visibility (may be UETR_NOT_FOUND)
+    ]
+    tracker_results: Dict[str, Any] = {}
+    searchable = False
+    for label, tracker_url in tracker_urls:
+        rec = client.get(tracker_url)
+        tracker_results[label] = rec
+        if label == "payments_search_uetr":
+            body = rec.get("response_body", {}) or {}
+            rv = body.get("receiverVisibility") or {}
+            ps = body.get("paymentStatus") or {}
+            searchable = (
+                rec.get("status_code") == 200
+                and bool(body.get("found"))
+                and bool(rv.get("searchableByUetr"))
+                and bool(rv.get("visibleToReceiverBank"))
+                and bool(rv.get("permanentlyAvailable"))
+                and bool(ps.get("customerVisible"))
+                and bool(ps.get("fundsAvailable"))
+            )
+
+    uetr_status = {
+        "searchable": searchable,
+        "primary": tracker_results["payments_search_uetr"].get("response_body"),
+        "allLookups": tracker_results,
+    }
+    (out_dir / "99_UETR_TRACKER.json").write_text(
+        json.dumps(tracker_results, indent=2, default=str)
+    )
+    if not searchable:
+        # Write fail-closed marker AND raise so zips / PDFs are not built
+        # against an unsearchable UETR.
+        (out_dir / "DELIVERY_FAILED_UETR_NOT_SEARCHABLE.txt").write_text(
+            json.dumps(uetr_status, indent=2, default=str)
         )
-        uetr_status = rec["response_body"]
-    except FailClosed as e:
-        uetr_status = {"searchable": False, "error": str(e)}
-        (out_dir / "99_UETR_TRACKER.txt").write_text(str(e))
+        raise FailClosed(
+            f"FAIL-CLOSED — UETR {uetr} did not come back searchable from "
+            f"{tracker_urls[0][1]} after all 777 GFO ops. Primary response: "
+            f"{json.dumps(uetr_status['primary'], default=str)[:800]}"
+        )
 
     summary = {
         "transactionId": txn["transactionId"],
