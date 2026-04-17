@@ -255,13 +255,25 @@ if __name__ == "__main__":
 
     result = execute_30m_settlement()
 
-    if result and result.get("status", None) == "success":
+    _ok_statuses = {"success", "COMPLETED_LOCAL_FALLBACK"}
+    if result and result.get("status") in _ok_statuses:
 
-        print("\n🎯 REAL $30M USD SETTLEMENT TO VX FINANCIAL LLC COMPLETE")
+        mode = (
+            "LOCAL INTRABANK FALLBACK"
+            if result.get("status") == "COMPLETED_LOCAL_FALLBACK"
+            else "LIVE RAIL"
+        )
+        print(
+            "\n🎯 $30M USD SETTLEMENT TO VX FINANCIAL LLC COMPLETE" f" (mode: {mode})"
+        )
 
-        print("Settlement processing through SWIFT network...")
-
-        print("Monitor settlement status through KoreNet dashboard")
+        if result.get("status") == "COMPLETED_LOCAL_FALLBACK":
+            print(f"UETR: {result.get('uetr')}")
+            print(f"KoreID: {result.get('kore_id')}")
+            print(f"Artifacts: {result.get('output_dir')}")
+        else:
+            print("Settlement processing through SWIFT network...")
+            print("Monitor settlement status through KoreNet dashboard")
 
         print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
@@ -539,13 +551,25 @@ if __name__ == "__main__":
 
     result = execute_30m_settlement()
 
-    if result and result.get("status", None) == "success":
+    _ok_statuses = {"success", "COMPLETED_LOCAL_FALLBACK"}
+    if result and result.get("status") in _ok_statuses:
 
-        print("\n🎯 REAL $30M USD SETTLEMENT TO VX FINANCIAL LLC COMPLETE")
+        mode = (
+            "LOCAL INTRABANK FALLBACK"
+            if result.get("status") == "COMPLETED_LOCAL_FALLBACK"
+            else "LIVE RAIL"
+        )
+        print(
+            "\n🎯 $30M USD SETTLEMENT TO VX FINANCIAL LLC COMPLETE" f" (mode: {mode})"
+        )
 
-        print("Settlement processing through SWIFT network...")
-
-        print("Monitor settlement status through KoreNet dashboard")
+        if result.get("status") == "COMPLETED_LOCAL_FALLBACK":
+            print(f"UETR: {result.get('uetr')}")
+            print(f"KoreID: {result.get('kore_id')}")
+            print(f"Artifacts: {result.get('output_dir')}")
+        else:
+            print("Settlement processing through SWIFT network...")
+            print("Monitor settlement status through KoreNet dashboard")
 
         print(f"SWIFT Message: {SETTLEMENT_DATA['messageId']}")
 
