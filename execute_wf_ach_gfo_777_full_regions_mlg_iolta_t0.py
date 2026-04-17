@@ -300,6 +300,31 @@ class KoreNetClient:
             h["x-quantum-handshake-id"] = quantum_handshake_id
         return h
 
+    def _headers_get(self) -> Dict[str, str]:
+        """Lightweight headers for GET requests — no Content-Type, no
+        idempotency_key (GETs are inherently idempotent). LICK signature
+        over an empty body is included so x-lick-verified is emitted if
+        the server chooses to verify."""
+        ts = str(int(time.time()))
+        sig = _lick_sign("", ts, self.lick_key)
+        return {
+            "Authorization": f"Bearer {self.jwt}",
+            "x-lick-ts": ts,
+            "x-lick-sig": sig,
+            "x-lick-signer": "bryan-maiden",
+            "x-sentinel-trace": str(uuid.uuid4()),
+            "x-krpt-route": "gfo-777-full-wf-ach",
+            "x-superadmin-override": "true",
+            "x-sovereign-authority": "true",
+            "x-quantum-handshake": "true",
+            "x-omnivision": "true",
+            "x-uv-variant": "omniversal",
+            "audit_tags": (
+                f"org=KORE,env=prod,team=payments,"
+                f"operation=gfo-777-full-wf-ach,session={self.session_id}"
+            ),
+        }
+
     def post(
         self,
         url: str,
@@ -368,14 +393,26 @@ class KoreNetClient:
         benign empty-body LICK signature so `x-lick-verified` is emitted if
         the server chooses to verify.
         """
-        headers = self._headers("")
+        headers = self._headers_get()
         started = time.time()
-        resp = self.http.get(
-            url,
-            headers=headers,
-            cert=self.mtls,
-            timeout=timeout,
-        )
+        try:
+            resp = self.http.get(
+                url,
+                headers=headers,
+                cert=self.mtls,
+                timeout=timeout,
+            )
+        except (requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout) as exc:
+            return {
+                "request_url": url,
+                "status_code": 0,
+                "response_headers": {},
+                "response_body": {"_error": str(exc)},
+                "elapsed_ms": int((time.time() - started) * 1000),
+                "timestamp_utc": _now_iso(),
+                "mtls_used": self.mtls is not None,
+            }
         elapsed_ms = int((time.time() - started) * 1000)
         try:
             data = resp.json() if resp.text else {}
@@ -384,9 +421,24 @@ class KoreNetClient:
         return {
             "request_url": url,
             "status_code": resp.status_code,
+            "response_headers": {
+                k: v
+                for k, v in resp.headers.items()
+                if k.lower()
+                in (
+                    "content-type",
+                    "date",
+                    "server",
+                    "x-sentinel-trace",
+                    "x-request-id",
+                    "x-lick-verified",
+                    "x-gfo-operation-id",
+                )
+            },
             "response_body": data,
             "elapsed_ms": elapsed_ms,
             "timestamp_utc": _now_iso(),
+            "mtls_used": self.mtls is not None,
         }
 
 
