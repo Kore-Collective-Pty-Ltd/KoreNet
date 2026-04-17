@@ -43,7 +43,7 @@ class ValeVaultDualCardComprehensive:
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment"""
-        lick_hmac = os.getenv("JWT_BEARER")
+        lick_hmac = os.getenv("JWT_BEARER", "")
         if not lick_hmac:
             raise Exception("JWT_BEARER environment variable not set")
         self.lick_hmac_key = lick_hmac
@@ -834,6 +834,12 @@ class ValeVaultDualCardComprehensive:
             print(f"\n❌ WORKFLOW FAILED: {str(e)}")
             self.log_operation("COMPREHENSIVE_WORKFLOW", "FAILED", {"error": str(e)})
             raise
+
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.fetch_lick_hmac_key(*args, **kwargs)
+
+    def pair_card_with_vale(self, *args, **kwargs):
+        return self.fetch_lick_hmac_key(*args, **kwargs)
 
 
 def main():

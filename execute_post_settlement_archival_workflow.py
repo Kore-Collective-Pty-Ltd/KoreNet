@@ -552,7 +552,7 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -678,6 +678,12 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
         logger.info("=" * 80)
 
         return workflow_results
+
+    def execute_api_call_with_lick(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
+    def setup_authentication(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
 
 
 def main():

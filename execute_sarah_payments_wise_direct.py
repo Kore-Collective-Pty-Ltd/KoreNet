@@ -254,7 +254,7 @@ def main():
         if not recipient:
             results.append(
                 {
-                    "payment_id": payment["payment_id"],
+                    "payment_id": payment.get("payment_id", None),
                     "status": "FAILED",
                     "reason": "Failed to create Wise recipient",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -266,7 +266,7 @@ def main():
         if not quote:
             results.append(
                 {
-                    "payment_id": payment["payment_id"],
+                    "payment_id": payment.get("payment_id", None),
                     "status": "FAILED",
                     "reason": "Failed to create Wise quote",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -278,7 +278,7 @@ def main():
         if transfer:
             results.append(
                 {
-                    "payment_id": payment["payment_id"],
+                    "payment_id": payment.get("payment_id", None),
                     "status": "SUCCESS",
                     "transfer_id": transfer.get("id"),
                     "quote_id": quote.get("id"),
@@ -291,7 +291,7 @@ def main():
         else:
             results.append(
                 {
-                    "payment_id": payment["payment_id"],
+                    "payment_id": payment.get("payment_id", None),
                     "status": "FAILED",
                     "reason": "Failed to execute Wise transfer",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -324,7 +324,7 @@ def main():
         print(f"   Address: {payment['address']}")
         results.append(
             {
-                "payment_id": payment["payment_id"],
+                "payment_id": payment.get("payment_id", None),
                 "status": "BLOCKED",
                 "reason": "No external Bitcoin API credentials available (BitGo, BlockCypher, Fireblocks)",
                 "alternative": "Provide external API credentials or wait for Bitcoin Core to sync",

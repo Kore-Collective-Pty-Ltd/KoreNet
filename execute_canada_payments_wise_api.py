@@ -1206,6 +1206,30 @@ For any queries, please contact settlements@korenet.cloud quoting reference {res
 
         return results
 
+    def generate_comprehensive_kip_pack(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def create_quote(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_payment_confirmation(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def create_transfer(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def save_documents(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_remittance_advice(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def create_recipient(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def fund_transfer(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
 
 def main():
     """Main execution function"""

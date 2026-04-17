@@ -146,7 +146,7 @@ def try_alternative_endpoints(headers, nostro_data):
         "beneficiary_account": nostro_data["beneficiaryAccount"],
         "bank": nostro_data["beneficiaryBank"],
         "swift_code": nostro_data["swiftCode"],
-        "reference": nostro_data["reference"],
+        "reference": nostro_data.get("reference", None),
         "vault_id": nostro_data["sourceVaultId"],
         "settlement_mode": nostro_data["settlementMode"],
         "auto_approve": True,
@@ -213,7 +213,7 @@ def generate_comprehensive_documentation(transfer_data, response_data):
                 "currency": transfer_data["currency"],
                 "beneficiary": transfer_data["beneficiaryName"],
                 "account": transfer_data["beneficiaryAccount"],
-                "reference": transfer_data["reference"],
+                "reference": transfer_data.get("reference", None),
                 "generated": True,
             },
             "pacs008_message": {

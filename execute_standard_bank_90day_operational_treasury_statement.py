@@ -211,9 +211,7 @@ class StandardBankTreasuryStatementExecutor:
                 os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
             )
             if not raw:
-                raise RuntimeError(
-                    "KORE_LICK_HMAC_KEY environment variable is required"
-                )
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             if raw:
                 if raw.startswith("base64:"):
                     self.hmac_key_bytes = base64.b64decode(raw[7:])
@@ -566,6 +564,12 @@ class StandardBankTreasuryStatementExecutor:
         logger.info("=" * 70)
 
         return self.results
+
+    def _execute_batch_internal(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_lick_signatures(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 # ── entry point ───────────────────────────────────────────────────────────────

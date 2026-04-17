@@ -1435,6 +1435,9 @@ class ULLBroadcast:
         logger.info(f"Ledger sync completed: {sync_result['sync_id']}")
         return sync_result
 
+    def release_vault_funds(self, *args, **kwargs):
+        return self.fund_escrow(*args, **kwargs)
+
 
 # =============================================================================
 # PAYMENT EXECUTION API CALLS

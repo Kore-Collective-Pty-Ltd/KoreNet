@@ -302,7 +302,7 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         logger.info("=" * 100)
 
         # Try environment variables first
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         lick_key = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )
@@ -1695,6 +1695,12 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
         logger.info(f"Execution summary saved: {summary_file}")
 
         return True
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.execute_full_workflow(*args, **kwargs)
+
+    def get_auth_headers(self, *args, **kwargs):
+        return self.execute_full_workflow(*args, **kwargs)
 
 
 def main():

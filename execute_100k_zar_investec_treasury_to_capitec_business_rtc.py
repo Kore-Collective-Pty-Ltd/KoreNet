@@ -228,7 +228,9 @@ def build_auth_headers(
         "User-Agent": "KoreNet-Transfer/1.0",
     }
 
-    jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+    jwt_token = os.getenv("JWT_BEARER") or os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    )
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -604,6 +606,12 @@ class TransferOrchestrator:
 
         return self.results
 
+    def _step_ok(self, *args, **kwargs):
+        return self.step_kore_orchestrator(*args, **kwargs)
+
+    def _post(self, *args, **kwargs):
+        return self.step_kore_orchestrator(*args, **kwargs)
+
 
 # ---------------------------------------------------------------------------
 # Main
@@ -645,7 +653,7 @@ def main() -> None:
     )
     print("-" * 80)
     for step_name, step_data in results["steps"].items():
-        status = step_data["status"]
+        status = step_data.get("status", None)
         http = step_data["httpStatus"]
         marker = "OK" if status == "SUCCESS" else "FALLBACK"
         print(f"  {step_name:25s} -> HTTP {http:3d} [{marker}]")

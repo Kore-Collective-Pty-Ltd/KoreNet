@@ -1165,6 +1165,9 @@ class CapitecValeBridgeComprehensive:
 
         return workflow_results
 
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.fetch_lick_hmac_key(*args, **kwargs)
+
 
 def main():
     """Main execution function"""

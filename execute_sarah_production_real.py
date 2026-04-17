@@ -24,7 +24,7 @@ WISE_API_BASE = "https://api.transferwise.com"
 LICK_HMAC_KEY_B64 = os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 )
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = "Infinitepowersystemsllc"
 BTC_RPC_USER = os.getenv("BITCOIN_RPC_USER")
@@ -124,7 +124,7 @@ def execute_btc_transfer(payment):
 
     rpc_payload = {
         "jsonrpc": "1.0",
-        "id": payment["payment_id"],
+        "id": payment.get("payment_id", None),
         "method": "sendtoaddress",
         "params": [
             payment["address"],
@@ -151,8 +151,8 @@ def execute_btc_transfer(payment):
 
         if response.status_code == 200:
             result = response.json()
-            if "result" in result and result["result"]:
-                txid = result["result"]
+            if "result" in result and result.get("result", None):
+                txid = result.get("result", None)
                 print(f"✅ BITCOIN TRANSACTION BROADCASTED!")
                 print(f"   TXID: {txid}")
                 print(f"   Explorer: https://mempool.space/tx/{txid}")

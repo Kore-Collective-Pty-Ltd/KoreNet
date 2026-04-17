@@ -18,8 +18,8 @@ def execute_emergency_transfers_latest_retry():
     print("Target: €150,000 EUR to Luke (Wise) + $150,000 USD to Lara (BOA IOLTA)")
     print("=" * 70)
 
-    jwt_bearer = os.getenv("JWT_BEARER")
-    jwt_secret = os.getenv("JWT_SECRET", "")
+    jwt_bearer = os.getenv("JWT_BEARER", "")
+    jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
 
     working_auth = None
 

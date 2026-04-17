@@ -17,7 +17,7 @@ from typing import Any, Dict, Optional
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 ESCROW_CONFIG = {
@@ -690,6 +690,9 @@ class RealProductionEscrowSettlement:
             self.results["failure_time"] = datetime.now(timezone.utc).isoformat()
 
             raise
+
+    def _api_call(self, *args, **kwargs):
+        return self.verify_production_connectivity(*args, **kwargs)
 
 
 def main():

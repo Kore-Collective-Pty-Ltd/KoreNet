@@ -1229,7 +1229,7 @@ def main():
     settlement = NordicTrustEscrowSettlement()
     result = settlement.execute_complete_workflow()
 
-    if result["status"] == "SUCCESS":
+    if result.get("status", None) == "SUCCESS":
         print("\n✅ Settlement completed successfully!")
         print(f"📄 KIP PDF: {result['kip_pdf_path']}")
         print(f"📄 Results: {result['results_json_path']}")

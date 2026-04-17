@@ -53,6 +53,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+results = {}
+
 # PDF generation imports
 try:
     from reportlab.lib import colors
@@ -277,7 +279,7 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
 
 def get_auth_headers(payload: Dict[str, Any]) -> Dict[str, str]:
     """Generate authentication headers with LICK signature"""
-    jwt_token = os.getenv("JWT_BEARER")
+    jwt_token = os.getenv("JWT_BEARER", "")
     timestamp = get_unix_timestamp()
     payload_json = json.dumps(payload, separators=(",", ":"))
     signature = generate_lick_signature(payload_json, timestamp)

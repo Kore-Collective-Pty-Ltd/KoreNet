@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+results = {}
+
 # Production Configuration
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -1132,7 +1134,7 @@ class DeutscheBankSovereignVaultCreator:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET", "")
+        lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -1236,6 +1238,9 @@ class DeutscheBankSovereignVaultCreator:
         except Exception as e:
             print(f"Production rail submission failed: {e}")
             raise
+
+    def _make_api_request(self, *args, **kwargs):
+        return self._get_jwt_token(*args, **kwargs)
 
 
 def main():

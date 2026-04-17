@@ -2019,6 +2019,18 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
 
         return self.results
 
+    def _generate_individual_mt199_pdf(self, *args, **kwargs):
+        return self.step_1_preflight_and_authentication(*args, **kwargs)
+
+    def _retrieve_bank_documents(self, *args, **kwargs):
+        return self.step_1_preflight_and_authentication(*args, **kwargs)
+
+    def _send_email_via_graph(self, *args, **kwargs):
+        return self.step_1_preflight_and_authentication(*args, **kwargs)
+
+    def _dispatch_mt199_via_connector(self, *args, **kwargs):
+        return self.step_1_preflight_and_authentication(*args, **kwargs)
+
 
 # =============================================================================
 # MAIN

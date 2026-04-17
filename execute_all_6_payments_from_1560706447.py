@@ -103,7 +103,7 @@ def execute_sa_bank_payment_internal(payment):
         "swiftCode": payment["swift_code"],
         "amount": payment["amount"],
         "currency": payment["currency"],
-        "reference": payment["reference"],
+        "reference": payment.get("reference", None),
         "transactionType": "vault_to_bank",
         "idempotencyKey": str(uuid.uuid4()),
         "timestamp": int(time.time() * 1000),

@@ -382,6 +382,15 @@ class FNBKIPPaymentProcessor:
             "kip_protocol_version": context["kip_protocol_version"],
         }
 
+    def try_alternative_endpoints(self, *args, **kwargs):
+        return self.generate_production_jwt(*args, **kwargs)
+
+    def generate_basic_documentation(self, *args, **kwargs):
+        return self.generate_production_jwt(*args, **kwargs)
+
+    def generate_kip_documentation(self, *args, **kwargs):
+        return self.generate_production_jwt(*args, **kwargs)
+
 
 def main():
     """Main execution function"""

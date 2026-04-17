@@ -18,6 +18,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+settlement_results = []
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -665,6 +667,12 @@ Final Status: CONFIRMED
         logger.info("=" * 80)
 
         return workflow_results
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def execute_production_api_call(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():

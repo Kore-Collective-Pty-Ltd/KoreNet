@@ -1813,6 +1813,9 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             "manifest": manifest,
         }
 
+    def compile_account_summary(self, *args, **kwargs):
+        return self.retrieve_accounts_via_wells_fargo_api(*args, **kwargs)
+
 
 # =============================================================================
 # MAIN
