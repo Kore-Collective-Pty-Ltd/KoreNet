@@ -14,7 +14,7 @@
     "kore_id": "KORE-TXN-17042601/7E43E0DD-0F02",
     "uetr": "b87ae61480a94920af86e46c32293fe6",
     "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
-    "msg_id": "PACS008-STDBANK-INTRA-20260417114535-911C0829",
+    "msg_id": "PACS008-STDBANK-INTRA-20260417114535-2B8DE8E1",
     "amount": "18,000,000.00",
     "currency": "ZAR",
     "rail": "INTRABANK",
@@ -37,11 +37,11 @@
   },
   "escrow": {
     "escrow_contract_id": "KESF-2026-04-17-434451848712",
-    "gfo_session": "GFO-20260417114535-911C0829",
-    "compliance_cert": "CC-2026-04-17-b87ae61480a9"
+    "gfo_session": "GFO-20260417114535-BFCEC63A",
+    "compliance_cert": "CC-2026-04-17-e3501033cdf9"
   },
   "blockchain": {
-    "anchor_hash": "f70b97c4285b8916cc69ed5abff16298c63d1cde91942c430825aa1a090f363e"
+    "anchor_hash": "06c792fce413a73cee9a97c15cd49d52e0a642949ba67f73b0c8ab134d9a9328"
   },
   "trace_results": [
     {
