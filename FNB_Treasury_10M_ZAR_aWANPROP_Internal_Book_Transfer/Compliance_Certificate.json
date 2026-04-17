@@ -1,7 +1,7 @@
 {
-  "certificate_number": "CC-20251230-DB9BDF36",
-  "transfer_id": "KORE-TXN-30122514/B3D69001",
-  "uetr": "325E6EB0-3EB8-4B6D-BF84-F55361FE3BBA",
+  "certificate_number": "CC-20260417-A457676E",
+  "transfer_id": "KORE-TXN-17042622/9E322D0C",
+  "uetr": "f7415761-94ba-40f6-8aa5-7a4fe424571c",
   "compliance_status": "APPROVED",
   "checks": {
     "aml_check": "PASSED",
@@ -16,5 +16,5 @@
   "regulatory_framework": "SARB-FIC-2024",
   "risk_classification": "LOW",
   "transfer_type": "DOMESTIC",
-  "timestamp": "2025-12-30T14:41:25.207896+00:00"
+  "timestamp": "2026-04-17T22:29:23.841685+00:00"
 }
