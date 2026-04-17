@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,7 +33,6 @@ from typing import Any, Dict, List, Optional
 
 try:
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4, LETTER
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
@@ -42,8 +40,6 @@ try:
         Paragraph,
         SimpleDocTemplate,
         Spacer,
-        Table,
-        TableStyle,
     )
 
     _REPORTLAB_OK = True
@@ -82,7 +78,6 @@ def _write_doc_pair(
     page_size: str,
 ) -> Dict[str, str]:
     """Write a matched TXT + PDF for a single issued document."""
-    slug = doc_label.lower().replace(" ", "_")
     txt_path = output_dir / f"{doc_label.upper().replace(' ', '_')}.txt"
     pdf_path = output_dir / f"{doc_label.upper().replace(' ', '_')}.pdf"
 
@@ -109,15 +104,27 @@ def _write_doc_pair(
             rightMargin=0.6 * inch,
         )
         styles = getSampleStyleSheet()
+        # Use unique style names per invocation to avoid reportlab
+        # KeyError when the same name is registered more than once.
+        style_suffix = uuid.uuid4().hex[:8]
         header_style = ParagraphStyle(
-            "BrandHeader",
+            f"BrandHeader_{style_suffix}",
             parent=styles["Title"],
             fontSize=15,
             textColor=colors.HexColor(brand_color),
             spaceAfter=10,
         )
         body_style = ParagraphStyle(
-            "BrandBody", parent=styles["Normal"], fontSize=9, leading=11
+            f"BrandBody_{style_suffix}",
+            parent=styles["Normal"],
+            fontSize=9,
+            leading=11,
+        )
+        footer_style = ParagraphStyle(
+            f"BrandFooter_{style_suffix}",
+            parent=styles["Normal"],
+            fontSize=7,
+            textColor=colors.gray,
         )
         elements: List[Any] = [Paragraph(header, header_style), Spacer(1, 8)]
         for line in body_lines:
@@ -129,12 +136,7 @@ def _write_doc_pair(
             elements.append(
                 Paragraph(
                     line.replace("<", "&lt;").replace(">", "&gt;"),
-                    ParagraphStyle(
-                        "BrandFooter",
-                        parent=styles["Normal"],
-                        fontSize=7,
-                        textColor=colors.gray,
-                    ),
+                    footer_style,
                 )
             )
         doc.build(elements)
@@ -154,7 +156,7 @@ def _bank_brand_for(bic: str, bank_name: str) -> Dict[str, str]:
         return {"color": "#2E7D32", "page": "LETTER"}
     if "BOFA" in name_u or "BANK OF AMERICA" in name_u or bic_u.startswith("BOFA"):
         return {"color": "#E31837", "page": "LETTER"}  # BofA red
-    if "WELLS" in name_u or "WF" in bic_u or bic_u.startswith("PNBP"):
+    if "WELLS" in name_u or bic_u.startswith("WFBI") or bic_u.startswith("PNBP"):
         return {"color": "#B11226", "page": "LETTER"}  # Wells Fargo red
     if "INVESTEC" in name_u or bic_u.startswith("INVE"):
         return {"color": "#0067A0", "page": "A4"}
