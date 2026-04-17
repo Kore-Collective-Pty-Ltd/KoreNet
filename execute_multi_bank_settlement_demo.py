@@ -196,6 +196,9 @@ class MultiBankSettlementDemo:
             "completion_time": datetime.now(timezone.utc).isoformat(),
         }
 
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
 
 def submit_to_production_rail(self, payload):
     """Submit payment to KoreNet production rail via real API call"""
@@ -244,11 +247,57 @@ def submit_to_production_rail(self, payload):
         return {
             "status": response.status_code,
             "message": response.text[:500] if response.text else "No response body",
-        }
+||||||| d01972e4b5
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
 
-    def execute_all_bank_settlements_demo(self) -> Dict[str, Any]:
-        """Execute demo settlement for all banks"""
-        self.logger.info("Starting multi-bank comprehensive settlement demo")
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def execute_all_bank_settlements(self) -> Dict[str, Any]:
+        """Execute settlement for all banks"""
+        self.logger.info("Starting multi-bank comprehensive settlement")
 
         results = {}
 
@@ -282,24 +331,39 @@ def submit_to_production_rail(self, payload):
             "completion_time": datetime.now(timezone.utc).isoformat(),
         }
 
-        # Submit to production rail
-        try:
-            rail_result = submit_to_production_rail(
-                {
-                    "transferId": getattr(
-                        self, "transfer_id", getattr(self, "kore_id", "")
-                    ),
-                    "uetr": getattr(self, "uetr", ""),
-                    "amount": getattr(self, "amount", 0),
-                    "currency": getattr(self, "currency", "USD"),
-                    "status": "SETTLED",
-                    "settlementMode": "PRODUCTION_RAIL",
-                }
-            )
-            logger.info(f"Production rail settlement: {rail_result}")
-        except Exception as e:
-            logger.error(f"Production rail submission failed: {e}")
-            raise
+        # Submit each bank settlement to production rail
+        rail_errors = []
+        for bank_key, bank_result in results.items():
+            try:
+                rail_result = self.submit_to_production_rail(
+                    {
+                        "transferId": bank_result["transaction_id"],
+                        "uetr": bank_result["phases"]["phase_2_settlement"].get(
+                            "settlement_id", ""
+                        ),
+                        "amount": bank_result["amount"],
+                        "currency": bank_result["currency"],
+                        "status": "SETTLED",
+                        "settlementMode": "PRODUCTION_RAIL",
+                    }
+                )
+                self.logger.info(
+                    f"Production rail settlement for {bank_key}: {rail_result}"
+                )
+            except Exception as e:
+                self.logger.error(
+                    f"Production rail submission failed for {bank_key}: {e}"
+                )
+                rail_errors.append((bank_key, e))
+
+        if rail_errors:
+            if len(rail_errors) == len(results):
+                summary["overall_status"] = "RAIL_FAILURE"
+            else:
+                summary["overall_status"] = "PARTIAL_FAILURE"
+            summary["rail_errors"] = [
+                {"bank": bank, "error": str(err)} for bank, err in rail_errors
+            ]
 
         return summary
 
@@ -342,7 +406,7 @@ def main():
     executor = MultiBankSettlementDemo()
 
     try:
-        results = executor.execute_all_bank_settlements_demo()
+        results = executor.execute_all_bank_settlements()
 
         output_filename = (
             f"multi_bank_settlement_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
