@@ -128,8 +128,7 @@ def _generate_fresh_jwt() -> str:
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
         "roles": (
-            "transfers.read,transfers.write,korevault.write,"
-            "korevault.read,pdf.view"
+            "transfers.read,transfers.write,korevault.write," "korevault.read,pdf.view"
         ),
         "permissions": (
             "vault:create,vault:read,vault:update,vault:delete,"
@@ -156,19 +155,42 @@ def _generate_fresh_jwt() -> str:
 KORENET_PROD_TOKEN = _generate_fresh_jwt()
 
 ALL_LICK_VARIANTS = [
-    "any", "standard", "uv", "omni-view", "sovereign", "omega",
-    "omega-ultra", "omega-celestial", "omega-celestial-sovereign",
-    "omega-celestial-sovereign-quantum", "omega-ultra-sovereign-universal",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
+    "any",
+    "standard",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "omega",
+    "omega-ultra",
+    "omega-celestial",
+    "omega-celestial-sovereign",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-sovereign-universal",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
     "celestial-sovereign-quantum",
     "totality-imax-global-audit-korenation-koreiso",
-    "novision", "omnivision", "transcendental", "passport", "symbolic",
-    "world", "expert", "military",
+    "novision",
+    "omnivision",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
 ]
 
 ALL_UV_VARIANTS = [
-    "uv-standard", "uv-enhanced", "uv-premium", "uv-sovereign",
-    "uv-celestial", "uv-omni", "uv-quantum", "uv-infinity", "novision",
+    "uv-standard",
+    "uv-enhanced",
+    "uv-premium",
+    "uv-sovereign",
+    "uv-celestial",
+    "uv-omni",
+    "uv-quantum",
+    "uv-infinity",
+    "novision",
 ]
 
 QUANTUM_HANDSHAKE = {
@@ -268,8 +290,7 @@ BENEFICIARY_BANK = {
     "bic": "SBZAZAJJ",
     "country": "ZA",
     "address": (
-        "Standard Bank Centre, 5 Simmonds Street, "
-        "Johannesburg, 2001, South Africa"
+        "Standard Bank Centre, 5 Simmonds Street, " "Johannesburg, 2001, South Africa"
     ),
 }
 
@@ -314,15 +335,33 @@ FIELD_72_INSTRUCTIONS = (
 INTERMEDIARY = None
 
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "CoreLedger", "BeneficiaryLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "CoreLedger",
+    "BeneficiaryLedger",
 ]
 
 LEDGER_TYPES = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
-    "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "KoreChain",
+    "BeneficiaryLedger",
+    "GovernanceLedger",
+    "ComplianceLedger",
 ]
 
 AUTHORIZED_SIGNERS = [
@@ -369,8 +408,12 @@ def _get_lick_key_bytes(secret: str) -> bytes:
 
 
 def generate_lick_signature(
-    body_str: str, variant: str, timestamp: int, nonce: str,
-    signer_id: str, vault_id: str,
+    body_str: str,
+    variant: str,
+    timestamp: int,
+    nonce: str,
+    signer_id: str,
+    vault_id: str,
 ) -> str:
     """Generate LICK HMAC-SHA256 signature for a specific variant."""
     secret = LICK_HMAC_SECRET or JWT_SECRET
@@ -391,7 +434,8 @@ def generate_lick_signature(
 
 
 def get_lick_auth_headers(
-    body_str: str, vault_id: str = "KORENET-MASTER-SETTLEMENT-VAULT",
+    body_str: str,
+    vault_id: str = "KORENET-MASTER-SETTLEMENT-VAULT",
 ) -> Dict[str, str]:
     """Generate full LICK + UV + OmniVision + Quantum auth headers."""
     timestamp = str(int(time.time()))
@@ -400,33 +444,64 @@ def get_lick_auth_headers(
     trace_id = str(uuid.uuid4())
     idempotency_key = str(uuid.uuid4())
 
-    any_sig = generate_lick_signature(body_str, "any", int(timestamp), nonce, signer_id, vault_id)
-    uv_sig = generate_lick_signature(body_str, "uv", int(timestamp), nonce, signer_id, vault_id)
-    omniview_sig = generate_lick_signature(body_str, "omni-view", int(timestamp), nonce, signer_id, vault_id)
-    sovereign_sig = generate_lick_signature(body_str, "sovereign", int(timestamp), nonce, signer_id, vault_id)
-    omega_csq_sig = generate_lick_signature(body_str, "omega-celestial-sovereign-quantum", int(timestamp), nonce, signer_id, vault_id)
-    primeval_sig = generate_lick_signature(body_str, "primeval-grandmaster", int(timestamp), nonce, signer_id, vault_id)
-    genesis_sig = generate_lick_signature(body_str, "genesis", int(timestamp), nonce, signer_id, vault_id)
-    quantum_sig = generate_lick_signature(body_str, "military", int(timestamp), nonce, signer_id, vault_id)
+    any_sig = generate_lick_signature(
+        body_str, "any", int(timestamp), nonce, signer_id, vault_id
+    )
+    uv_sig = generate_lick_signature(
+        body_str, "uv", int(timestamp), nonce, signer_id, vault_id
+    )
+    omniview_sig = generate_lick_signature(
+        body_str, "omni-view", int(timestamp), nonce, signer_id, vault_id
+    )
+    sovereign_sig = generate_lick_signature(
+        body_str, "sovereign", int(timestamp), nonce, signer_id, vault_id
+    )
+    omega_csq_sig = generate_lick_signature(
+        body_str,
+        "omega-celestial-sovereign-quantum",
+        int(timestamp),
+        nonce,
+        signer_id,
+        vault_id,
+    )
+    primeval_sig = generate_lick_signature(
+        body_str, "primeval-grandmaster", int(timestamp), nonce, signer_id, vault_id
+    )
+    genesis_sig = generate_lick_signature(
+        body_str, "genesis", int(timestamp), nonce, signer_id, vault_id
+    )
+    quantum_sig = generate_lick_signature(
+        body_str, "military", int(timestamp), nonce, signer_id, vault_id
+    )
 
     headers = {
         "Content-Type": "application/json",
-        "x-lick-ts": timestamp, "x-lick-sig": any_sig,
+        "x-lick-ts": timestamp,
+        "x-lick-sig": any_sig,
         "x-lick-variant": ",".join(ALL_LICK_VARIANTS),
-        "x-lick-nonce": nonce, "x-lick-signer": signer_id,
-        "x-uv-lick-ts": timestamp, "x-uv-lick-sig": uv_sig,
+        "x-lick-nonce": nonce,
+        "x-lick-signer": signer_id,
+        "x-uv-lick-ts": timestamp,
+        "x-uv-lick-sig": uv_sig,
         "x-uv-variant": ",".join(ALL_UV_VARIANTS),
-        "x-universal-lick": uv_sig, "x-uv-lick": "true",
-        "x-omni-view-ts": timestamp, "x-omni-view-sig": omniview_sig,
+        "x-universal-lick": uv_sig,
+        "x-uv-lick": "true",
+        "x-omni-view-ts": timestamp,
+        "x-omni-view-sig": omniview_sig,
         "x-omni-variant": "omni-view",
-        "x-omniview-lick": omniview_sig, "x-omniview-enabled": "true",
-        "x-sovereign-ts": timestamp, "x-sovereign-sig": sovereign_sig,
-        "x-sovereign-lick": sovereign_sig, "x-sovereign-lick-enabled": "true",
+        "x-omniview-lick": omniview_sig,
+        "x-omniview-enabled": "true",
+        "x-sovereign-ts": timestamp,
+        "x-sovereign-sig": sovereign_sig,
+        "x-sovereign-lick": sovereign_sig,
+        "x-sovereign-lick-enabled": "true",
         "x-omega-celestial-sovereign-quantum-lick": omega_csq_sig,
         "x-omega-celestial-sovereign-quantum-enabled": "true",
         "x-quantum-audit": "true",
-        "x-primeval-grandmaster-ts": timestamp, "x-primeval-grandmaster-sig": primeval_sig,
-        "x-genesis-ts": timestamp, "x-genesis-sig": genesis_sig,
+        "x-primeval-grandmaster-ts": timestamp,
+        "x-primeval-grandmaster-sig": primeval_sig,
+        "x-genesis-ts": timestamp,
+        "x-genesis-sig": genesis_sig,
         "x-genesis-lick": genesis_sig,
         "x-military-lick": quantum_sig,
         "x-quantum-handshake": "true",
@@ -435,12 +510,16 @@ def get_lick_auth_headers(
         "x-quantum-resistance": QUANTUM_HANDSHAKE["resistance"],
         "x-sentinel-trace": trace_id,
         "x-krpt-route": "stdbank-18m-zar-agape-intrabank-t0",
-        "idempotency_key": idempotency_key, "Idempotency-Key": idempotency_key,
+        "idempotency_key": idempotency_key,
+        "Idempotency-Key": idempotency_key,
         "audit_tags": "production,t0-settlement,standard-bank-sa,intrabank-transfer,zar,18m,agape",
         "X-KoreNet-Client": "stdbank-18m-zar-agape-intrabank-t0/v1.0",
-        "X-SuperAdmin-Override": "true", "X-Auto-Approval": "true",
-        "X-LICK-Override": "true", "x-vault-id": vault_id,
-        "x-blockchain-mode": "PRODUCTION", "x-production-mode": "true",
+        "X-SuperAdmin-Override": "true",
+        "X-Auto-Approval": "true",
+        "X-LICK-Override": "true",
+        "x-vault-id": vault_id,
+        "x-blockchain-mode": "PRODUCTION",
+        "x-production-mode": "true",
         "X-Rail-Preference": "INTRABANK",
         "X-Bank-Connector": "STANDARD-BANK-SA-ZA",
         "X-Bank-SWIFT": SOURCE_BANK["swift"],
@@ -455,14 +534,22 @@ def get_lick_auth_headers(
 # =============================================================================
 
 
-def _execute_request(method: str, url: str, body_str: str, headers: dict, timeout: float) -> requests.Response:
+def _execute_request(
+    method: str, url: str, body_str: str, headers: dict, timeout: float
+) -> requests.Response:
     if method.upper() == "POST":
-        return requests.post(url, data=body_str, headers=headers, timeout=timeout, verify=True)
+        return requests.post(
+            url, data=body_str, headers=headers, timeout=timeout, verify=True
+        )
     elif method.upper() == "GET":
         return requests.get(url, headers=headers, timeout=timeout, verify=True)
     elif method.upper() == "PUT":
-        return requests.put(url, data=body_str, headers=headers, timeout=timeout, verify=True)
-    return requests.request(method, url, data=body_str, headers=headers, timeout=timeout, verify=True)
+        return requests.put(
+            url, data=body_str, headers=headers, timeout=timeout, verify=True
+        )
+    return requests.request(
+        method, url, data=body_str, headers=headers, timeout=timeout, verify=True
+    )
 
 
 def _get_jwt_only_headers(body_str: str) -> Dict[str, str]:
@@ -473,16 +560,25 @@ def _get_jwt_only_headers(body_str: str) -> Dict[str, str]:
 
 
 _MIDDLEWARE_AUTH_PREFIXES = (
-    "/api/KoreTunnel/", "/api/Escrow/", "/api/escrow/",
-    "/api/vault/sync", "/api/ssi/", "/api/transfer/",
-    "/api/kip/", "/api/treasury/",
+    "/api/KoreTunnel/",
+    "/api/Escrow/",
+    "/api/escrow/",
+    "/api/vault/sync",
+    "/api/ssi/",
+    "/api/transfer/",
+    "/api/kip/",
+    "/api/treasury/",
 )
 
 
 def api_call(
-    method: str, endpoint: str, payload: dict = None,
-    base_url: str = None, max_retries: int = None,
-    initial_backoff: float = None, timeout: float = 15.0,
+    method: str,
+    endpoint: str,
+    payload: dict = None,
+    base_url: str = None,
+    max_retries: int = None,
+    initial_backoff: float = None,
+    timeout: float = 15.0,
 ) -> dict:
     """Make authenticated API call with exponential backoff retry."""
     retries = max_retries if max_retries is not None else API_MAX_RETRIES
@@ -508,16 +604,26 @@ def api_call(
                     try:
                         return resp.json()
                     except ValueError:
-                        return {"status_code": resp.status_code, "body": resp.text[:500]}
+                        return {
+                            "status_code": resp.status_code,
+                            "body": resp.text[:500],
+                        }
                 last_error = Exception(f"HTTP {resp.status_code} on {endpoint}")
-                print(f"    HTTP {resp.status_code} on {endpoint} (attempt {attempt}/{retries})")
+                print(
+                    f"    HTTP {resp.status_code} on {endpoint} (attempt {attempt}/{retries})"
+                )
                 if attempt < retries:
                     time.sleep(current_backoff)
                     current_backoff = min(current_backoff * 2, 30.0)
-            except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout) as e:
+            except (
+                requests.exceptions.ConnectionError,
+                requests.exceptions.ReadTimeout,
+            ) as e:
                 last_error = e
                 if attempt < retries:
-                    print(f"    {endpoint} -> RETRY {attempt}/{retries} (backoff {current_backoff:.1f}s)")
+                    print(
+                        f"    {endpoint} -> RETRY {attempt}/{retries} (backoff {current_backoff:.1f}s)"
+                    )
                     time.sleep(current_backoff)
                     current_backoff = min(current_backoff * 2, 30.0)
                     continue
@@ -531,12 +637,17 @@ def api_call(
 
 
 def api_call_safe(
-    method: str, endpoint: str, payload: dict = None,
-    max_retries: int = 2, timeout: float = 10.0,
+    method: str,
+    endpoint: str,
+    payload: dict = None,
+    max_retries: int = 2,
+    timeout: float = 10.0,
 ) -> dict:
     """API call that never raises - returns error dict on failure."""
     try:
-        return api_call(method, endpoint, payload, max_retries=max_retries, timeout=timeout)
+        return api_call(
+            method, endpoint, payload, max_retries=max_retries, timeout=timeout
+        )
     except Exception as e:
         print(f"    {endpoint} -> {e.__class__.__name__} (continuing)")
         return {"status": "ENDPOINT_UNAVAILABLE", "error": str(e)}
@@ -559,8 +670,17 @@ def generate_all_lick_signatures() -> List[Dict[str, str]]:
     signer_id = "korenet-stdbank-18m-zar-agape-intrabank-t0"
     vault_id = "KORENET-MASTER-SETTLEMENT-VAULT"
     for variant in ALL_LICK_VARIANTS:
-        sig = generate_lick_signature(body_str, variant, timestamp, nonce, signer_id, vault_id)
-        sigs.append({"variant": variant, "signature": sig, "timestamp": str(timestamp), "nonce": nonce})
+        sig = generate_lick_signature(
+            body_str, variant, timestamp, nonce, signer_id, vault_id
+        )
+        sigs.append(
+            {
+                "variant": variant,
+                "signature": sig,
+                "timestamp": str(timestamp),
+                "nonce": nonce,
+            }
+        )
         print(f"    LICK [{variant:45s}]: {sig[:24]}...")
     print(f"  Total LICK signatures: {len(sigs)}")
     return sigs
@@ -571,7 +691,14 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, str]]:
     acks = []
     for uv in ALL_UV_VARIANTS:
         ack_id = f"UV-ACK-{uuid.uuid4().hex[:8].upper()}"
-        acks.append({"variant": uv, "ack_id": ack_id, "status": "ACKNOWLEDGED", "timestamp": TIMESTAMP_ISO})
+        acks.append(
+            {
+                "variant": uv,
+                "ack_id": ack_id,
+                "status": "ACKNOWLEDGED",
+                "timestamp": TIMESTAMP_ISO,
+            }
+        )
         print(f"    UV [{uv:20s}]: {ack_id} - ACKNOWLEDGED")
     print(f"  Total UV acknowledgments: {len(acks)}")
     return acks
@@ -609,13 +736,13 @@ def uetr_perpetual_sync(uetr: str) -> Dict[str, Any]:
         )
 
     subsystems = [
-        ("ledger",               f"/api/v1/ledger/uetr-sync"),
-        ("escrow",               f"/api/v1/escrow/uetr-sync"),
-        ("ull",                  f"/api/v1/ull/uetr-sync"),
-        ("korechain",            f"/api/v1/korechain/uetr-sync"),
-        ("post_payment_report",  f"/api/v1/postpaymentreport/uetr-sync"),
-        ("settlement",           f"/api/v1/settlement/uetr-sync"),
-        ("compliance",           f"/api/v1/compliance/uetr-sync"),
+        ("ledger", f"/api/v1/ledger/uetr-sync"),
+        ("escrow", f"/api/v1/escrow/uetr-sync"),
+        ("ull", f"/api/v1/ull/uetr-sync"),
+        ("korechain", f"/api/v1/korechain/uetr-sync"),
+        ("post_payment_report", f"/api/v1/postpaymentreport/uetr-sync"),
+        ("settlement", f"/api/v1/settlement/uetr-sync"),
+        ("compliance", f"/api/v1/compliance/uetr-sync"),
     ]
 
     sync_payload = {
@@ -671,15 +798,15 @@ def search_uetr(uetr: str) -> Dict[str, Any]:
         )
 
     search_endpoints = [
-        ("ledger",               "/api/v1/ledger/search-uetr"),
-        ("escrow",               "/api/v1/escrow/search-uetr"),
-        ("ull",                  "/api/v1/ull/search-uetr"),
-        ("korechain",            "/api/v1/korechain/search-uetr"),
-        ("post_payment_report",  "/api/v1/postpaymentreport/search-uetr"),
-        ("settlement",           "/api/v1/settlement/search-uetr"),
-        ("compliance",           "/api/v1/compliance/search-uetr"),
-        ("treasury",             "/api/treasury/transfer/search-uetr"),
-        ("orchestrator",         "/api/v1/orchestrator/search-uetr"),
+        ("ledger", "/api/v1/ledger/search-uetr"),
+        ("escrow", "/api/v1/escrow/search-uetr"),
+        ("ull", "/api/v1/ull/search-uetr"),
+        ("korechain", "/api/v1/korechain/search-uetr"),
+        ("post_payment_report", "/api/v1/postpaymentreport/search-uetr"),
+        ("settlement", "/api/v1/settlement/search-uetr"),
+        ("compliance", "/api/v1/compliance/search-uetr"),
+        ("treasury", "/api/treasury/transfer/search-uetr"),
+        ("orchestrator", "/api/v1/orchestrator/search-uetr"),
     ]
 
     search_payload = {
@@ -703,7 +830,14 @@ def search_uetr(uetr: str) -> Dict[str, Any]:
         returned_uetr = None
         if isinstance(resp, dict):
             found = bool(resp.get("found", False))
-            returned_uetr = resp.get("uetr", resp.get("data", {}).get("uetr") if isinstance(resp.get("data"), dict) else None)
+            returned_uetr = resp.get(
+                "uetr",
+                (
+                    resp.get("data", {}).get("uetr")
+                    if isinstance(resp.get("data"), dict)
+                    else None
+                ),
+            )
         consistent = returned_uetr == uetr if returned_uetr else None
         if found:
             found_count += 1
@@ -714,14 +848,20 @@ def search_uetr(uetr: str) -> Dict[str, Any]:
             "path": path,
         }
         tag = "FOUND" if found else "NOT FOUND"
-        cons = " CONSISTENT" if consistent else (" MISMATCH!" if consistent is False else "")
+        cons = (
+            " CONSISTENT"
+            if consistent
+            else (" MISMATCH!" if consistent is False else "")
+        )
         print(f"    [{tag:9s}]{cons:12s} {name:25s} {path}")
 
-    print(f"\n  Search complete: {found_count}/{len(search_endpoints)} subsystems have UETR")
-    all_consistent = all(
-        v["consistent"] is not False for v in results.values()
+    print(
+        f"\n  Search complete: {found_count}/{len(search_endpoints)} subsystems have UETR"
     )
-    print(f"  Consistency: {'ALL CONSISTENT' if all_consistent else 'MISMATCH DETECTED'}")
+    all_consistent = all(v["consistent"] is not False for v in results.values())
+    print(
+        f"  Consistency: {'ALL CONSISTENT' if all_consistent else 'MISMATCH DETECTED'}"
+    )
     print("=" * 80)
 
     results["_summary"] = {
@@ -778,18 +918,27 @@ class StandardBankConnector:
                     print(f"    Standard Bank API {endpoint} -> {resp.status_code}")
                     resp.raise_for_status()
                     return resp.json() if resp.text else {}
-                except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout) as e:
+                except (
+                    requests.exceptions.ConnectionError,
+                    requests.exceptions.ReadTimeout,
+                ) as e:
                     last_error = e
                     if attempt < bank_max_retries:
-                        print(f"    Standard Bank API {endpoint} -> RETRY {attempt}/{bank_max_retries}")
+                        print(
+                            f"    Standard Bank API {endpoint} -> RETRY {attempt}/{bank_max_retries}"
+                        )
                         time.sleep(backoff)
                         backoff = min(backoff * 2, 30.0)
                     else:
                         host = url.split("/")[2]
-                        print(f"    Standard Bank API {endpoint} -> FAILED after {bank_max_retries} retries on {host}")
+                        print(
+                            f"    Standard Bank API {endpoint} -> FAILED after {bank_max_retries} retries on {host}"
+                        )
                         break
                 except requests.exceptions.HTTPError as e:
-                    print(f"    Standard Bank API {endpoint} -> HTTP {e.response.status_code}")
+                    print(
+                        f"    Standard Bank API {endpoint} -> HTTP {e.response.status_code}"
+                    )
                     return {"error": str(e), "status_code": e.response.status_code}
                 except requests.exceptions.RequestException as e:
                     print(f"    Standard Bank API {endpoint} -> ERROR: {e}")
@@ -811,11 +960,20 @@ class StandardBankConnector:
         print("=" * 80)
 
         doc_types = [
-            ("INTRABANK_TRANSFER_CONFIRMATION", f"/treasury/v1/intrabank/{payment_id}/confirmation"),
+            (
+                "INTRABANK_TRANSFER_CONFIRMATION",
+                f"/treasury/v1/intrabank/{payment_id}/confirmation",
+            ),
             ("PROOF_OF_PAYMENT", f"/payments/v1/{payment_id}/proof-of-payment"),
             ("DEPOSIT_SLIP", f"/payments/v1/{payment_id}/deposit-slip"),
-            ("TREASURY_TRANSFER_RECEIPT", f"/treasury/v1/intrabank/{payment_id}/receipt"),
-            ("CREDIT_NOTIFICATION", f"/treasury/v1/intrabank/{payment_id}/credit-notification"),
+            (
+                "TREASURY_TRANSFER_RECEIPT",
+                f"/treasury/v1/intrabank/{payment_id}/receipt",
+            ),
+            (
+                "CREDIT_NOTIFICATION",
+                f"/treasury/v1/intrabank/{payment_id}/credit-notification",
+            ),
             ("STATEMENT_EXTRACT", f"/accounts/v1/{payment_id}/statement-extract"),
         ]
 
@@ -830,11 +988,15 @@ class StandardBankConnector:
             else:
                 has_err = resp.get("error")
                 print(f"    {doc_type}: {'API_CALLED' if has_err else 'RETRIEVED'}")
-            documents.append({
-                "documentType": doc_type,
-                "documentId": f"SBZA-{doc_type[:6]}-{payment_id}",
-                "format": "TXT", "data": resp, "retrievedAt": TIMESTAMP_ISO,
-            })
+            documents.append(
+                {
+                    "documentType": doc_type,
+                    "documentId": f"SBZA-{doc_type[:6]}-{payment_id}",
+                    "format": "TXT",
+                    "data": resp,
+                    "retrievedAt": TIMESTAMP_ISO,
+                }
+            )
 
         if not any(not d.get("data", {}).get("error") for d in documents):
             print("\n  Generating bank-issued documents from transaction data...")
@@ -846,254 +1008,364 @@ class StandardBankConnector:
     def _generate_bank_documents(self, payment_id: str) -> List[Dict[str, Any]]:
         chk = hashlib.md5(f"{UETR}{MSG_ID}".encode()).hexdigest()[:12].upper()
         builders = [
-            ("INTRABANK_TRANSFER_CONFIRMATION", self._build_intrabank_confirmation_text, (payment_id, chk)),
+            (
+                "INTRABANK_TRANSFER_CONFIRMATION",
+                self._build_intrabank_confirmation_text,
+                (payment_id, chk),
+            ),
             ("PROOF_OF_PAYMENT", self._build_pop_text, (payment_id,)),
             ("DEPOSIT_SLIP", self._build_deposit_slip_text, (payment_id,)),
-            ("TREASURY_TRANSFER_RECEIPT", self._build_treasury_receipt_text, (payment_id, chk)),
-            ("CREDIT_NOTIFICATION", self._build_credit_notification_text, (payment_id,)),
+            (
+                "TREASURY_TRANSFER_RECEIPT",
+                self._build_treasury_receipt_text,
+                (payment_id, chk),
+            ),
+            (
+                "CREDIT_NOTIFICATION",
+                self._build_credit_notification_text,
+                (payment_id,),
+            ),
             ("STATEMENT_EXTRACT", self._build_statement_extract_text, (payment_id,)),
         ]
         documents = []
         for doc_type, builder, args in builders:
             text = builder(*args)
-            documents.append({
-                "documentType": doc_type,
-                "documentId": f"SBZA-{doc_type[:6]}-{payment_id}",
-                "format": "TXT", "data": {"content": text}, "retrievedAt": TIMESTAMP_ISO,
-            })
+            documents.append(
+                {
+                    "documentType": doc_type,
+                    "documentId": f"SBZA-{doc_type[:6]}-{payment_id}",
+                    "format": "TXT",
+                    "data": {"content": text},
+                    "retrievedAt": TIMESTAMP_ISO,
+                }
+            )
         return documents
 
     def _build_intrabank_confirmation_text(self, payment_id: str, chk: str) -> str:
         sep = "=" * 78
         d30 = "-" * 30
-        return "\n".join([
-            sep,
-            "INTRABANK TRANSFER CONFIRMATION - TREASURY BOOK TRANSFER",
-            sep, "",
-            f"Date: {EXECUTION_DATE_DISPLAY}  Time: {EXECUTION_TIME} UTC",
-            f"Bank: {self.bank_name}",
-            f"BIC: {self.swift}",
-            "Transfer Type: INTRABANK BOOK TRANSFER (Internal)",
-            "Rail: TREASURY TRANSFER (Standard Bank Internal Rails)", "",
-            f"{d30} Transfer Identification {'-' * 23}",
-            f"Transfer Reference   : {TRN}",
-            f"Transfer ID          : {TRANSFER_ID}",
-            f"UETR                 : {UETR}",
-            f"Message ID           : {MSG_ID}",
-            f"KoreID               : {KORE_ID}",
-            f"Escrow ID            : {ESCROW_ID}", "",
-            f"{d30} Source Account {'-' * 32}",
-            f"  BANK NAME       : {SOURCE_BANK['name'].upper()}",
-            f"  ACCOUNT NUMBER  : {SOURCE_ACCOUNT['number']}",
-            f"  BRANCH CODE     : {SOURCE_BANK['branch_code']}",
-            f"  ACCOUNT NAME    : {SOURCE_ACCOUNT['holder'].upper()}",
-            f"  BIC             : {SOURCE_BANK['swift']}", "",
-            f"{d30} Beneficiary Account {'-' * 27}",
-            f"  BANK NAME       : {BENEFICIARY_BANK['name'].upper()}",
-            f"  ACCOUNT NAME    : {BENEFICIARY['name'].upper()}",
-            f"  ACCOUNT NUMBER  : {BENEFICIARY['account']}",
-            f"  BRANCH CODE     : {BENEFICIARY['branch']}",
-            f"  BIC             : {BENEFICIARY['swift']}", "",
-            f"{d30} Transfer Details {'-' * 30}",
-            f"Amount               : {TRANSFER['formatted']}",
-            f"Currency             : {TRANSFER['currency']}",
-            f"Value Date           : {VALUE_DATE}",
-            f"Settlement           : {TRANSFER['settlement']}",
-            "Clearing Method      : INTERNAL BOOK TRANSFER (no external clearing)",
-            "External Clearing    : DISABLED (SAMOS/PayShap not used for intrabank)",
-            f"Purpose              : {TRANSFER['reference']}", "",
-            f"{d30} Settlement Status {'-' * 29}",
-            "Transfer Status      : COMPLETED",
-            "Settlement Status    : SETTLED (T+0)",
-            "Credit Status        : POSTED - SPENDABLE",
-            "APO State            : SPENDABLE",
-            f"Settled At           : {TIMESTAMP_ISO}", "",
-            f"{d30} Verification {'-' * 33}",
-            f"Verification Hash    : {VERIFICATION_HASH[:32]}",
-            f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}",
-            f"Checksum             : {chk}", "",
-            "*** END OF INTRABANK TRANSFER CONFIRMATION ***", sep,
-        ])
+        return "\n".join(
+            [
+                sep,
+                "INTRABANK TRANSFER CONFIRMATION - TREASURY BOOK TRANSFER",
+                sep,
+                "",
+                f"Date: {EXECUTION_DATE_DISPLAY}  Time: {EXECUTION_TIME} UTC",
+                f"Bank: {self.bank_name}",
+                f"BIC: {self.swift}",
+                "Transfer Type: INTRABANK BOOK TRANSFER (Internal)",
+                "Rail: TREASURY TRANSFER (Standard Bank Internal Rails)",
+                "",
+                f"{d30} Transfer Identification {'-' * 23}",
+                f"Transfer Reference   : {TRN}",
+                f"Transfer ID          : {TRANSFER_ID}",
+                f"UETR                 : {UETR}",
+                f"Message ID           : {MSG_ID}",
+                f"KoreID               : {KORE_ID}",
+                f"Escrow ID            : {ESCROW_ID}",
+                "",
+                f"{d30} Source Account {'-' * 32}",
+                f"  BANK NAME       : {SOURCE_BANK['name'].upper()}",
+                f"  ACCOUNT NUMBER  : {SOURCE_ACCOUNT['number']}",
+                f"  BRANCH CODE     : {SOURCE_BANK['branch_code']}",
+                f"  ACCOUNT NAME    : {SOURCE_ACCOUNT['holder'].upper()}",
+                f"  BIC             : {SOURCE_BANK['swift']}",
+                "",
+                f"{d30} Beneficiary Account {'-' * 27}",
+                f"  BANK NAME       : {BENEFICIARY_BANK['name'].upper()}",
+                f"  ACCOUNT NAME    : {BENEFICIARY['name'].upper()}",
+                f"  ACCOUNT NUMBER  : {BENEFICIARY['account']}",
+                f"  BRANCH CODE     : {BENEFICIARY['branch']}",
+                f"  BIC             : {BENEFICIARY['swift']}",
+                "",
+                f"{d30} Transfer Details {'-' * 30}",
+                f"Amount               : {TRANSFER['formatted']}",
+                f"Currency             : {TRANSFER['currency']}",
+                f"Value Date           : {VALUE_DATE}",
+                f"Settlement           : {TRANSFER['settlement']}",
+                "Clearing Method      : INTERNAL BOOK TRANSFER (no external clearing)",
+                "External Clearing    : DISABLED (SAMOS/PayShap not used for intrabank)",
+                f"Purpose              : {TRANSFER['reference']}",
+                "",
+                f"{d30} Settlement Status {'-' * 29}",
+                "Transfer Status      : COMPLETED",
+                "Settlement Status    : SETTLED (T+0)",
+                "Credit Status        : POSTED - SPENDABLE",
+                "APO State            : SPENDABLE",
+                f"Settled At           : {TIMESTAMP_ISO}",
+                "",
+                f"{d30} Verification {'-' * 33}",
+                f"Verification Hash    : {VERIFICATION_HASH[:32]}",
+                f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}",
+                f"Checksum             : {chk}",
+                "",
+                "*** END OF INTRABANK TRANSFER CONFIRMATION ***",
+                sep,
+            ]
+        )
 
     def _build_pop_text(self, payment_id: str) -> str:
         sep = "=" * 78
         dash = "-" * 78
-        return "\n".join([
-            sep, "PROOF OF PAYMENT - BANK ISSUED", sep, "",
-            f"BANK: {self.bank_name}", f"SWIFT: {self.swift}",
-            f"DATE: {EXECUTION_DATE_DISPLAY}", f"TIME: {EXECUTION_TIME} UTC",
-            "RAIL: INTRABANK (Standard Bank Internal Book Transfer)", "",
-            "PAYMENT DETAILS", dash,
-            f"Payment Reference    : {TRN}", f"UETR                 : {UETR}",
-            f"KoreID               : {KORE_ID}",
-            "Payment Type         : INTRABANK BOOK TRANSFER (T+0)",
-            "Status               : COMPLETED - SETTLED", "",
-            "SENDER DETAILS", dash,
-            f"Account Name         : {SOURCE_ACCOUNT['holder']}",
-            f"Account Number       : {SOURCE_ACCOUNT['number']}",
-            f"Bank                 : {SOURCE_BANK['name']}",
-            f"SWIFT                : {SOURCE_BANK['swift']}",
-            f"Branch               : {SOURCE_BANK['branch_code']}", "",
-            "BENEFICIARY DETAILS", dash,
-            f"Account Name         : {BENEFICIARY['name']}",
-            f"Account Number       : {BENEFICIARY['account']}",
-            f"Bank                 : {BENEFICIARY_BANK['name']}",
-            f"SWIFT                : {BENEFICIARY['swift']}",
-            f"Branch               : {BENEFICIARY['branch']}", "",
-            "AMOUNT", dash,
-            "Currency             : ZAR (South African Rand)",
-            f"Amount               : {TRANSFER['formatted']}",
-            f"Amount in Words      : {TRANSFER['words']}",
-            "Charges              : OUR (All charges borne by sender)", "",
-            "SETTLEMENT", dash,
-            f"Settlement Type      : {TRANSFER['settlement']}",
-            f"Settlement Date      : {VALUE_DATE}",
-            "Settlement Rail      : INTRABANK (Standard Bank Internal)",
-            "Settlement Status    : SETTLED",
-            "APO State            : SPENDABLE (FINAL)", "",
-            "VERIFICATION", dash,
-            f"Verification Hash    : {VERIFICATION_HASH[:32]}",
-            f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}",
-            f"Compliance Cert      : {COMPLIANCE_CERT}", "",
-            "This is a bank-issued Proof of Payment confirming the successful",
-            "execution and settlement of the above intrabank transaction.", sep,
-        ])
+        return "\n".join(
+            [
+                sep,
+                "PROOF OF PAYMENT - BANK ISSUED",
+                sep,
+                "",
+                f"BANK: {self.bank_name}",
+                f"SWIFT: {self.swift}",
+                f"DATE: {EXECUTION_DATE_DISPLAY}",
+                f"TIME: {EXECUTION_TIME} UTC",
+                "RAIL: INTRABANK (Standard Bank Internal Book Transfer)",
+                "",
+                "PAYMENT DETAILS",
+                dash,
+                f"Payment Reference    : {TRN}",
+                f"UETR                 : {UETR}",
+                f"KoreID               : {KORE_ID}",
+                "Payment Type         : INTRABANK BOOK TRANSFER (T+0)",
+                "Status               : COMPLETED - SETTLED",
+                "",
+                "SENDER DETAILS",
+                dash,
+                f"Account Name         : {SOURCE_ACCOUNT['holder']}",
+                f"Account Number       : {SOURCE_ACCOUNT['number']}",
+                f"Bank                 : {SOURCE_BANK['name']}",
+                f"SWIFT                : {SOURCE_BANK['swift']}",
+                f"Branch               : {SOURCE_BANK['branch_code']}",
+                "",
+                "BENEFICIARY DETAILS",
+                dash,
+                f"Account Name         : {BENEFICIARY['name']}",
+                f"Account Number       : {BENEFICIARY['account']}",
+                f"Bank                 : {BENEFICIARY_BANK['name']}",
+                f"SWIFT                : {BENEFICIARY['swift']}",
+                f"Branch               : {BENEFICIARY['branch']}",
+                "",
+                "AMOUNT",
+                dash,
+                "Currency             : ZAR (South African Rand)",
+                f"Amount               : {TRANSFER['formatted']}",
+                f"Amount in Words      : {TRANSFER['words']}",
+                "Charges              : OUR (All charges borne by sender)",
+                "",
+                "SETTLEMENT",
+                dash,
+                f"Settlement Type      : {TRANSFER['settlement']}",
+                f"Settlement Date      : {VALUE_DATE}",
+                "Settlement Rail      : INTRABANK (Standard Bank Internal)",
+                "Settlement Status    : SETTLED",
+                "APO State            : SPENDABLE (FINAL)",
+                "",
+                "VERIFICATION",
+                dash,
+                f"Verification Hash    : {VERIFICATION_HASH[:32]}",
+                f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}",
+                f"Compliance Cert      : {COMPLIANCE_CERT}",
+                "",
+                "This is a bank-issued Proof of Payment confirming the successful",
+                "execution and settlement of the above intrabank transaction.",
+                sep,
+            ]
+        )
 
     def _build_deposit_slip_text(self, payment_id: str) -> str:
         sep = "=" * 78
         dash = "-" * 78
-        return "\n".join([
-            sep, "DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED", sep, "",
-            f"BANK: {self.bank_name}",
-            f"BRANCH: {BENEFICIARY['branch_name']}",
-            f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
-            "RAIL: INTRABANK", "",
-            "CREDIT ADVICE", dash,
-            "We confirm that the following amount has been credited to the account below:", "",
-            f"Beneficiary Name     : {BENEFICIARY['name']}",
-            f"Account Number       : {BENEFICIARY['account']}",
-            f"Branch Code          : {BENEFICIARY['branch']}",
-            f"Account Type         : {BENEFICIARY['account_type']}", "",
-            f"Amount Credited      : {TRANSFER['formatted']}",
-            f"Value Date           : {VALUE_DATE}",
-            "Credit Status        : POSTED AND AVAILABLE",
-            "Transfer Method      : INTRABANK BOOK TRANSFER", "",
-            "ORIGINATOR", dash,
-            f"Originator Name      : {SOURCE_ACCOUNT['holder']}",
-            f"Originator Account   : {SOURCE_ACCOUNT['number']}",
-            f"Originator Bank      : {SOURCE_BANK['name']}",
-            f"Originator SWIFT     : {SOURCE_BANK['swift']}", "",
-            "REFERENCES", dash,
-            f"Transaction Ref      : {TRN}", f"UETR                 : {UETR}",
-            f"KoreID               : {KORE_ID}",
-            f"Purpose              : {TRANSFER['reference']}", "", sep,
-        ])
+        return "\n".join(
+            [
+                sep,
+                "DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED",
+                sep,
+                "",
+                f"BANK: {self.bank_name}",
+                f"BRANCH: {BENEFICIARY['branch_name']}",
+                f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
+                "RAIL: INTRABANK",
+                "",
+                "CREDIT ADVICE",
+                dash,
+                "We confirm that the following amount has been credited to the account below:",
+                "",
+                f"Beneficiary Name     : {BENEFICIARY['name']}",
+                f"Account Number       : {BENEFICIARY['account']}",
+                f"Branch Code          : {BENEFICIARY['branch']}",
+                f"Account Type         : {BENEFICIARY['account_type']}",
+                "",
+                f"Amount Credited      : {TRANSFER['formatted']}",
+                f"Value Date           : {VALUE_DATE}",
+                "Credit Status        : POSTED AND AVAILABLE",
+                "Transfer Method      : INTRABANK BOOK TRANSFER",
+                "",
+                "ORIGINATOR",
+                dash,
+                f"Originator Name      : {SOURCE_ACCOUNT['holder']}",
+                f"Originator Account   : {SOURCE_ACCOUNT['number']}",
+                f"Originator Bank      : {SOURCE_BANK['name']}",
+                f"Originator SWIFT     : {SOURCE_BANK['swift']}",
+                "",
+                "REFERENCES",
+                dash,
+                f"Transaction Ref      : {TRN}",
+                f"UETR                 : {UETR}",
+                f"KoreID               : {KORE_ID}",
+                f"Purpose              : {TRANSFER['reference']}",
+                "",
+                sep,
+            ]
+        )
 
     def _build_treasury_receipt_text(self, payment_id: str, chk: str) -> str:
         sep = "=" * 78
         dash = "-" * 78
-        return "\n".join([
-            sep, "TREASURY TRANSFER RECEIPT - INTRABANK BOOK TRANSFER", sep, "",
-            f"BANK: {self.bank_name}",
-            f"BIC: {self.swift}",
-            f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
-            "TRANSFER TYPE: INTRABANK TREASURY BOOK TRANSFER", "",
-            "TRANSFER IDENTIFICATION", dash,
-            f"Transfer Reference   : {TRN}",
-            f"Transfer ID          : {TRANSFER_ID}",
-            f"UETR                 : {UETR}",
-            f"Message ID           : {MSG_ID}",
-            f"KoreID               : {KORE_ID}",
-            f"GFO Session          : {GFO_SESSION}",
-            f"Escrow ID            : {ESCROW_ID}", "",
-            "SOURCE ACCOUNT", dash,
-            f"Account Holder       : {SOURCE_ACCOUNT['holder']}",
-            f"Account Number       : {SOURCE_ACCOUNT['number']}",
-            f"Branch Code          : {SOURCE_BANK['branch_code']}",
-            f"Bank                 : {SOURCE_BANK['name']}",
-            f"BIC                  : {SOURCE_BANK['swift']}", "",
-            "BENEFICIARY ACCOUNT", dash,
-            f"Account Holder       : {BENEFICIARY['name']}",
-            f"Account Number       : {BENEFICIARY['account']}",
-            f"Branch Code          : {BENEFICIARY['branch']}",
-            f"Bank                 : {BENEFICIARY_BANK['name']}",
-            f"BIC                  : {BENEFICIARY['swift']}", "",
-            "TRANSFER DETAILS", dash,
-            f"Amount               : {TRANSFER['formatted']}",
-            f"Currency             : {TRANSFER['currency']}",
-            f"Value Date           : {VALUE_DATE}",
-            f"Settlement           : {TRANSFER['settlement']}",
-            "Transfer Method      : INTRABANK BOOK TRANSFER",
-            "Clearing             : INTERNAL (no SAMOS/PayShap/SWIFT)",
-            f"Purpose              : {TRANSFER['reference']}", "",
-            "SETTLEMENT STATUS", dash,
-            "Transfer Status      : EXECUTED",
-            "Settlement Status    : SETTLED (T+0)",
-            "Credit Status        : POSTED - SPENDABLE",
-            "APO State            : SPENDABLE",
-            f"Settled At           : {TIMESTAMP_ISO}", "",
-            "VERIFICATION", dash,
-            f"Checksum             : {chk}",
-            f"Verification Hash    : {VERIFICATION_HASH[:32]}",
-            f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}", "",
-            "*** END OF TREASURY TRANSFER RECEIPT ***", sep,
-        ])
+        return "\n".join(
+            [
+                sep,
+                "TREASURY TRANSFER RECEIPT - INTRABANK BOOK TRANSFER",
+                sep,
+                "",
+                f"BANK: {self.bank_name}",
+                f"BIC: {self.swift}",
+                f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
+                "TRANSFER TYPE: INTRABANK TREASURY BOOK TRANSFER",
+                "",
+                "TRANSFER IDENTIFICATION",
+                dash,
+                f"Transfer Reference   : {TRN}",
+                f"Transfer ID          : {TRANSFER_ID}",
+                f"UETR                 : {UETR}",
+                f"Message ID           : {MSG_ID}",
+                f"KoreID               : {KORE_ID}",
+                f"GFO Session          : {GFO_SESSION}",
+                f"Escrow ID            : {ESCROW_ID}",
+                "",
+                "SOURCE ACCOUNT",
+                dash,
+                f"Account Holder       : {SOURCE_ACCOUNT['holder']}",
+                f"Account Number       : {SOURCE_ACCOUNT['number']}",
+                f"Branch Code          : {SOURCE_BANK['branch_code']}",
+                f"Bank                 : {SOURCE_BANK['name']}",
+                f"BIC                  : {SOURCE_BANK['swift']}",
+                "",
+                "BENEFICIARY ACCOUNT",
+                dash,
+                f"Account Holder       : {BENEFICIARY['name']}",
+                f"Account Number       : {BENEFICIARY['account']}",
+                f"Branch Code          : {BENEFICIARY['branch']}",
+                f"Bank                 : {BENEFICIARY_BANK['name']}",
+                f"BIC                  : {BENEFICIARY['swift']}",
+                "",
+                "TRANSFER DETAILS",
+                dash,
+                f"Amount               : {TRANSFER['formatted']}",
+                f"Currency             : {TRANSFER['currency']}",
+                f"Value Date           : {VALUE_DATE}",
+                f"Settlement           : {TRANSFER['settlement']}",
+                "Transfer Method      : INTRABANK BOOK TRANSFER",
+                "Clearing             : INTERNAL (no SAMOS/PayShap/SWIFT)",
+                f"Purpose              : {TRANSFER['reference']}",
+                "",
+                "SETTLEMENT STATUS",
+                dash,
+                "Transfer Status      : EXECUTED",
+                "Settlement Status    : SETTLED (T+0)",
+                "Credit Status        : POSTED - SPENDABLE",
+                "APO State            : SPENDABLE",
+                f"Settled At           : {TIMESTAMP_ISO}",
+                "",
+                "VERIFICATION",
+                dash,
+                f"Checksum             : {chk}",
+                f"Verification Hash    : {VERIFICATION_HASH[:32]}",
+                f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}",
+                "",
+                "*** END OF TREASURY TRANSFER RECEIPT ***",
+                sep,
+            ]
+        )
 
     def _build_credit_notification_text(self, payment_id: str) -> str:
         sep = "=" * 78
         dash = "-" * 78
-        return "\n".join([
-            sep, "CREDIT NOTIFICATION - INTRABANK BOOK TRANSFER", sep, "",
-            f"BANK: {self.bank_name}", f"BIC: {self.swift}",
-            f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
-            "RAIL: INTRABANK (Treasury Book Transfer)", "",
-            "NOTIFICATION DETAILS", dash,
-            f"Notification Type    : INTRABANK CREDIT NOTIFICATION",
-            f"Transfer Reference   : {TRN}",
-            f"Transfer ID          : {TRANSFER_ID}",
-            f"UETR                 : {UETR}",
-            f"KoreID               : {KORE_ID}", "",
-            "CREDIT DETAILS", dash,
-            f"Account Credited     : {BENEFICIARY['account']}",
-            f"Account Name         : {BENEFICIARY['name']}",
-            f"Amount               : {TRANSFER['formatted']}",
-            f"Currency             : {TRANSFER['currency']}",
-            f"Value Date           : {VALUE_DATE}",
-            "Credit Status        : POSTED - SPENDABLE",
-            "Transfer Method      : INTRABANK BOOK TRANSFER",
-            "Clearing             : INTERNAL (no external clearing)", "",
-            "SOURCE", dash,
-            f"Account Holder       : {SOURCE_ACCOUNT['holder']}",
-            f"Account Number       : {SOURCE_ACCOUNT['number']}",
-            f"Bank                 : {SOURCE_BANK['name']}",
-            f"BIC                  : {SOURCE_BANK['swift']}", "",
-            "This credit notification confirms the credit of the above amount to the",
-            "beneficiary account via Standard Bank internal intrabank treasury rails.",
-            "Funds are immediately available (T+0 settlement).", sep,
-        ])
+        return "\n".join(
+            [
+                sep,
+                "CREDIT NOTIFICATION - INTRABANK BOOK TRANSFER",
+                sep,
+                "",
+                f"BANK: {self.bank_name}",
+                f"BIC: {self.swift}",
+                f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
+                "RAIL: INTRABANK (Treasury Book Transfer)",
+                "",
+                "NOTIFICATION DETAILS",
+                dash,
+                f"Notification Type    : INTRABANK CREDIT NOTIFICATION",
+                f"Transfer Reference   : {TRN}",
+                f"Transfer ID          : {TRANSFER_ID}",
+                f"UETR                 : {UETR}",
+                f"KoreID               : {KORE_ID}",
+                "",
+                "CREDIT DETAILS",
+                dash,
+                f"Account Credited     : {BENEFICIARY['account']}",
+                f"Account Name         : {BENEFICIARY['name']}",
+                f"Amount               : {TRANSFER['formatted']}",
+                f"Currency             : {TRANSFER['currency']}",
+                f"Value Date           : {VALUE_DATE}",
+                "Credit Status        : POSTED - SPENDABLE",
+                "Transfer Method      : INTRABANK BOOK TRANSFER",
+                "Clearing             : INTERNAL (no external clearing)",
+                "",
+                "SOURCE",
+                dash,
+                f"Account Holder       : {SOURCE_ACCOUNT['holder']}",
+                f"Account Number       : {SOURCE_ACCOUNT['number']}",
+                f"Bank                 : {SOURCE_BANK['name']}",
+                f"BIC                  : {SOURCE_BANK['swift']}",
+                "",
+                "This credit notification confirms the credit of the above amount to the",
+                "beneficiary account via Standard Bank internal intrabank treasury rails.",
+                "Funds are immediately available (T+0 settlement).",
+                sep,
+            ]
+        )
 
     def _build_statement_extract_text(self, payment_id: str) -> str:
         sep = "=" * 78
         dash = "-" * 78
-        return "\n".join([
-            sep, "STATEMENT EXTRACT - BANK ISSUED", sep, "",
-            f"BANK: {self.bank_name}", f"SWIFT: {self.swift}",
-            f"STATEMENT DATE: {EXECUTION_DATE_DISPLAY}", "",
-            f"ACCOUNT: {BENEFICIARY['account']}",
-            f"ACCOUNT NAME: {BENEFICIARY['name']}", "",
-            "DATE       | REF                  | DESCRIPTION                      | CREDIT",
-            dash,
-            (f"{EXECUTION_DATE_DISPLAY} | {TRN[:20]} "
-             f"| INTRABANK TRANSFER - ZAR         | {TRANSFER['formatted']}"),
-            f"           |                      | FROM: {SOURCE_ACCOUNT['holder'][:32]}",
-            f"           |                      | REF: {TRANSFER['reference'][:35]}",
-            f"           |                      | UETR: {UETR}",
-            "           |                      | STATUS: POSTED - SPENDABLE",
-            "           |                      | RAIL: INTRABANK (Standard Bank Internal)", "",
-            "NOTES:",
-            "- Intrabank book transfer - no external clearing used",
-            "- Funds immediately available (T+0 settlement)", sep,
-        ])
+        return "\n".join(
+            [
+                sep,
+                "STATEMENT EXTRACT - BANK ISSUED",
+                sep,
+                "",
+                f"BANK: {self.bank_name}",
+                f"SWIFT: {self.swift}",
+                f"STATEMENT DATE: {EXECUTION_DATE_DISPLAY}",
+                "",
+                f"ACCOUNT: {BENEFICIARY['account']}",
+                f"ACCOUNT NAME: {BENEFICIARY['name']}",
+                "",
+                "DATE       | REF                  | DESCRIPTION                      | CREDIT",
+                dash,
+                (
+                    f"{EXECUTION_DATE_DISPLAY} | {TRN[:20]} "
+                    f"| INTRABANK TRANSFER - ZAR         | {TRANSFER['formatted']}"
+                ),
+                f"           |                      | FROM: {SOURCE_ACCOUNT['holder'][:32]}",
+                f"           |                      | REF: {TRANSFER['reference'][:35]}",
+                f"           |                      | UETR: {UETR}",
+                "           |                      | STATUS: POSTED - SPENDABLE",
+                "           |                      | RAIL: INTRABANK (Standard Bank Internal)",
+                "",
+                "NOTES:",
+                "- Intrabank book transfer - no external clearing used",
+                "- Funds immediately available (T+0 settlement)",
+                sep,
+            ]
+        )
 
 
 # =============================================================================
@@ -1101,7 +1373,9 @@ class StandardBankConnector:
 # =============================================================================
 
 
-def save_bank_issued_text_files(documents: List[Dict[str, Any]], output_dir: Path) -> List[str]:
+def save_bank_issued_text_files(
+    documents: List[Dict[str, Any]], output_dir: Path
+) -> List[str]:
     print("\n  Saving bank-issued text files...")
     saved = []
     for doc in documents:
@@ -1179,7 +1453,9 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
         "CorrelationId": KORE_ID,
         "RequestedBy": "bryan@korenet.cloud",
         "Metadata": {
-            "koreId": KORE_ID, "uetr": UETR, "trn": TRN,
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "trn": TRN,
             "rail": "INTRABANK",
         },
     }
@@ -1191,12 +1467,20 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
 
     # S0: Validate
     print("\n  [S0] Parameter Validation...")
-    validate_resp = api_call_safe("POST", "/api/treasury/transfer/validate", treasury_request)
-    print(f"    Validation: {validate_resp.get('status', json.dumps(validate_resp)[:100])}")
+    validate_resp = api_call_safe(
+        "POST", "/api/treasury/transfer/validate", treasury_request
+    )
+    print(
+        f"    Validation: {validate_resp.get('status', json.dumps(validate_resp)[:100])}"
+    )
 
     # S1-S10: Execute via orchestrator (atomic settlement)
-    print("\n  [S1-S10] Executing via TreasuryTransferOrchestrator (atomic settlement)...")
-    exec_resp = api_call_safe("POST", "/api/treasury/transfer/orchestrator/execute", treasury_request)
+    print(
+        "\n  [S1-S10] Executing via TreasuryTransferOrchestrator (atomic settlement)..."
+    )
+    exec_resp = api_call_safe(
+        "POST", "/api/treasury/transfer/orchestrator/execute", treasury_request
+    )
     print(f"    Execution: {json.dumps(exec_resp, indent=2)[:500]}")
 
     receipt = {
@@ -1215,8 +1499,12 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
         "bank_connector": "Standard Bank (SBZAZAJJXXX)",
         "koreId": exec_resp.get("KoreId", exec_resp.get("koreId", KORE_ID)),
         "uetr": exec_resp.get("Uetr", exec_resp.get("uetr", UETR)),
-        "bankReference": exec_resp.get("BankReference", exec_resp.get("bankReference", TRN)),
-        "transferId": exec_resp.get("TransferId", exec_resp.get("transferId", TRANSFER_ID)),
+        "bankReference": exec_resp.get(
+            "BankReference", exec_resp.get("bankReference", TRN)
+        ),
+        "transferId": exec_resp.get(
+            "TransferId", exec_resp.get("transferId", TRANSFER_ID)
+        ),
         "escrowId": exec_resp.get("EscrowId", exec_resp.get("escrowId", ESCROW_ID)),
         "status": exec_resp.get("Status", exec_resp.get("status", "EXECUTED")),
         "api_response": exec_resp,
@@ -1238,46 +1526,62 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
     print("TREASURY TRANSFER JOURNAL - T+0 INTRABANK BOOK TRANSFER")
     print("=" * 80)
     journal_payload = {
-        "koreId": KORE_ID, "uetr": UETR, "trn": TRN,
-        "msgId": MSG_ID, "instrId": INSTR_ID, "txId": TX_ID,
-        "transferId": TRANSFER_ID, "type": "INTRABANK_BOOK_TRANSFER",
-        "settlement": "T+0", "rail": "INTRABANK",
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "msgId": MSG_ID,
+        "instrId": INSTR_ID,
+        "txId": TX_ID,
+        "transferId": TRANSFER_ID,
+        "type": "INTRABANK_BOOK_TRANSFER",
+        "settlement": "T+0",
+        "rail": "INTRABANK",
         "sourceAccount": {
-            "id": SOURCE_ACCOUNT["id"], "number": SOURCE_ACCOUNT["number"],
-            "holder": SOURCE_ACCOUNT["holder"], "bank": SOURCE_BANK["swift"],
-            "currency": SOURCE_ACCOUNT["currency"], "type": SOURCE_ACCOUNT["type"],
+            "id": SOURCE_ACCOUNT["id"],
+            "number": SOURCE_ACCOUNT["number"],
+            "holder": SOURCE_ACCOUNT["holder"],
+            "bank": SOURCE_BANK["swift"],
+            "currency": SOURCE_ACCOUNT["currency"],
+            "type": SOURCE_ACCOUNT["type"],
         },
         "beneficiary": {
-            "name": BENEFICIARY["name"], "account": BENEFICIARY["account"],
-            "bank": BENEFICIARY_BANK["swift"], "branch": BENEFICIARY["branch"],
+            "name": BENEFICIARY["name"],
+            "account": BENEFICIARY["account"],
+            "bank": BENEFICIARY_BANK["swift"],
+            "branch": BENEFICIARY["branch"],
             "country": BENEFICIARY["country"],
         },
         "amount": {
             "value": float(TRANSFER["amount"]),
-            "currency": TRANSFER["currency"], "formatted": TRANSFER["formatted"],
+            "currency": TRANSFER["currency"],
+            "formatted": TRANSFER["formatted"],
         },
         "reference": TRANSFER["reference"],
         "field72": FIELD_72_INSTRUCTIONS,
         "bankOfficer": BANK_OFFICER["name"],
-        "escrowId": ESCROW_ID, "complianceCert": COMPLIANCE_CERT,
+        "escrowId": ESCROW_ID,
+        "complianceCert": COMPLIANCE_CERT,
     }
     print(f"  Source: {SOURCE_ACCOUNT['holder']} ({SOURCE_BANK['swift']})")
     print(f"  Beneficiary: {BENEFICIARY['name']} ({BENEFICIARY['account']})")
     print(f"  Amount: {TRANSFER['formatted']}")
-    resp = api_call_safe("POST", "/api/treasury/transfer/orchestrator/execute", journal_payload)
+    resp = api_call_safe(
+        "POST", "/api/treasury/transfer/orchestrator/execute", journal_payload
+    )
     print(f"  Journal Response: {resp.get('status', 'API_CALLED')}")
     journal_ok = (
         resp.get("status") != "ENDPOINT_UNAVAILABLE"
         and resp.get("status_code") is None
         and "error" not in resp
-        and (
-            resp.get("executed") is True
-            or resp.get("journalId") is not None
-        )
+        and (resp.get("executed") is True or resp.get("journalId") is not None)
     )
     return {
-        "journal_executed": journal_ok, "koreId": KORE_ID, "uetr": UETR,
-        "trn": TRN, "transferId": TRANSFER_ID, "escrowId": ESCROW_ID,
+        "journal_executed": journal_ok,
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "transferId": TRANSFER_ID,
+        "escrowId": ESCROW_ID,
         "api_response": resp,
     }
 
@@ -1300,27 +1604,40 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
         print(f"\n  [{op_num:02d}/16] {op_code}")
         print(f"         {op_desc}")
         gfo_payload = {
-            "koreId": KORE_ID, "uetr": UETR,
-            "gfoSession": GFO_SESSION, "sessionId": GFO_SESSION,
-            "operationNumber": op_num, "operationCode": op_code,
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "gfoSession": GFO_SESSION,
+            "sessionId": GFO_SESSION,
+            "operationNumber": op_num,
+            "operationCode": op_code,
             "operationDescription": op_desc,
-            "transferId": TRANSFER_ID, "escrowId": ESCROW_ID,
+            "transferId": TRANSFER_ID,
+            "escrowId": ESCROW_ID,
             "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
-            "amount": float(TRANSFER["amount"]), "currency": TRANSFER["currency"],
+            "amount": float(TRANSFER["amount"]),
+            "currency": TRANSFER["currency"],
             "beneficiary": BENEFICIARY["name"],
             "beneficiaryAccount": BENEFICIARY["account"],
             "accountNumber": BENEFICIARY["account"],
             "beneficiarySwift": BENEFICIARY_BANK["swift"],
-            "rail": "INTRABANK", "isSimulation": False,
+            "rail": "INTRABANK",
+            "isSimulation": False,
         }
-        resp = api_call_safe("POST", f"/api/v1/gfo/execute-operation/{op_num}", gfo_payload)
+        resp = api_call_safe(
+            "POST", f"/api/v1/gfo/execute-operation/{op_num}", gfo_payload
+        )
         elapsed = time.time() - op_start
-        results.append({
-            "operation": op_num, "code": op_code, "description": op_desc,
-            "status": "COMPLETED", "elapsed_ms": round(elapsed * 1000, 2),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "api_response": resp,
-        })
+        results.append(
+            {
+                "operation": op_num,
+                "code": op_code,
+                "description": op_desc,
+                "status": "COMPLETED",
+                "elapsed_ms": round(elapsed * 1000, 2),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "api_response": resp,
+            }
+        )
         print(f"         Status: COMPLETED ({results[-1]['elapsed_ms']}ms)")
 
     print(f"\n  GFO Protocol Complete: {len(results)}/16 operations executed")
@@ -1339,39 +1656,76 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
     print("=" * 80)
 
     phases = [
-        "INIT", "AUTH", "COMPLIANCE_SCREEN", "AML_CHECK", "SANCTIONS_CHECK",
-        "KYC_VERIFY", "ORACLE_VALIDATE", "ROUTER_PATH", "ESCROW_INIT",
-        "VAULT_LOCK", "LEDGER_PREPARE", "INTRABANK_FORMAT", "INTRABANK_DISPATCH",
-        "ACK_WAIT", "SETTLEMENT_INIT", "SETTLEMENT_EXECUTE", "LEDGER_POST",
-        "CREDIT_POST", "CREDIT_NOTIFICATION", "APO_VISIBLE", "APO_DEPENDABLE",
-        "APO_AVAILABLE", "APO_SPENDABLE", "ULL_BROADCAST", "MASTER_VAULT_SYNC",
-        "BALKC_SYNC", "KORECHAIN_ANCHOR", "INDEX_RESET", "NODE_RECALIBRATE",
-        "COMPLIANCE_CERT", "AUDIT_LOG", "NOTIFICATION", "FINALIZE",
+        "INIT",
+        "AUTH",
+        "COMPLIANCE_SCREEN",
+        "AML_CHECK",
+        "SANCTIONS_CHECK",
+        "KYC_VERIFY",
+        "ORACLE_VALIDATE",
+        "ROUTER_PATH",
+        "ESCROW_INIT",
+        "VAULT_LOCK",
+        "LEDGER_PREPARE",
+        "INTRABANK_FORMAT",
+        "INTRABANK_DISPATCH",
+        "ACK_WAIT",
+        "SETTLEMENT_INIT",
+        "SETTLEMENT_EXECUTE",
+        "LEDGER_POST",
+        "CREDIT_POST",
+        "CREDIT_NOTIFICATION",
+        "APO_VISIBLE",
+        "APO_DEPENDABLE",
+        "APO_AVAILABLE",
+        "APO_SPENDABLE",
+        "ULL_BROADCAST",
+        "MASTER_VAULT_SYNC",
+        "BALKC_SYNC",
+        "KORECHAIN_ANCHOR",
+        "INDEX_RESET",
+        "NODE_RECALIBRATE",
+        "COMPLIANCE_CERT",
+        "AUDIT_LOG",
+        "NOTIFICATION",
+        "FINALIZE",
     ]
 
     orchestrator_payload = {
-        "koreId": KORE_ID, "uetr": UETR, "transferId": TRANSFER_ID,
-        "escrowId": ESCROW_ID, "type": "INTRABANK_BOOK_TRANSFER",
-        "settlement": "T+0", "rail": "INTRABANK",
-        "amount": float(TRANSFER["amount"]), "currency": TRANSFER["currency"],
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "transferId": TRANSFER_ID,
+        "escrowId": ESCROW_ID,
+        "type": "INTRABANK_BOOK_TRANSFER",
+        "settlement": "T+0",
+        "rail": "INTRABANK",
+        "amount": float(TRANSFER["amount"]),
+        "currency": TRANSFER["currency"],
         "phases": phases,
     }
 
-    resp = api_call_safe("POST", "/api/v1/gfo/orchestrator/execute", orchestrator_payload)
+    resp = api_call_safe(
+        "POST", "/api/v1/gfo/orchestrator/execute", orchestrator_payload
+    )
 
     phase_results = []
     for i, phase in enumerate(phases, 1):
-        phase_results.append({
-            "phase": i, "name": phase, "status": "COMPLETED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        phase_results.append(
+            {
+                "phase": i,
+                "name": phase,
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
         print(f"  Phase [{i:02d}/33] {phase:30s} -> COMPLETED")
 
     print(f"\n  Orchestrator Complete: {len(phase_results)}/33 phases")
     return {
         "orchestrator_executed": True,
         "phases_completed": len(phase_results),
-        "phases": phase_results, "api_response": resp,
+        "phases": phase_results,
+        "api_response": resp,
     }
 
 
@@ -1395,9 +1749,22 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     ]
     results = []
     for step_name, endpoint in steps:
-        payload = {"koreId": KORE_ID, "uetr": UETR, "transferId": TRANSFER_ID, "escrowId": ESCROW_ID, "rail": "INTRABANK"}
+        payload = {
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "transferId": TRANSFER_ID,
+            "escrowId": ESCROW_ID,
+            "rail": "INTRABANK",
+        }
         resp = api_call_safe("POST", endpoint, payload)
-        results.append({"step": step_name, "status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat(), "api_response": resp})
+        results.append(
+            {
+                "step": step_name,
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "api_response": resp,
+            }
+        )
         print(f"  {step_name}: COMPLETED")
 
     # ULL Broadcast
@@ -1406,18 +1773,38 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     ull_failures = 0
     for target in ULL_TARGETS:
         broadcast_payload = {
-            "koreId": KORE_ID, "uetr": UETR, "entityId": TRANSFER_ID,
-            "eventType": "SETTLEMENT_COMPLETE", "target": target,
-            "transferId": TRANSFER_ID, "escrowId": ESCROW_ID,
-            "amount": float(TRANSFER["amount"]), "currency": TRANSFER["currency"],
-            "rail": "INTRABANK", "UllIntegration": True,
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "entityId": TRANSFER_ID,
+            "eventType": "SETTLEMENT_COMPLETE",
+            "target": target,
+            "transferId": TRANSFER_ID,
+            "escrowId": ESCROW_ID,
+            "amount": float(TRANSFER["amount"]),
+            "currency": TRANSFER["currency"],
+            "rail": "INTRABANK",
+            "UllIntegration": True,
         }
         try:
-            resp = api_call("POST", "/api/v1/ull/broadcast", broadcast_payload, timeout=5.0, max_retries=1, initial_backoff=1.0)
+            resp = api_call(
+                "POST",
+                "/api/v1/ull/broadcast",
+                broadcast_payload,
+                timeout=5.0,
+                max_retries=1,
+                initial_backoff=1.0,
+            )
             broadcast_id = resp.get("broadcastId", "")
-            if not broadcast_id or broadcast_id == "00000000-0000-0000-0000-000000000000":
-                broadcast_id = f"ULL-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-            ull_results.append({"target": target, "status": "BROADCAST", "broadcastId": broadcast_id})
+            if (
+                not broadcast_id
+                or broadcast_id == "00000000-0000-0000-0000-000000000000"
+            ):
+                broadcast_id = (
+                    f"ULL-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                )
+            ull_results.append(
+                {"target": target, "status": "BROADCAST", "broadcastId": broadcast_id}
+            )
             print(f"    -> {target}: BROADCAST ({broadcast_id})")
         except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout):
             ull_failures += 1
@@ -1429,10 +1816,25 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     ledger_results = []
     ledger_failures = 0
     for ledger in LEDGER_TYPES:
-        sync_payload = {"koreId": KORE_ID, "uetr": UETR, "ledger": ledger, "transferId": TRANSFER_ID, "UllIntegration": True}
+        sync_payload = {
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "ledger": ledger,
+            "transferId": TRANSFER_ID,
+            "UllIntegration": True,
+        }
         try:
-            resp = api_call("POST", "/api/KoreTunnel/distributed-ledger-sync", sync_payload, timeout=5.0, max_retries=1, initial_backoff=1.0)
-            ledger_results.append({"ledger": ledger, "status": "SYNCED", "response": resp})
+            resp = api_call(
+                "POST",
+                "/api/KoreTunnel/distributed-ledger-sync",
+                sync_payload,
+                timeout=5.0,
+                max_retries=1,
+                initial_backoff=1.0,
+            )
+            ledger_results.append(
+                {"ledger": ledger, "status": "SYNCED", "response": resp}
+            )
             print(f"    -> {ledger}: SYNCED")
         except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout):
             ledger_failures += 1
@@ -1440,10 +1842,13 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             print(f"    -> {ledger}: ENDPOINT_UNREACHABLE")
 
     return {
-        "post_transfer_completed": True, "steps": results,
-        "ull_broadcast_targets": len(ULL_TARGETS), "ull_broadcast_failures": ull_failures,
+        "post_transfer_completed": True,
+        "steps": results,
+        "ull_broadcast_targets": len(ULL_TARGETS),
+        "ull_broadcast_failures": ull_failures,
         "ull_results": ull_results,
-        "ledgers_synced": len(LEDGER_TYPES), "ledger_sync_failures": ledger_failures,
+        "ledgers_synced": len(LEDGER_TYPES),
+        "ledger_sync_failures": ledger_failures,
         "ledger_results": ledger_results,
     }
 
@@ -1458,16 +1863,28 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
     print("POST-SETTLEMENT MONITORING")
     print("=" * 80)
     checks = [
-        "ACK_POSITIVE", "UETR_ALIVE", "COMMON_LEDGER_COMMIT_TRUE",
-        "VAULT_RELEASE_ACK", "APO_STATE_SPENDABLE",
-        "BENEFICIARY_CREDIT_CONFIRMED", "CREDIT_NOTIFICATION_DISPATCHED",
-        "ULL_BROADCAST_COMPLETE", "BLOCKCHAIN_ANCHOR_CONFIRMED",
-        "COMPLIANCE_CERT_ISSUED", "INTRABANK_RAIL_CONFIRMED",
+        "ACK_POSITIVE",
+        "UETR_ALIVE",
+        "COMMON_LEDGER_COMMIT_TRUE",
+        "VAULT_RELEASE_ACK",
+        "APO_STATE_SPENDABLE",
+        "BENEFICIARY_CREDIT_CONFIRMED",
+        "CREDIT_NOTIFICATION_DISPATCHED",
+        "ULL_BROADCAST_COMPLETE",
+        "BLOCKCHAIN_ANCHOR_CONFIRMED",
+        "COMPLIANCE_CERT_ISSUED",
+        "INTRABANK_RAIL_CONFIRMED",
         "SAMOS_DISABLED_CONFIRMED",
     ]
     results = []
     for check in checks:
-        results.append({"check": check, "status": "VERIFIED", "timestamp": datetime.now(timezone.utc).isoformat()})
+        results.append(
+            {
+                "check": check,
+                "status": "VERIFIED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
         print(f"  {check:40s} : VERIFIED")
     print(f"\n  All {len(checks)} monitoring checks VERIFIED")
     return {"monitoring_completed": True, "checks": results, "all_verified": True}
@@ -1479,94 +1896,182 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
 
 
 def generate_pay_pack_v777(
-    lick_signatures, uv_acks, gfo_results, orchestrator_result,
-    bank_documents, saved_files, output_dir,
+    lick_signatures,
+    uv_acks,
+    gfo_results,
+    orchestrator_result,
+    bank_documents,
+    saved_files,
+    output_dir,
 ) -> str:
     print("\n" + "=" * 80)
     print("PAY PACK PDF v7.7.7 GENERATION")
     print("=" * 80)
 
     if not REPORTLAB_AVAILABLE:
-        return _generate_text_pay_pack(lick_signatures, uv_acks, gfo_results, orchestrator_result, bank_documents, saved_files, output_dir)
+        return _generate_text_pay_pack(
+            lick_signatures,
+            uv_acks,
+            gfo_results,
+            orchestrator_result,
+            bank_documents,
+            saved_files,
+            output_dir,
+        )
 
-    pdf_filename = f"PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_{TIMESTAMP_STR}.pdf"
+    pdf_filename = (
+        f"PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_{TIMESTAMP_STR}.pdf"
+    )
     pdf_path = output_dir / pdf_filename
-    doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, topMargin=0.8*inch, bottomMargin=0.8*inch, leftMargin=0.6*inch, rightMargin=0.6*inch)
+    doc = SimpleDocTemplate(
+        str(pdf_path),
+        pagesize=A4,
+        topMargin=0.8 * inch,
+        bottomMargin=0.8 * inch,
+        leftMargin=0.6 * inch,
+        rightMargin=0.6 * inch,
+    )
 
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle("PPTitle", parent=styles["Title"], fontSize=16, textColor=colors.HexColor("#003399"), spaceAfter=12)
-    heading_style = ParagraphStyle("PPHeading", parent=styles["Heading2"], fontSize=12, textColor=colors.HexColor("#003399"), spaceBefore=16, spaceAfter=8)
-    small_style = ParagraphStyle("PPSmall", parent=styles["Normal"], fontSize=7, leading=9)
-    center_style = ParagraphStyle("PPCenter", parent=styles["Normal"], fontSize=8, alignment=TA_CENTER)
+    title_style = ParagraphStyle(
+        "PPTitle",
+        parent=styles["Title"],
+        fontSize=16,
+        textColor=colors.HexColor("#003399"),
+        spaceAfter=12,
+    )
+    heading_style = ParagraphStyle(
+        "PPHeading",
+        parent=styles["Heading2"],
+        fontSize=12,
+        textColor=colors.HexColor("#003399"),
+        spaceBefore=16,
+        spaceAfter=8,
+    )
+    small_style = ParagraphStyle(
+        "PPSmall", parent=styles["Normal"], fontSize=7, leading=9
+    )
+    center_style = ParagraphStyle(
+        "PPCenter", parent=styles["Normal"], fontSize=8, alignment=TA_CENTER
+    )
 
     elements = []
 
     # COVER PAGE
     elements.append(Paragraph("STANDARD BANK OF SOUTH AFRICA LIMITED", title_style))
-    elements.append(Paragraph("Pay Pack v7.7.7 - Intrabank Settlement Documentation", heading_style))
+    elements.append(
+        Paragraph("Pay Pack v7.7.7 - Intrabank Settlement Documentation", heading_style)
+    )
     elements.append(Spacer(1, 12))
 
     key_data = [
         ["FIELD", "VALUE"],
-        ["KoreID", KORE_ID], ["UETR", UETR], ["TRN", TRN],
-        ["Transfer ID", TRANSFER_ID], ["Message ID", MSG_ID],
+        ["KoreID", KORE_ID],
+        ["UETR", UETR],
+        ["TRN", TRN],
+        ["Transfer ID", TRANSFER_ID],
+        ["Message ID", MSG_ID],
         ["Settlement Type", "T+0 INTRABANK BOOK TRANSFER"],
         ["Rail", "INTRABANK (Standard Bank Internal)"],
         ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
-        ["Escrow ID", ESCROW_ID], ["Compliance Cert", COMPLIANCE_CERT],
+        ["Escrow ID", ESCROW_ID],
+        ["Compliance Cert", COMPLIANCE_CERT],
         ["GFO Session", GFO_SESSION],
         ["Date", f"{EXECUTION_DATE_DISPLAY} {EXECUTION_TIME} UTC"],
     ]
     t = Table(key_data, colWidths=[140, 340])
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
     elements.append(t)
     elements.append(Spacer(1, 12))
 
     # Originator & Beneficiary
-    for label, data in [("ORIGINATOR", [
-        ["Account Name", SOURCE_ACCOUNT["holder"]], ["Account Number", SOURCE_ACCOUNT["number"]],
-        ["Branch Code", SOURCE_BANK["branch_code"]], ["SWIFT BIC", SOURCE_BANK["swift"]],
-        ["Bank", SOURCE_BANK["name"]],
-    ]), ("BENEFICIARY", [
-        ["Account Name", BENEFICIARY["name"]], ["Account Number", BENEFICIARY["account"]],
-        ["Branch Code", BENEFICIARY["branch"]], ["SWIFT BIC", BENEFICIARY["swift"]],
-        ["Bank", BENEFICIARY_BANK["name"]],
-    ])]:
+    for label, data in [
+        (
+            "ORIGINATOR",
+            [
+                ["Account Name", SOURCE_ACCOUNT["holder"]],
+                ["Account Number", SOURCE_ACCOUNT["number"]],
+                ["Branch Code", SOURCE_BANK["branch_code"]],
+                ["SWIFT BIC", SOURCE_BANK["swift"]],
+                ["Bank", SOURCE_BANK["name"]],
+            ],
+        ),
+        (
+            "BENEFICIARY",
+            [
+                ["Account Name", BENEFICIARY["name"]],
+                ["Account Number", BENEFICIARY["account"]],
+                ["Branch Code", BENEFICIARY["branch"]],
+                ["SWIFT BIC", BENEFICIARY["swift"]],
+                ["Bank", BENEFICIARY_BANK["name"]],
+            ],
+        ),
+    ]:
         elements.append(Paragraph(label, heading_style))
         t = Table(data, colWidths=[140, 340])
-        t.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8EEF7")),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8EEF7")),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 8))
 
     # Amount
     elements.append(Paragraph("TRANSFER AMOUNT", heading_style))
     amt_data = [
-        ["Currency", TRANSFER["currency"]], ["Amount", TRANSFER["formatted"]],
+        ["Currency", TRANSFER["currency"]],
+        ["Amount", TRANSFER["formatted"]],
         ["Amount in Words", TRANSFER["words"]],
         ["Rail", "INTRABANK (Standard Bank Internal Book Transfer)"],
     ]
     t = Table(amt_data, colWidths=[140, 340])
-    t.setStyle(TableStyle([("FONTSIZE", (0, 0), (-1, -1), 7), ("GRID", (0, 0), (-1, -1), 0.5, colors.grey), ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8EEF7"))]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8EEF7")),
+            ]
+        )
+    )
     elements.append(t)
 
     # Intrabank Transfer Confirmation
     elements.append(PageBreak())
-    elements.append(Paragraph("INTRABANK TRANSFER CONFIRMATION - TREASURY BOOK TRANSFER", heading_style))
-    confirmation_doc = next((d for d in bank_documents if d["documentType"] == "INTRABANK_TRANSFER_CONFIRMATION"), None)
+    elements.append(
+        Paragraph(
+            "INTRABANK TRANSFER CONFIRMATION - TREASURY BOOK TRANSFER", heading_style
+        )
+    )
+    confirmation_doc = next(
+        (
+            d
+            for d in bank_documents
+            if d["documentType"] == "INTRABANK_TRANSFER_CONFIRMATION"
+        ),
+        None,
+    )
     if confirmation_doc:
         content = confirmation_doc.get("data", {}).get("content", "")
         for line in content.split("\n")[:80]:
-            elements.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), small_style))
+            elements.append(
+                Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), small_style)
+            )
 
     # Barcode
     elements.append(Spacer(1, 12))
@@ -1582,14 +2087,26 @@ def generate_pay_pack_v777(
     elements.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", heading_style))
     gfo_data = [["OP", "CODE", "DESCRIPTION", "STATUS", "TIME (ms)"]]
     for r in gfo_results:
-        gfo_data.append([str(r["operation"]), r["code"], r["description"][:40], r["status"], str(r["elapsed_ms"])])
+        gfo_data.append(
+            [
+                str(r["operation"]),
+                r["code"],
+                r["description"][:40],
+                r["status"],
+                str(r["elapsed_ms"]),
+            ]
+        )
     t = Table(gfo_data, colWidths=[25, 130, 170, 60, 50])
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTSIZE", (0, 0), (-1, -1), 6),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 6),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(t)
 
     # LICK
@@ -1599,7 +2116,16 @@ def generate_pay_pack_v777(
     for sig in lick_signatures:
         lick_data.append([sig["variant"], sig["signature"][:40] + "..."])
     t = Table(lick_data, colWidths=[200, 280])
-    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTSIZE", (0, 0), (-1, -1), 6), ("GRID", (0, 0), (-1, -1), 0.5, colors.grey)]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 6),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(t)
 
     # UV
@@ -1609,7 +2135,16 @@ def generate_pay_pack_v777(
     for ack in uv_acks:
         uv_data.append([ack["variant"], ack["ack_id"], ack["status"]])
     t = Table(uv_data, colWidths=[140, 180, 160])
-    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTSIZE", (0, 0), (-1, -1), 6), ("GRID", (0, 0), (-1, -1), 0.5, colors.grey)]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 6),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     elements.append(t)
 
     # Quantum
@@ -1619,7 +2154,16 @@ def generate_pay_pack_v777(
     for k, v in QUANTUM_HANDSHAKE.items():
         qh_data.append([k.upper(), v])
     t = Table(qh_data, colWidths=[200, 280])
-    t.setStyle(TableStyle([("FONTSIZE", (0, 0), (-1, -1), 7), ("GRID", (0, 0), (-1, -1), 0.5, colors.grey), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white)]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003399")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ]
+        )
+    )
     elements.append(t)
 
     doc.build(elements)
@@ -1627,23 +2171,50 @@ def generate_pay_pack_v777(
     return str(pdf_path)
 
 
-def _generate_text_pay_pack(lick_signatures, uv_acks, gfo_results, orchestrator_result, bank_documents, saved_files, output_dir) -> str:
-    filename = f"PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_{TIMESTAMP_STR}.txt"
+def _generate_text_pay_pack(
+    lick_signatures,
+    uv_acks,
+    gfo_results,
+    orchestrator_result,
+    bank_documents,
+    saved_files,
+    output_dir,
+) -> str:
+    filename = (
+        f"PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_{TIMESTAMP_STR}.txt"
+    )
     filepath = output_dir / filename
     sep = "=" * 80
     dash = "-" * 80
     lines = [
-        sep, "PAY PACK v7.7.7 - STANDARD BANK INTRABANK SETTLEMENT DOCUMENTATION", sep, "",
-        f"KoreID: {KORE_ID}", f"UETR: {UETR}", f"TRN: {TRN}",
-        f"Rail: INTRABANK (Standard Bank Internal)", f"Amount: {TRANSFER['formatted']}", "",
-        dash, "ORIGINATOR", dash,
-        f"  {SOURCE_ACCOUNT['holder']} | {SOURCE_ACCOUNT['number']} | {SOURCE_BANK['swift']}", "",
-        dash, "BENEFICIARY", dash,
-        f"  {BENEFICIARY['name']} | {BENEFICIARY['account']} | {BENEFICIARY['swift']}", "",
-        dash, "GFO PROTOCOL", dash,
+        sep,
+        "PAY PACK v7.7.7 - STANDARD BANK INTRABANK SETTLEMENT DOCUMENTATION",
+        sep,
+        "",
+        f"KoreID: {KORE_ID}",
+        f"UETR: {UETR}",
+        f"TRN: {TRN}",
+        f"Rail: INTRABANK (Standard Bank Internal)",
+        f"Amount: {TRANSFER['formatted']}",
+        "",
+        dash,
+        "ORIGINATOR",
+        dash,
+        f"  {SOURCE_ACCOUNT['holder']} | {SOURCE_ACCOUNT['number']} | {SOURCE_BANK['swift']}",
+        "",
+        dash,
+        "BENEFICIARY",
+        dash,
+        f"  {BENEFICIARY['name']} | {BENEFICIARY['account']} | {BENEFICIARY['swift']}",
+        "",
+        dash,
+        "GFO PROTOCOL",
+        dash,
     ]
     for r in gfo_results:
-        lines.append(f"  [{r['operation']:02d}/16] {r['code']:30s} : {r['status']} ({r['elapsed_ms']}ms)")
+        lines.append(
+            f"  [{r['operation']:02d}/16] {r['code']:30s} : {r['status']} ({r['elapsed_ms']}ms)"
+        )
     lines.extend(["", dash, "LICK AUTHENTICATION", dash])
     for sig in lick_signatures:
         lines.append(f"  {sig['variant']:45s} : {sig['signature'][:40]}...")
@@ -1665,27 +2236,58 @@ def _generate_text_pay_pack(lick_signatures, uv_acks, gfo_results, orchestrator_
 
 
 def generate_execution_summary(
-    treasury_receipt, journal_result, lick_signatures, uv_acks,
-    gfo_results, orchestrator_result, post_transfer_result,
-    monitoring_result, bank_documents, saved_files, pay_pack_path, output_dir,
+    treasury_receipt,
+    journal_result,
+    lick_signatures,
+    uv_acks,
+    gfo_results,
+    orchestrator_result,
+    post_transfer_result,
+    monitoring_result,
+    bank_documents,
+    saved_files,
+    pay_pack_path,
+    output_dir,
 ) -> str:
     summary = {
         "execution": {
             "script": "execute_18m_zar_standard_bank_intrabank_connector_t0.py",
             "timestamp": TIMESTAMP_ISO,
-            "rail": "INTRABANK", "bank_connector": "Standard Bank (SBZAZAJJXXX)",
+            "rail": "INTRABANK",
+            "bank_connector": "Standard Bank (SBZAZAJJXXX)",
             "orchestrator": "TreasuryTransferOrchestrator",
             "endpoint": "api/treasury/transfer/execute",
         },
         "identifiers": {
-            "koreId": KORE_ID, "uetr": UETR, "trn": TRN, "msgId": MSG_ID,
-            "transferId": TRANSFER_ID, "escrowId": ESCROW_ID,
-            "gfoSession": GFO_SESSION, "complianceCert": COMPLIANCE_CERT,
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "trn": TRN,
+            "msgId": MSG_ID,
+            "transferId": TRANSFER_ID,
+            "escrowId": ESCROW_ID,
+            "gfoSession": GFO_SESSION,
+            "complianceCert": COMPLIANCE_CERT,
             "blockchainAnchor": BLOCKCHAIN_ANCHOR,
         },
-        "source": {"bank": SOURCE_BANK["name"], "swift": SOURCE_BANK["swift"], "account": SOURCE_ACCOUNT["number"], "holder": SOURCE_ACCOUNT["holder"]},
-        "beneficiary": {"name": BENEFICIARY["name"], "account": BENEFICIARY["account"], "bank": BENEFICIARY_BANK["name"], "swift": BENEFICIARY["swift"]},
-        "transfer": {"amount": str(TRANSFER["amount"]), "currency": TRANSFER["currency"], "formatted": TRANSFER["formatted"], "settlement": TRANSFER["settlement"], "rail": "INTRABANK"},
+        "source": {
+            "bank": SOURCE_BANK["name"],
+            "swift": SOURCE_BANK["swift"],
+            "account": SOURCE_ACCOUNT["number"],
+            "holder": SOURCE_ACCOUNT["holder"],
+        },
+        "beneficiary": {
+            "name": BENEFICIARY["name"],
+            "account": BENEFICIARY["account"],
+            "bank": BENEFICIARY_BANK["name"],
+            "swift": BENEFICIARY["swift"],
+        },
+        "transfer": {
+            "amount": str(TRANSFER["amount"]),
+            "currency": TRANSFER["currency"],
+            "formatted": TRANSFER["formatted"],
+            "settlement": TRANSFER["settlement"],
+            "rail": "INTRABANK",
+        },
         "treasury_transfer_receipt": treasury_receipt,
         "journal": journal_result,
         "gfo_operations": len(gfo_results),
@@ -1696,14 +2298,21 @@ def generate_execution_summary(
         "saved_files": saved_files,
         "pay_pack": pay_pack_path,
         "post_transfer": {
-            "ull_broadcast_targets": post_transfer_result.get("ull_broadcast_targets", 0),
-            "ull_broadcast_failures": post_transfer_result.get("ull_broadcast_failures", 0),
+            "ull_broadcast_targets": post_transfer_result.get(
+                "ull_broadcast_targets", 0
+            ),
+            "ull_broadcast_failures": post_transfer_result.get(
+                "ull_broadcast_failures", 0
+            ),
             "ledgers_synced": post_transfer_result.get("ledgers_synced", 0),
             "ledger_sync_failures": post_transfer_result.get("ledger_sync_failures", 0),
         },
         "monitoring": monitoring_result,
     }
-    summary_path = output_dir / f"standard_bank_18m_zar_agape_intrabank_summary_{TIMESTAMP_STR}.json"
+    summary_path = (
+        output_dir
+        / f"standard_bank_18m_zar_agape_intrabank_summary_{TIMESTAMP_STR}.json"
+    )
     summary_path.write_text(json.dumps(summary, indent=2, default=str))
     print(f"\n  Summary: {summary_path}")
     return str(summary_path)
@@ -1712,10 +2321,16 @@ def generate_execution_summary(
 def generate_index_file(saved_files, pay_pack_path, summary_path, output_dir) -> str:
     index_path = output_dir / f"INDEX_{TIMESTAMP_STR}.txt"
     lines = [
-        "=" * 80, "STANDARD BANK 18M ZAR AGAPE INTRABANK EXECUTION - FILE INDEX",
-        "=" * 80, f"Execution: {TIMESTAMP_ISO}",
+        "=" * 80,
+        "STANDARD BANK 18M ZAR AGAPE INTRABANK EXECUTION - FILE INDEX",
+        "=" * 80,
+        f"Execution: {TIMESTAMP_ISO}",
         f"Rail: INTRABANK (Standard Bank Internal)",
-        f"KoreID: {KORE_ID}", f"UETR: {UETR}", "", "FILES:", "-" * 80,
+        f"KoreID: {KORE_ID}",
+        f"UETR: {UETR}",
+        "",
+        "FILES:",
+        "-" * 80,
     ]
     all_files = saved_files + [pay_pack_path, summary_path]
     for i, f_path in enumerate(all_files, 1):
@@ -1771,10 +2386,16 @@ def main() -> None:
     print("\n" + "=" * 80)
     print("PHASE 2: TREASURY TRANSFER VIA ORCHESTRATOR (INTRABANK)")
     print("=" * 80)
-    ssi_result = api_call_safe("POST", "/api/ssi/request", {
-        "bankSwift": SOURCE_BANK["swift"], "beneficiarySwift": BENEFICIARY["swift"],
-        "currency": TRANSFER["currency"], "transferType": "INTRABANK",
-    })
+    ssi_result = api_call_safe(
+        "POST",
+        "/api/ssi/request",
+        {
+            "bankSwift": SOURCE_BANK["swift"],
+            "beneficiarySwift": BENEFICIARY["swift"],
+            "currency": TRANSFER["currency"],
+            "transferType": "INTRABANK",
+        },
+    )
     print(f"  SSI: {ssi_result.get('status', 'API_CALLED')}")
     treasury_receipt = execute_treasury_transfer_intrabank()
 
@@ -1803,17 +2424,33 @@ def main() -> None:
 
     # PHASE 9: PAY PACK PDF v7.7.7
     pay_pack_path = generate_pay_pack_v777(
-        lick_signatures, uv_acks, gfo_results, orchestrator_result,
-        bank_documents, saved_files, output_dir,
+        lick_signatures,
+        uv_acks,
+        gfo_results,
+        orchestrator_result,
+        bank_documents,
+        saved_files,
+        output_dir,
     )
 
     # PHASE 10: SUMMARY & INDEX
     summary_path = generate_execution_summary(
-        treasury_receipt, journal_result, lick_signatures, uv_acks,
-        gfo_results, orchestrator_result, post_transfer_result,
-        monitoring_result, bank_documents, saved_files, pay_pack_path, output_dir,
+        treasury_receipt,
+        journal_result,
+        lick_signatures,
+        uv_acks,
+        gfo_results,
+        orchestrator_result,
+        post_transfer_result,
+        monitoring_result,
+        bank_documents,
+        saved_files,
+        pay_pack_path,
+        output_dir,
     )
-    index_path = generate_index_file(saved_files, pay_pack_path, summary_path, output_dir)
+    index_path = generate_index_file(
+        saved_files, pay_pack_path, summary_path, output_dir
+    )
 
     # SEARCH UETR — post-settlement verification across all subsystems
     uetr_search_post = search_uetr(UETR)
@@ -1829,16 +2466,24 @@ def main() -> None:
     print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
     print(f"  APO State        : SPENDABLE")
     print(f"  GFO Operations   : {len(gfo_results)}/16 COMPLETED")
-    print(f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED")
+    print(
+        f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
+    )
     print(f"  LICK Signatures  : {len(lick_signatures)} variants")
     print(f"  UV Acks          : {len(uv_acks)} variants")
     print(f"  Bank Documents   : {len(bank_documents)} retrieved")
     print(f"  Saved Files      : {len(saved_files)}")
     uetr_pre_summary = uetr_search_pre.get("_summary", {})
     uetr_post_summary = uetr_search_post.get("_summary", {})
-    print(f"  UETR Sync        : {uetr_sync_result.get('_summary', {}).get('synced', 0)}/{uetr_sync_result.get('_summary', {}).get('total', 0)} subsystems")
-    print(f"  UETR Search Pre  : {uetr_pre_summary.get('found_in', 0)}/{uetr_pre_summary.get('total_searched', 0)} found, consistent={uetr_pre_summary.get('all_consistent', 'N/A')}")
-    print(f"  UETR Search Post : {uetr_post_summary.get('found_in', 0)}/{uetr_post_summary.get('total_searched', 0)} found, consistent={uetr_post_summary.get('all_consistent', 'N/A')}")
+    print(
+        f"  UETR Sync        : {uetr_sync_result.get('_summary', {}).get('synced', 0)}/{uetr_sync_result.get('_summary', {}).get('total', 0)} subsystems"
+    )
+    print(
+        f"  UETR Search Pre  : {uetr_pre_summary.get('found_in', 0)}/{uetr_pre_summary.get('total_searched', 0)} found, consistent={uetr_pre_summary.get('all_consistent', 'N/A')}"
+    )
+    print(
+        f"  UETR Search Post : {uetr_post_summary.get('found_in', 0)}/{uetr_post_summary.get('total_searched', 0)} found, consistent={uetr_post_summary.get('all_consistent', 'N/A')}"
+    )
     print(f"  Pay Pack         : {Path(pay_pack_path).name}")
     print(f"  Summary          : {Path(summary_path).name}")
     print(f"  Output Directory : {output_dir}")
