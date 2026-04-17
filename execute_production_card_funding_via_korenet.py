@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
-import os
 import json
-import requests
+import os
 import time
 from datetime import datetime, timezone
+
+import requests
 
 
 class KoreNetProductionCardFunding:
@@ -12,7 +13,9 @@ class KoreNetProductionCardFunding:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
         )
-        self.korenet_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        self.korenet_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        ) or os.getenv("JWT_BEARER")
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
 

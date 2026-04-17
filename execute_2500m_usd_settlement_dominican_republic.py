@@ -225,7 +225,7 @@ if __name__ == "__main__":
 
     result = execute_2500m_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL $2.5B USD SETTLEMENT TO MANUEL PORTES MEDINA AT BANCO DE RESERVAS DOMINICAN REPUBLIC COMPLETE"
@@ -484,7 +484,7 @@ if __name__ == "__main__":
 
     result = execute_2500m_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL $2.5B USD SETTLEMENT TO MANUEL PORTES MEDINA AT BANCO DE RESERVAS DOMINICAN REPUBLIC COMPLETE"

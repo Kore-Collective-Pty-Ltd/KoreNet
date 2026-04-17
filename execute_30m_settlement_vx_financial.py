@@ -222,7 +222,7 @@ if __name__ == "__main__":
 
     result = execute_30m_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $30M USD SETTLEMENT TO VX FINANCIAL LLC COMPLETE")
 
@@ -473,7 +473,7 @@ if __name__ == "__main__":
 
     result = execute_30m_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $30M USD SETTLEMENT TO VX FINANCIAL LLC COMPLETE")
 

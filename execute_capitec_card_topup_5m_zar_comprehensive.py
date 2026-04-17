@@ -77,7 +77,7 @@ class CapitecCardTopUp5MZAR:
                 "Cannot proceed without LICK HMAC key — fetch_lick_hmac_key returned empty value"
             )
 
-        token = os.getenv("JWT_BEARER")
+        token = os.getenv("JWT_BEARER", "")
         if not token:
             raise RuntimeError(
                 "JWT_BEARER environment variable not set — cannot authenticate without production token"

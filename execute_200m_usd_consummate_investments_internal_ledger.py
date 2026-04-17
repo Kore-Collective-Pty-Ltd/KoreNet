@@ -67,7 +67,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         self.korerouter_url = "https://korerouter.korenet.cloud"
         self.orchestrator_url = "https://api.korenet.cloud/api/v1/workflow"
 
-        self.jwt_secret = os.getenv("JWT_SECRET")
+        self.jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         self.lick_hmac_key = None
         self.auth_token = None
 
@@ -612,14 +612,12 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         print("\n[8/12] BANK CREDIT CONFIRMATION")
         print("-" * 80)
 
-        
         headers = {
             "Authorization": f"Bearer {self.auth_token}",
             "Content-Type": "application/json",
             "X-UETR": self.uetr,
         }
 
-        
         try:
             response = requests.post(
                 f"{self.api_base}/gpi/tracker/status",
@@ -627,14 +625,18 @@ class ConsummateInvestmentsInternalLedgerTransfer:
                 json={
                     "uetr": self.uetr,
                     "transaction_reference": self.transaction_ref,
-                    "beneficiary_account": PAYMENT_CONFIG["beneficiary"]["account_number"],
-                    "beneficiary_bank_swift": PAYMENT_CONFIG["beneficiary"]["swift_code"],
+                    "beneficiary_account": PAYMENT_CONFIG["beneficiary"][
+                        "account_number"
+                    ],
+                    "beneficiary_bank_swift": PAYMENT_CONFIG["beneficiary"][
+                        "swift_code"
+                    ],
                 },
-                timeout=30
+                timeout=30,
             )
             response.raise_for_status()
             gpi_status = response.json()
-            
+
             confirmation = {
                 "credit_confirmed": gpi_status.get("status") == "ACCC",
                 "bank": PAYMENT_CONFIG["beneficiary"]["bank_name"],
@@ -645,16 +647,20 @@ class ConsummateInvestmentsInternalLedgerTransfer:
                 "gpi_tracker_ref": gpi_status.get("tracker_ref"),
                 "confirmation_time": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             print(f"✅ Bank Credit Confirmation Received via gpi tracker")
             print(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
             print(f"   Status: {confirmation['posting_status']}")
-            print(f"   Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
-            
+            print(
+                f"   Amount: ${PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+            )
+
             return confirmation
-            
+
         except requests.RequestException as e:
-            raise RuntimeError(f"Failed to get bank credit confirmation: {e}. Check API connectivity.")
+            raise RuntimeError(
+                f"Failed to get bank credit confirmation: {e}. Check API connectivity."
+            )
 
     def invoke_multisig_release(self) -> Dict[str, Any]:
         """Phase 9: Invoke four-party multisig release with LICK signature"""

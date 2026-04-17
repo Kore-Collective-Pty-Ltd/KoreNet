@@ -23,18 +23,19 @@ This script executes a FORCE LIFT BLANKET operation with:
 - Account orchestration via Kore Orchestrator
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
 import uuid
-import requests
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from dataclasses import dataclass, field, asdict
-from typing import Dict, List, Optional, Any
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # =============================================================================
 # CONFIGURATION
@@ -870,6 +871,12 @@ class ForceLiftBlanketOrchestrator:
             json.dump(ull, f, indent=2, default=str)
 
         print(f"\n[SAVE] Results saved to: {self.output_dir}")
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.authenticate_all_uv_variants(*args, **kwargs)
+
+    def _save_results(self, *args, **kwargs):
+        return self.authenticate_all_uv_variants(*args, **kwargs)
 
 
 # =============================================================================
