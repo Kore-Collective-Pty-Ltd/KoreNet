@@ -1,0 +1,61 @@
+==============================================================================
+TREASURY TRANSFER RECEIPT - INTRABANK BOOK TRANSFER
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+BIC: SBZAZAJJXXX
+DATE: 17/04/2026  TIME: 22:43:59 UTC
+TRANSFER TYPE: INTRABANK TREASURY BOOK TRANSFER
+
+TRANSFER IDENTIFICATION
+------------------------------------------------------------------------------
+Transfer Reference   : KC-STDBANK-ZAR-INTRA-2026-04-17-5BA671
+Transfer ID          : TFR-STDBANK-INTRA-20260417_224359-07AF230B
+UETR                 : c7a9d850-0264-459e-b6c1-21b70ffcadac
+Message ID           : INTRA-STDBANK-TREAS-20260417224359-C15A8F7E
+KoreID               : KORE-TXN-17042601/341DBAEF-6A20
+GFO Session          : GFO-20260417224359-E634FFFC
+Escrow ID            : KESF-2026-04-17-3C3A7F42BFA5
+
+SOURCE ACCOUNT
+------------------------------------------------------------------------------
+Account Holder       : Kore Collective Pty Ltd
+Account Number       : 05100727463
+Branch Code          : 051001
+Bank                 : Standard Bank of South Africa Limited
+BIC                  : SBZAZAJJXXX
+
+BENEFICIARY ACCOUNT
+------------------------------------------------------------------------------
+Account Holder       : AGAPE
+Account Number       : 070319634
+Branch Code          : 051001
+Bank                 : Standard Bank of South Africa Limited
+BIC                  : SBZAZAJJXXX
+
+TRANSFER DETAILS
+------------------------------------------------------------------------------
+Amount               : ZAR 18,000,000.00
+Currency             : ZAR
+Value Date           : 2026-04-17
+Settlement           : T+0 INTRABANK BOOK TRANSFER
+Transfer Method      : INTRABANK BOOK TRANSFER
+Clearing             : INTERNAL (no SAMOS/PayShap/SWIFT)
+Purpose              : Intrabank treasury transfer to AGAPE
+
+SETTLEMENT STATUS
+------------------------------------------------------------------------------
+Transfer Status      : EXECUTED
+Settlement Status    : SETTLED (T+0)
+Credit Status        : POSTED - SPENDABLE
+APO State            : SPENDABLE
+Settled At           : 2026-04-17T22:43:59.393793+00:00
+
+VERIFICATION
+------------------------------------------------------------------------------
+Checksum             : A91073B92CB2
+Verification Hash    : d101d1382cda70d47b22976a1ec7214b
+Blockchain Anchor    : 1f12c960370c9f0b592677303fcd92ef
+
+*** END OF TREASURY TRANSFER RECEIPT ***
+==============================================================================
