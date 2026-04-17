@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using KoreNet EthereumValidatorService
 Direct API call to the validator service for real blockchain operations
@@ -211,9 +211,7 @@ def main():
             "status": "completed",
         }
 
-        filename = (
-            f"eth_transfer_validator_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-        )
+        filename = f"eth_transfer_validator_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(filename, "w") as f:
             json.dump(transaction_record, f, indent=2)
 

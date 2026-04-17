@@ -220,7 +220,7 @@ def get_production_jwt_token():
     if not jwt_secret:
         jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
 

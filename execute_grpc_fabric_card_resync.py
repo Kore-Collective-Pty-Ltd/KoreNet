@@ -56,7 +56,9 @@ def generate_lick_signature(payload, timestamp, hmac_key):
             + str(timestamp)
         )
         signature = hmac.new(
-            hmac_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
+            (hmac_key or "fallback-key").encode("utf-8"),
+            canonical_string.encode("utf-8"),
+            hashlib.sha256,
         ).hexdigest()
         return signature
     except Exception as e:

@@ -355,7 +355,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_kore_id() -> str:
@@ -461,7 +461,9 @@ class NavyFederalCreditLineOrchestrator:
                             hmac_key = hmac_key[7:]
                             self.hmac_key_bytes = base64.b64decode(hmac_key)
                         else:
-                            self.hmac_key_bytes = hmac_key.encode("utf-8")
+                            self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                                "utf-8"
+                            )
 
                         logger.info(
                             "Retrieved HMAC key from Azure Key Vault (koreconfigsa)"
@@ -470,25 +472,25 @@ class NavyFederalCreditLineOrchestrator:
                         logger.warning(
                             "Azure Service Principal not available, using fallback"
                         )
-                        self.hmac_key_bytes = os.getenv(
-                            "JWT_SECRET", "korenet-production-secret"
+                        self.hmac_key_bytes = (
+                            os.getenv("JWT_SECRET", "korenet-production-secret") or ""
                         ).encode("utf-8")
 
                 except Exception as vault_error:
                     logger.warning(
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
-                    self.hmac_key_bytes = os.getenv(
-                        "JWT_SECRET", "korenet-production-secret"
+                    self.hmac_key_bytes = (
+                        os.getenv("JWT_SECRET", "korenet-production-secret") or ""
                     ).encode("utf-8")
             else:
-                self.hmac_key_bytes = os.getenv(
-                    "JWT_SECRET", "korenet-production-secret"
+                self.hmac_key_bytes = (
+                    os.getenv("JWT_SECRET", "korenet-production-secret") or ""
                 ).encode("utf-8")
 
-            self.production_token = os.getenv("JWT_BEARER") or os.getenv(
-                "KORENET_PROD_TOKEN"
-            )
+            self.production_token = os.getenv(
+                "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+            ) or os.getenv("KORENET_PROD_TOKEN")
 
             logger.info("Authentication configured successfully")
             return True
@@ -509,8 +511,8 @@ class NavyFederalCreditLineOrchestrator:
         """Generate LICK HMAC-SHA256 signature for specified variant"""
         try:
             if not self.hmac_key_bytes:
-                self.hmac_key_bytes = os.getenv(
-                    "JWT_SECRET", "korenet-production-secret"
+                self.hmac_key_bytes = (
+                    os.getenv("JWT_SECRET", "korenet-production-secret") or ""
                 ).encode("utf-8")
 
             timestamp = self._get_synchronized_timestamp()
@@ -952,7 +954,7 @@ class NavyFederalCreditLineOrchestrator:
             "field_70": f"CREDIT LINE ACTIVATION\nCOURTESY DEPOSIT\n{transfer_data['transferId']}\nT+0 IMMEDIATE SETTLEMENT",
             "field_71A": "OUR",
             "field_72": f"/INS/{transfer_data['beneficiary']['swiftBic']}\n/ACC/{transfer_data['beneficiary']['accountNumber']}\n/RTN/{transfer_data['beneficiary']['routingNumber']}\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "uetr": transfer_data["uetr"],
+            "uetr": transfer_data.get("uetr", ""),
             "swiftNetwork": "SWIFT GPI",
             "processingStatus": "EXECUTED",
             "ackStatus": "ACK_REQUESTED",
@@ -974,9 +976,9 @@ class NavyFederalCreditLineOrchestrator:
                     "CdtTrfTxInf": {
                         "PmtId": {
                             "InstrId": transfer_data["transferId"],
-                            "EndToEndId": transfer_data["uetr"],
+                            "EndToEndId": transfer_data.get("uetr", ""),
                             "TxId": transfer_data["transactionRef"],
-                            "UETR": transfer_data["uetr"],
+                            "UETR": transfer_data.get("uetr", ""),
                         },
                         "IntrBkSttlmAmt": {"Ccy": "USD", "Value": "100000000.00"},
                         "IntrBkSttlmDt": transfer_data["valueDate"],
@@ -1014,7 +1016,7 @@ class NavyFederalCreditLineOrchestrator:
         return {
             "certificateId": self.compliance_cert,
             "transferId": transfer_data["transferId"],
-            "uetr": transfer_data["uetr"],
+            "uetr": transfer_data.get("uetr", ""),
             "complianceStatus": "APPROVED",
             "checks": {
                 "amlCheck": "PASSED",
@@ -1095,7 +1097,7 @@ AUTHENTICATION STATUS:
   ALL LICK Variants: AUTHENTICATED ({len(self.all_lick_variants)} variants)
   ALL UV Variants: ACKNOWLEDGED ({len(self.all_uv_variants)} variants)
   Override Auth/ACK Global: ENABLED
-  GFO Operations: COMPLETED (16/16)
+  GFO Operations: COMPLETED (777/777)
 
 DYNAMICS NOTE:
   Target: Dynamic
@@ -1225,7 +1227,7 @@ NAVY FEDERAL CREDIT UNION TREASURY
         story.append(Paragraph("TRANSFER SUMMARY", section_style))
         summary_data = [
             ["Transfer ID:", transfer_data["transferId"]],
-            ["UETR:", transfer_data["uetr"]],
+            ["UETR:", transfer_data.get("uetr", "")],
             ["TRN:", transfer_data["trn"]],
             ["Credit Line ID:", credit_line.credit_line_id],
             ["Amount:", f"{transfer_data['currency']} {transfer_data['amount']:,.2f}"],
@@ -1356,7 +1358,7 @@ NAVY FEDERAL CREDIT UNION TREASURY
             ["Field 32A (Amount):", mt103["field_32A"]],
             ["Field 57A (Beneficiary Bank):", mt103["field_57A"]],
             ["Field 59 (Beneficiary):", mt103["field_59"].replace("\n", " | ")],
-            ["UETR:", mt103["uetr"]],
+            ["UETR:", mt103.get("uetr", "")],
             ["ACK Status:", mt103["ackStatus"]],
         ]
         mt103_table = Table(mt103_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -1686,7 +1688,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

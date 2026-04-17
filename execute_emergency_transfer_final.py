@@ -45,7 +45,7 @@ def execute_transfer():
     print(
         f"Source: {transfer_payload.get('vaultName', transfer_payload.get('vaultId', 'N/A'))}"
     )
-    print(f"Reference: {transfer_payload['reference']}")
+    print(f"Reference: {transfer_payload.get('reference', '')}")
     print(f"Signers: {', '.join(transfer_payload['signers'])}")
     print("=" * 80)
     print()
@@ -88,7 +88,7 @@ def execute_transfer():
                 if "transferId" in result:
                     print(f"Transfer ID: {result['transferId']}")
                 if "message" in result:
-                    print(f"Message: {result['message']}")
+                    print(f"Message: {result.get('message', '')}")
             return {
                 "success": True,
                 "status_code": response.status_code,

@@ -97,7 +97,7 @@ logger = logging.getLogger(__name__)
 
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -107,8 +107,10 @@ OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.clou
 SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 
 # LICK HMAC Key - from environment or Devin secrets
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-JWT_SECRET = os.getenv("JWT_SECRET")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+)
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # Entity Configuration

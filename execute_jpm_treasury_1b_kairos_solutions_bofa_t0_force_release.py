@@ -93,8 +93,10 @@ SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
 
 # LICK HMAC Key - from environment or Devin secrets
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-JWT_SECRET = os.getenv("JWT_SECRET")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+)
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # Transaction Date
@@ -284,9 +286,9 @@ def get_lick_hmac_key() -> bytes:
         logger.warning(f"Could not fetch LICK key from Azure Key Vault: {e}")
 
     # Fallback to JWT_SECRET
-    jwt_secret = os.getenv("JWT_SECRET")
+    jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
     if jwt_secret:
-        return jwt_secret.encode("utf-8")
+        return (jwt_secret or "fallback-key").encode("utf-8")
 
     import secrets
 

@@ -56,10 +56,13 @@ except ImportError:
 WISE_API_TOKEN = os.getenv("WISE_API")
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 WISE_API_BASE = "https://api.transferwise.com"
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")),
+)
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 
 # Transfer Configuration
 VALUE_DATE = datetime.now(timezone.utc).strftime("%Y%m%d")
@@ -196,7 +199,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(body_str: str, timestamp: str, variant: str = "any") -> str:

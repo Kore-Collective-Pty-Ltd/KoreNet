@@ -164,7 +164,9 @@ class ABNAmroPiraeusGPIMT103Settlement:
             )
             self.jwt_token = jwt_bearer
             # Get LICK key from environment
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("JWT_SECRET")
+            lick_key = os.getenv(
+                "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+            ) or os.getenv("JWT_SECRET", "fallback-jwt-secret")
             if not lick_key:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             if lick_key:
@@ -175,8 +177,13 @@ class ABNAmroPiraeusGPIMT103Settlement:
                 return
 
         # Priority 2: Use JWT_SECRET to generate token
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY") or jwt_secret
+        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        lick_key = (
+            os.getenv(
+                "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+            )
+            or jwt_secret
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -430,7 +437,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
             "bank_officer": BENEFICIARY["bank_officer"],
         }
         validation_result["validations"]["kyc_aml"] = kyc_result
-        logger.info(f"KYC/AML Clearance: {kyc_result['status']}")
+        logger.info(f"KYC/AML Clearance: {kyc_result.get('status', 'unknown')}")
 
         # Sanctions Screening
         sanctions_result = {
@@ -442,7 +449,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
             "screening_timestamp": datetime.now(timezone.utc).isoformat(),
         }
         validation_result["validations"]["sanctions"] = sanctions_result
-        logger.info(f"Sanctions Screening: {sanctions_result['status']}")
+        logger.info(f"Sanctions Screening: {sanctions_result.get('status', 'unknown')}")
 
         # Source of Funds Documentation
         sof_result = {
@@ -452,7 +459,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
             "vault_id": SOURCE_VAULT["vault_id"],
         }
         validation_result["validations"]["source_of_funds"] = sof_result
-        logger.info(f"Source of Funds: {sof_result['status']}")
+        logger.info(f"Source of Funds: {sof_result.get('status', 'unknown')}")
 
         # Treasury Balance Reservation
         treasury_result = {
@@ -464,7 +471,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
             "hold_status": "Escrow-Pending",
         }
         validation_result["validations"]["treasury_reservation"] = treasury_result
-        logger.info(f"Treasury Reservation: {treasury_result['status']}")
+        logger.info(f"Treasury Reservation: {treasury_result.get('status', 'unknown')}")
 
         # Board/Treasury Sign-off
         signoff_result = {
@@ -481,7 +488,9 @@ class ABNAmroPiraeusGPIMT103Settlement:
             "approval_timestamp": datetime.now(timezone.utc).isoformat(),
         }
         validation_result["validations"]["signoff"] = signoff_result
-        logger.info(f"Board/Treasury Sign-off: {signoff_result['status']}")
+        logger.info(
+            f"Board/Treasury Sign-off: {signoff_result.get('status', 'unknown')}"
+        )
 
         # Correspondent Bank Confirmation
         correspondent_result = {
@@ -494,7 +503,9 @@ class ABNAmroPiraeusGPIMT103Settlement:
             "gpi_enabled": True,
         }
         validation_result["validations"]["correspondent"] = correspondent_result
-        logger.info(f"Correspondent Bank: {correspondent_result['status']}")
+        logger.info(
+            f"Correspondent Bank: {correspondent_result.get('status', 'unknown')}"
+        )
 
         self.log_operation("Phase 1 Complete", validation_result)
         return validation_result
@@ -1465,7 +1476,7 @@ NETHERLANDS
             "beneficiaryCountry": BENEFICIARY["country"],
             "amount": PAYMENT["amount"],
             "currency": PAYMENT["currency"],
-            "reference": PAYMENT["reference"],
+            "reference": PAYMENT.get("reference", ""),
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "gpiTrackingId": self.gpi_tracking_id,

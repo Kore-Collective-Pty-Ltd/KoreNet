@@ -1,8 +1,8 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 import datetime
-from datetime import timezone
 import json
 import os
+from datetime import timezone
 
 import jwt
 import requests

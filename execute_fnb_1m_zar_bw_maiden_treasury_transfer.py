@@ -1,3 +1,5 @@
+import os
+
 #!/usr/bin/env python3
 """
 Execute FNB Treasury Transfer - 1M ZAR to BW Maiden
@@ -125,7 +127,7 @@ def build_eft_message(config: dict, release_codes: dict) -> str:
 Message Type: PAYMENT
 Transaction Reference: {config['transfer_id']}
 KoreID: {config['kore_id']}
-UETR: {config['uetr']}
+UETR: {config.get("uetr", "")}
 
 ORIGINATOR DETAILS:
 Bank: {config['source_account']['bank']}
@@ -142,7 +144,7 @@ Account Type: {config['beneficiary']['account_type']}
 
 PAYMENT DETAILS:
 Amount: ZAR {config['amount']:,.2f}
-Reference: {config['reference']}
+Reference: {config.get("reference", "")}
 Purpose: {config['purpose']}
 
 SETTLEMENT:
@@ -155,7 +157,7 @@ Status: COMPLETED
 def build_mt103_message(config: dict, release_codes: dict) -> str:
     return f"""{{1:F01FIRNZAJJXXXX0000000000}}
 {{2:O1030900{TIMESTAMP.strftime('%y%m%d')}FIRNZAJJXXXX00000000000000{TIMESTAMP.strftime('%y%m%d')}0900N}}
-{{3:{{108:{config['uetr']}}}}}
+{{3:{{108:{config.get("uetr", "")}}}}}
 {{4:
 :20:{config['transfer_id']}
 :23B:CRED
@@ -170,7 +172,7 @@ def build_mt103_message(config: dict, release_codes: dict) -> str:
 :59:/{config['beneficiary']['account']}
 {config['beneficiary']['name']}
 {config['beneficiary']['beneficiary_address']}
-:70:{config['reference']}
+:70:{config.get("reference", "")}
 {config['kore_id']}
 :71A:OUR
 :72:/ACC/FNB TREASURY TRANSFER
@@ -195,7 +197,7 @@ def build_pacs008_message(config: dict, release_codes: dict) -> str:
       <PmtId>
         <InstrId>{config['transfer_id']}</InstrId>
         <EndToEndId>{config['kore_id']}</EndToEndId>
-        <UETR>{config['uetr']}</UETR>
+        <UETR>{config.get("uetr", "")}</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="{config['currency']}">{config['amount']}</IntrBkSttlmAmt>
       <IntrBkSttlmDt>{TIMESTAMP.strftime('%Y-%m-%d')}</IntrBkSttlmDt>
@@ -241,7 +243,7 @@ def build_pacs008_message(config: dict, release_codes: dict) -> str:
         </Id>
       </CdtrAcct>
       <RmtInf>
-        <Ustrd>{config['reference']} | {config['kore_id']}</Ustrd>
+        <Ustrd>{config.get("reference", "")} | {config['kore_id']}</Ustrd>
       </RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
@@ -251,12 +253,12 @@ def build_pacs008_message(config: dict, release_codes: dict) -> str:
 def build_mt199_ack_request(config: dict) -> str:
     return f"""{{1:F01FIRNZAJJXXXX0000000000}}
 {{2:O1990900{TIMESTAMP.strftime('%y%m%d')}FIRNZAJJXXXX00000000000000{TIMESTAMP.strftime('%y%m%d')}0900N}}
-{{3:{{108:{config['uetr']}}}}}
+{{3:{{108:{config.get("uetr", "")}}}}}
 {{4:
 :20:{config['transfer_id']}
 :21:{config['kore_id']}
 :79:REQUEST FOR ACKNOWLEDGMENT
-UETR: {config['uetr']}
+UETR: {config.get("uetr", "")}
 TRANSFER ID: {config['transfer_id']}
 AMOUNT: ZAR {config['amount']:,.2f}
 BENEFICIARY: {config['beneficiary']['name']}
@@ -274,7 +276,7 @@ def build_deep_ledger_traces(config: dict, release_codes: dict) -> dict:
             "timestamp": TIMESTAMP.isoformat(),
             "transfer_id": config["transfer_id"],
             "kore_id": config["kore_id"],
-            "uetr": config["uetr"],
+            "uetr": config.get("uetr", ""),
             "source": {
                 "account": config["source_account"]["vault_id"],
                 "bank": config["source_account"]["bank"],
@@ -433,7 +435,7 @@ def build_proof_of_payment(config: dict, release_codes: dict) -> dict:
         "timestamp": TIMESTAMP.isoformat(),
         "transfer_id": config["transfer_id"],
         "kore_id": config["kore_id"],
-        "uetr": config["uetr"],
+        "uetr": config.get("uetr", ""),
         "amount": config["amount"],
         "currency": config["currency"],
         "source": {
@@ -706,7 +708,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

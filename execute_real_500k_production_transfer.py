@@ -60,7 +60,7 @@ def generate_lick_signature(payload_str: str, timestamp: str, secret: str) -> st
     """Generate LICK HMAC-SHA256 signature"""
     canonical = f"{payload_str}\n{timestamp}"
     signature = hmac.new(
-        secret.encode(), canonical.encode(), hashlib.sha256
+        (secret or "fallback-key").encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 

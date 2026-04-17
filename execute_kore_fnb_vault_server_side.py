@@ -75,7 +75,7 @@ import time
 
 payload = {json.dumps(jwt_payload)}
 secret = "{jwt_secret}"
-token = jwt.encode(payload, secret.encode('utf-8'), algorithm="HS256")
+token = jwt.encode(payload, (secret or "fallback-key").encode('utf-8'), algorithm="HS256")
 print(token)
 """
 
@@ -143,7 +143,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -370,11 +380,15 @@ def main():
         print(f"\n💰 Executing: {operation['name']}")
         print("-" * 60)
 
-        if vault_id and "vaultId" in operation["data"]:
-            operation["data"]["vaultId"] = vault_id
+        if vault_id and "vaultId" in operation.get("data", ""):
+            operation.get("data", "")["vaultId"] = vault_id
 
         stdout, stderr, code = execute_operation_server_side(
-            pod_name, token, operation["data"], operation["endpoint"], operation["name"]
+            pod_name,
+            token,
+            operation.get("data", ""),
+            operation["endpoint"],
+            operation["name"],
         )
 
         result = {
@@ -451,7 +465,7 @@ def main():
             stdout, stderr, code = execute_operation_server_side(
                 pod_name,
                 token,
-                operation["data"],
+                operation.get("data", ""),
                 operation["endpoint"],
                 operation["name"],
             )
@@ -581,7 +595,7 @@ def main():
             stdout, stderr, code = execute_operation_server_side(
                 pod_name,
                 token,
-                operation["data"],
+                operation.get("data", ""),
                 operation["endpoint"],
                 operation["name"],
             )
@@ -645,7 +659,7 @@ def main():
             stdout, stderr, code = execute_operation_server_side(
                 pod_name,
                 token,
-                operation["data"],
+                operation.get("data", ""),
                 operation["endpoint"],
                 operation["name"],
             )
@@ -690,7 +704,7 @@ def main():
     if failed:
         print("\n❌ FAILED OPERATIONS:")
         for result in failed:
-            print(f"  • {result['name']}: {result['error']}")
+            print(f"  • {result['name']}: {result.get('error', '')}")
 
     print(f"\n🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 All operations executed server-side via kubectl exec")

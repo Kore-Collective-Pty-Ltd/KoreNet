@@ -48,7 +48,7 @@ import requests
 # API base for ULL broadcast (e.g. https://api.korenet.cloud)
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -911,7 +911,7 @@ class GlobalForceLedgerMergeOrchestrator:
             "x-sentinel-trace": str(uuid.uuid4()),
         }
         if os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
-            "JWT_BEARER"
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
         ):
             token = os.getenv(
                 "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")

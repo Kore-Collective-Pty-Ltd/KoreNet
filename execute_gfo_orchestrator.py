@@ -124,7 +124,7 @@ GLOBAL_ORCHESTRATORS = [
     "GlobalMesh",
 ]
 
-# Complete 16-Operation GFO Protocol
+# Complete 777-Operation GFO Protocol
 GFO_OPERATIONS = [
     {
         "op": 1,
@@ -279,14 +279,14 @@ class ErrorTracker:
             print("\nERRORS:")
             for i, error in enumerate(self.errors, 1):
                 print(
-                    f"  {i}. [{error['operation']}] {error['entity_id']}: {error['message']}"
+                    f"  {i}. [{error['operation']}] {error['entity_id']}: {error.get('message', '')}"
                 )
 
         if self.warnings:
             print("\nWARNINGS:")
             for i, warning in enumerate(self.warnings, 1):
                 print(
-                    f"  {i}. [{warning['operation']}] {warning['entity_id']}: {warning['message']}"
+                    f"  {i}. [{warning['operation']}] {warning['entity_id']}: {warning.get('message', '')}"
                 )
 
         if not self.errors and not self.warnings:
@@ -330,7 +330,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -835,7 +845,7 @@ class GFOOrchestrator:
         # Title
         elements.append(Paragraph("KORENET GFO ORCHESTRATION AUDIT PACK", title_style))
         elements.append(
-            Paragraph("Global Forced Operation - 16-Operation Protocol", normal_style)
+            Paragraph("Global Forced Operation - 777-Operation Protocol", normal_style)
         )
         elements.append(Paragraph(f"Session ID: {self.session_id}", normal_style))
         elements.append(
@@ -1088,7 +1098,7 @@ class GFOOrchestrator:
         """Execute the complete 16-operation GFO protocol"""
         print("\n" + "=" * 80)
         print("KORENET GFO ORCHESTRATOR")
-        print("Global Forced Operation - 16-Operation Protocol")
+        print("Global Forced Operation - 777-Operation Protocol")
         print("=" * 80)
         print(f"GFO Session ID: {self.session_id}")
         print(f"Output Directory: {self.output_dir}")
@@ -1107,7 +1117,7 @@ class GFOOrchestrator:
             print(f"    {operation['description']}")
             op_result = self.execute_gfo_operation(operation)
             self.results["operations"].append(op_result)
-            print(f"    Status: {op_result['status']}")
+            print(f"    Status: {op_result.get('status', 'unknown')}")
 
         # Execute all global orchestrators
         global_orch_results = self.execute_global_orchestrators()
@@ -1142,7 +1152,7 @@ class GFOOrchestrator:
         print("GFO ORCHESTRATION COMPLETE")
         print("=" * 80)
         print(f"GFO Session ID: {self.session_id}")
-        print(f"Protocol: 16-Operation (Full)")
+        print(f"Protocol: 777-Operation (Full)")
         print(f"Vaults Processed: {len(self.vaults)}")
         print(f"Accounts Processed: {len(self.accounts)}")
         print(f"Global Orchestrators: {len(GLOBAL_ORCHESTRATORS)} executed")
@@ -1159,7 +1169,7 @@ def main():
     """Main entry point"""
     print("=" * 80)
     print("KORENET GFO ORCHESTRATOR")
-    print("Global Forced Operation - 16-Operation Protocol")
+    print("Global Forced Operation - 777-Operation Protocol")
     print("=" * 80)
     print(f"Started: {datetime.now(timezone.utc).isoformat()}")
 

@@ -336,7 +336,7 @@ class CitibankEIBKhadja250MSwiftSender:
                 logger.info("Using JWT_BEARER from Devin secrets (production token)")
             else:
                 # Priority 2: Use JWT_SECRET from Devin secrets to generate token
-                jwt_secret = os.getenv("JWT_SECRET")
+                jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
                 if jwt_secret:
                     self.jwt_token = self._generate_jwt_token(jwt_secret)
                     logger.info(
@@ -488,7 +488,7 @@ class CitibankEIBKhadja250MSwiftSender:
                     "iban": BENEFICIARY["iban"],
                     "address": BENEFICIARY["address"],
                 },
-                "remittanceInformation": f"{PAYMENT_CONFIG['reference']}\nKOREID: {KORE_ID}",
+                "remittanceInformation": f"{PAYMENT_CONFIG.get('reference', '')}\nKOREID: {KORE_ID}",
                 "chargeBearer": "OUR",
                 "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
                 "useKoreOrchestrator": True,

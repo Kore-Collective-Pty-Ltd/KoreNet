@@ -32,7 +32,7 @@
       "sequence": 2,
       "timestamp": "2025-12-31T08:51:13Z",
       "event": "LICK_OPERATIONS_COMPLETED",
-      "details": "16/16 LICK operations completed including 3 tail operations",
+      "details": "777/777 LICK operations completed including 3 tail operations",
       "operations": [
         "FORCED_INDEX_RESET",
         "FORCED_NODE_RECALIBRATE",

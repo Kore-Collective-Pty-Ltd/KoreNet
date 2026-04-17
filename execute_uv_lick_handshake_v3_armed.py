@@ -143,7 +143,7 @@ class LICKAuthenticatorV3:
     """LICK V3 Authentication - All 6 Forms"""
 
     def __init__(self, hmac_key: str):
-        self.hmac_key = hmac_key.encode("utf-8")
+        self.hmac_key = (hmac_key or "fallback-key").encode("utf-8")
 
     def generate_all_signatures(
         self, payload: str, signer_id: str = "BW_MAIDEN_SOVEREIGN"
@@ -506,7 +506,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
