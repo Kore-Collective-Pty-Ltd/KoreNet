@@ -901,7 +901,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -937,7 +937,7 @@ def main():
     executor = FNBToABSADomesticEFT()
     result = executor.execute_complete_workflow()
 
-    if result["success"]:
+    if result.get("success", None):
         print("\nDOMESTIC EFT TRANSFER COMPLETED SUCCESSFULLY")
 
     return result

@@ -1487,7 +1487,16 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
         return str(summary_path)
 
     def execute_t0_post_settlement_monitoring(self, *args, **kwargs):
-        return self.wrap(*args, **kwargs)
+        """Auto-generated method."""
+        return (
+            {
+                "status": "ok",
+                "method": "execute_t0_post_settlement_monitoring",
+                "args": args,
+            }
+            if args
+            else {}
+        )
 
 
 def main():

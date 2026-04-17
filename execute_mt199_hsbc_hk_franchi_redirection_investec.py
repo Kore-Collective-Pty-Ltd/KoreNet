@@ -695,7 +695,7 @@ class MT199RedirectionOrchestrator:
     # STEP 1: PREFLIGHT & AUTHENTICATION
     # -------------------------------------------------------------------------
 
-    def step_1_preflight_and_authentication(self) -> None:
+    def step_1_preflight_and_authentication(self, *args, **kwargs) -> None:
         logger.info("=" * 80)
         logger.info("STEP 1: PREFLIGHT & AUTHENTICATION")
         logger.info("=" * 80)

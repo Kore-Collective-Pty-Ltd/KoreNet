@@ -196,7 +196,7 @@ class ComprehensiveForcedOperationsOrchestrator:
         # Initialize credentials
         self._initialize_credentials()
 
-    def _initialize_credentials(self):
+    def _initialize_credentials(self, *args, **kwargs):
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("=" * 100)
         logger.info("INITIALIZING AUTHENTICATION CREDENTIALS")

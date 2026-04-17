@@ -98,7 +98,7 @@ class ABSAThreePaymentsSettlement:
         logger.info(f"   Workflow ID: {self.workflow_id}")
         logger.info(f"   Payments: {len(self.payments)}")
 
-    def setup_authentication(self) -> bool:
+    def setup_authentication(self, *args, **kwargs) -> bool:
         """Setup JWT authentication for API calls"""
         try:
             logger.info("🔐 Setting up JWT authentication...")

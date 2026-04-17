@@ -174,7 +174,7 @@ class StandardBankTreasuryStatementExecutor:
 
     # ── authentication setup ───────────────────────────────────────────────────
 
-    def setup_authentication(self) -> bool:
+    def setup_authentication(self, *args, **kwargs) -> bool:
         """Resolve HMAC key from Azure Key Vault or environment variable."""
         logger.info("Setting up LICK authentication …")
 

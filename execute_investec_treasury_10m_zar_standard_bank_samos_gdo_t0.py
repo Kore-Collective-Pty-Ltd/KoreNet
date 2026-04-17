@@ -511,7 +511,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
     # PHASE 1: PRE-TRANSFER SETUP
     # =========================================================================
 
-    def request_ssi(self) -> Dict[str, Any]:
+    def request_ssi(self, *args, **kwargs) -> Dict[str, Any]:
         """Request Standard Settlement Instructions up front"""
         print("\n[1/14] REQUESTING STANDARD SETTLEMENT INSTRUCTIONS (SSI)")
         print("-" * 100)

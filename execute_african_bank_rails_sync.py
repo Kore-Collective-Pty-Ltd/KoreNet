@@ -797,7 +797,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -851,7 +851,7 @@ def main():
     print("\n" + "=" * 80)
     print("EXECUTION COMPLETE")
     print("=" * 80)
-    print(f"  Sync ID: {result['sync_id']}")
+    print(f"  Sync ID: {result.get('sync_id', None)}")
     print(f"  KoreID: {result['kore_id']}")
     print(f"  UETR: {result['uetr']}")
     print(f"  Status: {result['status']}")

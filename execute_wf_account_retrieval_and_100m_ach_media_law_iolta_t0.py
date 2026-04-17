@@ -1043,7 +1043,7 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
     # PART 1: ACCOUNT RETRIEVAL
     # =========================================================================
 
-    def retrieve_accounts_via_wells_fargo_api(self) -> Dict[str, Any]:
+    def retrieve_accounts_via_wells_fargo_api(self, *args, **kwargs) -> Dict[str, Any]:
         """Retrieve accounts directly from Wells Fargo API with mTLS"""
         logger.info("\n" + "=" * 100)
         logger.info("PART 1A: WELLS FARGO API ACCOUNT RETRIEVAL (mTLS)")

@@ -1677,7 +1677,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -1719,7 +1719,7 @@ def main():
     print("EXECUTION SUMMARY")
     print("=" * 100)
     print(f"Status: {result['status']}")
-    print(f"KoreID: {result['koreId']}")
+    print(f"KoreID: {result.get('koreId', None)}")
     print(f"UETR: {result['uetr']}")
     print(f"TRN: {result['trn']}")
     print(f"Amount: {format_currency(result['amount'])}")

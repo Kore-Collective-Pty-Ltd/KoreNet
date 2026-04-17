@@ -914,7 +914,7 @@ def initialize_gbcc_monitoring(
         "sessionId": f"GBCC-{uuid.uuid4().hex[:8].upper()}",
         "koreId": kore_id,
         "uetr": uetr,
-        "bank": gbcc_config["bank"],
+        "bank": gbcc_config.get("bank", None),
         "country": gbcc_config["country"],
         "riskClass": gbcc_config["riskClass"],
         "slaPostingMax": gbcc_config["slaPostingMax"],
@@ -1022,7 +1022,10 @@ def generate_comprehensive_pdf(
         ["Amount", format_currency(TRANSFER_AMOUNT)],
         ["Amount in Words", amount_in_words(TRANSFER_AMOUNT)],
         ["Settlement Type", "T+0 Same-Day"],
-        ["GBCC Monitoring", f"{gbcc_config['bank']} - {gbcc_config['riskClass']}"],
+        [
+            "GBCC Monitoring",
+            f"{gbcc_config.get('bank', None)} - {gbcc_config['riskClass']}",
+        ],
         ["Status", "COMPLETED"],
     ]
 
@@ -1193,7 +1196,7 @@ class MediaLawIOLTAOrchestrator:
         )
         logger.info(f"To: {beneficiary['accountName']} ({beneficiary['swiftCode']})")
         logger.info(
-            f"GBCC Monitoring: {gbcc_config['bank']} - {gbcc_config['riskClass']}"
+            f"GBCC Monitoring: {gbcc_config.get('bank', None)} - {gbcc_config['riskClass']}"
         )
         logger.info("=" * 100)
 
@@ -1428,7 +1431,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -1496,7 +1499,7 @@ def main():
     print("=" * 100)
 
     for i, result in enumerate(results, 1):
-        print(f"\nPayment {i}: {result['bank']}")
+        print(f"\nPayment {i}: {result.get('bank', None)}")
         print(f"  Status: {result['status']}")
         print(f"  KoreID: {result['koreId']}")
         print(f"  UETR: {result['uetr']}")

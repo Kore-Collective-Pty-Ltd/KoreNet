@@ -312,7 +312,7 @@ class RetroOpsGlobalForceReconcile:
             )
         return resp.json()
 
-    def _load_idempotency_state(self):
+    def _load_idempotency_state(self, *args, **kwargs):
         """Load existing idempotency state from file"""
         if self.idempotency_file.exists():
             try:

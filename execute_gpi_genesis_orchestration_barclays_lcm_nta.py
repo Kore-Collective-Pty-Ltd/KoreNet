@@ -132,7 +132,7 @@ class GPIGenesisOrchestrator:
         self.operations_log = []
         self.styles = self.setup_pdf_styles()
 
-    def setup_pdf_styles(self):
+    def setup_pdf_styles(self, *args, **kwargs):
         """Setup PDF styles"""
         styles = getSampleStyleSheet()
 

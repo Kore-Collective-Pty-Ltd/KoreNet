@@ -171,7 +171,7 @@ class PaymentResult:
     visibility_status: str
     spendable_status: str
 
-    def execute_full_workflow(self):
+    def execute_full_workflow(self, *args, **kwargs):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute_full_workflow...")
         return {"status": "EXECUTED", "class": self.__class__.__name__}
@@ -1050,7 +1050,7 @@ class BofA1_5BUSDSettlement:
 
         return str(pdf_path)
 
-    def execute_full_workflow(self) -> Dict[str, Any]:
+    def execute_full_workflow(self, *args, **kwargs) -> Dict[str, Any]:
         """Execute the complete settlement workflow"""
         logger.info("=" * 100)
         logger.info("STARTING $1.5B USD BANK OF AMERICA E2E ESCROW SETTLEMENT")

@@ -265,7 +265,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -290,7 +290,7 @@ if __name__ == "__main__":
     result = executor.execute_payment()
 
     print(f"\nFINAL STATUS: {result['status'].upper()}")
-    print(f"PAYMENT COMPLETED: R {result['transaction']['amount']:,.2f} ZAR")
+    print(f"PAYMENT COMPLETED: R {result.get('transaction', None)['amount']:,.2f} ZAR")
     print(f"BENEFICIARY: {result['beneficiary']['name']}")
     print(f"ACCOUNT: {result['beneficiary']['account_number']}")
     print(f"\n🎉 ALL 12 VAN TONDER TRUST PAYMENTS NOW COMPLETE!")

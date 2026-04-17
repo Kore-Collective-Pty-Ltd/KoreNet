@@ -55,7 +55,7 @@ class BankOfChina100MResyncWithKIP:
 
         self.results = {}
 
-    def generate_kore_id(self) -> str:
+    def generate_kore_id(self, *args, **kwargs) -> str:
         """Generate KoreID for Bank of China payment"""
         timestamp = int(time.time())
         return f"KORE-BOC-HK-100M-{timestamp:x}-{datetime.now().strftime('%Y%m%d')}"

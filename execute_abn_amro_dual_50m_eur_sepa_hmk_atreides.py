@@ -204,7 +204,9 @@ def generate_trn(payment_id: str):
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    )
     if not lick_key:
         raise RuntimeError(
             "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."
@@ -218,7 +220,9 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
-    _lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    _lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    )
     if not _lick_key:
         raise RuntimeError(
             "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."

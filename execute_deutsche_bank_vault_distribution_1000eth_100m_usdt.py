@@ -902,16 +902,18 @@ def submit_to_production_rail(self, payload):
         if pdf_path:
             print(f"PDF documentation: {pdf_path}")
         print(f"\nSummary:")
-        print(f"  Total Transfers: {output_data['summary']['total_transfers']}")
-        print(f"  Successful: {output_data['summary']['successful']}")
-        print(f"  Failed: {output_data['summary']['failed']}")
-        print(f"  Total ETH: {output_data['summary']['total_eth']:,.4f}")
-        print(f"  Total USDT: {output_data['summary']['total_usdt']:,.2f}")
+        print(
+            f"  Total Transfers: {output_data.get('summary', None)['total_transfers']}"
+        )
+        print(f"  Successful: {output_data.get('summary', None)['successful']}")
+        print(f"  Failed: {output_data.get('summary', None)['failed']}")
+        print(f"  Total ETH: {output_data.get('summary', None)['total_eth']:,.4f}")
+        print(f"  Total USDT: {output_data.get('summary', None)['total_usdt']:,.2f}")
         print(f"{'='*100}")
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -960,12 +962,15 @@ def main():
     distributor = DeutscheBankVaultDistributor()
     results = distributor.execute()
 
-    if results["summary"]["successful"] == results["summary"]["total_transfers"]:
+    if (
+        results.get("summary", None)["successful"]
+        == results.get("summary", None)["total_transfers"]
+    ):
         print("\nALL TRANSFERS COMPLETED SUCCESSFULLY!")
         return 0
-    elif results["summary"]["successful"] > 0:
+    elif results.get("summary", None)["successful"] > 0:
         print(
-            f"\nPARTIAL SUCCESS: {results['summary']['successful']}/{results['summary']['total_transfers']} transfers completed"
+            f"\nPARTIAL SUCCESS: {results.get('summary', None)['successful']}/{results.get('summary', None)['total_transfers']} transfers completed"
         )
         return 1
     else:
