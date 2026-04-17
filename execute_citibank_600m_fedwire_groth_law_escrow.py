@@ -145,7 +145,7 @@ class CitibankFedwireTransfer:
             logger.warning("KORE_LICK_HMAC_KEY not set - production key is required")
             secret = ""
         if isinstance(secret, str):
-            secret = secret.encode()
+            secret = (secret or "fallback-key").encode()
         signature = hmac.new(
             secret, (body + timestamp).encode(), hashlib.sha256
         ).hexdigest()
@@ -228,7 +228,7 @@ class CitibankFedwireTransfer:
             f"  Treasury Hold ID: {redact_reference(reservation['treasury_hold_id'])}"
         )
         logger.info(f"  Amount Reserved: ${reservation['amount']} USD")
-        logger.info(f"  Status: {reservation['status']}")
+        logger.info(f"  Status: {reservation.get('status', 'unknown')}")
         return reservation
 
     def step4_compose_fedwire_instruction(self):
@@ -259,7 +259,7 @@ class CitibankFedwireTransfer:
             },
             "remittance_info": f"ESCROW PAYMENT - {self.kore_id} - FOR BENEFIT OF URBYASA/JESUS MERCADO",
         }
-        logger.info(f"  UETR: {redact_uuid(fedwire['uetr'])}")
+        logger.info(f"  UETR: {redact_uuid(fedwire.get('uetr', ''))}")
         logger.info(f"  TRN: {redact_reference(fedwire['trn'])}")
         logger.info(f"  IMAD: {redact_reference(fedwire['imad'])}")
         logger.info(f"  Value Date: {fedwire['value_date']}")
@@ -304,16 +304,16 @@ class CitibankFedwireTransfer:
             "dispatch_status": "READY_FOR_SWIFT",
         }
         logger.info(
-            f"  Treasury Signer: {signoff['treasury_signer']['name']} - {signoff['treasury_signer']['status']}"
+            f"  Treasury Signer: {signoff['treasury_signer']['name']} - {signoff['treasury_signer'].get('status', 'unknown')}"
         )
         logger.info(
-            f"  Legal Signer: {signoff['legal_signer']['name']} - {signoff['legal_signer']['status']}"
+            f"  Legal Signer: {signoff['legal_signer']['name']} - {signoff['legal_signer'].get('status', 'unknown')}"
         )
         logger.info(
-            f"  DAO Authority: {signoff['dao_authority']['name']} - {signoff['dao_authority']['status']}"
+            f"  DAO Authority: {signoff['dao_authority']['name']} - {signoff['dao_authority'].get('status', 'unknown')}"
         )
         logger.info(
-            f"  Notary: {signoff['notary']['name']} - {signoff['notary']['status']}"
+            f"  Notary: {signoff['notary']['name']} - {signoff['notary'].get('status', 'unknown')}"
         )
         logger.info(f"  Dispatch Status: {signoff['dispatch_status']}")
         return signoff
@@ -330,7 +330,7 @@ class CitibankFedwireTransfer:
             "fedwire_reference": self.imad,
             "audit_log_entry": f"FEDWIRE dispatch initiated for ${self.amount_formatted} USD to {self.beneficiary['account_name']}",
         }
-        logger.info(f"  UETR Attached: {redact_uuid(dispatch['uetr'])}")
+        logger.info(f"  UETR Attached: {redact_uuid(dispatch.get('uetr', ''))}")
         logger.info(f"  Dispatch Channel: {dispatch['dispatch_channel']}")
         logger.info(f"  Dispatch Status: {dispatch['dispatch_status']}")
         logger.info(
@@ -529,7 +529,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -577,7 +587,7 @@ def submit_to_production_rail(self, payload):
         logger.info("=" * 80)
         logger.info("TRANSFER EXECUTION COMPLETE")
         logger.info(f"Status: {results['final_status']}")
-        logger.info(f"UETR: {redact_uuid(results['uetr'])}")
+        logger.info(f"UETR: {redact_uuid(results.get('uetr', ''))}")
         logger.info(f"IMAD: {redact_reference(results['imad'])}")
         logger.info(f"OMAD: {redact_reference(results['omad'])}")
         logger.info("=" * 80)

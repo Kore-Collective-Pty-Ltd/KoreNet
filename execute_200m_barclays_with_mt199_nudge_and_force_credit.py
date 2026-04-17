@@ -1,16 +1,16 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 200M USD Barclays Production Transfer with MT199 Nudge and Force Credit
 Comprehensive implementation with full documentation pack generation
 """
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import sys
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -70,7 +70,8 @@ class Barclays200MExecutor:
             "sub": "devin-ai-barclays-200m",
             "iss": "korenet-production",
             "aud": "korenet-api",
-            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+            "exp": datetime.datetime.now(timezone.utc)
+            + datetime.timedelta(minutes=1440),
             "iat": datetime.datetime.now(timezone.utc),
             "scope": [
                 "vault:read",

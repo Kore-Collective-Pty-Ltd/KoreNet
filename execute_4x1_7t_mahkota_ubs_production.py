@@ -228,7 +228,7 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
     logger.info(f"IBAN: {UBS_BENEFICIARY['iban']}")
     logger.info(f"SWIFT: {UBS_BENEFICIARY['swiftCode']}")
     logger.info(f"Amount: EUR {TRANSFER_AMOUNT:,.2f}")
-    logger.info(f"UETR: {release_codes['uetr']}")
+    logger.info(f"UETR: {release_codes.get('uetr', '')}")
 
     transfer_payload = {
         "operation": "s2siban_transfer",
@@ -241,7 +241,7 @@ def execute_real_s2siban_transfer(jwt_token, payment_number, release_codes):
         "amount": TRANSFER_AMOUNT,
         "currency": CURRENCY,
         "transactionReference": release_codes["transactionReference"],
-        "uetr": release_codes["uetr"],
+        "uetr": release_codes.get("uetr", ""),
         "koreid": release_codes["koreid"],
         "mt103Reference": release_codes["mt103Reference"],
         "releaseCodes": release_codes,
@@ -669,7 +669,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

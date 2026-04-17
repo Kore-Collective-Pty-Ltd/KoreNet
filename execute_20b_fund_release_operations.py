@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 20B Fund Release Operations
 - Release all funds with holds from vaults starting with "20b" in FNB system

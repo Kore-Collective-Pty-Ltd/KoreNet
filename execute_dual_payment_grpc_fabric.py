@@ -26,7 +26,9 @@ from payments_pb2_grpc import PaymentsStub
 
 # Configuration
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+JWT_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -307,7 +309,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -365,10 +377,10 @@ def main():
             print(f"\n✅ {result['payment']}: SUCCESS")
             print(f"   Transfer ID: {result['transfer_id']}")
             print(f"   KoreID: {result['kore_id']}")
-            print(f"   Status: {result['status']}")
+            print(f"   Status: {result.get('status', 'unknown')}")
         else:
             print(f"\n❌ {result['payment']}: FAILED")
-            print(f"   Error: {result['error']}")
+            print(f"   Error: {result.get('error', '')}")
 
     # Save results
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")

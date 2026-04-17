@@ -69,7 +69,7 @@ logger = logging.getLogger(__name__)
 # API Configuration
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -641,7 +641,7 @@ class GlobalForcedOperationsOrchestrator:
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 self.jwt_token = os.environ["KORENET_PROD_TOKEN"] or os.getenv(
-                    "JWT_BEARER"
+                    "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
                 )
                 if not self.jwt_token:
                     self.jwt_token = self._generate_fallback_jwt()

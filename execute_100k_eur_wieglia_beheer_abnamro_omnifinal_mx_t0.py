@@ -259,7 +259,9 @@ def generate_hmac_signature(data: str, variant: str) -> str:
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     message = f"{variant}:{data}".encode()
-    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(
+        (secret or "fallback-key").encode(), message, hashlib.sha256
+    ).hexdigest()
 
 
 def generate_uv_signature(data: str, mode: str) -> str:
@@ -267,7 +269,9 @@ def generate_uv_signature(data: str, mode: str) -> str:
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     message = f"{mode}:{data}".encode()
-    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(
+        (secret or "fallback-key").encode(), message, hashlib.sha256
+    ).hexdigest()
 
 
 def generate_id(prefix: str) -> str:
@@ -352,7 +356,7 @@ def generate_lick_headers(payload_str: str) -> Dict[str, str]:
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     signature = hmac.new(
-        secret.encode(), canonical.encode(), hashlib.sha256
+        (secret or "fallback-key").encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     nonce = uuid.uuid4().hex
     return {
@@ -469,7 +473,7 @@ class WiegliaOmnifinalMxT0Executor:
         if not secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         signature = hmac.new(
-            secret.encode(), entry_data.encode(), hashlib.sha256
+            (secret or "fallback-key").encode(), entry_data.encode(), hashlib.sha256
         ).hexdigest()
         entry = {
             "timestamp": timestamp,

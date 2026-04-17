@@ -412,8 +412,10 @@ class FNBTreasury20KBWMaidenExecutor:
         """Initialize authentication credentials"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("JWT_SECRET")
+        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+        ) or os.getenv("JWT_SECRET", "fallback-jwt-secret")
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

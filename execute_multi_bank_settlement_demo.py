@@ -229,7 +229,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -308,7 +318,7 @@ def main():
     print("=" * 80)
     print("")
 
-    prod_ack = os.getenv("KORENET_PRODUCTION_ACK", "").lower()
+    prod_ack = (os.getenv("KORENET_PRODUCTION_ACK", "") or "").lower()
     if prod_ack == "yes":
         print(
             "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
@@ -343,7 +353,7 @@ def main():
         print(f"\n{'='*80}")
         print("MULTI-BANK COMPREHENSIVE SETTLEMENT COMPLETED")
         print(f"{'='*80}")
-        print(f"Overall Status: {results['overall_status']}")
+        print(f"Overall Status: {results.get('overall_status', 'unknown')}")
         print(f"Banks Processed: {len(results['banks_processed'])}")
         print(f"Total USD Amount: ${results['total_amount_usd']:,.2f}")
         print(f"Total ZAR Amount: R{results['total_amount_zar']:,.2f}")
@@ -352,7 +362,7 @@ def main():
 
         for bank, result in results["bank_results"].items():
             print(
-                f"{bank}: {result['overall_status']} - {result['currency']} {result['amount']:,.2f}"
+                f"{bank}: {result.get('overall_status', 'unknown')} - {result['currency']} {result['amount']:,.2f}"
             )
 
         print(f"\n{'='*80}")

@@ -136,7 +136,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -421,7 +431,9 @@ def process_payment_gfo(payment: Payment) -> Dict[str, Any]:
             op_result = execute_lick_operation(payment, operation, op_num)
             payment.lick_operations[operation] = op_result.get("status", None)
             payment_result["operations"].append(op_result)
-            print(f"    [{op_num:02d}/16] {operation}: {op_result['status']}")
+            print(
+                f"    [{op_num:02d}/16] {operation}: {op_result.get('status', 'unknown')}"
+            )
         except Exception as e:
             print(f"    [{op_num:02d}/16] {operation}: FAILED - {str(e)}")
             payment_result["operations"].append(

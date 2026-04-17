@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 20B USD Escrow Transfers for Marjorie Bingham
 - 20B USD to Bank of China escrow account

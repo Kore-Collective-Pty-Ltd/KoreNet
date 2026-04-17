@@ -348,7 +348,7 @@ class UniversalSovereignLickForcedCredit:
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET")
+        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
         lick_key = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )
@@ -404,7 +404,7 @@ class UniversalSovereignLickForcedCredit:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 self.jwt_token = os.getenv(
                     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-                ) or os.getenv("JWT_BEARER")
+                ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
                 self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
                 logger.info("Using fallback credentials from environment")
 

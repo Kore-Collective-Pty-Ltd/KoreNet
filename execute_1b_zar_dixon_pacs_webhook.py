@@ -61,7 +61,7 @@ def execute_pacs_webhook_transfer():
     logger.info(f"Account: {DIXON_ATTORNEYS_DETAILS['accountNumber']}")
     logger.info(f"Bank: {DIXON_ATTORNEYS_DETAILS['bankName']}")
     logger.info(f"Branch Code: {DIXON_ATTORNEYS_DETAILS['branchCode']}")
-    logger.info(f"Reference: {DIXON_ATTORNEYS_DETAILS['reference']}")
+    logger.info(f"Reference: {DIXON_ATTORNEYS_DETAILS.get('reference', '')}")
     logger.info("=" * 80)
 
     transaction_id = f"DIXON-1B-ZAR-{int(datetime.datetime.now().timestamp())}"
@@ -80,7 +80,7 @@ def execute_pacs_webhook_transfer():
         "creditorAccount": DIXON_ATTORNEYS_DETAILS["accountNumber"],
         "creditorBank": DIXON_ATTORNEYS_DETAILS["bankName"],
         "creditorBranchCode": DIXON_ATTORNEYS_DETAILS["branchCode"],
-        "remittanceInformation": DIXON_ATTORNEYS_DETAILS["reference"],
+        "remittanceInformation": DIXON_ATTORNEYS_DETAILS.get("reference", ""),
         "creationDateTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "priority": "HIGH",
         "settlementRail": "SWIFT",
@@ -183,7 +183,7 @@ JOHANNESBURG, SOUTH AFRICA
 {DIXON_ATTORNEYS_DETAILS['beneficiaryName']}
 {DIXON_ATTORNEYS_DETAILS['bankName']}
 HATFIELD, SOUTH AFRICA
-:70:{DIXON_ATTORNEYS_DETAILS['reference']}
+:70:{DIXON_ATTORNEYS_DETAILS.get("reference", "")}
 {result['koreId']}
 :71A:OUR
 :72:/ACK/REQUEST ACKNOWLEDGMENT
@@ -199,7 +199,7 @@ TRANSACTION SUMMARY:
 - Bank: {DIXON_ATTORNEYS_DETAILS['bankName']}
 - Branch Code: {DIXON_ATTORNEYS_DETAILS['branchCode']}
 - SWIFT Code: {DIXON_ATTORNEYS_DETAILS['swiftCode']}
-- Reference: {DIXON_ATTORNEYS_DETAILS['reference']}
+- Reference: {DIXON_ATTORNEYS_DETAILS.get("reference", "")}
 
 PACS.008 DETAILS:
 - Message Type: pacs.008.001.08
@@ -259,7 +259,7 @@ BENEFICIARY INFORMATION:
 - Bank: {DIXON_ATTORNEYS_DETAILS['bankName']}
 - Branch Code: {DIXON_ATTORNEYS_DETAILS['branchCode']}
 - SWIFT Code: {DIXON_ATTORNEYS_DETAILS['swiftCode']}
-- Reference: {DIXON_ATTORNEYS_DETAILS['reference']}
+- Reference: {DIXON_ATTORNEYS_DETAILS.get("reference", "")}
 - Country: {DIXON_ATTORNEYS_DETAILS['country']}
 
 TECHNICAL EXECUTION:

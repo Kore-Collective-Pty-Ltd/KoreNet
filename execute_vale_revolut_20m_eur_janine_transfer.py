@@ -623,7 +623,10 @@ class ValeRevolutTransferOrchestrator:
                 "message_id": pacs008_data["dict"]["message_id"],
                 "xml_file": pacs008_data["xml_file"],
             },
-            "escrow": {"escrow_id": escrow["escrow_id"], "status": escrow["status"]},
+            "escrow": {
+                "escrow_id": escrow["escrow_id"],
+                "status": escrow.get("status", "unknown"),
+            },
             "settlement": {
                 "settlement_id": settlement.get("settlement_id", None),
                 "status": settlement.get("status", None),

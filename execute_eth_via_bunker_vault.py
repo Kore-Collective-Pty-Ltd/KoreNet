@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using KoreNet BunkerVaultController
 Real blockchain operations via Ethereum Reserve Vault

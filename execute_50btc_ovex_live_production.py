@@ -460,7 +460,7 @@ def execute_production_transfer():
                 else {"error": sarah_vault_release.get("error")}
             ),
         },
-        "status": tx_details["status"],
+        "status": tx_details.get("status", "unknown"),
         "operator": OPERATOR,
     }
 

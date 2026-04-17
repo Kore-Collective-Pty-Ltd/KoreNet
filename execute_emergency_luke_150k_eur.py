@@ -1,13 +1,13 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 EMERGENCY TRANSFER: 150,000 EUR to Luke's Wise Account
 Medical Emergency - Hospital Surgery Payment
 """
 import datetime
-from datetime import timezone
 import json
 import os
 import uuid
+from datetime import timezone
 
 import jwt
 import requests
