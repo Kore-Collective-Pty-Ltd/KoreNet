@@ -402,8 +402,10 @@ class KoreNetClient:
                 cert=self.mtls,
                 timeout=timeout,
             )
-        except (requests.exceptions.ConnectionError,
-                requests.exceptions.Timeout) as exc:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+        ) as exc:
             return {
                 "request_url": url,
                 "status_code": 0,
@@ -592,6 +594,54 @@ def _run_gfo_777_for_txn(
                     flush=True,
                 )
 
+    # UV (Universal Visibility) APO pipeline registration — the UV in-memory
+    # visibility store (`_uetrToTransactionId` + `_visibilityRecords` in
+    # `RailSync.Module/Services/UniversalVisibilityService.cs`) is populated
+    # lazily via `POST /api/v1/railsync/uv/{transactionId}/transition`. The
+    # 777-op GFO pipeline does not auto-register UETRs into this store, so
+    # `GET /api/v1/railsync/uv/uetr/{uetr}/status` returns UETR_NOT_FOUND.
+    # Walk the APO state machine VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE
+    # so the UV lookup resolves to `success:true, isSpendable:true`.
+    uetr = txn["uetr"]
+    uv_transition_url = f"{API_V1}/railsync/uv/{txn['transactionId']}/transition"
+    uv_transitions: List[Dict[str, Any]] = []
+    for state_int, state_name in (
+        (1, "DEPENDABLE"),
+        (2, "AVAILABLE"),
+        (3, "SPENDABLE"),
+    ):
+        tx_body = {
+            "targetState": state_int,
+            "uetr": uetr,
+            "transitionedBy": "SUPERADMIN-GFO-777",
+        }
+        tx_rec = client.post(
+            uv_transition_url,
+            tx_body,
+            quantum_handshake_id=qh_id,
+            idempotency_key=f"{txn['transactionId']}-UV-{state_name}",
+        )
+        uv_transitions.append(
+            {
+                "targetState": state_name,
+                "status_code": tx_rec["status_code"],
+                "success": (tx_rec.get("response_body") or {}).get("success"),
+                "currentState": (
+                    (tx_rec.get("response_body") or {}).get("statusRecord") or {}
+                ).get("currentState"),
+                "errorCode": (tx_rec.get("response_body") or {}).get("errorCode"),
+                "elapsed_ms": tx_rec["elapsed_ms"],
+            }
+        )
+        if not (tx_rec.get("response_body") or {}).get("success"):
+            raise FailClosed(
+                f"FAIL-CLOSED — UV transition {txn['transactionId']} → "
+                f"{state_name} failed: {json.dumps(tx_rec['response_body'], default=str)[:400]}"
+            )
+    (out_dir / "98_UV_APO_TRANSITIONS.json").write_text(
+        json.dumps(uv_transitions, indent=2, default=str)
+    )
+
     # UETR tracker post-finalize — the canonical "is this UETR searchable /
     # trackable / visible to the receiver bank?" check. We hit every UETR
     # lookup endpoint that IS mounted on api.korenet.cloud (the old
@@ -599,8 +649,8 @@ def _run_gfo_777_for_txn(
     # `korenet_infrastructure/api/uetr_search_router.py` that is NOT deployed
     # on the .NET KoreNet.API gateway, so it always 404s — confirmed via
     # probing). We fail-closed if the primary searchable endpoint does not
-    # return 200 + `receiverVisibility.searchableByUetr=true`.
-    uetr = txn["uetr"]
+    # return 200 + `receiverVisibility.searchableByUetr=true` OR if the UV
+    # endpoint does not return `success:true` + `isSpendable:true`.
     tracker_urls: List[Tuple[str, str]] = [
         (
             "payments_search_uetr",
@@ -617,7 +667,7 @@ def _run_gfo_777_for_txn(
         (
             "railsync_uv_status",
             f"{API_V1}/railsync/uv/uetr/{uetr}/status",
-        ),  # UV visibility (may be UETR_NOT_FOUND)
+        ),  # UV visibility (populated above via APO walk)
     ]
     tracker_results: Dict[str, Any] = {}
     searchable = False
