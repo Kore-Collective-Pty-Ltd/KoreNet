@@ -53,6 +53,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from requests.exceptions import RequestException
 
+results = {}
+
 # PDF generation
 try:
     from reportlab.lib import colors

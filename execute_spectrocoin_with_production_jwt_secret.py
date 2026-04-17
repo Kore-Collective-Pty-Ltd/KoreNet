@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 
+import json
 import os
 import sys
-import json
-import requests
-import jwt
 import time
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 print("🚀 SPECTROCOIN TRANSFERS WITH PRODUCTION JWT SECRET")
@@ -125,7 +126,7 @@ def execute_nostro_transfer_production(token, amount, currency, reference):
         print(f"\n🔄 EXECUTING PRODUCTION NOSTRO TRANSFER: {amount:,} {currency}")
         print(f"📋 Reference: {reference}")
         print(f"🔐 Using production JWT secret from akskoreneet")
-        print(f"📋 Payload: {json.dumps(payload, indent=2)}")
+        print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/nostro-transfer",
@@ -142,7 +143,9 @@ def execute_nostro_transfer_production(token, amount, currency, reference):
 
         try:
             response_data = response.json()
-            print(f"📊 Parsed Response: {json.dumps(response_data, indent=2)}")
+            print(
+                f"📊 Parsed Response: {json.dumps(response_data, indent=2, default=str)}"
+            )
 
             if response.status_code in [200, 201, 202]:
                 print(
@@ -178,7 +181,7 @@ def execute_nostro_transfer_production(token, amount, currency, reference):
                     f"spectrocoin_production_nostro_{currency.lower()}_transfer_log.json",
                     "w",
                 ) as f:
-                    json.dump(log_entry, f, indent=2)
+                    json.dump(log_entry, f, indent=2, default=str)
 
                 print(
                     f"📝 Transfer logged to: spectrocoin_production_nostro_{currency.lower()}_transfer_log.json"

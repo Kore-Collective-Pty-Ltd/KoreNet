@@ -4,15 +4,16 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using KoreNet JWT Validator 
 Based on the exact KoreNetJwtValidator code provided by the user
 """
 
+import base64
+import hashlib
+import json
 import os
 import sys
-import json
-import requests
-import jwt
 import time
-import hashlib
-import base64
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 print("🚀 SPECTROCOIN TRANSFER EXECUTION - KORENET JWT VALIDATOR")
@@ -143,7 +144,7 @@ def execute_spectrocoin_transfer(token, amount, currency, reference):
         print(f"📋 Reference: {reference}")
         print(f"📋 Destination: {SPECTROCOIN_ETH_ADDRESS}")
         print(f"📋 Using KoreNet JWT Validator authentication")
-        print(f"📋 Payload: {json.dumps(payload, indent=2)}")
+        print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         endpoints = [
             "/api/transfer/crypto-transfer",
@@ -212,7 +213,7 @@ def execute_spectrocoin_transfer(token, amount, currency, reference):
                         f"spectrocoin_korenet_jwt_{currency.lower()}_transfer_log.json",
                         "w",
                     ) as f:
-                        json.dump(log_entry, f, indent=2)
+                        json.dump(log_entry, f, indent=2, default=str)
 
                     print(
                         f"📝 Transfer logged to: spectrocoin_korenet_jwt_{currency.lower()}_transfer_log.json"

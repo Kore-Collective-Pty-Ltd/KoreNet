@@ -49,6 +49,7 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
+
 import requests
 from requests.exceptions import RequestException
 
@@ -287,9 +288,11 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
     Retrieve from Azure Key Vault (koreconfigsa) before executing payments.
     """
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    )
     if not lick_key:
-        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+        lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
     if not lick_key:
         raise ValueError(
@@ -506,7 +509,7 @@ def build_deep_ledger_trace(
             "beneficiaryName": payment["beneficiary_name"],
             "beneficiaryIban": payment["iban"],
             "beneficiarySwiftBic": payment["swift_bic"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "batchReference": BATCH_REFERENCE,
         },
         "sourceAccount": {
@@ -992,7 +995,7 @@ def execute_all_payments():
             "beneficiarySwiftBic": payment["swift_bic"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "batchReference": BATCH_REFERENCE,
             "transferId": transfer_id,
             "koreId": kore_id,

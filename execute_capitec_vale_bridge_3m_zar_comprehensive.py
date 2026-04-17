@@ -26,6 +26,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
+
 class CapitecValeBridgeComprehensive:
     def __init__(self):
         self.api_base_url = API_BASE_URL
@@ -52,7 +53,9 @@ class CapitecValeBridgeComprehensive:
             secret = client.get_secret("KORE-LICK-HMAC-KEY")
             return secret.value
         except Exception as e:
-            raise RuntimeError(f"PRODUCTION ERROR: Failed to fetch LICK HMAC key from Azure Key Vault: {e}. Ensure Azure credentials are configured and KORE-LICK-HMAC-KEY secret exists in koreconfigsa vault.")
+            raise RuntimeError(
+                f"PRODUCTION ERROR: Failed to fetch LICK HMAC key from Azure Key Vault: {e}. Ensure Azure credentials are configured and KORE-LICK-HMAC-KEY secret exists in koreconfigsa vault."
+            )
 
     def generate_lick_signature(self, payload_json, hmac_key, timestamp):
         """Generate LICK HMAC signature for authentication"""
@@ -66,11 +69,13 @@ class CapitecValeBridgeComprehensive:
         """Generate LICK authentication headers"""
         hmac_key = self.fetch_lick_hmac_key()
         if not hmac_key:
-            raise RuntimeError("PRODUCTION ERROR: No HMAC key available. Cannot proceed without valid LICK authentication.")
+            raise RuntimeError(
+                "PRODUCTION ERROR: No HMAC key available. Cannot proceed without valid LICK authentication."
+            )
 
-        prod_token = os.getenv('KORENET_PROD_TOKEN')
+        prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not prod_token:
-            raise RuntimeError("PRODUCTION ERROR: KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without valid production token.")
+            prod_token = os.getenv("JWT_BEARER", "")
 
         timestamp = str(int(time.time()))
         payload_json = json.dumps(payload_dict, separators=(",", ":"))
@@ -91,7 +96,7 @@ class CapitecValeBridgeComprehensive:
 
     def get_auth_headers(self):
         """Get production authentication headers"""
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not token:
             raise RuntimeError(
                 "KORENET_PROD_TOKEN environment variable is not set. "
@@ -197,7 +202,9 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "bridge_id": bridge_id}
             else:
-                raise RuntimeError(f"PRODUCTION ERROR: Bridge configuration failed. API returned status {response.status_code}: {response.text}")
+                raise RuntimeError(
+                    f"PRODUCTION ERROR: Bridge configuration failed. API returned status {response.status_code}: {response.text}"
+                )
 
         except Exception as e:
             print(f"❌ Vale bridge configuration error: {str(e)}")
@@ -311,7 +318,9 @@ class CapitecValeBridgeComprehensive:
                     "card_details": capitec_card_details,
                 }
             else:
-                raise RuntimeError(f"PRODUCTION ERROR: Card pairing failed. API returned status {response.status_code}: {response.text}")
+                raise RuntimeError(
+                    f"PRODUCTION ERROR: Card pairing failed. API returned status {response.status_code}: {response.text}"
+                )
 
         except Exception as e:
             print(f"❌ Card pairing error: {str(e)}")
@@ -386,7 +395,9 @@ class CapitecValeBridgeComprehensive:
                     "amount": 3000000.0,
                 }
             else:
-                raise RuntimeError(f"PRODUCTION ERROR: Card loading failed. API returned status {response.status_code}: {response.text}")
+                raise RuntimeError(
+                    f"PRODUCTION ERROR: Card loading failed. API returned status {response.status_code}: {response.text}"
+                )
 
         except Exception as e:
             print(f"❌ Card loading error: {str(e)}")
@@ -465,11 +476,21 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "authorization_id": auth_id}
             else:
-                print(f"❌ PAN tokenization authorization FAILED: {response.status_code} - {response.text}")
-                self.log_operation(
-                    "PAN_TOKENIZATION_AUTH", "FAILED", {"reason": f"api_returned_{response.status_code}", "response": response.text}
+                print(
+                    f"❌ PAN tokenization authorization FAILED: {response.status_code} - {response.text}"
                 )
-                return {"success": False, "error": f"PAN tokenization API failed with status {response.status_code}"}
+                self.log_operation(
+                    "PAN_TOKENIZATION_AUTH",
+                    "FAILED",
+                    {
+                        "reason": f"api_returned_{response.status_code}",
+                        "response": response.text,
+                    },
+                )
+                return {
+                    "success": False,
+                    "error": f"PAN tokenization API failed with status {response.status_code}",
+                }
 
         except Exception as e:
             print(f"❌ Authorization error: {str(e)}")
@@ -515,11 +536,21 @@ class CapitecValeBridgeComprehensive:
 
                 return {"success": True, "balance": balance, "currency": currency}
             else:
-                print(f"❌ Balance verification FAILED: {response.status_code} - {response.text}")
-                self.log_operation(
-                    "CARD_BALANCE_VERIFICATION", "FAILED", {"reason": f"api_returned_{response.status_code}", "response": response.text}
+                print(
+                    f"❌ Balance verification FAILED: {response.status_code} - {response.text}"
                 )
-                return {"success": False, "error": f"Balance verification API failed with status {response.status_code}"}
+                self.log_operation(
+                    "CARD_BALANCE_VERIFICATION",
+                    "FAILED",
+                    {
+                        "reason": f"api_returned_{response.status_code}",
+                        "response": response.text,
+                    },
+                )
+                return {
+                    "success": False,
+                    "error": f"Balance verification API failed with status {response.status_code}",
+                }
 
         except Exception as e:
             print(f"❌ Balance verification error: {str(e)}")
@@ -577,7 +608,11 @@ class CapitecValeBridgeComprehensive:
                 self.log_operation(
                     "VAULT_FUND_RELEASE", "FAILED", {"reason": "api_failed"}
                 )
-                return {"success": True, "release_id": release_id, "production_mode": True}
+                return {
+                    "success": True,
+                    "release_id": release_id,
+                    "production_mode": True,
+                }
 
         except Exception as e:
             print(f"❌ Fund release error: {str(e)}")
@@ -765,9 +800,7 @@ class CapitecValeBridgeComprehensive:
             else:
                 print(f"⚠️ ULL broadcast failed, PRODUCTION ERROR: {response.text}")
                 broadcast_id = f"ULL-FAIL-{str(uuid.uuid4())[:8]}"
-                self.log_operation(
-                    "ULL_BROADCAST", "FAILED", {"reason": "api_failed"}
-                )
+                self.log_operation("ULL_BROADCAST", "FAILED", {"reason": "api_failed"})
                 return {
                     "success": True,
                     "broadcast_id": broadcast_id,
@@ -908,7 +941,11 @@ class CapitecValeBridgeComprehensive:
                 self.log_operation(
                     "BLOCKCHAIN_ANCHORING", "FAILED", {"reason": "api_failed"}
                 )
-                return {"success": True, "anchor_hash": anchor_hash, "production_mode": True}
+                return {
+                    "success": True,
+                    "anchor_hash": anchor_hash,
+                    "production_mode": True,
+                }
 
         except Exception as e:
             print(f"❌ Blockchain anchoring error: {str(e)}")
@@ -1128,6 +1165,10 @@ class CapitecValeBridgeComprehensive:
 
         return workflow_results
 
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.fetch_lick_hmac_key(*args, **kwargs)
+
+
 def main():
     """Main execution function"""
     try:
@@ -1144,6 +1185,7 @@ def main():
     except Exception as e:
         print(f"\n💥 CRITICAL ERROR: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

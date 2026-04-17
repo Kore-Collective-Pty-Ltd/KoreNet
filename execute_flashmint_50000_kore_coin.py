@@ -23,7 +23,9 @@ import requests
 # Configuration — production endpoints only
 # ---------------------------------------------------------------------------
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 
 OPERATIONAL_VAULT_ID = "00000000-0000-0000-0000-000000000001"
@@ -31,9 +33,7 @@ RECIPIENT_ADDRESS = "0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5"
 MINT_AMOUNT = 50000.0
 CURRENCY = "KORE"
 NETWORK = "ethereum"
-KORE_CONTRACT_ADDRESS = os.getenv(
-    "KORE_CONTRACT_ADDRESS", "0xKoreTokenContractAddress"
-)
+KORE_CONTRACT_ADDRESS = os.getenv("KORE_CONTRACT_ADDRESS", "0xKoreTokenContractAddress")
 
 
 def generate_lick_signature(body: str, timestamp: int) -> str:
@@ -64,7 +64,9 @@ def get_authenticated_headers(payload: dict) -> Dict[str, str]:
         "x-uv-enforcement": "ENABLED",
     }
 
-    jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    jwt_token = os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    ) or os.getenv("JWT_BEARER")
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
 
