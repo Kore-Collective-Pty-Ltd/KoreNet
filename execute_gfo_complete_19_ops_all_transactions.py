@@ -225,7 +225,7 @@ class GFOComplete19OpsOrchestrator:
         # Initialize credentials
         self._initialize_credentials()
 
-    def _load_idempotency_state(self):
+    def _load_idempotency_state(self, *args, **kwargs):
         """Load existing idempotency state from file or original session"""
         # Try to load from original session directory
         original_state_file = Path(

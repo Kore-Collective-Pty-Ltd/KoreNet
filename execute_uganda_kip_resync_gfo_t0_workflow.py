@@ -985,7 +985,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -1084,11 +1084,27 @@ def generate_comprehensive_pdf(results: List[Dict[str, Any]], output_dir: str) -
         ["Total Payments Processed", str(len(results))],
         [
             "Stanbic Uganda Payments",
-            str(len([r for r in results if r["payment"]["swift"] == "SBICUGKX"])),
+            str(
+                len(
+                    [
+                        r
+                        for r in results
+                        if r.get("payment", None)["swift"] == "SBICUGKX"
+                    ]
+                )
+            ),
         ],
         [
             "ABSA Uganda Payments",
-            str(len([r for r in results if r["payment"]["swift"] == "BARCUGKX"])),
+            str(
+                len(
+                    [
+                        r
+                        for r in results
+                        if r.get("payment", None)["swift"] == "BARCUGKX"
+                    ]
+                )
+            ),
         ],
         ["LICK Variants Authenticated", "21"],
         ["UV Modes Activated (GODMODE)", "16"],
@@ -1120,7 +1136,8 @@ def generate_comprehensive_pdf(results: List[Dict[str, Any]], output_dir: str) -
     for i, result in enumerate(results, 1):
         elements.append(
             Paragraph(
-                f"Payment {i}: {result['payment']['beneficiary_name']}", header_style
+                f"Payment {i}: {result.get('payment', None)['beneficiary_name']}",
+                header_style,
             )
         )
 
@@ -1131,11 +1148,14 @@ def generate_comprehensive_pdf(results: List[Dict[str, Any]], output_dir: str) -
             ["TRN", result["trn"]],
             [
                 "Amount",
-                f"{result['payment']['currency']} {result['payment']['amount']:,.2f}",
+                f"{result.get('payment', None)['currency']} {result.get('payment', None)['amount']:,.2f}",
             ],
-            ["Beneficiary", result["payment"]["beneficiary_name"]],
-            ["Account", result["payment"]["beneficiary_account"]],
-            ["Bank", f"{result['payment']['bank']} ({result['payment']['swift']})"],
+            ["Beneficiary", result.get("payment", None)["beneficiary_name"]],
+            ["Account", result.get("payment", None)["beneficiary_account"]],
+            [
+                "Bank",
+                f"{result.get('payment', None)['bank']} ({result.get('payment', None)['swift']})",
+            ],
             ["LICK Status", result["final_status"]["lick_authentication"]],
             ["GODMODE Status", result["final_status"]["godmode_omnivision"]],
             ["GFO Status", result["final_status"]["gfo_protocol"]],

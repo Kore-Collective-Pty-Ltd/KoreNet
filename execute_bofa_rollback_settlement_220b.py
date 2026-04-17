@@ -71,7 +71,7 @@ class BofARollbackSettlement:
         self.trn = None
         self.settlement_id = None
 
-    def fetch_lick_secret(self) -> str:
+    def fetch_lick_secret(self, *args, **kwargs) -> str:
         """Fetch LICK HMAC secret from environment or generate for testing"""
         print("\n[1/10] Fetching LICK authentication secret...")
 

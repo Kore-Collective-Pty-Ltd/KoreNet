@@ -1324,7 +1324,7 @@ class TransferDocumentationPDF(FPDF):
         super().__init__()
         self.set_auto_page_break(auto=True, margin=15)
 
-    def header(self):
+    def header(self, *args, **kwargs):
         self.set_font("Helvetica", "B", 12)
         self.cell(0, 6, KORE_COLLECTIVE["name"], 0, 1, "L")
         self.set_font("Helvetica", "", 8)

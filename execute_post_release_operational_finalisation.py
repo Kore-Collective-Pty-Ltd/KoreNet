@@ -263,7 +263,7 @@ class PostReleaseOperationalFinalisation:
         self.audit_trail: List[Dict[str, Any]] = []
         self.exceptions: List[Dict[str, Any]] = []
 
-    def generate_jwt_token(self) -> str:
+    def generate_jwt_token(self, *args, **kwargs) -> str:
         """Generate JWT token for API authentication"""
         import jwt
 

@@ -554,7 +554,7 @@ class ABSATreasuryPaymentExecutor:
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("=" * 100)
 
-    def setup_authentication(self):
+    def setup_authentication(self, *args, **kwargs):
         """Initialize authentication credentials from Azure Key Vault or environment"""
         logger.info("Initializing authentication credentials...")
 

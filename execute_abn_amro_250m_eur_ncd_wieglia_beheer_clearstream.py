@@ -1087,7 +1087,7 @@ class NCDDocumentationPDF(FPDF):
         self.set_margins(15, 15, 15)
         self.theme_color = (11, 61, 145)  # RGB for #0b3d91
 
-    def header(self):
+    def header(self, *args, **kwargs):
         """Kore Collective letterhead header"""
         self.set_font("Helvetica", "B", 14)
         self.set_text_color(*self.theme_color)

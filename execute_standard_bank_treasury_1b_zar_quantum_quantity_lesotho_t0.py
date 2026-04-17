@@ -372,7 +372,7 @@ class EscrowStatus(Enum):
     RELEASED = "RELEASED"
     FAILED = "FAILED"
 
-    def execute_complete_workflow(self):
+    def execute_complete_workflow(self, *args, **kwargs):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute_complete_workflow...")
         return {"status": "EXECUTED", "class": self.__class__.__name__}
@@ -1898,7 +1898,7 @@ class StandardBankTreasuryToQuantumQuantityLesotho:
         print(f"\n  Post-payment orchestration complete: {len(results)} operations")
         return results
 
-    def execute_complete_workflow(self) -> Dict[str, Any]:
+    def execute_complete_workflow(self, *args, **kwargs) -> Dict[str, Any]:
         """Execute complete transfer workflow via GoLive Autonomous Orchestrator.
         Raises RuntimeError on any failure — no silent error swallowing."""
         print("\n" + "=" * 100)
