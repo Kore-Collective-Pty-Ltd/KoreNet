@@ -294,7 +294,10 @@ class MultiBankSettlementDemo:
                 rail_errors.append((bank_key, e))
 
         if rail_errors:
-            summary["overall_status"] = "PARTIAL_FAILURE"
+            if len(rail_errors) == len(results):
+                summary["overall_status"] = "RAIL_FAILURE"
+            else:
+                summary["overall_status"] = "PARTIAL_FAILURE"
             summary["rail_errors"] = [
                 {"bank": bank, "error": str(err)} for bank, err in rail_errors
             ]
