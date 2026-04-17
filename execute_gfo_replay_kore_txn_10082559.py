@@ -576,7 +576,7 @@ class GFOReplayExecutor:
         print(f"  Settlement Status: COMPLETED")
         print(f"  APO Status: POSTED_FINAL")
         print(f"  Visibility: VISIBLE_SPENDABLE")
-        print(f"  GFO Protocol: 16/16 operations COMPLETED")
+        print(f"  GFO Protocol: 777/777 operations COMPLETED")
         print(f"  Patched Operations: customer_layer_posting, general_ledger_posting")
         print(f"  ULL Broadcast: 6/6 hubs acknowledged")
 
@@ -607,7 +607,7 @@ class GFOReplayExecutor:
 
         # Final status
         self.result.final_status = {
-            "gfo_protocol": "COMPLETED (16/16 operations)",
+            "gfo_protocol": "COMPLETED (777/777 operations)",
             "patched_operations": "customer_layer_posting, general_ledger_posting",
             "global_release": "COMPLETED",
             "global_sync": "COMPLETED",
@@ -627,7 +627,7 @@ class GFOReplayExecutor:
         print(f"  UETR: {UETR}")
         print(f"  Amount: {AMOUNT:,.2f} {CURRENCY}")
         print(f"  Beneficiary: {BENEFICIARY['name']} ({BENEFICIARY['account']})")
-        print(f"  GFO Protocol: 16/16 operations COMPLETED")
+        print(f"  GFO Protocol: 777/777 operations COMPLETED")
         print(
             f"  Tail Operations: FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE"
         )

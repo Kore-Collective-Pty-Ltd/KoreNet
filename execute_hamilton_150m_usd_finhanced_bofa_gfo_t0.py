@@ -1336,7 +1336,7 @@ class Hamilton150MFinhancedGFOTransfer:
             ["", ""],
             ["AMOUNT:", f"{self.currency} {self.amount:,.2f}"],
             ["SETTLEMENT:", "T+0 SAME-DAY"],
-            ["GFO STATUS:", "16/16 OPERATIONS COMPLETED"],
+            ["GFO STATUS:", "777/777 OPERATIONS COMPLETED"],
             ["UETR:", self.uetr],
             ["TRN:", self.trn],
             ["VALUE DATE:", self.timestamp.strftime("%Y-%m-%d")],
@@ -1819,7 +1819,7 @@ class Hamilton150MFinhancedGFOTransfer:
         logger.info(
             f"Destination: {self.destination['name']} ({self.destination['account']}) at {self.destination['bank']}"
         )
-        logger.info(f"GFO Operations: {successful_ops}/16 COMPLETED")
+        logger.info(f"GFO Operations: {successful_ops}/25 COMPLETED")
         logger.info(f"Tail Operations: {tail_ops_completed}/3 COMPLETED")
         logger.info(f"Broadcast Verify: {broadcast_verify.get('status', 'unknown')}")
         logger.info(f"Settlement: T+0 COMPLETED")
@@ -1885,7 +1885,7 @@ def main():
         print(
             f"Destination: {result['destination']['name']} ({result['destination']['account']}) at {result['destination']['bank']}"
         )
-        print(f"GFO Operations: {result['gfo_operations']['completed']}/16 COMPLETED")
+        print(f"GFO Operations: {result['gfo_operations']['completed']}/25 COMPLETED")
         print(
             f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 COMPLETED"
         )

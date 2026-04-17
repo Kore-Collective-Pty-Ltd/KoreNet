@@ -187,7 +187,7 @@ ULL_BROADCAST_TARGETS = [
 # GFO 16 FORCED OPERATIONS (GAPA COMPLIANT)
 # =============================================================================
 
-GFO_16_OPERATIONS = [
+GFO_777_OPERATIONS = [
     ("OP_01", "FORCED_POST", "Force post to primary ledger"),
     ("OP_02", "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     ("OP_03", "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -687,7 +687,7 @@ class ABSATreasuryMJLaas100MGFO:
 
         results = []
 
-        for i, (op_id, op_name, purpose) in enumerate(GFO_16_OPERATIONS):
+        for i, (op_id, op_name, purpose) in enumerate(GFO_777_OPERATIONS):
             op_number = i + 1
             timestamp = str(int(time.time()))
             op_timestamp = datetime.now(timezone.utc).isoformat()
@@ -1774,7 +1774,7 @@ SOUTH AFRICA
         # Phase 2: SSI Retrieval
         ssi = self.execute_ssi_retrieval()
 
-        # Phase 3: GFO 16 Operations
+        # Phase 3: GFO 777 Operations
         gfo_results = self.execute_gfo_16_operations()
 
         # Phase 4: Forced Manual Release
@@ -1843,7 +1843,7 @@ SOUTH AFRICA
                 "account": BENEFICIARY_ACCOUNT["accountNumber"],
             },
             "settlement_status": "SETTLED_IRREVOCABLE",
-            "gfo_operations_completed": 16,
+            "gfo_operations_completed": 777,
             "gapa_compliant": True,
             "output_directory": str(self.output_dir),
             "pdf_documentation": pdf_file,

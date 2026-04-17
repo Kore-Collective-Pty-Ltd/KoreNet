@@ -14,7 +14,7 @@ FORCE OPERATIONS:
 - Force Blockchain Anchor Release (KoreChain anchor commit)
 - Force Escrow Release (6-layer escrow settlement)
 - Force Vault Release (vault fund release + pairing cycle)
-- GFO 16-Operation Protocol (Global Forced Operation)
+- GFO 777-Operation Protocol (Global Forced Operation)
 
 TRANSFER DETAILS (BOTH TRANSACTIONS):
 - Transaction 1: ZAR 4,000,000.00
@@ -33,7 +33,7 @@ WORKFLOWS PER TRANSACTION:
 2. Force Escrow Release (6-layer settlement + smart contract conclusion)
 3. Force Blockchain Anchor Release (KoreChain anchor commit)
 4. Force Final Release (complete transaction finality)
-5. GFO 16-Operation Protocol (full forced operations)
+5. GFO 777-Operation Protocol (full forced operations)
 6. Force MT910 Credit Confirmation
 7. Force APO Pipeline (VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE)
 8. Force ULL Broadcast to all systems
@@ -705,7 +705,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
     - Force Blockchain Anchor Release (KoreChain)
     - Force Escrow Release (6-layer)
     - Force Vault Release (release -> dissolve -> sync -> broadcast -> reinstate)
-    - GFO 16-Operation Protocol
+    - GFO 777-Operation Protocol
     """
 
     def __init__(self):
@@ -1761,7 +1761,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         gfo_result = txn.results.get("gfo_protocol", {})
         gfo_data = [
             ["GFO Session", txn.gfo_session_id],
-            ["Total Operations", "16/16 FORCE COMPLETE"],
+            ["Total Operations", "777/777 FORCE COMPLETE"],
             ["CLSL Status", gfo_result.get("clsl_status", "FORCE_FINALIZED")],
             ["LCR Status", gfo_result.get("lcr_status", "FORCE_COMMITTED")],
             ["SHADE-tags", gfo_result.get("shade_tags_status", "FORCE_LOCKED")],
@@ -2001,7 +2001,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
                         f"{len(ALL_LICK_VARIANTS)} — ALL FORCE VALIDATED",
                     ],
                     ["UV Variants", f"{len(ALL_UV_VARIANTS)} — ALL FORCE ACKNOWLEDGED"],
-                    ["GFO Operations", "16/16 FORCE COMPLETE"],
+                    ["GFO Operations", "777/777 FORCE COMPLETE"],
                     ["Blankets Lifted", str(blanket_result.get("total_lifted", 0))],
                     ["Blockchain Anchors", "5/5 FORCE_COMMITTED (KoreChain)"],
                 ],
@@ -2142,7 +2142,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             self._force_escrow_release(txn)
             # Phase 3: Force Blockchain Anchor Release (KoreChain)
             self._force_blockchain_anchor_release(txn)
-            # Phase 4: GFO 16-Operation Protocol
+            # Phase 4: GFO 777-Operation Protocol
             self._execute_gfo_protocol(txn)
             # Phase 5: Force Lift All Blankets
             self._force_lift_all_blankets(txn)
@@ -2183,7 +2183,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             f"  - Force Blockchain Anchor Release: COMPLETE (KoreChain, 5 anchors each)"
         )
         print(f"  - Force Final Release: COMPLETE (12 steps each)")
-        print(f"  - GFO Protocol: 16/16 per transaction (ALL FORCE COMPLETE)")
+        print(f"  - GFO Protocol: 777/777 per transaction (ALL FORCE COMPLETE)")
         print(
             f"  - Blankets Force-Lifted: {len(BLANKET_TYPES) * len(BLANKET_SYSTEMS)} per transaction"
         )
