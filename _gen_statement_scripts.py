@@ -35,6 +35,7 @@ BANKS = [
         "connector_name": "Investec Bank Connector",
         "api_env_prefix": "INVESTEC",
         "api_url_path": "investec",
+        "brand_color": "#003366",
     },
     {
         "key": "bidvest",
@@ -55,6 +56,7 @@ BANKS = [
         "connector_name": "Bidvest Bank Connector",
         "api_env_prefix": "BIDVEST",
         "api_url_path": "bidvest",
+        "brand_color": "#003366",
     },
     {
         "key": "fnb",
@@ -75,6 +77,7 @@ BANKS = [
         "connector_name": "FNB Bank Connector",
         "api_env_prefix": "FNB",
         "api_url_path": "fnb",
+        "brand_color": "#009A44",
     },
     {
         "key": "standard_bank",
@@ -95,6 +98,7 @@ BANKS = [
         "connector_name": "Standard Bank Connector",
         "api_env_prefix": "STANDARD_BANK",
         "api_url_path": "standard-bank",
+        "brand_color": "#0033A0",
     },
     {
         "key": "nedbank",
@@ -115,6 +119,7 @@ BANKS = [
         "connector_name": "Nedbank Bank Connector",
         "api_env_prefix": "NEDBANK",
         "api_url_path": "nedbank",
+        "brand_color": "#006747",
     },
     {
         "key": "capitec",
@@ -135,6 +140,7 @@ BANKS = [
         "connector_name": "Capitec Bank Connector",
         "api_env_prefix": "CAPITEC",
         "api_url_path": "capitec",
+        "brand_color": "#00A3E0",
     },
     {
         "key": "capitec_business",
@@ -155,6 +161,7 @@ BANKS = [
         "connector_name": "Capitec Business Bank Connector",
         "api_env_prefix": "CAPITEC_BUSINESS",
         "api_url_path": "capitec-business",
+        "brand_color": "#E31837",
     },
     {
         "key": "african_bank",
@@ -175,6 +182,7 @@ BANKS = [
         "connector_name": "African Bank Connector",
         "api_env_prefix": "AFRICAN_BANK",
         "api_url_path": "african-bank",
+        "brand_color": "#FF6600",
     },
     {
         "key": "ithala",
@@ -195,6 +203,7 @@ BANKS = [
         "connector_name": "Ithala Bank Connector",
         "api_env_prefix": "ITHALA",
         "api_url_path": "ithala",
+        "brand_color": "#8B4513",
     },
 ]
 
