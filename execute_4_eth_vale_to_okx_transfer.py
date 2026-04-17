@@ -6,10 +6,10 @@ Direct vault-to-exchange transfer bypassing address verification
 """
 
 import datetime
-from datetime import timezone
 import json
 import os
 import uuid
+from datetime import timezone
 
 import jwt
 import requests
@@ -134,7 +134,7 @@ def execute_vale_to_okx_eth_transfer():
         if response.status_code == 200:
             result = response.json()
             print("✅ 4 ETH TRANSFER SUCCESSFUL!")
-            print(f"Response: {json.dumps(result, indent=2)}")
+            print(f"Response: {json.dumps(result, indent=2, default=str)}")
 
             # Extract transaction details
             transaction_id = result.get("transactionId", transfer_id)
@@ -189,7 +189,7 @@ def execute_vale_to_okx_eth_transfer():
             }
 
             with open(f"vale_okx_4eth_transfer_{transfer_id}.json", "w") as f:
-                json.dump(transfer_record, f, indent=2)
+                json.dump(transfer_record, f, indent=2, default=str)
 
             return True
 

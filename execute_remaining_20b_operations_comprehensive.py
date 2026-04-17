@@ -9,29 +9,30 @@ Handles all remaining 20B operations identified in the comprehensive analysis:
 - BFJ Consulting 20M ZAR withdrawal
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
-import json
-import datetime
-from datetime import timezone
-import logging
-import requests
-import jwt
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+from datetime import timezone
+
+import jwt
+import requests
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO,
@@ -44,7 +45,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def generate_superadmin_jwt():
@@ -358,7 +359,9 @@ def generate_comprehensive_documentation(operation_results):
                 ["KoreID", operation.get("kore_id", "N/A")],
                 [
                     "Execution Time",
-                    datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                    datetime.datetime.now(timezone.utc).strftime(
+                        "%Y-%m-%d %H:%M:%S UTC"
+                    ),
                 ],
             ]
 

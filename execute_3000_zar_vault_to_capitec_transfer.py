@@ -4,15 +4,16 @@ Execute 3000 ZAR Internal Transfer: Vault 1560706447 → Capitec Account 1053597
 Uses superadmin JWT + LICK authentication for auto-approval
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
 import uuid
-import requests
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -25,7 +26,7 @@ class InternalCapitecTransfer:
         self.amount = 3000.00
         self.currency = "ZAR"
 
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         self.lick_key = None
 
     def fetch_lick_key_from_azure(self):

@@ -3,18 +3,19 @@
 Execute $2B USD Nostro Transfer with LICK Authentication
 Bypasses Zero-Trust policy using LICK HMAC signatures
 """
-import os
-import json
-import requests
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # LICK HMAC Key from secrets
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")

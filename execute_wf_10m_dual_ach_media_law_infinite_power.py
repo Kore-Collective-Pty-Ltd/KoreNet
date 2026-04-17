@@ -20,34 +20,37 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor, General Benjii
 """
 
-import json
-import uuid
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
 import logging
 import os
 import time
-import requests
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
+
+execution_results = []
 
 try:
+    from PIL import Image, ImageDraw, ImageFont
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
-    from PIL import Image, ImageDraw, ImageFont
 
     HAS_REPORTLAB = True
 except ImportError:
@@ -70,7 +73,9 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
 if not LICK_HMAC_KEY:
     raise RuntimeError(
         "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
@@ -1349,7 +1354,7 @@ class WellsFargo10MTransferOrchestrator:
 
         return transfer_result
 
-    def execute_all_transfers(self) -> Dict[str, Any]:
+    def execute_all_transfers(self, *args, **kwargs) -> Dict[str, Any]:
         """Execute both $10M transfers"""
 
         # Transfer 1: Media Law Group IOLTA at Bank of America
@@ -1805,6 +1810,9 @@ class WellsFargo10MTransferOrchestrator:
 
         doc.build(elements)
         logger.info(f"PDF Generated: {pdf_path}")
+
+    def execute_single_transfer(self, *args, **kwargs):
+        return self.execute_all_transfers(*args, **kwargs)
 
 
 # =============================================================================

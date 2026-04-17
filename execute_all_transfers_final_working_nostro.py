@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 
-import os
-import sys
-import json
-import requests
-import jwt
-import time
-import subprocess
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
+import time
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 print("🚀 KORENET FINANCIAL TRANSFER EXECUTION - WORKING NOSTRO APPROACH")
@@ -127,7 +128,7 @@ def execute_spectrocoin_nostro_transfer(token, amount, currency, reference):
 
         print(f"\n🔄 EXECUTING SPECTROCOIN NOSTRO TRANSFER: {amount:,} {currency}")
         print(f"📋 Reference: {reference}")
-        print(f"📋 Payload: {json.dumps(payload, indent=2)}")
+        print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/nostro-transfer",
@@ -208,7 +209,7 @@ def execute_blackstone_nostro_transfer(token):
 
         print(f"\n🔄 EXECUTING BLACKSTONE NOSTRO TRANSFER: 250,000 GBP")
         print(f"📋 Reference: {payload['reference']}")
-        print(f"📋 Payload: {json.dumps(payload, indent=2)}")
+        print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/nostro-transfer",
