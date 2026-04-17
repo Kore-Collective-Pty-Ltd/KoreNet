@@ -659,12 +659,12 @@ def get_lick_auth_headers(
         "x-quantum-resistance": QUANTUM_HANDSHAKE["resistance"],
         # Tracing and routing
         "x-sentinel-trace": trace_id,
-        "x-krpt-route": "metrobank-500m-chf-fideliter-local-book-t0",
+        "x-krpt-route": "metrobank-500m-chf-fideliter-intrabank-t0",
         "idempotency_key": idempotency_key,
         "Idempotency-Key": idempotency_key,
         "audit_tags": (
             "production,t0-settlement,metrobank-manila,"
-            "local-book-transfer,chf,500m,first-fideliter"
+            "intrabank-book-transfer,chf,500m,first-fideliter"
         ),
         "X-KoreNet-Client": "metrobank-500m-chf-fideliter-t0/v1.0",
         "X-SuperAdmin-Override": "true",
@@ -968,7 +968,7 @@ def request_ssi() -> Dict[str, Any]:
         "beneficiaryBank": BENEFICIARY_BANK["swift"],
         "currency": TRANSFER["currency"],
         "amount": float(TRANSFER["amount"]),
-        "transferType": "LOCAL_BOOK_TRANSFER",
+        "transferType": "INTRABANK_BOOK_TRANSFER",
     }
     resp = api_call("POST", "/api/ssi/request", ssi_payload)
     print(f"  SSI Response: {resp.get('status', 'API_CALLED')}")
@@ -976,7 +976,7 @@ def request_ssi() -> Dict[str, Any]:
         "ssi_requested": True,
         "beneficiary_swift": BENEFICIARY_BANK["swift"],
         "beneficiary_account": BENEFICIARY["account"],
-        "settlement_rail": "METROBANK_LOCAL_BOOK_TRANSFER",
+        "settlement_rail": "METROBANK_INTRABANK_BOOK_TRANSFER",
         "settlement_type": "T+0",
         "api_response": resp,
     }
@@ -1271,12 +1271,13 @@ class MetroBankConnector:
             f"*** F70:  REMITTANCE INFORMATION  : /ROC/{KORE_ID}",
             f"                                    {TRANSFER['reference']}",
             "*** F71A: DETAILS OF CHARGES      : OUR",
-            "*** F72:  SENDER TO RECEIVER INFO :",
-            "    PLEASE RECEIVE AND APPLY FUNDS IN CHF.",
-            "    NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.",
-            "    UPON RECEIPT, KINDLY NOTIFY THE BENEFICIARY TO PROVIDE FX CONVERSION",
-            "    OR FURTHER DISPOSITION INSTRUCTIONS.",
-            "    FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.",
+                    "*** F72:  SENDER TO RECEIVER INFO :",
+                    "    INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.",
+                    "    T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.",
+                    "    RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).",
+                    "    PLEASE RECEIVE AND APPLY FUNDS IN CHF.",
+                    "    NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.",
+                    "    FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.",
             "",
             f"{d30} Message Trailer {'-' * 31}",
             f"(CHK: {chk})",
@@ -1311,7 +1312,7 @@ class MetroBankConnector:
             f"Payment Reference    : {TRN}",
             f"UETR                 : {UETR}",
             f"KoreID               : {KORE_ID}",
-            "Payment Type         : LOCAL BOOK TRANSFER (T+0)",
+            "Payment Type         : INTRABANK BOOK TRANSFER (T+0)",
             "Status               : COMPLETED - SETTLED",
             "",
             "SENDER DETAILS",
@@ -1455,18 +1456,18 @@ class MetroBankConnector:
             f":70:/ROC/{KORE_ID}",
             TRANSFER["reference"],
             ":71A:OUR",
-            ":72:/INS/PLEASE RECEIVE AND APPLY FUNDS IN CHF",
-            "//NO AUTOMATIC FOREIGN EXCHANGE CONVERSION",
-            "//IS AUTHORIZED",
-            "//UPON RECEIPT KINDLY NOTIFY BENEFICIARY",
-            "//TO PROVIDE FX CONVERSION INSTRUCTIONS",
+            ":72:/INS/INTRABANK BOOK TRANSFER - METROBANK INTERNAL",
+            "//T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR",
+            "//RAIL: INTRABANK (ExecuteIntrabankAsync)",
+            "//PLEASE RECEIVE AND APPLY FUNDS IN CHF",
+            "//NO AUTOMATIC FX CONVERSION AUTHORIZED",
             "//FUNDS MUST REMAIN IN CHF UNTIL",
             "//BENEFICIARY CONFIRMATION IS OBTAINED",
             "-}",
             "{5:{CHK:" + chk + "}{TNG:}}",
             "",
             ">>> MESSAGE STATUS: DELIVERED - ACK RECEIVED <<<",
-            ">>> SETTLEMENT: T+0 LOCAL BOOK TRANSFER - COMPLETED <<<",
+            ">>> SETTLEMENT: T+0 INTRABANK BOOK TRANSFER - COMPLETED <<<",
             f">>> UETR: {UETR} <<<",
             f">>> TRACKING: {TRN} <<<",
             "",
@@ -1616,7 +1617,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         "instrId": INSTR_ID,
         "txId": TX_ID,
         "transferId": TRANSFER_ID,
-        "type": "LOCAL_BOOK_TRANSFER",
+        "type": "INTRABANK_BOOK_TRANSFER",
         "settlement": "T+0",
         "sourceAccount": {
             "id": SOURCE_ACCOUNT["id"],
@@ -1777,7 +1778,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         "uetr": UETR,
         "transferId": TRANSFER_ID,
         "escrowId": ESCROW_ID,
-        "type": "LOCAL_BOOK_TRANSFER",
+        "type": "INTRABANK_BOOK_TRANSFER",
         "settlement": "T+0",
         "amount": float(TRANSFER["amount"]),
         "currency": TRANSFER["currency"],
@@ -2093,7 +2094,7 @@ def generate_pay_pack_v777(
         ["TRN", TRN],
         ["Transfer ID", TRANSFER_ID],
         ["Message ID", MSG_ID],
-        ["Settlement Type", "T+0 LOCAL BOOK TRANSFER"],
+        ["Settlement Type", "T+0 INTRABANK BOOK TRANSFER"],
         ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
         ["APO State", "SPENDABLE (VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE)"],
         ["Escrow ID", ESCROW_ID],
@@ -2457,7 +2458,7 @@ def generate_pay_pack_v777(
     elements.append(Spacer(1, 12))
     elements.append(Paragraph("SETTLEMENT INFORMATION", heading_style))
     settle_data = [
-        ["Settlement Type", "T+0 LOCAL BOOK TRANSFER"],
+        ["Settlement Type", "T+0 INTRABANK BOOK TRANSFER"],
         ["Settlement Date", VALUE_DATE],
         ["Settlement Status", "CONFIRMED"],
         ["Settlement ID", SETTLEMENT_ID],
@@ -2631,7 +2632,7 @@ def _generate_text_pay_pack(
         f"UETR             : {UETR}",
         f"TRN              : {TRN}",
         f"Transfer ID      : {TRANSFER_ID}",
-        f"Settlement       : T+0 LOCAL BOOK TRANSFER",
+        f"Settlement       : T+0 INTRABANK BOOK TRANSFER",
         f"Status           : CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED",
         f"APO State        : SPENDABLE",
         f"Date             : {EXECUTION_DATE_DISPLAY} {EXECUTION_TIME} UTC",
@@ -2757,6 +2758,7 @@ def generate_execution_summary(
     saved_files: List[str],
     pay_pack_path: str,
     output_dir: Path,
+    intrabank_result: Dict = None,
 ) -> str:
     """Generate comprehensive execution summary JSON."""
     summary = {
@@ -2765,8 +2767,20 @@ def generate_execution_summary(
             "timestamp": TIMESTAMP_ISO,
             "date": EXECUTION_DATE_DISPLAY,
             "time": EXECUTION_TIME,
-            "type": "T+0_LOCAL_BOOK_TRANSFER",
+            "type": "T+0_INTRABANK_BOOK_TRANSFER",
             "protocol": "GFO_16_OPERATION",
+            "rail": "INTRABANK",
+        },
+        "treasury_transfer_intrabank": {
+            "executed": intrabank_result.get("treasury_transfer_executed", False) if intrabank_result else False,
+            "rail": intrabank_result.get("rail", "INTRABANK") if intrabank_result else "INTRABANK",
+            "bank_connector": intrabank_result.get("bank_connector", "") if intrabank_result else "",
+            "koreId": intrabank_result.get("koreId", KORE_ID) if intrabank_result else KORE_ID,
+            "uetr": intrabank_result.get("uetr", UETR) if intrabank_result else UETR,
+            "bankReference": intrabank_result.get("bankReference", TRN) if intrabank_result else TRN,
+            "transferId": intrabank_result.get("transferId", TRANSFER_ID) if intrabank_result else TRANSFER_ID,
+            "escrowId": intrabank_result.get("escrowId", ESCROW_ID) if intrabank_result else ESCROW_ID,
+            "status": intrabank_result.get("status", "UNKNOWN") if intrabank_result else "UNKNOWN",
         },
         "identifiers": {
             "koreId": KORE_ID,
@@ -3043,6 +3057,7 @@ def main() -> None:
         saved_files=saved_files,
         pay_pack_path=pay_pack_path,
         output_dir=output_dir,
+        intrabank_result=intrabank_result,
     )
 
     # ----- PHASE 11: INDEX -----
