@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sys
 import time
 import uuid
@@ -55,6 +56,12 @@ REPO_ROOT = Path(__file__).resolve().parent
 OUTPUT_DIR = REPO_ROOT
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
+
+# RFC 4122 v4 UUID regex (used for UETR validation)
+uuid_re = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
 
 # ── JWT ────────────────────────────────────────────────────────────────────
 _JWT_SECRET_FALLBACK = os.getenv("JWT_BEARER", "")
@@ -262,11 +269,6 @@ def trace_escrow_verify():
 def trace_search_uetr():
     """Trace 10: Search UETR across all subsystems to verify consistency."""
     print("TRACE 10: Search UETR — Cross-System Consistency Check")
-    import re
-    uuid_re = re.compile(
-        r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-        re.IGNORECASE,
-    )
     uetr = TXN["uetr"]
     if not uuid_re.match(uetr):
         print(f"  [FAIL] UETR is not valid RFC 4122 v4: {uetr}")
@@ -314,7 +316,7 @@ def trace_search_uetr():
 
     print(f"  UETR Search: {found_count}/{len(search_endpoints)} subsystems, consistent={all_consistent}")
     return {
-        "trace": "search_uetr", "success": True,
+        "trace": "search_uetr", "success": found_count > 0,
         "endpoint": "multiple/search-uetr",
         "data": {
             "uetr": uetr, "format": "RFC4122_V4",
