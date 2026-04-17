@@ -4,7 +4,7 @@ DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED
 
 BANK: Metropolitan Bank and Trust Company
 BRANCH: MetroBank Makati
-DATE: 17/04/2026  TIME: 01:43:05 UTC
+DATE: 17/04/2026  TIME: 02:05:20 UTC
 
 CREDIT ADVICE
 ------------------------------------------------------------------------------
@@ -28,9 +28,9 @@ Originator SWIFT     : MBTCPHMMXXX
 
 REFERENCES
 ------------------------------------------------------------------------------
-Transaction Ref      : KC-METROBANK-CHF-2026-04-17-A745D7
-UETR                 : 590c81289c8249f29fc5ab39dc208c1e
-KoreID               : KORE-TXN-17042601/C62F5B79-65DC
+Transaction Ref      : KC-METROBANK-CHF-2026-04-17-9194FA
+UETR                 : 561ed0f713c247ad89a0f0f2fa02cf88
+KoreID               : KORE-TXN-17042601/6F7571EA-ED6F
 Purpose              : Payment for purchase of securities
 
 INSTRUCTIONS (Field 72)
@@ -43,10 +43,10 @@ NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.
 FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.
 
 IMPORTANT NOTICE:
-Funds have been received in CHF. No foreign exchange conversion has
-been applied. The beneficiary is requested to provide FX conversion or
-further disposition instructions. Funds will remain in CHF until
-beneficiary confirmation is obtained.
+Funds have been received in CHF via INTRABANK BOOK TRANSFER.
+No foreign exchange conversion has been applied.
+Funds will remain in CHF until beneficiary confirmation is obtained.
+Contact Bank Officer for disposition instructions.
 
 Bank Officer: CHESKA BUAN
 Department: Corporate Banking

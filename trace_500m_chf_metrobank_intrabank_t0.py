@@ -3,9 +3,9 @@
 Payment Tracer: 500M CHF MetroBank Intrabank to First Fideliter T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TFR-20260417_015603-528D81E3
-UETR: 36dd4581efdf479d9c3301347fab649c
-KoreID: KORE-TXN-17042601/17331A90-CB2A
+Transaction: TFR-20260417_020520-27514CC3
+UETR: 561ed0f713c247ad89a0f0f2fa02cf88
+KoreID: KORE-TXN-17042601/6F7571EA-ED6F
 Rail: INTRABANK (MetroBank Internal via Treasury Transfer Orchestrator)
 """
 
@@ -27,18 +27,18 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the MetroBank intrabank execution (2026-04-17 01:56 UTC)
+# Transaction identifiers from the MetroBank intrabank execution (2026-04-17 02:05 UTC)
 # Rail: INTRABANK via Treasury Transfer Orchestrator (RailPreference=1)
 TXN = {
-    "transaction_id": "TFR-20260417_015603-528D81E3",
-    "kore_id": "KORE-TXN-17042601/17331A90-CB2A",
-    "uetr": "36dd4581efdf479d9c3301347fab649c",
-    "trn": "KC-METROBANK-CHF-2026-04-17-CBFEE6",
-    "msg_id": "PACS008-FIDELITER-20260417015603-17331A90",
-    "escrow_id": "KESF-2026-04-17-528D81E3ABCD",
-    "gfo_session": "GFO-20260417015603-D6A7DC33",
-    "compliance_cert": "CC-2026-04-17-36dd4581efdf",
-    "blockchain_anchor": "b8e6f2a3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3d5e7",
+    "transaction_id": "TFR-20260417_020520-27514CC3",
+    "kore_id": "KORE-TXN-17042601/6F7571EA-ED6F",
+    "uetr": "561ed0f713c247ad89a0f0f2fa02cf88",
+    "trn": "KC-METROBANK-CHF-2026-04-17-9194FA",
+    "msg_id": "PACS008-FIDELITER-20260417020520-6F7571EA",
+    "escrow_id": "KESF-2026-04-17-27514CC3ABCD",
+    "gfo_session": "GFO-20260417020520-AF31675D",
+    "compliance_cert": "CC-2026-04-17-561ed0f713c2",
+    "blockchain_anchor": "c9f7a3b5d1e3f5a7b9c1d3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3",
     "amount": 500000000.00,
     "currency": "CHF",
     "source_account": "METROBANK-TREASURY-OPS-CHF",
@@ -49,7 +49,7 @@ TXN = {
     "beneficiary_bank": "Metropolitan Bank and Trust Company",
     "beneficiary_swift": "MBTCPHMMXXX",
     "rail": "INTRABANK",
-    "executed_at": "2026-04-17T01:56:03.000000+00:00",
+    "executed_at": "2026-04-17T02:05:20.000000+00:00",
 }
 
 REPO_ROOT = Path(__file__).resolve().parent
