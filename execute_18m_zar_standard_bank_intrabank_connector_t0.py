@@ -645,7 +645,7 @@ GFO_777_OPERATIONS = [
     (
         67,
         "FORCED_KORECHAIN_VALIDATOR_QUORUM",
-        "KoreChain validator quorum reached (104 nodes: 21 BTC + 35 ETH + 48 TRON)",
+        "KoreChain validator quorum reached (100 nodes: 21 BTC + 35 ETH + 44 TRON)",
     ),
     (
         68,
@@ -866,7 +866,7 @@ GFO_777_OPERATIONS = [
     (
         111,
         "FORCED_KORECHAIN_VALIDATOR_ATTEST",
-        "KoreChain validator attestation (merkle proof from 104-node quorum)",
+        "KoreChain validator attestation (merkle proof from 100-node quorum)",
     ),
     (
         112,
