@@ -2129,9 +2129,6 @@ class InvestecTreasuryToStandardBankSamosGDO:
                 "uetr": self.uetr,
             }
 
-    def build_trace(self, *args, **kwargs):
-        return self.request_ssi(*args, **kwargs)
-
 
 def main():
     """Main entry point"""

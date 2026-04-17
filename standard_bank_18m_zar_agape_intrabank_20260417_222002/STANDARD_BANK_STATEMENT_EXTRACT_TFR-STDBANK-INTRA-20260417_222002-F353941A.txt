@@ -1,0 +1,24 @@
+==============================================================================
+STATEMENT EXTRACT - BANK ISSUED
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+SWIFT: SBZAZAJJXXX
+STATEMENT DATE: 17/04/2026
+
+ACCOUNT: 070319634
+ACCOUNT NAME: AGAPE
+
+DATE       | REF                  | DESCRIPTION                      | CREDIT
+------------------------------------------------------------------------------
+17/04/2026 | KC-STDBANK-ZAR-INTRA | INTRABANK TRANSFER - ZAR         | ZAR 18,000,000.00
+           |                      | FROM: Kore Collective Pty Ltd
+           |                      | REF: Intrabank treasury transfer to AGAPE
+           |                      | UETR: c8f44279-c1ac-449a-a418-a50d4b44fde5
+           |                      | STATUS: POSTED - SPENDABLE
+           |                      | RAIL: INTRABANK (Standard Bank Internal)
+
+NOTES:
+- Intrabank book transfer - no external clearing used
+- Funds immediately available (T+0 settlement)
+==============================================================================
