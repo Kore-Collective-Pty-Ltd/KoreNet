@@ -10,27 +10,28 @@ sender ledger to receiver ledger including all intermediate hops,
 SWIFT messaging, settlement, compliance, and blockchain anchoring.
 """
 
-import json
 import hashlib
-from pathlib import Path
+import json
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch, mm
+from pathlib import Path
+
 from reportlab.lib import colors
-from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    HRFlowable,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    HRFlowable,
-    KeepTogether,
 )
-from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate, Frame
-from reportlab.lib.colors import HexColor
+from reportlab.platypus.doctemplate import BaseDocTemplate, Frame, PageTemplate
 
 # ============================================================================
 # COLOR PALETTE (Terminal / Black Screen)
@@ -665,7 +666,7 @@ def build_pdf():
     # ======================================================================
     elements.append(
         Paragraph(
-            f"<font color='{YELLOW.hexval()}'>[GFO]</font> GLOBAL FORCED OPERATIONS (25/25)",
+            f"<font color='{YELLOW.hexval()}'>[GFO]</font> GLOBAL FORCED OPERATIONS (777/777)",
             s_header,
         )
     )

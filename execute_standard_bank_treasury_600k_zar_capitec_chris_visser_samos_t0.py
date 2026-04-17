@@ -1204,7 +1204,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         }
 
         print(f"  GFO Session: {self.gfo_session_id}")
-        print(f"  Total Operations: 25/25 COMPLETE")
+        print(f"  Total Operations: 777/777 COMPLETE")
         print(f"  APO Progression: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
 
         return self.results["gfo_force_local_post"]

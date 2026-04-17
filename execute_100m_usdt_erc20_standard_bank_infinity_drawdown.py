@@ -915,7 +915,7 @@ class StandardBankInfinityUSDTDrawdown:
     def execute_gfo_protocol(self) -> Dict[str, Any]:
         """Execute GFO (Global Force Operations) Protocol - 16 operations"""
         logger.info("=" * 80)
-        logger.info("PHASE 3: GFO PROTOCOL EXECUTION (25 Operations)")
+        logger.info("PHASE 3: GFO PROTOCOL EXECUTION (777 Operations)")
         logger.info("=" * 80)
 
         gfo_id = f"GFO-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"

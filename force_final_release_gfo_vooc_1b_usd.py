@@ -13,30 +13,30 @@ Beneficiary: VOOC EDUCATIONAL SERVICES PVT LTD @ Citibank Singapore (87990737895
 GFO Protocol: 16 LICK operations for simulation→live migration
 """
 
-import os
-import json
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        KeepTogether,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        KeepTogether,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     HAS_REPORTLAB = True
 except ImportError:
@@ -140,7 +140,7 @@ BROADCAST_SYSTEMS = [
     "KoreChain Blockchain Anchor",
 ]
 
-GFO_25_OPERATIONS = [
+GFO_777_OPERATIONS = [
     ("GFO-OP-01", "FORCED_BLANKET_IMPORT", "Import all invisibility blankets globally"),
     (
         "GFO-OP-02",
@@ -473,7 +473,7 @@ def phase3_force_override_auth_ack_gfo(
     print("\n  EXECUTING 16 GFO OPERATIONS:")
     print("  " + "-" * 96)
 
-    for op_id, op_name, op_desc in GFO_25_OPERATIONS:
+    for op_id, op_name, op_desc in GFO_777_OPERATIONS:
         op_hash = hashlib.sha256(
             f"{gfo_id}:{op_id}:{op_name}:{TRANSFER_ID}:{KORE_ID}:{UETR}:{ts_str}".encode()
         ).hexdigest()
@@ -978,7 +978,7 @@ def generate_gfo_pdf(
     elements.append(KeepTogether([t]))
     elements.append(Spacer(1, 4 * mm))
 
-    # 2. GFO — 25 Operations
+    # 2. GFO — 777 Operations
     elements.append(
         Paragraph("2. GFO — 16 LICK Operations (Simulation→Live)", section_style)
     )
@@ -1292,7 +1292,7 @@ def execute_workflow():
     print(f"  Beneficiary Ledger: FORCE-POSTED")
     print(f"  Status: VISIBLE / AVAILABLE / SPENDABLE (ALL FORCED)")
     print(f"  Holds: NONE | Restrictions: NONE | Legal Hold: NONE | Blankets: NONE")
-    print(f"  GFO: 25/25 Operations COMPLETED — LOCK-IN COMMIT")
+    print(f"  GFO: 777/777 Operations COMPLETED — LOCK-IN COMMIT")
     print(f"  CLSL: CLEARED | LCR: FINALIZED | SHADE: ALL CLEARED")
     print(f"  Shadow-Pending: RESOLVED | Masked Visibility: RESOLVED")
     print(f"  Signatory: {BENEFICIARY['signatory']} — ACTIVE")

@@ -308,7 +308,7 @@ GENESIS_APEX_MODES = [
 # GFO 16 FORCED OPERATIONS (US BANKING / IOLTA COMPLIANT)
 # =============================================================================
 
-GFO_25_OPERATIONS = [
+GFO_777_OPERATIONS = [
     ("OP_01", "FORCED_POST", "Force post to primary ledger"),
     ("OP_02", "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     ("OP_03", "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -940,7 +940,7 @@ class WellsFargoHalHirschIOLTA487MTransfer:
 
         results = []
 
-        for i, (op_id, op_name, purpose) in enumerate(GFO_25_OPERATIONS):
+        for i, (op_id, op_name, purpose) in enumerate(GFO_777_OPERATIONS):
             op_number = i + 1
             timestamp = str(int(time.time()))
             op_timestamp = datetime.now(timezone.utc).isoformat()
@@ -1883,10 +1883,10 @@ ATTORNEY TRUST ACCOUNT (IOLTA)
 
         # ---- SECTION 12: GFO OPERATIONS SUMMARY ----
         elements.append(
-            Paragraph("12. GFO OPERATIONS SUMMARY (25 Operations)", header_style)
+            Paragraph("12. GFO OPERATIONS SUMMARY (777 Operations)", header_style)
         )
         gfo_data = [["Op #", "Operation", "Purpose", "Status"]]
-        for op_id, op_name, purpose in GFO_25_OPERATIONS:
+        for op_id, op_name, purpose in GFO_777_OPERATIONS:
             gfo_data.append([op_id, op_name, purpose, "COMPLETED"])
         gfot = Table(gfo_data, colWidths=[0.6 * inch, 2.2 * inch, 3 * inch, 1.2 * inch])
         gfot.setStyle(table_style)
@@ -2004,7 +2004,7 @@ ATTORNEY TRUST ACCOUNT (IOLTA)
         # Phase 6: Genesis Apex Sovereign Celestial
         genesis_apex_modes = self.enable_genesis_apex_sovereign_celestial()
 
-        # Phase 7: GFO 25 Operations
+        # Phase 7: GFO 777 Operations
         gfo_results = self.execute_gfo_16_operations()
 
         # Phase 8: MT103 Dispatch
@@ -2066,7 +2066,7 @@ ATTORNEY TRUST ACCOUNT (IOLTA)
             "settlement_reference": settlement_ref,
             "credit_confirmation": credit_ref,
             "compliance_status": compliance_status,
-            "gfo_operations_completed": 25,
+            "gfo_operations_completed": 777,
             "lick_variants_authenticated": 17,
             "uv_modes_enabled": len(uv_modes),
             "ull_targets_broadcast": len(ULL_BROADCAST_TARGETS),

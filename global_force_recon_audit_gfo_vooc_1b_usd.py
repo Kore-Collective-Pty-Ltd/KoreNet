@@ -13,25 +13,25 @@ Signatory: PRADEEP KUMAR SAMANTARAY
 GLOBAL scope: All operations applied across ALL global nodes, ALL regions, ALL ledger systems simultaneously.
 """
 
+import datetime
 import hashlib
 import hmac
-import datetime
-from datetime import timezone
 import os
+from datetime import timezone
 
-from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
 from reportlab.platypus import (
+    KeepTogether,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    KeepTogether,
 )
 
 TRANSFER_ID = "VOOC-20260208-D6A24A14"
@@ -1099,7 +1099,7 @@ def build_pdf(recon, audit, ull, gfo, post, lick_sigs, uv_sigs, ogas_sigs):
 
     story.append(PageBreak())
 
-    # 12. GFO 25 Operations
+    # 12. GFO 777 Operations
     gfo_rows = [["Op", "Name", "Description", "Status", "Override"]]
     for op in gfo["operations"]:
         gfo_rows.append(

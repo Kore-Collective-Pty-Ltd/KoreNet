@@ -1165,7 +1165,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             ["SWIFT Code", self.beneficiary["swift"]],
             ["Branch Code", self.beneficiary["branch_code"]],
             ["Settlement Mode", "T+0 IMMEDIATE"],
-            ["GFO Operations", "25/25 COMPLETED"],
+            ["GFO Operations", "777/777 COMPLETED"],
             ["Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
 

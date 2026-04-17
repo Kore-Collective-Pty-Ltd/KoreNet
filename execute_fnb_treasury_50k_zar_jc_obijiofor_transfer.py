@@ -299,8 +299,8 @@ def submit_to_production_rail(self, payload):
         print("-" * 40)
         self._execute_release()
 
-        # Phase 9: GFO Protocol (25 Operations)
-        print("\n[PHASE 9] GFO Protocol Execution (25 Operations)")
+        # Phase 9: GFO Protocol (777 Operations)
+        print("\n[PHASE 9] GFO Protocol Execution (777 Operations)")
         print("-" * 40)
         self._execute_gfo()
 

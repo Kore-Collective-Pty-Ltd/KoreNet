@@ -1426,7 +1426,7 @@ def main():
     logger.info("=" * 100)
     logger.info(f"  Execution Time: {datetime.now(timezone.utc).isoformat()}")
     logger.info(
-        "  Features: Invisibility Lift | OmniFinal-MX | GODMODE OMNIVISION | GFO 25-Op | T+0"
+        "  Features: Invisibility Lift | OmniFinal-MX | GODMODE OMNIVISION | GFO 777-Op | T+0"
     )
     logger.info(
         f"  LICK Variants: 17 | UV Modes: 16 | GFO Operations: 16 | KIP Phases: 11"

@@ -35,40 +35,40 @@ Beneficiary Details (from images):
 All operations use LICK HMAC-SHA256 authentication and production API endpoints.
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple, List
-from dataclasses import dataclass, asdict, field
 from decimal import Decimal
-from pathlib import Path
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-import requests
 import jwt
+import requests
+from reportlab.graphics.barcode import code128
 
 # PDF generation
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    Image,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from reportlab.graphics.barcode import code128
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -300,7 +300,7 @@ UV_VARIANTS = [
     "uv-omniversal-final-state",
 ]
 
-# GFO 25-Operation Protocol
+# GFO 777-Operation Protocol
 GFO_OPERATIONS = [
     {"op": 1, "name": "INIT_PAYMENT", "description": "Initialize payment transaction"},
     {

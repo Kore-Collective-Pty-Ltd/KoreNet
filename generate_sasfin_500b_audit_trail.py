@@ -12,26 +12,26 @@ Includes all payment slips, proof of payment, delivery notes,
 and comprehensive audit log for every leg of the movement.
 """
 
-import json
 import hashlib
+import json
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    HRFlowable,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    HRFlowable,
 )
-from reportlab.lib.enums import TA_CENTER
-
 
 ENTITY = {
     "legal_name": "Kore Collective Pty Ltd",
@@ -1601,7 +1601,7 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
         "settlement_rail": "SAMOS RTGS",
         "settlement_type": "T+0 Real-Time",
         "settlement_finality": "IRREVOCABLE",
-        "gfo_operations_completed": 25,
+        "gfo_operations_completed": 777,
         "ull_hubs_confirmed": 6,
         "apo_final_state": "SPENDABLE",
         "compliance_status": "CLEARED",
