@@ -4,16 +4,16 @@ CREDIT NOTIFICATION - INTRABANK BOOK TRANSFER
 
 BANK: Standard Bank of South Africa Limited
 BIC: SBZAZAJJXXX
-DATE: 17/04/2026  TIME: 22:43:59 UTC
+DATE: 17/04/2026  TIME: 22:56:19 UTC
 RAIL: INTRABANK (Treasury Book Transfer)
 
 NOTIFICATION DETAILS
 ------------------------------------------------------------------------------
 Notification Type    : INTRABANK CREDIT NOTIFICATION
-Transfer Reference   : KC-STDBANK-ZAR-INTRA-2026-04-17-5BA671
-Transfer ID          : TFR-STDBANK-INTRA-20260417_224359-07AF230B
-UETR                 : c7a9d850-0264-459e-b6c1-21b70ffcadac
-KoreID               : KORE-TXN-17042601/341DBAEF-6A20
+Transfer Reference   : KC-STDBANK-ZAR-INTRA-2026-04-17-9D2604
+Transfer ID          : TFR-STDBANK-INTRA-20260417_225619-5D536E5F
+UETR                 : 4506809d-b52d-41a7-af3e-84c5392805bd
+KoreID               : KORE-TXN-17042601/9D3C51F4-37C3
 
 CREDIT DETAILS
 ------------------------------------------------------------------------------

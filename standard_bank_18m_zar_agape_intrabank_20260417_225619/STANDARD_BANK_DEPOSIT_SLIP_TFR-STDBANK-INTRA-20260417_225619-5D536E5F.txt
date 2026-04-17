@@ -4,7 +4,7 @@ DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED
 
 BANK: Standard Bank of South Africa Limited
 BRANCH: Standard Bank Johannesburg
-DATE: 17/04/2026  TIME: 22:43:59 UTC
+DATE: 17/04/2026  TIME: 22:56:19 UTC
 RAIL: INTRABANK
 
 CREDIT ADVICE
@@ -30,9 +30,9 @@ Originator SWIFT     : SBZAZAJJXXX
 
 REFERENCES
 ------------------------------------------------------------------------------
-Transaction Ref      : KC-STDBANK-ZAR-INTRA-2026-04-17-5BA671
-UETR                 : c7a9d850-0264-459e-b6c1-21b70ffcadac
-KoreID               : KORE-TXN-17042601/341DBAEF-6A20
+Transaction Ref      : KC-STDBANK-ZAR-INTRA-2026-04-17-9D2604
+UETR                 : 4506809d-b52d-41a7-af3e-84c5392805bd
+KoreID               : KORE-TXN-17042601/9D3C51F4-37C3
 Purpose              : Intrabank treasury transfer to AGAPE
 
 ==============================================================================

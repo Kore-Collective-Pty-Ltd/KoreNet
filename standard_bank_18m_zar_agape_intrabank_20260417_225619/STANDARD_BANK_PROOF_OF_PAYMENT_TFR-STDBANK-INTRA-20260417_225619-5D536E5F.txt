@@ -5,14 +5,14 @@ PROOF OF PAYMENT - BANK ISSUED
 BANK: Standard Bank of South Africa Limited
 SWIFT: SBZAZAJJXXX
 DATE: 17/04/2026
-TIME: 22:43:59 UTC
+TIME: 22:56:19 UTC
 RAIL: INTRABANK (Standard Bank Internal Book Transfer)
 
 PAYMENT DETAILS
 ------------------------------------------------------------------------------
-Payment Reference    : KC-STDBANK-ZAR-INTRA-2026-04-17-5BA671
-UETR                 : c7a9d850-0264-459e-b6c1-21b70ffcadac
-KoreID               : KORE-TXN-17042601/341DBAEF-6A20
+Payment Reference    : KC-STDBANK-ZAR-INTRA-2026-04-17-9D2604
+UETR                 : 4506809d-b52d-41a7-af3e-84c5392805bd
+KoreID               : KORE-TXN-17042601/9D3C51F4-37C3
 Payment Type         : INTRABANK BOOK TRANSFER (T+0)
 Status               : COMPLETED - SETTLED
 
@@ -49,9 +49,9 @@ APO State            : SPENDABLE (FINAL)
 
 VERIFICATION
 ------------------------------------------------------------------------------
-Verification Hash    : d101d1382cda70d47b22976a1ec7214b
-Blockchain Anchor    : 1f12c960370c9f0b592677303fcd92ef
-Compliance Cert      : CC-2026-04-17-79156284f272
+Verification Hash    : 564bdfdabaed01e4d7986277a15e5a917c77fc8500a7f26500e3e4cdd9adf012
+Blockchain Anchor    : e501c227ed67eeae69cd667fa73f6d182d668ae2a8ca698ca04089da8ff50522
+Compliance Cert      : CC-2026-04-17-600f42539b1b
 
 This is a bank-issued Proof of Payment confirming the successful
 execution and settlement of the above intrabank transaction.
