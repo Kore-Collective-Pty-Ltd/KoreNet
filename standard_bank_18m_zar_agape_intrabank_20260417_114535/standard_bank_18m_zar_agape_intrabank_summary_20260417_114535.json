@@ -9,7 +9,7 @@
   },
   "identifiers": {
     "koreId": "KORE-TXN-17042601/7E43E0DD-0F02",
-    "uetr": "b87ae61480a94920af86e46c32293fe6",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
     "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
     "msgId": "PACS008-STDBANK-INTRA-20260417114535-2B8DE8E1",
     "transferId": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
@@ -42,7 +42,7 @@
     "rail": "INTRABANK",
     "bank_connector": "Standard Bank (SBZAZAJJXXX)",
     "koreId": "KORE-TXN-17042601/7E43E0DD-0F02",
-    "uetr": "b87ae61480a94920af86e46c32293fe6",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
     "bankReference": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
     "transferId": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
     "escrowId": "KESF-2026-04-17-434451848712",
@@ -59,7 +59,7 @@
   "journal": {
     "journal_executed": true,
     "koreId": "KORE-TXN-17042601/7E43E0DD-0F02",
-    "uetr": "b87ae61480a94920af86e46c32293fe6",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
     "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
     "transferId": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
     "escrowId": "KESF-2026-04-17-434451848712",
