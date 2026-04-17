@@ -1,0 +1,23 @@
+================================================================================
+RECEIVER REPLY — REGIONS BANK
+(Branded as Sender: Wells Fargo Bank, N.A.)
+================================================================================
+
+Date:                  April 17, 2026 00:47:58 UTC
+Reply Reference:       REPLY-C3552CC8
+Original Transaction:  TXN-ACH-30K-REG-20260417004755
+ACH Trace:             121000246875775
+UETR:                  902a8028-da65-4c57-b514-524a2c4ff3d5
+
+STATUS: ACCEPTED AND CREDITED
+
+Credited Account:      0213393650
+Credited Name:         Leslie Peck Vierheilig
+Credit Amount:         $30,000.00 USD
+Value Date:            2026-04-17
+Reference:             607 N Coyle Street, Pensacola, FL 32501
+
+Acknowledgment:        Funds received and credited to beneficiary account.
+Receiver Bank:         Regions Bank (UPNBUS44)
+Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)
+================================================================================
