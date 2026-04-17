@@ -33,11 +33,11 @@ TXN = {
     "kore_id": "KORE-TXN-17042601/93F8DA5B-0476",
     "uetr": "65c499fa4daa49a3b14c5b2739c59139",
     "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-F8BA72",
-    "msg_id": "PACS008-STDBANK-INTRA-20260417084038-497D0645",
-    "escrow_id": "KESF-2026-04-17-497D0645ABCD",
-    "gfo_session": "GFO-20260417084038-497D0645",
-    "compliance_cert": "CC-2026-04-17-497d0645abcd",
-    "blockchain_anchor": "c9f7a3b5e8d2f4a1b6c3e7d9f0a2b4c6e8d1f3a5b7c9e2d4f6a8b0c3e5d7f9",
+    "msg_id": "PACS008-STDBANK-INTRA-20260417084038-18DA835E",
+    "escrow_id": "KESF-2026-04-17-C2EDD67D3000",
+    "gfo_session": "GFO-20260417084038-FFEC545B",
+    "compliance_cert": "CC-2026-04-17-8516fed97c56",
+    "blockchain_anchor": "137512b58fa30b8885820ccc87f69289650667f05ca14e4ede55b823a1d54c6f",
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
@@ -48,7 +48,7 @@ TXN = {
     "beneficiary_bank": "Standard Bank of South Africa Limited",
     "beneficiary_swift": "SBZAZAJJXXX",
     "rail": "INTRABANK",
-    "executed_at": "2026-04-17T01:06:48+00:00",
+    "executed_at": "2026-04-17T08:40:38+00:00",
 }
 
 REPO_ROOT = Path(__file__).resolve().parent
