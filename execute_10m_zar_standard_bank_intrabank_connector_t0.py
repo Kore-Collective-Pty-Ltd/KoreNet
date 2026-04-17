@@ -747,8 +747,8 @@ class StandardBankConnector:
             f"{d30} Message Text {'-' * 34}",
             f"*** F20: SENDER'S REFERENCE       : {TRN}",
             "*** F23B: BANK OPERATION CODE     : CRED",
-            f"*** F32A: VALUE DATE/CURRENCY/AMT : {VALUE_DATE_SWIFT}ZAR18000000,00",
-            "*** F33B: INSTRUCTED AMOUNT       : ZAR18000000,00",
+            f"*** F32A: VALUE DATE/CURRENCY/AMT : {VALUE_DATE_SWIFT}ZAR{int(TRANSFER['amount']):d},00",
+            f"*** F33B: INSTRUCTED AMOUNT       : ZAR{int(TRANSFER['amount']):d},00",
             f"*** F50K: ORDERING CUSTOMER       : /{SOURCE_ACCOUNT['number']}",
             f"                                    {SOURCE_ACCOUNT['holder'].upper()}",
             f"                                    {ENTITY['address'].upper()}",
@@ -861,8 +861,8 @@ class StandardBankConnector:
             "{3:{108:" + UETR + "}}",
             "{4:",
             f":20:{TRN}", ":23B:CRED",
-            f":32A:{VALUE_DATE_SWIFT}ZAR18000000,00",
-            ":33B:ZAR18000000,00",
+            f":32A:{VALUE_DATE_SWIFT}ZAR{int(TRANSFER['amount']):d},00",
+            f":33B:ZAR{int(TRANSFER['amount']):d},00",
             f":50K:/{SOURCE_ACCOUNT['number']}",
             SOURCE_ACCOUNT["holder"].upper(), ENTITY["address"].upper(),
             f":52A:{SOURCE_BANK['swift']}",
@@ -896,7 +896,7 @@ class StandardBankConnector:
             "{3:{108:" + UETR + "}}",
             "{4:",
             f":20:{TRN}", f":25:{BENEFICIARY['account']}",
-            f":32A:{VALUE_DATE_SWIFT}ZAR18000000,00",
+            f":32A:{VALUE_DATE_SWIFT}ZAR{int(TRANSFER['amount']):d},00",
             f":50K:{SOURCE_ACCOUNT['holder'].upper()}", ENTITY["address"].upper(),
             f":52A:{SOURCE_BANK['swift']}",
             f":56A:{BENEFICIARY_BANK['swift']}",
@@ -966,7 +966,7 @@ def save_bank_issued_text_files(documents: List[Dict[str, Any]], output_dir: Pat
 
 
 def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
-    """Execute 18M ZAR via TreasuryTransferOrchestrator with INTRABANK rail.
+    """Execute 10M ZAR via TreasuryTransferOrchestrator with INTRABANK rail.
 
     Calls POST api/treasury/transfer/execute with TreasuryTransferRequest
     using RailPreference=1 (INTRABANK) to route through the Standard Bank
