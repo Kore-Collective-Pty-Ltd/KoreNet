@@ -50,7 +50,7 @@ APO State            : SPENDABLE (FINAL)
 VERIFICATION
 ------------------------------------------------------------------------------
 Verification Hash    : 6f3a8fdba54b1204d5e5941ec7dd8aa0
-Blockchain Anchor    : 26752c3dc81a46506bbac9683116da54
+Blockchain Anchor    : 26752c3dc81a46506bbac9683116da5494fea40c3a10a5f72051bd3ca1d426a8
 Compliance Cert      : CC-2026-04-17-6eb4bb99be1a
 
 This is a bank-issued Proof of Payment confirming the successful
