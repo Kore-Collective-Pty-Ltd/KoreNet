@@ -834,7 +834,7 @@ def main():
         print(f"    Funds Usable: {payment['funds_usable']}")
         print(f"    Ops Escalation: {payment['ops_escalation_path']}")
 
-    print(f"\nGFO Operations: {len(results['gfo_operations'])}/16 COMPLETED")
+    print(f"\nGFO Operations: {len(results['gfo_operations'])}/25 COMPLETED")
     print(f"Audit Normalization: {results['audit_normalization']['indistinguishable']}")
     print(f"\nFINAL STATUS: IRREVOCABLY COMPLETE - NO RECALL POSSIBLE")
     print("=" * 100)

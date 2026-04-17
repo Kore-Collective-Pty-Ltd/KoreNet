@@ -61,7 +61,7 @@ namespace Common.Fabric.Services
 
         private const string VERSION = "7.7.7";
         private const int PARALLEL_CONCURRENCY = 10;
-        private const int GFO_TOTAL_OPERATIONS = 16;
+        private const int GFO_TOTAL_OPERATIONS = 25;
 
         #region All Variant Definitions
 
@@ -308,7 +308,7 @@ namespace Common.Fabric.Services
         };
 
         /// <summary>
-        /// GFO Operations - All 16 operations for Global Forced Operation protocol
+        /// GFO Operations - All 25 operations for Global Forced Operation protocol
         /// </summary>
         public static readonly string[] GFOOperations = new[]
         {
@@ -1055,7 +1055,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                // Execute all 16 GFO operations with all variants
+                // Execute all 25 GFO operations with all variants
                 for (int i = 0; i < GFO_TOTAL_OPERATIONS; i++)
                 {
                     var operation = GFOOperations[i];
@@ -1572,10 +1572,10 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Phase 4: Monitoring all variants and modules...");
                 result.MonitoringResult = await MonitorAllVariantsAsync(request.KoreId, ct);
 
-                // Phase 5: Execute GFO protocol with all 16 operations
+                // Phase 5: Execute GFO protocol with all 25 operations
                 if (request.ExecuteGFO)
                 {
-                    _logger.LogInformation("Phase 5: Executing GFO protocol with all 16 operations...");
+                    _logger.LogInformation("Phase 5: Executing GFO protocol with all 25 operations...");
                     var gfoRequest = new GFOVariantRequest
                     {
                         KoreId = request.KoreId,

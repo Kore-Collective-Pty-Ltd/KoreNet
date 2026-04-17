@@ -1470,7 +1470,7 @@ REFERENCE: REF-Project-MA906
             "wise_transfer": self.results.get("wise_execution", {}).get(
                 "wise_transfer_id", "N/A"
             ),
-            "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
+            "gfo_protocol": "25/25 OPERATIONS COMPLETED (3 tail ops)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",

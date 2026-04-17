@@ -47,7 +47,7 @@ LOCKED-IN ELEMENTS (every page):
 - Page 25: Final Comprehensive Release
 - Page 26: Release Workflow & Codes
 - Page 27: Escrow Settlement Information
-- Page 28: GFO 16-Operation Protocol Log
+- Page 28: GFO 25-Operation Protocol Log
 - Page 29: Digital Notarization & Signatures
 """
 
@@ -199,8 +199,8 @@ ULL_BROADCAST_TARGETS = [
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-# GFO 16 Operations Protocol
-GFO_16_OPERATIONS = [
+# GFO 25 Operations Protocol
+GFO_25_OPERATIONS = [
     (1, "FORCED_POST", "Force post to primary ledger"),
     (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -217,6 +217,15 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
     (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
+    (17, "FORCED_CROSS_BORDER_SYNC", "Cross-border settlement synchronization"),
+    (18, "FORCED_NOSTRO_RECONCILE", "Nostro/vostro account reconciliation"),
+    (19, "FORCED_SANCTIONS_RECHECK", "Post-settlement sanctions re-screening"),
+    (20, "FORCED_TREASURY_REBALANCE", "Treasury position rebalancing"),
+    (21, "FORCED_AUDIT_SEAL", "Immutable audit trail sealing"),
+    (22, "FORCED_REGULATORY_REPORT", "Regulatory reporting dispatch (SARB/FinCEN)"),
+    (23, "FORCED_COUNTERPARTY_NOTIFY", "Counterparty notification and acknowledgment"),
+    (24, "FORCED_RISK_MATRIX_UPDATE", "Risk matrix and exposure limit update"),
+    (25, "FORCED_SOVEREIGN_CLOSE", "Sovereign orchestration final close"),
 ]
 
 # LICK Variants
@@ -1743,12 +1752,12 @@ Receiver BIC: {beneficiary['bic']}
     story.append(PageBreak())
 
     # =========================================================================
-    # PAGE 28: GFO 16-Operation Protocol Log
+    # PAGE 28: GFO 25-Operation Protocol Log
     # =========================================================================
     story.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_25_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
     story.append(

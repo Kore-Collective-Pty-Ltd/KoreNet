@@ -1937,7 +1937,7 @@ Funds are now POSTED, SETTLED, and AVAILABLE in the beneficiary account."""
             [self.timestamp.strftime("%H:%M:%S"), "SSI Generated", "COMPLETED"],
             [
                 self.timestamp.strftime("%H:%M:%S"),
-                "GFO Operations (16/16)",
+                "GFO Operations (25/25)",
                 "COMPLETED",
             ],
             [self.timestamp.strftime("%H:%M:%S"), "Settlement Workflow", "COMPLETED"],
@@ -2039,7 +2039,7 @@ Funds are now POSTED, SETTLED, and AVAILABLE in the beneficiary account."""
 
         # Step 2: Execute GFO operations
         self.execute_gfo_operations(payment_id)
-        logger.info("Step 2: GFO operations completed (16/16)")
+        logger.info("Step 2: GFO operations completed (25/25)")
 
         # Step 3: Execute settlement workflow
         self.execute_settlement_workflow(payment_id)

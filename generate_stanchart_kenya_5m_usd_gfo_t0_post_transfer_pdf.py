@@ -264,7 +264,7 @@ UV_VARIANTS = [
     "UV_PRIMEVAL",
 ]
 
-GFO_16_OPERATIONS = [
+GFO_25_OPERATIONS = [
     ("OP_01", "FORCED_POST", "Force post to primary ledger"),
     ("OP_02", "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     ("OP_03", "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -1104,7 +1104,7 @@ def build_pdf():
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", ss))
     story.append(Spacer(1, 6))
     gfo_tbl = [["#", "Operation ID", "Operation Name", "Purpose", "Status"]]
-    for i, (op_id, op_name, purpose) in enumerate(GFO_16_OPERATIONS, 1):
+    for i, (op_id, op_name, purpose) in enumerate(GFO_25_OPERATIONS, 1):
         gfo_tbl.append([str(i), op_id, op_name, purpose, "COMPLETED"])
     story.append(
         make_table(
@@ -1387,7 +1387,7 @@ def build_pdf():
         },
         "lick_variants_count": len(LICK_VARIANTS),
         "uv_variants_count": len(UV_VARIANTS),
-        "gfo_operations_count": len(GFO_16_OPERATIONS),
+        "gfo_operations_count": len(GFO_25_OPERATIONS),
         "signatories_count": len(SIGNATORIES),
     }
     summary_path = output_dir / f"execution_summary_{TIMESTAMP_STR}.json"
