@@ -13,7 +13,7 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -564,7 +564,7 @@ class PostSettlementArchivalWorkflowDemo:
             "sentinel_closure_id": f"SENT-CLOSE-{uuid.uuid4().hex[:8].upper()}",
             "transaction_lifecycle": {
                 "initiation_timestamp": (
-                    self.timestamp.replace(hour=self.timestamp.hour - 1)
+                    self.timestamp - timedelta(hours=1)
                 ).isoformat(),
                 "settlement_timestamp": self.timestamp.isoformat(),
                 "closure_timestamp": datetime.now(timezone.utc).isoformat(),
