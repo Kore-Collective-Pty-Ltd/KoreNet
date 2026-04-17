@@ -93,7 +93,7 @@ Write-Host "   4. SEARCH UETR (pre-transfer) across 9 subsystems" -ForegroundCol
 Write-Host "   5. Execute Treasury Transfer Orchestrator with RailPreference=INTRABANK" -ForegroundColor White
 Write-Host "      (IBankTreasuryConnector.ExecuteIntrabankAsync - Standard Bank internal)" -ForegroundColor Gray
 Write-Host "   6. Treasury Transfer Journal (S0-S10)" -ForegroundColor White
-Write-Host "   7. GFO 25-Operation Protocol (atomic settlement + escrow smart contract)" -ForegroundColor White
+Write-Host "   7. GFO 100-Operation Protocol (atomic settlement + escrow smart contract + full KoreNet surface)" -ForegroundColor White
 Write-Host "   8. Kore Orchestrator 33-phase sovereign orchestration" -ForegroundColor White
 Write-Host "   9. Post-Transfer Completion (Escrow, Vault, ULL, Ledger)" -ForegroundColor White
 Write-Host "  10. Post-Settlement Monitoring (Sentinel integration)" -ForegroundColor White
