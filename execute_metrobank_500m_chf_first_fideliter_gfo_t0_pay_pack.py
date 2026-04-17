@@ -748,6 +748,7 @@ _MIDDLEWARE_AUTH_PREFIXES = (
     "/api/vault/sync",
     "/api/ssi/",
     "/api/transfer/",
+    "/api/treasury/",
     "/api/kip/",
 )
 
@@ -932,7 +933,11 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
     print(f"    Execution: {json.dumps(exec_resp, indent=2)[:500]}")
 
     receipt = {
-        "treasury_transfer_executed": exec_resp.get("status") != "ENDPOINT_UNAVAILABLE",
+        "treasury_transfer_executed": (
+            exec_resp.get("status") != "ENDPOINT_UNAVAILABLE"
+            and exec_resp.get("status_code") is None
+            and "error" not in exec_resp
+        ),
         "rail": "INTRABANK",
         "bank_connector": "MetroBank Manila (MBTCPHMMXXX)",
         "koreId": exec_resp.get("KoreId", exec_resp.get("koreId", KORE_ID)),
