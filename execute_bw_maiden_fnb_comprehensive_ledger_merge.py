@@ -220,7 +220,7 @@ class LedgerEntry:
     created_at: str = ""
     updated_at: str = ""
 
-    def execute(self):
+    def execute(self, *args, **kwargs):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute...")
         return {"status": "EXECUTED", "class": self.__class__.__name__}
@@ -1033,7 +1033,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         return self.phase_results["phase_8"]
 
-    def execute(self) -> Dict[str, Any]:
+    def execute(self, *args, **kwargs) -> Dict[str, Any]:
         """Execute comprehensive ledger merge workflow"""
         print("\n" + "=" * 80)
         print("BW MAIDEN FNB ACCOUNT - COMPREHENSIVE LEDGER MERGE")

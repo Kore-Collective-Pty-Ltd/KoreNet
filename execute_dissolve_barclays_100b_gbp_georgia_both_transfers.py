@@ -524,7 +524,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -1593,7 +1593,7 @@ def main():
     print("\n" + "=" * 90)
     print("  DISSOLUTION COMPLETE - AS IF IT NEVER HAPPENED")
     print("=" * 90)
-    print(f"\nRun ID: {result['run_id']}")
+    print(f"\nRun ID: {result.get('run_id', None)}")
     print(f"Status: {result['status']}")
     print(f"Transfers Dissolved: {len(result['transfers_dissolved'])}")
     print(f"UV Events: {result['uv_events_count']}")

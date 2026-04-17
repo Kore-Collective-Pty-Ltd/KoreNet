@@ -566,7 +566,7 @@ class FNBInternalTreasuryTransfer:
 
         return snapshot
 
-    def validate_accounts_same_ledger(self) -> Dict[str, Any]:
+    def validate_accounts_same_ledger(self, *args, **kwargs) -> Dict[str, Any]:
         """Validate both accounts sit within the same FNB core ledger"""
         print("\n[1/12] VALIDATING ACCOUNTS ON SAME FNB CORE LEDGER")
         print("-" * 100)

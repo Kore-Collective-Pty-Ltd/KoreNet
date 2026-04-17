@@ -219,7 +219,7 @@ class LICKAuthenticatorV3:
 class UVLICKHandshakeExecutor:
     """Execute UV-LICK Handshake V3.0-PostVisibility-ARMED"""
 
-    def __init__(self):
+    def __init__(self, *args, **kwargs):
         self.lick_auth = LICKAuthenticatorV3(LICK_HMAC_KEY)
         self.handshake_id = f"UVLICK-HS-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
 

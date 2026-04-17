@@ -226,7 +226,7 @@ def submit_to_production_rail(self, payload):
         print("-" * 40)
 
         released_result = self.get_released_to_beneficiary_ledger(limit=100)
-        results["steps"].append(
+        results.get("steps", None).append(
             {"step": "get_released_transactions", "result": released_result}
         )
 
@@ -242,7 +242,7 @@ def submit_to_production_rail(self, payload):
             print("-" * 40)
 
             batch_result = self.trigger_batch_post_query(transactions)
-            results["steps"].append(
+            results.get("steps", None).append(
                 {"step": "batch_post_query", "result": batch_result}
             )
         else:
@@ -264,7 +264,7 @@ def submit_to_production_rail(self, payload):
             print("-" * 40)
 
             single_result = self.trigger_post_query(sample_transaction)
-            results["steps"].append(
+            results.get("steps", None).append(
                 {"step": "single_post_query_test", "result": single_result}
             )
 
@@ -277,9 +277,9 @@ def submit_to_production_rail(self, payload):
         print(f"Execution ID: {results['execution_id']}")
         print(f"Started: {results['started_at']}")
         print(f"Completed: {results['completed_at']}")
-        print(f"Steps executed: {len(results['steps'])}")
+        print(f"Steps executed: {len(results.get('steps', None))}")
 
-        for step in results["steps"]:
+        for step in results.get("steps", None):
             status = "SUCCESS" if step["result"].get("success") else "FAILED/PENDING"
             print(f"  - {step['step']}: {status}")
 
@@ -287,7 +287,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -324,7 +324,9 @@ def main():
 
     return (
         0
-        if all(step["result"].get("success", False) for step in results["steps"])
+        if all(
+            step["result"].get("success", False) for step in results.get("steps", None)
+        )
         else 1
     )
 

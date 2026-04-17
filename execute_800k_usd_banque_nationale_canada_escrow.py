@@ -170,7 +170,7 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             value_date="T+0",
         )
 
-    def setup_custom_styles(self):
+    def setup_custom_styles(self, *args, **kwargs):
         """Set up custom styles for documentation"""
         self.styles.add(
             ParagraphStyle(

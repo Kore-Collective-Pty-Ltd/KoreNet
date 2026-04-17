@@ -530,7 +530,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
     # STEP 1: PRE-EXECUTION VALIDATION
     # =========================================================================
 
-    def execute_pre_validation(self) -> bool:
+    def execute_pre_validation(self, *args, **kwargs) -> bool:
         """Execute pre-transfer validation checks"""
         print("\n" + "=" * 80)
         print("STEP 1: PRE-EXECUTION VALIDATION")

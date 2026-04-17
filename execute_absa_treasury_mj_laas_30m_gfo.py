@@ -308,7 +308,9 @@ class ABSATreasuryMJLaas30MGFO:
         logger.info(f"GFO Session: {self.tx_ids.gfo_session_id}")
         logger.info(f"Output Directory: {self.output_dir}")
 
-    def _generate_transaction_identifiers(self) -> TransactionIdentifiers:
+    def _generate_transaction_identifiers(
+        self, *args, **kwargs
+    ) -> TransactionIdentifiers:
         """Generate all transaction identifiers"""
         date_part = datetime.now().strftime("%d%m%y") + "02"
         parent_part = "01140001"

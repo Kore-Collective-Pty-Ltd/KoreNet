@@ -371,7 +371,7 @@ class NostroReconciliationService:
             reconciliation_status="RECONCILED",
         )
 
-    def execute_transfer(self) -> TransferResult:
+    def execute_transfer(self, *args, **kwargs) -> TransferResult:
         """Execute the 59M EUR transfer to Malta with full nostro reconciliation"""
 
         # Generate identifiers

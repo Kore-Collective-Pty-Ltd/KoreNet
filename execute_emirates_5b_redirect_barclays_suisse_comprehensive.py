@@ -1571,7 +1571,7 @@ def submit_to_production_rail(self, payload):
 
         # Submit to production rail
         try:
-            rail_result = self.submit_to_production_rail(
+            rail_result = submit_to_production_rail(
                 {
                     "transferId": getattr(
                         self, "transfer_id", getattr(self, "kore_id", "")
@@ -1609,7 +1609,7 @@ def main():
         print("📋 EXECUTION COMPLETE")
         print("=" * 80)
         print(f"✅ Status: {result['status']}")
-        print(f"📁 Output Directory: {result['output_dir']}")
+        print(f"📁 Output Directory: {result.get('output_dir', None)}")
         print(f"📄 PDFs Generated: {len(result['pdf_files'])}")
         print(f"📊 Summary File: {result['summary_file']}")
         print("=" * 80)

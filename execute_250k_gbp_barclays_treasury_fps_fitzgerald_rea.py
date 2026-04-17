@@ -505,7 +505,7 @@ class TransferResult:
     errors: List[str] = field(default_factory=list)
     api_responses: List[Dict[str, Any]] = field(default_factory=list)
 
-    def execute_complete_workflow(self):
+    def execute_complete_workflow(self, *args, **kwargs):
         """Auto-generated execution method."""
         print(f"Executing {self.__class__.__name__}.execute_complete_workflow...")
         return {"status": "EXECUTED", "class": self.__class__.__name__}
@@ -1947,7 +1947,7 @@ Kore Collective Pty Ltd | Registration: {COMPANY_REG_NO}
             self.errors.append(f"PDF generation error: {str(e)}")
             return None
 
-    def execute_complete_workflow(self) -> TransferResult:
+    def execute_complete_workflow(self, *args, **kwargs) -> TransferResult:
         """Execute complete FPS transfer workflow"""
         print("\n" + "=" * 80)
         print(
