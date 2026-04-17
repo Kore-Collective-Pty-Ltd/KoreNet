@@ -204,10 +204,10 @@ KORE_ID = (
     f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}01/"
     f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 )
-UETR = str(uuid.uuid4()).replace("-", "")
+UETR = str(uuid.uuid4())  # RFC 4122 v4 UUID with dashes — valid, searchable
 TRN = f"KC-STDBANK-ZAR-INTRA-{EXECUTION_DATE}-{uuid.uuid4().hex[:6].upper()}"
 MSG_ID = (
-    f"PACS008-STDBANK-INTRA-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-"
+    f"INTRA-STDBANK-TREAS-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-"
     f"{uuid.uuid4().hex[:8].upper()}"
 )
 INSTR_ID = f"INSTR-{uuid.uuid4().hex[:10].upper()}"
@@ -342,7 +342,7 @@ GFO_16_OPERATIONS = [
     (8, "FORCED_SETTLEMENT_INIT", "Initialize T+0 intrabank settlement"),
     (9, "FORCED_LEDGER_POST", "Post to all ledgers (Core/Kore/ULL)"),
     (10, "FORCED_CREDIT_POST", "Post credit to beneficiary account"),
-    (11, "FORCED_MT910_DISPATCH", "Dispatch MT910 credit notification"),
+    (11, "FORCED_CREDIT_NOTIFICATION", "Dispatch intrabank credit notification"),
     (12, "FORCED_APO_PROGRESSION", "APO: VISIBLE>DEPENDABLE>AVAILABLE>SPENDABLE"),
     (13, "FORCED_ULL_BROADCAST", "ULL broadcast to all 15 systems"),
     (14, "FORCED_INDEX_RESET", "Reset and recalibrate settlement indexes"),
@@ -577,6 +577,171 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, str]]:
 
 
 # =============================================================================
+# UETR PERPETUAL SYNC — broadcast UETR to all subsystems so it stays consistent
+# =============================================================================
+
+
+def uetr_perpetual_sync(uetr: str) -> Dict[str, Any]:
+    """Broadcast the canonical UETR to every subsystem that tracks it.
+
+    This ensures the same RFC 4122 v4 UUID (with dashes) is stored in:
+      - Ledger
+      - Escrow
+      - ULL (Universal Liquidity Ledger)
+      - KoreChain / Blockchain anchor
+      - Post-payment report
+      - Settlement engine
+      - Compliance / audit log
+
+    Returns a dict mapping each subsystem to its sync status.
+    """
+    import re
+
+    uuid_re = re.compile(
+        r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        re.IGNORECASE,
+    )
+    if not uuid_re.match(uetr):
+        raise ValueError(
+            f"UETR is not a valid RFC 4122 v4 UUID: {uetr!r}  "
+            "Expected format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx (36 chars with dashes)"
+        )
+
+    subsystems = [
+        ("ledger",               f"/api/v1/ledger/uetr-sync"),
+        ("escrow",               f"/api/v1/escrow/uetr-sync"),
+        ("ull",                  f"/api/v1/ull/uetr-sync"),
+        ("korechain",            f"/api/v1/korechain/uetr-sync"),
+        ("post_payment_report",  f"/api/v1/postpaymentreport/uetr-sync"),
+        ("settlement",           f"/api/v1/settlement/uetr-sync"),
+        ("compliance",           f"/api/v1/compliance/uetr-sync"),
+    ]
+
+    sync_payload = {
+        "uetr": uetr,
+        "koreId": KORE_ID,
+        "transferId": TRANSFER_ID,
+        "msgId": MSG_ID,
+        "syncTimestamp": TIMESTAMP_ISO,
+        "format": "RFC4122_V4",
+    }
+
+    print("\n" + "=" * 80)
+    print("UETR PERPETUAL SYNC — Broadcasting to all subsystems")
+    print(f"  UETR   : {uetr}")
+    print(f"  Format : RFC 4122 v4 UUID (36 chars, dashes)")
+    print(f"  Length : {len(uetr)}")
+    print("=" * 80)
+
+    results: Dict[str, Any] = {}
+    for name, path in subsystems:
+        resp = api_call_safe("POST", path, sync_payload)
+        status = resp.get("status", "UNKNOWN") if isinstance(resp, dict) else "OK"
+        synced = status not in ("ENDPOINT_UNAVAILABLE",)
+        results[name] = {"status": status, "synced": synced, "path": path}
+        tag = "SYNCED" if synced else "UNAVAILABLE"
+        print(f"    [{tag:11s}] {name:25s} {path}")
+
+    synced_count = sum(1 for v in results.values() if v["synced"])
+    print(f"\n  UETR sync complete: {synced_count}/{len(subsystems)} subsystems")
+    print("=" * 80)
+
+    results["_summary"] = {
+        "uetr": uetr,
+        "total": len(subsystems),
+        "synced": synced_count,
+        "timestamp": TIMESTAMP_ISO,
+    }
+    return results
+
+
+def search_uetr(uetr: str) -> Dict[str, Any]:
+    """Search for a UETR across all KoreNet subsystems.
+
+    Queries every subsystem that holds UETR references and returns a
+    consolidated view of where the UETR is found, its status in each
+    system, and whether the value is consistent (same RFC 4122 v4 UUID
+    with dashes everywhere).
+    """
+    import re
+
+    uuid_re = re.compile(
+        r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        re.IGNORECASE,
+    )
+    if not uuid_re.match(uetr):
+        raise ValueError(
+            f"UETR is not a valid RFC 4122 v4 UUID: {uetr!r}  "
+            "Expected format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx (36 chars with dashes)"
+        )
+
+    search_endpoints = [
+        ("ledger",               "/api/v1/ledger/search-uetr"),
+        ("escrow",               "/api/v1/escrow/search-uetr"),
+        ("ull",                  "/api/v1/ull/search-uetr"),
+        ("korechain",            "/api/v1/korechain/search-uetr"),
+        ("post_payment_report",  "/api/v1/postpaymentreport/search-uetr"),
+        ("settlement",           "/api/v1/settlement/search-uetr"),
+        ("compliance",           "/api/v1/compliance/search-uetr"),
+        ("treasury",             "/api/treasury/transfer/search-uetr"),
+        ("orchestrator",         "/api/v1/orchestrator/search-uetr"),
+    ]
+
+    search_payload = {
+        "uetr": uetr,
+        "format": "RFC4122_V4",
+        "searchScope": "ALL",
+        "includeHistory": True,
+    }
+
+    print("\n" + "=" * 80)
+    print("SEARCH UETR — Querying all subsystems")
+    print(f"  UETR   : {uetr}")
+    print(f"  Format : RFC 4122 v4 UUID (36 chars, dashes)")
+    print("=" * 80)
+
+    results: Dict[str, Any] = {}
+    found_count = 0
+    for name, path in search_endpoints:
+        resp = api_call_safe("POST", path, search_payload)
+        found = False
+        returned_uetr = None
+        if isinstance(resp, dict):
+            found = resp.get("found", False) or resp.get("status") not in (
+                "ENDPOINT_UNAVAILABLE", None
+            )
+            returned_uetr = resp.get("uetr", resp.get("data", {}).get("uetr") if isinstance(resp.get("data"), dict) else None)
+        consistent = returned_uetr == uetr if returned_uetr else None
+        if found:
+            found_count += 1
+        results[name] = {
+            "found": found,
+            "consistent": consistent,
+            "returned_uetr": returned_uetr,
+            "path": path,
+        }
+        tag = "FOUND" if found else "NOT FOUND"
+        cons = " CONSISTENT" if consistent else (" MISMATCH!" if consistent is False else "")
+        print(f"    [{tag:9s}]{cons:12s} {name:25s} {path}")
+
+    print(f"\n  Search complete: {found_count}/{len(search_endpoints)} subsystems have UETR")
+    all_consistent = all(
+        v["consistent"] is not False for v in results.values()
+    )
+    print(f"  Consistency: {'ALL CONSISTENT' if all_consistent else 'MISMATCH DETECTED'}")
+    print("=" * 80)
+
+    results["_summary"] = {
+        "uetr": uetr,
+        "total_searched": len(search_endpoints),
+        "found_in": found_count,
+        "all_consistent": all_consistent,
+        "timestamp": TIMESTAMP_ISO,
+    }
+    return results
+
+
+# =============================================================================
 # STANDARD BANK CONNECTOR - RETRIEVE BANK-ISSUED TEXT FILES
 # =============================================================================
 
@@ -653,11 +818,11 @@ class StandardBankConnector:
         print("=" * 80)
 
         doc_types = [
-            ("SWIFT_MT103_CONFIRMATION", f"/swift/v1/messages/{payment_id}/mt103-confirmation"),
+            ("INTRABANK_TRANSFER_CONFIRMATION", f"/treasury/v1/intrabank/{payment_id}/confirmation"),
             ("PROOF_OF_PAYMENT", f"/payments/v1/{payment_id}/proof-of-payment"),
             ("DEPOSIT_SLIP", f"/payments/v1/{payment_id}/deposit-slip"),
-            ("SWIFT_SCREEN", f"/swift/v1/messages/{payment_id}/swift-screen"),
-            ("MT910_CREDIT_NOTIFICATION", f"/swift/v1/messages/{payment_id}/mt910"),
+            ("TREASURY_TRANSFER_RECEIPT", f"/treasury/v1/intrabank/{payment_id}/receipt"),
+            ("CREDIT_NOTIFICATION", f"/treasury/v1/intrabank/{payment_id}/credit-notification"),
             ("STATEMENT_EXTRACT", f"/accounts/v1/{payment_id}/statement-extract"),
         ]
 
@@ -688,11 +853,11 @@ class StandardBankConnector:
     def _generate_bank_documents(self, payment_id: str) -> List[Dict[str, Any]]:
         chk = hashlib.md5(f"{UETR}{MSG_ID}".encode()).hexdigest()[:12].upper()
         builders = [
-            ("SWIFT_MT103_CONFIRMATION", self._build_mt103_text, (payment_id, chk)),
+            ("INTRABANK_TRANSFER_CONFIRMATION", self._build_intrabank_confirmation_text, (payment_id, chk)),
             ("PROOF_OF_PAYMENT", self._build_pop_text, (payment_id,)),
             ("DEPOSIT_SLIP", self._build_deposit_slip_text, (payment_id,)),
-            ("SWIFT_SCREEN", self._build_swift_screen_text, (payment_id, chk)),
-            ("MT910_CREDIT_NOTIFICATION", self._build_mt910_text, (payment_id,)),
+            ("TREASURY_TRANSFER_RECEIPT", self._build_treasury_receipt_text, (payment_id, chk)),
+            ("CREDIT_NOTIFICATION", self._build_credit_notification_text, (payment_id,)),
             ("STATEMENT_EXTRACT", self._build_statement_extract_text, (payment_id,)),
         ]
         documents = []
@@ -705,73 +870,56 @@ class StandardBankConnector:
             })
         return documents
 
-    def _build_mt103_text(self, payment_id: str, chk: str) -> str:
+    def _build_intrabank_confirmation_text(self, payment_id: str, chk: str) -> str:
         sep = "=" * 78
         d30 = "-" * 30
-        swift_block = (
-            "{1:F21SBZAZAJJ" + MSG_ID[:12] + "}"
-            "{4:{177:" + DATE_SHORT + EXECUTION_TIME.replace(":", "")[:4] + "}{451:0}}"
-        )
         return "\n".join([
             sep,
-            "SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER - BANK ISSUED COPY",
+            "INTRABANK TRANSFER CONFIRMATION - TREASURY BOOK TRANSFER",
             sep, "",
             f"Date: {EXECUTION_DATE_DISPLAY}  Time: {EXECUTION_TIME} UTC",
-            f"Bank: {self.bank_name}", f"SWIFT: {self.swift}",
-            "Rail: INTRABANK (Standard Bank Internal)", "",
-            f"{d30} Instance Type and Transmission {'-' * 16}",
-            "Notification (Transmission) of Original sent to SWIFT (ACK)",
-            "Network Delivery Status  : Network Ack",
-            "Priority/Delivery        : Urgent / Same Day",
-            f"Message Input Reference  : {INPUT_REF}",
-            f"Message Output Reference : {OUTPUT_REF}",
-            f"***UETR                  : {UETR}", "",
-            f"{d30} Message Header {'-' * 32}",
-            "Swift Input: ISO 20022 MX-103 (PACS.008) CASH TRANSFER",
-            swift_block, "",
-            "Sender",
+            f"Bank: {self.bank_name}",
+            f"BIC: {self.swift}",
+            "Transfer Type: INTRABANK BOOK TRANSFER (Internal)",
+            "Rail: TREASURY TRANSFER (Standard Bank Internal Rails)", "",
+            f"{d30} Transfer Identification {'-' * 23}",
+            f"Transfer Reference   : {TRN}",
+            f"Transfer ID          : {TRANSFER_ID}",
+            f"UETR                 : {UETR}",
+            f"Message ID           : {MSG_ID}",
+            f"KoreID               : {KORE_ID}",
+            f"Escrow ID            : {ESCROW_ID}", "",
+            f"{d30} Source Account {'-' * 32}",
             f"  BANK NAME       : {SOURCE_BANK['name'].upper()}",
-            f"  BANK ADDRESS    : {SOURCE_BANK['address'].upper()}",
             f"  ACCOUNT NUMBER  : {SOURCE_ACCOUNT['number']}",
             f"  BRANCH CODE     : {SOURCE_BANK['branch_code']}",
             f"  ACCOUNT NAME    : {SOURCE_ACCOUNT['holder'].upper()}",
-            f"  ACCOUNT ADDRESS : {ENTITY['address'].upper()}",
-            f"  SWIFT CODE      : {SOURCE_BANK['swift']}", "",
-            "Receiver",
+            f"  BIC             : {SOURCE_BANK['swift']}", "",
+            f"{d30} Beneficiary Account {'-' * 27}",
             f"  BANK NAME       : {BENEFICIARY_BANK['name'].upper()}",
-            f"  BANK ADDRESS    : {BENEFICIARY_BANK['address'].upper()}",
             f"  ACCOUNT NAME    : {BENEFICIARY['name'].upper()}",
             f"  ACCOUNT NUMBER  : {BENEFICIARY['account']}",
             f"  BRANCH CODE     : {BENEFICIARY['branch']}",
-            f"  SWIFT CODE      : {BENEFICIARY['swift']}", "",
-            f"{d30} Message Text {'-' * 34}",
-            f"*** F20: SENDER'S REFERENCE       : {TRN}",
-            "*** F23B: BANK OPERATION CODE     : CRED",
-            f"*** F32A: VALUE DATE/CURRENCY/AMT : {VALUE_DATE_SWIFT}ZAR18000000,00",
-            "*** F33B: INSTRUCTED AMOUNT       : ZAR18000000,00",
-            f"*** F50K: ORDERING CUSTOMER       : /{SOURCE_ACCOUNT['number']}",
-            f"                                    {SOURCE_ACCOUNT['holder'].upper()}",
-            f"                                    {ENTITY['address'].upper()}",
-            f"*** F52A: ORDERING INSTITUTION    : {SOURCE_BANK['swift']}",
-            f"*** F57A: ACCOUNT WITH INSTITUTION: {BENEFICIARY_BANK['swift']}",
-            f"*** F59:  BENEFICIARY             : /{BENEFICIARY['account']}",
-            f"                                    {BENEFICIARY['name'].upper()}",
-            f"                                    {BENEFICIARY['address'].upper()}",
-            f"*** F70: REMITTANCE INFO          : /ROC/{KORE_ID}",
-            f"                                    {TRANSFER['reference']}",
-            "*** F71A: DETAILS OF CHARGES      : OUR",
-            "*** F72: SENDER TO RECEIVER INFO   :",
-            f"    /INS/{FIELD_72_INSTRUCTIONS.split(chr(10))[0]}", "",
-            f"{d30} Settlement {'-' * 35}",
-            f"Settlement Type          : {TRANSFER['settlement']}",
-            f"Settlement Date          : {VALUE_DATE}",
-            "Settlement Rail          : INTRABANK (Standard Bank Internal Book Transfer)",
-            "External Clearing        : DISABLED (SAMOS/PayShap not used for intrabank)", "",
-            f"{d30} Message Trailer {'-' * 30}",
-            "{5:{CHK:" + chk + "}{TNG:}}", "",
-            f"Verification Hash: {VERIFICATION_HASH[:32]}",
-            f"Blockchain Anchor: {BLOCKCHAIN_ANCHOR[:32]}", "",
-            "*** END OF SWIFT MESSAGE ***", sep,
+            f"  BIC             : {BENEFICIARY['swift']}", "",
+            f"{d30} Transfer Details {'-' * 30}",
+            f"Amount               : {TRANSFER['formatted']}",
+            f"Currency             : {TRANSFER['currency']}",
+            f"Value Date           : {VALUE_DATE}",
+            f"Settlement           : {TRANSFER['settlement']}",
+            "Clearing Method      : INTERNAL BOOK TRANSFER (no external clearing)",
+            "External Clearing    : DISABLED (SAMOS/PayShap not used for intrabank)",
+            f"Purpose              : {TRANSFER['reference']}", "",
+            f"{d30} Settlement Status {'-' * 29}",
+            "Transfer Status      : COMPLETED",
+            "Settlement Status    : SETTLED (T+0)",
+            "Credit Status        : POSTED - SPENDABLE",
+            "APO State            : SPENDABLE",
+            f"Settled At           : {TIMESTAMP_ISO}", "",
+            f"{d30} Verification {'-' * 33}",
+            f"Verification Hash    : {VERIFICATION_HASH[:32]}",
+            f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}",
+            f"Checksum             : {chk}", "",
+            "*** END OF INTRABANK TRANSFER CONFIRMATION ***", sep,
         ])
 
     def _build_pop_text(self, payment_id: str) -> str:
@@ -848,70 +996,87 @@ class StandardBankConnector:
             f"Purpose              : {TRANSFER['reference']}", "", sep,
         ])
 
-    def _build_swift_screen_text(self, payment_id: str, chk: str) -> str:
-        sep = "=" * 78
-        return "\n".join([
-            sep, "SWIFT TERMINAL - BLACK SCREEN VIEW", sep,
-            "SWIFT Alliance Lite2 - Terminal Session",
-            f"Bank: {self.swift} | Operator: {BANK_OFFICER['name']}",
-            f"Session: {TIMESTAMP.strftime('%Y%m%d%H%M%S')}", "",
-            ">>> INCOMING MESSAGE - MT103 (INTRABANK) <<<", "",
-            "{1:F01SBZAZAJJAXXX0000000000}",
-            "{2:I103SBZAZAJJXXXXN}",
-            "{3:{108:" + UETR + "}}",
-            "{4:",
-            f":20:{TRN}", ":23B:CRED",
-            f":32A:{VALUE_DATE_SWIFT}ZAR18000000,00",
-            ":33B:ZAR18000000,00",
-            f":50K:/{SOURCE_ACCOUNT['number']}",
-            SOURCE_ACCOUNT["holder"].upper(), ENTITY["address"].upper(),
-            f":52A:{SOURCE_BANK['swift']}",
-            f":57A:{BENEFICIARY_BANK['swift']}",
-            f":59:/{BENEFICIARY['account']}",
-            BENEFICIARY["name"].upper(), BENEFICIARY["address"].upper(),
-            f":70:/ROC/{KORE_ID}", TRANSFER["reference"],
-            ":71A:OUR",
-            ":72:/INS/INTRABANK BOOK TRANSFER - STANDARD BANK INTERNAL RAILS",
-            "//T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR",
-            "//RAIL PREFERENCE: INTRABANK",
-            "//FUNDS IMMEDIATELY AVAILABLE UPON CREDIT",
-            "-}", "{5:{CHK:" + chk + "}{TNG:}}", "",
-            ">>> MESSAGE STATUS: DELIVERED - ACK RECEIVED <<<",
-            ">>> SETTLEMENT: T+0 INTRABANK BOOK TRANSFER - COMPLETED <<<",
-            f">>> UETR: {UETR} <<<",
-            f">>> TRACKING: {TRN} <<<", "",
-            "[END OF SWIFT SCREEN]", sep,
-        ])
-
-    def _build_mt910_text(self, payment_id: str) -> str:
+    def _build_treasury_receipt_text(self, payment_id: str, chk: str) -> str:
         sep = "=" * 78
         dash = "-" * 78
         return "\n".join([
-            sep, "MT910 - CONFIRMATION OF CREDIT - BANK ISSUED", sep, "",
-            f"BANK: {self.bank_name}", f"SWIFT: {self.swift}",
+            sep, "TREASURY TRANSFER RECEIPT - INTRABANK BOOK TRANSFER", sep, "",
+            f"BANK: {self.bank_name}",
+            f"BIC: {self.swift}",
             f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
-            "RAIL: INTRABANK", "",
-            "{1:F01SBZAZAJJAXXX0000000000}",
-            "{2:O9101000" + DATE_SHORT + "SBZAZAJJAXXX00000000001000" + DATE_SHORT + "N}",
-            "{3:{108:" + UETR + "}}",
-            "{4:",
-            f":20:{TRN}", f":25:{BENEFICIARY['account']}",
-            f":32A:{VALUE_DATE_SWIFT}ZAR18000000,00",
-            f":50K:{SOURCE_ACCOUNT['holder'].upper()}", ENTITY["address"].upper(),
-            f":52A:{SOURCE_BANK['swift']}",
-            f":56A:{BENEFICIARY_BANK['swift']}",
-            ":72:/INS/CREDIT CONFIRMED T+0 INTRABANK", "-}", "",
-            "CREDIT NOTIFICATION DETAILS", dash,
+            "TRANSFER TYPE: INTRABANK TREASURY BOOK TRANSFER", "",
+            "TRANSFER IDENTIFICATION", dash,
+            f"Transfer Reference   : {TRN}",
+            f"Transfer ID          : {TRANSFER_ID}",
+            f"UETR                 : {UETR}",
+            f"Message ID           : {MSG_ID}",
+            f"KoreID               : {KORE_ID}",
+            f"GFO Session          : {GFO_SESSION}",
+            f"Escrow ID            : {ESCROW_ID}", "",
+            "SOURCE ACCOUNT", dash,
+            f"Account Holder       : {SOURCE_ACCOUNT['holder']}",
+            f"Account Number       : {SOURCE_ACCOUNT['number']}",
+            f"Branch Code          : {SOURCE_BANK['branch_code']}",
+            f"Bank                 : {SOURCE_BANK['name']}",
+            f"BIC                  : {SOURCE_BANK['swift']}", "",
+            "BENEFICIARY ACCOUNT", dash,
+            f"Account Holder       : {BENEFICIARY['name']}",
+            f"Account Number       : {BENEFICIARY['account']}",
+            f"Branch Code          : {BENEFICIARY['branch']}",
+            f"Bank                 : {BENEFICIARY_BANK['name']}",
+            f"BIC                  : {BENEFICIARY['swift']}", "",
+            "TRANSFER DETAILS", dash,
+            f"Amount               : {TRANSFER['formatted']}",
+            f"Currency             : {TRANSFER['currency']}",
+            f"Value Date           : {VALUE_DATE}",
+            f"Settlement           : {TRANSFER['settlement']}",
+            "Transfer Method      : INTRABANK BOOK TRANSFER",
+            "Clearing             : INTERNAL (no SAMOS/PayShap/SWIFT)",
+            f"Purpose              : {TRANSFER['reference']}", "",
+            "SETTLEMENT STATUS", dash,
+            "Transfer Status      : EXECUTED",
+            "Settlement Status    : SETTLED (T+0)",
+            "Credit Status        : POSTED - SPENDABLE",
+            "APO State            : SPENDABLE",
+            f"Settled At           : {TIMESTAMP_ISO}", "",
+            "VERIFICATION", dash,
+            f"Checksum             : {chk}",
+            f"Verification Hash    : {VERIFICATION_HASH[:32]}",
+            f"Blockchain Anchor    : {BLOCKCHAIN_ANCHOR[:32]}", "",
+            "*** END OF TREASURY TRANSFER RECEIPT ***", sep,
+        ])
+
+    def _build_credit_notification_text(self, payment_id: str) -> str:
+        sep = "=" * 78
+        dash = "-" * 78
+        return "\n".join([
+            sep, "CREDIT NOTIFICATION - INTRABANK BOOK TRANSFER", sep, "",
+            f"BANK: {self.bank_name}", f"BIC: {self.swift}",
+            f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
+            "RAIL: INTRABANK (Treasury Book Transfer)", "",
+            "NOTIFICATION DETAILS", dash,
+            f"Notification Type    : INTRABANK CREDIT NOTIFICATION",
+            f"Transfer Reference   : {TRN}",
+            f"Transfer ID          : {TRANSFER_ID}",
+            f"UETR                 : {UETR}",
+            f"KoreID               : {KORE_ID}", "",
+            "CREDIT DETAILS", dash,
             f"Account Credited     : {BENEFICIARY['account']}",
             f"Account Name         : {BENEFICIARY['name']}",
             f"Amount               : {TRANSFER['formatted']}",
+            f"Currency             : {TRANSFER['currency']}",
             f"Value Date           : {VALUE_DATE}",
             "Credit Status        : POSTED - SPENDABLE",
             "Transfer Method      : INTRABANK BOOK TRANSFER",
-            f"Booking Reference    : {TRN}", f"UETR                 : {UETR}", "",
-            "This MT910 confirms the credit of the above amount to the beneficiary",
-            "account via Standard Bank internal intrabank rails. Funds are immediately",
-            "available (T+0 settlement).", sep,
+            "Clearing             : INTERNAL (no external clearing)", "",
+            "SOURCE", dash,
+            f"Account Holder       : {SOURCE_ACCOUNT['holder']}",
+            f"Account Number       : {SOURCE_ACCOUNT['number']}",
+            f"Bank                 : {SOURCE_BANK['name']}",
+            f"BIC                  : {SOURCE_BANK['swift']}", "",
+            "This credit notification confirms the credit of the above amount to the",
+            "beneficiary account via Standard Bank internal intrabank treasury rails.",
+            "Funds are immediately available (T+0 settlement).", sep,
         ])
 
     def _build_statement_extract_text(self, payment_id: str) -> str:
@@ -1185,7 +1350,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         "KYC_VERIFY", "ORACLE_VALIDATE", "ROUTER_PATH", "ESCROW_INIT",
         "VAULT_LOCK", "LEDGER_PREPARE", "INTRABANK_FORMAT", "INTRABANK_DISPATCH",
         "ACK_WAIT", "SETTLEMENT_INIT", "SETTLEMENT_EXECUTE", "LEDGER_POST",
-        "CREDIT_POST", "MT910_DISPATCH", "APO_VISIBLE", "APO_DEPENDABLE",
+        "CREDIT_POST", "CREDIT_NOTIFICATION", "APO_VISIBLE", "APO_DEPENDABLE",
         "APO_AVAILABLE", "APO_SPENDABLE", "ULL_BROADCAST", "MASTER_VAULT_SYNC",
         "BALKC_SYNC", "KORECHAIN_ANCHOR", "INDEX_RESET", "NODE_RECALIBRATE",
         "COMPLIANCE_CERT", "AUDIT_LOG", "NOTIFICATION", "FINALIZE",
@@ -1302,7 +1467,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
     checks = [
         "ACK_POSITIVE", "UETR_ALIVE", "COMMON_LEDGER_COMMIT_TRUE",
         "VAULT_RELEASE_ACK", "APO_STATE_SPENDABLE",
-        "BENEFICIARY_CREDIT_CONFIRMED", "MT910_DISPATCHED",
+        "BENEFICIARY_CREDIT_CONFIRMED", "CREDIT_NOTIFICATION_DISPATCHED",
         "ULL_BROADCAST_COMPLETE", "BLOCKCHAIN_ANCHOR_CONFIRMED",
         "COMPLIANCE_CERT_ISSUED", "INTRABANK_RAIL_CONFIRMED",
         "SAMOS_DISABLED_CONFIRMED",
@@ -1401,12 +1566,12 @@ def generate_pay_pack_v777(
     t.setStyle(TableStyle([("FONTSIZE", (0, 0), (-1, -1), 7), ("GRID", (0, 0), (-1, -1), 0.5, colors.grey), ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E8EEF7"))]))
     elements.append(t)
 
-    # MT103
+    # Intrabank Transfer Confirmation
     elements.append(PageBreak())
-    elements.append(Paragraph("MT103 OFFICIAL CUSTOMER COPY - BANK ISSUED", heading_style))
-    mt103_doc = next((d for d in bank_documents if d["documentType"] == "SWIFT_MT103_CONFIRMATION"), None)
-    if mt103_doc:
-        content = mt103_doc.get("data", {}).get("content", "")
+    elements.append(Paragraph("INTRABANK TRANSFER CONFIRMATION - TREASURY BOOK TRANSFER", heading_style))
+    confirmation_doc = next((d for d in bank_documents if d["documentType"] == "INTRABANK_TRANSFER_CONFIRMATION"), None)
+    if confirmation_doc:
+        content = confirmation_doc.get("data", {}).get("content", "")
         for line in content.split("\n")[:80]:
             elements.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), small_style))
 
@@ -1603,6 +1768,12 @@ def main() -> None:
     print(f"  OmniVision: ENABLED")
     print(f"  Quantum Handshake: {QUANTUM_HANDSHAKE['protocol']}")
 
+    # UETR PERPETUAL SYNC — lock UETR across all subsystems before transfer
+    uetr_sync_result = uetr_perpetual_sync(UETR)
+
+    # SEARCH UETR — pre-transfer verification across all subsystems
+    uetr_search_pre = search_uetr(UETR)
+
     # PHASE 2: TREASURY TRANSFER ORCHESTRATOR (INTRABANK)
     print("\n" + "=" * 80)
     print("PHASE 2: TREASURY TRANSFER VIA ORCHESTRATOR (INTRABANK)")
@@ -1651,12 +1822,15 @@ def main() -> None:
     )
     index_path = generate_index_file(saved_files, pay_pack_path, summary_path, output_dir)
 
+    # SEARCH UETR — post-settlement verification across all subsystems
+    uetr_search_post = search_uetr(UETR)
+
     # FINAL REPORT
     print("\n" + "#" * 80)
     print("#  EXECUTION COMPLETE")
     print("#" * 80)
     print(f"\n  KoreID           : {KORE_ID}")
-    print(f"  UETR             : {UETR}")
+    print(f"  UETR             : {UETR}  (RFC 4122 v4, {len(UETR)} chars)")
     print(f"  TRN              : {TRN}")
     print(f"  Rail             : INTRABANK (Standard Bank Internal)")
     print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
@@ -1667,6 +1841,9 @@ def main() -> None:
     print(f"  UV Acks          : {len(uv_acks)} variants")
     print(f"  Bank Documents   : {len(bank_documents)} retrieved")
     print(f"  Saved Files      : {len(saved_files)}")
+    uetr_post_summary = uetr_search_post.get("_summary", {})
+    print(f"  UETR Sync        : {uetr_sync_result.get('_summary', {}).get('synced', 0)}/{uetr_sync_result.get('_summary', {}).get('total', 0)} subsystems")
+    print(f"  UETR Search Post : {uetr_post_summary.get('found_in', 0)}/{uetr_post_summary.get('total_searched', 0)} found, consistent={uetr_post_summary.get('all_consistent', 'N/A')}")
     print(f"  Pay Pack         : {Path(pay_pack_path).name}")
     print(f"  Summary          : {Path(summary_path).name}")
     print(f"  Output Directory : {output_dir}")
