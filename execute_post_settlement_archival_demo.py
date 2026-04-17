@@ -13,7 +13,7 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -30,13 +30,13 @@ logger = logging.getLogger(__name__)
 
 
 class PostSettlementArchivalWorkflowDemo:
-    """Post-settlement archival and transaction closure workflow - DEMO VERSION"""
+    """Post-settlement archival and transaction closure workflow - PRODUCTION"""
 
     def __init__(self):
-        self.workflow_id = f"POST-SETTLE-ARCHIVE-DEMO-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.workflow_id = f"POST-SETTLE-ARCHIVE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
 
-        self.demo_mode = False
+        self.production_mode = True
 
         self.archival_config = {
             "archive_storage": "IMMUTABLE_AUDIT_TRAIL",
@@ -100,8 +100,7 @@ class PostSettlementArchivalWorkflowDemo:
             headers=headers,
             timeout=120,
         )
-        if response.status_code >= 400:
-            print(f"Production rail response: {response.status_code}")
+        response.raise_for_status()
         return response.json()
 
     def execute_api_call(
@@ -565,7 +564,7 @@ class PostSettlementArchivalWorkflowDemo:
             "sentinel_closure_id": f"SENT-CLOSE-{uuid.uuid4().hex[:8].upper()}",
             "transaction_lifecycle": {
                 "initiation_timestamp": (
-                    self.timestamp.replace(hour=self.timestamp.hour - 1)
+                    self.timestamp - timedelta(hours=1)
                 ).isoformat(),
                 "settlement_timestamp": self.timestamp.isoformat(),
                 "closure_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -627,7 +626,7 @@ class PostSettlementArchivalWorkflowDemo:
     ) -> Dict[str, Any]:
         """Execute the complete post-settlement archival workflow"""
         logger.info(
-            "🚀 STARTING POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW - DEMO MODE"
+            "🚀 STARTING POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW - PRODUCTION"
         )
         logger.info("=" * 80)
         logger.info(f"Workflow ID: {self.workflow_id}")
@@ -636,7 +635,7 @@ class PostSettlementArchivalWorkflowDemo:
             f"Amount: {transaction_data.get('currency', 'N/A')} {transaction_data.get('amount', 0):,.2f}"
         )
         logger.info(f"Settlement Status: BANK_EXECUTED_AND_CLIENT_VISIBLE")
-        logger.info(f"Demo Mode: {self.demo_mode}")
+        logger.info(f"Production Mode: {self.production_mode}")
         logger.info("=" * 80)
 
         workflow_results = {
@@ -699,7 +698,7 @@ class PostSettlementArchivalWorkflowDemo:
 
         logger.info("\n" + "=" * 80)
         logger.info(
-            "🎉 POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW COMPLETED! (DEMO)"
+            "🎉 POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW COMPLETED! (PRODUCTION)"
         )
         logger.info(f"📊 Overall Status: {workflow_results['overall_status']}")
         logger.info(
@@ -720,43 +719,43 @@ class PostSettlementArchivalWorkflowDemo:
 
         return workflow_results
 
-    def execute_api_call(self, *args, **kwargs):
-        return self.submit_to_production_rail(*args, **kwargs)
-
 
 def main():
-    """Main execution function for post-settlement archival workflow demo"""
+    """Main execution function for post-settlement archival workflow"""
 
     print("=" * 80)
 
     print("=" * 80)
     print(
-        "This script runs in DEMO mode and does NOT execute real financial transactions."
+        "This script executes PRODUCTION financial transactions via real payment rails."
     )
-    # Real operation
     print("")
-    print("For PRODUCTION operations, use the production archival scripts instead.")
+    print("Ensure all credentials (JWT_BEARER, JWT_SECRET) are set.")
     print("=" * 80)
     print("")
 
-    demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
-    if demo_ack == "yes":
-        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+    prod_ack = os.getenv("KORENET_PRODUCTION_ACK", "").lower()
+    if prod_ack == "yes":
+        print(
+            "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
+        )
         print("")
     else:
         confirmation = (
-            input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+            input("Do you want to proceed with PRODUCTION execution? (yes/no): ")
+            .strip()
+            .lower()
         )
 
         if confirmation not in ["yes", "y"]:
-            print("Demo execution cancelled by user.")
+            print("Execution cancelled by user.")
             sys.exit(0)
 
         print("")
-        print("Proceeding with DEMO mode execution...")
+        print("Proceeding with production execution...")
         print("")
 
-    logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - DEMO MODE")
+    logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - PRODUCTION")
 
     sample_transaction = {
         "transaction_id": f"SETTLED-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
