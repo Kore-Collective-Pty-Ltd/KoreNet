@@ -2177,7 +2177,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
 
 def execute_gfo_protocol() -> List[Dict[str, Any]]:
     print("\n" + "=" * 80)
-    print("GFO 16-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS")
+    print("GFO 777-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS")
     print(f"Session: {GFO_SESSION}")
     print("Rail: INTRABANK (Standard Bank Internal)")
     print("=" * 80)
@@ -2185,7 +2185,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
     results = []
     for op_num, op_code, op_desc in GFO_777_OPERATIONS:
         op_start = time.time()
-        print(f"\n  [{op_num:02d}/16] {op_code}")
+        print(f"\n  [{op_num:03d}/777] {op_code}")
         print(f"         {op_desc}")
         gfo_payload = {
             "koreId": KORE_ID,
@@ -2224,7 +2224,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
         )
         print(f"         Status: COMPLETED ({results[-1]['elapsed_ms']}ms)")
 
-    print(f"\n  GFO Protocol Complete: {len(results)}/16 operations executed")
+    print(f"\n  GFO Protocol Complete: {len(results)}/777 operations executed")
     return results
 
 
@@ -3034,7 +3034,7 @@ def main() -> None:
     print(f"  Rail             : INTRABANK (Standard Bank Internal)")
     print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
     print(f"  APO State        : SPENDABLE")
-    print(f"  GFO Operations   : {len(gfo_results)}/25 COMPLETED")
+    print(f"  GFO Operations   : {len(gfo_results)}/777 COMPLETED")
     print(
         f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
     )
