@@ -135,7 +135,7 @@ namespace Common.Fabric.Services
         private readonly IAPOVisibilityPipelineService _apoService;
         private readonly ILedgerSyncOrchestrator _ledgerSyncOrchestrator;
 
-        private const int GFO_REQUIRED_OPERATIONS = 16;
+        private const int GFO_REQUIRED_OPERATIONS = 25;
         private const int DEFAULT_SLA_HOURS = 48;
         private const string CLOSING_VERSION = "7.7.7";
 
@@ -278,7 +278,7 @@ namespace Common.Fabric.Services
                 var ledgerSyncResult = await SyncAllLedgersGloballyAsync(globalClosingId, ct);
                 result.LedgerSyncResult = ledgerSyncResult;
 
-                // Step 4: Execute GFO closing protocol (16 operations)
+                // Step 4: Execute GFO closing protocol (25 operations)
                 if (request.ExecuteGFOProtocol)
                 {
                     var gfoResult = await ExecuteGlobalGFOClosingProtocolAsync(globalClosingId, ct);

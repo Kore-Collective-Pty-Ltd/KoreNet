@@ -1010,7 +1010,7 @@ class NedbankTreasuryFNB950mExecutor:
 
         # GFO Operations
         story.append(
-            Paragraph("4. GFO LICK OPERATIONS (16/16 COMPLETED)", section_style)
+            Paragraph("4. GFO LICK OPERATIONS (16/25 COMPLETED)", section_style)
         )
 
         gfo_data = [["Operation", "Status", "Sequence"]]

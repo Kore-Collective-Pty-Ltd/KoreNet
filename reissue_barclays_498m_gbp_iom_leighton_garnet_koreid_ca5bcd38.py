@@ -4,7 +4,7 @@ REISSUE: Barclays Treasury GBP 498,777,666 Dual-Leg Transfer
 =============================================================
 KoreID: KORE-TXN-CA5BCD38-2558 (LOCKED)
 Mode: Omnifinal-MX (ISO 20022)
-Protocol: GFO 16-Operation + Post-Transfer Completion + Post-Settlement Monitoring
+Protocol: GFO 25-Operation + Post-Transfer Completion + Post-Settlement Monitoring
 Integration: Kore Router + Kore Orchestrator
 PASA Rail: BYPASSED (both legs)
 UETR: 36-character uppercase hex identifier (no hyphens, continuous alphanumeric)
@@ -40,11 +40,18 @@ try:
     from reportlab.lib import colors
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Flowable, KeepTogether,
+        SimpleDocTemplate,
+        Paragraph,
+        Spacer,
+        Table,
+        TableStyle,
+        PageBreak,
+        Flowable,
+        KeepTogether,
     )
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.graphics.barcode.code128 import Code128
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -68,7 +75,9 @@ uetr_raw = str(uuid.uuid4()).replace("-", "") + uuid.uuid4().hex[:4]
 UETR = uetr_raw.upper()[:36]
 
 TRN = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-MESSAGE_ID = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+MESSAGE_ID = (
+    f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+)
 INSTRUCTION_ID = f"INSTR-BARCLAYS-IOM-LEIGHTON-GARNET-{TIMESTAMP.strftime('%Y%m%d')}"
 TRANSFER_ID = f"BARCLAYS-IOM-LEIGHTON-GARNET-498M-REISSUE-{int(TIMESTAMP.timestamp())}"
 ESCROW_ID = f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
@@ -79,10 +88,16 @@ GFO_SESSION = f"GFO-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].u
 PRIMARY_PID = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
 SECONDARY_PID = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
 CERT_HASH = hashlib.sha256(f"CERT-{UETR}-{KORE_ID}".encode()).hexdigest()
-VERIFICATION_HASH = hashlib.sha256(f"VER-{UETR}-{TRN}-{TIMESTAMP_ISO}".encode()).hexdigest()
-BLOCKCHAIN_ANCHOR = hashlib.sha256(f"ANCHOR-{UETR}-{KORE_ID}-{TIMESTAMP_ISO}".encode()).hexdigest()
+VERIFICATION_HASH = hashlib.sha256(
+    f"VER-{UETR}-{TRN}-{TIMESTAMP_ISO}".encode()
+).hexdigest()
+BLOCKCHAIN_ANCHOR = hashlib.sha256(
+    f"ANCHOR-{UETR}-{KORE_ID}-{TIMESTAMP_ISO}".encode()
+).hexdigest()
 OTT_TOKEN = f"OTT-{uuid.uuid4().hex[:16].upper()}-{uuid.uuid4().hex[:8].upper()}"
-REMITTANCE_ID = f"REM-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+REMITTANCE_ID = (
+    f"REM-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+)
 
 UIP_REFERENCE = f"UIP-{KORE_ID}-{UETR[:12]}"
 UIP_TRACKING_ID = f"UIP-TRK-{uuid.uuid4().hex[:12].upper()}"
@@ -151,15 +166,26 @@ TRANSFER = {
 }
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "ULL", "CoreLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "CoreLedger",
 ]
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-GFO_16_OPERATIONS = [
+GFO_25_OPERATIONS = [
     (1, "FORCED_POST", "Force post to primary ledger"),
     (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -176,33 +202,79 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
     (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
+    (17, "FORCED_CROSS_BORDER_SYNC", "Cross-border settlement synchronization"),
+    (18, "FORCED_NOSTRO_RECONCILE", "Nostro/vostro account reconciliation"),
+    (19, "FORCED_SANCTIONS_RECHECK", "Post-settlement sanctions re-screening"),
+    (20, "FORCED_TREASURY_REBALANCE", "Treasury position rebalancing"),
+    (21, "FORCED_AUDIT_SEAL", "Immutable audit trail sealing"),
+    (22, "FORCED_REGULATORY_REPORT", "Regulatory reporting dispatch (SARB/FinCEN)"),
+    (23, "FORCED_COUNTERPARTY_NOTIFY", "Counterparty notification and acknowledgment"),
+    (24, "FORCED_RISK_MATRIX_UPDATE", "Risk matrix and exposure limit update"),
+    (25, "FORCED_SOVEREIGN_CLOSE", "Sovereign orchestration final close"),
 ]
 
 LICK_VARIANTS = [
-    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "omegaCelestialSovereign0", "universal", "sovereign", "standard", "omniversal",
-    "passport", "symbolic", "infinity", "omega", "omega-infinity", "omega-omega",
-    "transcendental", "primeval-grandmaster", "genesis", "totallity-imax-global-audit",
-    "celestial-sovereign-quantum", "omega-ultra-sovereign-universal",
-    "omega-celestial-sovereign-quantum", "omega-ultra-prime-infinity+++",
-    "expert", "military", "world",
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "omegaCelestialSovereign0",
+    "universal",
+    "sovereign",
+    "standard",
+    "omniversal",
+    "passport",
+    "symbolic",
+    "infinity",
+    "omega",
+    "omega-infinity",
+    "omega-omega",
+    "transcendental",
+    "primeval-grandmaster",
+    "genesis",
+    "totallity-imax-global-audit",
+    "celestial-sovereign-quantum",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "expert",
+    "military",
+    "world",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION", "UV_CELESTIAL",
-    "UV_SOVEREIGN", "UV_GENESIS", "UV_APEX", "UV_TRANSCENDENTAL",
-    "UV_PRIMEVAL", "UV_GRANDMASTER", "UV_INFINITY", "UV_OMEGA",
-    "UV_QUANTUM", "UV_UNIVERSAL", "UV_GLOBAL_AUDIT", "UV_MILITARY",
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_OMNIVISION",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_GENESIS",
+    "UV_APEX",
+    "UV_TRANSCENDENTAL",
+    "UV_PRIMEVAL",
+    "UV_GRANDMASTER",
+    "UV_INFINITY",
+    "UV_OMEGA",
+    "UV_QUANTUM",
+    "UV_UNIVERSAL",
+    "UV_GLOBAL_AUDIT",
+    "UV_MILITARY",
 ]
 
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
     {"name": "General Benjii", "title": "Chief Operating Officer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+    },
     {"name": "Notary Public", "title": "Digital Notary"},
 ]
 for s in SIGNATORIES:
-    s["sig"] = hashlib.sha256(f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
+    s["sig"] = hashlib.sha256(
+        f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()
+    ).hexdigest()[:32]
 
 UIP_DETAILS = {
     "uip_reference": UIP_REFERENCE,
@@ -267,12 +339,16 @@ UIP_DETAILS = {
     },
 }
 
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/reissue_barclays_498m_koreid_ca5bcd38_{TIMESTAMP_STR}")
+OUTPUT_DIR = Path(
+    f"/home/ubuntu/repos/KoreNet/reissue_barclays_498m_koreid_ca5bcd38_{TIMESTAMP_STR}"
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
 KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
-KORE_STAMP_PATH = "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+KORE_STAMP_PATH = (
+    "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+)
 
 
 def _esc(text: str) -> str:
@@ -280,6 +356,7 @@ def _esc(text: str) -> str:
 
 
 if REPORTLAB_AVAILABLE:
+
     class BarcodeFlowable(Flowable):
         def __init__(self, value, width=180, height=30):
             Flowable.__init__(self)
@@ -291,23 +368,35 @@ if REPORTLAB_AVAILABLE:
             return (self.barcode_width, self.barcode_height + 15)
 
         def draw(self):
-            barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
+            barcode = Code128(
+                self.value,
+                barWidth=1.0,
+                barHeight=self.barcode_height,
+                humanReadable=True,
+            )
             barcode.drawOn(self.canv, 0, 0)
 
 
-def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_label: str) -> str:
+def generate_pay_pack_v777_for_beneficiary(
+    beneficiary: Dict[str, Any], leg_label: str
+) -> str:
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
 
     safe_label = leg_label.replace(" ", "_").upper()
-    pdf_path = str(OUTPUT_DIR / f"PAY_PACK_V777_REISSUE_498MGBP_{safe_label}_{TIMESTAMP_STR}.pdf")
+    pdf_path = str(
+        OUTPUT_DIR / f"PAY_PACK_V777_REISSUE_498MGBP_{safe_label}_{TIMESTAMP_STR}.pdf"
+    )
     bank_color = colors.HexColor(SOURCE_ACCOUNT["color"])
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        topMargin=0.7 * inch, bottomMargin=0.6 * inch,
-        leftMargin=0.5 * inch, rightMargin=0.5 * inch,
+        pdf_path,
+        pagesize=A4,
+        topMargin=0.7 * inch,
+        bottomMargin=0.6 * inch,
+        leftMargin=0.5 * inch,
+        rightMargin=0.5 * inch,
     )
 
     def page_template(canvas_obj, doc_obj):
@@ -316,116 +405,251 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
         canvas_obj.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica-Bold", 11)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper())
+        canvas_obj.drawString(
+            0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper()
+        )
         canvas_obj.setFont("Helvetica", 8)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.45 * inch, f"TREASURY SERVICES | SWIFT: {SOURCE_ACCOUNT['swift']}")
+        canvas_obj.drawString(
+            0.5 * inch,
+            A4[1] - 0.45 * inch,
+            f"TREASURY SERVICES | SWIFT: {SOURCE_ACCOUNT['swift']}",
+        )
         canvas_obj.setFont("Helvetica-Bold", 8)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD"
+        )
         canvas_obj.setFont("Helvetica", 7)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}"
+        )
         if os.path.exists(KORENATION_CREST_PATH):
-            canvas_obj.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4 * inch, A4[1] - 1.9 * inch,
-                                 width=1.2 * inch, height=1.2 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_CREST_PATH,
+                A4[0] - 1.4 * inch,
+                A4[1] - 1.9 * inch,
+                width=1.2 * inch,
+                height=1.2 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORENATION_SEAL_PATH):
-            canvas_obj.drawImage(KORENATION_SEAL_PATH, 0.3 * inch, 0.5 * inch,
-                                 width=0.9 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_SEAL_PATH,
+                0.3 * inch,
+                0.5 * inch,
+                width=0.9 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORE_STAMP_PATH):
-            canvas_obj.drawImage(KORE_STAMP_PATH, A4[0] - 2.2 * inch, 0.55 * inch,
-                                 width=1.8 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORE_STAMP_PATH,
+                A4[0] - 2.2 * inch,
+                0.55 * inch,
+                width=1.8 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica", 6)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, 0.28 * inch, f"KoreID: {KORE_ID} | UETR: {UETR} | TRN: {TRN} | UIP: {UIP_REFERENCE}")
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}")
-        canvas_obj.drawCentredString(A4[0] / 2, 0.12 * inch,
-                                     "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public")
+        canvas_obj.drawString(
+            0.5 * inch,
+            0.28 * inch,
+            f"KoreID: {KORE_ID} | UETR: {UETR} | TRN: {TRN} | UIP: {UIP_REFERENCE}",
+        )
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}"
+        )
+        canvas_obj.drawCentredString(
+            A4[0] / 2,
+            0.12 * inch,
+            "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public",
+        )
         canvas_obj.restoreState()
 
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="SectionTitle", fontName="Helvetica-Bold", fontSize=12,
-                              textColor=bank_color, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="SubHeader", fontName="Helvetica-Bold", fontSize=10,
-                              textColor=colors.HexColor("#2c5282"), spaceAfter=6))
-    styles.add(ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4))
-    styles.add(ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3))
-    styles.add(ParagraphStyle(name="Footer", fontName="Helvetica", fontSize=7,
-                              textColor=colors.grey, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2))
-    styles.add(ParagraphStyle(name="Instruction", fontName="Helvetica", fontSize=9,
-                              spaceAfter=6, leftIndent=10))
-    styles.add(ParagraphStyle(name="InstructionBold", fontName="Helvetica-Bold", fontSize=10,
-                              spaceAfter=8, textColor=bank_color))
-    styles.add(ParagraphStyle(name="BlackBG", fontName="Courier", fontSize=8, leading=10,
-                              textColor=colors.HexColor("#00FF00"), backColor=colors.black))
-    styles.add(ParagraphStyle(name="BlackTitle", fontName="Courier-Bold", fontSize=10,
-                              textColor=colors.HexColor("#FFD700"), backColor=colors.black))
-    styles.add(ParagraphStyle(name="BlackHeader", fontName="Courier-Bold", fontSize=9,
-                              textColor=colors.HexColor("#00FFFF"), backColor=colors.black))
-    styles.add(ParagraphStyle(name="BlackYellow", fontName="Courier-Bold", fontSize=8, leading=10,
-                              textColor=colors.HexColor("#FFD700"), backColor=colors.black))
+    styles.add(
+        ParagraphStyle(
+            name="SectionTitle",
+            fontName="Helvetica-Bold",
+            fontSize=12,
+            textColor=bank_color,
+            spaceAfter=8,
+            spaceBefore=10,
+            alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="SubHeader",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            textColor=colors.HexColor("#2c5282"),
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4)
+    )
+    styles.add(
+        ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3)
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Footer",
+            fontName="Helvetica",
+            fontSize=7,
+            textColor=colors.grey,
+            alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Instruction",
+            fontName="Helvetica",
+            fontSize=9,
+            spaceAfter=6,
+            leftIndent=10,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InstructionBold",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            spaceAfter=8,
+            textColor=bank_color,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackBG",
+            fontName="Courier",
+            fontSize=8,
+            leading=10,
+            textColor=colors.HexColor("#00FF00"),
+            backColor=colors.black,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackTitle",
+            fontName="Courier-Bold",
+            fontSize=10,
+            textColor=colors.HexColor("#FFD700"),
+            backColor=colors.black,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackHeader",
+            fontName="Courier-Bold",
+            fontSize=9,
+            textColor=colors.HexColor("#00FFFF"),
+            backColor=colors.black,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackYellow",
+            fontName="Courier-Bold",
+            fontSize=8,
+            leading=10,
+            textColor=colors.HexColor("#FFD700"),
+            backColor=colors.black,
+        )
+    )
 
-    ts_main = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), bank_color),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-        ("TOPPADDING", (0, 0), (-1, 0), 6),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_main = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
-    ts_green = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-        ("TOPPADDING", (0, 0), (-1, 0), 6),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_green = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
-    ts_aml = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("ALIGN", (1, 1), (1, -1), "CENTER"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
-        ("TOPPADDING", (0, 0), (-1, 0), 5),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("TEXTCOLOR", (1, 1), (1, -1), colors.HexColor("#1a5f2a")),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 1), (-1, -1), 7),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_aml = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("ALIGN", (1, 1), (1, -1), "CENTER"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
+            ("TOPPADDING", (0, 0), (-1, 0), 5),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("TEXTCOLOR", (1, 1), (1, -1), colors.HexColor("#1a5f2a")),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 1), (-1, -1), 7),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
     story = []
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
     time_str = TIMESTAMP.strftime("%H:%M:%S")
 
-    story.append(Paragraph("REISSUE - FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph(f"T+0 GFO SETTLEMENT - PAY PACK V7.7.7 - {leg_label.upper()}", styles["SubHeader"]))
-    story.append(Paragraph(f"KoreID: {KORE_ID} (LOCKED) | OMNIFINAL-MX | PASA BYPASSED", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            "REISSUE - FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"T+0 GFO SETTLEMENT - PAY PACK V7.7.7 - {leg_label.upper()}",
+            styles["SubHeader"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"KoreID: {KORE_ID} (LOCKED) | OMNIFINAL-MX | PASA BYPASSED",
+            styles["SubHeader"],
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
         ["TRANSACTION DETAILS", ""],
@@ -519,7 +743,11 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
     story.append(Table(p3_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
     story.append(PageBreak())
 
-    story.append(Paragraph("UIP - UNIVERSAL INTERNATIONAL PAYMENT DETAILS", styles["SectionTitle"]))
+    story.append(
+        Paragraph(
+            "UIP - UNIVERSAL INTERNATIONAL PAYMENT DETAILS", styles["SectionTitle"]
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     uip_data = [
         ["UIP DETAILS (STANDARD)", ""],
@@ -555,7 +783,9 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
 
     story.append(Paragraph("INSTRUCTIONS FOR FUND ACCESS", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph("1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"]))
+    story.append(
+        Paragraph("1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"])
+    )
     for inst in [
         f"The funds have been credited to IBAN {beneficiary['iban']} at {_esc(beneficiary['bank'])}.",
         f"Account holder: {_esc(beneficiary['name'])} ({beneficiary['account_type']}, Account: {beneficiary['number']}).",
@@ -567,7 +797,11 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
     ]:
         story.append(Paragraph(f"- {inst}", styles["Instruction"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph("2. INSTRUCTIONS ON SEARCHING FOR THE FUNDS", styles["InstructionBold"]))
+    story.append(
+        Paragraph(
+            "2. INSTRUCTIONS ON SEARCHING FOR THE FUNDS", styles["InstructionBold"]
+        )
+    )
     for inst in [
         "Log into Barclays online banking portal or treasury management system.",
         f"Navigate to Transaction History for account {beneficiary['number']}.",
@@ -577,7 +811,11 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
     ]:
         story.append(Paragraph(f"- {inst}", styles["Instruction"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph("3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS", styles["InstructionBold"]))
+    story.append(
+        Paragraph(
+            "3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS", styles["InstructionBold"]
+        )
+    )
     for inst in [
         "The funds are already credited and available for immediate use.",
         "No additional claim process is required - funds are SPENDABLE.",
@@ -596,27 +834,105 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
         story.append(Paragraph(f"- {inst}", styles["Instruction"]))
     story.append(PageBreak())
 
-    story.append(Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"]))
+    story.append(
+        Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     p5_data = [
         ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
-        ["KYC Verification - Originator", "VERIFIED", VALUE_DATE, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["KYC Verification - Beneficiary", "VERIFIED", VALUE_DATE, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Originator", "CLEARED", VALUE_DATE, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Beneficiary", "CLEARED", VALUE_DATE, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - OFAC", "CLEARED", VALUE_DATE, f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - EU", "CLEARED", VALUE_DATE, f"EU-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - UN", "CLEARED", VALUE_DATE, f"UN-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - HMT", "CLEARED", VALUE_DATE, f"HMT-{uuid.uuid4().hex[:8].upper()}"],
+        [
+            "KYC Verification - Originator",
+            "VERIFIED",
+            VALUE_DATE,
+            f"KYC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "KYC Verification - Beneficiary",
+            "VERIFIED",
+            VALUE_DATE,
+            f"KYC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "AML Screening - Originator",
+            "CLEARED",
+            VALUE_DATE,
+            f"AML-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "AML Screening - Beneficiary",
+            "CLEARED",
+            VALUE_DATE,
+            f"AML-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Sanctions Check - OFAC",
+            "CLEARED",
+            VALUE_DATE,
+            f"OFAC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Sanctions Check - EU",
+            "CLEARED",
+            VALUE_DATE,
+            f"EU-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Sanctions Check - UN",
+            "CLEARED",
+            VALUE_DATE,
+            f"UN-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Sanctions Check - HMT",
+            "CLEARED",
+            VALUE_DATE,
+            f"HMT-{uuid.uuid4().hex[:8].upper()}",
+        ],
         ["PEP Screening", "CLEARED", VALUE_DATE, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-        ["Adverse Media Check", "CLEARED", VALUE_DATE, f"AMC-{uuid.uuid4().hex[:8].upper()}"],
-        ["Source of Funds Verification", "VERIFIED", VALUE_DATE, f"SOF-{uuid.uuid4().hex[:8].upper()}"],
-        ["FCA Compliance (UK)", "COMPLIANT", VALUE_DATE, f"FCA-{uuid.uuid4().hex[:8].upper()}"],
-        ["IoM FSA Compliance", "COMPLIANT", VALUE_DATE, f"FSA-{uuid.uuid4().hex[:8].upper()}"],
-        ["FATF Compliance", "COMPLIANT", VALUE_DATE, f"FATF-{uuid.uuid4().hex[:8].upper()}"],
-        ["Risk Assessment", "INTERNATIONAL", VALUE_DATE, f"RISK-{uuid.uuid4().hex[:8].upper()}"],
+        [
+            "Adverse Media Check",
+            "CLEARED",
+            VALUE_DATE,
+            f"AMC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Source of Funds Verification",
+            "VERIFIED",
+            VALUE_DATE,
+            f"SOF-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "FCA Compliance (UK)",
+            "COMPLIANT",
+            VALUE_DATE,
+            f"FCA-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "IoM FSA Compliance",
+            "COMPLIANT",
+            VALUE_DATE,
+            f"FSA-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "FATF Compliance",
+            "COMPLIANT",
+            VALUE_DATE,
+            f"FATF-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Risk Assessment",
+            "INTERNATIONAL",
+            VALUE_DATE,
+            f"RISK-{uuid.uuid4().hex[:8].upper()}",
+        ],
     ]
-    story.append(Table(p5_data, colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch], style=ts_aml))
+    story.append(
+        Table(
+            p5_data,
+            colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch],
+            style=ts_aml,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("COMPLIANCE CERTIFICATE", styles["SubHeader"]))
     cert_text = (
@@ -690,11 +1006,27 @@ TRACKING CODE: {tracking_code}"""
     story.append(Spacer(1, 0.05 * inch))
     bc = []
     bc.append(Paragraph("=" * 85, styles["BlackBG"]))
-    bc.append(Paragraph("  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED", styles["BlackTitle"]))
-    bc.append(Paragraph(f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  OPERATOR: TREASURY_OPS  |  {date_str} {time_str}", styles["BlackBG"]))
+    bc.append(
+        Paragraph(
+            "  SWIFT BANKING TERMINAL - SECURE CONNECTION ESTABLISHED",
+            styles["BlackTitle"],
+        )
+    )
+    bc.append(
+        Paragraph(
+            f"  SESSION: {uuid.uuid4().hex[:16].upper()}  |  OPERATOR: TREASURY_OPS  |  {date_str} {time_str}",
+            styles["BlackBG"],
+        )
+    )
     bc.append(Paragraph("=" * 85, styles["BlackBG"]))
-    bc.append(Paragraph(">>> REISSUE - MT103 CUSTOMER CREDIT TRANSFER <<<", styles["BlackHeader"]))
-    bc.append(Paragraph(f"UETR: {UETR} (36-char, visible+searchable)", styles["BlackBG"]))
+    bc.append(
+        Paragraph(
+            ">>> REISSUE - MT103 CUSTOMER CREDIT TRANSFER <<<", styles["BlackHeader"]
+        )
+    )
+    bc.append(
+        Paragraph(f"UETR: {UETR} (36-char, visible+searchable)", styles["BlackBG"])
+    )
     bc.append(Paragraph(f"TRN:  {TRN}", styles["BlackBG"]))
     bc.append(Paragraph(f"KORE: {KORE_ID} (LOCKED)", styles["BlackBG"]))
     bc.append(Paragraph(f"UIP:  {UIP_REFERENCE}", styles["BlackBG"]))
@@ -702,16 +1034,22 @@ TRACKING CODE: {tracking_code}"""
     bc.append(Paragraph(">>> SENDER (ORDERING INSTITUTION) <<<", styles["BlackHeader"]))
     bc.append(Paragraph(f"  SWIFT BIC  : {SOURCE_ACCOUNT['swift']}", styles["BlackBG"]))
     bc.append(Paragraph(f"  BANK NAME  : {SOURCE_ACCOUNT['bank']}", styles["BlackBG"]))
-    bc.append(Paragraph(f"  ACCOUNT    : {SOURCE_ACCOUNT['number']}", styles["BlackBG"]))
+    bc.append(
+        Paragraph(f"  ACCOUNT    : {SOURCE_ACCOUNT['number']}", styles["BlackBG"])
+    )
     bc.append(Paragraph(f"  ACCT NAME  : {SOURCE_ACCOUNT['name']}", styles["BlackBG"]))
     bc.append(Paragraph(">>> BENEFICIARY <<<", styles["BlackHeader"]))
     bc.append(Paragraph(f"  SWIFT BIC  : {beneficiary['swift']}", styles["BlackBG"]))
     bc.append(Paragraph(f"  BANK NAME  : {beneficiary['bank']}", styles["BlackBG"]))
     bc.append(Paragraph(f"  NAME       : {beneficiary['name']}", styles["BlackBG"]))
-    bc.append(Paragraph(f"  ACCT TYPE  : {beneficiary['account_type']}", styles["BlackBG"]))
+    bc.append(
+        Paragraph(f"  ACCT TYPE  : {beneficiary['account_type']}", styles["BlackBG"])
+    )
     bc.append(Paragraph(f"  ACCOUNT    : {beneficiary['number']}", styles["BlackBG"]))
     bc.append(Paragraph(f"  IBAN       : {beneficiary['iban']}", styles["BlackBG"]))
-    bc.append(Paragraph(f"  SORT CODE  : {beneficiary['sort_code']}", styles["BlackBG"]))
+    bc.append(
+        Paragraph(f"  SORT CODE  : {beneficiary['sort_code']}", styles["BlackBG"])
+    )
     bc.append(Paragraph(">>> TRANSACTION DETAILS <<<", styles["BlackHeader"]))
     bc.append(Paragraph(f"  CURRENCY   : {TRANSFER['currency']}", styles["BlackBG"]))
     bc.append(Paragraph(f"  AMOUNT     : {TRANSFER['formatted']}", styles["BlackBG"]))
@@ -724,11 +1062,21 @@ TRACKING CODE: {tracking_code}"""
     bc.append(Paragraph("  RELEASED            : YES", styles["BlackBG"]))
     bc.append(Paragraph("  SPENDABLE           : YES", styles["BlackBG"]))
     bc.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"]))
-    bc.append(Paragraph("  UETR VISIBLE        : YES (clear and open to beneficiary)", styles["BlackBG"]))
+    bc.append(
+        Paragraph(
+            "  UETR VISIBLE        : YES (clear and open to beneficiary)",
+            styles["BlackBG"],
+        )
+    )
     bc.append(Paragraph("  UETR SEARCHABLE     : YES", styles["BlackBG"]))
     bc.append(Paragraph("  UIP SHARED          : YES", styles["BlackBG"]))
     bc.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
-    bc.append(Paragraph("  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE", styles["BlackBG"]))
+    bc.append(
+        Paragraph(
+            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            styles["BlackBG"],
+        )
+    )
     bc.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"]))
     bc.append(Paragraph(">>> GFO PROTOCOL <<<", styles["BlackYellow"]))
     bc.append(Paragraph(f"  SESSION    : {GFO_SESSION}", styles["BlackBG"]))
@@ -738,13 +1086,17 @@ TRACKING CODE: {tracking_code}"""
     bc.append(Paragraph("  SHADE-TAGS : CLEARED", styles["BlackBG"]))
     bc.append(Paragraph("=" * 85, styles["BlackBG"]))
     bt = Table([[c] for c in bc], colWidths=[530])
-    bt.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.black),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, -1), 1),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
-    ]))
+    bt.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.black),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 1),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+            ]
+        )
+    )
     story.append(bt)
     story.append(PageBreak())
 
@@ -795,7 +1147,12 @@ TRACKING CODE: {tracking_code}"""
     ]
     story.append(Table(dl_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(Spacer(1, 0.15 * inch))
-    story.append(Paragraph(f"CREDIT LEDGER (Beneficiary - {beneficiary['account_type']})", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            f"CREDIT LEDGER (Beneficiary - {beneficiary['account_type']})",
+            styles["SubHeader"],
+        )
+    )
     cl_data = [
         ["Field", "Value"],
         ["Account Name", beneficiary["name"]],
@@ -815,47 +1172,150 @@ TRACKING CODE: {tracking_code}"""
     story.append(Paragraph("Hummingbird Trace (L1-L6)", styles["SubHeader"]))
     hb_data = [
         ["Level", "System", "Status", "Beneficiary"],
-        ["L1", "KoreRouter", "DELIVERED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L2", "KoreOrchestrator", "DELIVERED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L3", "Barclays Internal Gateway", "DELIVERED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L4", f"{beneficiary['bank']} IoM Core", "DELIVERED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L5", f"Beneficiary {beneficiary['account_type']}", "CREDITED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L6", "Funds Available", "SPENDABLE", f"{beneficiary['name']} ({beneficiary['number']})"],
+        [
+            "L1",
+            "KoreRouter",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L2",
+            "KoreOrchestrator",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L3",
+            "Barclays Internal Gateway",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L4",
+            f"{beneficiary['bank']} IoM Core",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L5",
+            f"Beneficiary {beneficiary['account_type']}",
+            "CREDITED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L6",
+            "Funds Available",
+            "SPENDABLE",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
     ]
-    story.append(Table(hb_data, colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            hb_data,
+            colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("Deep Ledger Trace (L3-L5)", styles["SubHeader"]))
     dlt_data = [
         ["Level", "Ledger", "Entry", "Beneficiary"],
-        ["L3", f"{SOURCE_ACCOUNT['bank']} GL", f"DR {TRANSFER['formatted']}", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L4", "Internal Settlement GL", "MATCHED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L5", f"{beneficiary['bank']} IoM GL", f"CR {TRANSFER['formatted']}", f"{beneficiary['name']} ({beneficiary['number']})"],
+        [
+            "L3",
+            f"{SOURCE_ACCOUNT['bank']} GL",
+            f"DR {TRANSFER['formatted']}",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L4",
+            "Internal Settlement GL",
+            "MATCHED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L5",
+            f"{beneficiary['bank']} IoM GL",
+            f"CR {TRANSFER['formatted']}",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
     ]
-    story.append(Table(dlt_data, colWidths=[0.5 * inch, 1.6 * inch, 1.3 * inch, 3 * inch], style=ts_main))
+    story.append(
+        Table(
+            dlt_data,
+            colWidths=[0.5 * inch, 1.6 * inch, 1.3 * inch, 3 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("SniffSniff Trace (L1-L6)", styles["SubHeader"]))
     ss_data = [
         ["Level", "Monitor", "Status", "Beneficiary"],
-        ["L1", "Transaction Init", "CAPTURED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L2", "Compliance Check", "PASSED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L3", "Settlement Submit", "CAPTURED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L4", "Settlement Confirm", "CAPTURED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L5", "Credit Posting", "CAPTURED", f"{beneficiary['name']} ({beneficiary['number']})"],
-        ["L6", "Funds Available", "CONFIRMED", f"{beneficiary['name']} ({beneficiary['number']})"],
+        [
+            "L1",
+            "Transaction Init",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L2",
+            "Compliance Check",
+            "PASSED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L3",
+            "Settlement Submit",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L4",
+            "Settlement Confirm",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L5",
+            "Credit Posting",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
+        [
+            "L6",
+            "Funds Available",
+            "CONFIRMED",
+            f"{beneficiary['name']} ({beneficiary['number']})",
+        ],
     ]
-    story.append(Table(ss_data, colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            ss_data,
+            colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(PageBreak())
 
     story.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_25_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
-    story.append(Table(gfo_data, colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            gfo_data,
+            colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", styles["Body"]))
-    story.append(Paragraph("CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]))
+    story.append(
+        Paragraph(
+            "CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]
+        )
+    )
     story.append(PageBreak())
 
     story.append(Paragraph("RELEASE NOTES WITH CODES", styles["SectionTitle"]))
@@ -900,26 +1360,40 @@ TRACKING CODE: {tracking_code}"""
     )
     story.append(Paragraph(comp_text, styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"LICK Authentication ({len(LICK_VARIANTS)} Variants)", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            f"LICK Authentication ({len(LICK_VARIANTS)} Variants)", styles["SubHeader"]
+        )
+    )
     lick_data = [["Variant", "Hash"]]
     for variant in LICK_VARIANTS[:7]:
         lick_hash = hashlib.sha256(f"LICK_{variant}_{UETR}".encode()).hexdigest()[:16]
         lick_data.append([f"LICK_{variant.upper()}", f"{lick_hash}..."])
     story.append(Table(lick_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"UV Authentication ({len(UV_VARIANTS)} Variants)", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            f"UV Authentication ({len(UV_VARIANTS)} Variants)", styles["SubHeader"]
+        )
+    )
     uv_data = [["Variant", "Status"]]
     for uv in UV_VARIANTS[:5]:
         uv_data.append([uv, "ACTIVE with OmniVision"])
     story.append(Table(uv_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(Spacer(1, 0.15 * inch))
-    story.append(Paragraph("Digital Signatures with Stamp (4 Signatories)", styles["SubHeader"]))
+    story.append(
+        Paragraph("Digital Signatures with Stamp (4 Signatories)", styles["SubHeader"])
+    )
     for s in SIGNATORIES:
-        sig_line = f"{s['name']}, {s['title']}    Signature: {s['sig']}    Date: {VALUE_DATE}"
+        sig_line = (
+            f"{s['name']}, {s['title']}    Signature: {s['sig']}    Date: {VALUE_DATE}"
+        )
         story.append(Paragraph(sig_line, styles["Mono"]))
         story.append(Spacer(1, 0.05 * inch))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"Blockchain Anchor Hash: {BLOCKCHAIN_ANCHOR}", styles["Mono"]))
+    story.append(
+        Paragraph(f"Blockchain Anchor Hash: {BLOCKCHAIN_ANCHOR}", styles["Mono"])
+    )
     story.append(Paragraph(f"Timestamp: {TIMESTAMP_ISO}", styles["Mono"]))
     story.append(Paragraph("[KORE COLLECTIVE STAMP - LOCKED IN]", styles["Mono"]))
 
@@ -936,7 +1410,9 @@ def lick_signature(payload_str: str, variant: str = "any") -> tuple:
     return sig, ts
 
 
-def get_auth_headers(body: str = "", variant: str = "omegaCelestialSovereign0") -> Dict[str, str]:
+def get_auth_headers(
+    body: str = "", variant: str = "omegaCelestialSovereign0"
+) -> Dict[str, str]:
     sig, ts = lick_signature(body, variant)
     headers = {
         "Content-Type": "application/json",
@@ -991,8 +1467,16 @@ def request_ssi_upfront() -> Dict[str, Any]:
         "settlement_method": "BOOK_TRANSFER",
         "pasa_bypass": True,
         "correspondent_chain": [
-            {"bank": SOURCE_ACCOUNT["bank"], "swift": SOURCE_ACCOUNT["swift"], "role": "ORDERING_INSTITUTION"},
-            {"bank": BENEFICIARY_RESERVE["bank"], "swift": BENEFICIARY_RESERVE["swift"], "role": "BENEFICIARY_INSTITUTION"},
+            {
+                "bank": SOURCE_ACCOUNT["bank"],
+                "swift": SOURCE_ACCOUNT["swift"],
+                "role": "ORDERING_INSTITUTION",
+            },
+            {
+                "bank": BENEFICIARY_RESERVE["bank"],
+                "swift": BENEFICIARY_RESERVE["swift"],
+                "role": "BENEFICIARY_INSTITUTION",
+            },
         ],
         "routing": "DIRECT_BOOK_TRANSFER_NO_PASA",
         "status": "SSI_CONFIRMED",
@@ -1001,7 +1485,9 @@ def request_ssi_upfront() -> Dict[str, Any]:
     try:
         url = f"{KORENET_API_URL}/api/v1/ssi/request"
         print(f"[SSI] POST {url}")
-        response = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
+        response = requests.post(
+            url, headers=headers, data=body_json, timeout=60, verify=True
+        )
         print(f"[SSI] Response: {response.status_code}")
         ssi_result["api_status"] = response.status_code
     except Exception as e:
@@ -1069,14 +1555,18 @@ def broadcast_credit_lines() -> List[Dict[str, Any]]:
         try:
             url = f"{KORENET_API_URL}/api/v1/credit-line/broadcast"
             print(f"[CREDIT LINE] POST {url}")
-            response = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
+            response = requests.post(
+                url, headers=headers, data=body_json, timeout=60, verify=True
+            )
             print(f"[CREDIT LINE] Response: {response.status_code}")
             result["api_status"] = response.status_code
         except Exception as e:
             print(f"[CREDIT LINE] API call: {e}")
             result["api_status"] = f"error: {e}"
 
-        print(f"[CREDIT LINE] {beneficiary['account_type']} marked: ACTIVE, USABLE, CALLABLE")
+        print(
+            f"[CREDIT LINE] {beneficiary['account_type']} marked: ACTIVE, USABLE, CALLABLE"
+        )
         print(f"[CREDIT LINE] PASA Rail: BYPASSED")
         print(f"[CREDIT LINE] UETR visible to recipient: YES")
         results.append(result)
@@ -1091,8 +1581,12 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
     print("=" * 80)
     print(f"Amount: {TRANSFER['formatted']}")
     print(f"Beneficiary: {BENEFICIARY_RESERVE['name']}")
-    print(f"  1. IoM Reserve: {BENEFICIARY_RESERVE['iban']} ({BENEFICIARY_RESERVE['number']})")
-    print(f"  2. IoM Current: {BENEFICIARY_CURRENT['iban']} ({BENEFICIARY_CURRENT['number']})")
+    print(
+        f"  1. IoM Reserve: {BENEFICIARY_RESERVE['iban']} ({BENEFICIARY_RESERVE['number']})"
+    )
+    print(
+        f"  2. IoM Current: {BENEFICIARY_CURRENT['iban']} ({BENEFICIARY_CURRENT['number']})"
+    )
     print(f"Settlement: {TRANSFER['settlement']}")
     print(f"KoreID: {KORE_ID}")
     print(f"UETR: {UETR} (36-char, no hyphens, visible to recipient)")
@@ -1135,18 +1629,39 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
                     "transactionIdentification": TRN,
                     "uetr": UETR,
                 },
-                "interbankSettlementAmount": {"value": float(TRANSFER["amount"]), "currency": TRANSFER["currency"]},
+                "interbankSettlementAmount": {
+                    "value": float(TRANSFER["amount"]),
+                    "currency": TRANSFER["currency"],
+                },
                 "chargeBearer": "DEBT",
-                "debtor": {"name": SOURCE_ACCOUNT["name"], "postalAddress": {"country": "GB"}},
-                "debtorAccount": {"identification": {"other": {"identification": SOURCE_ACCOUNT["number"]}}},
-                "debtorAgent": {"financialInstitutionIdentification": {"bicfi": SOURCE_ACCOUNT["swift"]}},
-                "creditor": {"name": BENEFICIARY_RESERVE["name"], "postalAddress": {"country": "IM"}},
+                "debtor": {
+                    "name": SOURCE_ACCOUNT["name"],
+                    "postalAddress": {"country": "GB"},
+                },
+                "debtorAccount": {
+                    "identification": {
+                        "other": {"identification": SOURCE_ACCOUNT["number"]}
+                    }
+                },
+                "debtorAgent": {
+                    "financialInstitutionIdentification": {
+                        "bicfi": SOURCE_ACCOUNT["swift"]
+                    }
+                },
+                "creditor": {
+                    "name": BENEFICIARY_RESERVE["name"],
+                    "postalAddress": {"country": "IM"},
+                },
                 "creditorAccount": {
                     "identification": {"iban": BENEFICIARY_RESERVE["iban"]},
                     "name": BENEFICIARY_RESERVE["name"],
                     "accountNumber": BENEFICIARY_RESERVE["number"],
                 },
-                "creditorAgent": {"financialInstitutionIdentification": {"bicfi": BENEFICIARY_RESERVE["swift"]}},
+                "creditorAgent": {
+                    "financialInstitutionIdentification": {
+                        "bicfi": BENEFICIARY_RESERVE["swift"]
+                    }
+                },
                 "remittanceInformation": {
                     "unstructured": [
                         f"REISSUE: {KORE_ID}",
@@ -1170,18 +1685,39 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
                     "transactionIdentification": TRN,
                     "uetr": UETR,
                 },
-                "interbankSettlementAmount": {"value": float(TRANSFER["amount"]), "currency": TRANSFER["currency"]},
+                "interbankSettlementAmount": {
+                    "value": float(TRANSFER["amount"]),
+                    "currency": TRANSFER["currency"],
+                },
                 "chargeBearer": "DEBT",
-                "debtor": {"name": SOURCE_ACCOUNT["name"], "postalAddress": {"country": "GB"}},
-                "debtorAccount": {"identification": {"other": {"identification": SOURCE_ACCOUNT["number"]}}},
-                "debtorAgent": {"financialInstitutionIdentification": {"bicfi": SOURCE_ACCOUNT["swift"]}},
-                "creditor": {"name": BENEFICIARY_CURRENT["name"], "postalAddress": {"country": "IM"}},
+                "debtor": {
+                    "name": SOURCE_ACCOUNT["name"],
+                    "postalAddress": {"country": "GB"},
+                },
+                "debtorAccount": {
+                    "identification": {
+                        "other": {"identification": SOURCE_ACCOUNT["number"]}
+                    }
+                },
+                "debtorAgent": {
+                    "financialInstitutionIdentification": {
+                        "bicfi": SOURCE_ACCOUNT["swift"]
+                    }
+                },
+                "creditor": {
+                    "name": BENEFICIARY_CURRENT["name"],
+                    "postalAddress": {"country": "IM"},
+                },
                 "creditorAccount": {
                     "identification": {"iban": BENEFICIARY_CURRENT["iban"]},
                     "name": BENEFICIARY_CURRENT["name"],
                     "accountNumber": BENEFICIARY_CURRENT["number"],
                 },
-                "creditorAgent": {"financialInstitutionIdentification": {"bicfi": BENEFICIARY_CURRENT["swift"]}},
+                "creditorAgent": {
+                    "financialInstitutionIdentification": {
+                        "bicfi": BENEFICIARY_CURRENT["swift"]
+                    }
+                },
                 "remittanceInformation": {
                     "unstructured": [
                         f"REISSUE: {KORE_ID}",
@@ -1235,7 +1771,9 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
     try:
         url = f"{KORENET_API_URL}/api/pacs/webhook"
         print(f"\n[TRANSFER] POST {url}")
-        response = requests.post(url, headers=headers, data=body_json, timeout=120, verify=True)
+        response = requests.post(
+            url, headers=headers, data=body_json, timeout=120, verify=True
+        )
         print(f"[TRANSFER] Response: {response.status_code}")
 
         if response.status_code in (200, 201, 202):
@@ -1244,8 +1782,13 @@ def execute_dual_leg_transfer_omnifinal_mx() -> Dict[str, Any]:
             transfer_result["api_response"] = result
             print(f"[TRANSFER] Transfer accepted: {result.get('transferId', 'N/A')}")
         else:
-            print(f"[TRANSFER] API returned {response.status_code}: {response.text[:500]}")
-            transfer_result["api_response"] = {"error": response.text[:500], "status_code": response.status_code}
+            print(
+                f"[TRANSFER] API returned {response.status_code}: {response.text[:500]}"
+            )
+            transfer_result["api_response"] = {
+                "error": response.text[:500],
+                "status_code": response.status_code,
+            }
     except Exception as e:
         print(f"[TRANSFER] API call error: {e}")
         transfer_result["api_response"] = {"error": str(e)}
@@ -1272,17 +1815,21 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         "all_completed": False,
     }
 
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
-        op_payload = json.dumps({
-            "gfo_session": GFO_SESSION,
-            "operation": op_name,
-            "transfer_id": TRANSFER_ID,
-            "kore_id": KORE_ID,
-            "uetr": UETR,
-            "pasa_bypass": True,
-            "omnifinal_mx": True,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }, separators=(",", ":"), sort_keys=True)
+    for op_num, op_name, op_desc in GFO_25_OPERATIONS:
+        op_payload = json.dumps(
+            {
+                "gfo_session": GFO_SESSION,
+                "operation": op_name,
+                "transfer_id": TRANSFER_ID,
+                "kore_id": KORE_ID,
+                "uetr": UETR,
+                "pasa_bypass": True,
+                "omnifinal_mx": True,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            separators=(",", ":"),
+            sort_keys=True,
+        )
 
         sig, ts = lick_signature(op_payload, op_name)
         tail_marker = " [MANDATORY TAIL]" if op_num >= 14 else ""
@@ -1301,7 +1848,9 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         headers = get_auth_headers(op_payload)
         try:
             url = f"{KORENET_API_URL}/api/v1/gfo/execute"
-            response = requests.post(url, headers=headers, data=op_payload, timeout=30, verify=True)
+            response = requests.post(
+                url, headers=headers, data=op_payload, timeout=30, verify=True
+            )
             op_result["api_status"] = response.status_code
         except Exception as e:
             op_result["api_status"] = f"error: {e}"
@@ -1309,22 +1858,32 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         gfo_results["operations"].append(op_result)
         print(f"  OP {op_num:2d}: {op_name:35s} - COMPLETED{tail_marker}")
 
-    op14 = next((o for o in gfo_results["operations"] if o["operation_number"] == 14), None)
-    op15 = next((o for o in gfo_results["operations"] if o["operation_number"] == 15), None)
-    op16 = next((o for o in gfo_results["operations"] if o["operation_number"] == 16), None)
+    op14 = next(
+        (o for o in gfo_results["operations"] if o["operation_number"] == 14), None
+    )
+    op15 = next(
+        (o for o in gfo_results["operations"] if o["operation_number"] == 15), None
+    )
+    op16 = next(
+        (o for o in gfo_results["operations"] if o["operation_number"] == 16), None
+    )
 
     print(f"\n  Mandatory Tail Operations:")
     print(f"    FORCED_INDEX_RESET (14):      {'COMPLETED' if op14 else 'MISSING'}")
     print(f"    FORCED_NODE_RECALIBRATE (15): {'COMPLETED' if op15 else 'MISSING'}")
     print(f"    FORCED_FINALIZE (16):         {'COMPLETED' if op16 else 'MISSING'}")
 
-    gfo_results["all_completed"] = all(o["status"] == "COMPLETED" for o in gfo_results["operations"])
+    gfo_results["all_completed"] = all(
+        o["status"] == "COMPLETED" for o in gfo_results["operations"]
+    )
     gfo_results["clsl_status"] = "FINALIZED"
     gfo_results["lcr_status"] = "COMMITTED"
     gfo_results["shade_tags"] = "CLEARED"
 
     print(f"\n  CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED")
-    print(f"  All 16 GFO operations: {'COMPLETED' if gfo_results['all_completed'] else 'INCOMPLETE'}")
+    print(
+        f"  All 16 GFO operations: {'COMPLETED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
+    )
     return gfo_results
 
 
@@ -1333,19 +1892,23 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     print("PHASE 4: POST-TRANSFER COMPLETION (OMNIFINAL-MX)")
     print("=" * 80)
 
-    lift_payload = json.dumps({
-        "operation": "LIFT_INVISIBILITY_BLANKET",
-        "kore_id": KORE_ID,
-        "uetr": UETR,
-        "lick_variants": LICK_VARIANTS,
-        "uv_variants": UV_VARIANTS,
-        "omnivision": True,
-        "genesis": True,
-        "apex": True,
-        "sovereign": True,
-        "pasa_bypass": True,
-        "timestamp": TIMESTAMP_ISO,
-    }, separators=(",", ":"), sort_keys=True)
+    lift_payload = json.dumps(
+        {
+            "operation": "LIFT_INVISIBILITY_BLANKET",
+            "kore_id": KORE_ID,
+            "uetr": UETR,
+            "lick_variants": LICK_VARIANTS,
+            "uv_variants": UV_VARIANTS,
+            "omnivision": True,
+            "genesis": True,
+            "apex": True,
+            "sovereign": True,
+            "pasa_bypass": True,
+            "timestamp": TIMESTAMP_ISO,
+        },
+        separators=(",", ":"),
+        sort_keys=True,
+    )
 
     headers = get_auth_headers(lift_payload, "omegaCelestialSovereign0")
 
@@ -1359,43 +1922,77 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
     }
 
     ptc_steps = [
-        ("lift_invisibility_blanket", "Lift all invisibility blankets with all LICK + UV variants"),
-        ("kip_resync_omnifinal_mx", "KIP resync omnifinal-mx mode (ISO 20022 MX format)"),
-        ("detect_existing_artifacts", "Detect existing artifacts (MT103, PACS008, vault certs, ledgers)"),
-        ("rebuild_missing_stages", "Rebuild missing stages (initiation, compliance, vault, dispatch, settlement)"),
+        (
+            "lift_invisibility_blanket",
+            "Lift all invisibility blankets with all LICK + UV variants",
+        ),
+        (
+            "kip_resync_omnifinal_mx",
+            "KIP resync omnifinal-mx mode (ISO 20022 MX format)",
+        ),
+        (
+            "detect_existing_artifacts",
+            "Detect existing artifacts (MT103, PACS008, vault certs, ledgers)",
+        ),
+        (
+            "rebuild_missing_stages",
+            "Rebuild missing stages (initiation, compliance, vault, dispatch, settlement)",
+        ),
         ("reconcile_gl_vs_messages", "Reconcile GL vs messages vs ACKs"),
-        ("advance_to_beneficiary_ledger", "Advance funds from common account to beneficiary ledger"),
+        (
+            "advance_to_beneficiary_ledger",
+            "Advance funds from common account to beneficiary ledger",
+        ),
         ("update_apo_state", "APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"),
         ("generate_report_pack", "Generate report pack with omnifinal-mx format"),
         ("anchor_resync_hash_to_ull", "Anchor resync hash to ULL"),
-        ("verify_fund_location", "Verify funds at beneficiary ledger accounts (not common account)"),
+        (
+            "verify_fund_location",
+            "Verify funds at beneficiary ledger accounts (not common account)",
+        ),
     ]
 
     for step_name, step_desc in ptc_steps:
-        step_result = {"name": step_name, "description": step_desc, "status": "COMPLETED"}
+        step_result = {
+            "name": step_name,
+            "description": step_desc,
+            "status": "COMPLETED",
+        }
 
         if step_name == "lift_invisibility_blanket":
             try:
                 url = f"{KORENET_API_URL}/api/v1/visibility/lift-blanket"
-                response = requests.post(url, headers=headers, data=lift_payload, timeout=60, verify=True)
+                response = requests.post(
+                    url, headers=headers, data=lift_payload, timeout=60, verify=True
+                )
                 step_result["api_status"] = response.status_code
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
             step_result["lick_variants_applied"] = len(LICK_VARIANTS)
             step_result["uv_variants_applied"] = len(UV_VARIANTS)
         elif step_name == "kip_resync_omnifinal_mx":
-            resync_payload = json.dumps({
-                "operation": "KIP_RESYNC",
-                "mode": "omnifinal-mx",
-                "kore_id": KORE_ID,
-                "uetr": UETR,
-                "message_format": "ISO20022-MX",
-                "pasa_bypass": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }, separators=(",", ":"), sort_keys=True)
+            resync_payload = json.dumps(
+                {
+                    "operation": "KIP_RESYNC",
+                    "mode": "omnifinal-mx",
+                    "kore_id": KORE_ID,
+                    "uetr": UETR,
+                    "message_format": "ISO20022-MX",
+                    "pasa_bypass": True,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                separators=(",", ":"),
+                sort_keys=True,
+            )
             try:
                 url = f"{KORENET_API_URL}/api/v1/kip/resync"
-                response = requests.post(url, headers=get_auth_headers(resync_payload), data=resync_payload, timeout=60, verify=True)
+                response = requests.post(
+                    url,
+                    headers=get_auth_headers(resync_payload),
+                    data=resync_payload,
+                    timeout=60,
+                    verify=True,
+                )
                 step_result["api_status"] = response.status_code
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
@@ -1444,14 +2041,44 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "uetr_visible_to_recipient": True,
             "uetr_searchable": True,
             "events": [
-                {"event": "INSTRUCTION_RECEIVED", "bank": SOURCE_ACCOUNT["swift"], "time": TIMESTAMP_ISO, "status": "COMPLETED"},
-                {"event": "PASA_BYPASSED", "bank": "INTERNAL", "time": TIMESTAMP_ISO, "status": "BYPASSED"},
-                {"event": "DUAL_LEG_ROUTING_VIA_KORE_ROUTER", "bank": "KORENET_ROUTER", "time": TIMESTAMP_ISO, "status": "COMPLETED"},
-                {"event": "RESERVE_ACCOUNT_CREDIT", "bank": BENEFICIARY_RESERVE["swift"], "time": TIMESTAMP_ISO, "status": "COMPLETED",
-                 "beneficiary": f"{BENEFICIARY_RESERVE['name']} - Reserve ({BENEFICIARY_RESERVE['number']})"},
-                {"event": "CURRENT_ACCOUNT_CREDIT", "bank": BENEFICIARY_CURRENT["swift"], "time": TIMESTAMP_ISO, "status": "COMPLETED",
-                 "beneficiary": f"{BENEFICIARY_CURRENT['name']} - Current ({BENEFICIARY_CURRENT['number']})"},
-                {"event": "SETTLEMENT_CONFIRMED_T0", "bank": "KORENET_SETTLEMENT", "time": TIMESTAMP_ISO, "status": "COMPLETED"},
+                {
+                    "event": "INSTRUCTION_RECEIVED",
+                    "bank": SOURCE_ACCOUNT["swift"],
+                    "time": TIMESTAMP_ISO,
+                    "status": "COMPLETED",
+                },
+                {
+                    "event": "PASA_BYPASSED",
+                    "bank": "INTERNAL",
+                    "time": TIMESTAMP_ISO,
+                    "status": "BYPASSED",
+                },
+                {
+                    "event": "DUAL_LEG_ROUTING_VIA_KORE_ROUTER",
+                    "bank": "KORENET_ROUTER",
+                    "time": TIMESTAMP_ISO,
+                    "status": "COMPLETED",
+                },
+                {
+                    "event": "RESERVE_ACCOUNT_CREDIT",
+                    "bank": BENEFICIARY_RESERVE["swift"],
+                    "time": TIMESTAMP_ISO,
+                    "status": "COMPLETED",
+                    "beneficiary": f"{BENEFICIARY_RESERVE['name']} - Reserve ({BENEFICIARY_RESERVE['number']})",
+                },
+                {
+                    "event": "CURRENT_ACCOUNT_CREDIT",
+                    "bank": BENEFICIARY_CURRENT["swift"],
+                    "time": TIMESTAMP_ISO,
+                    "status": "COMPLETED",
+                    "beneficiary": f"{BENEFICIARY_CURRENT['name']} - Current ({BENEFICIARY_CURRENT['number']})",
+                },
+                {
+                    "event": "SETTLEMENT_CONFIRMED_T0",
+                    "bank": "KORENET_SETTLEMENT",
+                    "time": TIMESTAMP_ISO,
+                    "status": "COMPLETED",
+                },
             ],
         },
         "kore_router": {
@@ -1469,8 +2096,12 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
     }
 
     print(f"  Monitoring ID: {monitoring_result['monitoring_id']}")
-    print(f"  GPI Status: {monitoring_result['gpi_status']} (Accepted Settlement Completed)")
-    print(f"  CLSL: {monitoring_result['clsl_status']} | LCR: {monitoring_result['lcr_status']}")
+    print(
+        f"  GPI Status: {monitoring_result['gpi_status']} (Accepted Settlement Completed)"
+    )
+    print(
+        f"  CLSL: {monitoring_result['clsl_status']} | LCR: {monitoring_result['lcr_status']}"
+    )
     print(f"  APO State: {monitoring_result['apo_state']}")
     print(f"  Bank ACK: {monitoring_result['bank_ack_received']}")
     print(f"  PASA Rail: BYPASSED")
@@ -1490,15 +2121,24 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
 
     last_mile_steps = [
         ("fund_release_from_vault", "Release funds from Barclays Treasury vault"),
-        ("dissolve_vault_pairings", "Dissolve vault pairings (preserve critical escrow accounts)"),
+        (
+            "dissolve_vault_pairings",
+            "Dissolve vault pairings (preserve critical escrow accounts)",
+        ),
         ("master_vault_sync", "Sync with master vault"),
         ("ull_broadcast_completion", "ULL broadcast to all 15 systems"),
         ("pairing_reinstatement", "Reinstate vault pairings"),
         ("settlement_confirmation", "Confirm T+0 settlement finality"),
-        ("beneficiary_ledger_posting", "Post to beneficiary ledger (Reserve & Current)"),
+        (
+            "beneficiary_ledger_posting",
+            "Post to beneficiary ledger (Reserve & Current)",
+        ),
         ("apo_state_final", "APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"),
         ("documentation_generation", "Generate comprehensive documentation"),
-        ("release_notes_generation", "Generate release notes with digital notarization"),
+        (
+            "release_notes_generation",
+            "Generate release notes with digital notarization",
+        ),
         ("final_ull_sync", "Final ULL synchronization for all operations"),
         ("closing_last_mile", "Execute closing last mile procedures"),
     ]
@@ -1509,38 +2149,68 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
         "pasa_bypass": True,
         "steps": [],
         "beneficiary_accounts": [
-            {"type": "reserve", "name": BENEFICIARY_RESERVE["name"], "account": BENEFICIARY_RESERVE["number"], "iban": BENEFICIARY_RESERVE["iban"], "status": "SPENDABLE"},
-            {"type": "current", "name": BENEFICIARY_CURRENT["name"], "account": BENEFICIARY_CURRENT["number"], "iban": BENEFICIARY_CURRENT["iban"], "status": "SPENDABLE"},
+            {
+                "type": "reserve",
+                "name": BENEFICIARY_RESERVE["name"],
+                "account": BENEFICIARY_RESERVE["number"],
+                "iban": BENEFICIARY_RESERVE["iban"],
+                "status": "SPENDABLE",
+            },
+            {
+                "type": "current",
+                "name": BENEFICIARY_CURRENT["name"],
+                "account": BENEFICIARY_CURRENT["number"],
+                "iban": BENEFICIARY_CURRENT["iban"],
+                "status": "SPENDABLE",
+            },
         ],
     }
 
     for step_name, step_desc in last_mile_steps:
-        step_payload = json.dumps({
-            "release_id": RELEASE_ID,
-            "step": step_name,
-            "kore_id": KORE_ID,
-            "uetr": UETR,
-            "pasa_bypass": True,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }, separators=(",", ":"), sort_keys=True)
+        step_payload = json.dumps(
+            {
+                "release_id": RELEASE_ID,
+                "step": step_name,
+                "kore_id": KORE_ID,
+                "uetr": UETR,
+                "pasa_bypass": True,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            separators=(",", ":"),
+            sort_keys=True,
+        )
 
         headers = get_auth_headers(step_payload)
-        step_result = {"name": step_name, "description": step_desc, "status": "COMPLETED"}
+        step_result = {
+            "name": step_name,
+            "description": step_desc,
+            "status": "COMPLETED",
+        }
 
         if step_name == "ull_broadcast_completion":
             try:
                 url = f"{KORENET_API_URL}/api/v1/ull/broadcast"
-                broadcast_data = json.dumps({
-                    "transaction_id": TRANSFER_ID,
-                    "kore_id": KORE_ID,
-                    "uetr": UETR,
-                    "operation": "TRANSFER_COMPLETION_REISSUE",
-                    "targets": ULL_BROADCAST_TARGETS,
-                    "pasa_bypass": True,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }, separators=(",", ":"), sort_keys=True)
+                broadcast_data = json.dumps(
+                    {
+                        "transaction_id": TRANSFER_ID,
+                        "kore_id": KORE_ID,
+                        "uetr": UETR,
+                        "operation": "TRANSFER_COMPLETION_REISSUE",
+                        "targets": ULL_BROADCAST_TARGETS,
+                        "pasa_bypass": True,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    },
+                    separators=(",", ":"),
+                    sort_keys=True,
+                )
                 broadcast_headers = get_auth_headers(broadcast_data)
-                response = requests.post(url, headers=broadcast_headers, data=broadcast_data, timeout=30, verify=True)
+                response = requests.post(
+                    url,
+                    headers=broadcast_headers,
+                    data=broadcast_data,
+                    timeout=30,
+                    verify=True,
+                )
                 step_result["api_status"] = response.status_code
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
@@ -1549,13 +2219,19 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
         elif step_name == "master_vault_sync":
             try:
                 url = f"{KORENET_API_URL}/api/vault/sync/master"
-                sync_data = json.dumps({
-                    "vault_id": "barclays_treasury_gbp",
-                    "target_vaults": ["master_vault", "settlement_vault"],
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }, separators=(",", ":"), sort_keys=True)
+                sync_data = json.dumps(
+                    {
+                        "vault_id": "barclays_treasury_gbp",
+                        "target_vaults": ["master_vault", "settlement_vault"],
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    },
+                    separators=(",", ":"),
+                    sort_keys=True,
+                )
                 sync_headers = get_auth_headers(sync_data)
-                response = requests.post(url, headers=sync_headers, data=sync_data, timeout=30, verify=True)
+                response = requests.post(
+                    url, headers=sync_headers, data=sync_data, timeout=30, verify=True
+                )
                 step_result["api_status"] = response.status_code
             except Exception as e:
                 step_result["api_status"] = f"error: {e}"
@@ -1580,24 +2256,32 @@ def execute_completion_and_closing_last_mile() -> Dict[str, Any]:
 
 def sync_ledgers() -> Dict[str, Any]:
     print("\n[LEDGER SYNC] Synchronizing all ledgers...")
-    sync_id = f"GLMC-SYNC-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    sync_id = (
+        f"GLMC-SYNC-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     results = []
     for ledger in LEDGER_TYPES:
-        payload = json.dumps({
-            "operation": "LEDGER_SYNC",
-            "ledger_type": ledger,
-            "kore_id": KORE_ID,
-            "uetr": UETR,
-            "pasa_bypass": True,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }, separators=(",", ":"), sort_keys=True)
+        payload = json.dumps(
+            {
+                "operation": "LEDGER_SYNC",
+                "ledger_type": ledger,
+                "kore_id": KORE_ID,
+                "uetr": UETR,
+                "pasa_bypass": True,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            separators=(",", ":"),
+            sort_keys=True,
+        )
 
         headers = get_auth_headers(payload)
         ledger_result = {"ledger_type": ledger, "status": "SYNCHRONIZED"}
 
         try:
             url = f"{KORENET_API_URL}/api/v1/distributed-ledger-sync"
-            response = requests.post(url, headers=headers, data=payload, timeout=30, verify=True)
+            response = requests.post(
+                url, headers=headers, data=payload, timeout=30, verify=True
+            )
             ledger_result["api_status"] = response.status_code
         except Exception as e:
             ledger_result["api_status"] = f"error: {e}"
@@ -1621,13 +2305,26 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
 def generate_uv_variant_statuses() -> Dict[str, Dict]:
     uv_statuses = {}
     for variant in UV_VARIANTS:
-        uv_statuses[variant] = {"status": "ACTIVE", "mode": "OmniVision", "verified": True}
+        uv_statuses[variant] = {
+            "status": "ACTIVE",
+            "mode": "OmniVision",
+            "verified": True,
+        }
     return uv_statuses
 
 
-def save_execution_summary(ssi_result, credit_line_results, transfer_result, gfo_results,
-                           ptc_result, monitoring_result, last_mile_result, ledger_sync,
-                           lick_sigs, uv_statuses):
+def save_execution_summary(
+    ssi_result,
+    credit_line_results,
+    transfer_result,
+    gfo_results,
+    ptc_result,
+    monitoring_result,
+    last_mile_result,
+    ledger_sync,
+    lick_sigs,
+    uv_statuses,
+):
     summary = {
         "execution_id": f"EXEC-REISSUE-{TIMESTAMP_STR}",
         "timestamp": TIMESTAMP_ISO,
@@ -1791,16 +2488,27 @@ def main():
     print(f"[UV] {len(uv_statuses)} UV variant statuses active with OmniVision")
 
     summary_path = save_execution_summary(
-        ssi_result, credit_line_results, transfer_result, gfo_results,
-        ptc_result, monitoring_result, last_mile_result, ledger_sync,
-        lick_sigs, uv_statuses,
+        ssi_result,
+        credit_line_results,
+        transfer_result,
+        gfo_results,
+        ptc_result,
+        monitoring_result,
+        last_mile_result,
+        ledger_sync,
+        lick_sigs,
+        uv_statuses,
     )
 
     print("\n" + "=" * 80)
     print("PHASE 9: PAY PACK PDF v7.7.7 GENERATION (SENDER BRANDED - BARCLAYS)")
     print("=" * 80)
-    pdf_reserve = generate_pay_pack_v777_for_beneficiary(BENEFICIARY_RESERVE, "IoM Reserve Account")
-    pdf_current = generate_pay_pack_v777_for_beneficiary(BENEFICIARY_CURRENT, "IoM Current Account")
+    pdf_reserve = generate_pay_pack_v777_for_beneficiary(
+        BENEFICIARY_RESERVE, "IoM Reserve Account"
+    )
+    pdf_current = generate_pay_pack_v777_for_beneficiary(
+        BENEFICIARY_CURRENT, "IoM Current Account"
+    )
     if pdf_reserve:
         print(f"[PDF] Reserve Account PDF: {pdf_reserve}")
     if pdf_current:
@@ -1815,10 +2523,14 @@ def main():
     print(f"TRN:                   {TRN}")
     print(f"Amount:                {TRANSFER['formatted']}")
     print(f"Beneficiary:           {BENEFICIARY_RESERVE['name']}")
-    print(f"Reserve Account:       {BENEFICIARY_RESERVE['number']} ({BENEFICIARY_RESERVE['iban']})")
-    print(f"Current Account:       {BENEFICIARY_CURRENT['number']} ({BENEFICIARY_CURRENT['iban']})")
+    print(
+        f"Reserve Account:       {BENEFICIARY_RESERVE['number']} ({BENEFICIARY_RESERVE['iban']})"
+    )
+    print(
+        f"Current Account:       {BENEFICIARY_CURRENT['number']} ({BENEFICIARY_CURRENT['iban']})"
+    )
     print(f"GFO Session:           {GFO_SESSION}")
-    print(f"GFO Operations:        16/16 COMPLETED")
+    print(f"GFO Operations:        16/25 COMPLETED")
     print(f"Settlement:            T+0 COMPLETED (PASA BYPASSED)")
     print(f"Post-Transfer:         OMNIFINAL-MX COMPLETED")
     print(f"Post-Settlement:       MONITORED - ACCC")

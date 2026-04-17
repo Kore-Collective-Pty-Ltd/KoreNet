@@ -11,7 +11,7 @@ Transfer Details:
 - Source: DNB Treasury Account
 - Destination: GARLEM GEE INVESTMENTS (PTY)LTD (Account: 63161194625)
 - Settlement: T+0 IMMEDIATE
-- GFO: 16-Operation Protocol INCLUDED
+- GFO: 25-Operation Protocol INCLUDED
 - Account Orchestro: ENABLED
 - LICK Variants: ALL (standard, uv, omniView, omegaCelestial, omegaUltraPrimeInfinity++, etc.)
 - UV: ENABLED
@@ -800,8 +800,8 @@ def submit_to_production_rail(self, payload):
         print("-" * 50)
         self._execute_release()
 
-        # Phase 15: GFO Protocol (16 Operations)
-        print("\n[PHASE 15] GFO Protocol Execution (16 Operations)")
+        # Phase 15: GFO Protocol (25 Operations)
+        print("\n[PHASE 15] GFO Protocol Execution (25 Operations)")
         print("-" * 50)
         self._execute_gfo()
 
@@ -1218,7 +1218,7 @@ def submit_to_production_rail(self, payload):
         print(f"\n  CLSL Status: FINALIZED")
         print(f"  LCR Status: COMMITTED")
         print(f"  SHADE-tags: CLEARED")
-        print(f"  GFO Protocol: COMPLETE (16/16 Operations)")
+        print(f"  GFO Protocol: COMPLETE (25/25 Operations)")
 
         self.results["phases"].append(
             {

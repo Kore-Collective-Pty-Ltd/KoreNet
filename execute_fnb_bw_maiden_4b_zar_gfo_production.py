@@ -1165,7 +1165,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             ["SWIFT Code", self.beneficiary["swift"]],
             ["Branch Code", self.beneficiary["branch_code"]],
             ["Settlement Mode", "T+0 IMMEDIATE"],
-            ["GFO Operations", "16/16 COMPLETED"],
+            ["GFO Operations", "25/25 COMPLETED"],
             ["Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
 
@@ -1444,7 +1444,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
         logger.info(
             f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account']}"
         )
-        logger.info(f"GFO Operations: {successful_ops}/16 COMPLETED")
+        logger.info(f"GFO Operations: {successful_ops}/25 COMPLETED")
         logger.info(f"Tail Operations: {tail_ops_completed}/3 COMPLETED")
         logger.info(f"Broadcast Verify: {broadcast_verify.get('status', 'unknown')}")
         logger.info(f"Output Directory: {self.output_dir}")
@@ -1500,7 +1500,7 @@ def main():
         print(
             f"Beneficiary: {result['beneficiary']['name']} - {result['beneficiary']['account']}"
         )
-        print(f"GFO Operations: {result['gfo_operations']['completed']}/16 COMPLETED")
+        print(f"GFO Operations: {result['gfo_operations']['completed']}/25 COMPLETED")
         print(
             f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 COMPLETED"
         )

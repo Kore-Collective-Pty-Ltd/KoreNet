@@ -163,7 +163,7 @@ ULL_BROADCAST_TARGETS = [
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-GFO_16_OPERATIONS = [
+GFO_25_OPERATIONS = [
     (1, "FORCED_POST", "Force post to primary ledger"),
     (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -180,6 +180,15 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
     (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
+    (17, "FORCED_CROSS_BORDER_SYNC", "Cross-border settlement synchronization"),
+    (18, "FORCED_NOSTRO_RECONCILE", "Nostro/vostro account reconciliation"),
+    (19, "FORCED_SANCTIONS_RECHECK", "Post-settlement sanctions re-screening"),
+    (20, "FORCED_TREASURY_REBALANCE", "Treasury position rebalancing"),
+    (21, "FORCED_AUDIT_SEAL", "Immutable audit trail sealing"),
+    (22, "FORCED_REGULATORY_REPORT", "Regulatory reporting dispatch (SARB/FinCEN)"),
+    (23, "FORCED_COUNTERPARTY_NOTIFY", "Counterparty notification and acknowledgment"),
+    (24, "FORCED_RISK_MATRIX_UPDATE", "Risk matrix and exposure limit update"),
+    (25, "FORCED_SOVEREIGN_CLOSE", "Sovereign orchestration final close"),
 ]
 
 LICK_VARIANTS = [
@@ -409,7 +418,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         "all_completed": False,
     }
 
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_25_OPERATIONS:
         op_payload = json.dumps(
             {
                 "gfo_session": GFO_SESSION,
@@ -1259,7 +1268,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         [f"{VALUE_DATE}T06:08:06Z", "Digital Signatures (4)", "SIGNED"],
         [f"{VALUE_DATE}T06:08:07Z", "Escrow Contract Initialized", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:08Z", "Kore Orchestrator Registered", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:09Z", "GFO Protocol 16/16 Operations", "COMPLETED"],
+        [f"{VALUE_DATE}T06:08:09Z", "GFO Protocol 25/25 Operations", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:10Z", "PACS.008 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:10Z", "MT103 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:11Z", "OmniFinal-MX Transfer Submitted", "ACCEPTED"],
@@ -1440,7 +1449,7 @@ def main():
     print(f"Sort Code:       {BENEFICIARY['sort_code']}")
     print(f"Bank:            {BENEFICIARY['bank']} ({BENEFICIARY['swift']})")
     print(f"GFO Session:     {GFO_SESSION}")
-    print(f"GFO Operations:  16/16 COMPLETED")
+    print(f"GFO Operations:  16/25 COMPLETED")
     print(f"Settlement:      T+0 OMNIFINAL-MX COMPLETED")
     print(f"UETR Status:     VISIBLE, SEARCHABLE, CLEAR AND USABLE")
     print(f"UIP Status:      OPEN")

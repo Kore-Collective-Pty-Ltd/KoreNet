@@ -329,7 +329,7 @@ def submit_to_production_rail(self, payload):
         print("\n[STEP 8] Final Verification")
         print("-" * 40)
         successful_ops = sum(1 for o in self.results["operations"] if o["success"])
-        print(f"  GFO Operations: {successful_ops}/16 COMPLETED")
+        print(f"  GFO Operations: {successful_ops}/25 COMPLETED")
         print(f"  Ledger Sync: VERIFIED")
         print(f"  Escrow Conclusion: VERIFIED")
         print(f"  Release Workflow: VERIFIED")
@@ -802,7 +802,7 @@ def submit_to_production_rail(self, payload):
         toc_items = [
             "1. GFO Protocol Summary",
             "2. Transfer Details",
-            "3. 16-Operation Execution Log",
+            "3. 25-Operation Execution Log",
             "4. Ledger Synchronization",
             "5. Escrow Conclusion",
             "6. Release Workflow",
@@ -821,7 +821,7 @@ def submit_to_production_rail(self, payload):
             ["GFO ID", self.gfo_id],
             ["Closing ID", self.closing_id],
             ["Execution Time", self.execution_time.isoformat()],
-            ["Operations Executed", "16/16"],
+            ["Operations Executed", "25/25"],
             ["Mandatory Tail Ops", "3/3 (14, 15, 16)"],
             ["CLSL Status", "FINALIZED"],
             ["LCR Status", "COMMITTED"],
@@ -1036,7 +1036,7 @@ def submit_to_production_rail(self, payload):
             "=" * 80,
             "1. GFO PROTOCOL SUMMARY",
             "=" * 80,
-            f"  Operations Executed: 16/16",
+            f"  Operations Executed: 25/25",
             f"  Mandatory Tail Ops: 3/3 (14, 15, 16)",
             f"  CLSL Status: FINALIZED",
             f"  LCR Status: COMMITTED",

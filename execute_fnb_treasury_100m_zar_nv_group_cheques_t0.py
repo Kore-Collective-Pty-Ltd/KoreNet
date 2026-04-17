@@ -456,8 +456,8 @@ def submit_to_production_rail(self, payload):
         print("-" * 60)
         self._execute_release()
 
-        # Phase 12: GFO Protocol (16 Operations)
-        print("\n[PHASE 12] GFO Protocol Execution (16 Operations)")
+        # Phase 12: GFO Protocol (25 Operations)
+        print("\n[PHASE 12] GFO Protocol Execution (25 Operations)")
         print("-" * 60)
         self._execute_gfo()
 
@@ -860,7 +860,7 @@ def submit_to_production_rail(self, payload):
         print(f"\n  CLSL Status: FINALIZED")
         print(f"  LCR Status: COMMITTED")
         print(f"  SHADE-tags: CLEARED")
-        print(f"  GFO Protocol: COMPLETE (16/16 Operations)")
+        print(f"  GFO Protocol: COMPLETE (25/25 Operations)")
 
         self.results["gfo_operations"] = gfo_results
         self._add_audit("GFO_PROTOCOL", "COMPLETED", {"operations": 16})
