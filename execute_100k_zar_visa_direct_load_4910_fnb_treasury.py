@@ -33,6 +33,8 @@ from typing import Any, Dict, List, Optional
 import requests
 from requests.exceptions import RequestException
 
+results = {}
+
 try:
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -266,7 +268,9 @@ LEDGER_TYPES = [
 def get_production_auth_token():
     """Get production authentication token for KoreNet API."""
     logger.info("Obtaining production authentication token...")
-    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    prod_token = os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    ) or os.getenv("JWT_BEARER", "")
     if prod_token and prod_token.startswith("eyJ"):
         logger.info("Using existing JWT token from environment")
         return prod_token
@@ -296,6 +300,7 @@ def get_production_auth_token():
     if jwt_secret:
         try:
             from datetime import timedelta
+
             import jwt as pyjwt
 
             now = datetime.now(timezone.utc)

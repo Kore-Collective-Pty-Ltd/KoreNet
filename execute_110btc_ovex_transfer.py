@@ -5,16 +5,17 @@ BTC Address: bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya
 Spectrocoin credentials: korenet / Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92
 """
 
-import requests
-import json
-import time
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import logging
+import time
+import uuid
 from datetime import datetime, timezone
 from urllib.parse import urlencode
-import uuid
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -225,13 +226,14 @@ def generate_korenet_auth_token():
     """Get KoreNet production authentication token"""
     import os
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN")
+    prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if prod_token:
         logger.info("✅ Using production KORENET_PROD_TOKEN")
         return prod_token
 
-    import jwt
     from datetime import timedelta
+
+    import jwt
 
     secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 

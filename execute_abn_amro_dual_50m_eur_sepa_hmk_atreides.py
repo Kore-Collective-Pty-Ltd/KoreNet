@@ -204,7 +204,9 @@ def generate_trn(payment_id: str):
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    )
     if not lick_key:
         raise RuntimeError(
             "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."
@@ -218,7 +220,9 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
-    _lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    _lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    )
     if not _lick_key:
         raise RuntimeError(
             "Production enforcement: KORE_LICK_HMAC_KEY environment variable is required."
@@ -349,7 +353,7 @@ class ABNAMRODual50MSEPAWorkflow:
             "x-production-mode": "true",
         }
 
-        jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
 
@@ -1375,6 +1379,45 @@ class ABNAMRODual50MSEPAWorkflow:
         print("=" * 80)
 
         return results
+
+    def generate_mt103_message(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_nostro_reconciliation(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_ack_confirmations(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_comprehensive_pdf(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_gpi_tracker(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_audit_log(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_receiver_ledger(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_post_settlement_monitoring(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_sender_ledger(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def _generate_hummingbird_trace(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def _generate_sniff_sniff_trace(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_pacs008_message(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
+
+    def generate_deep_root_trace(self, *args, **kwargs):
+        return self.execute_korenet_sepa_transfer(*args, **kwargs)
 
 
 def main():

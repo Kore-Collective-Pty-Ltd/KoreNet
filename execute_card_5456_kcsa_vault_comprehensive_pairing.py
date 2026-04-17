@@ -17,6 +17,7 @@ import requests
 
 requests.packages.urllib3.disable_warnings()
 
+
 class Card5456KCSAVaultComprehensive:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -44,7 +45,7 @@ class Card5456KCSAVaultComprehensive:
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment"""
-        lick_hmac = os.getenv("JWT_BEARER")
+        lick_hmac = os.getenv("JWT_BEARER", "")
         if not lick_hmac:
             raise Exception("JWT_BEARER environment variable not set")
         self.lick_hmac_key = lick_hmac
@@ -69,7 +70,7 @@ class Card5456KCSAVaultComprehensive:
         signature = self.generate_lick_signature(payload)
 
         return {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))}",
             "Content-Type": "application/json",
             "X-LICK-Signature": signature,
             "X-LICK-Timestamp": str(int(datetime.now(timezone.utc).timestamp())),
@@ -81,7 +82,7 @@ class Card5456KCSAVaultComprehensive:
     def get_auth_headers(self) -> Dict[str, str]:
         """Get basic authentication headers"""
         return {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))}",
             "Content-Type": "application/json",
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
@@ -671,6 +672,7 @@ class Card5456KCSAVaultComprehensive:
                 "partial_results": workflow_results,
             }
 
+
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
@@ -690,6 +692,7 @@ def main():
     except Exception as e:
         print(f"\n❌ EXECUTION FAILED: {str(e)}")
         return {"success": False, "error": str(e)}
+
 
 if __name__ == "__main__":
     main()

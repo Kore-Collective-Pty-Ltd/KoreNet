@@ -5,12 +5,13 @@ Bypassing LICK authentication using superadmin JWT tokens only
 150,000 EUR to Luke + 150,000 USD to Lara
 """
 
-import requests
 import json
 import os
-import jwt
 import uuid
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def generate_superadmin_jwt():
@@ -164,7 +165,7 @@ def execute_emergency_transfers_superadmin_bypass():
 
                         filename = f'{transfer["name"].lower().replace(" ", "_")}_superadmin_bypass_success_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
                         with open(filename, "w") as f:
-                            json.dump(confirmation, f, indent=2)
+                            json.dump(confirmation, f, indent=2, default=str)
 
                         print(f"Confirmation saved: {filename}")
                         success_count += 1

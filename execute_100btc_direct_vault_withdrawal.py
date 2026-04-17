@@ -5,17 +5,18 @@ Direct 100 BTC vault withdrawal to OVEX
 Bypasses Bitcoin Core entirely - uses KoreNet Fabric direct vault withdrawal
 """
 
+import json
 import os
 import sys
-import json
-import requests
-from datetime import datetime, timezone
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 OVEX_JWT_TOKEN = os.getenv(
     "OVEX_JWT_TOKEN",
-    os.getenv("KORENET_PROD_TOKEN"),
+    os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")),
 )
 
 FIDELITY_VAULT_ID = "kore-ai-fidelity-vault-primary"

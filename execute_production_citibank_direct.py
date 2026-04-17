@@ -18,7 +18,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Use existing JWT_BEARER from environment
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
 
 # Transaction details

@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+results = {}
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
@@ -38,12 +40,8 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_PROD_TOKEN = os.environ.get(
-    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
-)
-LICK_HMAC_KEY = os.environ.get(
-    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET")
-)
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
 
 # Session configuration
 SESSION_ID = f"FIXLICK-SYNC-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"

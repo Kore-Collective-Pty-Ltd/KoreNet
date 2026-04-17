@@ -5,11 +5,11 @@ Using the /api/v1/forced-credit/apply-all endpoint
 """
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import uuid
+from datetime import timezone
 from decimal import Decimal
 
 import requests
@@ -37,7 +37,7 @@ DIXON_ATTORNEYS_DETAILS = {
 
 def get_jwt_token():
     """Get JWT token from environment"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         logger.error("KORENET_PROD_TOKEN not found in environment")
         return None

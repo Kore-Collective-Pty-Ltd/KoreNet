@@ -221,7 +221,7 @@ if __name__ == "__main__":
 
     result = execute_50m_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL $50M USD SETTLEMENT TO OTHELI LIMITED AT ABC BANK KENYA COMPLETE"
@@ -474,7 +474,7 @@ if __name__ == "__main__":
 
     result = execute_50m_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL $50M USD SETTLEMENT TO OTHELI LIMITED AT ABC BANK KENYA COMPLETE"
