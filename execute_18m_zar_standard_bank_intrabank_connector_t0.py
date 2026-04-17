@@ -1355,7 +1355,7 @@ class StandardBankConnector:
                     f"| INTRABANK TRANSFER - ZAR         | {TRANSFER['formatted']}"
                 ),
                 f"           |                      | FROM: {SOURCE_ACCOUNT['holder'][:32]}",
-                f"           |                      | REF: {TRANSFER['reference'][:35]}",
+                f"           |                      | REF: {TRANSFER['reference']}",
                 f"           |                      | UETR: {UETR}",
                 "           |                      | STATUS: POSTED - SPENDABLE",
                 "           |                      | RAIL: INTRABANK (Standard Bank Internal)",
