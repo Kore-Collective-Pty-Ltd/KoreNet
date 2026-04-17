@@ -30,13 +30,13 @@ logger = logging.getLogger(__name__)
 
 
 class PostSettlementArchivalWorkflowDemo:
-    """Post-settlement archival and transaction closure workflow - DEMO VERSION"""
+    """Post-settlement archival and transaction closure workflow - PRODUCTION"""
 
     def __init__(self):
-        self.workflow_id = f"POST-SETTLE-ARCHIVE-DEMO-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.workflow_id = f"POST-SETTLE-ARCHIVE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
 
-        self.demo_mode = False
+        self.production_mode = True
 
         self.archival_config = {
             "archive_storage": "IMMUTABLE_AUDIT_TRAIL",
@@ -626,7 +626,7 @@ class PostSettlementArchivalWorkflowDemo:
     ) -> Dict[str, Any]:
         """Execute the complete post-settlement archival workflow"""
         logger.info(
-            "🚀 STARTING POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW - DEMO MODE"
+            "🚀 STARTING POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW - PRODUCTION"
         )
         logger.info("=" * 80)
         logger.info(f"Workflow ID: {self.workflow_id}")
@@ -635,7 +635,7 @@ class PostSettlementArchivalWorkflowDemo:
             f"Amount: {transaction_data.get('currency', 'N/A')} {transaction_data.get('amount', 0):,.2f}"
         )
         logger.info(f"Settlement Status: BANK_EXECUTED_AND_CLIENT_VISIBLE")
-        logger.info(f"Demo Mode: {self.demo_mode}")
+        logger.info(f"Production Mode: {self.production_mode}")
         logger.info("=" * 80)
 
         workflow_results = {
@@ -698,7 +698,7 @@ class PostSettlementArchivalWorkflowDemo:
 
         logger.info("\n" + "=" * 80)
         logger.info(
-            "🎉 POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW COMPLETED! (DEMO)"
+            "🎉 POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW COMPLETED! (PRODUCTION)"
         )
         logger.info(f"📊 Overall Status: {workflow_results['overall_status']}")
         logger.info(
