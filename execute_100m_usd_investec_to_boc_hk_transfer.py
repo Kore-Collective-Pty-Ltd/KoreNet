@@ -4,13 +4,14 @@ Execute 100M USD Transfer from Investec Nostro to BOC Hong Kong with MT199 Nudge
 Includes force credit, comprehensive documentation, and full trace analysis
 """
 
-import requests
 import json
+import logging
+import os
 import time
 import uuid
-import os
-import logging
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -47,7 +48,7 @@ BOC_HK_CONFIG = {
 
 def get_auth_token():
     """Get production authentication token"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         logger.warning("⚠️ KORENET_PROD_TOKEN not found, using fallback authentication")
         return "fallback-server-side-execution"
@@ -205,7 +206,7 @@ def execute_mt199_nudge_boc_hk(transfer_data):
         "priority": "URGENT",
         "forceExecution": True,
         "nudgeType": "FORCE_CREDIT_NOTIFICATION",
-        "transferId": transfer_data["transfer_id"],
+        "transferId": transfer_data.get("transfer_id", None),
         "jurisdiction": "Hong Kong",
         "regulatoryCode": "HKMA_APPROVED",
     }
@@ -262,7 +263,7 @@ def execute_force_credit_application(transfer_data):
         "destinationBank": BOC_HK_CONFIG["bank_name"],
         "destinationAccount": BOC_HK_CONFIG["account_number"],
         "destinationSwift": BOC_HK_CONFIG["swift_code"],
-        "transferId": transfer_data["transfer_id"],
+        "transferId": transfer_data.get("transfer_id", None),
         "uetr": transfer_data["uetr"],
         "authorizedSigners": ["bryan-maiden", "investec-director", "boc-hk-manager"],
     }
@@ -312,7 +313,7 @@ def generate_comprehensive_documentation(transfer_data, nudge_data, force_credit
 
     documentation_payload = {
         "documentType": "COMPREHENSIVE_TRANSFER_DOCUMENTATION",
-        "transferId": transfer_data["transfer_id"],
+        "transferId": transfer_data.get("transfer_id", None),
         "uetr": transfer_data["uetr"],
         "transactionRef": transfer_data["transaction_ref"],
         "transferDetails": {
@@ -329,11 +330,13 @@ def generate_comprehensive_documentation(transfer_data, nudge_data, force_credit
         "mt199Details": {
             "nudgeId": nudge_data["nudge_id"],
             "messageType": "MT199",
-            "status": nudge_data["result"].get("status", "EXECUTED"),
+            "status": nudge_data.get("result", None).get("status", "EXECUTED"),
         },
         "forceCreditDetails": {
             "executionRef": force_credit_data["execution_ref"],
-            "status": force_credit_data["result"].get("settlementMode", "T+0"),
+            "status": force_credit_data.get("result", None).get(
+                "settlementMode", "T+0"
+            ),
         },
         "traceAnalysis": {
             "hummingbirdTrace": {

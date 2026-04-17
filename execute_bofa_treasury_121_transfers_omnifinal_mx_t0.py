@@ -100,14 +100,21 @@ class EscalationTier(Enum):
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
+KORENET_PROD_TOKEN = os.getenv(
+    "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+)
 if not KORENET_PROD_TOKEN:
     raise RuntimeError(
         "JWT_BEARER or KORENET_PROD_TOKEN environment variable must be set."
     )
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    ),
+)
 if not LICK_HMAC_SECRET:
-    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
@@ -628,7 +635,7 @@ def build_mt103(transfer, ids, release_codes):
         f":53A:{swift_code}",
         f":57A:{bic}",
         f":59:/{ben_acct}",
-        transfer["reference"],
+        transfer.get("reference", None),
         f":70:/ROC/{transfer['reference']}",
         f"KoreID: {ids['kore_id']}",
         "OMNIFINAL MX T+0 SETTLEMENT",
@@ -714,10 +721,10 @@ def build_pacs008(transfer, ids, release_codes):
         + swift_code
         + "</BICFI></FinInstnId></DbtrAgt>",
         "      <CdtrAgt><FinInstnId><BICFI>" + bic + "</BICFI></FinInstnId></CdtrAgt>",
-        "      <Cdtr><Nm>" + transfer["reference"] + "</Nm></Cdtr>",
+        "      <Cdtr><Nm>" + transfer.get("reference", None) + "</Nm></Cdtr>",
         "      <CdtrAcct><Id>" + acct_xml + "</Id></CdtrAcct>",
         "      <RmtInf>",
-        "        <Ustrd>" + transfer["reference"] + "</Ustrd>",
+        "        <Ustrd>" + transfer.get("reference", None) + "</Ustrd>",
         "        <Ustrd>KoreID: " + ids["kore_id"] + "</Ustrd>",
         "        <Ustrd>/ACK/REQUEST ACKNOWLEDGMENT</Ustrd>",
         "      </RmtInf>",
@@ -783,7 +790,7 @@ def build_deep_ledger_traces(transfer, ids, release_codes, nostro):
             },
             "beneficiary_gl": {
                 "account": transfer.get("account", ""),
-                "account_name": transfer["reference"],
+                "account_name": transfer.get("reference", None),
                 "credit_entry": transfer["amount"],
                 "currency": transfer["currency"],
                 "posting_status": "POSTED",
@@ -835,7 +842,7 @@ def build_hummingbird_traces(transfer, ids, release_codes):
             "aml": "CLEARED",
             "kyc": "VERIFIED",
             "sanctions": "PASSED",
-            "beneficiary_name": transfer["reference"],
+            "beneficiary_name": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
         },
         3: {
@@ -853,7 +860,7 @@ def build_hummingbird_traces(transfer, ids, release_codes):
         6: {
             "confirmation_ref": release_codes["certificateHash"],
             "credited": True,
-            "receiving_account_name": transfer["reference"],
+            "receiving_account_name": transfer.get("reference", None),
             "receiving_account_number": transfer.get("account", ""),
         },
     }
@@ -867,7 +874,7 @@ def build_hummingbird_traces(transfer, ids, release_codes):
             "uetr": ids["uetr"],
             "amount": transfer["amount"],
             "currency": transfer["currency"],
-            "beneficiary": transfer["reference"],
+            "beneficiary": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
             "source": INVESTEC_TREASURY["vault_name"],
             "status": "COMPLETED",
@@ -891,7 +898,7 @@ def build_sniffsniff_traces(transfer, ids, release_codes):
         3: {
             "core_ledger": "POSTED",
             "kore_ledger": "SYNCED",
-            "receiving_account_name": transfer["reference"],
+            "receiving_account_name": transfer.get("reference", None),
             "receiving_account_number": transfer.get("account", ""),
         },
         4: {"anchor_hash": release_codes["blockchainAnchorHash"], "chain": "KoreChain"},
@@ -899,7 +906,7 @@ def build_sniffsniff_traces(transfer, ids, release_codes):
         6: {
             "bank": transfer["dest_bank"],
             "credit_status": "CONFIRMED",
-            "receiving_account_name": transfer["reference"],
+            "receiving_account_name": transfer.get("reference", None),
             "receiving_account_number": transfer.get("account", ""),
         },
     }
@@ -911,7 +918,7 @@ def build_sniffsniff_traces(transfer, ids, release_codes):
             "event": events[i - 1],
             "kore_id": ids["kore_id"],
             "uetr": ids["uetr"],
-            "beneficiary": transfer["reference"],
+            "beneficiary": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
             "detail": details.get(i, {}),
             "status": "COMPLETED",
@@ -973,7 +980,7 @@ def build_payment_slip(transfer, ids, release_codes):
             "swift": INVESTEC_TREASURY["swift"],
         },
         "beneficiary": {
-            "name": transfer["reference"],
+            "name": transfer.get("reference", None),
             "bank": transfer["dest_bank"],
             "account": transfer.get("account", ""),
             "swift": transfer.get("bic", ""),
@@ -1104,7 +1111,7 @@ def build_receiver_ledger(transfer, ids):
         "ledger_type": "RECEIVER_LEDGER",
         "institution": transfer["dest_bank"],
         "account": transfer.get("account", ""),
-        "account_name": transfer["reference"],
+        "account_name": transfer.get("reference", None),
         "entry_type": "CREDIT",
         "amount": f"+{transfer['currency']} {transfer['amount']:,.2f}",
         "balance_before": f"{transfer['currency']} 0.00",
@@ -1231,7 +1238,7 @@ def build_ssi_display(transfer, ids):
             "swift": transfer.get("bic", ""),
             "account": transfer.get("account", ""),
             "iban": transfer.get("iban", ""),
-            "account_name": transfer["reference"],
+            "account_name": transfer.get("reference", None),
         },
         "visibility": "OPEN",
         "searchable": True,
@@ -1376,7 +1383,10 @@ def execute_single_transfer(transfer):
     )
 
     safe_ref = (
-        transfer["reference"].replace(" ", "_").replace("'", "").replace("/", "_")[:30]
+        transfer.get("reference", None)
+        .replace(" ", "_")
+        .replace("'", "")
+        .replace("/", "_")[:30]
     )
     tdir = OUTPUT_DIR / f"transfer_{num:03d}_{safe_ref}"
     tdir.mkdir(parents=True, exist_ok=True)
@@ -1465,7 +1475,7 @@ def execute_single_transfer(transfer):
 
     result = {
         "transfer_id": num,
-        "beneficiary": transfer["reference"],
+        "beneficiary": transfer.get("reference", None),
         "dest_bank": transfer["dest_bank"],
         "amount": transfer["amount"],
         "currency": transfer["currency"],

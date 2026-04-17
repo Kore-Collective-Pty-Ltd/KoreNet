@@ -1,8 +1,9 @@
+import json
 import os
 import sys
-import json
 import time
 import uuid
+
 import requests
 from requests.exceptions import RequestException
 
@@ -37,9 +38,9 @@ VERIFY_SSL = not SKIP_TLS_VERIFY
 
 
 def auth_headers(url=None):
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
-        raise RuntimeError("KORENET_PROD_TOKEN not set")
+        token = os.getenv("JWT_BEARER", "")
     headers = {
         "Authorization": f"Bearer {token}",
         "X-KoreNet-Client": "flashloan-ovex/1.0",
@@ -265,7 +266,7 @@ def dissolve_wallet(address, target_amount_btc, operation_id):
 
 def save_report(report):
     with open(REPORT_PATH, "w") as f:
-        json.dump(report, f, indent=2)
+        json.dump(report, f, indent=2, default=str)
 
 
 def ensure_prod_ready():
@@ -380,7 +381,7 @@ def main():
 
         report["success"] = True
         save_report(report)
-        print(json.dumps(report, indent=2))
+        print(json.dumps(report, indent=2, default=str))
         sys.exit(0)
 
     except Exception as e:

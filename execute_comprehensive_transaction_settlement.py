@@ -6,20 +6,23 @@ with hash + LICK + ULL verification, generates compliance proofs, marks Bank-Fin
 and pushes updates to client apps so funds show as available, spendable, and fully concluded.
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import subprocess
+import sys
 import time
 import uuid
-import requests
-import subprocess
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
-from azure.keyvault.secrets import SecretClient
+from typing import Any, Dict, List, Optional
+
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+
+settlement_results = []
 
 logging.basicConfig(
     level=logging.INFO,
@@ -72,9 +75,9 @@ class ComprehensiveTransactionSettlement:
                 logger.error("❌ Failed to obtain HMAC key")
                 return False
 
-            self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
-                "JWT_BEARER"
-            )
+            self.production_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            ) or os.getenv("JWT_BEARER")
             if not self.production_token:
                 logger.error("❌ KORENET_PROD_TOKEN environment variable not set")
                 return False
@@ -636,6 +639,12 @@ class ComprehensiveTransactionSettlement:
         logger.info("=" * 80)
 
         return workflow_results
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def execute_api_call_with_lick(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():

@@ -4,9 +4,10 @@ Execute R500,000 emergency FNB transfer via correct API endpoint
 Uses AllowAnonymous endpoint with proper payload structure
 """
 
-import requests
 import json
 from datetime import datetime
+
+import requests
 
 API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-from-vault"
 
@@ -59,7 +60,7 @@ def execute_transfer():
             try:
                 result = response.json()
                 print("📄 Response:")
-                print(json.dumps(result, indent=2))
+                print(json.dumps(result, indent=2, default=str))
             except:
                 print(f"📄 Response: {response.text}")
                 result = {"raw_response": response.text}
@@ -98,7 +99,7 @@ if __name__ == "__main__":
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     result_file = f"FNB_500K_TRANSFER_{timestamp}.json"
     with open(result_file, "w") as f:
-        json.dump(result, f, indent=2)
+        json.dump(result, f, indent=2, default=str)
 
     print()
     print(f"📄 Result saved to: {result_file}")

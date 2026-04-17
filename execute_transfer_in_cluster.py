@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-import os
-import requests
-import json
 import datetime
+import json
+import os
 import sys
 
-AUTH_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+import requests
+
+AUTH_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-from-vault"
 
@@ -55,7 +56,7 @@ try:
         try:
             result = response.json()
             print("Response:")
-            print(json.dumps(result, indent=2))
+            print(json.dumps(result, indent=2, default=str))
         except:
             print(f"Response: {response.text}")
 

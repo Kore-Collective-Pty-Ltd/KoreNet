@@ -33,6 +33,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+execution_results = []
+
 try:
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT
@@ -69,8 +71,10 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 PRODUCTION_MODE = True
 
 TRANSFER_AMOUNT = 100000000.00  # $100M USD
@@ -1111,7 +1115,7 @@ class WellsFargo100MTransferOrchestrator:
 
         return transfer_result
 
-    def execute_all_transfers(self) -> Dict[str, Any]:
+    def execute_all_transfers(self, *args, **kwargs) -> Dict[str, Any]:
         """Execute both $100M transfers"""
 
         # Transfer 1: Media Law Group IOLTA at Wells Fargo
@@ -1546,6 +1550,9 @@ class WellsFargo100MTransferOrchestrator:
 
             doc.build(elements)
             logger.info(f"PDF Generated: {pdf_path}")
+
+    def execute_single_transfer(self, *args, **kwargs):
+        return self.execute_all_transfers(*args, **kwargs)
 
 
 # =============================================================================

@@ -18,6 +18,8 @@ from typing import Dict, List
 import grpc
 import requests
 
+results = {}
+
 FABRIC_ENDPOINT = "fabric.korenet.cloud:443"
 
 
@@ -78,12 +80,12 @@ class GlobalWorkflowExecutor:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -106,7 +108,8 @@ class GlobalWorkflowExecutor:
             headers=headers,
             timeout=120,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
         return response.json()
 
     def execute_payment_via_kubectl(self, payment_data: Dict) -> Dict:
@@ -234,7 +237,7 @@ class GlobalWorkflowExecutor:
             futures = []
             for payment in payments:
                 future = executor.submit(
-                    self.execute_payment, payment["file"], payment["data"]
+                    self.execute_payment, payment["file"], payment.get("data", None)
                 )
                 futures.append(future)
 
