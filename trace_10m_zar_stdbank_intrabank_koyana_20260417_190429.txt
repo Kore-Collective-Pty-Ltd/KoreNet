@@ -2,23 +2,23 @@
 DEEP ROOT PAYMENT TRACE - 10M ZAR STANDARD BANK INTRABANK TO KOYANA
 ================================================================================
 
-Trace ID      : TRACE-20260417185508-4B85EC37
-Generated     : 2026-04-17T18:55:08.933329+00:00
+Trace ID      : TRACE-20260417190433-6E099688
+Generated     : 2026-04-17T19:04:33.449434+00:00
 Status        : VERIFIED
 Endpoints     : 9/9 VERIFIED
 
 --------------------------------------------------------------------------------
 TRANSACTION IDENTIFIERS
 --------------------------------------------------------------------------------
-Transaction ID : TFR-STDBANK-INTRA-20260417_185326-69319152
-KoreID         : KORE-TXN-17042601/A67B0D0B-CFB3
-UETR           : af251c3e776d4ad7981a4092289347c8
-TRN            : KC-STDBANK-ZAR-INTRA-2026-04-17-94BB69
-Message ID     : PACS008-STDBANK-INTRA-20260417185326-077959DC
+Transaction ID : TFR-STDBANK-INTRA-20260417_190238-56E5FD21
+KoreID         : KORE-TXN-17042601/61E47AFF-6744
+UETR           : 7863f2f5db114b598472b955fb046005
+TRN            : KC-STDBANK-ZAR-INTRA-2026-04-17-1C4C91
+Message ID     : PACS008-STDBANK-INTRA-20260417190238-C0493718
 Rail           : INTRABANK
 Amount         : ZAR 10,000,000.00
 Settlement     : T+0 INTRABANK BOOK TRANSFER
-Executed At    : 2026-04-17T18:53:26.607201+00:00
+Executed At    : 2026-04-17T19:02:38.403210+00:00
 
 --------------------------------------------------------------------------------
 ORIGINATOR
@@ -47,13 +47,13 @@ TRACE RESULTS
   Trace 6: ledger_sync                              | /treasury/transfer/orchestrator/execute            | VERIFIED
   Trace 7: lick_authentication                      | /postpaymentreport/lick/authenticate               | VERIFIED
   Trace 8: uv_visibility                            | /postpaymentreport/uv/visibility                   | VERIFIED
-  Trace 9: escrow_contract_verification             | /global-payment-escrow/verify/KESF-2026-04-17-F4EAEFE079FA | VERIFIED
+  Trace 9: escrow_contract_verification             | /global-payment-escrow/verify/KESF-2026-04-17-C17C6F7E48C6 | VERIFIED
 
 --------------------------------------------------------------------------------
 HASHES
 --------------------------------------------------------------------------------
-Trace Hash        : f8afe3da0b2e394e2e49d3c45205e9c8720979742ecec7060f235b8ae5666ba8
-Immutability Hash : b14734cdf0626523603fc08845a6ffc5f8b34d790bdd130d575b682fb9768b90
-Blockchain Anchor : 0c614330acaaa3402e05287630d2ae0c57f074dd0830a0e4c9577aae96d718f5
+Trace Hash        : e0a91e1a14c41c31f09f0cd2a35e5794bad5a47bac39c3d3a97a0dc0e6f7e120
+Immutability Hash : dd3c263e7cc1cc96e6d99930a642c9a981d75d5c819f5bbfb4c69622fc1a0869
+Blockchain Anchor : 8cd244a9a8ea8d32151c624b1358350eade2bfaa584fa770145d9d7e2ee72639
 
 ================================================================================

@@ -632,7 +632,8 @@ class StandardBankConnector:
                         break
                 except requests.exceptions.HTTPError as e:
                     print(f"    Standard Bank API {endpoint} -> HTTP {e.response.status_code}")
-                    return {"error": str(e), "status_code": e.response.status_code}
+                    last_error = e
+                    break
                 except requests.exceptions.RequestException as e:
                     print(f"    Standard Bank API {endpoint} -> ERROR: {e}")
                     last_error = e
