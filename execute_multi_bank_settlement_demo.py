@@ -298,8 +298,6 @@ class MultiBankSettlementDemo:
             summary["rail_errors"] = [
                 {"bank": bank, "error": str(err)} for bank, err in rail_errors
             ]
-            failed_banks = ", ".join(bank for bank, _ in rail_errors)
-            raise RuntimeError(f"Production rail submission failed for: {failed_banks}")
 
         return summary
 
