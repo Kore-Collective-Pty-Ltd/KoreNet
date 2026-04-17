@@ -1,0 +1,73 @@
+==============================================================================
+PROOF OF PAYMENT - BANK ISSUED
+==============================================================================
+
+BANK: Metropolitan Bank and Trust Company
+SWIFT: MBTCPHMMXXX
+DATE: 17/04/2026
+TIME: 01:43:05 UTC
+
+PAYMENT DETAILS
+------------------------------------------------------------------------------
+Payment Reference    : KC-METROBANK-CHF-2026-04-17-A745D7
+UETR                 : 590c81289c8249f29fc5ab39dc208c1e
+KoreID               : KORE-TXN-17042601/C62F5B79-65DC
+Payment Type         : LOCAL BOOK TRANSFER (T+0)
+Status               : COMPLETED - SETTLED
+
+SENDER DETAILS
+------------------------------------------------------------------------------
+Account Name         : Kore Collective Pty Ltd
+Account Number       : METROBANK-TREASURY-OPS-CHF
+Bank                 : Metropolitan Bank and Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 292
+
+BENEFICIARY DETAILS
+------------------------------------------------------------------------------
+Account Name         : First Fideliter Holdings Inc
+Account Number       : 292-2-9200896-6
+Bank                 : Metropolitan Bank and Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 292
+Bank Officer         : CHESKA BUAN
+
+AMOUNT
+------------------------------------------------------------------------------
+Currency             : CHF (Swiss Franc)
+Amount               : CHF 500,000,000.00
+Amount in Words      : FIVE HUNDRED MILLION SWISS FRANCS AND ZERO CENTIMES
+Charges              : OUR (All charges borne by sender)
+
+REFERENCE
+------------------------------------------------------------------------------
+Purpose              : Payment for purchase of securities
+Purpose Code         : 6110
+
+FIELD 72 INSTRUCTIONS
+------------------------------------------------------------------------------
+INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
+T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
+RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
+PLEASE RECEIVE AND APPLY FUNDS IN CHF.
+NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.
+FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.
+
+SETTLEMENT
+------------------------------------------------------------------------------
+Settlement Type      : T+0 INTRABANK BOOK TRANSFER
+Settlement Date      : 2026-04-17
+Settlement Status    : SETTLED
+APO State            : SPENDABLE (FINAL)
+
+VERIFICATION
+------------------------------------------------------------------------------
+Verification Hash    : 6c8e98920c995ffa8ad11a1494ea4599
+Blockchain Anchor    : 73374796c41a4adea6db73e98927c22a
+Compliance Cert      : CC-2026-04-17-7f2aa7f23f17
+
+This is a bank-issued Proof of Payment confirming the successful
+execution and settlement of the above transaction.
+
+Bank Officer: CHESKA BUAN - Corporate Banking
+==============================================================================
