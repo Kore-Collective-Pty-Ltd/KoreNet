@@ -508,7 +508,11 @@ def api_call(
                         return resp.json()
                     except ValueError:
                         return {"status_code": resp.status_code, "body": resp.text[:500]}
+                last_error = Exception(f"HTTP {resp.status_code} on {endpoint}")
                 print(f"    HTTP {resp.status_code} on {endpoint} (attempt {attempt}/{retries})")
+                if attempt < retries:
+                    time.sleep(current_backoff)
+                    current_backoff = min(current_backoff * 2, 30.0)
             except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout) as e:
                 last_error = e
                 if attempt < retries:
