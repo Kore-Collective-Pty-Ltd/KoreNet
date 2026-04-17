@@ -78,14 +78,14 @@
   "uv_variants": 9,
   "bank_documents": 6,
   "saved_files": [
-    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_INTRABANK_TRANSFER_CONFIRMATION_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
-    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_PROOF_OF_PAYMENT_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
-    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_DEPOSIT_SLIP_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
-    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_TREASURY_TRANSFER_RECEIPT_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
-    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_CREDIT_NOTIFICATION_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
-    "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_STATEMENT_EXTRACT_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt"
+    "/home/ubuntu/repos/korenet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_INTRABANK_TRANSFER_CONFIRMATION_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
+    "/home/ubuntu/repos/korenet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_PROOF_OF_PAYMENT_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
+    "/home/ubuntu/repos/korenet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_DEPOSIT_SLIP_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
+    "/home/ubuntu/repos/korenet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_TREASURY_TRANSFER_RECEIPT_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
+    "/home/ubuntu/repos/korenet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_CREDIT_NOTIFICATION_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt",
+    "/home/ubuntu/repos/korenet/standard_bank_18m_zar_agape_intrabank_20260417_203653/STANDARD_BANK_STATEMENT_EXTRACT_TFR-STDBANK-INTRA-20260417_203653-FE03E4A4.txt"
   ],
-  "pay_pack": "/home/ubuntu/repos/KoreNet/standard_bank_18m_zar_agape_intrabank_20260417_203653/PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_20260417_203653.pdf",
+  "pay_pack": "/home/ubuntu/repos/korenet/standard_bank_18m_zar_agape_intrabank_20260417_203653/PayPack_v7.7.7_StandardBank_18M_ZAR_AGAPE_Intrabank_20260417_203653.pdf",
   "post_transfer": {
     "ull_broadcast_targets": 15,
     "ull_broadcast_failures": 0,
