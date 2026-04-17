@@ -100,8 +100,7 @@ class PostSettlementArchivalWorkflowDemo:
             headers=headers,
             timeout=120,
         )
-        if response.status_code >= 400:
-            print(f"Production rail response: {response.status_code}")
+        response.raise_for_status()
         return response.json()
 
     def execute_api_call(
