@@ -890,9 +890,10 @@ def main():
         os.environ.get("KORE_LICK_HMAC_KEY", ""),
     )
     if not lick_key:
-        print("⚠️  No LICK key found in environment (production key required)")
-    else:
-        print(f"✅ LICK key loaded from environment")
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    print(f"✅ LICK key loaded from environment")
     print()
 
     print("📨 Step 1: Generating MT103 Message...")
