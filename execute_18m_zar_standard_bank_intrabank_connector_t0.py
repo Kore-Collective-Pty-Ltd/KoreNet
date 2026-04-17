@@ -1042,7 +1042,16 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
     print(f"    Execution: {json.dumps(exec_resp, indent=2)[:500]}")
 
     receipt = {
-        "treasury_transfer_executed": True,
+        "treasury_transfer_executed": (
+            exec_resp.get("status") != "ENDPOINT_UNAVAILABLE"
+            and exec_resp.get("status_code") is None
+            and "error" not in exec_resp
+            and (
+                exec_resp.get("TransferId") is not None
+                or exec_resp.get("transferId") is not None
+                or exec_resp.get("Status") is not None
+            )
+        ),
         "rail": "INTRABANK",
         "bank_connector": "Standard Bank (SBZAZAJJXXX)",
         "koreId": exec_resp.get("KoreId", exec_resp.get("koreId", KORE_ID)),
