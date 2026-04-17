@@ -1,5 +1,5 @@
 ==============================================================================
-MT910 - CONFIRMATION OF CREDIT - BANK ISSUED
+MT910 - CONFIRMATION OF CREDIT - SYSTEM GENERATED
 ==============================================================================
 
 BANK: Standard Bank of South Africa Limited
@@ -9,7 +9,7 @@ RAIL: INTRABANK
 
 {1:F01SBZAZAJJAXXX0000000000}
 {2:O9101000260417SBZAZAJJAXXX00000000001000260417N}
-{3:{108:b87ae61480a94920af86e46c32293fe6}}
+{3:{108:b87ae614-80a9-4920-af86-e46c32293fe6}}
 {4:
 :20:KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A
 :25:070319634
@@ -30,7 +30,7 @@ Value Date           : 2026-04-17
 Credit Status        : POSTED - SPENDABLE
 Transfer Method      : INTRABANK BOOK TRANSFER
 Booking Reference    : KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A
-UETR                 : b87ae61480a94920af86e46c32293fe6
+UETR                 : b87ae614-80a9-4920-af86-e46c32293fe6
 
 This MT910 confirms the credit of the above amount to the beneficiary
 account via Standard Bank internal intrabank rails. Funds are immediately
