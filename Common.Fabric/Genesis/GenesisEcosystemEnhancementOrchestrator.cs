@@ -1389,7 +1389,7 @@ namespace Common.Fabric.Genesis
 
         #endregion
 
-        #region Global Forced Operation (GFO) Protocol - 16 LICK Operations
+        #region Global Forced Operation (GFO) Protocol - 25 LICK Operations
 
         /// <summary>
         /// Execute Global Forced Operation protocol with all 16 mandatory LICK operations
