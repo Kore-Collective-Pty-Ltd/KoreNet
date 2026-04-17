@@ -1046,6 +1046,11 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
             exec_resp.get("status") != "ENDPOINT_UNAVAILABLE"
             and exec_resp.get("status_code") is None
             and "error" not in exec_resp
+            and (
+                exec_resp.get("TransferId") is not None
+                or exec_resp.get("transferId") is not None
+                or exec_resp.get("Status") is not None
+            )
         ),
         "rail": "INTRABANK",
         "bank_connector": "Standard Bank (SBZAZAJJXXX)",
