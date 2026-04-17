@@ -634,6 +634,10 @@ def _run_gfo_777_for_txn(
             }
         )
         if not (tx_rec.get("response_body") or {}).get("success"):
+            # Persist partial transitions collected so far for debugging.
+            (out_dir / "98_UV_APO_TRANSITIONS.json").write_text(
+                json.dumps(uv_transitions, indent=2, default=str)
+            )
             raise FailClosed(
                 f"FAIL-CLOSED — UV transition {txn['transactionId']} → "
                 f"{state_name} failed: {json.dumps(tx_rec['response_body'], default=str)[:400]}"
@@ -671,6 +675,7 @@ def _run_gfo_777_for_txn(
     ]
     tracker_results: Dict[str, Any] = {}
     searchable = False
+    uv_spendable = False
     for label, tracker_url in tracker_urls:
         rec = client.get(tracker_url)
         tracker_results[label] = rec
@@ -687,10 +692,19 @@ def _run_gfo_777_for_txn(
                 and bool(ps.get("customerVisible"))
                 and bool(ps.get("fundsAvailable"))
             )
+        if label == "railsync_uv_status":
+            uv_body = rec.get("response_body", {}) or {}
+            uv_spendable = (
+                rec.get("status_code") == 200
+                and bool(uv_body.get("success"))
+                and bool(uv_body.get("isSpendable"))
+            )
 
     uetr_status = {
         "searchable": searchable,
+        "uvSpendable": uv_spendable,
         "primary": tracker_results["payments_search_uetr"].get("response_body"),
+        "uvStatus": tracker_results["railsync_uv_status"].get("response_body"),
         "allLookups": tracker_results,
     }
     (out_dir / "99_UETR_TRACKER.json").write_text(
@@ -706,6 +720,19 @@ def _run_gfo_777_for_txn(
             f"FAIL-CLOSED — UETR {uetr} did not come back searchable from "
             f"{tracker_urls[0][1]} after all 777 GFO ops. Primary response: "
             f"{json.dumps(uetr_status['primary'], default=str)[:800]}"
+        )
+    if not uv_spendable:
+        # Write fail-closed marker AND raise so zips / PDFs are not built
+        # against a non-spendable UV record.
+        (out_dir / "DELIVERY_FAILED_UV_NOT_SPENDABLE.txt").write_text(
+            json.dumps(uetr_status, indent=2, default=str)
+        )
+        raise FailClosed(
+            f"FAIL-CLOSED — UETR {uetr} UV status did not return "
+            f"success:true + isSpendable:true from "
+            f"{API_V1}/railsync/uv/uetr/{uetr}/status after APO walk. "
+            f"UV response: "
+            f"{json.dumps(uetr_status['uvStatus'], default=str)[:800]}"
         )
 
     summary = {
