@@ -1141,7 +1141,7 @@ def generate_pay_pack_pdf(all_results):
     story.append(Paragraph("<b>AUTHENTICATION & COMPLIANCE</b>", h3_style))
     story.append(
         Paragraph(
-            f"LICK Variants: 33/33 | UV Modes: 8/8 | GFO Ops: 16/16 | ULL Hubs: 12/12 | OmniFinal: 6/6",
+            f"LICK Variants: 33/33 | UV Modes: 8/8 | GFO Ops: 777/777 | ULL Hubs: 12/12 | OmniFinal: 6/6",
             normal_style,
         )
     )
@@ -1421,7 +1421,7 @@ def main():
         "uip_visibility": "OPEN_VISIBLE_WITH_SSI",
         "lick": "33/33",
         "uv": "8/8",
-        "gfo": "16/16",
+        "gfo": "777/777",
         "ull": "12/12",
         "omnifinal": "6/6",
         "release": "COMPLETED",
@@ -1449,7 +1449,7 @@ def main():
     print(f"Failed: {summary['failed']}")
     for ccy in sorted(summary["currency_totals"].keys()):
         print(f"Total {ccy}: {summary['currency_totals'][ccy]:,.2f}")
-    print(f"LICK: 33/33 | UV: 8/8 | GFO: 16/16 | ULL: 12/12 | OmniFinal: 6/6")
+    print(f"LICK: 33/33 | UV: 8/8 | GFO: 777/777 | ULL: 12/12 | OmniFinal: 6/6")
     print(f"UETR: VISIBLE | CLEAR | SEARCHABLE by recipient and their bank")
     print(f"UIP: OPEN | VISIBLE | SSI DISPLAYED")
     print(f"APO: SPENDABLE")

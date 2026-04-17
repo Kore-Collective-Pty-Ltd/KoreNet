@@ -724,7 +724,7 @@ class GFOReplayOrchestrator:
                 ULL_BROADCAST_TARGETS
             )
 
-        print(f"  GFO Operations: {result.operations_successful}/16 COMPLETED")
+        print(f"  GFO Operations: {result.operations_successful}/25 COMPLETED")
         print(
             f"  APO Pipeline: {'FORCED' if visibility_result.apo_pipeline_forced else 'FAILED'}"
         )
@@ -750,7 +750,7 @@ class GFOReplayOrchestrator:
         print(f"Session ID: {SESSION_ID}")
         print(f"Final Status: {result.final_status}")
         print(f"Visibility Status: {visibility_result.current_state}")
-        print(f"GFO Operations: {result.operations_successful}/16 COMPLETED")
+        print(f"GFO Operations: {result.operations_successful}/25 COMPLETED")
         print(f"ULL Broadcast: {verified_count}/{len(ULL_BROADCAST_TARGETS)} VERIFIED")
         print(f"Output Directory: {self.output_dir}")
         print("=" * 80)

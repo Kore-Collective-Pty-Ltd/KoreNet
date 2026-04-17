@@ -750,7 +750,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         logger.info("")
         logger.info("=" * 100)
-        logger.info(f"GFO OPERATIONS SUMMARY: {completed}/16 COMPLETED")
+        logger.info(f"GFO OPERATIONS SUMMARY: {completed}/25 COMPLETED")
         logger.info(f"TAIL OPERATIONS: {tail_completed}/3 COMPLETED")
         logger.info("=" * 100)
 
@@ -2351,7 +2351,7 @@ SOUTH AFRICA
         logger.info(
             f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account_number']}"
         )
-        logger.info(f"GFO Operations: {successful_ops}/16 COMPLETED")
+        logger.info(f"GFO Operations: {successful_ops}/25 COMPLETED")
         logger.info(f"Tail Operations: {tail_ops_completed}/3 COMPLETED")
         logger.info(f"PASA Rail: {pasa_results['status']}")
         logger.info(f"Settlement: {settlement_results['status']}")

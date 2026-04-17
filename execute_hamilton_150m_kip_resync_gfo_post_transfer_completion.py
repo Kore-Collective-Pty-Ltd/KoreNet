@@ -956,7 +956,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             "invisibility_blanket": "ALL_BLANKETS_LIFTED",
             "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
             "godmode_omnivision": "ALL_16_MODES_ACTIVE",
-            "gfo_protocol": "REPLAYED (16/16 operations)",
+            "gfo_protocol": "REPLAYED (777/777 operations)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",

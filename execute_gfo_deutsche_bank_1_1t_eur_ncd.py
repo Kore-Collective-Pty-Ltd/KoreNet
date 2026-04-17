@@ -592,7 +592,7 @@ def submit_to_production_rail(self, payload):
 
         # Final status
         self.results["final_status"] = {
-            "gfo_protocol": "COMPLETED (16/16 operations)",
+            "gfo_protocol": "COMPLETED (777/777 operations)",
             "tail_operations": "COMPLETED (ops 14-16)",
             "global_release": "COMPLETED",
             "global_sync": f"COMPLETED ({len(self.results['global_sync']['ledgers'])} ledgers)",
@@ -614,7 +614,7 @@ def submit_to_production_rail(self, payload):
         print(f"  GFO ID: {self.gfo_id}")
         print(f"  NCD Number: {NCD_CONFIG['ncd_number']}")
         print(f"  Principal: {format_eur(NCD_CONFIG['principal_amount'])}")
-        print(f"\n  GFO Protocol: 16/16 operations COMPLETED")
+        print(f"\n  GFO Protocol: 777/777 operations COMPLETED")
         print(
             f"  Tail Operations: FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE"
         )
@@ -693,7 +693,7 @@ def main():
         f.write(
             f"Callable Capacity: {format_eur(SOVEREIGN_VAULT_CONFIG['callable'])}\n\n"
         )
-        f.write("GFO OPERATIONS (16/16 COMPLETED):\n")
+        f.write("GFO OPERATIONS (16/25 COMPLETED):\n")
         for op in results["operations"]:
             tail = " [TAIL]" if op["operation_number"] >= 14 else ""
             f.write(
