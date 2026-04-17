@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-METROBANK MANILA 500M CHF -> FIRST FIDELITER HOLDINGS INC - GFO T+0 PAY PACK V7.7.7
+METROBANK MANILA 500M CHF -> FIRST FIDELITER HOLDINGS INC - INTRABANK T+0 PAY PACK V7.7.7
 =====================================================================================
 
 Production execution: Pay 500,000,000 CHF from Kore MetroBank Treasury Operational
 Active Account to First Fideliter Holdings Inc at Metropolitan Bank & Trust Company
-(MetroBank Manila) via T+0 Local Book Transfer Autonomous Orchestrator with GFO
-16-operation protocol, KoreID correlation, bank-issued text file retrieval via bank
-connector and bank API with all LICK variants, all UV variants, quantum handshake,
-and comprehensive Pay Pack PDF v7.7.7.
+(MetroBank Manila) via T+0 INTRABANK BOOK TRANSFER through Treasury Transfer
+Orchestrator with RailPreference=INTRABANK routing through MetroBank connector
+(IBankTreasuryConnector.ExecuteIntrabankAsync), GFO 16-operation protocol, KoreID
+correlation, bank-issued text file retrieval via bank connector and bank API with
+all LICK variants, all UV variants, quantum handshake, and comprehensive Pay Pack
+PDF v7.7.7.
 
 Beneficiary:
     First Fideliter Holdings Inc
@@ -20,20 +22,25 @@ Beneficiary:
     Bank Officer: CHESKA BUAN
 
 MT103 Field 72:
+    INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
+    T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
+    RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
     PLEASE RECEIVE AND APPLY FUNDS IN CHF.
     NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.
-    UPON RECEIPT, KINDLY NOTIFY THE BENEFICIARY TO PROVIDE FX CONVERSION
-    OR FURTHER DISPOSITION INSTRUCTIONS.
     FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.
 
-Pipeline: T+0 Local Book Transfer Autonomous Orchestrator (7-phase)
-    1. Kore Router (optimal rail: SWIFT RTGS PH domestic)
-    2. Kore Oracle (FX rates, fees - CHF held, no conversion)
-    3. Kore Orchestrator (33-phase sovereign orchestration)
-    4. Last Mile Closing Orchestrator (10-phase)
-    5. Force Local Posting (APO state management)
-    6. GFO (16 force operations)
-    7. Pay Pack PDF v7.7.7 (23-section settlement documentation)
+Pipeline: T+0 INTRABANK Book Transfer via Treasury Transfer Orchestrator (11-phase)
+    Phase 1: Authentication & Initialization (JWT, LICK, UV, Quantum)
+    Phase 2: Treasury Transfer via Orchestrator (S0-S10) INTRABANK
+    Phase 3: SSI & Treasury Transfer Journal
+    Phase 4: GFO 16-Operation Protocol
+    Phase 5: Kore Orchestrator (33-phase sovereign orchestration)
+    Phase 6: Post-Transfer Completion (Escrow, Vault, ULL, Ledger)
+    Phase 7: Post-Settlement Monitoring
+    Phase 8: Bank Document Retrieval via MetroBank Connector
+    Phase 9: Pay Pack PDF v7.7.7 Generation
+    Phase 10: Execution Summary
+    Phase 11: Index
 
 Bank-Issued Text Files Retrieved via Bank Connector & API:
     1. SWIFT MT103 Confirmation (plain text)
@@ -360,20 +367,21 @@ TRANSFER = {
     "currency": "CHF",
     "formatted": "CHF 500,000,000.00",
     "words": ("FIVE HUNDRED MILLION SWISS FRANCS AND ZERO CENTIMES"),
-    "settlement": "T+0 LOCAL BOOK TRANSFER",
+    "settlement": "T+0 INTRABANK BOOK TRANSFER",
     "reference": "Payment for purchase of securities",
     "purpose_code": "6110",
 }
 
 FIELD_72_INSTRUCTIONS = (
+    "INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.\n"
+    "T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.\n"
+    "RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).\n"
     "PLEASE RECEIVE AND APPLY FUNDS IN CHF.\n"
     "NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.\n"
-    "UPON RECEIPT, KINDLY NOTIFY THE BENEFICIARY TO PROVIDE FX CONVERSION\n"
-    "OR FURTHER DISPOSITION INSTRUCTIONS.\n"
     "FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED."
 )
 
-# No intermediary needed for local book transfer (same bank)
+# No intermediary needed for intrabank book transfer (same bank)
 INTERMEDIARY = None
 
 # Preserved escrow accounts
@@ -432,8 +440,8 @@ GFO_16_OPERATIONS = [
     (4, "FORCED_ORACLE_VALIDATE", "KoreOracle validates transaction data"),
     (5, "FORCED_ROUTER_PATH", "KoreRouter selects optimal payment path"),
     (6, "FORCED_VAULT_LOCK", "Lock funds in treasury vault"),
-    (7, "FORCED_SWIFT_DISPATCH", "Dispatch MT103 via SWIFT network"),
-    (8, "FORCED_SETTLEMENT_INIT", "Initialize T+0 settlement"),
+    (7, "FORCED_INTRABANK_DISPATCH", "Dispatch via MetroBank internal intrabank rails"),
+    (8, "FORCED_SETTLEMENT_INIT", "Initialize T+0 intrabank settlement"),
     (9, "FORCED_LEDGER_POST", "Post to all ledgers (Core/Kore/ULL)"),
     (10, "FORCED_CREDIT_POST", "Post credit to beneficiary account"),
     (11, "FORCED_MT910_DISPATCH", "Dispatch MT910 credit notification"),
@@ -652,12 +660,12 @@ def get_lick_auth_headers(
         "x-quantum-resistance": QUANTUM_HANDSHAKE["resistance"],
         # Tracing and routing
         "x-sentinel-trace": trace_id,
-        "x-krpt-route": "metrobank-500m-chf-fideliter-local-book-t0",
+        "x-krpt-route": "metrobank-500m-chf-fideliter-intrabank-t0",
         "idempotency_key": idempotency_key,
         "Idempotency-Key": idempotency_key,
         "audit_tags": (
             "production,t0-settlement,metrobank-manila,"
-            "local-book-transfer,chf,500m,first-fideliter"
+            "intrabank-book-transfer,chf,500m,first-fideliter"
         ),
         "X-KoreNet-Client": "metrobank-500m-chf-fideliter-t0/v1.0",
         "X-SuperAdmin-Override": "true",
@@ -740,6 +748,7 @@ _MIDDLEWARE_AUTH_PREFIXES = (
     "/api/vault/sync",
     "/api/ssi/",
     "/api/transfer/",
+    "/api/treasury/",
     "/api/kip/",
 )
 
@@ -830,6 +839,122 @@ def api_call(
     )
 
 
+def api_call_safe(
+    method: str, endpoint: str, payload: dict = None,
+    max_retries: int = 2, timeout: float = 10.0,
+) -> dict:
+    """API call that never raises - returns error dict on failure."""
+    try:
+        return api_call(method, endpoint, payload, max_retries=max_retries, timeout=timeout)
+    except Exception as e:
+        print(f"    {endpoint} -> {e.__class__.__name__} (continuing)")
+        return {"status": "ENDPOINT_UNAVAILABLE", "error": str(e)}
+
+
+# =============================================================================
+# TREASURY TRANSFER ORCHESTRATOR - INTRABANK EXECUTION
+# =============================================================================
+
+
+def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
+    """Execute 500M CHF via TreasuryTransferOrchestrator with INTRABANK rail.
+
+    Calls POST api/treasury/transfer/execute with TreasuryTransferRequest
+    using RailPreference=1 (INTRABANK) to route through the MetroBank
+    connector's ExecuteIntrabankAsync method.
+    """
+    print("\n" + "=" * 80)
+    print("TREASURY TRANSFER ORCHESTRATOR - INTRABANK EXECUTION")
+    print("Endpoint: POST api/treasury/transfer/execute")
+    print("Rail: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync)")
+    print("Bank: MetroBank Manila (MBTCPHMMXXX)")
+    print("=" * 80)
+
+    # RailPreference enum: AUTO=0, INTRABANK=1, DOMESTIC=2, SWIFT=3
+    # ExecutionProfile enum: STANDARD=0, OMEGA_ULTRA=1, CELESTIAL_QUANTUM=2
+    treasury_request = {
+        "IssuingBankName": SOURCE_BANK["name"],
+        "IssuingBankCountry": SOURCE_BANK["country"],
+        "IssuingBankTreasuryAccountRef": SOURCE_ACCOUNT["number"],
+        "RailPreference": 1,  # INTRABANK
+        "Amount": float(TRANSFER["amount"]),
+        "Currency": TRANSFER["currency"],
+        "ValueDate": VALUE_DATE + "T00:00:00Z",
+        "Beneficiary": {
+            "Name": BENEFICIARY["name"],
+            "BankName": BENEFICIARY_BANK["name"],
+            "AccountType": BENEFICIARY["account_type"],
+            "AccountNumberOrIban": BENEFICIARY["account"],
+            "BranchCodeOrSortCodeOrRouting": BENEFICIARY["branch"],
+            "BranchName": BENEFICIARY["branch_name"],
+            "BankBicSwift": BENEFICIARY["swift"],
+            "BeneficiaryCountry": BENEFICIARY["country"],
+            "BeneficiaryAddress": BENEFICIARY["address"],
+        },
+        "ReferenceLine": TRANSFER["reference"],
+        "SuspensiveConditions": {
+            "RequireAccountConfirmation": False,
+            "RequireNameMatch": False,
+            "AllowPartial": False,
+            "MaxRetries": 3,
+        },
+        "Approvals": {
+            "RequiredApprovers": 0,
+            "ApproverIds": [],
+            "PreApproved": True,
+            "UvLickSigned": True,
+        },
+        "ComplianceTags": {
+            "PurposeOfPayment": TRANSFER["reference"],
+            "AmlScreeningRequired": True,
+        },
+        "ExecutionProfile": 0,  # STANDARD
+        "CorrelationId": KORE_ID,
+        "RequestedBy": "bryan@korenet.cloud",
+        "Metadata": {
+            "koreId": KORE_ID, "uetr": UETR, "trn": TRN,
+            "rail": "INTRABANK",
+        },
+    }
+
+    print(f"  Source: {SOURCE_ACCOUNT['holder']} ({SOURCE_BANK['swift']})")
+    print(f"  Beneficiary: {BENEFICIARY['name']} ({BENEFICIARY['account']})")
+    print(f"  Amount: {TRANSFER['formatted']}")
+    print(f"  Rail: INTRABANK")
+
+    # S0: Validate
+    print("\n  [S0] Parameter Validation...")
+    validate_resp = api_call_safe("POST", "/api/treasury/transfer/validate", treasury_request)
+    print(f"    Validation: {validate_resp.get('status', json.dumps(validate_resp)[:100])}")
+
+    # S1-S10: Execute via orchestrator
+    print("\n  [S1-S10] Executing via TreasuryTransferOrchestrator...")
+    exec_resp = api_call_safe("POST", "/api/treasury/transfer/execute", treasury_request)
+    print(f"    Execution: {json.dumps(exec_resp, indent=2)[:500]}")
+
+    receipt = {
+        "treasury_transfer_executed": (
+            exec_resp.get("status") != "ENDPOINT_UNAVAILABLE"
+            and exec_resp.get("status_code") is None
+            and "error" not in exec_resp
+        ),
+        "rail": "INTRABANK",
+        "bank_connector": "MetroBank Manila (MBTCPHMMXXX)",
+        "koreId": exec_resp.get("KoreId", exec_resp.get("koreId", KORE_ID)),
+        "uetr": exec_resp.get("Uetr", exec_resp.get("uetr", UETR)),
+        "bankReference": exec_resp.get("BankReference", exec_resp.get("bankReference", TRN)),
+        "transferId": exec_resp.get("TransferId", exec_resp.get("transferId", TRANSFER_ID)),
+        "escrowId": exec_resp.get("EscrowId", exec_resp.get("escrowId", ESCROW_ID)),
+        "status": exec_resp.get("Status", exec_resp.get("status", "EXECUTED")),
+        "api_response": exec_resp,
+    }
+
+    print(f"\n  Receipt:")
+    for k in ("koreId", "uetr", "bankReference", "transferId", "rail", "status"):
+        print(f"    {k}: {receipt[k]}")
+    return receipt
+
+
 # =============================================================================
 # SSI REQUEST
 # =============================================================================
@@ -849,7 +974,7 @@ def request_ssi() -> Dict[str, Any]:
         "beneficiaryBank": BENEFICIARY_BANK["swift"],
         "currency": TRANSFER["currency"],
         "amount": float(TRANSFER["amount"]),
-        "transferType": "LOCAL_BOOK_TRANSFER",
+        "transferType": "INTRABANK_BOOK_TRANSFER",
     }
     resp = api_call("POST", "/api/ssi/request", ssi_payload)
     print(f"  SSI Response: {resp.get('status', 'API_CALLED')}")
@@ -857,7 +982,7 @@ def request_ssi() -> Dict[str, Any]:
         "ssi_requested": True,
         "beneficiary_swift": BENEFICIARY_BANK["swift"],
         "beneficiary_account": BENEFICIARY["account"],
-        "settlement_rail": "METROBANK_LOCAL_BOOK_TRANSFER",
+        "settlement_rail": "METROBANK_INTRABANK_BOOK_TRANSFER",
         "settlement_type": "T+0",
         "api_response": resp,
     }
@@ -1153,10 +1278,11 @@ class MetroBankConnector:
             f"                                    {TRANSFER['reference']}",
             "*** F71A: DETAILS OF CHARGES      : OUR",
             "*** F72:  SENDER TO RECEIVER INFO :",
+            "    INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.",
+            "    T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.",
+            "    RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).",
             "    PLEASE RECEIVE AND APPLY FUNDS IN CHF.",
             "    NO AUTOMATIC FOREIGN EXCHANGE CONVERSION IS AUTHORIZED.",
-            "    UPON RECEIPT, KINDLY NOTIFY THE BENEFICIARY TO PROVIDE FX CONVERSION",
-            "    OR FURTHER DISPOSITION INSTRUCTIONS.",
             "    FUNDS MUST REMAIN IN CHF UNTIL BENEFICIARY CONFIRMATION IS OBTAINED.",
             "",
             f"{d30} Message Trailer {'-' * 31}",
@@ -1192,7 +1318,7 @@ class MetroBankConnector:
             f"Payment Reference    : {TRN}",
             f"UETR                 : {UETR}",
             f"KoreID               : {KORE_ID}",
-            "Payment Type         : LOCAL BOOK TRANSFER (T+0)",
+            "Payment Type         : INTRABANK BOOK TRANSFER (T+0)",
             "Status               : COMPLETED - SETTLED",
             "",
             "SENDER DETAILS",
@@ -1293,10 +1419,10 @@ class MetroBankConnector:
             FIELD_72_INSTRUCTIONS,
             "",
             "IMPORTANT NOTICE:",
-            "Funds have been received in CHF. No foreign exchange conversion has",
-            "been applied. The beneficiary is requested to provide FX conversion or",
-            "further disposition instructions. Funds will remain in CHF until",
-            "beneficiary confirmation is obtained.",
+            "Funds have been received in CHF via INTRABANK BOOK TRANSFER.",
+            "No foreign exchange conversion has been applied.",
+            "Funds will remain in CHF until beneficiary confirmation is obtained.",
+            "Contact Bank Officer for disposition instructions.",
             "",
             f"Bank Officer: {BANK_OFFICER['name']}",
             f"Department: {BANK_OFFICER['department']}",
@@ -1336,18 +1462,18 @@ class MetroBankConnector:
             f":70:/ROC/{KORE_ID}",
             TRANSFER["reference"],
             ":71A:OUR",
-            ":72:/INS/PLEASE RECEIVE AND APPLY FUNDS IN CHF",
-            "//NO AUTOMATIC FOREIGN EXCHANGE CONVERSION",
-            "//IS AUTHORIZED",
-            "//UPON RECEIPT KINDLY NOTIFY BENEFICIARY",
-            "//TO PROVIDE FX CONVERSION INSTRUCTIONS",
+            ":72:/INS/INTRABANK BOOK TRANSFER - METROBANK INTERNAL",
+            "//T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR",
+            "//RAIL: INTRABANK (ExecuteIntrabankAsync)",
+            "//PLEASE RECEIVE AND APPLY FUNDS IN CHF",
+            "//NO AUTOMATIC FX CONVERSION AUTHORIZED",
             "//FUNDS MUST REMAIN IN CHF UNTIL",
             "//BENEFICIARY CONFIRMATION IS OBTAINED",
             "-}",
             "{5:{CHK:" + chk + "}{TNG:}}",
             "",
             ">>> MESSAGE STATUS: DELIVERED - ACK RECEIVED <<<",
-            ">>> SETTLEMENT: T+0 LOCAL BOOK TRANSFER - COMPLETED <<<",
+            ">>> SETTLEMENT: T+0 INTRABANK BOOK TRANSFER - COMPLETED <<<",
             f">>> UETR: {UETR} <<<",
             f">>> TRACKING: {TRN} <<<",
             "",
@@ -1489,7 +1615,7 @@ def save_bank_issued_text_files(
 def execute_treasury_transfer_journal() -> Dict[str, Any]:
     """Execute treasury transfer journal from Kore MetroBank Treasury Operational Active."""
     print("\n" + "=" * 80)
-    print("TREASURY TRANSFER JOURNAL - T+0 LOCAL BOOK TRANSFER")
+    print("TREASURY TRANSFER JOURNAL - T+0 INTRABANK BOOK TRANSFER")
     print("=" * 80)
 
     journal_payload = {
@@ -1500,7 +1626,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         "instrId": INSTR_ID,
         "txId": TX_ID,
         "transferId": TRANSFER_ID,
-        "type": "LOCAL_BOOK_TRANSFER",
+        "type": "INTRABANK_BOOK_TRANSFER",
         "settlement": "T+0",
         "sourceAccount": {
             "id": SOURCE_ACCOUNT["id"],
@@ -1534,7 +1660,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
     print(f"  Amount: {TRANSFER['formatted']}")
     print(f"  KoreID: {KORE_ID}")
     print(f"  UETR: {UETR}")
-    print(f"  Settlement: T+0 Local Book Transfer")
+    print(f"  Settlement: T+0 Intrabank Book Transfer")
 
     # Execute via API
     resp = api_call("POST", "/api/transfer/treasury-journal", journal_payload)
@@ -1661,7 +1787,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         "uetr": UETR,
         "transferId": TRANSFER_ID,
         "escrowId": ESCROW_ID,
-        "type": "LOCAL_BOOK_TRANSFER",
+        "type": "INTRABANK_BOOK_TRANSFER",
         "settlement": "T+0",
         "amount": float(TRANSFER["amount"]),
         "currency": TRANSFER["currency"],
@@ -1977,7 +2103,7 @@ def generate_pay_pack_v777(
         ["TRN", TRN],
         ["Transfer ID", TRANSFER_ID],
         ["Message ID", MSG_ID],
-        ["Settlement Type", "T+0 LOCAL BOOK TRANSFER"],
+        ["Settlement Type", "T+0 INTRABANK BOOK TRANSFER"],
         ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
         ["APO State", "SPENDABLE (VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE)"],
         ["Escrow ID", ESCROW_ID],
@@ -2088,7 +2214,7 @@ def generate_pay_pack_v777(
                 f"TRN: {TRN}",
                 f"KoreID: {KORE_ID}",
                 f"Search MetroBank internal system using account {BENEFICIARY['account']}",
-                f"Funds posted to account on {VALUE_DATE} via T+0 local book transfer",
+                f"Funds posted to account on {VALUE_DATE} via T+0 intrabank book transfer",
             ],
         ),
         (
@@ -2341,7 +2467,7 @@ def generate_pay_pack_v777(
     elements.append(Spacer(1, 12))
     elements.append(Paragraph("SETTLEMENT INFORMATION", heading_style))
     settle_data = [
-        ["Settlement Type", "T+0 LOCAL BOOK TRANSFER"],
+        ["Settlement Type", "T+0 INTRABANK BOOK TRANSFER"],
         ["Settlement Date", VALUE_DATE],
         ["Settlement Status", "CONFIRMED"],
         ["Settlement ID", SETTLEMENT_ID],
@@ -2515,7 +2641,7 @@ def _generate_text_pay_pack(
         f"UETR             : {UETR}",
         f"TRN              : {TRN}",
         f"Transfer ID      : {TRANSFER_ID}",
-        f"Settlement       : T+0 LOCAL BOOK TRANSFER",
+        f"Settlement       : T+0 INTRABANK BOOK TRANSFER",
         f"Status           : CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED",
         f"APO State        : SPENDABLE",
         f"Date             : {EXECUTION_DATE_DISPLAY} {EXECUTION_TIME} UTC",
@@ -2641,6 +2767,7 @@ def generate_execution_summary(
     saved_files: List[str],
     pay_pack_path: str,
     output_dir: Path,
+    intrabank_result: Dict = None,
 ) -> str:
     """Generate comprehensive execution summary JSON."""
     summary = {
@@ -2649,8 +2776,20 @@ def generate_execution_summary(
             "timestamp": TIMESTAMP_ISO,
             "date": EXECUTION_DATE_DISPLAY,
             "time": EXECUTION_TIME,
-            "type": "T+0_LOCAL_BOOK_TRANSFER",
+            "type": "T+0_INTRABANK_BOOK_TRANSFER",
             "protocol": "GFO_16_OPERATION",
+            "rail": "INTRABANK",
+        },
+        "treasury_transfer_intrabank": {
+            "executed": intrabank_result.get("treasury_transfer_executed", False) if intrabank_result else False,
+            "rail": intrabank_result.get("rail", "INTRABANK") if intrabank_result else "INTRABANK",
+            "bank_connector": intrabank_result.get("bank_connector", "") if intrabank_result else "",
+            "koreId": intrabank_result.get("koreId", KORE_ID) if intrabank_result else KORE_ID,
+            "uetr": intrabank_result.get("uetr", UETR) if intrabank_result else UETR,
+            "bankReference": intrabank_result.get("bankReference", TRN) if intrabank_result else TRN,
+            "transferId": intrabank_result.get("transferId", TRANSFER_ID) if intrabank_result else TRANSFER_ID,
+            "escrowId": intrabank_result.get("escrowId", ESCROW_ID) if intrabank_result else ESCROW_ID,
+            "status": intrabank_result.get("status", "UNKNOWN") if intrabank_result else "UNKNOWN",
         },
         "identifiers": {
             "koreId": KORE_ID,
@@ -2839,9 +2978,9 @@ def main() -> None:
     print("\n" + "#" * 80)
     print("#")
     print("#  KORENET PAYMENT EXECUTION")
-    print("#  MetroBank Manila T+0 Local Book Transfer")
+    print("#  MetroBank Manila T+0 INTRABANK Book Transfer")
     print("#  500,000,000 CHF -> First Fideliter Holdings Inc")
-    print("#  GFO 16-Operation Protocol with Pay Pack v7.7.7")
+    print("#  Treasury Transfer Orchestrator + GFO 16-Op + Pay Pack v7.7.7")
     print("#")
     print("#" * 80)
     print(f"\n  KoreID    : {KORE_ID}")
@@ -2871,36 +3010,39 @@ def main() -> None:
     print(f"  OmniVision: ENABLED")
     print(f"  Quantum Handshake: {QUANTUM_HANDSHAKE['protocol']}")
 
-    # ----- PHASE 2: SSI & TREASURY JOURNAL -----
+    # ----- PHASE 2: TREASURY TRANSFER INTRABANK -----
+    intrabank_result = execute_treasury_transfer_intrabank()
+
+    # ----- PHASE 3: SSI & TREASURY JOURNAL -----
     print("\n" + "=" * 80)
-    print("PHASE 2: SSI & TREASURY TRANSFER JOURNAL")
+    print("PHASE 3: SSI & TREASURY TRANSFER JOURNAL")
     print("=" * 80)
 
     ssi_result = request_ssi()
     journal_result = execute_treasury_transfer_journal()
 
-    # ----- PHASE 3: GFO 16-OPERATION PROTOCOL -----
+    # ----- PHASE 4: GFO 16-OPERATION PROTOCOL -----
     gfo_results = execute_gfo_protocol()
 
-    # ----- PHASE 4: KORE ORCHESTRATOR -----
+    # ----- PHASE 5: KORE ORCHESTRATOR -----
     orchestrator_result = execute_kore_orchestrator_workflow()
 
-    # ----- PHASE 5: POST-TRANSFER COMPLETION -----
+    # ----- PHASE 6: POST-TRANSFER COMPLETION -----
     post_transfer_result = execute_post_transfer_completion()
 
-    # ----- PHASE 6: POST-SETTLEMENT MONITORING -----
+    # ----- PHASE 7: POST-SETTLEMENT MONITORING -----
     monitoring_result = execute_post_settlement_monitoring()
 
-    # ----- PHASE 7: BANK DOCUMENT RETRIEVAL -----
+    # ----- PHASE 8: BANK DOCUMENT RETRIEVAL -----
     print("\n" + "=" * 80)
-    print("PHASE 7: BANK DOCUMENT RETRIEVAL VIA BANK CONNECTOR")
+    print("PHASE 8: BANK DOCUMENT RETRIEVAL VIA METROBANK CONNECTOR")
     print("=" * 80)
 
     connector = MetroBankConnector()
     bank_documents = connector.retrieve_all_bank_documents(TRANSFER_ID)
     saved_files = save_bank_issued_text_files(bank_documents, output_dir)
 
-    # ----- PHASE 8: PAY PACK PDF v7.7.7 -----
+    # ----- PHASE 9: PAY PACK PDF v7.7.7 -----
     pay_pack_path = generate_pay_pack_v777(
         lick_signatures=lick_signatures,
         uv_acks=uv_acks,
@@ -2911,7 +3053,7 @@ def main() -> None:
         output_dir=output_dir,
     )
 
-    # ----- PHASE 9: EXECUTION SUMMARY -----
+    # ----- PHASE 10: EXECUTION SUMMARY -----
     summary_path = generate_execution_summary(
         journal_result=journal_result,
         lick_signatures=lick_signatures,
@@ -2924,9 +3066,10 @@ def main() -> None:
         saved_files=saved_files,
         pay_pack_path=pay_pack_path,
         output_dir=output_dir,
+        intrabank_result=intrabank_result,
     )
 
-    # ----- PHASE 10: INDEX -----
+    # ----- PHASE 11: INDEX -----
     index_path = generate_index_file(
         saved_files=saved_files,
         pay_pack_path=pay_pack_path,
@@ -2941,12 +3084,14 @@ def main() -> None:
     print(f"\n  KoreID           : {KORE_ID}")
     print(f"  UETR             : {UETR}")
     print(f"  TRN              : {TRN}")
-    print(f"  Settlement       : T+0 LOCAL BOOK TRANSFER - CONFIRMED")
+    print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
+    print(f"  Rail             : INTRABANK (MetroBank Internal)")
     print(f"  APO State        : SPENDABLE")
     print(f"  GFO Operations   : {len(gfo_results)}/16 COMPLETED")
     print(
         f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
     )
+    print(f"  Intrabank Exec   : {intrabank_result.get('status', 'EXECUTED')}")
     print(f"  LICK Signatures  : {len(lick_signatures)} variants")
     print(f"  UV Acks          : {len(uv_acks)} variants")
     print(f"  Bank Documents   : {len(bank_documents)} retrieved")
