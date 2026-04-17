@@ -1108,8 +1108,17 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
     print(f"  Amount: {TRANSFER['formatted']}")
     resp = api_call_safe("POST", "/api/treasury/transfer/orchestrator/execute", journal_payload)
     print(f"  Journal Response: {resp.get('status', 'API_CALLED')}")
+    journal_ok = (
+        resp.get("status") != "ENDPOINT_UNAVAILABLE"
+        and resp.get("status_code") is None
+        and "error" not in resp
+        and (
+            resp.get("executed") is True
+            or resp.get("journalId") is not None
+        )
+    )
     return {
-        "journal_executed": True, "koreId": KORE_ID, "uetr": UETR,
+        "journal_executed": journal_ok, "koreId": KORE_ID, "uetr": UETR,
         "trn": TRN, "transferId": TRANSFER_ID, "escrowId": ESCROW_ID,
         "api_response": resp,
     }
