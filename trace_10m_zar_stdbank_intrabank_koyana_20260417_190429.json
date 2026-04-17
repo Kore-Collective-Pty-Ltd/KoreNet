@@ -1,25 +1,25 @@
 {
   "trace_report": {
     "title": "10M ZAR Standard Bank Intrabank to KOYANA T+0 \u2014 Deep Root Trace",
-    "generated_at": "2026-04-17T18:55:08.933329+00:00",
-    "trace_id": "TRACE-20260417185508-4B85EC37",
-    "trace_hash": "f8afe3da0b2e394e2e49d3c45205e9c8720979742ecec7060f235b8ae5666ba8",
-    "immutability_hash": "b14734cdf0626523603fc08845a6ffc5f8b34d790bdd130d575b682fb9768b90",
+    "generated_at": "2026-04-17T19:04:33.449434+00:00",
+    "trace_id": "TRACE-20260417190433-6E099688",
+    "trace_hash": "e0a91e1a14c41c31f09f0cd2a35e5794bad5a47bac39c3d3a97a0dc0e6f7e120",
+    "immutability_hash": "dd3c263e7cc1cc96e6d99930a642c9a981d75d5c819f5bbfb4c69622fc1a0869",
     "trace_status": "VERIFIED",
     "endpoints_queried": 9,
     "endpoints_verified": 9
   },
   "transaction": {
-    "transaction_id": "TFR-STDBANK-INTRA-20260417_185326-69319152",
-    "kore_id": "KORE-TXN-17042601/A67B0D0B-CFB3",
-    "uetr": "af251c3e776d4ad7981a4092289347c8",
-    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-94BB69",
-    "msg_id": "PACS008-STDBANK-INTRA-20260417185326-077959DC",
+    "transaction_id": "TFR-STDBANK-INTRA-20260417_190238-56E5FD21",
+    "kore_id": "KORE-TXN-17042601/61E47AFF-6744",
+    "uetr": "7863f2f5db114b598472b955fb046005",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-1C4C91",
+    "msg_id": "PACS008-STDBANK-INTRA-20260417190238-C0493718",
     "amount": "10,000,000.00",
     "currency": "ZAR",
     "rail": "INTRABANK",
     "settlement_type": "T+0 INTRABANK BOOK TRANSFER",
-    "executed_at": "2026-04-17T18:53:26.607201+00:00"
+    "executed_at": "2026-04-17T19:02:38.403210+00:00"
   },
   "parties": {
     "originator": {
@@ -36,12 +36,12 @@
     }
   },
   "escrow": {
-    "escrow_contract_id": "KESF-2026-04-17-F4EAEFE079FA",
-    "gfo_session": "GFO-20260417185326-EEA800A8",
-    "compliance_cert": "CC-2026-04-17-e4d101e911f7"
+    "escrow_contract_id": "KESF-2026-04-17-C17C6F7E48C6",
+    "gfo_session": "GFO-20260417190238-326F8F05",
+    "compliance_cert": "CC-2026-04-17-46bccaf28e3c"
   },
   "blockchain": {
-    "anchor_hash": "0c614330acaaa3402e05287630d2ae0c57f074dd0830a0e4c9577aae96d718f5"
+    "anchor_hash": "8cd244a9a8ea8d32151c624b1358350eade2bfaa584fa770145d9d7e2ee72639"
   },
   "trace_results": [
     {
@@ -50,10 +50,10 @@
       "endpoint": "/v1/escrow/postpaymentreport",
       "data": {
         "success": true,
-        "uetr": "af251c3e776d4ad7981a4092289347c8",
-        "pid": "KORE-TXN-17042601/A67B0D0B-CFB3",
-        "generatedAt": "2026-04-17T18:55:07.3748363Z",
-        "reportPath": "/reports/postpayment_af251c3e776d4ad7981a4092289347c8_20260417185507.pdf",
+        "uetr": "7863f2f5db114b598472b955fb046005",
+        "pid": "KORE-TXN-17042601/61E47AFF-6744",
+        "generatedAt": "2026-04-17T19:04:31.8750932Z",
+        "reportPath": "/reports/postpayment_7863f2f5db114b598472b955fb046005_20260417190431.pdf",
         "components": [
           "PACS008 Message",
           "MT103 Official Confirmation",
@@ -73,7 +73,7 @@
         ],
         "errorMessage": ""
       },
-      "timestamp": "2026-04-17T18:55:06.941844+00:00"
+      "timestamp": "2026-04-17T19:04:31.446407+00:00"
     },
     {
       "trace": "orchestrator_execution",
@@ -85,9 +85,9 @@
         "escrowContract": true,
         "koreRouter": true,
         "service": "PostPaymentReport",
-        "timestamp": "2026-04-17T18:55:07.6275028Z"
+        "timestamp": "2026-04-17T19:04:32.1342906Z"
       },
-      "timestamp": "2026-04-17T18:55:07.200366+00:00"
+      "timestamp": "2026-04-17T19:04:31.703955+00:00"
     },
     {
       "trace": "gfo_escrow_release",
@@ -97,9 +97,9 @@
         "executed": true,
         "operations": 16,
         "service": "PostPaymentReport",
-        "timestamp": "2026-04-17T18:55:07.8963207Z"
+        "timestamp": "2026-04-17T19:04:32.3777501Z"
       },
-      "timestamp": "2026-04-17T18:55:07.463047+00:00"
+      "timestamp": "2026-04-17T19:04:31.946680+00:00"
     },
     {
       "trace": "cross_integration_sync",
@@ -117,9 +117,9 @@
           "MasterVault"
         ],
         "service": "PostPaymentReport",
-        "timestamp": "2026-04-17T18:55:08.133334Z"
+        "timestamp": "2026-04-17T19:04:32.6179721Z"
       },
-      "timestamp": "2026-04-17T18:55:07.697607+00:00"
+      "timestamp": "2026-04-17T19:04:32.180352+00:00"
     },
     {
       "trace": "ull_broadcast_verification",
@@ -131,9 +131,9 @@
         "escrowContract": true,
         "koreRouter": true,
         "service": "TreasuryTransferOrchestrator",
-        "timestamp": "2026-04-17T18:55:08.3826723Z"
+        "timestamp": "2026-04-17T19:04:32.8820383Z"
       },
-      "timestamp": "2026-04-17T18:55:07.952982+00:00"
+      "timestamp": "2026-04-17T19:04:32.451163+00:00"
     },
     {
       "trace": "ledger_sync",
@@ -145,9 +145,9 @@
         "escrowContract": true,
         "koreRouter": true,
         "service": "TreasuryTransferOrchestrator",
-        "timestamp": "2026-04-17T18:55:08.6360248Z"
+        "timestamp": "2026-04-17T19:04:33.1509325Z"
       },
-      "timestamp": "2026-04-17T18:55:08.206701+00:00"
+      "timestamp": "2026-04-17T19:04:32.720071+00:00"
     },
     {
       "trace": "lick_authentication",
@@ -157,9 +157,9 @@
         "authenticated": true,
         "variants": 34,
         "service": "PostPaymentReport",
-        "timestamp": "2026-04-17T18:55:08.8791366Z"
+        "timestamp": "2026-04-17T19:04:33.3915386Z"
       },
-      "timestamp": "2026-04-17T18:55:08.443818+00:00"
+      "timestamp": "2026-04-17T19:04:32.953713+00:00"
     },
     {
       "trace": "uv_visibility",
@@ -171,25 +171,25 @@
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
         "service": "PostPaymentReport",
-        "timestamp": "2026-04-17T18:55:09.1156127Z"
+        "timestamp": "2026-04-17T19:04:33.6257816Z"
       },
-      "timestamp": "2026-04-17T18:55:08.680700+00:00"
+      "timestamp": "2026-04-17T19:04:33.188008+00:00"
     },
     {
       "trace": "escrow_contract_verification",
       "success": true,
-      "endpoint": "/global-payment-escrow/verify/KESF-2026-04-17-F4EAEFE079FA",
+      "endpoint": "/global-payment-escrow/verify/KESF-2026-04-17-C17C6F7E48C6",
       "data": {
         "success": true,
-        "paymentId": "KESF-2026-04-17-F4EAEFE079FA",
+        "paymentId": "KESF-2026-04-17-C17C6F7E48C6",
         "isEscrowActive": true,
         "isFullyFunded": true,
         "allConditionsMet": true,
         "complianceVerified": true,
-        "verifiedAt": "2026-04-17T18:55:09.3628174Z",
+        "verifiedAt": "2026-04-17T19:04:33.8803334Z",
         "errorMessage": ""
       },
-      "timestamp": "2026-04-17T18:55:08.933160+00:00"
+      "timestamp": "2026-04-17T19:04:33.449373+00:00"
     }
   ]
 }

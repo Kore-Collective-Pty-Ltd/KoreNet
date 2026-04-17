@@ -2,7 +2,7 @@
 SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER - BANK ISSUED COPY
 ==============================================================================
 
-Date: 17/04/2026  Time: 18:53:26 UTC
+Date: 17/04/2026  Time: 19:02:38 UTC
 Bank: Standard Bank of South Africa Limited
 SWIFT: SBZAZAJJXXX
 Rail: INTRABANK (Standard Bank Internal)
@@ -11,13 +11,13 @@ Rail: INTRABANK (Standard Bank Internal)
 Notification (Transmission) of Original sent to SWIFT (ACK)
 Network Delivery Status  : Network Ack
 Priority/Delivery        : Urgent / Same Day
-Message Input Reference  : 2604171853SBZAZAJJPACS008-STDB
-Message Output Reference : 2604171853SBZAZAJJPACS008-STDB
-***UETR                  : af251c3e776d4ad7981a4092289347c8
+Message Input Reference  : 2604171902SBZAZAJJPACS008-STDB
+Message Output Reference : 2604171902SBZAZAJJPACS008-STDB
+***UETR                  : 7863f2f5db114b598472b955fb046005
 
 ------------------------------ Message Header --------------------------------
 Swift Input: ISO 20022 MX-103 (PACS.008) CASH TRANSFER
-{1:F21SBZAZAJJPACS008-STDB}{4:{177:2604171853}{451:0}}
+{1:F21SBZAZAJJPACS008-STDB}{4:{177:2604171902}{451:0}}
 
 Sender
   BANK NAME       : STANDARD BANK OF SOUTH AFRICA LIMITED
@@ -37,7 +37,7 @@ Receiver
   SWIFT CODE      : SBZAZAJJXXX
 
 ------------------------------ Message Text ----------------------------------
-*** F20: SENDER'S REFERENCE       : KC-STDBANK-ZAR-INTRA-2026-04-17-94BB69
+*** F20: SENDER'S REFERENCE       : KC-STDBANK-ZAR-INTRA-2026-04-17-1C4C91
 *** F23B: BANK OPERATION CODE     : CRED
 *** F32A: VALUE DATE/CURRENCY/AMT : 260417ZAR10000000,00
 *** F33B: INSTRUCTED AMOUNT       : ZAR10000000,00
@@ -49,7 +49,7 @@ Receiver
 *** F59:  BENEFICIARY             : /10030352507
                                     HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA
                                     MIDRAND, GAUTENG, SOUTH AFRICA
-*** F70: REMITTANCE INFO          : /ROC/KORE-TXN-17042601/A67B0D0B-CFB3
+*** F70: REMITTANCE INFO          : /ROC/KORE-TXN-17042601/61E47AFF-6744
                                     Intrabank treasury transfer to HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA
 *** F71A: DETAILS OF CHARGES      : OUR
 *** F72: SENDER TO RECEIVER INFO   :
@@ -62,10 +62,10 @@ Settlement Rail          : INTRABANK (Standard Bank Internal Book Transfer)
 External Clearing        : DISABLED (SAMOS/PayShap not used for intrabank)
 
 ------------------------------ Message Trailer ------------------------------
-{5:{CHK:93381FB5055E}{TNG:}}
+{5:{CHK:B2CBFE5BD8A7}{TNG:}}
 
-Verification Hash: a4651c379edd61bde6a509fb6e14f872
-Blockchain Anchor: 0c614330acaaa3402e05287630d2ae0c
+Verification Hash: 02df2cf0f3c37806d45a266b8964ef45
+Blockchain Anchor: 8cd244a9a8ea8d32151c624b1358350e
 
 *** END OF SWIFT MESSAGE ***
 ==============================================================================
