@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// GFO (Global Forced Operation) Protocol Controller
-    /// Provides endpoints for executing the 16 LICK operations required for visibility repair
+    /// Provides endpoints for executing the 25 LICK operations required for visibility repair
     /// Version: 7.7.7 - Production-ready implementation
     /// 
     /// GFO Protocol Operations:
@@ -72,7 +72,7 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Execute full GFO protocol with all 16 LICK operations
+        /// Execute full GFO protocol with all 25 LICK operations
         /// </summary>
         [HttpPost("execute-full")]
         [ProducesResponseType(typeof(GfoProtocolResult), 200)]
@@ -203,7 +203,7 @@ namespace KoreNet.API.Controllers
             {
                 if (operationNumber < 1 || operationNumber > 16)
                 {
-                    return BadRequest(new { error = $"Operation number must be between 1 and 16, got {operationNumber}" });
+                    return BadRequest(new { error = $"Operation number must be between 1 and 25, got {operationNumber}" });
                 }
 
                 var sessionId = request.SessionId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
@@ -436,7 +436,7 @@ namespace KoreNet.API.Controllers
                 tailOperations = new[] { "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE" },
                 features = new[]
                 {
-                    "Full GFO protocol execution (16 LICK operations)",
+                    "Full GFO protocol execution (25 LICK operations)",
                     "Single operation execution",
                     "GFO replay for failed transactions (MODE=PATCH)",
                     "ULL broadcast verification (6 hub nodes)",

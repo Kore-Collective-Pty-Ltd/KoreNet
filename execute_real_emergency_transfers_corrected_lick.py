@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS - CORRECTED LICK AUTHENTICATION
 Using the exact LICK signature format from working examples
@@ -6,13 +6,13 @@ Using the exact LICK signature format from working examples
 """
 import base64
 import datetime
-from datetime import timezone
 import hashlib
 import hmac
 import json
 import os
 import subprocess
 import uuid
+from datetime import timezone
 
 import jwt
 import requests

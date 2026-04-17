@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 EMERGENCY TRANSFERS: 150,000 EUR to Luke + 150,000 USD to Lara
 Using Production JWT Secret and LICK Authentication

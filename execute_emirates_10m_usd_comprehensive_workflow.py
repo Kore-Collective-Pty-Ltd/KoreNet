@@ -68,7 +68,7 @@ class Emirates10MWorkflow:
         signature = self.generate_lick_signature(signature_data)
 
         return {
-            "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
+            "Authorization": f"Bearer {os.getenv('JWT_BEARER', os.getenv('KORENET_PROD_TOKEN', ''))}",
             "X-LICK-Signature": signature,
             "X-LICK-Timestamp": timestamp,
             "X-LICK-Email": self.user_email,

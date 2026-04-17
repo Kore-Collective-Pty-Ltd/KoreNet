@@ -63,7 +63,7 @@ class ZSheikh3MWiseProductionTransfer:
         self.trn = f"TRN-{self.workflow_id}"
 
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 

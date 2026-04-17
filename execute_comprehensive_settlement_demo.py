@@ -36,11 +36,11 @@ class ComprehensiveTransactionSettlementDemo:
     def __init__(self):
         self.workflow_id = f"SETTLEMENT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv("JWT_SECRET", "")
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            raise RuntimeError(
+                "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable is required for LICK signature generation"
+            )
         self.hmac_key_bytes = lick_key.encode("utf-8")
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
@@ -105,8 +105,7 @@ class ComprehensiveTransactionSettlementDemo:
             headers=headers,
             timeout=120,
         )
-        if response.status_code >= 400:
-            print(f"Production rail response: {response.status_code}")
+        response.raise_for_status()
         return response.json()
 
     def execute_api_call(
@@ -118,12 +117,14 @@ class ComprehensiveTransactionSettlementDemo:
 
         logger.info(f"📡 API Call: {description}")
         logger.info(f"   Endpoint: {endpoint}")
-        logger.info(f"   LICK Signature: {signature[:16]}...")
+        logger.info(
+            f"   LICK Signature: {signature[:16] if signature else 'FAILED'}..."
+        )
 
         headers = {
             "Authorization": f"Bearer {self.production_token}",
             "Content-Type": "application/json",
-            "x-lick-signature": signature,
+            "x-lick-signature": signature or "",
             "x-lick-ts": timestamp,
         }
 
@@ -165,7 +166,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 1,
             "name": "real_time_settlement_processing",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:8].upper()}",
             "finality_time_seconds": 30,
             "blockchain_tx_hash": f"0x{uuid.uuid4().hex}",
@@ -203,7 +204,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 2,
             "name": "koreledger_reconciliation_with_hash_verification",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "reconciliation_id": f"RECON-{uuid.uuid4().hex[:8].upper()}",
             "hash_verification": {
                 "transaction_hash": hashlib.sha256(
@@ -263,7 +264,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 3,
             "name": "ull_broadcasting_and_reconciliation",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:8].upper()}",
             "target_system_confirmations": system_confirmations,
             "reconciliation_summary": {
@@ -307,7 +308,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 4,
             "name": "compliance_proof_generation",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "compliance_id": f"COMP-{uuid.uuid4().hex[:8].upper()}",
             "generated_proofs": {
                 "zk_proof": {
@@ -367,7 +368,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 5,
             "name": "bank_final_status_marking",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "final_status": "CONFIRMED",
             "settlement_status": "COMPLETED",
             "credit_confirmation": "IMMEDIATE",
@@ -453,7 +454,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 7,
             "name": "client_application_updates",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "update_id": f"CLIENT-UPD-{uuid.uuid4().hex[:8].upper()}",
             "balance_updates": {
                 "available_balance_updated": True,
@@ -560,13 +561,6 @@ class ComprehensiveTransactionSettlementDemo:
         logger.info("=" * 80)
 
         return workflow_results
-
-    def generate_lick_signature(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
-    def execute_api_call(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
 
 def main():
     """Main execution function"""

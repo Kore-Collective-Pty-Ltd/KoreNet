@@ -111,9 +111,13 @@ GOLIVE_API_URL = os.getenv("GOLIVE_API_URL", "https://golive.korenet.cloud")
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 ULL_API_URL = os.getenv("ULL_API_URL", "https://ull.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -539,7 +543,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:

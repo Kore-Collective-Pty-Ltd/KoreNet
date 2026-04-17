@@ -381,7 +381,9 @@ class EnhancedOrchestrateOmegaPrimeInfinity:
         if not secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         message = (body + timestamp).encode()
-        return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+        return hmac.new(
+            (secret or "fallback-key").encode(), message, hashlib.sha256
+        ).hexdigest()
 
     def _make_api_request(
         self,

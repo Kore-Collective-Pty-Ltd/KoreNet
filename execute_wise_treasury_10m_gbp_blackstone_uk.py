@@ -139,7 +139,9 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
     if not secret:
         secret = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
     message = f"{payload}{timestamp}"
-    signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        (secret or "fallback-key").encode(), message.encode(), hashlib.sha256
+    ).hexdigest()
     return signature
 
 

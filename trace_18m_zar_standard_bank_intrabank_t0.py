@@ -3,9 +3,9 @@
 Payment Tracer: 18M ZAR Standard Bank Intrabank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TFR-STDBANK-INTRA-20260417_114535-911C0829
-UETR: b87ae614-80a9-4920-af86-e46c32293fe6
-KoreID: KORE-TXN-17042601/7E43E0DD-0F02
+Transaction: TFR-STDBANK-INTRA-20260417_185005-28FAA6B2
+UETR: fcb6d0bc-ce0e-48ce-a29e-5983aeeeb1d8
+KoreID: KORE-TXN-17042601/E3894694-AC24
 Rail: INTRABANK (Standard Bank Internal)
 """
 
@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sys
 import time
 import uuid
@@ -27,17 +28,17 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the intrabank execution (2026-04-17 11:45 UTC)
+# Transaction identifiers from the intrabank execution (2026-04-17 18:50 UTC)
 TXN = {
-    "transaction_id": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
-    "kore_id": "KORE-TXN-17042601/7E43E0DD-0F02",
-    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
-    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
-    "msg_id": "PACS008-STDBANK-INTRA-20260417114535-2B8DE8E1",
-    "escrow_id": "KESF-2026-04-17-434451848712",
-    "gfo_session": "GFO-20260417114535-BFCEC63A",
-    "compliance_cert": "CC-2026-04-17-e3501033cdf9",
-    "blockchain_anchor": "06c792fce413a73cee9a97c15cd49d52e0a642949ba67f73b0c8ab134d9a9328",
+    "transaction_id": "TFR-STDBANK-INTRA-20260417_185005-28FAA6B2",
+    "kore_id": "KORE-TXN-17042601/E3894694-AC24",
+    "uetr": "fcb6d0bc-ce0e-48ce-a29e-5983aeeeb1d8",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-12EBDE",
+    "msg_id": "INTRA-STDBANK-TREAS-20260417185005-CC221F42",
+    "escrow_id": "KESF-2026-04-17-E2AEEC0AF9D2",
+    "gfo_session": "GFO-20260417185005-0940FB0F",
+    "compliance_cert": "CC-2026-04-17-c2053f759057",
+    "blockchain_anchor": "80995266e6b51749d3f6e57acb90094c6d69d7a984cc0371c2b98c970e406ede",
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
@@ -48,13 +49,19 @@ TXN = {
     "beneficiary_bank": "Standard Bank of South Africa Limited",
     "beneficiary_swift": "SBZAZAJJXXX",
     "rail": "INTRABANK",
-    "executed_at": "2026-04-17T11:45:35+00:00",
+    "executed_at": "2026-04-17T18:50:05+00:00",
 }
 
 REPO_ROOT = Path(__file__).resolve().parent
 OUTPUT_DIR = REPO_ROOT
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
+
+# RFC 4122 v4 UUID regex (used for UETR validation)
+uuid_re = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
 
 # ── JWT ────────────────────────────────────────────────────────────────────
 _JWT_SECRET_FALLBACK = os.getenv("JWT_BEARER", "")
@@ -259,6 +266,69 @@ def trace_escrow_verify():
     return {"trace": "escrow_contract_verification", "success": ok, "endpoint": endpoint, "data": data, "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
+def trace_search_uetr():
+    """Trace 10: Search UETR across all subsystems to verify consistency."""
+    print("TRACE 10: Search UETR — Cross-System Consistency Check")
+    uetr = TXN["uetr"]
+    if not uuid_re.match(uetr):
+        print(f"  [FAIL] UETR is not valid RFC 4122 v4: {uetr}")
+        return {
+            "trace": "search_uetr", "success": False,
+            "endpoint": "multiple/search-uetr",
+            "data": {"error": f"Invalid UETR format: {uetr}"},
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+    search_endpoints = [
+        ("ledger",              "/v1/ledger/search-uetr"),
+        ("escrow",              "/v1/escrow/search-uetr"),
+        ("ull",                 "/v1/ull/search-uetr"),
+        ("korechain",           "/v1/korechain/search-uetr"),
+        ("post_payment_report", "/v1/postpaymentreport/search-uetr"),
+        ("settlement",          "/v1/settlement/search-uetr"),
+        ("compliance",          "/v1/compliance/search-uetr"),
+        ("treasury",            "/treasury/transfer/search-uetr"),
+        ("orchestrator",        "/v1/orchestrator/search-uetr"),
+    ]
+
+    search_payload = {
+        "uetr": uetr,
+        "format": "RFC4122_V4",
+        "searchScope": "ALL",
+        "includeHistory": True,
+    }
+
+    subsystem_results = {}
+    for name, path in search_endpoints:
+        ok, data = make_api_call(path, search_payload, f"SearchUETR-{name}")
+        found = ok
+        returned_uetr = None
+        if isinstance(data, dict):
+            returned_uetr = data.get("uetr")
+        consistent = returned_uetr == uetr if returned_uetr else None
+        subsystem_results[name] = {
+            "found": found, "consistent": consistent,
+            "returned_uetr": returned_uetr, "endpoint": path,
+        }
+
+    found_count = sum(1 for v in subsystem_results.values() if v["found"])
+    all_consistent = all(v["consistent"] is not False for v in subsystem_results.values())
+
+    print(f"  UETR Search: {found_count}/{len(search_endpoints)} subsystems, consistent={all_consistent}")
+    return {
+        "trace": "search_uetr", "success": found_count > 0,
+        "endpoint": "multiple/search-uetr",
+        "data": {
+            "uetr": uetr, "format": "RFC4122_V4",
+            "subsystems_searched": len(search_endpoints),
+            "found_in": found_count,
+            "all_consistent": all_consistent,
+            "subsystem_results": subsystem_results,
+        },
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 # ── Deep root trace builder ───────────────────────────────────────────────
 
 def build_deep_root_trace(trace_results):
@@ -374,6 +444,7 @@ def main():
         trace_lick_authentication,
         trace_uv_visibility,
         trace_escrow_verify,
+        trace_search_uetr,
     ]
 
     results = []

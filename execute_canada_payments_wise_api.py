@@ -388,7 +388,9 @@ class CanadaPaymentsWiseWorkflow:
             result["recipient_id"] = recipient_id
 
         logger.info(f"Step 4: Creating Transfer")
-        transfer = self.create_transfer(quote_id, recipient_id, payment["reference"])
+        transfer = self.create_transfer(
+            quote_id, recipient_id, payment.get("reference", "")
+        )
         if transfer:
             transfer_id = transfer.get("id")
             result["steps"].append(
@@ -460,7 +462,7 @@ INVESTEC BANK LIMITED
 :59:/{payment['account_number']}
 {payment['beneficiary_name']}
 {payment['beneficiary_address']}
-:70:{payment['reference']}
+:70:{payment.get("reference", "")}
 //{result['kore_id']}
 :71A:OUR
 :72:/ACK/REQUEST ACKNOWLEDGMENT
@@ -488,8 +490,8 @@ INVESTEC BANK LIMITED
       <PmtId>
         <InstrId>{result['trn']}</InstrId>
         <EndToEndId>{result['kore_id']}</EndToEndId>
-        <TxId>{result['uetr']}</TxId>
-        <UETR>{result['uetr']}</UETR>
+        <TxId>{result.get("uetr", "")}</TxId>
+        <UETR>{result.get("uetr", "")}</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="{payment['currency']}">{payment['amount']}</IntrBkSttlmAmt>
       <IntrBkSttlmDt>{now.strftime('%Y-%m-%d')}</IntrBkSttlmDt>
@@ -556,7 +558,7 @@ INVESTEC BANK LIMITED
         <Cd>OTHR</Cd>
       </Purp>
       <RmtInf>
-        <Ustrd>{payment['reference']}//{result['kore_id']}</Ustrd>
+        <Ustrd>{payment.get("reference", "")}//{result['kore_id']}</Ustrd>
       </RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
@@ -585,7 +587,7 @@ SECTION 1: TRANSACTION CORE
 Transaction Summary:
 - Transfer ID: {result.get('wise_transfer_id', 'N/A')}
 - KoreID: {result['kore_id']}
-- UETR: {result['uetr']}
+- UETR: {result.get("uetr", "")}
 - TRN: {result['trn']}
 - Amount: {payment['currency']} {payment['amount']:,.2f}
 - Amount in Words: {amount_words}
@@ -629,7 +631,7 @@ MT103 SWIFT Message:
 - Field 56A (Intermediary): {payment.get('intermediary_swift', 'N/A')}
 - Field 57A (Account With Institution): {payment['swift_code']}
 - Field 59 (Beneficiary): {payment['beneficiary_name']} / {payment['account_number']}
-- Field 70 (Remittance Info): {payment['reference']}//{result['kore_id']}
+- Field 70 (Remittance Info): {payment.get("reference", "")}//{result['kore_id']}
 - Field 71A (Charges): OUR
 - Field 72 (Sender to Receiver): /ACK/REQUEST ACKNOWLEDGMENT
 
@@ -640,7 +642,7 @@ PACS.008.001.08 Message:
 - Settlement Method: CLRG
 - Instruction ID: {result['trn']}
 - End-to-End ID: {result['kore_id']}
-- Transaction ID: {result['uetr']}
+- Transaction ID: {result.get("uetr", "")}
 - Interbank Settlement Amount: {payment['currency']} {payment['amount']:,.2f}
 - Charge Bearer: DEBT
 - Status: PROCESSED
@@ -898,7 +900,7 @@ Digital Notarization:
 {'=' * 80}
 TRACKING INFORMATION
 {'=' * 80}
-- UETR: {result['uetr']}
+- UETR: {result.get("uetr", "")}
 - TRN: {result['trn']}
 - KoreID: {result['kore_id']}
 - Ledger Name: INVESTEC-MARJORIE-NOSTRO-LEDGER
@@ -907,7 +909,7 @@ TRACKING INFORMATION
 - Funds State: IN_TRANSIT_TO_BENEFICIARY
 - Viewable Interface: KoreNet Dashboard (dashboard.korenet.cloud)
 - System: KoreNet Settlement Engine v7.7.16
-- Receiver References: {payment['reference']}
+- Receiver References: {payment.get("reference", "")}
 - Manipulation Log: [AUDIT_TRAIL_SECURED]
 - Wire Confirmation: SENT
 - Remittance ID: REM-{uuid.uuid4().hex[:12].upper()}
@@ -1000,7 +1002,7 @@ PAYMENT CONFIRMED
 Confirmation Date: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}
 Payment ID: {result.get('wise_transfer_id', 'N/A')}
 KoreID: {result['kore_id']}
-UETR: {result['uetr']}
+UETR: {result.get("uetr", "")}
 TRN: {result['trn']}
 
 PAYMENT DETAILS
@@ -1009,7 +1011,7 @@ Amount in Words: {self.amount_to_words(payment['amount'], payment['currency'])}
 Currency: {payment['currency']}
 Payment Type: Wise API Direct
 Settlement Mode: T+0 (Same Day Value)
-Status: {result['status']}
+Status: {result.get("status", "unknown")}
 
 SOURCE ACCOUNT
 Vault: {self.source_vault}
@@ -1093,7 +1095,7 @@ Payment Details:
 - Amount: {payment['currency']} {payment['amount']:,.2f}
 - Value Date: {now.strftime('%Y-%m-%d')}
 - Our Reference: {result['trn']}
-- Your Reference: {payment['reference']}
+- Your Reference: {payment.get("reference", "")}
 
 Bank Details:
 - Bank: {payment['bank_name']}
@@ -1185,7 +1187,9 @@ For any queries, please contact settlements@korenet.cloud quoting reference {res
 
             results["payments"].append(result)
 
-            logger.info(f"Payment {payment['payment_id']}: {result['status']}")
+            logger.info(
+                f"Payment {payment['payment_id']}: {result.get('status', 'unknown')}"
+            )
             logger.info(f"Documents generated: {list(files.keys())}")
 
         results_file = (
@@ -1199,9 +1203,11 @@ For any queries, please contact settlements@korenet.cloud quoting reference {res
         logger.info("EXECUTION SUMMARY")
         logger.info("=" * 80)
         for payment_result in results["payments"]:
-            logger.info(f"- {payment_result['payment_id']}: {payment_result['status']}")
+            logger.info(
+                f"- {payment_result['payment_id']}: {payment_result.get('status', 'unknown')}"
+            )
             logger.info(f"  KoreID: {payment_result['kore_id']}")
-            logger.info(f"  UETR: {payment_result['uetr']}")
+            logger.info(f"  UETR: {payment_result.get('uetr', '')}")
         logger.info(f"\nResults saved to: {results_file}")
 
         return results

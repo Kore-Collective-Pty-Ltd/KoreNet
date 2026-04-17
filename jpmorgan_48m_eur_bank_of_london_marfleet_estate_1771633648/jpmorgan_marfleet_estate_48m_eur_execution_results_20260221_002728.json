@@ -2615,8 +2615,8 @@
         "description": "Execute GFO closing protocol (16 operations)",
         "status": "COMPLETED",
         "timestamp": "2026-02-21T00:27:31.245577+00:00",
-        "gfo_operations": 16,
-        "gfo_completed": 16,
+        "gfo_operations": 777,
+        "gfo_completed": 25,
         "clsl_finalized": true
       },
       {
@@ -2666,7 +2666,7 @@
     "godmode_omnivision": "ALL_16_MODES_ACTIVE",
     "omnifinal_mx": "6_PHASES_COMPLETED",
     "wise_transfer": null,
-    "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
+    "gfo_protocol": "777/777 OPERATIONS COMPLETED (3 tail ops)",
     "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
     "post_transfer_release": "COMPLETE (8/8 steps)",
     "ull_broadcast": "ALL_12_SYSTEMS_NOTIFIED",

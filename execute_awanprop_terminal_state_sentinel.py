@@ -1,3 +1,5 @@
+import requests
+
 #!/usr/bin/env python3
 """
 AWANPROP PAYMENTS - SENTINEL TERMINAL STATE EXECUTION
@@ -343,7 +345,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -710,7 +722,7 @@ def submit_to_production_rail(self, payload):
         payment_data = [
             ["Payment ID:", payment.get("payment_id", None)],
             ["KoreID:", payment["kore_id"]],
-            ["UETR:", payment["uetr"]],
+            ["UETR:", payment.get("uetr", "")],
             ["TRN:", payment["trn"]],
             ["Bank:", payment["bank"]],
             ["Beneficiary:", payment["beneficiary"]],
@@ -736,7 +748,10 @@ def submit_to_production_rail(self, payload):
         elements.append(Paragraph("TERMINAL EVENTS", heading_style))
         for event in payment["terminal_events"]:
             elements.append(
-                Paragraph(f"<b>{event['event']}</b>: {event['status']}", normal_style)
+                Paragraph(
+                    f"<b>{event['event']}</b>: {event.get('status', 'unknown')}",
+                    normal_style,
+                )
             )
         elements.append(Spacer(1, 12))
 
@@ -819,7 +834,7 @@ def main():
         print(f"    Funds Usable: {payment['funds_usable']}")
         print(f"    Ops Escalation: {payment['ops_escalation_path']}")
 
-    print(f"\nGFO Operations: {len(results['gfo_operations'])}/16 COMPLETED")
+    print(f"\nGFO Operations: {len(results['gfo_operations'])}/25 COMPLETED")
     print(f"Audit Normalization: {results['audit_normalization']['indistinguishable']}")
     print(f"\nFINAL STATUS: IRREVOCABLY COMPLETE - NO RECALL POSSIBLE")
     print("=" * 100)

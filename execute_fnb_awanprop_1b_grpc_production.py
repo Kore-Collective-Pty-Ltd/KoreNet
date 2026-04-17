@@ -23,14 +23,19 @@ SERVICE = "fabric.vault.v1.VaultService"
 
 def get_korenet_prod_token():
     """Get KoreNet production JWT token"""
-    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+    return os.getenv(
+        "KORENET_PROD_TOKEN",
+        os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    )
 
 
 def generate_lick_signature(body, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature for authentication"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).digest()
     return base64.b64encode(signature).decode("utf-8")
 

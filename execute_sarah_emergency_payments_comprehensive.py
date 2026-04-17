@@ -170,7 +170,7 @@ class SarahEmergencyPaymentOrchestrator:
 
         prod_token = os.getenv(
             "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        ) or os.getenv("JWT_BEARER")
+        ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         if prod_token and prod_token.startswith("eyJ"):
             logger.info("✅ Using existing JWT token from environment")
             return prod_token
@@ -535,7 +535,7 @@ def submit_to_production_rail(self, payload):
     import time as _time
 
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-    jwt_token = os.getenv("JWT_BEARER")
+    jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
@@ -562,7 +562,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

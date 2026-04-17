@@ -16,7 +16,11 @@ import requests
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_TOKEN = open("/tmp/test_jwt_token.txt", "r").read().strip()
+try:
+    JWT_TOKEN = open("/tmp/test_jwt_token.txt", "r").read().strip()
+except (FileNotFoundError, OSError):
+    print(f"Warning: File /tmp/test_jwt_token.txt not found, skipping")
+    pass
 
 HEADERS = {
     "Authorization": f"Bearer {JWT_TOKEN}",
@@ -186,7 +190,7 @@ def main():
     print("DUAL PAYMENT EXECUTION SUMMARY")
     print("=" * 80)
     for result in results:
-        print(f"\n{result['payment']}: {result['status'].upper()}")
+        print(f"\n{result['payment']}: {result.get('status', 'unknown').upper()}")
         if result.get("status", None) == "success":
             print(f"✅ Payment executed successfully")
         else:
