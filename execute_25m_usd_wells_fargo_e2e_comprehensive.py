@@ -836,9 +836,17 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER or KORENET_PROD_TOKEN environment variable is required for production rail submission"
+        )
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required for LICK signature generation"
+        )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -857,15 +865,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    if response.status_code >= 400:
-        print(f"Production rail response: {response.status_code}")
-    try:
-        return response.json()
-    except Exception:
-        return {
-            "status": response.status_code,
-            "message": response.text[:500] if response.text else "No response body",
-        }
+    response.raise_for_status()
+    return response.json()
 
 
 def main():
