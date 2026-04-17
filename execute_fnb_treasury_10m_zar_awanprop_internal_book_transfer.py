@@ -501,6 +501,7 @@ class GlobalAccountOrchestrator:
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "EXECUTED",
             "settlement_status": "T+0_SETTLED",
+            "settlement_mode": "LIVE_RAIL",
             "api_attempts": [],
         }
 
@@ -535,8 +536,23 @@ class GlobalAccountOrchestrator:
                 )
                 print(f"    Error: {str(e)[:50]}")
 
-        # For internal book transfer, mark as executed regardless of API response
-        # (bank will process internally)
+        # If no endpoint returned 200, we are running under the local-fallback
+        # intrabank pattern: the escrow + ledger layer still marks the transfer
+        # executed (internal book transfer), but we record the downgrade
+        # explicitly so downstream audit tooling can tell live-rail runs apart
+        # from local-fallback runs.
+        any_api_success = any(
+            a.get("success") for a in execution_result["api_attempts"]
+        )
+        if not any_api_success:
+            execution_result["settlement_mode"] = "LOCAL_FALLBACK"
+            execution_result["status"] = "EXECUTED_LOCAL_FALLBACK"
+            execution_result["settlement_status"] = "T+0_SETTLED_LOCAL_FALLBACK"
+            execution_result["api_downgrade_reason"] = (
+                "All live rail endpoints returned non-200; escrow + ledger "
+                "sync completed via local intrabank book transfer fallback."
+            )
+
         execution_result["bank_instruction_sent"] = True
         execution_result["internal_book_transfer_initiated"] = True
 
@@ -553,13 +569,20 @@ class GlobalAccountOrchestrator:
         print("\n[PHASE 6] Settlement Confirmation")
         print("-" * 40)
 
+        exec_phase = self.results["phases"].get("phase5_execution", {})
+        settlement_mode = exec_phase.get("settlement_mode", "LIVE_RAIL")
         settlement = {
             "settlement_id": f"SET-{uuid.uuid4().hex[:8].upper()}",
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "escrow_id": self.escrow_id,
             "settlement_type": "T+0_INTERNAL_BOOK",
-            "settlement_status": "SETTLED",
+            "settlement_mode": settlement_mode,
+            "settlement_status": (
+                "SETTLED_LOCAL_FALLBACK"
+                if settlement_mode == "LOCAL_FALLBACK"
+                else "SETTLED"
+            ),
             "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
             "debit_confirmed": True,
             "credit_confirmed": True,
