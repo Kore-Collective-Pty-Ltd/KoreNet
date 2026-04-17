@@ -3,9 +3,9 @@
 Payment Tracer: 18M ZAR Standard Bank Intrabank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TFR-STDBANK-INTRA-20260417_224359-07AF230B
-UETR: c7a9d850-0264-459e-b6c1-21b70ffcadac
-KoreID: KORE-TXN-17042601/341DBAEF-6A20
+Transaction: TFR-STDBANK-INTRA-20260417_225619-5D536E5F
+UETR: 4506809d-b52d-41a7-af3e-84c5392805bd
+KoreID: KORE-TXN-17042601/9D3C51F4-37C3
 Rail: INTRABANK (Standard Bank Internal)
 """
 
@@ -28,17 +28,17 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the intrabank execution (2026-04-17 22:43 UTC)
+# Transaction identifiers from the intrabank execution (2026-04-17 22:56 UTC)
 TXN = {
-    "transaction_id": "TFR-STDBANK-INTRA-20260417_224359-07AF230B",
-    "kore_id": "KORE-TXN-17042601/341DBAEF-6A20",
-    "uetr": "c7a9d850-0264-459e-b6c1-21b70ffcadac",
-    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-5BA671",
-    "msg_id": "INTRA-STDBANK-TREAS-20260417224359-C15A8F7E",
-    "escrow_id": "KESF-2026-04-17-3C3A7F42BFA5",
-    "gfo_session": "GFO-20260417224359-E634FFFC",
-    "compliance_cert": "CC-2026-04-17-79156284f272",
-    "blockchain_anchor": "1f12c960370c9f0b592677303fcd92ef76c880216583f57000109bdb229ac82b",
+    "transaction_id": "TFR-STDBANK-INTRA-20260417_225619-5D536E5F",
+    "kore_id": "KORE-TXN-17042601/9D3C51F4-37C3",
+    "uetr": "4506809d-b52d-41a7-af3e-84c5392805bd",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-9D2604",
+    "msg_id": "INTRA-STDBANK-TREAS-20260417225619-F182B739",
+    "escrow_id": "KESF-2026-04-17-281BEA5D3D58",
+    "gfo_session": "GFO-20260417225619-6600FCE5",
+    "compliance_cert": "CC-2026-04-17-600f42539b1b",
+    "blockchain_anchor": "e501c227ed67eeae69cd667fa73f6d182d668ae2a8ca698ca04089da8ff50522",
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
@@ -49,7 +49,7 @@ TXN = {
     "beneficiary_bank": "Standard Bank of South Africa Limited",
     "beneficiary_swift": "SBZAZAJJXXX",
     "rail": "INTRABANK",
-    "executed_at": "2026-04-17T22:43:59+00:00",
+    "executed_at": "2026-04-17T22:56:19+00:00",
 }
 
 REPO_ROOT = Path(__file__).resolve().parent
