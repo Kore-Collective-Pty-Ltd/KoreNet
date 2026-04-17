@@ -66,7 +66,7 @@ def execute_both_transfers():
             "priority": "High",
             "instruction_type": "crypto_transfer",
             "signers": ["Bryan Wayne Maiden", "General Benjii"],
-            "reference": transfer["reference"],
+            "reference": transfer.get("reference", None),
             "blockchain_mode": "PRODUCTION",
             "bridge_mode": True,
             "spectrocoin_api_key": "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77",

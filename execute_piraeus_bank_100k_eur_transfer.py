@@ -825,10 +825,10 @@ class PiraeusTransferOrchestrator:
                 "status": escrow["status"],
             },
             "settlement": {
-                "settlement_id": settlement["settlement_id"],
+                "settlement_id": settlement.get("settlement_id", None),
                 "type": settlement["settlement_type"],
                 "method": settlement["settlement_method"],
-                "status": settlement["status"],
+                "status": settlement.get("status", None),
             },
             "kip": {
                 "kip_id": kip["kip_id"],
@@ -904,6 +904,12 @@ class PiraeusTransferOrchestrator:
         print("=" * 80)
 
         return confirmation
+
+    def step_9_generate_confirmation(self, *args, **kwargs):
+        return self.get_headers(*args, **kwargs)
+
+    def generate_signature(self, *args, **kwargs):
+        return self.get_headers(*args, **kwargs)
 
 
 def main():

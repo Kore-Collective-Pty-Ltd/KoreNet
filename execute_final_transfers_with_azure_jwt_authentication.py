@@ -10,13 +10,14 @@ Author: Devin AI
 Date: September 3, 2025
 """
 
-import requests
-import subprocess
-import jwt
 import json
+import subprocess
 import time
 import uuid
 from datetime import datetime
+
+import jwt
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 FABRIC_BASE_URL = "https://fabric.korenet.cloud"
@@ -373,12 +374,12 @@ def main():
         print(
             f"  {i}. {result['recipient']}: {result['amount']:,} {result['currency']} - {result['status']}"
         )
-        if result["result"]:
+        if result.get("result", None):
             print(
                 f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}"
             )
             print(f"     Status: {result['result'].get('status', 'N/A')}")
-            if "swiftReference" in result["result"]:
+            if "swiftReference" in result.get("result", None):
                 print(
                     f"     SWIFT Reference: {result['result'].get('swiftReference', 'N/A')}"
                 )

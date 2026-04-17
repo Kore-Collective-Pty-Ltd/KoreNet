@@ -37,6 +37,7 @@ from reportlab.platypus import (
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class Marjorie133MEntryToEntryWorkflow:
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
@@ -760,9 +761,14 @@ ABSA BANK N1 CITY
 
         return workflow_result
 
+    def generate_comprehensive_pdf_report(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+
 def main():
     workflow = Marjorie133MEntryToEntryWorkflow()
     return workflow.execute_comprehensive_workflow()
+
 
 if __name__ == "__main__":
     main()

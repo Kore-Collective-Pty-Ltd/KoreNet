@@ -261,10 +261,10 @@ def main():
         print(f"Method: {result.get('method', result.get('endpoint', 'unknown'))}")
         if "kore_id" in result:
             print(f"KoreID: {result['kore_id']}")
-        if "response" in result and isinstance(result["response"], dict):
-            if "uetr" in result["response"]:
+        if "response" in result and isinstance(result.get("response", None), dict):
+            if "uetr" in result.get("response", None):
                 print(f"UETR: {result['response']['uetr']}")
-            if "settlement_id" in result["response"]:
+            if "settlement_id" in result.get("response", None):
                 print(f"Settlement ID: {result['response']['settlement_id']}")
     else:
         print("❌ ESCROW SETTLEMENT FAILED")

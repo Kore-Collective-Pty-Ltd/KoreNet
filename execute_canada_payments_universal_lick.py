@@ -235,7 +235,7 @@ def execute_payment_with_universal_lick(
         "bank_name": payment["beneficiary"]["bank"],
         "currency": payment["currency"],
         "amount": payment["amount"],
-        "reference": payment["reference"],
+        "reference": payment.get("reference", None),
         "flash_settle": payment["settlement"]["flash_settle"],
         "anchoring": payment["settlement"]["anchoring"],
         "source_bridge": "investec-nostro",
@@ -591,7 +591,7 @@ def generate_comprehensive_pdf(
         ],
         ["Source Vault:", payment["source_vault"]],
         ["Settlement:", "T+0 Flash Settlement"],
-        ["Status:", result["status"]],
+        ["Status:", result.get("status", None)],
         ["Timestamp:", timestamp.isoformat() + "Z"],
     ]
 
@@ -954,14 +954,14 @@ def main():
 
         results.append(
             {
-                "payment_id": payment["payment_id"],
+                "payment_id": payment.get("payment_id", None),
                 "kore_id": result["kore_id"],
                 "uetr": result["uetr"],
                 "trn": result["trn"],
                 "amount": payment["amount"],
                 "currency": payment["currency"],
                 "beneficiary": payment["beneficiary"]["name"],
-                "status": result["status"],
+                "status": result.get("status", None),
                 "mt103_file": mt103_file,
                 "pacs008_file": pacs008_file,
                 "pdf_file": pdf_file,

@@ -179,7 +179,7 @@ except Exception as e:
         if send_resp.status_code == 200:
             result = send_resp.json()
             if "result" in result:
-                tx_hash = result["result"]
+                tx_hash = result.get("result", None)
                 live_tx["blockchain_tx_hash"] = tx_hash
                 live_tx["status"] = "BROADCAST_SUCCESS_VIA_BITCOIN_CORE"
                 print(f"\n✅ LIVE TRANSACTION BROADCAST SUCCESSFUL")

@@ -204,8 +204,8 @@ def execute_real_usdt_transfer():
             if response.status_code in [200, 201]:
                 try:
                     result = response.json()
-                    if "result" in result and result["result"]:
-                        txid = result["result"]
+                    if "result" in result and result.get("result", None):
+                        txid = result.get("result", None)
                         print(f"   ✅ REAL USDT transaction created!")
                         print(f"   Transaction ID: {txid}")
                         print(f"   🔗 Verify: https://etherscan.io/tx/{txid}")

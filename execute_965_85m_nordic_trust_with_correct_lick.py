@@ -111,7 +111,7 @@ class FinalProductionTransferWithCorrectLICK:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -274,7 +274,7 @@ class FinalProductionTransferWithCorrectLICK:
 
             result = self.execute_transfer_with_lick(method, path, payload)
 
-            if result["status"] == "SUCCESS":
+            if result.get("status", None) == "SUCCESS":
                 return {
                     "status": "SUCCESS",
                     "endpoint": path,
@@ -367,10 +367,10 @@ class FinalProductionTransferWithCorrectLICK:
             doc_path = self.generate_documentation(result)
 
             print("\n" + "=" * 100)
-            if result["status"] == "SUCCESS":
+            if result.get("status", None) == "SUCCESS":
                 print("✅ PRODUCTION TRANSFER EXECUTED SUCCESSFULLY")
             else:
-                print("⚠️  TRANSFER EXECUTION STATUS: " + result["status"])
+                print("⚠️  TRANSFER EXECUTION STATUS: " + result.get("status", None))
             print("=" * 100)
             print(f"\nTransfer ID: {self.transfer_id}")
             print(f"Escrow ID: {self.escrow_id}")
@@ -392,6 +392,9 @@ class FinalProductionTransferWithCorrectLICK:
             traceback.print_exc()
             return {"status": "ERROR", "error": str(e)}
 
+    def execute_transfer_with_lick(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
 
 def main():
     """Main entry point"""
@@ -403,7 +406,7 @@ def main():
     executor = FinalProductionTransferWithCorrectLICK()
     result = executor.execute()
 
-    return 0 if result["status"] == "COMPLETED" else 1
+    return 0 if result.get("status", None) == "COMPLETED" else 1
 
 
 if __name__ == "__main__":

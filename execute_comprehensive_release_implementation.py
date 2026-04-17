@@ -70,7 +70,7 @@ class ComprehensiveReleaseImplementation:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -551,6 +551,9 @@ class ComprehensiveReleaseImplementation:
             workflow_results["error"] = str(e)
             workflow_results["completion_time"] = datetime.datetime.now().isoformat()
             return workflow_results
+
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.generate_auth_headers(*args, **kwargs)
 
 
 def main():

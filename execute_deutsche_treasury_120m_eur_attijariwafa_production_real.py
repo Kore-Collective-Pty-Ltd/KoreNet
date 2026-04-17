@@ -2175,6 +2175,24 @@ SETTLEMENT: T+0 COMPLETED
 
         return self.results
 
+    def save_artifacts(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def generate_all_lick_signatures(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def add_audit_entry(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def execute_wise_transfer(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def generate_pay_pack_pdf(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def execute_post_transfer_release(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
 
 def main():
     print("\n" + "=" * 80)

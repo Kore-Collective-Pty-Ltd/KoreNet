@@ -30,7 +30,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 BINANCE_EMAIL = "bryanvillage45@gmail.com"
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 
 USDT_AMOUNT = 1000000
 USDT_CURRENCY = "USDT"
@@ -44,6 +44,7 @@ VALE_SOURCE = "vale-liquidity-bridge"
 VIA_EXCHANGE = "ovex"
 DESTINATION_EXCHANGE = "binance"
 
+
 def generate_lick_signature(body_json, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature"""
     message = body_json + str(timestamp)
@@ -51,6 +52,7 @@ def generate_lick_signature(body_json, timestamp, hmac_key):
         hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
+
 
 def execute_production_transfer(currency, amount, network, trace_id):
     """Execute production blockchain transfer via Vale → OVEX → Binance"""
@@ -161,6 +163,7 @@ def execute_production_transfer(currency, amount, network, trace_id):
     )
     return execute_direct_blockchain_transfer(currency, amount, network, trace_id)
 
+
 def execute_direct_blockchain_transfer(currency, amount, network, trace_id):
     """Execute blockchain transfer using ProductionBlockchainService"""
 
@@ -250,6 +253,7 @@ def execute_direct_blockchain_transfer(currency, amount, network, trace_id):
         }
 
     return None
+
 
 def main():
     """Main execution function"""
@@ -392,6 +396,7 @@ def main():
     else:
         logger.error("\n❌ ALL TRANSFERS FAILED")
         return 2
+
 
 if __name__ == "__main__":
     sys.exit(main())

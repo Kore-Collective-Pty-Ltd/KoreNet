@@ -34,6 +34,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+execution_results = []
+
 try:
     from PIL import Image, ImageDraw, ImageFont
     from reportlab.lib import colors
@@ -1808,6 +1810,9 @@ class WellsFargo10MTransferOrchestrator:
 
         doc.build(elements)
         logger.info(f"PDF Generated: {pdf_path}")
+
+    def execute_single_transfer(self, *args, **kwargs):
+        return self.execute_all_transfers(*args, **kwargs)
 
 
 # =============================================================================

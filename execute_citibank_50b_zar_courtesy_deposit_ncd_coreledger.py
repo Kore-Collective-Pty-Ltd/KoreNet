@@ -104,7 +104,7 @@ ORCHESTRATOR_API_URL = f"{API_BASE_URL}/api/v1/orchestrator"
 SETTLEMENT_API_URL = f"{API_BASE_URL}/api/v1/settlement"
 
 # Authentication from environment
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER")
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -690,7 +690,7 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> List[Dict[str, Any
         results.append(
             {
                 "target": target,
-                "status": result["status"],
+                "status": result.get("status", None),
                 "response_code": resp.status_code,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -866,7 +866,7 @@ def create_coreledger_deposit(vault_id: str, ncd_id: str, isin: str) -> Dict[str
         )
     result = resp.json()
     return {
-        "status": result["status"],
+        "status": result.get("status", None),
         "api_response": result,
         "deposit_id": result["deposit_id"],
     }
@@ -910,7 +910,7 @@ def register_instrument_on_coreledger(
         )
     result = resp.json()
     return {
-        "status": result["status"],
+        "status": result.get("status", None),
         "api_response": result,
         "instrument_id": result["instrumentId"],
     }
@@ -977,7 +977,7 @@ def create_escrow_settlement_contract(
     result = resp.json()
     return {
         "escrow_id": result["escrow_id"],
-        "status": result["status"],
+        "status": result.get("status", None),
         "api_response": result,
         "payload": escrow_payload,
     }
@@ -1012,7 +1012,7 @@ def conclude_escrow_settlement(
     result = resp.json()
     return {
         "escrow_id": escrow_id,
-        "status": result["status"],
+        "status": result.get("status", None),
         "tamper_lock_hash": conclusion_payload["tamper_lock_hash"],
     }
 
@@ -1053,7 +1053,7 @@ def initiate_orchestrator(
         )
     result = resp.json()
     return {
-        "status": result["status"],
+        "status": result.get("status", None),
         "orchestrator_id": result["orchestrator_id"],
         "response_code": resp.status_code,
     }
@@ -1086,7 +1086,7 @@ def route_transfer(operation_id: str, vault_id: str) -> Dict[str, Any]:
         )
     result = resp.json()
     return {
-        "status": result["status"],
+        "status": result.get("status", None),
         "routing_id": result["routing_id"],
         "response_code": resp.status_code,
     }

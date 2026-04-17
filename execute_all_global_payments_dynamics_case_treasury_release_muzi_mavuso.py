@@ -42,6 +42,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+results = {}
+
 try:
     from azure.identity import ClientSecretCredential
     from azure.keyvault.secrets import SecretClient
@@ -1624,6 +1626,24 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
         logger.info("=" * 100)
 
         return True
+
+    def get_headers(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_uv_acknowledgment(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_all_uv_acknowledgments(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def create_dynamics_case_beneficiary_release(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def extract_payment_info(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def create_dynamics_case_treasury_release(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():

@@ -296,7 +296,7 @@ def main():
         if transfer_result.get("success") and transfer_result.get("transaction_id"):
             logger.info("\n🔍 STEP 2: Verifying transaction on Bitcoin blockchain...")
             verification_result = verify_bitcoin_transaction(
-                transfer_result["transaction_id"]
+                transfer_result.get("transaction_id", None)
             )
 
         logger.info("\n📄 STEP 3: Generating transfer documentation...")

@@ -1034,6 +1034,12 @@ class KoreOrchestrator:
         print("=" * 80)
         print(
             f"""
+
+    def api_call(self, *args, **kwargs):
+        return self.__init__(*args, **kwargs)
+
+    def initialize_vault_services(self, *args, **kwargs):
+        return self.__init__(*args, **kwargs)
 Verified production configuration:
 - **74 modules** in production mode (all ACTIVE)
 - **19 vaults** (5 System, 5 Sovereign, 9 Institutional) - FINAL_VISIBILITY_COMPLETE

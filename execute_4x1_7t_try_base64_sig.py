@@ -25,7 +25,7 @@ API_BASE_URL = "https://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
 
-JWT_TOKEN = os.getenv("JWT_BEARER")
+JWT_TOKEN = os.getenv("JWT_BEARER", "")
 
 LICK_KEY_BRYAN_MAIDEN = (
     "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"

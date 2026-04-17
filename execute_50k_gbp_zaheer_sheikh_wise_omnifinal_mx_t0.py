@@ -685,7 +685,7 @@ def generate_comprehensive_pdf(
 
     core_data = [
         ["Field", "Value"],
-        ["Transfer ID", transfer_data["transfer_id"]],
+        ["Transfer ID", transfer_data.get("transfer_id", None)],
         ["KoreID", transfer_data["kore_id"]],
         ["UETR", transfer_data["uetr"]],
         ["TRN", transfer_data["trn"]],
@@ -1173,15 +1173,15 @@ def execute_payment() -> Dict[str, Any]:
 
     # Create quote
     quote_result = create_wise_quote(PAYMENT_AMOUNT, PAYMENT_CURRENCY, PAYMENT_CURRENCY)
-    quote_id = quote_result["data"].get("id", "")
+    quote_id = quote_result.get("data", None).get("id", "")
 
     # Create recipient
     recipient_result = create_wise_recipient(BENEFICIARY)
-    recipient_id = recipient_result["data"].get("id", "")
+    recipient_id = recipient_result.get("data", None).get("id", "")
 
     # Create transfer
     transfer_result = create_wise_transfer(quote_id, recipient_id, trn)
-    wise_transfer_id = transfer_result["data"].get("id", "")
+    wise_transfer_id = transfer_result.get("data", None).get("id", "")
 
     # Fund transfer
     funding_result = fund_wise_transfer(wise_transfer_id)

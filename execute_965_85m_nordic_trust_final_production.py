@@ -86,7 +86,7 @@ class FinalProductionTransfer:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -367,7 +367,7 @@ class FinalProductionTransfer:
             doc_path = self.generate_comprehensive_documentation(result)
 
             print("\n" + "=" * 100)
-            if result["status"] == "SUCCESS":
+            if result.get("status", None) == "SUCCESS":
                 print("✅ PRODUCTION TRANSFER EXECUTED SUCCESSFULLY")
             else:
                 print("📋 TRANSFER DOCUMENTATION GENERATED")
@@ -403,7 +403,7 @@ def main():
     executor = FinalProductionTransfer()
     result = executor.execute()
 
-    if result["status"] == "COMPLETED":
+    if result.get("status", None) == "COMPLETED":
         print("\n✅ Execution completed successfully!")
         return 0
     else:

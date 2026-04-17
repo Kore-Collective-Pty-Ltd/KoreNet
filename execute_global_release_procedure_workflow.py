@@ -4,15 +4,18 @@ Execute global release procedure workflow for all crypto and fiat transactions
 from any type of vault or wallet linked to the system
 """
 
-import requests
-import os
-import json
-import logging
 import asyncio
 import concurrent.futures
-from datetime import datetime
-from typing import List, Dict, Any
+import json
+import logging
+import os
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from typing import Any, Dict, List
+
+import requests
+
+results = {}
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -22,7 +25,7 @@ class GlobalReleaseWorkflow:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud"
         self.headers = {
-            "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
+            "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))}',
             "Content-Type": "application/json",
             "X-KoreNet-Client": "global-release-workflow/v1.0",
             "X-Auto-Approval": "true",
@@ -101,7 +104,7 @@ class GlobalReleaseWorkflow:
 
         try:
             enhanced_headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))}',
                 "Content-Type": "application/json",
                 "X-KoreNet-Client": "global-release-workflow/v1.0",
                 "X-Auto-Approval": "true",
