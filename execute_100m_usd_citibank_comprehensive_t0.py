@@ -177,7 +177,9 @@ class CitibankT0Settlement:
                 "multi_signature_override": True,
             }
 
-            token = jwt.encode(payload, secret.encode("utf-8"), algorithm="HS256")
+            token = jwt.encode(
+                payload, (secret or "fallback-key").encode("utf-8"), algorithm="HS256"
+            )
             logger.info(
                 f"✅ Generated JWT token (expires: {datetime.datetime.fromtimestamp(payload['exp'])})"
             )

@@ -163,7 +163,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
@@ -446,7 +446,7 @@ class NostroReconciliationService:
         ]
         for bank in correspondent_chain:
             print(
-                f"  {bank['role']}: {bank['bank']} ({bank['bic']}) - {bank['status']}"
+                f"  {bank['role']}: {bank['bank']} ({bank['bic']}) - {bank.get('status', 'unknown')}"
             )
 
         # Phase 5: Compliance checks
@@ -725,7 +725,9 @@ class NostroReconciliationService:
         elements.append(Paragraph("CORRESPONDENT CHAIN", heading_style))
         chain_data = [["Bank", "BIC", "Role", "Status"]]
         for bank in recon.correspondent_chain:
-            chain_data.append([bank["bank"], bank["bic"], bank["role"], bank["status"]])
+            chain_data.append(
+                [bank["bank"], bank["bic"], bank["role"], bank.get("status", "unknown")]
+            )
         chain_table = Table(
             chain_data, colWidths=[2.5 * inch, 1.2 * inch, 1.5 * inch, 1 * inch]
         )
@@ -903,7 +905,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

@@ -282,7 +282,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -343,14 +353,14 @@ def main():
         for r in results:
             logger.info(f"  - {r['transfer_name']}")
             logger.info(f"    Transfer ID: {r['transferId']}")
-            logger.info(f"    UETR: {r['uetr']}")
+            logger.info(f"    UETR: {r.get('uetr', '')}")
             logger.info(f"    KoreID: {r['koreId']}")
 
     if failed:
         logger.info("\nFailed Transfers:")
         for f in failed:
             logger.info(f"  - {f['transfer_name']}")
-            logger.info(f"    Error: {f['error']}")
+            logger.info(f"    Error: {f.get('error', '')}")
 
     logger.info("=" * 80)
 

@@ -98,7 +98,7 @@ LICK_HMAC_KEY = os.getenv(
 )
 BEARER_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-) or os.getenv("JWT_BEARER")
+) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET", "")
 WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
 

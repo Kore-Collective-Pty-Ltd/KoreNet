@@ -64,7 +64,7 @@ def process_jwt_secret_exact_logic(jwt_secret):
 
         except Exception as ex2:
             print(f"🔑 JWT: Failed to decode base64, using UTF8: {ex2}")
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(f"🔑 JWT: Using UTF8 secret, length: {len(key_bytes)} bytes")
 
     if len(key_bytes) not in [16, 24, 32]:

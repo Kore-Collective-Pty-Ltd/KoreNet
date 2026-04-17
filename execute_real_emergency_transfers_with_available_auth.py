@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS: 150,000 EUR to Luke + 150,000 USD to Lara
 Using Available Authentication: JWT_BEARER + Azure Service Principal

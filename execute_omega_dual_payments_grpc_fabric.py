@@ -120,7 +120,7 @@ def execute_payment_grpc(channel, payment_config: dict) -> dict:
         bank_name=payment_config["bank_name"],
         currency=payment_config["currency"],
         amount=payment_config["amount"],
-        reference=payment_config["reference"],
+        reference=payment_config.get("reference", ""),
         flash_settle=True,
         anchoring=True,
         source_bridge="investec-nostro",
@@ -279,7 +279,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

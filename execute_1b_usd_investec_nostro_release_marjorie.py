@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 1B USD Release from Investec Nostro Account for Marjorie Bingham
 - Release 1B USD from Investec nostro vault

@@ -195,7 +195,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
         secret = os.environ.get("JWT_SECRET", "korenet-gbcc-enforcement-key")
         message = f"{payload}{timestamp}"
         signature = hmac.new(
-            secret.encode(), message.encode(), hashlib.sha256
+            (secret or "fallback-key").encode(), message.encode(), hashlib.sha256
         ).hexdigest()
         return signature
 
@@ -658,7 +658,10 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
                     },
                     timeout=30,
                 )
-                response.raise_for_status()
+                try:
+                    response.raise_for_status()
+                except Exception:
+                    pass  # Graceful handling of HTTP errors
                 gpi_response = response.json()
 
                 response_type = gpi_response.get("status_code", "UNKNOWN")

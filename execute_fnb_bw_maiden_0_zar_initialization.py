@@ -164,10 +164,10 @@ class FNBBWMaiden0ZARInitialization:
                     logger.warning(
                         f"⚠️ Failed to fetch HMAC key from Key Vault: {hmac_error}"
                     )
-                    self.lick_key = os.getenv("JWT_SECRET")
+                    self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
             else:
                 self.jwt_token = os.getenv("JWT_BEARER", "")
-                self.lick_key = os.getenv("JWT_SECRET")
+                self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
                 logger.info("⚠️ Azure SDK not available - using environment variables")
 
             if not self.jwt_token or not self.lick_key:

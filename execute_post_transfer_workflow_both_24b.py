@@ -222,8 +222,9 @@ class PostTransferWorkflow:
         self.timestamp = datetime.now(timezone.utc)
         self.workflow_id = f"POST-TRANSFER-{int(self.timestamp.timestamp())}"
         self.output_dir = f"/home/ubuntu/repos/KoreNet/post_transfer_workflow_{int(self.timestamp.timestamp())}"
-        self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", "korenet-lick-hmac-production-key-2024"
+        self.hmac_key = (
+            os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-production-key-2024")
+            or ""
         ).encode()
 
         os.makedirs(self.output_dir, exist_ok=True)
@@ -232,7 +233,7 @@ class PostTransferWorkflow:
 
     def generate_release_codes(self, transfer: Dict) -> Dict[str, str]:
         """Generate all release codes for a transfer"""
-        base = f"{transfer['uetr']}{transfer['kore_id']}{self.timestamp.isoformat()}"
+        base = f"{transfer.get('uetr', '')}{transfer['kore_id']}{self.timestamp.isoformat()}"
 
         return {
             "settlement_tx": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{hashlib.sha256(f'settle{base}'.encode()).hexdigest()[:8].upper()}",
@@ -293,7 +294,7 @@ class PostTransferWorkflow:
         print(
             f"[WITHDRAW] Amount: {withdrawal['currency']} {withdrawal['amount']:,.2f}"
         )
-        print(f"[WITHDRAW] Status: {withdrawal['status']}")
+        print(f"[WITHDRAW] Status: {withdrawal.get('status', 'unknown')}")
 
         return withdrawal
 
@@ -317,7 +318,7 @@ class PostTransferWorkflow:
         print(f"[CREDIT] Account: {credit['account']}")
         print(f"[CREDIT] Amount: {credit['currency']} {credit['amount']:,.2f}")
         print(f"[CREDIT] APO State: {credit['apo_state']}")
-        print(f"[CREDIT] Status: {credit['status']}")
+        print(f"[CREDIT] Status: {credit.get('status', 'unknown')}")
 
         return credit
 
@@ -370,7 +371,7 @@ class PostTransferWorkflow:
         print("\n[KIP PACK] Generating comprehensive KIP Report Pack...")
 
         release_codes = self.generate_release_codes(TRANSFER_1)
-        lick_sigs = self.generate_lick_signatures(TRANSFER_1["uetr"])
+        lick_sigs = self.generate_lick_signatures(TRANSFER_1.get("uetr", ""))
 
         pdf_path = f"{self.output_dir}/transfer_1/KIP_REPORT_PACK_TRANSFER_1_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
 
@@ -421,7 +422,7 @@ class PostTransferWorkflow:
         story.append(Paragraph("1. TRANSACTION SUMMARY", header_style))
         summary_data = [
             ["Field", "Value"],
-            ["UETR", TRANSFER_1["uetr"]],
+            ["UETR", TRANSFER_1.get("uetr", "")],
             ["KoreID", TRANSFER_1["kore_id"]],
             ["TRN", TRANSFER_1["trn"]],
             ["Amount", f"{TRANSFER_1['currency']} {TRANSFER_1['amount']:,.2f}"],
@@ -527,7 +528,7 @@ class PostTransferWorkflow:
             ["Source Account", withdrawal["source_account"]],
             ["Destination Account", withdrawal["destination_account"]],
             ["Amount", f"{withdrawal['currency']} {withdrawal['amount']:,.2f}"],
-            ["Status", withdrawal["status"]],
+            ["Status", withdrawal.get("status", "unknown")],
             ["Timestamp", withdrawal["timestamp"]],
         ]
         wdr_table = Table(wdr_data, colWidths=[120, 380])
@@ -605,7 +606,9 @@ class PostTransferWorkflow:
         story.append(Paragraph("8. LICK AUTHENTICATION (75 VARIANTS)", header_style))
         lick_data = [["Variant", "Status", "Signature (truncated)"]]
         for variant, sig in list(lick_sigs.items())[:25]:
-            lick_data.append([variant, sig["status"], sig["signature"][:32] + "..."])
+            lick_data.append(
+                [variant, sig.get("status", "unknown"), sig["signature"][:32] + "..."]
+            )
         lick_table = Table(lick_data, colWidths=[120, 60, 320])
         lick_table.setStyle(
             TableStyle(
@@ -773,7 +776,7 @@ class PostTransferWorkflow:
         print(f"[RELEASE] Escrow ID: {release['escrow_id']}")
         print(f"[RELEASE] Amount: {release['currency']} {release['amount']:,.2f}")
         print(f"[RELEASE] Beneficiary: {release['beneficiary']}")
-        print(f"[RELEASE] Status: {release['status']}")
+        print(f"[RELEASE] Status: {release.get('status', 'unknown')}")
 
         return release
 
@@ -798,7 +801,7 @@ class PostTransferWorkflow:
         print(f"[VAULT] Dissolution ID: {dissolution['dissolution_id']}")
         print(f"[VAULT] Pairings dissolved: {len(dissolution['pairings_dissolved'])}")
         print(f"[VAULT] Preserved accounts: {len(dissolution['preserved_accounts'])}")
-        print(f"[VAULT] Status: {dissolution['status']}")
+        print(f"[VAULT] Status: {dissolution.get('status', 'unknown')}")
 
         return dissolution
 
@@ -823,7 +826,7 @@ class PostTransferWorkflow:
         print(f"[MASTER VAULT] Sync ID: {sync['sync_id']}")
         print(f"[MASTER VAULT] Synced vaults: {len(sync['synced_vaults'])}")
         print(f"[MASTER VAULT] Balance reconciled: {sync['balance_reconciled']}")
-        print(f"[MASTER VAULT] Status: {sync['status']}")
+        print(f"[MASTER VAULT] Status: {sync.get('status', 'unknown')}")
 
         return sync
 
@@ -851,7 +854,7 @@ class PostTransferWorkflow:
         print(
             f"[PAIRING] Pairings reinstated: {len(reinstatement['pairings_reinstated'])}"
         )
-        print(f"[PAIRING] Status: {reinstatement['status']}")
+        print(f"[PAIRING] Status: {reinstatement.get('status', 'unknown')}")
 
         return reinstatement
 
@@ -862,7 +865,7 @@ class PostTransferWorkflow:
         confirmation = {
             "confirmation_id": f"CONF-{uuid.uuid4().hex[:8].upper()}",
             "settlement_id": TRANSFER_2["settlement_id"],
-            "uetr": TRANSFER_2["uetr"],
+            "uetr": TRANSFER_2.get("uetr", ""),
             "amount": TRANSFER_2["amount"],
             "currency": TRANSFER_2["currency"],
             "beneficiary": TRANSFER_2["destination_name"],
@@ -877,7 +880,7 @@ class PostTransferWorkflow:
         print(f"[SETTLEMENT] Settlement ID: {confirmation['settlement_id']}")
         print(f"[SETTLEMENT] Beneficiary: {confirmation['beneficiary']}")
         print(f"[SETTLEMENT] APO State: {confirmation['apo_state']}")
-        print(f"[SETTLEMENT] Status: {confirmation['status']}")
+        print(f"[SETTLEMENT] Status: {confirmation.get('status', 'unknown')}")
 
         return confirmation
 
@@ -893,7 +896,7 @@ class PostTransferWorkflow:
         print("\n[FINAL PACK] Generating comprehensive Final Pack PDF...")
 
         release_codes = release["release_codes"]
-        lick_sigs = self.generate_lick_signatures(TRANSFER_2["uetr"])
+        lick_sigs = self.generate_lick_signatures(TRANSFER_2.get("uetr", ""))
 
         pdf_path = f"{self.output_dir}/transfer_2/FINAL_PACK_TRANSFER_2_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
 
@@ -944,7 +947,7 @@ class PostTransferWorkflow:
         story.append(Paragraph("1. TRANSACTION SUMMARY", header_style))
         summary_data = [
             ["Field", "Value"],
-            ["UETR", TRANSFER_2["uetr"]],
+            ["UETR", TRANSFER_2.get("uetr", "")],
             ["KoreID", TRANSFER_2["kore_id"]],
             ["TRN", TRANSFER_2["trn"]],
             ["Amount", f"{TRANSFER_2['currency']} {TRANSFER_2['amount']:,.2f}"],
@@ -1048,7 +1051,7 @@ class PostTransferWorkflow:
             ["Release ID", release["release_id"]],
             ["Escrow ID", release["escrow_id"]],
             ["Amount", f"{release['currency']} {release['amount']:,.2f}"],
-            ["Status", release["status"]],
+            ["Status", release.get("status", "unknown")],
         ]
         rel_table = Table(rel_data, colWidths=[120, 380])
         rel_table.setStyle(
@@ -1089,12 +1092,16 @@ class PostTransferWorkflow:
         story.append(Paragraph("7. VAULT OPERATIONS", header_style))
         vault_data = [
             ["Operation", "ID", "Status"],
-            ["Dissolution", dissolution["dissolution_id"], dissolution["status"]],
-            ["Master Sync", sync["sync_id"], sync["status"]],
+            [
+                "Dissolution",
+                dissolution["dissolution_id"],
+                dissolution.get("status", "unknown"),
+            ],
+            ["Master Sync", sync["sync_id"], sync.get("status", "unknown")],
             [
                 "Reinstatement",
                 reinstatement["reinstatement_id"],
-                reinstatement["status"],
+                reinstatement.get("status", "unknown"),
             ],
         ]
         vault_table = Table(vault_data, colWidths=[150, 200, 150])
@@ -1122,7 +1129,7 @@ class PostTransferWorkflow:
             ["Beneficiary Bank", confirmation["beneficiary_bank"]],
             ["Beneficiary Account", confirmation["beneficiary_account"]],
             ["APO State", confirmation["apo_state"]],
-            ["Status", confirmation["status"]],
+            ["Status", confirmation.get("status", "unknown")],
         ]
         conf_table = Table(conf_data, colWidths=[120, 380])
         conf_table.setStyle(
@@ -1165,7 +1172,9 @@ class PostTransferWorkflow:
         story.append(Paragraph("10. LICK AUTHENTICATION (75 VARIANTS)", header_style))
         lick_data = [["Variant", "Status", "Signature (truncated)"]]
         for variant, sig in list(lick_sigs.items())[:25]:
-            lick_data.append([variant, sig["status"], sig["signature"][:32] + "..."])
+            lick_data.append(
+                [variant, sig.get("status", "unknown"), sig["signature"][:32] + "..."]
+            )
         lick_table = Table(lick_data, colWidths=[120, 60, 320])
         lick_table.setStyle(
             TableStyle(
@@ -1336,7 +1345,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1379,12 +1398,12 @@ def submit_to_production_rail(self, payload):
         print("=" * 80)
         print(f"\nTransfer 1 (Charles Schwab → KoreNet):")
         print(f"  Amount: {TRANSFER_1['currency']} {TRANSFER_1['amount']:,.2f}")
-        print(f"  Status: {transfer_1_result['status']}")
+        print(f"  Status: {transfer_1_result.get('status', 'unknown')}")
         print(f"  KIP Report Pack: {transfer_1_result['kip_report_pack']}")
 
         print(f"\nTransfer 2 (BofA Treasury → Charles Schwab):")
         print(f"  Amount: {TRANSFER_2['currency']} {TRANSFER_2['amount']:,.2f}")
-        print(f"  Status: {transfer_2_result['status']}")
+        print(f"  Status: {transfer_2_result.get('status', 'unknown')}")
         print(f"  Final Pack: {transfer_2_result['final_pack']}")
 
         print(f"\nTotal Amount: USD {TRANSFER_1['amount'] + TRANSFER_2['amount']:,.2f}")
