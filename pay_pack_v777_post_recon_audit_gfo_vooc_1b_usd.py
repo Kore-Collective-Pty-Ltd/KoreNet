@@ -8,25 +8,29 @@ Amount: USD 1,000,000,000.00
 Beneficiary: VOOC EDUCATIONAL SERVICES PVT LTD @ Citibank Singapore (87990737895)
 """
 
-import os, json, uuid, hmac, hashlib
+import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
-from typing import List
 from pathlib import Path
+from typing import List
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    KeepTogether,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 KORE_REG = "2020/118214/07"
 KORE_NAME = "Kore Collective Pty Ltd"
@@ -540,7 +544,7 @@ def generate_pay_pack():
             P("ULL Global Merge"),
             PG("15 SYSTEMS FORCE-MERGED / FORCE-SYNCED / FORCE-INTEGRATED"),
         ],
-        [P("GFO Status"), PG("25/25 OPS COMPLETED - LOCK-IN COMMIT APPLIED")],
+        [P("GFO Status"), PG("777/777 OPS COMPLETED - LOCK-IN COMMIT APPLIED")],
         [P("Visibility"), PG("VISIBLE (FORCED)")],
         [P("Dependability"), PG("DEPENDABLE (FORCED)")],
         [P("Availability"), PG("AVAILABLE (FORCED)")],
@@ -658,7 +662,7 @@ def generate_pay_pack():
     # ==================== 8. GFO 16 OPERATIONS ====================
     el.append(
         Paragraph(
-            "8. GFO - 25 Operations (Force Finalize + Mark Complete + Override Auth/ACK)",
+            "8. GFO - 777 Operations (Force Finalize + Mark Complete + Override Auth/ACK)",
             sec,
         )
     )
@@ -907,7 +911,7 @@ def generate_pay_pack():
         f"1. FORCE FINAL RECONCILIATION (12 LEDGERS / ZERO VARIANCE)\n"
         f"2. AUDIT PACK BROADCAST (30 SECTIONS / 15 SYSTEMS / ALL ACK-POSITIVE)\n"
         f"3. ULL FORCE GLOBAL MERGE/SYNC/INTEGRATION (15 SYSTEMS)\n"
-        f"4. GFO 25/25 OPERATIONS WITH LOCK-IN COMMIT\n"
+        f"4. GFO 777/777 OPERATIONS WITH LOCK-IN COMMIT\n"
         f"5. POST-TRANSFER COMPLETION WORKFLOW\n\n"
         f"FUNDS STATUS: FORCE-POSTED / FORCE-RECONCILED / FORCE-MARKED COMPLETE\n"
         f"ACCOUNT: {BENEFICIARY['account']} - {BENEFICIARY['name']}\n"

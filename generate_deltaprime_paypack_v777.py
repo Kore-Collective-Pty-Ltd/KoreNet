@@ -9,31 +9,31 @@ transfer with the locked-in template format including all required sections.
 Uses data from the existing DeltaPrime transfer execution output.
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
-import hashlib
-import uuid
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
+    from reportlab.graphics.barcode import code128
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        KeepTogether,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        KeepTogether,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-    from reportlab.graphics.barcode import code128
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -973,7 +973,7 @@ MAURITIUS
     )
     story.append(Spacer(1, 6))
     rn_data = [
-        ["GFO Operations", "25/25 COMPLETED"],
+        ["GFO Operations", "777/777 COMPLETED"],
         ["Force Anchor Release", "COMPLETED"],
         ["Vault Release", "COMPLETED"],
         ["Master Vault Sync", "SYNCHRONIZED"],

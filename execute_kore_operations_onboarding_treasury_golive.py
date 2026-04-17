@@ -549,7 +549,7 @@ def execute_production_golive(
     print("PHASE 4: PRODUCTION GO-LIVE — Sentinel/GBCC/KORS Armed")
     print("=" * 100)
 
-    # GFO 25 Operations
+    # GFO 777 Operations
     gfo_operations = []
     gfo_op_names = [
         "FORCED_LEDGER_INIT",

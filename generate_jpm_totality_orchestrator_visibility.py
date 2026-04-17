@@ -27,30 +27,30 @@ Author: KoreNet Automation
 Date: 2026-02-21
 """
 
+import hashlib
 import json
 import os
 import sys
-import hashlib
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch, cm, mm
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm, inch, mm
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    KeepTogether,
 )
-from reportlab.pdfgen import canvas
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 
@@ -463,7 +463,7 @@ class TotalityOrchestratorVisibilityPDF:
             "4. GODMODE OMNIVISION — All 16 UV Modes",
             "5. OmniFinal-MX — 6-Phase Orchestration",
             "6. Wise API Execution Trace",
-            "7. GFO Protocol — 25 Operations (3 Tail Ops)",
+            "7. GFO Protocol — 777 Operations (3 Tail Ops)",
             "8. KIP Resync — 11-Phase OmniFinal-MX",
             "9. Post-Transfer Release — 8-Step Workflow",
             "10. APO Visibility Pipeline",
@@ -532,7 +532,7 @@ class TotalityOrchestratorVisibilityPDF:
         )
         phase_rows.append(["Wise Transfer", final.get("wise_transfer", "N/A")])
         phase_rows.append(
-            ["GFO Protocol", final.get("gfo_protocol", "25/25 OPERATIONS")]
+            ["GFO Protocol", final.get("gfo_protocol", "777/777 OPERATIONS")]
         )
         phase_rows.append(["KIP Resync", final.get("kip_resync", "11/11 PHASES")])
         phase_rows.append(

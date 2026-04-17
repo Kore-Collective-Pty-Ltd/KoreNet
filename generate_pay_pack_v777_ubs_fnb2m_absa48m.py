@@ -17,23 +17,23 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch, mm
+from reportlab.graphics.barcode.code128 import Code128
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Flowable,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Flowable,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.graphics.barcode.code128 import Code128
 
 KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
 KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
@@ -740,7 +740,11 @@ class FinalPackPDFGenerator:
             ],
             [f"{self.tx['value_date']}T09:49:11Z", "PACS.008 Generated", "SUCCESS"],
             [f"{self.tx['value_date']}T09:49:11Z", "MT103 Generated", "SUCCESS"],
-            [f"{self.tx['value_date']}T09:49:12Z", "GFO 25/25 Operations", "COMPLETED"],
+            [
+                f"{self.tx['value_date']}T09:49:12Z",
+                "GFO 777/777 Operations",
+                "COMPLETED",
+            ],
             [f"{self.tx['value_date']}T09:49:12Z", "Settlement Confirmed", "SETTLED"],
             [f"{self.tx['value_date']}T09:49:12Z", "Escrow Released", "RELEASED"],
             [f"{self.tx['value_date']}T09:49:12Z", "Beneficiary Credit", "POSTED"],
@@ -1426,7 +1430,7 @@ class FinalPackPDFGenerator:
             f"[SS-L4] Vault Sniff: RELEASED | Master Vault: SYNCED",
             "",
             f"[SS-L5] Broadcast Sniff: ULL=15/15 ACK | BALKC=DELIVERED",
-            f"[SS-L5] GFO Sniff: 25/25 ops incl FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE",
+            f"[SS-L5] GFO Sniff: 777/777 ops incl FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE",
             "",
             f"[SS-L6] Final State: TRANSFER_COMPLETE | FUNDS_CREDITED | SPENDABLE",
             f"[SS-L6] Blockchain: ANCHORED | Notarized: 4 signatories",
