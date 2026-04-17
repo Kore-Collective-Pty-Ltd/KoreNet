@@ -1,0 +1,20 @@
+================================================================================
+STANDARD BANK 10M ZAR KOYANA INTRABANK EXECUTION - FILE INDEX
+================================================================================
+Execution: 2026-04-17T18:45:41.986429+00:00
+Rail: INTRABANK (Standard Bank Internal)
+KoreID: KORE-TXN-17042601/67E64561-2144
+UETR: 293ce3f26f434cb3b92200e89708dc75
+
+FILES:
+--------------------------------------------------------------------------------
+   1. STANDARD_BANK_SWIFT_MT103_CONFIRMATION_TFR-STDBANK-INTRA-20260417_184541-C4EB4ADB.txt
+   2. STANDARD_BANK_PROOF_OF_PAYMENT_TFR-STDBANK-INTRA-20260417_184541-C4EB4ADB.txt
+   3. STANDARD_BANK_DEPOSIT_SLIP_TFR-STDBANK-INTRA-20260417_184541-C4EB4ADB.txt
+   4. STANDARD_BANK_SWIFT_SCREEN_TFR-STDBANK-INTRA-20260417_184541-C4EB4ADB.txt
+   5. STANDARD_BANK_MT910_CREDIT_NOTIFICATION_TFR-STDBANK-INTRA-20260417_184541-C4EB4ADB.txt
+   6. STANDARD_BANK_STATEMENT_EXTRACT_TFR-STDBANK-INTRA-20260417_184541-C4EB4ADB.txt
+   7. PayPack_v7.7.7_StandardBank_10M_ZAR_KOYANA_Intrabank_20260417_184541.pdf
+   8. standard_bank_10m_zar_koyana_intrabank_summary_20260417_184541.json
+
+================================================================================
