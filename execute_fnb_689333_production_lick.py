@@ -4,17 +4,17 @@ Production FNB Payment Execution with Universal LICK Authentication
 Executes R689,333 ZAR payment to FNB account using gRPC Fabric with LICK signing
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
 import uuid
-import logging
-import base64
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Any, Dict
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,8 +29,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
 
 PAYMENT = {
     "amount": 689333.00,

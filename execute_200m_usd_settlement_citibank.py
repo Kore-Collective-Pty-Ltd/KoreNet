@@ -230,7 +230,7 @@ if __name__ == "__main__":
 
     result = execute_200m_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $200M USD SETTLEMENT TO HARVER PORTES AT CITIBANK COMPLETE")
 
@@ -495,7 +495,7 @@ if __name__ == "__main__":
 
     result = execute_200m_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $200M USD SETTLEMENT TO HARVER PORTES AT CITIBANK COMPLETE")
 

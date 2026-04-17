@@ -5,10 +5,11 @@ Real settlement from KORENET-INF01-ZAR20M-20250813-002 to JJ PERREIRA account 91
 Using PACS webhook endpoint that bypassed authentication successfully in previous settlements
 """
 
-import requests
-import json
 import datetime
+import json
 from decimal import Decimal
+
+import requests
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
@@ -162,7 +163,7 @@ def execute_20m_zar_settlement():
 
 if __name__ == "__main__":
     result = execute_20m_zar_settlement()
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
         print("\n🎯 REAL R20M ZAR SETTLEMENT TO JJ PERREIRA AT ABSA BANK COMPLETE")
         print("Settlement processing through SWIFT network...")
         print("Monitor settlement status through KoreNet dashboard")

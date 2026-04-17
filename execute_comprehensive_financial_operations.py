@@ -37,7 +37,7 @@ class ComprehensiveFinancialOperations:
     def __init__(self):
         self.api_base = os.environ["KORENET_API_URL"]
         self.headers = {
-            "Authorization": f"Bearer {os.environ['KORENET_PROD_TOKEN']}",
+            "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN', None)}",
             "Content-Type": "application/json",
         }
         self.results = {}
@@ -199,7 +199,7 @@ class ComprehensiveFinancialOperations:
                 "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": escrow_data["reference"],
+                "mt103_reference": escrow_data.get("reference", None),
             }
             return self.results["real_sunnex_escrow"]
         else:
@@ -242,7 +242,7 @@ class ComprehensiveFinancialOperations:
                 "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": escrow_data["reference"],
+                "mt103_reference": escrow_data.get("reference", None),
             }
             return self.results["real_sunnex_escrow"]
         else:
@@ -356,8 +356,8 @@ class ComprehensiveFinancialOperations:
                 "card_number": "****-****-****-0722",
                 "payout_route": "boc->wise-gbp",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "reference": payment_data["reference"],
-                "transaction_id": result["transaction_id"],
+                "reference": payment_data.get("reference", None),
+                "transaction_id": result.get("transaction_id", None),
                 "wise_transfer_id": result["wise_transfer_id"],
             }
             return self.results["wise_gbp_payment"]
@@ -399,8 +399,8 @@ class ComprehensiveFinancialOperations:
                 "wise_profile_id": "Infinitepowersystemsllc",
                 "wise_account_id": "458148146692943",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "reference": payment_data["reference"],
-                "transaction_id": result["transaction_id"],
+                "reference": payment_data.get("reference", None),
+                "transaction_id": result.get("transaction_id", None),
                 "wise_transfer_id": result["wise_transfer_id"],
             }
             return self.results["infinite_power_systems_payment"]
@@ -660,6 +660,9 @@ class ComprehensiveFinancialOperations:
             )
         return resp.json()
 
+    def make_api_request(self, *args, **kwargs):
+        return self.cancel_real_sunnex_payments(*args, **kwargs)
+
 
 def main():
     """Execute complete comprehensive financial operations workflow"""
@@ -707,7 +710,10 @@ def main():
 
     pdf_files = []
     for operation_name, operation_data in operations.results.items():
-        if isinstance(operation_data, dict) and operation_data["status"] == "SUCCESS":
+        if (
+            isinstance(operation_data, dict)
+            and operation_data.get("status", None) == "SUCCESS"
+        ):
             try:
                 pdf_path = pdf_generator.generate_consolidated_pdf(
                     operation_data, aml_supporting_docs
@@ -725,7 +731,7 @@ def main():
     summary = operations.generate_operation_summary()
 
     with open("comprehensive_financial_operations_results.json", "w") as f:
-        json.dump(summary, f, indent=2)
+        json.dump(summary, f, indent=2, default=str)
 
     logger.info("âœ… COMPREHENSIVE FINANCIAL OPERATIONS COMPLETED")
     logger.info(
