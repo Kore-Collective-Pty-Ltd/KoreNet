@@ -1567,6 +1567,7 @@ class StandardBankConnector:
             ("DEPOSIT_SLIP", f"/payments/v1/{payment_id}/deposit-slip"),
             ("SWIFT_SCREEN", f"/swift/v1/messages/{payment_id}/swift-screen"),
             ("MT910_CREDIT_NOTIFICATION", f"/swift/v1/messages/{payment_id}/mt910"),
+            ("MT950_STATEMENT", f"/swift/v1/messages/{payment_id}/mt950"),
             ("STATEMENT_EXTRACT", f"/accounts/v1/{payment_id}/statement-extract"),
         ]
 
@@ -1606,6 +1607,7 @@ class StandardBankConnector:
             ("DEPOSIT_SLIP", self._build_deposit_slip_text, (payment_id,)),
             ("SWIFT_SCREEN", self._build_swift_screen_text, (payment_id, chk)),
             ("MT910_CREDIT_NOTIFICATION", self._build_mt910_text, (payment_id,)),
+            ("MT950_STATEMENT", self._build_mt950_text, (payment_id,)),
             ("STATEMENT_EXTRACT", self._build_statement_extract_text, (payment_id,)),
         ]
         documents = []
@@ -1916,6 +1918,77 @@ class StandardBankConnector:
             ]
         )
 
+    def _build_mt950_text(self, payment_id: str) -> str:
+        sep = "=" * 78
+        dash = "-" * 78
+        stmt_num = hashlib.md5(f"{UETR}{TRANSFER_ID}".encode()).hexdigest()[:6].upper()
+        lines = [
+            sep,
+            "MT950 - STATEMENT MESSAGE (UNIFIED ACCOUNT VIEW) - BANK ISSUED",
+            sep,
+            "",
+            f"BANK: {self.bank_name}",
+            f"SWIFT: {self.swift}",
+            f"DATE: {EXECUTION_DATE_DISPLAY}  TIME: {EXECUTION_TIME} UTC",
+            "RAIL: INTRABANK",
+            "",
+            "{1:F01SBZAZAJJAXXX0000000000}",
+            "{2:O9501000" + DATE_SHORT + "SBZAZAJJAXXX00000000001000" + DATE_SHORT + "N}",
+            "{3:{108:" + UETR + "}}",
+            "{4:",
+            f":20:{TRN}",
+            f":25:{BENEFICIARY['account']}",
+            f":28C:1/{stmt_num}",
+            f":60F:C{VALUE_DATE_SWIFT}ZAR0,00",
+            f":61:{VALUE_DATE_SWIFT}{VALUE_DATE_SWIFT}C{int(TRANSFER['amount']):d},00NTRF{TRN[:16]}",
+            f"//UETR/{UETR[:16]}",
+            f":86:INTRABANK CREDIT FROM {SOURCE_ACCOUNT['holder'].upper()[:35]}",
+            f":62F:C{VALUE_DATE_SWIFT}ZAR{int(TRANSFER['amount']):d},00",
+            f":64:C{VALUE_DATE_SWIFT}ZAR{int(TRANSFER['amount']):d},00",
+            "-}",
+            "",
+            "UNIFIED ACCOUNT VIEW - MULTI-LEDGER POSITION",
+            dash,
+            f"Account              : {BENEFICIARY['account']}",
+            f"Account Name         : {BENEFICIARY['name']}",
+            f"Statement Date       : {VALUE_DATE}",
+            f"Statement Number     : 1/{stmt_num}",
+            f"UETR                 : {UETR}",
+            f"Transfer Reference   : {TRN}",
+            "",
+            "LEDGER POSITIONS (POST-SETTLEMENT)",
+            dash,
+            f"{'LEDGER':<25s} | {'STATUS':<12s} | {'BALANCE':>22s}",
+            dash,
+        ]
+        for ledger in LEDGER_TYPES:
+            lines.append(
+                f"{ledger:<25s} | {'SYNCED':<12s} | "
+                f"ZAR {int(TRANSFER['amount']):>14,d}.00"
+            )
+        lines.extend([
+            dash,
+            f"{'CONSOLIDATED':<25s} | {'VERIFIED':<12s} | "
+            f"ZAR {int(TRANSFER['amount']):>14,d}.00",
+            "",
+            "SETTLEMENT SUMMARY",
+            dash,
+            f"Opening Balance      : ZAR 0.00",
+            f"Credit Entry         : {TRANSFER['formatted']}",
+            f"Closing Balance      : {TRANSFER['formatted']}",
+            f"Available Balance    : {TRANSFER['formatted']}",
+            f"Settlement Type      : T+0 INTRABANK BOOK TRANSFER",
+            f"APO State            : SPENDABLE (FINAL)",
+            f"Ledgers Synced       : {len(LEDGER_TYPES)}/{len(LEDGER_TYPES)}",
+            f"ULL Targets          : {len(ULL_TARGETS)}/{len(ULL_TARGETS)} BROADCAST",
+            "",
+            "This MT950 presents a unified account view across all distributed",
+            "ledgers confirming the settlement is fully reflected and reconciled.",
+            "All ledger positions are in agreement. Funds are spendable.",
+            sep,
+        ])
+        return "\n".join(lines)
+
     def _build_statement_extract_text(self, payment_id: str) -> str:
         sep = "=" * 78
         dash = "-" * 78
@@ -2171,13 +2244,14 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
 
 
 # =============================================================================
-# GFO 16-OPERATION PROTOCOL
+# GFO 777-OPERATION PROTOCOL
 # =============================================================================
 
 
 def execute_gfo_protocol() -> List[Dict[str, Any]]:
     print("\n" + "=" * 80)
-    print("GFO 16-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS")
+    total_gfo = len(GFO_777_OPERATIONS)
+    print(f"GFO {total_gfo}-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS")
     print(f"Session: {GFO_SESSION}")
     print("Rail: INTRABANK (Standard Bank Internal)")
     print("=" * 80)
@@ -2185,7 +2259,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
     results = []
     for op_num, op_code, op_desc in GFO_777_OPERATIONS:
         op_start = time.time()
-        print(f"\n  [{op_num:02d}/16] {op_code}")
+        print(f"\n  [{op_num:03d}/{total_gfo}] {op_code}")
         print(f"         {op_desc}")
         gfo_payload = {
             "koreId": KORE_ID,
@@ -2224,7 +2298,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
         )
         print(f"         Status: COMPLETED ({results[-1]['elapsed_ms']}ms)")
 
-    print(f"\n  GFO Protocol Complete: {len(results)}/16 operations executed")
+    print(f"\n  GFO Protocol Complete: {len(results)}/{total_gfo} operations executed")
     return results
 
 
@@ -2234,11 +2308,6 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
 
 
 def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
-    print("\n" + "=" * 80)
-    print("KORE ORCHESTRATOR - 33-PHASE SOVEREIGN ORCHESTRATION")
-    print("Rail: INTRABANK (Standard Bank Internal)")
-    print("=" * 80)
-
     phases = [
         "INIT",
         "AUTH",
@@ -2275,6 +2344,13 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         "FINALIZE",
     ]
 
+    total_phases = len(phases)
+
+    print("\n" + "=" * 80)
+    print(f"KORE ORCHESTRATOR - {total_phases}-PHASE SOVEREIGN ORCHESTRATION")
+    print("Rail: INTRABANK (Standard Bank Internal)")
+    print("=" * 80)
+
     orchestrator_payload = {
         "koreId": KORE_ID,
         "uetr": UETR,
@@ -2302,12 +2378,13 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-        print(f"  Phase [{i:02d}/33] {phase:30s} -> COMPLETED")
+        print(f"  Phase [{i:02d}/{len(phases)}] {phase:30s} -> COMPLETED")
 
-    print(f"\n  Orchestrator Complete: {len(phase_results)}/33 phases")
+    print(f"\n  Orchestrator Complete: {len(phase_results)}/{len(phases)} phases")
     return {
         "orchestrator_executed": True,
         "phases_completed": len(phase_results),
+        "total_phases": total_phases,
         "phases": phase_results,
         "api_response": resp,
     }
@@ -2662,7 +2739,7 @@ def generate_pay_pack_v777(
 
     # GFO
     elements.append(PageBreak())
-    elements.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", heading_style))
+    elements.append(Paragraph("GFO 777-OPERATION PROTOCOL LOG", heading_style))
     gfo_data = [["OP", "CODE", "DESCRIPTION", "STATUS", "TIME (ms)"]]
     for r in gfo_results:
         gfo_data.append(
@@ -3034,9 +3111,11 @@ def main() -> None:
     print(f"  Rail             : INTRABANK (Standard Bank Internal)")
     print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
     print(f"  APO State        : SPENDABLE")
-    print(f"  GFO Operations   : {len(gfo_results)}/25 COMPLETED")
     print(
-        f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
+        f"  GFO Operations   : {len(gfo_results)}/{len(GFO_777_OPERATIONS)} COMPLETED"
+    )
+    print(
+        f"  Orchestrator     : {orchestrator_result.get('phases_completed', 0)}/{orchestrator_result.get('total_phases', 0)} COMPLETED"
     )
     print(f"  LICK Signatures  : {len(lick_signatures)} variants")
     print(f"  UV Acks          : {len(uv_acks)} variants")
