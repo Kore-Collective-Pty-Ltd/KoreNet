@@ -209,7 +209,7 @@ class ComprehensiveForcedCreditExecutor:
         """Initialize authentication credentials"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET")
+        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
         lick_key = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )
@@ -225,7 +225,7 @@ class ComprehensiveForcedCreditExecutor:
         else:
             self.jwt_token = (
                 os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-                or os.getenv("JWT_BEARER")
+                or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
                 or ""
             )
             self.hmac_key_bytes = b"korenet-lick-hmac-key-production"

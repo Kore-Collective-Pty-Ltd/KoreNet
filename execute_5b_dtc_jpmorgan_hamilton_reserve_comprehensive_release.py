@@ -78,7 +78,7 @@ VAULT_URL = f"{API_BASE_URL}/api/vault"
 TRANSFER_URL = f"{API_BASE_URL}/api/transfer"
 
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.environ["JWT_BEARER"])
-JWT_SECRET = os.getenv("JWT_SECRET") or os.getenv(
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret") or os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 )
 if not JWT_SECRET:

@@ -38,8 +38,8 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_URL = os.getenv("VAULT_URL", "https://vault.korenet.cloud")
 
 _IS_PRODUCTION = (
-    os.getenv("ENVIRONMENT").lower() == "production"
-    or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+    (os.getenv("ENVIRONMENT") or "").lower() == "production"
+    or (os.getenv("KORENET_ENVIRONMENT") or "").lower() == "production"
     or True
 )
 
@@ -222,7 +222,7 @@ class AwanPropCapitecT0Settlement:
                 "bankName": self.payment["bank_name"],
                 "swiftCode": self.payment["swift_code"],
             },
-            "reference": self.payment["reference"],
+            "reference": self.payment.get("reference", ""),
             "escrowType": "PAYMENT_ESCROW",
             "settlementType": self.payment["settlement_type"],
             "releaseConditions": [
@@ -341,7 +341,7 @@ class AwanPropCapitecT0Settlement:
             "chargeBearer": "OUR",
             "vaultId": self.escrow["vault_id"],
             "bankAccountId": self.payment["account_number"],
-            "reference": self.payment["reference"],
+            "reference": self.payment.get("reference", ""),
             "signers": [
                 "BW Maiden Governor",
                 "Kore Society Sovereign DAO Cooperative",
@@ -354,7 +354,7 @@ class AwanPropCapitecT0Settlement:
             "paymentType": "SWIFT_MT103",
             "complianceReference": self.kore_id,
             "purpose": "BUSINESS",
-            "remittanceInfo": self.payment["reference"],
+            "remittanceInfo": self.payment.get("reference", ""),
             "debtorInfo": {
                 "name": "KoreNet INF-01-SOV Vault Custody",
                 "address": "KoreNet Primary Settlement Node",
@@ -658,7 +658,7 @@ class AwanPropCapitecT0Settlement:
                 "swiftCode": self.payment["swift_code"],
                 "amount": self.payment["amount"],
                 "currency": self.payment["currency"],
-                "reference": self.payment["reference"],
+                "reference": self.payment.get("reference", ""),
                 "settlementType": self.payment["settlement_type"],
             },
             "traceAnalysis": {
@@ -817,7 +817,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -836,7 +846,7 @@ def submit_to_production_rail(self, payload):
         logger.info(
             f"Amount: R {self.payment['amount']:,.2f} {self.payment['currency']}"
         )
-        logger.info(f"Reference: {self.payment['reference']}")
+        logger.info(f"Reference: {self.payment.get('reference', '')}")
         logger.info(f"Settlement: {self.payment['settlement_type']}")
         logger.info("=" * 80)
 
@@ -887,7 +897,7 @@ def submit_to_production_rail(self, payload):
             logger.info(
                 f"Account: {self.payment['account_number']} @ {self.payment['bank_name']}"
             )
-            logger.info(f"Reference: {self.payment['reference']}")
+            logger.info(f"Reference: {self.payment.get('reference', '')}")
             logger.info("=" * 80)
 
             if workflow_results.get("step9_documentation", {}).get("result"):

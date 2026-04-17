@@ -89,7 +89,9 @@ ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -98,7 +100,9 @@ LICK_HMAC_SECRET = os.getenv(
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -545,7 +549,7 @@ def get_lick_key_bytes() -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
@@ -773,7 +777,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         vault_release_steps.append(fund_release)
         print(f"       Vault ID: {SOURCE_ACCOUNT['vaultId']}")
         print(f"       Amount: {format_currency(txn.amount, TRANSFER_CURRENCY)}")
-        print(f"       Status: {fund_release['status']}")
+        print(f"       Status: {fund_release.get('status', 'unknown')}")
 
         # Step 1b: Dissolve vault pairings
         print(f"  1b: FORCE DISSOLVE VAULT PAIRINGS")
@@ -829,7 +833,9 @@ class ForceReleaseStdBankCapiteusBothTransactions:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
-            print(f"       ULL -> {target}: {broadcast_results[-1]['status']}")
+            print(
+                f"       ULL -> {target}: {broadcast_results[-1].get('status', 'unknown')}"
+            )
         vault_release_steps.append(
             {
                 "operation": "force_ull_broadcast",
@@ -1173,7 +1179,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             txn.gfo_results.append(result)
             is_tail = "(TAIL MANDATORY)" if i >= 13 else ""
             print(
-                f"  [{i+1:02d}/16] {op_name}: {result['status']} {is_tail} [{sig[:16]}]"
+                f"  [{i+1:02d}/16] {op_name}: {result.get('status', 'unknown')} {is_tail} [{sig[:16]}]"
             )
 
         txn.results["gfo_protocol"] = {
@@ -1298,7 +1304,9 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         ]
 
         for step in release_steps:
-            print(f"  Step {step['step']:02d}: {step['action']} -> {step['status']}")
+            print(
+                f"  Step {step['step']:02d}: {step['action']} -> {step.get('status', 'unknown')}"
+            )
 
         # MT910 Force Credit Confirmation
         print(f"\n  FORCE MT910 CREDIT CONFIRMATION:")
@@ -1821,7 +1829,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         # =====================================================================
         elements.append(Paragraph("DEEP LEDGER TRACE (LEVELS 3-5)", header_style))
         for hop in self.build_trace(txn, "deep_ledger", 5):
-            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}"
+            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}"
             if "accountNumber" in hop:
                 hop_text += f" — Account: {hop['accountNumber']}"
             elements.append(Paragraph(hop_text, normal_style))
@@ -1831,7 +1839,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for hop in self.build_trace(txn, "hummingbird", 5):
             elements.append(
                 Paragraph(
-                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}",
+                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}",
                     normal_style,
                 )
             )
@@ -1841,7 +1849,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for hop in self.build_trace(txn, "sniff_sniff", 5):
             elements.append(
                 Paragraph(
-                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}",
+                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}",
                     normal_style,
                 )
             )
@@ -1851,7 +1859,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for hop in self.build_trace(txn, "deep_root", 5):
             elements.append(
                 Paragraph(
-                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}",
+                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}",
                     normal_style,
                 )
             )
@@ -1978,7 +1986,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for phase in kip_result.get("phases", []):
             elements.append(
                 Paragraph(
-                    f"{phase['phase']}: {phase['description']} — {phase['status']}",
+                    f"{phase['phase']}: {phase['description']} — {phase.get('status', 'unknown')}",
                     normal_style,
                 )
             )

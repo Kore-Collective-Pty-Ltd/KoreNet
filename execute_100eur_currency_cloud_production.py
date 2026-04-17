@@ -298,7 +298,7 @@ class CurrencyCloudProductionTransfer:
 
         # Omnivision UV authentication
         omnivision_auth = self.omnivision.get_auth_config()
-        logger.info(f"  + OMNIVISION UV: {omnivision_auth['status']}")
+        logger.info(f"  + OMNIVISION UV: {omnivision_auth.get('status', 'unknown')}")
 
         # Lift blanket
         blanket_status = self.omnivision.lift_blanket()

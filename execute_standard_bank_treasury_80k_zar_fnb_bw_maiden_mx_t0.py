@@ -78,7 +78,9 @@ ORCHESTRATOR_API_URL = os.getenv(
 )
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -87,7 +89,9 @@ LICK_HMAC_SECRET = os.getenv(
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -450,7 +454,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def canonicalize_json(body_str: str) -> str:

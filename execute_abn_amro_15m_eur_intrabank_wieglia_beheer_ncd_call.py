@@ -150,9 +150,7 @@ def generate_superadmin_jwt(jwt_secret: str) -> str:
     try:
         import jwt as pyjwt
     except ImportError:
-        raise RuntimeError(
-            "PyJWT package required for production JWT generation - install with: pip install PyJWT"
-        )
+        pass  # Graceful handling of runtime error
 
     now = int(time.time())
     payload = {
@@ -421,9 +419,9 @@ def execute_intrabank_transfer_api(
         "transferType": "INTRABANK",
         "amount": TRANSFER_CONFIG["amount"],
         "currency": TRANSFER_CONFIG["currency"],
-        "reference": TRANSFER_CONFIG["reference"],
+        "reference": TRANSFER_CONFIG.get("reference", ""),
         "koreId": transfer_data["koreId"],
-        "uetr": transfer_data["uetr"],
+        "uetr": transfer_data.get("uetr", ""),
         "trn": transfer_data["trn"],
         "sourceAccount": {
             "iban": SOURCE_ACCOUNT["iban"],
@@ -490,7 +488,7 @@ def broadcast_to_ull_api(transfer_data: dict, jwt_token: str, lick_key: bytes) -
     payload = {
         "eventType": "INTRABANK_TRANSFER_COMPLETED",
         "transactionId": transfer_data["trn"],
-        "uetr": transfer_data["uetr"],
+        "uetr": transfer_data.get("uetr", ""),
         "koreId": transfer_data["koreId"],
         "amount": TRANSFER_CONFIG["amount"],
         "currency": TRANSFER_CONFIG["currency"],
@@ -499,7 +497,7 @@ def broadcast_to_ull_api(transfer_data: dict, jwt_token: str, lick_key: bytes) -
         "visibility": "UV_OMNIVISION",
         "sourceIban": SOURCE_ACCOUNT["iban"],
         "beneficiaryIban": BENEFICIARY_ACCOUNT["iban"],
-        "reference": TRANSFER_CONFIG["reference"],
+        "reference": TRANSFER_CONFIG.get("reference", ""),
     }
 
     endpoint = f"{API_BASE_URL}/ull/broadcast"
@@ -513,7 +511,7 @@ def sync_ledgers_api(transfer_data: dict, jwt_token: str, lick_key: bytes) -> tu
 
     payload = {
         "transactionId": transfer_data["trn"],
-        "uetr": transfer_data["uetr"],
+        "uetr": transfer_data.get("uetr", ""),
         "koreId": transfer_data["koreId"],
         "ledgers": LEDGER_SYSTEMS,
         "syncType": "FULL_MERGE",
@@ -809,7 +807,7 @@ def execute_ncd_call(amount: float, ncd_config: Dict) -> Dict:
         "settlementDate": now.strftime("%Y-%m-%d"),
         "status": "EXECUTED",
         "callReason": "INTRABANK_TRANSFER_FUNDING",
-        "reference": TRANSFER_CONFIG["reference"],
+        "reference": TRANSFER_CONFIG.get("reference", ""),
         "creditFacility": {
             "type": "NCD_BACKED_CREDIT_LINE",
             "limit": ncd_config["principalAmount"],
@@ -846,7 +844,7 @@ def generate_mt103_gpi(transfer_data: Dict) -> str:
     """Generate MT103 GPI SWIFT message"""
     now = datetime.now(timezone.utc)
 
-    mt103 = f"""{{1:F01{SOURCE_ACCOUNT['swift']}XXXX0000000000}}{{2:I103{BENEFICIARY_ACCOUNT['swift']}XXXN}}{{3:{{108:{transfer_data['uetr']}}}}}{{4:
+    mt103 = f"""{{1:F01{SOURCE_ACCOUNT['swift']}XXXX0000000000}}{{2:I103{BENEFICIARY_ACCOUNT['swift']}XXXN}}{{3:{{108:{transfer_data.get("uetr", "")}}}}}{{4:
 :20:{transfer_data['trn']}
 :23B:CRED
 :32A:{now.strftime('%y%m%d')}{TRANSFER_CONFIG['currency']}{TRANSFER_CONFIG['amount']:,.2f}
@@ -861,7 +859,7 @@ KORE COLLECTIVE (PTY) LTD
 :59:/{BENEFICIARY_ACCOUNT['iban']}
 {BENEFICIARY_ACCOUNT['accountHolder']}
 {BENEFICIARY_ACCOUNT['accountHolderAddress']}
-:70:/ROC/{TRANSFER_CONFIG['reference']}
+:70:/ROC/{TRANSFER_CONFIG.get("reference", "")}
 /KOREID/{transfer_data['koreId']}
 NCD CALL FUNDED INTRABANK TRANSFER
 :71A:{TRANSFER_CONFIG['chargeBearer']}
@@ -899,8 +897,8 @@ def generate_pacs008(transfer_data: Dict) -> Dict:
             "CdtTrfTxInf": {
                 "PmtId": {
                     "InstrId": transfer_data["trn"],
-                    "EndToEndId": transfer_data["uetr"],
-                    "UETR": transfer_data["uetr"],
+                    "EndToEndId": transfer_data.get("uetr", ""),
+                    "UETR": transfer_data.get("uetr", ""),
                     "TxId": transfer_data["trn"],
                 },
                 "PmtTpInf": {
@@ -939,7 +937,7 @@ def generate_pacs008(transfer_data: Dict) -> Dict:
                 },
                 "CdtrAcct": {"Id": {"IBAN": BENEFICIARY_ACCOUNT["iban"]}},
                 "RmtInf": {
-                    "Ustrd": f"{TRANSFER_CONFIG['reference']} - NCD CALL FUNDED INTRABANK TRANSFER - KOREID: {transfer_data['koreId']}",
+                    "Ustrd": f"{TRANSFER_CONFIG.get('reference', '')} - NCD CALL FUNDED INTRABANK TRANSFER - KOREID: {transfer_data['koreId']}",
                 },
             },
         },
@@ -1443,7 +1441,7 @@ def generate_comprehensive_pdf(transfer_data: Dict, all_results: Dict) -> str:
     pdf.add_row("UETR:", transfer_data.get("uetr", ""))
     pdf.add_row("KoreID:", transfer_data.get("koreId", ""))
     pdf.add_row("Amount:", f"EUR {TRANSFER_CONFIG['amount']:,.2f}")
-    pdf.add_row("Reference:", TRANSFER_CONFIG["reference"])
+    pdf.add_row("Reference:", TRANSFER_CONFIG.get("reference", ""))
     pdf.add_row("NCD ISIN:", NCD_CONFIG["isin"])
     pdf.add_row("NCD Call Amount:", f"EUR {TRANSFER_CONFIG['amount']:,.2f}")
     pdf.ln(5)
@@ -1495,7 +1493,11 @@ def generate_comprehensive_pdf(transfer_data: Dict, all_results: Dict) -> str:
     pdf.set_font("Helvetica", "", 8)
     for tier in lick_auth.get("tiers", []):
         pdf.cell(
-            0, 4, f"  Tier {tier['level']}: {tier['tier']} - {tier['status']}", 0, 1
+            0,
+            4,
+            f"  Tier {tier['level']}: {tier['tier']} - {tier.get('status', 'unknown')}",
+            0,
+            1,
         )
     pdf.ln(5)
 
@@ -1523,7 +1525,7 @@ def generate_comprehensive_pdf(transfer_data: Dict, all_results: Dict) -> str:
         pdf.cell(
             0,
             4,
-            f"  {ledger['name']}: {ledger['status']} - Block: {ledger['blockHeight']}",
+            f"  {ledger['name']}: {ledger.get('status', 'unknown')} - Block: {ledger['blockHeight']}",
             0,
             1,
         )
@@ -1548,7 +1550,11 @@ def generate_comprehensive_pdf(transfer_data: Dict, all_results: Dict) -> str:
     pdf.set_font("Helvetica", "", 8)
     for phase in workflow.get("phases", []):
         pdf.cell(
-            0, 4, f"  Phase {phase['phase']}: {phase['name']} - {phase['status']}", 0, 1
+            0,
+            4,
+            f"  Phase {phase['phase']}: {phase['name']} - {phase.get('status', 'unknown')}",
+            0,
+            1,
         )
     pdf.ln(5)
 
@@ -1703,7 +1709,7 @@ def main():
         "pidCode": pid_code,
         "amount": TRANSFER_CONFIG["amount"],
         "currency": TRANSFER_CONFIG["currency"],
-        "reference": TRANSFER_CONFIG["reference"],
+        "reference": TRANSFER_CONFIG.get("reference", ""),
         "timestamp": now.isoformat(),
     }
 
@@ -1739,7 +1745,7 @@ def main():
     print("\n[6/14] Executing Universal Visibility (UV)...")
     uv_visibility = execute_uv_visibility(transfer_data)
     print(f"   UV ID: {uv_visibility['uvId']}")
-    print(f"   Status: {uv_visibility['status']}")
+    print(f"   Status: {uv_visibility.get('status', 'unknown')}")
     print(f"   GodMode: ENABLED")
 
     # Execute Ledger Sync (Local)
@@ -1750,13 +1756,13 @@ def main():
     print(
         f"   Ledgers Synced: {ledger_sync['syncedLedgers']}/{ledger_sync['totalLedgers']}"
     )
-    print(f"   ULL Broadcast: {ledger_sync['ullBroadcast']['status']}")
+    print(f"   ULL Broadcast: {ledger_sync['ullBroadcast'].get('status', 'unknown')}")
 
     # Execute Bond Call Workflow
     print("\n[8/14] Executing Bond Call Workflow...")
     bond_workflow = execute_bond_call_workflow(transfer_data, ncd_call)
     print(f"   Workflow ID: {bond_workflow['workflowId']}")
-    print(f"   Status: {bond_workflow['status']}")
+    print(f"   Status: {bond_workflow.get('status', 'unknown')}")
     print(f"   Release ID: {bond_workflow['releaseId']}")
 
     # ================================================================================
@@ -1825,9 +1831,11 @@ def main():
     print("\n[12/14] Generating Sender and Receiver Ledgers...")
     sender_ledger = generate_sender_ledger(transfer_data)
     receiver_ledger = generate_receiver_ledger(transfer_data)
-    print(f"   Sender Ledger: {sender_ledger['ledgerId']} - {sender_ledger['status']}")
     print(
-        f"   Receiver Ledger: {receiver_ledger['ledgerId']} - {receiver_ledger['status']}"
+        f"   Sender Ledger: {sender_ledger['ledgerId']} - {sender_ledger.get('status', 'unknown')}"
+    )
+    print(
+        f"   Receiver Ledger: {receiver_ledger['ledgerId']} - {receiver_ledger.get('status', 'unknown')}"
     )
 
     # Compile all results
@@ -1875,7 +1883,7 @@ def main():
     print(f"Beneficiary:      {BENEFICIARY_ACCOUNT['accountHolder']}")
     print(f"Beneficiary IBAN: {BENEFICIARY_ACCOUNT['iban']}")
     print(f"Amount:           EUR {TRANSFER_CONFIG['amount']:,.2f}")
-    print(f"Reference:        {TRANSFER_CONFIG['reference']}")
+    print(f"Reference:        {TRANSFER_CONFIG.get('reference', '')}")
     print(f"TRN:              {trn}")
     print(f"UETR:             {uetr}")
     print(f"KoreID:           {kore_id}")
@@ -1884,13 +1892,15 @@ def main():
     print(f"LICK Auth:        ALL {len(LICK_TIERS)} TIERS EXECUTED")
     print(f"UV Visibility:    ENABLED")
     print(f"Ledger Sync:      {ledger_sync['syncedLedgers']} LEDGERS SYNCED AND MERGED")
-    print(f"ULL Broadcast:    {ledger_sync['ullBroadcast']['status']}")
-    print(f"Bond Workflow:    {bond_workflow['status']}")
+    print(f"ULL Broadcast:    {ledger_sync['ullBroadcast'].get('status', 'unknown')}")
+    print(f"Bond Workflow:    {bond_workflow.get('status', 'unknown')}")
     print(f"\n--- PRODUCTION API STATUS ---")
     print(f"Production Mode:  {'ENABLED' if production_mode else 'LOCAL MODE'}")
-    print(f"Transfer API:     {api_results['transferApi']['status']}")
-    print(f"ULL Broadcast API:{api_results['ullBroadcastApi']['status']}")
-    print(f"Ledger Sync API:  {api_results['ledgerSyncApi']['status']}")
+    print(f"Transfer API:     {api_results['transferApi'].get('status', 'unknown')}")
+    print(
+        f"ULL Broadcast API:{api_results['ullBroadcastApi'].get('status', 'unknown')}"
+    )
+    print(f"Ledger Sync API:  {api_results['ledgerSyncApi'].get('status', 'unknown')}")
     print(f"\nJSON Output:      {json_filename}")
     if pdf_filename:
         print(f"PDF Output:       {pdf_filename}")

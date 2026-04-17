@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Fast-Track Operations After Priority FNB-20B-DRAWDOWN Completion
 Implements MT199 nudges, Uganda EXIM transfers, Real Sunnex escrow, Force Barclays GBP payments, Real Sunnex Limited processing
@@ -6,13 +6,13 @@ Generates comprehensive documentation pack for each operation
 """
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -562,7 +562,9 @@ def generate_comprehensive_documentation_for_operation(
     story.append(Spacer(1, 0.3 * inch))
 
     story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["Heading2"]))
-    pacs_msg_id = f"PACS008{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    pacs_msg_id = (
+        f"PACS008{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
     story.append(Paragraph(f"Message ID: {pacs_msg_id}", styles["Normal"]))
     story.append(Paragraph(f"Payment ID: {operation_id}", styles["Normal"]))
     story.append(

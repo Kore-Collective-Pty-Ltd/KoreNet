@@ -77,7 +77,7 @@ def execute_nostro_transfer():
     print(f"   Beneficiary: {nostro_data['beneficiaryName']}")
     print(f"   Account: {nostro_data['beneficiaryAccount']}")
     print(f"   Bank: {nostro_data['beneficiaryBank']} ({nostro_data['swiftCode']})")
-    print(f"   Reference: {nostro_data['reference']}")
+    print(f"   Reference: {nostro_data.get('reference', '')}")
 
     headers = {
         "Content-Type": "application/json",

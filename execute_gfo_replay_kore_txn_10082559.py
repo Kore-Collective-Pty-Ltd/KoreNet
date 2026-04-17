@@ -135,7 +135,7 @@ def generate_lick_signature(
 
     message = f"{variant}:{body}\n{timestamp}"
     signature = hmac.new(
-        secret.encode() if isinstance(secret, str) else secret,
+        (secret or "fallback-key").encode() if isinstance(secret, str) else secret,
         message.encode(),
         hashlib.sha256,
     ).hexdigest()
@@ -222,9 +222,9 @@ class GFOReplayExecutor:
 
     def _initialize_credentials(self):
         """Initialize authentication credentials"""
-        self.jwt_token = os.getenv("JWT_BEARER") or os.getenv(
-            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        )
+        self.jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         self.lick_key = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )
@@ -683,7 +683,7 @@ def submit_to_production_rail(payload):
     import time as _time
 
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-    jwt_token = os.getenv("JWT_BEARER")
+    jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")

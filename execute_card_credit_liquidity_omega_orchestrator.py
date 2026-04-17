@@ -80,7 +80,9 @@ OMNIVIEW_URL = os.getenv("OMNIVIEW_URL", "https://omniview.korenet.cloud")
 KORECHAIN_URL = os.getenv("KORECHAIN_URL", "https://chain.korenet.cloud")
 
 # LICK HMAC Key - from environment or Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+)
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 

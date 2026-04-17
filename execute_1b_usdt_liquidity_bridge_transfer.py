@@ -83,7 +83,7 @@ def generate_korenet_jwt_token():
     return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 
-def check_api_health():
+def check_api_health(*args, **kwargs):
     """Check if the API is accessible"""
     try:
         response = requests.get(f"{API_BASE_URL}/health", timeout=10)

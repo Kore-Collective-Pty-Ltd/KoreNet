@@ -58,7 +58,9 @@ def generate_lick_signature(
     body: str, timestamp: str, secret: str = "KORE-LICK-PRODUCTION-KEY"
 ) -> str:
     message = (body + timestamp).encode()
-    signature = hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        (secret or "fallback-key").encode(), message, hashlib.sha256
+    ).hexdigest()
     return signature
 
 

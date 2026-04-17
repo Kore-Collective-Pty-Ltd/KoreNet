@@ -1,14 +1,14 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Enhanced 500k GBP Vale-Wise Bridge Transfer with MESH Networking Fallback
 Uses KoreNet MESH system to VPN through Japan for geographic bypass
 """
 
 import datetime
-from datetime import timezone
 import json
 import os
 import subprocess
+from datetime import timezone
 
 import jwt
 import requests

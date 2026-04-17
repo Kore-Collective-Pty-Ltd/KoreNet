@@ -1,3 +1,5 @@
+import requests
+
 #!/usr/bin/env python3
 """
 Execute MT199 Beneficiary Redirection: 4 HSBC HK Payments to Franchi Trading (HK) Limited
@@ -102,7 +104,9 @@ QUANTUM_HANDSHAKE_URL = f"{API_BASE_URL}/api/v1/quantum-handshake"
 SWIFT_API_URL = f"{API_BASE_URL}/api/v1/swift"
 BANK_CONNECTOR_URL = f"{API_BASE_URL}/api/v1/bank-connector/investec"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+)
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")
 MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
@@ -560,7 +564,7 @@ def create_mt199_redirection_message(payment: Dict[str, Any]) -> Dict[str, Any]:
         f"\n"
         f"PAYMENT {payment['payment_number']} OF 4\n"
         f"ORIGINAL TXN REF: {payment['transaction_reference']}\n"
-        f"ORIGINAL UETR: {payment['uetr']}\n"
+        f"ORIGINAL UETR: {payment.get('uetr', '')}\n"
         f"KOREID: {payment['kore_id']}\n"
         f"AMOUNT: {payment['currency']} {payment['amount']:,.2f}\n"
         f"\n"
@@ -628,7 +632,7 @@ def create_mt199_redirection_message(payment: Dict[str, Any]) -> Dict[str, Any]:
         "metadata": {
             "mt199_reference": mt199_ref,
             "mt199_uetr": mt199_uetr,
-            "original_payment_uetr": payment["uetr"],
+            "original_payment_uetr": payment.get("uetr", ""),
             "original_kore_id": payment["kore_id"],
             "payment_number": payment["payment_number"],
             "amount": payment["amount"],
@@ -821,7 +825,7 @@ class MT199RedirectionOrchestrator:
 
             # Generate per-payment LICK signatures
             pay_lick_payload = (
-                f"{payment['kore_id']}:{payment['uetr']}:"
+                f"{payment['kore_id']}:{payment.get('uetr', '')}:"
                 f"{payment['amount']}:{SESSION_ID}:{CONTRACT_REFERENCE}"
             )
             pay_lick_sigs = generate_universal_lick_signatures(pay_lick_payload)
@@ -834,7 +838,7 @@ class MT199RedirectionOrchestrator:
             payment_result = {
                 "payment_number": payment["payment_number"],
                 "kore_id": payment["kore_id"],
-                "uetr": payment["uetr"],
+                "uetr": payment.get("uetr", ""),
                 "amount": payment["amount"],
                 "currency": payment["currency"],
                 "mt199_reference": mt199_msg["metadata"]["mt199_reference"],
@@ -1375,7 +1379,7 @@ class MT199RedirectionOrchestrator:
                 <table>
                     <tr><td><strong>Amount:</strong></td><td class="amount">{payment['currency']} {payment['amount']:,.2f}</td></tr>
                     <tr><td><strong>KoreID:</strong></td><td>{payment['kore_id']}</td></tr>
-                    <tr><td><strong>UETR:</strong></td><td>{payment['uetr']}</td></tr>
+                    <tr><td><strong>UETR:</strong></td><td>{payment.get("uetr", "")}</td></tr>
                     <tr><td><strong>Original Ref:</strong></td><td>{payment['transaction_reference']}</td></tr>
                     <tr><td><strong>Original Beneficiary:</strong></td><td>{payment['original_beneficiary_name']}</td></tr>
                     <tr><td><strong>Original Account:</strong></td><td>{payment['original_beneficiary_account']}</td></tr>
@@ -1620,7 +1624,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
                     str(p["payment_number"]),
                     f"${p['amount']:,.2f}",
                     p["kore_id"][-8:],
-                    p["uetr"][:13] + "...",
+                    p.get("uetr", "")[:13] + "...",
                     "DISPATCHED",
                 ]
             )
@@ -1950,7 +1954,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
                 f.write(f"Payment {p['payment_number']}:\n")
                 f.write(f"  Amount:            {p['currency']} {p['amount']:,.2f}\n")
                 f.write(f"  KoreID:            {p['kore_id']}\n")
-                f.write(f"  UETR:              {p['uetr']}\n")
+                f.write(f"  UETR:              {p.get('uetr', '')}\n")
                 f.write(f"  Original Bene:     {p['original_beneficiary_name']}\n")
                 f.write(f"  Original Account:  {p['original_beneficiary_account']}\n")
                 f.write(f"  Redirected To:     {NEW_BENEFICIARY['accountName']}\n")

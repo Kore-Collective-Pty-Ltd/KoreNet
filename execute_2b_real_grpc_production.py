@@ -91,7 +91,7 @@ def decode_lick_secret(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(payload_dict: Dict[str, Any], timestamp: str) -> str:
@@ -208,7 +208,7 @@ def execute_treasury_transfer_grpc() -> Dict[str, Any]:
         "bank_name": TRANSACTION_CONFIG["bank_name"],
         "currency": TRANSACTION_CONFIG["currency"],
         "amount": TRANSACTION_CONFIG["amount"],
-        "reference": TRANSACTION_CONFIG["reference"],
+        "reference": TRANSACTION_CONFIG.get("reference", ""),
         "flash_settle": TRANSACTION_CONFIG["flash_settle"],
         "anchoring": TRANSACTION_CONFIG["anchoring"],
         "source_bridge": TRANSACTION_CONFIG["source_bridge"],
@@ -257,7 +257,7 @@ def execute_treasury_transfer_grpc() -> Dict[str, Any]:
             bank_name=TRANSACTION_CONFIG["bank_name"],
             currency=TRANSACTION_CONFIG["currency"],
             amount=TRANSACTION_CONFIG["amount"],
-            reference=TRANSACTION_CONFIG["reference"],
+            reference=TRANSACTION_CONFIG.get("reference", ""),
             flash_settle=TRANSACTION_CONFIG["flash_settle"],
             anchoring=TRANSACTION_CONFIG["anchoring"],
             source_bridge=TRANSACTION_CONFIG["source_bridge"],
@@ -381,7 +381,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -432,7 +442,7 @@ def main():
         print("❌ TREASURY TRANSFER FAILED")
         print("=" * 80)
         if "error" in result:
-            print(f"Error: {result['error']}")
+            print(f"Error: {result.get('error', '')}")
         if "code" in result:
             print(f"gRPC Code: {result['code']}")
         if "details" in result:

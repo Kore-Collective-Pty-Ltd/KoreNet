@@ -84,7 +84,9 @@ ORCHESTRATOR_API_URL = os.getenv(
 )
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -93,7 +95,9 @@ LICK_HMAC_SECRET = os.getenv(
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -326,7 +330,7 @@ def get_output_dir() -> Path:
 
 
 class BarcodeFlowable(Flowable):
-    def __init__(self, value, width=180, height=30):
+    def __init__(self, value=None, width=180, height=30):
         Flowable.__init__(self)
         self.value = value
         self.barcode_width = width
@@ -379,7 +383,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -554,7 +568,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
@@ -697,7 +711,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(f"  Source: {ssi['sourceBank']} ({ssi['sourceBIC']})")
         print(f"  Destination: {ssi['destinationBank']} ({ssi['destinationBIC']})")
         print(f"  Message Format: {ssi['messageFormat']}")
-        print(f"  Status: {ssi['status']}")
+        print(f"  Status: {ssi.get('status', 'unknown')}")
 
         return ssi
 
@@ -739,7 +753,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(f"  Router Enabled: {orchestrator_session['routerEnabled']}")
         print(f"  Universal Settlement: {orchestrator_session['universalSettlement']}")
         print(f"  GBCC Monitoring: ENABLED ({GBCC_CONFIG['risk_class']})")
-        print(f"  Status: {orchestrator_session['status']}")
+        print(f"  Status: {orchestrator_session.get('status', 'unknown')}")
 
         return orchestrator_session
 
@@ -789,7 +803,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(
             f"  Layers: 6 (VALIDATION, SETTLEMENT, LEDGER, RECONCILIATION, EXECUTION, INTEGRATION)"
         )
-        print(f"  Status: {escrow_contract['status']}")
+        print(f"  Status: {escrow_contract.get('status', 'unknown')}")
 
         return escrow_contract
 
@@ -817,7 +831,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(
             f"  Amount Locked: {format_currency(lock_result['amount'], lock_result['currency'])}"
         )
-        print(f"  Status: {lock_result['status']}")
+        print(f"  Status: {lock_result.get('status', 'unknown')}")
 
         return lock_result
 
@@ -863,7 +877,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(f"  Settlement Type: {routing_result['settlementType']}")
         for hop in routing_result["routingPath"]:
             print(f"    Hop {hop['hop']}: {hop['entity']} ({hop['type']})")
-        print(f"  Status: {routing_result['status']}")
+        print(f"  Status: {routing_result.get('status', 'unknown')}")
 
         return routing_result
 
@@ -924,14 +938,14 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         self.results["pacs008"] = pacs008
         print(f"  Message ID: {pacs008['messageId']}")
         print(f"  Message Type: {pacs008['messageType']}")
-        print(f"  UETR: {pacs008['uetr']}")
+        print(f"  UETR: {pacs008.get('uetr', '')}")
         print(f"  KoreID: {pacs008['koreId']}")
         print(f"  Amount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
         print(f"  Debtor: {pacs008['debtor']['name']}")
         print(
             f"  Creditor: {pacs008['creditor']['name']} ({pacs008['creditor']['account']})"
         )
-        print(f"  Status: {pacs008['status']}")
+        print(f"  Status: {pacs008.get('status', 'unknown')}")
 
         return pacs008
 
@@ -969,7 +983,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(f"  Credit Account: {posting_result['creditAccount']}")
         print(f"  SARB Status: {posting_result['sarbStatus']}")
         print(f"  SAMOS Status: {posting_result['samosStatus']}")
-        print(f"  Status: {posting_result['status']}")
+        print(f"  Status: {posting_result.get('status', 'unknown')}")
 
         return posting_result
 
@@ -1077,7 +1091,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         )
         print(f"  LICK Variants Applied: {len(blanket_lift['lickVariantsApplied'])}")
         print(f"  UV Variants Applied: {len(blanket_lift['uvVariantsApplied'])}")
-        print(f"  Status: {blanket_lift['status']}")
+        print(f"  Status: {blanket_lift.get('status', 'unknown')}")
 
         return blanket_lift
 
@@ -1112,7 +1126,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(f"  Note Type: {dynamics_note['noteType']}")
         print(f"  Note Text: {dynamics_note['noteText']}")
         print(f"  APO State: {dynamics_note['fields']['msdyn_apostate']}")
-        print(f"  Status: {dynamics_note['status']}")
+        print(f"  Status: {dynamics_note.get('status', 'unknown')}")
 
         return dynamics_note
 
@@ -1148,7 +1162,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(
             f"  Amount: {format_currency(mt910_result['amount'], mt910_result['currency'])}"
         )
-        print(f"  Status: {mt910_result['status']}")
+        print(f"  Status: {mt910_result.get('status', 'unknown')}")
 
         return mt910_result
 
@@ -1331,7 +1345,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(f"  Closing ID: {last_mile['closingId']}")
         print(f"  Final Reconciliation: RECONCILED (Variance: ZAR 0.00)")
         print(f"  Transaction Lifecycle: CLOSED")
-        print(f"  Status: {last_mile['status']}")
+        print(f"  Status: {last_mile.get('status', 'unknown')}")
 
         return last_mile
 
@@ -1376,8 +1390,10 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(f"  Release ID: {release_result['releaseId']}")
         print(f"  Escrow ID: {release_result['escrowId']}")
         for step in release_result["releaseSteps"]:
-            print(f"  Step {step['step']}: {step['action']} - {step['status']}")
-        print(f"  Status: {release_result['status']}")
+            print(
+                f"  Step {step['step']}: {step['action']} - {step.get('status', 'unknown')}"
+            )
+        print(f"  Status: {release_result.get('status', 'unknown')}")
 
         return release_result
 
@@ -1410,7 +1426,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
             f"  Amount Released: {format_currency(escrow_release['amount'], escrow_release['currency'])}"
         )
         print(f"  Escrow Contract Status: {escrow_release['escrowContractStatus']}")
-        print(f"  Status: {escrow_release['status']}")
+        print(f"  Status: {escrow_release.get('status', 'unknown')}")
 
         return escrow_release
 
@@ -1450,10 +1466,12 @@ class StandardBankToCapitecChrisVisserSAMOST0:
 
         self.results["post_settlement_monitoring"] = monitoring
         print(f"  Monitoring ID: {monitoring['monitoringId']}")
-        print(f"  Vault Status: {monitoring['vaultStatus']['status']}")
-        print(f"  Payment Status: {monitoring['paymentStatus']['status']}")
+        print(f"  Vault Status: {monitoring['vaultStatus'].get('status', 'unknown')}")
+        print(
+            f"  Payment Status: {monitoring['paymentStatus'].get('status', 'unknown')}"
+        )
         print(f"  GBCC SLA Status: {monitoring['gbccMonitoring']['sla_status']}")
-        print(f"  Status: {monitoring['status']}")
+        print(f"  Status: {monitoring.get('status', 'unknown')}")
 
         return monitoring
 
@@ -1492,7 +1510,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         print(
             f"  Parameters: UETR={self.uetr[:16]}..., PID={self.release_codes['primaryPidCode']}"
         )
-        print(f"  Status: {bank_slip_endpoint['status']}")
+        print(f"  Status: {bank_slip_endpoint.get('status', 'unknown')}")
 
         return bank_slip_endpoint
 
@@ -1768,7 +1786,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         elements.append(Paragraph("DEEP LEDGER TRACE (LEVELS 3-4)", header_style))
         trace_hops = self.build_trace("deep_ledger", 4)
         for hop in trace_hops:
-            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop['status']}"
+            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop.get('status', 'unknown')}"
             if "accountNumber" in hop:
                 hop_text += f" - Account: {hop['accountNumber']}"
             elements.append(Paragraph(hop_text, normal_style))
@@ -1778,7 +1796,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         elements.append(Paragraph("HUMMINGBIRD TRACE (LEVELS 2-5)", header_style))
         hb_trace_hops = self.build_trace("hummingbird", 5)
         for hop in hb_trace_hops:
-            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop['status']}"
+            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop.get('status', 'unknown')}"
             elements.append(Paragraph(hop_text, normal_style))
         elements.append(Spacer(1, 12))
 
@@ -1786,7 +1804,7 @@ class StandardBankToCapitecChrisVisserSAMOST0:
         elements.append(Paragraph("SNIFF SNIFF TRACE (LEVELS 2-5)", header_style))
         ss_trace_hops = self.build_trace("sniff_sniff", 5)
         for hop in ss_trace_hops:
-            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop['status']}"
+            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) - {hop['action']} - {hop.get('status', 'unknown')}"
             elements.append(Paragraph(hop_text, normal_style))
         elements.append(Spacer(1, 12))
 
