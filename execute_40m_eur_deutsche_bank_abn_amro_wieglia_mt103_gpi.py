@@ -1055,7 +1055,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 

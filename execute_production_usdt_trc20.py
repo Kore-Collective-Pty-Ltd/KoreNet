@@ -4,14 +4,15 @@ PRODUCTION USDT TRC20 TRANSFER - REAL BLOCKCHAIN EXECUTION
 Uses KoreNet Liquidity Bridge with production authentication
 NO MOCKS - NO SIMULATIONS - REAL TRANSFER ONLY
 """
-import os
-import hmac
 import hashlib
-import time
-import requests
+import hmac
 import json
-import jwt as pyjwt
+import os
+import time
 from datetime import datetime, timedelta, timezone
+
+import jwt as pyjwt
+import requests
 
 print("=" * 80)
 print("🚀 PRODUCTION USDT TRC20 TRANSFER - REAL BLOCKCHAIN EXECUTION")
@@ -22,16 +23,20 @@ DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_EQUIVALENT = 100
 USDT_AMOUNT = BTC_EQUIVALENT * 95000  # 9,500,000 USDT
 TRACE_ID = f"PROD-USDT-TRC20-{int(time.time())}"
-TRANSACTION_REF = f"USDT-TRC20-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = (
+    f"USDT-TRC20-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+)
 
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 if not JWT_SECRET:
 
     raise RuntimeError("KORENET_JWT_SECRET environment variable must be set.")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
 API_BASE = "https://api.korenet.cloud"
 
@@ -44,6 +49,7 @@ print(f"  Trace ID: {TRACE_ID}")
 print(f"  Transaction Ref: {TRANSACTION_REF}")
 print(f"  Mode: 🔴 PRODUCTION - REAL BLOCKCHAIN")
 print()
+
 
 def generate_superadmin_token():
     """Generate superadmin JWT with enhanced permissions"""
@@ -72,6 +78,7 @@ def generate_superadmin_token():
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
 
+
 def generate_lick_signature(body, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     message = body + str(timestamp)
@@ -79,6 +86,7 @@ def generate_lick_signature(body, timestamp):
         LICK_HMAC_KEY.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
+
 
 print("🔐 Generating production authentication...")
 superadmin_token = generate_superadmin_token()

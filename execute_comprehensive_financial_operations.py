@@ -725,7 +725,7 @@ def main():
     summary = operations.generate_operation_summary()
 
     with open("comprehensive_financial_operations_results.json", "w") as f:
-        json.dump(summary, f, indent=2)
+        json.dump(summary, f, indent=2, default=str)
 
     logger.info("âœ… COMPREHENSIVE FINANCIAL OPERATIONS COMPLETED")
     logger.info(

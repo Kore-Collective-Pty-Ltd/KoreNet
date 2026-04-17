@@ -4,18 +4,19 @@ Final attempt to execute 5M USDT and 5M USD transfers to SpectroCoin
 Using the user-provided JWT token with the exact working payload structure from 1B USDT script
 """
 
-import requests
-import json
 import datetime
-from datetime import timezone
+import json
 import os
 import sys
+from datetime import timezone
+
+import requests
 
 
 def execute_both_transfers():
     """Execute both 5M USDT and 5M USD transfers using the user token"""
 
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     headers = {
         "Authorization": f"Bearer {token}",
@@ -98,7 +99,8 @@ def execute_both_transfers():
                     print(f"📊 Status: {result.get('status', 'N/A')}")
 
                     audit_entry = {
-                        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat()
+                        + "Z",
                         "operation": transfer["name"],
                         "amount": transfer["amount"],
                         "currency": transfer["currency"],
@@ -117,7 +119,7 @@ def execute_both_transfers():
                         f"spectrocoin_{transfer['currency'].lower()}_transfer_audit.json",
                         "a",
                     ) as f:
-                        f.write(json.dumps(audit_entry) + "\n")
+                        f.write(json.dumps(audit_entry, default=str) + "\n")
 
                     successful_transfers.append(transfer["name"])
                     transfer_success = True

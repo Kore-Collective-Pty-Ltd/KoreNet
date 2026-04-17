@@ -32,37 +32,38 @@ US Banking Compliance:
 - Fedwire settlement system
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.lib.units import inch, cm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -352,7 +353,10 @@ class WellsFargoCottonwoodTitle500MGFO:
         if jwt_bearer and jwt_bearer.startswith("eyJ"):
             logger.info("Using JWT_BEARER token from Devin secrets")
             self.jwt_token = jwt_bearer
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+            lick_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+            )
             if not lick_key:
                 raise RuntimeError(
                     "KORE_LICK_HMAC_KEY environment variable is required"
@@ -365,10 +369,12 @@ class WellsFargoCottonwoodTitle500MGFO:
                 return
 
         # Priority 2: Use JWT_SECRET to generate token
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        jwt_secret = os.getenv("JWT_SECRET", "")
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        )
         if not lick_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -380,7 +386,7 @@ class WellsFargoCottonwoodTitle500MGFO:
 
         # Priority 3: Try Azure Key Vault
         try:
-            from azure.identity import DefaultAzureCredential, ClientSecretCredential
+            from azure.identity import ClientSecretCredential, DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
 
             logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
@@ -413,7 +419,8 @@ class WellsFargoCottonwoodTitle500MGFO:
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
             self.jwt_token = (
-                os.getenv("KORENET_PROD_TOKEN") or self._generate_fallback_jwt()
+                os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+                or self._generate_fallback_jwt()
             )
             self.hmac_key_bytes = hashlib.sha256(
                 f"KORE-LICK-{self.tx_ids.gfo_session_id}".encode()

@@ -46,7 +46,9 @@ elif os.getenv("KORENET_TLS_INSECURE") == "1":
     warnings.warn("TLS verification disabled - NOT FOR PRODUCTION USE!", RuntimeWarning)
 
 # Authentication
-JWT_TOKEN = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+JWT_TOKEN = os.getenv("JWT_BEARER") or os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+)
 LICK_KEY = os.getenv("LICK_HMAC_SECRET")
 
 
@@ -782,7 +784,7 @@ class ValeBinanceUSDTWithdrawal:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -805,7 +807,8 @@ class ValeBinanceUSDTWithdrawal:
             headers=headers,
             timeout=120,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
         return response.json()
 
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:

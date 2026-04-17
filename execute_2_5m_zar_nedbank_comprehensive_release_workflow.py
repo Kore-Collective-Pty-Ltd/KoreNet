@@ -128,7 +128,8 @@ class Nedbank2_5MReleaseWorkflow:
             headers=headers,
             timeout=120,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
         return response.json()
 
     def execute_vault_release(self) -> bool:

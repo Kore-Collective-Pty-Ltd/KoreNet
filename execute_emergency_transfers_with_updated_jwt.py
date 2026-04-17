@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import os
-import jwt
-import uuid
 import base64
 import hashlib
+import json
+import os
+import uuid
 from datetime import datetime, timedelta, timezone
-from azure.keyvault.secrets import SecretClient
+
+import jwt
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 
 def process_jwt_secret_server_style(jwt_secret):
@@ -238,7 +239,7 @@ def execute_emergency_transfers_with_updated_jwt():
 
                 filename = f'{transfer_name.lower().replace(" ", "_")}_updated_jwt_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"✅ {transfer_name} transfer successful!")
                 print(

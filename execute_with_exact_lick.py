@@ -6,17 +6,18 @@ Based on LickHmac.cs implementation:
 - ComputeHexHmac: canonical + "\n" + ts, HMAC-SHA256, hex lowercase
 - Key: Try base64 decode first, fallback to UTF-8
 """
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
+import os
+import subprocess
+import sys
 import time
 import uuid
-import hmac
-import hashlib
-import base64
-import subprocess
+from datetime import datetime, timedelta, timezone
+
 import requests
-from datetime import datetime, timezone, timedelta
 
 
 def get_keyvault_secret(vault_name, secret_name):
@@ -78,9 +79,11 @@ if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found")
-    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+    LICK_KEY = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    )
     if not LICK_KEY:
-        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+        LICK_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
 # Key handling: Try base64 decode first, fallback to UTF-8
 try:

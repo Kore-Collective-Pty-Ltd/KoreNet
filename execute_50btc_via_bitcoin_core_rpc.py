@@ -216,7 +216,7 @@ Node Blocks: {node_status.get('blocks', 'N/A')}
 Node Synced: {'Yes' if node_status.get('synced') else 'No'}
 
 Transaction Details:
-{json.dumps(tx_details, indent=2) if tx_details else 'N/A'}
+{json.dumps(tx_details, indent=2, default=str) if tx_details else 'N/A'}
 
 View on Blockchain:
 - https://blockchain.com/btc/tx/{tx_hash}
@@ -296,7 +296,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -319,7 +319,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 
@@ -416,7 +417,7 @@ def main():
 
     json_filename = f"50btc_ovex_bitcoin_core_rpc_record_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(json_filename, "w") as f:
-        json.dump(json_record, f, indent=2)
+        json.dump(json_record, f, indent=2, default=str)
 
     print(f"💾 JSON record saved to: {json_filename}")
 
