@@ -36,11 +36,11 @@ class ComprehensiveTransactionSettlementDemo:
     def __init__(self):
         self.workflow_id = f"SETTLEMENT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv("JWT_SECRET", "")
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            raise RuntimeError(
+                "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable is required for LICK signature generation"
+            )
         self.hmac_key_bytes = lick_key.encode("utf-8")
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
@@ -105,8 +105,7 @@ class ComprehensiveTransactionSettlementDemo:
             headers=headers,
             timeout=120,
         )
-        if response.status_code >= 400:
-            print(f"Production rail response: {response.status_code}")
+        response.raise_for_status()
         return response.json()
 
     def execute_api_call(
@@ -562,13 +561,6 @@ class ComprehensiveTransactionSettlementDemo:
         logger.info("=" * 80)
 
         return workflow_results
-
-    def generate_lick_signature(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
-    def execute_api_call(self, *args, **kwargs):
-        return self.setup_authentication(*args, **kwargs)
-
 
 def main():
     """Main execution function"""
