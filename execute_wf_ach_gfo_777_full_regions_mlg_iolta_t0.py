@@ -434,6 +434,7 @@ def _run_gfo_777_for_txn(
     tail_ops_highlight: List[Dict[str, Any]] = []
 
     t0 = time.time()
+    started_at_iso = _now_iso()
     with jsonl_path.open("w") as jsonl:
         for op_num, op_name, op_desc in GFO_777_OPERATIONS:
             url = GFO_OP_ENDPOINT.get(op_num, GFO_ORCHESTRATOR_URL)
@@ -534,7 +535,7 @@ def _run_gfo_777_for_txn(
         "quantumHandshakeId": qh_id,
         "sessionId": client.session_id,
         "uetrTracker": uetr_status,
-        "startedAt": _now_iso(),
+        "startedAt": started_at_iso,
         "finishedAt": _now_iso(),
         "totalElapsedSeconds": int(time.time() - t0),
     }
