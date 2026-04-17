@@ -2034,7 +2034,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
     results = []
     for op_num, op_code, op_desc in GFO_100_OPERATIONS:
         op_start = time.time()
-        print(f"\n  [{op_num:02d}/{total_ops}] {op_code}")
+        print(f"\n  [{op_num:03d}/{total_ops}] {op_code}")
         print(f"         {op_desc}")
         gfo_payload = {
             "koreId": KORE_ID,
@@ -2533,7 +2533,7 @@ def generate_pay_pack_v777(
                 str(r["elapsed_ms"]),
             ]
         )
-    t = Table(gfo_data, colWidths=[25, 130, 170, 60, 50])
+    t = Table(gfo_data, colWidths=[25, 130, 170, 60, 50], repeatRows=1)
     t.setStyle(
         TableStyle(
             [
