@@ -28,17 +28,17 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the intrabank execution (2026-04-17 18:50 UTC)
+# Transaction identifiers from the intrabank execution (2026-04-17 22:43 UTC)
 TXN = {
-    "transaction_id": "TFR-STDBANK-INTRA-20260417_185005-28FAA6B2",
-    "kore_id": "KORE-TXN-17042601/E3894694-AC24",
-    "uetr": "fcb6d0bc-ce0e-48ce-a29e-5983aeeeb1d8",
-    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-12EBDE",
-    "msg_id": "INTRA-STDBANK-TREAS-20260417185005-CC221F42",
-    "escrow_id": "KESF-2026-04-17-E2AEEC0AF9D2",
-    "gfo_session": "GFO-20260417185005-0940FB0F",
-    "compliance_cert": "CC-2026-04-17-c2053f759057",
-    "blockchain_anchor": "80995266e6b51749d3f6e57acb90094c6d69d7a984cc0371c2b98c970e406ede",
+    "transaction_id": "TFR-STDBANK-INTRA-20260417_224359-07AF230B",
+    "kore_id": "KORE-TXN-17042601/341DBAEF-6A20",
+    "uetr": "c7a9d850-0264-459e-b6c1-21b70ffcadac",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-5BA671",
+    "msg_id": "INTRA-STDBANK-TREAS-20260417224359-C15A8F7E",
+    "escrow_id": "KESF-2026-04-17-3C3A7F42BFA5",
+    "gfo_session": "GFO-20260417224359-E634FFFC",
+    "compliance_cert": "CC-2026-04-17-79156284f272",
+    "blockchain_anchor": "1f12c960370c9f0b592677303fcd92ef76c880216583f57000109bdb229ac82b",
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
@@ -49,7 +49,7 @@ TXN = {
     "beneficiary_bank": "Standard Bank of South Africa Limited",
     "beneficiary_swift": "SBZAZAJJXXX",
     "rail": "INTRABANK",
-    "executed_at": "2026-04-17T18:50:05+00:00",
+    "executed_at": "2026-04-17T22:43:59+00:00",
 }
 
 REPO_ROOT = Path(__file__).resolve().parent
