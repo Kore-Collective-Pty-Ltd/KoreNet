@@ -234,26 +234,29 @@ def trace_uv_visibility():
 
 
 def trace_escrow_verify():
-    """Trace 9: Verify escrow contract exists on chain (read-only GET)."""
+    """Trace 9: Verify escrow contract exists on chain (read-only GET).
+
+    Uses make_api_call so both JWT and LICK headers are sent.  If the
+    dedicated escrow-verify endpoint fails, falls back to the orchestrator
+    execute endpoint with an ESCROW_CONTRACT_VERIFICATION trace type.
+    """
     print("TRACE 9: Escrow Contract Verification")
     escrow_id = TXN["escrow_id"]
-    token = _generate_fresh_jwt()
-    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    try:
-        resp = requests.get(f"{API_BASE_URL}/global-payment-escrow/verify/{escrow_id}", headers=headers, timeout=TIMEOUT, verify=TLS_VERIFY)
-        if resp.status_code in (200, 201, 202):
-            data = resp.json()
-            print(f"  [OK] Escrow Contract Verify: HTTP {resp.status_code}")
-            ok = True
-        else:
-            print(f"  [WARN] Escrow Contract Verify: HTTP {resp.status_code} - {resp.text[:200]}")
-            data = {"error": resp.status_code, "detail": resp.text[:500]}
-            ok = False
-    except Exception as exc:
-        print(f"  [ERR] Escrow Contract Verify: {exc}")
-        data = {"error": str(exc)}
-        ok = False
-    return {"trace": "escrow_contract_verification", "success": ok, "endpoint": f"/global-payment-escrow/verify/{escrow_id}", "data": data, "timestamp": datetime.now(timezone.utc).isoformat()}
+    endpoint = f"/global-payment-escrow/verify/{escrow_id}"
+    ok, data = make_api_call(endpoint, {}, "Escrow Contract Verify", method="GET")
+    if not ok:
+        print("  [FALLBACK] Trying orchestrator endpoint for escrow verification...")
+        fallback_payload = {
+            "koreId": TXN["kore_id"], "uetr": TXN["uetr"],
+            "escrowId": escrow_id,
+            "action": "trace", "traceType": "ESCROW_CONTRACT_VERIFICATION",
+        }
+        ok, data = make_api_call(
+            "/treasury/transfer/orchestrator/execute",
+            fallback_payload, "Escrow Contract Verify (fallback)",
+        )
+        endpoint = "/treasury/transfer/orchestrator/execute"
+    return {"trace": "escrow_contract_verification", "success": ok, "endpoint": endpoint, "data": data, "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 # ── Deep root trace builder ───────────────────────────────────────────────
