@@ -5,14 +5,14 @@ PROOF OF PAYMENT - BANK ISSUED
 BANK: Metropolitan Bank and Trust Company
 SWIFT: MBTCPHMMXXX
 DATE: 17/04/2026
-TIME: 01:43:05 UTC
+TIME: 02:05:20 UTC
 
 PAYMENT DETAILS
 ------------------------------------------------------------------------------
-Payment Reference    : KC-METROBANK-CHF-2026-04-17-A745D7
-UETR                 : 590c81289c8249f29fc5ab39dc208c1e
-KoreID               : KORE-TXN-17042601/C62F5B79-65DC
-Payment Type         : LOCAL BOOK TRANSFER (T+0)
+Payment Reference    : KC-METROBANK-CHF-2026-04-17-9194FA
+UETR                 : 561ed0f713c247ad89a0f0f2fa02cf88
+KoreID               : KORE-TXN-17042601/6F7571EA-ED6F
+Payment Type         : INTRABANK BOOK TRANSFER (T+0)
 Status               : COMPLETED - SETTLED
 
 SENDER DETAILS
@@ -62,9 +62,9 @@ APO State            : SPENDABLE (FINAL)
 
 VERIFICATION
 ------------------------------------------------------------------------------
-Verification Hash    : 6c8e98920c995ffa8ad11a1494ea4599
-Blockchain Anchor    : 73374796c41a4adea6db73e98927c22a
-Compliance Cert      : CC-2026-04-17-7f2aa7f23f17
+Verification Hash    : 9110d1c96c6a0228d1cd1b7587db3cb3
+Blockchain Anchor    : 517a479e833471e542dd30ccdf990f95
+Compliance Cert      : CC-2026-04-17-3a67e22c3c8a
 
 This is a bank-issued Proof of Payment confirming the successful
 execution and settlement of the above transaction.
