@@ -836,7 +836,7 @@ def main():
 
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
     if not lick_key:
-        print("⚠️  Using demo LICK key (production key not found in environment)")
+        print("⚠️  No LICK key found in environment (production key required)")
     else:
         print(f"✅ LICK key loaded: {lick_key[:10]}...")
     print()
