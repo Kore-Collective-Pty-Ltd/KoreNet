@@ -1,5 +1,5 @@
 ==============================================================================
-PROOF OF PAYMENT - BANK ISSUED
+PROOF OF PAYMENT - SYSTEM GENERATED
 ==============================================================================
 
 BANK: Standard Bank of South Africa Limited
@@ -11,7 +11,7 @@ RAIL: INTRABANK (Standard Bank Internal Book Transfer)
 PAYMENT DETAILS
 ------------------------------------------------------------------------------
 Payment Reference    : KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A
-UETR                 : b87ae61480a94920af86e46c32293fe6
+UETR                 : b87ae614-80a9-4920-af86-e46c32293fe6
 KoreID               : KORE-TXN-17042601/7E43E0DD-0F02
 Payment Type         : INTRABANK BOOK TRANSFER (T+0)
 Status               : COMPLETED - SETTLED
@@ -53,6 +53,6 @@ Verification Hash    : ec0a6842d16c1410770ef5c6884b9af9
 Blockchain Anchor    : 06c792fce413a73cee9a97c15cd49d52
 Compliance Cert      : CC-2026-04-17-e3501033cdf9
 
-This is a bank-issued Proof of Payment confirming the successful
+This is a system-generated Proof of Payment confirming the successful
 execution and settlement of the above intrabank transaction.
 ==============================================================================

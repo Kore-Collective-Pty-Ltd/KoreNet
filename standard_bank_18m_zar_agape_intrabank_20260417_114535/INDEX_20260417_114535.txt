@@ -4,7 +4,7 @@ STANDARD BANK 18M ZAR AGAPE INTRABANK EXECUTION - FILE INDEX
 Execution: 2026-04-17T11:45:35.902511+00:00
 Rail: INTRABANK (Standard Bank Internal)
 KoreID: KORE-TXN-17042601/7E43E0DD-0F02
-UETR: b87ae61480a94920af86e46c32293fe6
+UETR: b87ae614-80a9-4920-af86-e46c32293fe6
 
 FILES:
 --------------------------------------------------------------------------------
