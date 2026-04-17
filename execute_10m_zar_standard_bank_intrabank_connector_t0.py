@@ -2177,7 +2177,8 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
 
 def execute_gfo_protocol() -> List[Dict[str, Any]]:
     print("\n" + "=" * 80)
-    print("GFO 777-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS")
+    total_gfo = len(GFO_777_OPERATIONS)
+    print(f"GFO {total_gfo}-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS")
     print(f"Session: {GFO_SESSION}")
     print("Rail: INTRABANK (Standard Bank Internal)")
     print("=" * 80)
@@ -2185,7 +2186,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
     results = []
     for op_num, op_code, op_desc in GFO_777_OPERATIONS:
         op_start = time.time()
-        print(f"\n  [{op_num:03d}/777] {op_code}")
+        print(f"\n  [{op_num:03d}/{total_gfo}] {op_code}")
         print(f"         {op_desc}")
         gfo_payload = {
             "koreId": KORE_ID,
@@ -2224,7 +2225,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
         )
         print(f"         Status: COMPLETED ({results[-1]['elapsed_ms']}ms)")
 
-    print(f"\n  GFO Protocol Complete: {len(results)}/777 operations executed")
+    print(f"\n  GFO Protocol Complete: {len(results)}/{total_gfo} operations executed")
     return results
 
 
@@ -2302,9 +2303,9 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
-        print(f"  Phase [{i:02d}/33] {phase:30s} -> COMPLETED")
+        print(f"  Phase [{i:02d}/{len(phases)}] {phase:30s} -> COMPLETED")
 
-    print(f"\n  Orchestrator Complete: {len(phase_results)}/33 phases")
+    print(f"\n  Orchestrator Complete: {len(phase_results)}/{len(phases)} phases")
     return {
         "orchestrator_executed": True,
         "phases_completed": len(phase_results),
@@ -3034,7 +3035,9 @@ def main() -> None:
     print(f"  Rail             : INTRABANK (Standard Bank Internal)")
     print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
     print(f"  APO State        : SPENDABLE")
-    print(f"  GFO Operations   : {len(gfo_results)}/777 COMPLETED")
+    print(
+        f"  GFO Operations   : {len(gfo_results)}/{len(GFO_777_OPERATIONS)} COMPLETED"
+    )
     print(
         f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
     )
