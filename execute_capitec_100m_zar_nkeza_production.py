@@ -5,20 +5,25 @@ T+0 settlement with full ledger reconciliation and comprehensive documentation
 Full Capitec Bank integration
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import requests
-import logging
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+
+import requests
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
+
+execution_results = []
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -38,7 +43,7 @@ class Capitec100MZARProductionTransfer:
         self.kore_id = f"KORE-TXN-100M-NKEZA-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
 
-        self.jwt_token = os.getenv("JWT_BEARER")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
         self.lick_key = os.getenv("JWT_SECRET")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 

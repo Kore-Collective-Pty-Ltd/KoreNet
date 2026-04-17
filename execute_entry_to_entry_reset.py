@@ -3,17 +3,18 @@
 Execute Entry-to-Entry Reset for KoreNet System
 """
 
-import os
-import json
 import hashlib
-import requests
-import jwt
+import json
+import os
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def get_production_jwt_token():
     """Get the production JWT token"""
-    jwt_secret = os.environ.get("JWT_SECRET")
+    jwt_secret = os.environ.get("JWT_SECRET", "")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
 

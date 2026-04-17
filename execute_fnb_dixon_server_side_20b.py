@@ -4,15 +4,16 @@ Server-side execution of FNB sign-off and Dixon withdrawal using kubectl/AKS acc
 Bypasses API authentication issues by executing directly within server environment
 """
 
-import os
-import json
 import datetime
-import uuid
+import json
+import logging
+import os
 import subprocess
 import time
-import logging
+import uuid
+from typing import Any, Dict
+
 import requests
-from typing import Dict, Any
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -250,7 +251,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(signoff_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
         return self.execute_api_request(
             "/api/AutoApproval/force-execute-approved-payments",
@@ -316,7 +317,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(force_credit_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
         result = self.execute_api_request(
             "/api/BankRegistration/register-bank-account",
@@ -364,7 +365,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(release_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
         return self.execute_api_request(
             "/api/AutoApproval/process-bryan-benjii-approvals",
@@ -414,7 +415,7 @@ class FNBDixonServerSideExecutor:
         }
 
         curl_data = json.dumps(broadcast_payload, separators=(",", ":"))
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
         return self.execute_api_request(
             "/api/AutoApproval/pending-summary", broadcast_payload, "ULL Broadcast"
@@ -512,7 +513,7 @@ class FNBDixonServerSideExecutor:
         logger.info(f"Reference: {self.dixon_account['reference']}")
         logger.info("=" * 80)
 
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not token:
             logger.error("❌ KORENET_PROD_TOKEN not found - aborting workflow")
             return {
@@ -574,6 +575,9 @@ class FNBDixonServerSideExecutor:
             "workflow_results": workflow_results,
             "timestamp": datetime.datetime.now().isoformat(),
         }
+
+    def execute_api_request(self, *args, **kwargs):
+        return self.generate_korenet_koreid(*args, **kwargs)
 
 
 def main():

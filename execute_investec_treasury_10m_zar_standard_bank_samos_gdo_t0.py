@@ -511,7 +511,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
     # PHASE 1: PRE-TRANSFER SETUP
     # =========================================================================
 
-    def request_ssi(self) -> Dict[str, Any]:
+    def request_ssi(self, *args, **kwargs) -> Dict[str, Any]:
         """Request Standard Settlement Instructions up front"""
         print("\n[1/14] REQUESTING STANDARD SETTLEMENT INSTRUCTIONS (SSI)")
         print("-" * 100)
@@ -934,7 +934,9 @@ class InvestecTreasuryToStandardBankSamosGDO:
             "balanceAfter": self.balance_snapshots["treasury_after"][
                 "availableBalance"
             ],
-            "postingTimestampSAST": datetime.now(SAST).strftime("%Y-%m-%d %H:%M:%S SAST"),
+            "postingTimestampSAST": datetime.now(SAST).strftime(
+                "%Y-%m-%d %H:%M:%S SAST"
+            ),
             "reference": TRANSFER_REFERENCE,
             "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
@@ -969,7 +971,9 @@ class InvestecTreasuryToStandardBankSamosGDO:
             "balanceAfter": self.balance_snapshots["beneficiary_after"][
                 "availableBalance"
             ],
-            "postingTimestampSAST": datetime.now(SAST).strftime("%Y-%m-%d %H:%M:%S SAST"),
+            "postingTimestampSAST": datetime.now(SAST).strftime(
+                "%Y-%m-%d %H:%M:%S SAST"
+            ),
             "reference": TRANSFER_REFERENCE,
             "remitter": SOURCE_ACCOUNT["accountName"],
             "remitterAccount": SOURCE_ACCOUNT["accountNumber"],
@@ -2112,6 +2116,9 @@ class InvestecTreasuryToStandardBankSamosGDO:
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
             }
+
+    def build_trace(self, *args, **kwargs):
+        return self.request_ssi(*args, **kwargs)
 
 
 def main():

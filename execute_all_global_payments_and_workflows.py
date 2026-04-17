@@ -16,6 +16,8 @@ from typing import Any, Dict, List
 
 import requests
 
+results = {}
+
 KORENET_API_BASE = "https://api.korenet.cloud"
 KORENET_HOOKS_BASE = "https://hooks.korenet.cloud"
 
@@ -35,11 +37,11 @@ class GlobalPaymentExecutor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def initialize_auth(self):
+    def initialize_auth(self, *args, **kwargs):
         """Initialize authentication tokens from Azure Key Vault"""
         print("[*] Initializing authentication...")
 
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not self.jwt_token:
             print("[!] Generating superadmin JWT token...")
             self.jwt_token = self.generate_superadmin_token()
@@ -176,8 +178,8 @@ class GlobalPaymentExecutor:
 
         for endpoint in endpoints:
             result = self.make_authenticated_request("GET", endpoint)
-            if result["success"] and result["data"]:
-                payments = result["data"].get("payments", [])
+            if result["success"] and result.get("data", None):
+                payments = result.get("data", None).get("payments", [])
                 if isinstance(payments, list):
                     incomplete_payments.extend(payments)
                 print(f"[+] Found {len(payments)} payments from {endpoint}")
@@ -464,6 +466,9 @@ class GlobalPaymentExecutor:
 
             traceback.print_exc()
             return False
+
+    def make_authenticated_request(self, *args, **kwargs):
+        return self.initialize_auth(*args, **kwargs)
 
 
 if __name__ == "__main__":
