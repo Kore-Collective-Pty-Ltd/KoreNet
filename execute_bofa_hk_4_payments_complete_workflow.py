@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_TOKEN = os.getenv("JWT_BEARER") or os.getenv(
+JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")) or os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
 )
 
@@ -527,7 +527,7 @@ def submit_to_production_rail(self, payload):
     import time as _time
 
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-    jwt_token = os.getenv("JWT_BEARER")
+    jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")

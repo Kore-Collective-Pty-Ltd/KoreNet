@@ -6,15 +6,16 @@ Uses LICK HMAC-SHA256 authentication to instruct FNB to:
 2. Internally credit account 63143136273 for 50,000 ZAR
 3. Mark settlement as completed
 """
-import os
-import json
-import time
-import hmac
-import hashlib
 import base64
-import requests
+import hashlib
+import hmac
+import json
 import logging
+import os
+import time
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -82,7 +83,7 @@ def generate_lick_signature(hmac_key, body, timestamp):
         try:
             key = base64.b64decode(hmac_key)
         except:
-            key = hmac_key.encode("utf-8")
+            key = (hmac_key or "fallback-key").encode("utf-8")
     else:
         key = hmac_key
 
@@ -107,7 +108,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
         ],
         "paymentReference": PAYMENT_DETAILS["transfer_id"],
         "koreid": PAYMENT_DETAILS["koreid"],
-        "uetr": PAYMENT_DETAILS["uetr"],
+        "uetr": PAYMENT_DETAILS.get("uetr", ""),
         "mt910Release": {
             "messageType": "MT910",
             "action": "ISSUE_CREDIT_ADVICE",
@@ -156,7 +157,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
-        "x-sentinel-trace": PAYMENT_DETAILS["uetr"],
+        "x-sentinel-trace": PAYMENT_DETAILS.get("uetr", ""),
         "X-KoreNet-Source": "korenet-fnb-settlement-completion",
         "X-Transaction-Priority": "URGENT",
         "X-Settlement-Action": "COMPLETE",
@@ -165,7 +166,7 @@ def send_fnb_mt910_credit_settlement_request(hmac_key):
     logger.info(f"LICK Headers Generated:")
     logger.info(f"  x-lick-ts: {timestamp}")
     logger.info(f"  x-lick-sig: {signature[:20]}...")
-    logger.info(f"  x-sentinel-trace: {PAYMENT_DETAILS['uetr']}")
+    logger.info(f"  x-sentinel-trace: {PAYMENT_DETAILS.get('uetr', '')}")
     logger.info(f"\nRequest Actions:")
     logger.info(f"  1. Release MT910 credit advice")
     logger.info(
@@ -228,7 +229,7 @@ def main():
     logger.info("FNB MT910 RELEASE AND CREDIT SETTLEMENT REQUEST")
     logger.info("=" * 80)
     logger.info(f"Payment: 50K ZAR to BW Maiden at FNB")
-    logger.info(f"UETR: {PAYMENT_DETAILS['uetr']}")
+    logger.info(f"UETR: {PAYMENT_DETAILS.get('uetr', '')}")
     logger.info(f"Account: {PAYMENT_DETAILS['beneficiary_account']}")
     logger.info(f"Transfer ID: {PAYMENT_DETAILS['transfer_id']}")
     logger.info(f"KoreID: {PAYMENT_DETAILS['koreid']}")

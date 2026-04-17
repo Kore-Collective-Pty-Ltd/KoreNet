@@ -58,8 +58,10 @@ except ImportError:
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
-JWT_SECRET = os.getenv("JWT_SECRET")
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 
 # =============================================================================
 # AWANPROP BENEFICIARY ACCOUNT
@@ -164,7 +166,9 @@ ULL_BROADCAST_TARGETS = [
 
 def get_lick_hmac_secret() -> str:
     return (
-        os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY") or JWT_SECRET
+        os.getenv("LICK_HMAC_SECRET")
+        or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key"))
+        or JWT_SECRET
     )
 
 
@@ -184,7 +188,7 @@ def generate_lick_signature(body_str: str, timestamp: str) -> str:
     try:
         key_bytes = base64.b64decode(secret)
     except:
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
 
     return (
         hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest().lower()

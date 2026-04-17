@@ -53,7 +53,11 @@ def generate_lick_signature(body_json, timestamp_str):
         )
 
         secret = client.get_secret("KORE_LICK_HMAC_KEY").value
-        secret_bytes = base64.b64decode(secret) if "==" in secret else secret.encode()
+        secret_bytes = (
+            base64.b64decode(secret)
+            if "==" in secret
+            else (secret or "fallback-key").encode()
+        )
 
         message = f"{body_json}{timestamp_str}".encode()
         signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()

@@ -222,7 +222,7 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 # "status": "SUCCESS",
 # "authentication_method": "HMAC-SHA256",
 # "kore_id": data["koreId"],
-# "uetr": data["uetr"],
+# "uetr": data.get("uetr", ""),
 # "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
 # }
 
@@ -304,7 +304,7 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 
 # Transaction Summary:
 # - KoreID: {data['koreId']}
-# - UETR: {data['uetr']}
+# - UETR: {data.get("uetr", "")}
 # - Amount: {data['currency']} {data['amount']:,.2f}
 # - Status: COMPLETED
 # - Settlement Mode: {data['settlementMode']}
@@ -327,13 +327,13 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 # - Field 32A: {datetime.datetime.now().strftime('%y%m%d')}{data['currency']}{data['amount']:,.2f}
 # - Field 50K: KORE COLLECTIVE PTY LTD
 # - Field 59: {data['beneficiaryName']}
-# - Field 70: {data['reference']}//KORE-TXN-{data['koreId']}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}
+# - Field 70: {data.get("reference", "")}//KORE-TXN-{data['koreId']}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}
 
 # PACS.008 Message:
 # - Message ID: {data['transferId']}
 # - Instruction ID: INSTR-{uuid.uuid4().hex[:8].upper()}
 # - End-to-End ID: E2E-{uuid.uuid4().hex[:8].upper()}
-# - Transaction ID: {data['uetr']}
+# - Transaction ID: {data.get("uetr", "")}
 # - Instructed Amount: {data['currency']} {data['amount']:,.2f}
 # - Settlement Method: T+0 Flash Settlement
 
@@ -543,7 +543,7 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 # TRANSACTION TRACKING
 # ====================
 # KoreID: {data['koreId']}
-# UETR: {data['uetr']}
+# UETR: {data.get("uetr", "")}
 # Transfer ID: {data['transferId']}
 
 # AUTHORIZATION
@@ -584,7 +584,7 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 # Amount: {data['currency']} {data['amount']:,.2f}
 # Currency: {data['currency']}
 # Purpose: {data['purpose']}
-# Reference: {data['reference']}
+# Reference: {data.get("reference", "")}
 
 # ORIGINATOR INFORMATION
 # Name: KORE COLLECTIVE PTY LTD
@@ -604,7 +604,7 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 # Settlement Mode: {data['settlementMode']}
 # Settlement Status: COMPLETED
 # Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
-# UETR: {data['uetr']}
+# UETR: {data.get("uetr", "")}
 # KoreID: {data['koreId']}
 
 # COMPLIANCE & SECURITY
@@ -725,7 +725,7 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 # logger.info("=" * 100)
 # logger.info(f"Total Transfers: {len(self.transfers)}")
 # logger.info(f"All Transfers: COMPLETED")
-# logger.info(f"KIP Resync: {kip_resync_result['status']}")
+# logger.info(f"KIP Resync: {kip_resync_result.get("status", "unknown")}")
 # logger.info(f"Output Directory: {self.output_dir}")
 # logger.info(f"Summary File: {summary['filename']}")
 # logger.info("=" * 100)
@@ -752,7 +752,7 @@ pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
 # "transfer_id": r["transfer_data"]["transferId"],
 # "kore_id": r["transfer_data"]["koreId"],
 # "uetr": r["transfer_data"]["uetr"],
-# "status": r["status"],
+# "status": r.get("status", "unknown"),
 # "settlement_mode": "T+0",
 # "kip_pack": r["workflow_results"]["step9_kip_pack"]["filename"],
 # "deposit_slip": r["workflow_results"]["step10_deposit_slip"]["filename"],
@@ -846,7 +846,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

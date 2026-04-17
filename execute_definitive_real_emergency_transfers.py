@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 DEFINITIVE REAL EMERGENCY TRANSFERS
 Using Azure Service Principal + Production JWT Secret + All 4 Methods
@@ -6,13 +6,13 @@ Using Azure Service Principal + Production JWT Secret + All 4 Methods
 """
 import base64
 import datetime
-from datetime import timezone
 import hashlib
 import hmac
 import json
 import os
 import subprocess
 import uuid
+from datetime import timezone
 
 import jwt
 import requests

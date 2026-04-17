@@ -265,7 +265,7 @@ def main():
         logger.info(f"   KoreID: {result['kore_id']}")
         logger.info(f"   Transfer ID: {result['transfer_id']}")
         logger.info(f"   Provider Reference: {result['provider_reference']}")
-        logger.info(f"   Status: {result['status']}")
+        logger.info(f"   Status: {result.get('status', 'unknown')}")
         logger.info(f"   Endpoint Used: {result['endpoint']}")
         if result.get("blockchain_hash"):
             logger.info(f"   Blockchain Hash: {result['blockchain_hash']}")

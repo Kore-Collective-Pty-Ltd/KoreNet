@@ -93,7 +93,9 @@ def generate_jwt_token(jwt_secret):
         "blockchain_mode": "PRODUCTION",
     }
 
-    token = jwt.encode(payload, jwt_secret.encode("utf-8"), algorithm="HS256")
+    token = jwt.encode(
+        payload, (jwt_secret or "fallback-key").encode("utf-8"), algorithm="HS256"
+    )
     print(f"✅ JWT token generated successfully")
     return token
 

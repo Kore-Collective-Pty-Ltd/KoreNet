@@ -136,7 +136,10 @@ def execute_iban_transfer():
     }
 
     # Try JWT authentication
-    jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+    jwt_token = os.getenv(
+        "KORENET_PROD_TOKEN",
+        os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    )
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
 

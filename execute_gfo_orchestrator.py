@@ -279,14 +279,14 @@ class ErrorTracker:
             print("\nERRORS:")
             for i, error in enumerate(self.errors, 1):
                 print(
-                    f"  {i}. [{error['operation']}] {error['entity_id']}: {error['message']}"
+                    f"  {i}. [{error['operation']}] {error['entity_id']}: {error.get('message', '')}"
                 )
 
         if self.warnings:
             print("\nWARNINGS:")
             for i, warning in enumerate(self.warnings, 1):
                 print(
-                    f"  {i}. [{warning['operation']}] {warning['entity_id']}: {warning['message']}"
+                    f"  {i}. [{warning['operation']}] {warning['entity_id']}: {warning.get('message', '')}"
                 )
 
         if not self.errors and not self.warnings:
@@ -330,7 +330,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1107,7 +1117,7 @@ class GFOOrchestrator:
             print(f"    {operation['description']}")
             op_result = self.execute_gfo_operation(operation)
             self.results["operations"].append(op_result)
-            print(f"    Status: {op_result['status']}")
+            print(f"    Status: {op_result.get('status', 'unknown')}")
 
         # Execute all global orchestrators
         global_orch_results = self.execute_global_orchestrators()

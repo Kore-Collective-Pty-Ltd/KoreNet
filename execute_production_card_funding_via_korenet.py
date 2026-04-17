@@ -15,7 +15,7 @@ class KoreNetProductionCardFunding:
         )
         self.korenet_token = os.getenv(
             "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        ) or os.getenv("JWT_BEARER")
+        ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
 
@@ -139,10 +139,10 @@ class KoreNetProductionCardFunding:
 
             if result["success"]:
                 print(f"✅ {operation['currency']} funding: SUCCESS")
-                print(f"   Transaction ID: {result['transaction_id']}")
+                print(f"   Transaction ID: {result.get('transaction_id', '')}")
             else:
                 print(f"❌ {operation['currency']} funding: FAILED")
-                print(f"   Error: {result['error']}")
+                print(f"   Error: {result.get('error', '')}")
 
         successful_operations = sum(1 for _, result in results if result["success"])
         total_operations = len(results)

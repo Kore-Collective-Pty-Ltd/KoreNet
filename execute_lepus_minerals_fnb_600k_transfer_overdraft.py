@@ -232,9 +232,9 @@ class LepusMineralsFNBTransferWorkflow:
             "X-Settlement-Mode": self.settlement_mode,
         }
 
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv(
-            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        )
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
 
