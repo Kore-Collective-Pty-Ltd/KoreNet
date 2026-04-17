@@ -176,26 +176,23 @@ namespace KoreNet.API.Controllers
                 }
 
                 _logger.LogInformation(
-                    "UETR {Uetr} not found in {Subsystem} settlement transactions — returning subsystem ACK",
+                    "UETR {Uetr} not found in {Subsystem} settlement transactions",
                     uetr, subsystem);
 
-                return Ok(new
+                return NotFound(new
                 {
                     success = true,
                     found = false,
                     uetr = uetr,
-                    koreId = (string?)null,
-                    coreStatus = "ACKNOWLEDGED",
-                    koreStatus = "UETR_SYNCED",
                     source = subsystem,
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    message = $"UETR acknowledged by {subsystem} — cross-integration sync active"
+                    message = $"No transaction found for the given UETR in {subsystem}"
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UETR search failed in {Subsystem} for UETR: {Uetr}", subsystem, uetr);
-                return StatusCode(500, new { error = $"UETR search failed in {subsystem}", details = ex.Message });
+                return StatusCode(500, new { error = $"UETR search failed in {subsystem}" });
             }
         }
     }
