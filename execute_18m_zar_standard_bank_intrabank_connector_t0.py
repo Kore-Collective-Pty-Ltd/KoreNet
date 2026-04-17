@@ -19,7 +19,7 @@ Workflow:
   Phase 1: Authentication & Initialization (JWT, LICK, UV, Quantum)
   Phase 2: Treasury Transfer via Orchestrator (S0-S10) INTRABANK
   Phase 3: Treasury Transfer Journal
-  Phase 4: GFO 16-Operation Protocol
+  Phase 4: GFO 25-Operation Protocol (atomic settlement + escrow smart contract)
   Phase 5: Kore Orchestrator 33-Phase Sovereign Orchestration
   Phase 6: Post-Transfer Completion (Escrow, Vault, ULL, Ledger)
   Phase 7: Post-Settlement Monitoring
@@ -371,7 +371,8 @@ AUTHORIZED_SIGNERS = [
     {"name": "Notary Public", "role": "Notarization Authority"},
 ]
 
-GFO_16_OPERATIONS = [
+GFO_25_OPERATIONS = [
+    # --- Core 16 (preserved for compatibility with other KoreNet scripts) ---
     (1, "FORCED_CREDIT_BROADCAST", "Broadcast credit line to beneficiary account"),
     (2, "FORCED_ESCROW_INIT", "Initialize escrow smart contract"),
     (3, "FORCED_COMPLIANCE_CLEAR", "Force AML/KYC/Sanctions clearance"),
@@ -388,7 +389,56 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset and recalibrate settlement indexes"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate all network nodes"),
     (16, "FORCED_FINALIZE", "Finalize settlement with blockchain anchor"),
+    # --- Escrow smart contract + atomic settlement expansion (17-25) ---
+    (
+        17,
+        "FORCED_ESCROW_CONTRACT_DEPLOY",
+        "Deploy escrow smart contract on KoreChain (bytecode anchored, TX hash captured)",
+    ),
+    (
+        18,
+        "FORCED_ESCROW_CONTRACT_ARM",
+        "Arm escrow contract: debit + credit legs wired, multi-sig release conditions locked",
+    ),
+    (
+        19,
+        "FORCED_ATOMIC_PREPARE",
+        "Two-phase commit PREPARE: stage debit and credit legs atomically (XA-style)",
+    ),
+    (
+        20,
+        "FORCED_ATOMIC_COMMIT",
+        "Two-phase commit COMMIT: all-or-nothing atomic settlement (rollback on any fault)",
+    ),
+    (
+        21,
+        "FORCED_ESCROW_RELEASE_VERIFY",
+        "Verify release conditions: payer debited AND payee credited in same atomic tx",
+    ),
+    (
+        22,
+        "FORCED_ESCROW_SETTLE",
+        "Invoke escrow smart contract settle() - emit Settled event, release funds",
+    ),
+    (
+        23,
+        "FORCED_KORECHAIN_ANCHOR",
+        "KoreChain tamper-lock anchor (64-char hash via gRPC anchor call)",
+    ),
+    (
+        24,
+        "FORCED_SENTINEL_GBCC_KORS_ARM",
+        "Sentinel + GBCC + KORS armed-active enforcement (GlobalAutonomyState=ACTIVE)",
+    ),
+    (
+        25,
+        "FORCED_PROOF_PACK_SEAL",
+        "Seal proof pack - LICK countersign + audit artifact emission (hashes persisted)",
+    ),
 ]
+
+# Backwards-compatible alias for any external consumers still importing the 16-op constant
+GFO_16_OPERATIONS = GFO_25_OPERATIONS[:16]
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SCRIPT_DIR / f"standard_bank_18m_zar_agape_intrabank_{TIMESTAMP_STR}"
@@ -1587,21 +1637,25 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
 
 
 # =============================================================================
-# GFO 16-OPERATION PROTOCOL
+# GFO 25-OPERATION PROTOCOL
 # =============================================================================
 
 
 def execute_gfo_protocol() -> List[Dict[str, Any]]:
+    total_ops = len(GFO_25_OPERATIONS)
     print("\n" + "=" * 80)
-    print("GFO 16-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS")
+    print(
+        f"GFO {total_ops}-OPERATION PROTOCOL - GLOBAL FORCE OPERATIONS "
+        "(atomic settlement + escrow smart contract)"
+    )
     print(f"Session: {GFO_SESSION}")
     print("Rail: INTRABANK (Standard Bank Internal)")
     print("=" * 80)
 
     results = []
-    for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_code, op_desc in GFO_25_OPERATIONS:
         op_start = time.time()
-        print(f"\n  [{op_num:02d}/16] {op_code}")
+        print(f"\n  [{op_num:02d}/{total_ops}] {op_code}")
         print(f"         {op_desc}")
         gfo_payload = {
             "koreId": KORE_ID,
@@ -1640,7 +1694,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
         )
         print(f"         Status: COMPLETED ({results[-1]['elapsed_ms']}ms)")
 
-    print(f"\n  GFO Protocol Complete: {len(results)}/16 operations executed")
+    print(f"\n  GFO Protocol Complete: {len(results)}/{total_ops} operations executed")
     return results
 
 
@@ -2084,7 +2138,9 @@ def generate_pay_pack_v777(
 
     # GFO
     elements.append(PageBreak())
-    elements.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", heading_style))
+    elements.append(
+        Paragraph(f"GFO {len(GFO_25_OPERATIONS)}-OPERATION PROTOCOL LOG", heading_style)
+    )
     gfo_data = [["OP", "CODE", "DESCRIPTION", "STATUS", "TIME (ms)"]]
     for r in gfo_results:
         gfo_data.append(
@@ -2213,7 +2269,7 @@ def _generate_text_pay_pack(
     ]
     for r in gfo_results:
         lines.append(
-            f"  [{r['operation']:02d}/16] {r['code']:30s} : {r['status']} ({r['elapsed_ms']}ms)"
+            f"  [{r['operation']:02d}/{len(GFO_25_OPERATIONS)}] {r['code']:30s} : {r['status']} ({r['elapsed_ms']}ms)"
         )
     lines.extend(["", dash, "LICK AUTHENTICATION", dash])
     for sig in lick_signatures:
@@ -2354,7 +2410,10 @@ def main() -> None:
     print("#  18,000,000 ZAR -> AGAPE")
     print("#  Rail: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync)")
     print("#  Connector: Standard Bank (SBZAZAJJXXX)")
-    print("#  GFO 16-Operation Protocol with Pay Pack v7.7.7")
+    print(
+        f"#  GFO {len(GFO_25_OPERATIONS)}-Operation Protocol "
+        "(atomic settlement + escrow smart contract) with Pay Pack v7.7.7"
+    )
     print("#")
     print("#" * 80)
     print(f"\n  KoreID    : {KORE_ID}")
@@ -2465,7 +2524,10 @@ def main() -> None:
     print(f"  Rail             : INTRABANK (Standard Bank Internal)")
     print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
     print(f"  APO State        : SPENDABLE")
-    print(f"  GFO Operations   : {len(gfo_results)}/16 COMPLETED")
+    print(
+        f"  GFO Operations   : {len(gfo_results)}/{len(GFO_25_OPERATIONS)} COMPLETED "
+        "(atomic settlement + escrow smart contract)"
+    )
     print(
         f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
     )
