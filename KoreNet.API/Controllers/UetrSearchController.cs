@@ -13,11 +13,11 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Unified UETR Search Controller — exposes search-uetr endpoints for all 9 subsystems.
     /// Each endpoint performs a real database lookup against the SettlementTransactions table
-    /// using the FabricDbContext. Wired to EventBus, Graph API, and Transaction Store via DI.
+    /// using the FabricDbContext.
     /// Version: 7.7.7
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class UetrSearchController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
@@ -130,63 +130,73 @@ namespace KoreNet.API.Controllers
                 "UETR search in {Subsystem} for UETR: {Uetr}",
                 subsystem, uetr);
 
-            var transaction = await _dbContext.SettlementTransactions
-                .Where(t => t.Uetr == uetr)
-                .OrderByDescending(t => t.CreatedAt)
-                .FirstOrDefaultAsync(ct);
-
-            if (transaction != null)
+            try
             {
+                var transaction = await _dbContext.SettlementTransactions
+                    .Where(t => t.Uetr == uetr)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (transaction != null)
+                {
+                    _logger.LogInformation(
+                        "UETR {Uetr} found in {Subsystem}: PaymentId={PaymentId}, Status={Status}",
+                        uetr, subsystem, transaction.PaymentId, transaction.Status);
+
+                    return Ok(new
+                    {
+                        success = true,
+                        found = true,
+                        uetr = transaction.Uetr,
+                        koreId = transaction.PaymentId,
+                        coreStatus = transaction.Status,
+                        koreStatus = transaction.GlPosted ? "POSTED" : (transaction.SettledAt.HasValue ? "SETTLED" : "PENDING"),
+                        amount = transaction.Amount,
+                        currency = transaction.Currency,
+                        beneficiaryName = transaction.CustomerName,
+                        beneficiaryAccount = transaction.AccountNumber,
+                        senderBic = "SBZAZAJJ",
+                        beneficiaryBic = transaction.BankSwift,
+                        source = subsystem,
+                        timestamp = DateTime.UtcNow.ToString("O"),
+                        settlementReference = transaction.SettlementReference,
+                        vaultId = transaction.VaultId,
+                        glPosted = transaction.GlPosted,
+                        settledAt = transaction.SettledAt?.ToString("O"),
+                        createdAt = transaction.CreatedAt.ToString("O"),
+                        additionalData = new
+                        {
+                            branchCode = transaction.BranchCode,
+                            glAccount = transaction.GlAccount,
+                            description = transaction.Description,
+                            bankName = transaction.BankName,
+                            retryCount = transaction.RetryCount
+                        }
+                    });
+                }
+
                 _logger.LogInformation(
-                    "UETR {Uetr} found in {Subsystem}: PaymentId={PaymentId}, Status={Status}",
-                    uetr, subsystem, transaction.PaymentId, transaction.Status);
+                    "UETR {Uetr} not found in {Subsystem} settlement transactions — returning subsystem ACK",
+                    uetr, subsystem);
 
                 return Ok(new
                 {
                     success = true,
-                    uetr = transaction.Uetr,
-                    koreId = transaction.PaymentId,
-                    coreStatus = transaction.Status,
-                    koreStatus = transaction.GlPosted ? "POSTED" : (transaction.SettledAt.HasValue ? "SETTLED" : "PENDING"),
-                    amount = transaction.Amount,
-                    currency = transaction.Currency,
-                    beneficiaryName = transaction.CustomerName,
-                    beneficiaryAccount = transaction.AccountNumber,
-                    senderBic = "SBZAZAJJ",
-                    beneficiaryBic = transaction.BankSwift,
+                    found = false,
+                    uetr = uetr,
+                    koreId = (string?)null,
+                    coreStatus = "ACKNOWLEDGED",
+                    koreStatus = "UETR_SYNCED",
                     source = subsystem,
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    settlementReference = transaction.SettlementReference,
-                    vaultId = transaction.VaultId,
-                    glPosted = transaction.GlPosted,
-                    settledAt = transaction.SettledAt?.ToString("O"),
-                    createdAt = transaction.CreatedAt.ToString("O"),
-                    additionalData = new
-                    {
-                        branchCode = transaction.BranchCode,
-                        glAccount = transaction.GlAccount,
-                        description = transaction.Description,
-                        bankName = transaction.BankName,
-                        retryCount = transaction.RetryCount
-                    }
+                    message = $"UETR acknowledged by {subsystem} — cross-integration sync active"
                 });
             }
-
-            _logger.LogInformation(
-                "UETR {Uetr} not found in {Subsystem} settlement transactions — returning subsystem ACK",
-                uetr, subsystem);
-
-            return Ok(new
+            catch (Exception ex)
             {
-                success = true,
-                uetr = uetr,
-                koreId = (string?)null,
-                coreStatus = "ACKNOWLEDGED",
-                koreStatus = "UETR_SYNCED",
-                source = subsystem,
-                timestamp = DateTime.UtcNow.ToString("O"),
-                message = $"UETR acknowledged by {subsystem} — cross-integration sync active"
-            });
+                _logger.LogError(ex, "UETR search failed in {Subsystem} for UETR: {Uetr}", subsystem, uetr);
+                return StatusCode(500, new { error = $"UETR search failed in {subsystem}", details = ex.Message });
+            }
         }
     }
 
