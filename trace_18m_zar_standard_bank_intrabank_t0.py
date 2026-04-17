@@ -3,9 +3,9 @@
 Payment Tracer: 18M ZAR Standard Bank Intrabank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TFR-STDBANK-INTRA-20260417_112210-AC03DC7D
-UETR: 36b619eeb00e4ea685a5f43b090c2cde
-KoreID: KORE-TXN-17042601/BED20437-C90D
+Transaction: TFR-STDBANK-INTRA-20260417_114535-911C0829
+UETR: b87ae61480a94920af86e46c32293fe6
+KoreID: KORE-TXN-17042601/7E43E0DD-0F02
 Rail: INTRABANK (Standard Bank Internal)
 """
 
@@ -27,17 +27,17 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the intrabank execution (2026-04-17 11:22 UTC)
+# Transaction identifiers from the intrabank execution (2026-04-17 11:45 UTC)
 TXN = {
-    "transaction_id": "TFR-STDBANK-INTRA-20260417_112210-AC03DC7D",
-    "kore_id": "KORE-TXN-17042601/BED20437-C90D",
-    "uetr": "36b619eeb00e4ea685a5f43b090c2cde",
-    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-5AF053",
-    "msg_id": "PACS008-STDBANK-INTRA-20260417112210-AC03DC7D",
-    "escrow_id": "KESF-2026-04-17-C37A14DA3851",
-    "gfo_session": "GFO-20260417112210-AC03DC7D",
-    "compliance_cert": "CC-2026-04-17-" + "36b619eeb00e4ea685a5f43b090c2cde"[:12],
-    "blockchain_anchor": hashlib.sha256("KORE-TXN-17042601/BED20437-C90D".encode()).hexdigest(),
+    "transaction_id": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
+    "kore_id": "KORE-TXN-17042601/7E43E0DD-0F02",
+    "uetr": "b87ae61480a94920af86e46c32293fe6",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
+    "msg_id": "PACS008-STDBANK-INTRA-20260417114535-911C0829",
+    "escrow_id": "KESF-2026-04-17-434451848712",
+    "gfo_session": "GFO-20260417114535-911C0829",
+    "compliance_cert": "CC-2026-04-17-" + "b87ae61480a94920af86e46c32293fe6"[:12],
+    "blockchain_anchor": hashlib.sha256("KORE-TXN-17042601/7E43E0DD-0F02".encode()).hexdigest(),
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
@@ -48,7 +48,7 @@ TXN = {
     "beneficiary_bank": "Standard Bank of South Africa Limited",
     "beneficiary_swift": "SBZAZAJJXXX",
     "rail": "INTRABANK",
-    "executed_at": "2026-04-17T11:22:10+00:00",
+    "executed_at": "2026-04-17T11:45:35+00:00",
 }
 
 REPO_ROOT = Path(__file__).resolve().parent
