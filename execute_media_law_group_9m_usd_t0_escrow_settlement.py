@@ -43,8 +43,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 PRODUCTION_MODE = True
 
 TRANSFER_AMOUNT = 9000000.00

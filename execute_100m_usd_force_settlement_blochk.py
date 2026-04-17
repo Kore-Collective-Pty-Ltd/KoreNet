@@ -4,14 +4,15 @@ Execute $100M USD Force Settlement with MT199 Nudge to BLOCHK Beneficiary
 Force settlement bypassing standard approval workflows with urgent MT199 nudge messaging
 """
 
-import requests
-import json
 import datetime
-from datetime import timezone
+import hashlib
+import json
 import time
 import uuid
-import hashlib
+from datetime import timezone
 from decimal import Decimal
+
+import requests
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 FORCE_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/v1/forced-credit/apply-all"
@@ -55,6 +56,7 @@ REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.
 
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
+
 def generate_mt199_nudge_message():
     """Generate MT199 nudge message for force settlement"""
     mt199_reference = f"MT199_NUDGE_{int(time.time())}_{uuid.uuid4().hex[:8].upper()}"
@@ -93,6 +95,7 @@ def generate_mt199_nudge_message():
     }
 
     return mt199_content
+
 
 def build_comprehensive_traces():
     """Build comprehensive trace analysis for all levels"""
@@ -167,6 +170,7 @@ def build_comprehensive_traces():
 
     return traces
 
+
 def generate_swift_mt103_message():
     """Generate SWIFT MT103 message for force settlement"""
     kore_id = f"KORE-FORCE-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
@@ -189,6 +193,7 @@ def generate_swift_mt103_message():
     }
 
     return mt103
+
 
 def generate_pacs008_message():
     """Generate PACS.008.001.08 message for force settlement"""
@@ -214,6 +219,7 @@ def generate_pacs008_message():
     }
 
     return pacs008
+
 
 def generate_aml_compliance_package():
     """Generate comprehensive AML compliance package"""
@@ -253,6 +259,7 @@ def generate_aml_compliance_package():
 
     return aml_package
 
+
 def test_api_connectivity():
     """Test API connectivity"""
     try:
@@ -265,6 +272,7 @@ def test_api_connectivity():
     except Exception as e:
         print(f"API connectivity test failed: {e}")
         return False
+
 
 def execute_force_settlement():
     """Execute $100M USD force settlement with approval bypass"""
@@ -360,7 +368,6 @@ def execute_force_settlement():
             "X-MT199-Nudge": mt199_nudge["reference"],
         }
 
-        )
         print("✅ MT199 NUDGE TRANSMITTED")
         print("✅ EMERGENCY OVERRIDE PROTOCOLS ACTIVATED")
         print("✅ APPROVAL WORKFLOWS BYPASSED")
@@ -380,6 +387,7 @@ def execute_force_settlement():
         print(f"Force settlement execution failed: {e}")
         return None
 
+
 if __name__ == "__main__":
     result = execute_force_settlement()
 
@@ -398,7 +406,7 @@ if __name__ == "__main__":
 
         doc_filename = f"BLOCHK_100M_USD_FORCE_SETTLEMENT_DOCS_{int(time.time())}.json"
         with open(doc_filename, "w") as f:
-            json.dump(result, f, indent=2)
+            json.dump(result, f, indent=2, default=str)
 
         print(f"\n📄 Comprehensive documentation saved: {doc_filename}")
 

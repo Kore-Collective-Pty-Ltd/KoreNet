@@ -4,13 +4,14 @@
 Execute 1 Billion USD transfer to account 50023258486 (Marjorie Mary Bingham)
 """
 
-import requests
-import json
 import datetime
-from datetime import timezone
+import json
 import os
+from datetime import timezone
+from typing import Any, Dict
+
 import jwt
-from typing import Dict, Any
+import requests
 
 
 class USDNostroDrawdown:
@@ -22,7 +23,9 @@ class USDNostroDrawdown:
         self.target_beneficiary = "Marjorie Mary Bingham"
         self.drawdown_amount = 1000000000.00  # 1B USD
         self.korenet_api_url = "https://api.korenet.cloud/api"
-        self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
+        self.korenet_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        )
 
     def generate_authorization_token(self):
         """Generate JWT token with 1B USD authorization"""

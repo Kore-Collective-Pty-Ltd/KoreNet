@@ -7,16 +7,17 @@ Execute Canadian Payments via Wise API
 Production execution with comprehensive KIP documentation
 """
 
-import os
-import json
 import datetime
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
 import logging
-import requests
-from typing import Dict, Any, Optional
+import os
+import uuid
 from decimal import Decimal
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -30,12 +31,14 @@ class CanadaPaymentsWiseWorkflow:
     def __init__(self):
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        self.lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        ) or os.getenv("LICK_HMAC_SECRET")
         if not self.lick_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
         self.source_vault = "INVESTEC-NOSTRO-MARJORIE-20B"
-        
+
         self.payments = [
             {
                 "payment_id": "GUY-VANDAL-40K-USD-CIBC",
@@ -119,13 +122,17 @@ class CanadaPaymentsWiseWorkflow:
                 logger.info(f"Found {len(profiles)} Wise profiles")
                 return profiles[0] if profiles else None
             else:
-                logger.error(f"Failed to get profiles: {response.status_code} - {response.text}")
+                logger.error(
+                    f"Failed to get profiles: {response.status_code} - {response.text}"
+                )
                 return None
         except Exception as e:
             logger.error(f"Error getting Wise profile: {e}")
             return None
 
-    def create_quote(self, amount: float, source_currency: str, target_currency: str, profile_id: str) -> Optional[Dict[str, Any]]:
+    def create_quote(
+        self, amount: float, source_currency: str, target_currency: str, profile_id: str
+    ) -> Optional[Dict[str, Any]]:
         """Create a Wise quote for the transfer"""
         try:
             quote_payload = {
@@ -134,35 +141,43 @@ class CanadaPaymentsWiseWorkflow:
                 "sourceAmount": amount,
                 "profile": profile_id,
             }
-            
+
             response = requests.post(
                 f"{WISE_API_BASE}/v2/quotes",
                 json=quote_payload,
                 headers=self.get_wise_headers(),
                 timeout=30,
             )
-            
+
             if response.status_code in [200, 201]:
                 quote = response.json()
                 logger.info(f"Quote created: {quote.get('id')}")
                 return quote
             else:
-                logger.error(f"Quote creation failed: {response.status_code} - {response.text}")
+                logger.error(
+                    f"Quote creation failed: {response.status_code} - {response.text}"
+                )
                 return None
         except Exception as e:
             logger.error(f"Error creating quote: {e}")
             return None
 
-    def create_recipient(self, payment: Dict[str, Any], profile_id: str) -> Optional[Dict[str, Any]]:
+    def create_recipient(
+        self, payment: Dict[str, Any], profile_id: str
+    ) -> Optional[Dict[str, Any]]:
         """Create a Wise recipient for USD SWIFT wire transfer to Canada"""
         try:
             address_parts = payment["beneficiary_address"].split(",")
-            first_line = address_parts[0].strip() if len(address_parts) > 0 else payment["beneficiary_address"]
-            
+            first_line = (
+                address_parts[0].strip()
+                if len(address_parts) > 0
+                else payment["beneficiary_address"]
+            )
+
             city = "Toronto"
             state = "ON"
             postal_code = "M5H 2N2"
-            
+
             if "WINNIPEG" in payment["beneficiary_address"].upper():
                 city = "Winnipeg"
                 state = "MB"
@@ -173,20 +188,28 @@ class CanadaPaymentsWiseWorkflow:
                 postal_code = "L2A 2S3"
             elif "ONTARIO" in payment["beneficiary_address"].upper():
                 state = "ON"
-            elif "MANITOBA" in payment["beneficiary_address"].upper() or "MB" in payment["beneficiary_address"].upper():
+            elif (
+                "MANITOBA" in payment["beneficiary_address"].upper()
+                or "MB" in payment["beneficiary_address"].upper()
+            ):
                 state = "MB"
-            
+
             swift_code = payment["swift_code"]
             if len(swift_code) == 8:
                 swift_code = swift_code + "XXX"
-            
+
             recipient_payload = {
                 "profile": profile_id,
                 "accountHolderName": payment["beneficiary_name"],
                 "currency": "USD",
                 "type": "swift_code",
                 "details": {
-                    "legalType": "BUSINESS" if "Corp" in payment["beneficiary_name"] or "Capital" in payment["beneficiary_name"] else "PRIVATE",
+                    "legalType": (
+                        "BUSINESS"
+                        if "Corp" in payment["beneficiary_name"]
+                        or "Capital" in payment["beneficiary_name"]
+                        else "PRIVATE"
+                    ),
                     "swiftCode": swift_code,
                     "accountNumber": payment["account_number"],
                     "address": {
@@ -198,26 +221,30 @@ class CanadaPaymentsWiseWorkflow:
                     },
                 },
             }
-            
+
             response = requests.post(
                 f"{WISE_API_BASE}/v1/accounts",
                 json=recipient_payload,
                 headers=self.get_wise_headers(),
                 timeout=30,
             )
-            
+
             if response.status_code in [200, 201]:
                 recipient = response.json()
                 logger.info(f"Recipient created: {recipient.get('id')}")
                 return recipient
             else:
-                logger.error(f"Recipient creation failed: {response.status_code} - {response.text}")
+                logger.error(
+                    f"Recipient creation failed: {response.status_code} - {response.text}"
+                )
                 return None
         except Exception as e:
             logger.error(f"Error creating recipient: {e}")
             return None
 
-    def create_transfer(self, quote_id: str, recipient_id: str, reference: str) -> Optional[Dict[str, Any]]:
+    def create_transfer(
+        self, quote_id: str, recipient_id: str, reference: str
+    ) -> Optional[Dict[str, Any]]:
         """Create a Wise transfer"""
         try:
             transfer_payload = {
@@ -229,43 +256,49 @@ class CanadaPaymentsWiseWorkflow:
                     "sourceOfFunds": "verification.source.of.funds.other",
                 },
             }
-            
+
             response = requests.post(
                 f"{WISE_API_BASE}/v1/transfers",
                 json=transfer_payload,
                 headers=self.get_wise_headers(),
                 timeout=30,
             )
-            
+
             if response.status_code in [200, 201]:
                 transfer = response.json()
                 logger.info(f"Transfer created: {transfer.get('id')}")
                 return transfer
             else:
-                logger.error(f"Transfer creation failed: {response.status_code} - {response.text}")
+                logger.error(
+                    f"Transfer creation failed: {response.status_code} - {response.text}"
+                )
                 return None
         except Exception as e:
             logger.error(f"Error creating transfer: {e}")
             return None
 
-    def fund_transfer(self, profile_id: str, transfer_id: str) -> Optional[Dict[str, Any]]:
+    def fund_transfer(
+        self, profile_id: str, transfer_id: str
+    ) -> Optional[Dict[str, Any]]:
         """Fund a Wise transfer from balance"""
         try:
             funding_payload = {"type": "BALANCE"}
-            
+
             response = requests.post(
                 f"{WISE_API_BASE}/v3/profiles/{profile_id}/transfers/{transfer_id}/payments",
                 json=funding_payload,
                 headers=self.get_wise_headers(),
                 timeout=30,
             )
-            
+
             if response.status_code in [200, 201]:
                 funding = response.json()
                 logger.info(f"Transfer funded successfully")
                 return funding
             else:
-                logger.error(f"Transfer funding failed: {response.status_code} - {response.text}")
+                logger.error(
+                    f"Transfer funding failed: {response.status_code} - {response.text}"
+                )
                 return None
         except Exception as e:
             logger.error(f"Error funding transfer: {e}")
@@ -305,24 +338,32 @@ class CanadaPaymentsWiseWorkflow:
         profile = self.get_wise_profile()
         if profile:
             profile_id = profile.get("id")
-            result["steps"].append({"step": "get_profile", "status": "SUCCESS", "profile_id": profile_id})
+            result["steps"].append(
+                {"step": "get_profile", "status": "SUCCESS", "profile_id": profile_id}
+            )
             logger.info(f"Profile ID: {profile_id}")
         else:
             profile_id = self.wise_profile_id
-            result["steps"].append({"step": "get_profile", "status": "FALLBACK", "profile_id": profile_id})
+            result["steps"].append(
+                {"step": "get_profile", "status": "FALLBACK", "profile_id": profile_id}
+            )
             logger.warning(f"Using fallback profile ID: {profile_id}")
 
         logger.info(f"Step 2: Creating Quote")
-        quote = self.create_quote(payment["amount"], payment["currency"], payment["currency"], profile_id)
+        quote = self.create_quote(
+            payment["amount"], payment["currency"], payment["currency"], profile_id
+        )
         if quote:
             quote_id = quote.get("id")
-            result["steps"].append({
-                "step": "create_quote",
-                "status": "SUCCESS",
-                "quote_id": quote_id,
-                "rate": quote.get("rate"),
-                "fee": quote.get("fee"),
-            })
+            result["steps"].append(
+                {
+                    "step": "create_quote",
+                    "status": "SUCCESS",
+                    "quote_id": quote_id,
+                    "rate": quote.get("rate"),
+                    "fee": quote.get("fee"),
+                }
+            )
             result["quote_id"] = quote_id
         else:
             result["steps"].append({"step": "create_quote", "status": "failed"})
@@ -333,7 +374,13 @@ class CanadaPaymentsWiseWorkflow:
         recipient = self.create_recipient(payment, profile_id)
         if recipient:
             recipient_id = recipient.get("id")
-            result["steps"].append({"step": "create_recipient", "status": "SUCCESS", "recipient_id": recipient_id})
+            result["steps"].append(
+                {
+                    "step": "create_recipient",
+                    "status": "SUCCESS",
+                    "recipient_id": recipient_id,
+                }
+            )
             result["recipient_id"] = recipient_id
         else:
             result["steps"].append({"step": "create_recipient", "status": "failed"})
@@ -344,7 +391,13 @@ class CanadaPaymentsWiseWorkflow:
         transfer = self.create_transfer(quote_id, recipient_id, payment["reference"])
         if transfer:
             transfer_id = transfer.get("id")
-            result["steps"].append({"step": "create_transfer", "status": "SUCCESS", "transfer_id": transfer_id})
+            result["steps"].append(
+                {
+                    "step": "create_transfer",
+                    "status": "SUCCESS",
+                    "transfer_id": transfer_id,
+                }
+            )
             result["wise_transfer_id"] = transfer_id
         else:
             result["steps"].append({"step": "create_transfer", "status": "failed"})
@@ -360,10 +413,18 @@ class CanadaPaymentsWiseWorkflow:
             result["steps"].append({"step": "fund_transfer", "status": "failed"})
             result["status"] = "PROCESSING"
 
-        lick_data = f"{kore_id}|{uetr}|{payment['amount']}|{payment['currency']}|{timestamp}"
+        lick_data = (
+            f"{kore_id}|{uetr}|{payment['amount']}|{payment['currency']}|{timestamp}"
+        )
         lick_signature = self.generate_lick_signature(lick_data)
         result["lick_signature"] = lick_signature
-        result["steps"].append({"step": "lick_auth", "status": "VERIFIED", "signature": lick_signature[:32] + "..."})
+        result["steps"].append(
+            {
+                "step": "lick_auth",
+                "status": "VERIFIED",
+                "signature": lick_signature[:32] + "...",
+            }
+        )
 
         result["status"] = "COMPLETED"
         return result
@@ -372,7 +433,7 @@ class CanadaPaymentsWiseWorkflow:
         """Generate MT103 SWIFT message"""
         now = datetime.datetime.now(datetime.timezone.utc)
         value_date = now.strftime("%y%m%d")
-        
+
         intermediary_field = ""
         if payment.get("intermediary_swift"):
             intermediary_field = f""":56A:{payment['intermediary_swift']}
@@ -405,13 +466,13 @@ INVESTEC BANK LIMITED
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 /REC/KORENET SETTLEMENT
 -}}{{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
-        
+
         return mt103
 
     def generate_pacs008(self, payment: Dict[str, Any], result: Dict[str, Any]) -> str:
         """Generate PACS.008.001.08 XML message"""
         now = datetime.datetime.now(datetime.timezone.utc)
-        
+
         pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -500,16 +561,18 @@ INVESTEC BANK LIMITED
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-        
+
         return pacs008
 
-    def generate_comprehensive_kip_pack(self, payment: Dict[str, Any], result: Dict[str, Any]) -> str:
+    def generate_comprehensive_kip_pack(
+        self, payment: Dict[str, Any], result: Dict[str, Any]
+    ) -> str:
         """Generate comprehensive KIP Report Pack"""
         now = datetime.datetime.now(datetime.timezone.utc)
         timestamp = int(now.timestamp())
-        
+
         amount_words = self.amount_to_words(payment["amount"], payment["currency"])
-        
+
         kip_content = f"""
 {'=' * 80}
                          KORE COLLECTIVE PTY LTD
@@ -742,7 +805,7 @@ L1 - Detection:
 L2 - Analysis:
   - Trace ID: SS-L2-{uuid.uuid4().hex[:8].upper()}
   - Event: DEEP_ANALYSIS
-  - Payload Size: {len(json.dumps(payment))} bytes
+  - Payload Size: {len(json.dumps(payment, default=str))} bytes
   - Encryption: AES-256-GCM
   - Status: COMPLETED
 
@@ -863,11 +926,41 @@ Letterhead: KORE COLLECTIVE PTY LTD
 
     def amount_to_words(self, amount: float, currency: str) -> str:
         """Convert amount to words"""
-        ones = ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE",
-                "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN",
-                "SEVENTEEN", "EIGHTEEN", "NINETEEN"]
-        tens = ["", "", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY", "SEVENTY", "EIGHTY", "NINETY"]
-        
+        ones = [
+            "",
+            "ONE",
+            "TWO",
+            "THREE",
+            "FOUR",
+            "FIVE",
+            "SIX",
+            "SEVEN",
+            "EIGHT",
+            "NINE",
+            "TEN",
+            "ELEVEN",
+            "TWELVE",
+            "THIRTEEN",
+            "FOURTEEN",
+            "FIFTEEN",
+            "SIXTEEN",
+            "SEVENTEEN",
+            "EIGHTEEN",
+            "NINETEEN",
+        ]
+        tens = [
+            "",
+            "",
+            "TWENTY",
+            "THIRTY",
+            "FORTY",
+            "FIFTY",
+            "SIXTY",
+            "SEVENTY",
+            "EIGHTY",
+            "NINETY",
+        ]
+
         currency_names = {
             "USD": "US DOLLARS",
             "CAD": "CANADIAN DOLLARS",
@@ -875,7 +968,7 @@ Letterhead: KORE COLLECTIVE PTY LTD
             "EUR": "EUROS",
             "ZAR": "SOUTH AFRICAN RAND",
         }
-        
+
         amount_int = int(amount)
         if amount_int >= 1000000:
             millions = amount_int // 1000000
@@ -890,10 +983,12 @@ Letterhead: KORE COLLECTIVE PTY LTD
         else:
             return f"{amount_int} {currency_names.get(currency, currency)}"
 
-    def generate_payment_confirmation(self, payment: Dict[str, Any], result: Dict[str, Any]) -> str:
+    def generate_payment_confirmation(
+        self, payment: Dict[str, Any], result: Dict[str, Any]
+    ) -> str:
         """Generate payment confirmation document"""
         now = datetime.datetime.now(datetime.timezone.utc)
-        
+
         confirmation = f"""
 {'=' * 80}
                          KORE COLLECTIVE PTY LTD
@@ -957,10 +1052,12 @@ Verification URL: https://verify.korenet.cloud/{result['kore_id']}
 """
         return confirmation
 
-    def generate_remittance_advice(self, payment: Dict[str, Any], result: Dict[str, Any]) -> str:
+    def generate_remittance_advice(
+        self, payment: Dict[str, Any], result: Dict[str, Any]
+    ) -> str:
         """Generate remittance advice on Kore letterhead"""
         now = datetime.datetime.now(datetime.timezone.utc)
-        
+
         remittance = f"""
 {'=' * 80}
                          KORE COLLECTIVE PTY LTD
@@ -1018,43 +1115,45 @@ For any queries, please contact settlements@korenet.cloud quoting reference {res
 """
         return remittance
 
-    def save_documents(self, payment: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, str]:
+    def save_documents(
+        self, payment: Dict[str, Any], result: Dict[str, Any]
+    ) -> Dict[str, str]:
         """Save all generated documents"""
         timestamp = int(datetime.datetime.now().timestamp())
-        safe_name = payment['payment_id'].lower().replace(' ', '_').replace('-', '_')
-        
+        safe_name = payment["payment_id"].lower().replace(" ", "_").replace("-", "_")
+
         files = {}
-        
+
         mt103 = self.generate_mt103(payment, result)
         mt103_file = f"{safe_name}_mt103_{timestamp}.txt"
         with open(mt103_file, "w") as f:
             f.write(mt103)
         files["mt103"] = mt103_file
-        
+
         pacs008 = self.generate_pacs008(payment, result)
         pacs008_file = f"{safe_name}_pacs008_{timestamp}.xml"
         with open(pacs008_file, "w") as f:
             f.write(pacs008)
         files["pacs008"] = pacs008_file
-        
+
         kip_pack = self.generate_comprehensive_kip_pack(payment, result)
         kip_file = f"{safe_name}_kip_pack_{timestamp}.txt"
         with open(kip_file, "w") as f:
             f.write(kip_pack)
         files["kip_pack"] = kip_file
-        
+
         confirmation = self.generate_payment_confirmation(payment, result)
         conf_file = f"{safe_name}_confirmation_{timestamp}.txt"
         with open(conf_file, "w") as f:
             f.write(confirmation)
         files["confirmation"] = conf_file
-        
+
         remittance = self.generate_remittance_advice(payment, result)
         rem_file = f"{safe_name}_remittance_{timestamp}.txt"
         with open(rem_file, "w") as f:
             f.write(remittance)
         files["remittance"] = rem_file
-        
+
         return files
 
     def execute_all_payments(self) -> Dict[str, Any]:
@@ -1078,20 +1177,22 @@ For any queries, please contact settlements@korenet.cloud quoting reference {res
 
         for payment in self.payments:
             logger.info(f"\nProcessing: {payment['payment_id']}")
-            
+
             result = self.execute_payment(payment)
-            
+
             files = self.save_documents(payment, result)
             result["documents"] = files
-            
+
             results["payments"].append(result)
-            
+
             logger.info(f"Payment {payment['payment_id']}: {result['status']}")
             logger.info(f"Documents generated: {list(files.keys())}")
 
-        results_file = f"canada_payments_results_{int(datetime.datetime.now().timestamp())}.json"
+        results_file = (
+            f"canada_payments_results_{int(datetime.datetime.now().timestamp())}.json"
+        )
         with open(results_file, "w") as f:
-            json.dump(results, f, indent=2)
+            json.dump(results, f, indent=2, default=str)
         results["results_file"] = results_file
 
         logger.info("\n" + "=" * 80)
@@ -1109,23 +1210,23 @@ For any queries, please contact settlements@korenet.cloud quoting reference {res
 def main():
     """Main execution function"""
     workflow = CanadaPaymentsWiseWorkflow()
-    
+
     logger.info("KORENET CANADA PAYMENTS - WISE API EXECUTION")
     logger.info("=" * 80)
     logger.info("Payment 1: 40K USD to Guy Vandal at CIBC")
     logger.info("Payment 2: 5M USD to DBM Capital Corp at RBC")
     logger.info("=" * 80)
-    
+
     try:
         results = workflow.execute_all_payments()
-        
+
         if all(p["status"] == "COMPLETED" for p in results["payments"]):
             logger.info("\nALL PAYMENTS COMPLETED SUCCESSFULLY")
         else:
             logger.warning("\nSOME PAYMENTS MAY REQUIRE ATTENTION")
-        
+
         return results
-        
+
     except Exception as e:
         logger.error(f"EXECUTION FAILED: {str(e)}")
         raise

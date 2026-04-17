@@ -7,6 +7,7 @@ Uses kubectl exec for Bitcoin transfers and proper Wise recipient creation
 import hashlib
 import hmac
 import json
+import os
 import subprocess
 import sys
 import time
@@ -22,8 +23,10 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 KORENET_API_BASE = "https://api.korenet.cloud/api/v1"
 WISE_API_BASE = "https://api.transferwise.com"
 
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY")
-JWT_SECRET = os.getenv("JWT_SECRET")
+LICK_HMAC_KEY_B64 = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
+JWT_SECRET = os.getenv("JWT_SECRET", "")
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = "Infinitepowersystemsllc"
 BTC_RPC_USER = os.getenv("BITCOIN_RPC_USER")

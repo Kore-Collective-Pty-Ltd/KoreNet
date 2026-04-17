@@ -1,7 +1,8 @@
-import requests
 import json
 import sys
 from datetime import datetime
+
+import requests
 
 
 def create_kcsa_vault_production():
@@ -66,7 +67,7 @@ def execute_real_usdc_transfer_production(vault_id):
     }
 
     try:
-        print(f"Transfer request: {json.dumps(transfer_data, indent=2)}")
+        print(f"Transfer request: {json.dumps(transfer_data, indent=2, default=str)}")
 
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/execute",

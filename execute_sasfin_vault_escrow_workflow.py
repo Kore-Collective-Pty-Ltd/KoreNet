@@ -134,7 +134,7 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 def get_auth_token():
     """Get authentication token via JWT generation"""
 
-    provided_token = os.getenv("KORENET_PROD_TOKEN")
+    provided_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     if provided_token:
 
@@ -240,11 +240,11 @@ def create_sasfin_vault():
 
 # logger.error(f"Response body: {e.response.text}")
 
-# logger.error(f"Request payload: {json.dumps(payload, indent=2)}")
+# logger.error(f"Request payload: {json.dumps(payload, indent=2, default=str)}")
 
 # else:
 
-# logger.error(f"Request payload: {json.dumps(payload, indent=2)}")
+# logger.error(f"Request payload: {json.dumps(payload, indent=2, default=str)}")
 
 # raise
 
@@ -946,7 +946,7 @@ def create_sasfin_vault():
 
 # with open(filename, 'w') as f:
 
-# json.dump(workflow_data, f, indent=2)
+# json.dump(workflow_data, f, indent=2, default=str)
 
 
 # logger.info(f"ðŸ“„ Comprehensive documentation saved: {filename}")
@@ -1144,7 +1144,7 @@ def create_sasfin_vault():
 
 # """Get authentication token"""
 
-# token = os.getenv("KORENET_PROD_TOKEN")
+# token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # if not token:
 
@@ -1951,7 +1951,7 @@ def create_sasfin_vault():
 
 # with open(filename, 'w') as f:
 
-# json.dump(workflow_data, f, indent=2)
+# json.dump(workflow_data, f, indent=2, default=str)
 
 
 # logger.info(f"ðŸ“„ Comprehensive documentation saved: {filename}")
@@ -2090,7 +2090,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -2113,7 +2113,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 

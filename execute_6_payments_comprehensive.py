@@ -12,14 +12,15 @@ Payments:
 6. Victor (FNB): R90m ZAR
 """
 
+import datetime
+import json
 import os
 import sys
-import json
-import requests
-import datetime
 import uuid
-from typing import Dict, Any, List
 from decimal import Decimal
+from typing import Any, Dict, List
+
+import requests
 
 KORENET_API_BASE = os.getenv(
     "KORENET_API_URL", "http://korenet-api.korenet-prod.svc.cluster.local:8080/api"
@@ -286,7 +287,7 @@ def execute_all_payments() -> Dict[str, Any]:
 
     output_file = f"payment_execution_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, "w") as f:
-        json.dump(summary, f, indent=2)
+        json.dump(summary, f, indent=2, default=str)
 
     print(f"📄 Results saved to: {output_file}")
 

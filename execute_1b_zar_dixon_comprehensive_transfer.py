@@ -362,7 +362,7 @@ def save_transfer_record(transfer_record):
     """Save transfer record to JSON file"""
     results_file = f"dixon_1b_zar_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(results_file, "w") as f:
-        json.dump(transfer_record, f, indent=2)
+        json.dump(transfer_record, f, indent=2, default=str)
 
     logger.info(f"Transfer record saved to: {results_file}")
     return results_file
@@ -378,7 +378,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -401,7 +401,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 

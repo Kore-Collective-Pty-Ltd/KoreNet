@@ -4,12 +4,13 @@ Execute 500k GBP Transfer via Vale-Wise Bridge with T+0 Settlement
 Production transfer using Vale liquidity bridge to Wise GBP
 """
 
-import requests
-import json
-import jwt
 import datetime
-from datetime import timezone
+import json
 import os
+from datetime import timezone
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
@@ -107,7 +108,7 @@ def execute_vale_wise_transfer():
     }
 
     print("🚀 Initiating transfer...")
-    print(f"Payload: {json.dumps(transfer_payload, indent=2)}")
+    print(f"Payload: {json.dumps(transfer_payload, indent=2, default=str)}")
 
     try:
         response = requests.post(

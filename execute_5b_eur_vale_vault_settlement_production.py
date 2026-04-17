@@ -5,17 +5,18 @@ Executes through KoreNet's Universal Payment Reconciliator (QUESTSystem)
 Uses comprehensive 7-phase settlement workflow with real banking integration
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -34,9 +35,9 @@ class ValeVaultSettlementProduction:
     def __init__(self):
         self.workflow_id = f"VALE-5B-EUR-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
-            "JWT_BEARER"
-        )
+        self.production_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        ) or os.getenv("JWT_BEARER")
         self.api_base_url = "https://api.korenet.cloud/api/v1"
         self.settlement_results = {}
 

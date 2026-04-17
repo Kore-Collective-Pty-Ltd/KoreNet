@@ -4,15 +4,16 @@ Dixon Attorneys FNB 0 ZAR Test Payment - PRODUCTION MODE
 Test payment validation before main transfers
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import requests
-import logging
 from datetime import datetime, timezone
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -28,7 +29,7 @@ class DixonFNB0ZARTestPayment:
         self.uetr = str(uuid.uuid4())
 
         self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.lick_key = os.getenv("JWT_SECRET", "")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 0.00

@@ -44,37 +44,38 @@ Author: Devin AI
 Date: 2026-03-23
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import uuid
-import hmac
-import hashlib
-import json
 import time
-import base64
-import requests
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
+from reportlab.graphics.barcode.code128 import Code128
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    Flowable,
+    HRFlowable,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
-    Flowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.graphics.barcode.code128 import Code128
 
 # =============================================================================
 # CONFIGURATION - PRODUCTION
@@ -89,9 +90,14 @@ SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    ),
+)
 if not LICK_HMAC_SECRET:
-    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"

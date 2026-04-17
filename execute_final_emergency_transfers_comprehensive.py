@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import os
 import subprocess
 import time
-from datetime import datetime, timezone
 import uuid
-import hmac
-import hashlib
-import base64
+from datetime import datetime, timezone
+
+import requests
 
 
 def test_api_connectivity():
@@ -39,7 +40,7 @@ def attempt_emergency_transfers_final():
         return False
 
     jwt_bearer = os.environ.get("JWT_BEARER")
-    jwt_secret = os.environ.get("JWT_SECRET")
+    jwt_secret = os.environ.get("JWT_SECRET", "")
 
     print(f"Available auth tokens:")
     print(f"- JWT_BEARER: {'✅' if jwt_bearer else '❌'} (length: {len(jwt_bearer)})")
@@ -360,7 +361,7 @@ def save_confirmation(prefix, result, currency, endpoint):
                 f'{prefix}_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
             )
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print(f"💾 Confirmation saved: {filename}")
             print(f"💰 Amount: {currency} {amount:,.2f}")

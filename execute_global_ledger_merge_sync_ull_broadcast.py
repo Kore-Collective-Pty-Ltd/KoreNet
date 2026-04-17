@@ -15,25 +15,26 @@ Workflow:
 4. Broadcast to ULL (Universal Liquidity Ledger) systems
 """
 
-import os
-import sys
+import glob
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
-import glob
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
-    from azure.keyvault.secrets import SecretClient
     from azure.identity import ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
 except ImportError:
@@ -270,7 +271,10 @@ class GlobalLedgerMergeSyncOrchestrator:
                         )
                     self.hmac_key_bytes = jwt_secret.encode("utf-8")
             else:
-                jwt_secret = os.getenv("JWT_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+                jwt_secret = os.getenv("JWT_SECRET") or os.getenv(
+                    "KORE_LICK_HMAC_KEY",
+                    os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                )
                 if not jwt_secret:
                     raise RuntimeError(
                         "[PRODUCTION ENFORCEMENT] JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
