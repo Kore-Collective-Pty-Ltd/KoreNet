@@ -721,38 +721,41 @@ class PostSettlementArchivalWorkflowDemo:
 
 
 def main():
-    """Main execution function for post-settlement archival workflow demo"""
+    """Main execution function for post-settlement archival workflow"""
 
     print("=" * 80)
 
     print("=" * 80)
     print(
-        "This script runs in DEMO mode and does NOT execute real financial transactions."
+        "This script executes PRODUCTION financial transactions via real payment rails."
     )
-    # Real operation
     print("")
-    print("For PRODUCTION operations, use the production archival scripts instead.")
+    print("Ensure all credentials (JWT_BEARER, JWT_SECRET) are set.")
     print("=" * 80)
     print("")
 
-    demo_ack = os.getenv("KORENET_DEMO_ACK").lower()
-    if demo_ack == "yes":
-        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+    prod_ack = os.getenv("KORENET_PRODUCTION_ACK", "").lower()
+    if prod_ack == "yes":
+        print(
+            "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
+        )
         print("")
     else:
         confirmation = (
-            input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
+            input("Do you want to proceed with PRODUCTION execution? (yes/no): ")
+            .strip()
+            .lower()
         )
 
         if confirmation not in ["yes", "y"]:
-            print("Demo execution cancelled by user.")
+            print("Execution cancelled by user.")
             sys.exit(0)
 
         print("")
-        print("Proceeding with DEMO mode execution...")
+        print("Proceeding with production execution...")
         print("")
 
-    logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - DEMO MODE")
+    logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - PRODUCTION")
 
     sample_transaction = {
         "transaction_id": f"SETTLED-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",

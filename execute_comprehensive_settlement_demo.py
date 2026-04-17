@@ -113,12 +113,14 @@ class ComprehensiveTransactionSettlementDemo:
 
         logger.info(f"📡 API Call: {description}")
         logger.info(f"   Endpoint: {endpoint}")
-        logger.info(f"   LICK Signature: {signature[:16]}...")
+        logger.info(
+            f"   LICK Signature: {signature[:16] if signature else 'FAILED'}..."
+        )
 
         headers = {
             "Authorization": f"Bearer {self.production_token}",
             "Content-Type": "application/json",
-            "x-lick-signature": signature,
+            "x-lick-signature": signature or "",
             "x-lick-ts": timestamp,
         }
 
@@ -160,7 +162,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 1,
             "name": "real_time_settlement_processing",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:8].upper()}",
             "finality_time_seconds": 30,
             "blockchain_tx_hash": f"0x{uuid.uuid4().hex}",
@@ -198,7 +200,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 2,
             "name": "koreledger_reconciliation_with_hash_verification",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "reconciliation_id": f"RECON-{uuid.uuid4().hex[:8].upper()}",
             "hash_verification": {
                 "transaction_hash": hashlib.sha256(
@@ -258,7 +260,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 3,
             "name": "ull_broadcasting_and_reconciliation",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:8].upper()}",
             "target_system_confirmations": system_confirmations,
             "reconciliation_summary": {
@@ -302,7 +304,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 4,
             "name": "compliance_proof_generation",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "compliance_id": f"COMP-{uuid.uuid4().hex[:8].upper()}",
             "generated_proofs": {
                 "zk_proof": {
@@ -362,7 +364,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 5,
             "name": "bank_final_status_marking",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "final_status": "CONFIRMED",
             "settlement_status": "COMPLETED",
             "credit_confirmation": "IMMEDIATE",
@@ -448,7 +450,7 @@ class ComprehensiveTransactionSettlementDemo:
         phase_result = {
             "phase": 7,
             "name": "client_application_updates",
-            "status": "completed",
+            "status": "completed" if success else "failed",
             "update_id": f"CLIENT-UPD-{uuid.uuid4().hex[:8].upper()}",
             "balance_updates": {
                 "available_balance_updated": True,
