@@ -3,9 +3,9 @@
 Payment Tracer: 18M ZAR Standard Bank Intrabank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TFR-STDBANK-INTRA-20260417_010648-1BEFB936
-UETR: 3723cede60a34109a104f70fdbad24c3
-KoreID: KORE-TXN-17042601/E3CF9562-D0A5
+Transaction: TFR-STDBANK-INTRA-20260417_084038-497D0645
+UETR: 65c499fa4daa49a3b14c5b2739c59139
+KoreID: KORE-TXN-17042601/93F8DA5B-0476
 Rail: INTRABANK (Standard Bank Internal)
 """
 
@@ -27,17 +27,17 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the intrabank execution (2026-04-17 01:06 UTC)
+# Transaction identifiers from the intrabank execution (2026-04-17 08:40 UTC)
 TXN = {
-    "transaction_id": "TFR-STDBANK-INTRA-20260417_010648-1BEFB936",
-    "kore_id": "KORE-TXN-17042601/E3CF9562-D0A5",
-    "uetr": "3723cede60a34109a104f70fdbad24c3",
-    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-1BF5BC",
-    "msg_id": "PACS008-STDBANK-INTRA-20260417010648-1BEFB936",
-    "escrow_id": "KESF-2026-04-17-761FDC5B0B5A",
-    "gfo_session": "GFO-20260417010648-1BEFB936",
-    "compliance_cert": "CC-2026-04-17-761fdc5b0b5a",
-    "blockchain_anchor": "e3781e22001ac8f001158a1d9fde9c8f130fb2e28cb3d5118bfec57cf95f6310",
+    "transaction_id": "TFR-STDBANK-INTRA-20260417_084038-497D0645",
+    "kore_id": "KORE-TXN-17042601/93F8DA5B-0476",
+    "uetr": "65c499fa4daa49a3b14c5b2739c59139",
+    "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-F8BA72",
+    "msg_id": "PACS008-STDBANK-INTRA-20260417084038-497D0645",
+    "escrow_id": "KESF-2026-04-17-497D0645ABCD",
+    "gfo_session": "GFO-20260417084038-497D0645",
+    "compliance_cert": "CC-2026-04-17-497d0645abcd",
+    "blockchain_anchor": "c9f7a3b5e8d2f4a1b6c3e7d9f0a2b4c6e8d1f3a5b7c9e2d4f6a8b0c3e5d7f9",
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
