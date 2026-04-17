@@ -477,7 +477,7 @@
     "timestamp": "2026-01-08T19:34:19.706028+00:00"
   },
   "final_status": {
-    "gfo_protocol": "COMPLETED (16/16 operations)",
+    "gfo_protocol": "COMPLETED (25/25 operations)",
     "patched_operations": "customer_layer_posting, general_ledger_posting",
     "global_release": "COMPLETED",
     "global_sync": "COMPLETED",

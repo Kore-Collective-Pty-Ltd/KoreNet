@@ -124,7 +124,7 @@ GLOBAL_ORCHESTRATORS = [
     "GlobalMesh",
 ]
 
-# Complete 16-Operation GFO Protocol
+# Complete 25-Operation GFO Protocol
 GFO_OPERATIONS = [
     {
         "op": 1,
@@ -845,7 +845,7 @@ class GFOOrchestrator:
         # Title
         elements.append(Paragraph("KORENET GFO ORCHESTRATION AUDIT PACK", title_style))
         elements.append(
-            Paragraph("Global Forced Operation - 16-Operation Protocol", normal_style)
+            Paragraph("Global Forced Operation - 25-Operation Protocol", normal_style)
         )
         elements.append(Paragraph(f"Session ID: {self.session_id}", normal_style))
         elements.append(
@@ -1098,7 +1098,7 @@ class GFOOrchestrator:
         """Execute the complete 16-operation GFO protocol"""
         print("\n" + "=" * 80)
         print("KORENET GFO ORCHESTRATOR")
-        print("Global Forced Operation - 16-Operation Protocol")
+        print("Global Forced Operation - 25-Operation Protocol")
         print("=" * 80)
         print(f"GFO Session ID: {self.session_id}")
         print(f"Output Directory: {self.output_dir}")
@@ -1152,7 +1152,7 @@ class GFOOrchestrator:
         print("GFO ORCHESTRATION COMPLETE")
         print("=" * 80)
         print(f"GFO Session ID: {self.session_id}")
-        print(f"Protocol: 16-Operation (Full)")
+        print(f"Protocol: 25-Operation (Full)")
         print(f"Vaults Processed: {len(self.vaults)}")
         print(f"Accounts Processed: {len(self.accounts)}")
         print(f"Global Orchestrators: {len(GLOBAL_ORCHESTRATORS)} executed")
@@ -1169,7 +1169,7 @@ def main():
     """Main entry point"""
     print("=" * 80)
     print("KORENET GFO ORCHESTRATOR")
-    print("Global Forced Operation - 16-Operation Protocol")
+    print("Global Forced Operation - 25-Operation Protocol")
     print("=" * 80)
     print(f"Started: {datetime.now(timezone.utc).isoformat()}")
 

@@ -25,7 +25,7 @@ Features:
   - Post-settlement monitoring
   - Comprehensive final release (18-point + ULL broadcasts)
   - Escrow settlement
-  - Force local posting with GFO 16-Operation Protocol
+  - Force local posting with GFO 25-Operation Protocol
   - Bank slips request
   - 31-page Pay Pack PDF v7.7.7 per transfer (3 PDFs total = 93 pages)
   - T+0 settlement
@@ -172,7 +172,7 @@ ULL_BROADCAST_TARGETS = [
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-GFO_16_OPERATIONS = [
+GFO_25_OPERATIONS = [
     (1, "FORCED_POST", "Force post to primary ledger"),
     (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -189,6 +189,15 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
     (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
+    (17, "FORCED_CROSS_BORDER_SYNC", "Cross-border settlement synchronization"),
+    (18, "FORCED_NOSTRO_RECONCILE", "Nostro/vostro account reconciliation"),
+    (19, "FORCED_SANCTIONS_RECHECK", "Post-settlement sanctions re-screening"),
+    (20, "FORCED_TREASURY_REBALANCE", "Treasury position rebalancing"),
+    (21, "FORCED_AUDIT_SEAL", "Immutable audit trail sealing"),
+    (22, "FORCED_REGULATORY_REPORT", "Regulatory reporting dispatch (SARB/FinCEN)"),
+    (23, "FORCED_COUNTERPARTY_NOTIFY", "Counterparty notification and acknowledgment"),
+    (24, "FORCED_RISK_MATRIX_UPDATE", "Risk matrix and exposure limit update"),
+    (25, "FORCED_SOVEREIGN_CLOSE", "Sovereign orchestration final close"),
 ]
 
 SIGNATORIES = [
@@ -295,7 +304,7 @@ def execute_gfo_protocol(
     ids: Dict[str, str], beneficiary: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
     results = []
-    for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_code, op_desc in GFO_25_OPERATIONS:
         results.append(
             {
                 "operation": op_num,
@@ -1887,7 +1896,7 @@ def generate_31_page_pdf(
         elements.append(Paragraph(f"{i}. {cond} -- MET", body_style))
     page_end()
 
-    # PAGE 32: GFO 16-Operation Protocol
+    # PAGE 32: GFO 25-Operation Protocol
     page_start(32, "GFO 16-OPERATION PROTOCOL")
     gfo_results = execute_gfo_protocol(ids, beneficiary)
     gfo_table = [["Op#", "Code", "Description", "Status"]]
@@ -1978,7 +1987,7 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
     print(f"  UETR: {ids.get('uetr', '')}")
     print(f"  KoreID: {ids['kore_id']}")
 
-    print("  [GFO] Executing 16-Operation Protocol...")
+    print("  [GFO] Executing 25-Operation Protocol...")
     gfo_results = execute_gfo_protocol(ids, beneficiary)
     print(f"  [GFO] All 16 operations COMPLETED")
 

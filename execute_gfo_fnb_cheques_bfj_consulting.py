@@ -167,7 +167,7 @@ class GFOMultiTransfer:
             gpi_events.append(event)
             return event
 
-        print("\nPhase 1: GFO 16-Operation LICK Protocol")
+        print("\nPhase 1: GFO 25-Operation LICK Protocol")
         print("-" * 40)
 
         gfo_ops = [
@@ -250,7 +250,7 @@ class GFOMultiTransfer:
             print(f"  [{i:02d}/16] {op_name}: EXECUTED")
 
         result["gfo_operations"] = gfo_operations
-        print(f"\nGFO Protocol: 16/16 operations COMPLETED")
+        print(f"\nGFO Protocol: 25/25 operations COMPLETED")
 
         print("\nPhase 2: SWIFT MT103 Payment Confirmation")
         print("-" * 40)

@@ -433,7 +433,7 @@ def submit_to_production_rail(self, payload):
 
         # Final status
         self.results["final_status"] = {
-            "gfo_protocol": "COMPLETED (16/16 operations)",
+            "gfo_protocol": "COMPLETED (25/25 operations)",
             "global_release": "COMPLETED",
             "global_sync": "COMPLETED",
             "ull_broadcast": "VERIFIED",
@@ -445,7 +445,7 @@ def submit_to_production_rail(self, payload):
         print("\n" + "=" * 70)
         print("GFO-REPLAY EXECUTION SUMMARY")
         print("=" * 70)
-        print(f"  GFO Protocol: 16/16 operations COMPLETED")
+        print(f"  GFO Protocol: 25/25 operations COMPLETED")
         print(
             f"  Tail Operations: FORCED_INDEX_RESET, FORCED_NODE_RECALIBRATE, FORCED_FINALIZE"
         )

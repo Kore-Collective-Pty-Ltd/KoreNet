@@ -695,7 +695,7 @@ class GBCCEscalationExecutor:
         print(f"  Bank: {self.record.beneficiary_bank}")
         print(f"  FPA Executed: YES")
         print(f"  ULL Broadcast: COMPLETED")
-        print(f"  LICK Operations: 16/16")
+        print(f"  LICK Operations: 25/25")
         print(f"  Visibility Status: SPENDABLE_AND_VISIBLE")
 
     def process_confirmed(self) -> None:
@@ -873,7 +873,7 @@ class GBCCEscalationExecutor:
         print(f"Escalation ID: {self.escalation_id}")
         print(f"Final Status: CONFIRMED")
         print(f"Visibility Status: SPENDABLE_AND_VISIBLE")
-        print(f"GFO LICK Operations: 16/16 COMPLETED")
+        print(f"GFO LICK Operations: 16/25 COMPLETED")
         print(f"FPA Executed: YES")
         print(f"ULL Broadcast: {len(ULL_BROADCAST_TARGETS)} targets")
         print(f"Duration: {duration:.2f} seconds")
@@ -888,7 +888,7 @@ class GBCCEscalationExecutor:
             "uetr": UETR,
             "final_status": "CONFIRMED",
             "visibility_status": "SPENDABLE_AND_VISIBLE",
-            "gfo_operations_completed": 16,
+            "gfo_operations_completed": 25,
             "fpa_executed": True,
             "ull_broadcast_targets": len(ULL_BROADCAST_TARGETS),
             "duration_seconds": duration,

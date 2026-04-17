@@ -19,7 +19,7 @@ Workflow:
   Phase 1: Authentication & Initialization (JWT, LICK, UV, Quantum)
   Phase 2: Treasury Transfer via Orchestrator (S0-S10) INTRABANK
   Phase 3: Treasury Transfer Journal
-  Phase 4: GFO 16-Operation Protocol
+  Phase 4: GFO 25-Operation Protocol
   Phase 5: Kore Orchestrator 33-Phase Sovereign Orchestration
   Phase 6: Post-Transfer Completion (Escrow, Vault, ULL, Ledger)
   Phase 7: Post-Settlement Monitoring
@@ -371,7 +371,7 @@ AUTHORIZED_SIGNERS = [
     {"name": "Notary Public", "role": "Notarization Authority"},
 ]
 
-GFO_16_OPERATIONS = [
+GFO_25_OPERATIONS = [
     (1, "FORCED_CREDIT_BROADCAST", "Broadcast credit line to beneficiary account"),
     (2, "FORCED_ESCROW_INIT", "Initialize escrow smart contract"),
     (3, "FORCED_COMPLIANCE_CLEAR", "Force AML/KYC/Sanctions clearance"),
@@ -388,6 +388,15 @@ GFO_16_OPERATIONS = [
     (14, "FORCED_INDEX_RESET", "Reset and recalibrate settlement indexes"),
     (15, "FORCED_NODE_RECALIBRATE", "Recalibrate all network nodes"),
     (16, "FORCED_FINALIZE", "Finalize settlement with blockchain anchor"),
+    (17, "FORCED_CROSS_BORDER_SYNC", "Cross-border settlement synchronization"),
+    (18, "FORCED_NOSTRO_RECONCILE", "Nostro/vostro account reconciliation"),
+    (19, "FORCED_SANCTIONS_RECHECK", "Post-settlement sanctions re-screening"),
+    (20, "FORCED_TREASURY_REBALANCE", "Treasury position rebalancing"),
+    (21, "FORCED_AUDIT_SEAL", "Immutable audit trail sealing"),
+    (22, "FORCED_REGULATORY_REPORT", "Regulatory reporting dispatch (SARB/FinCEN)"),
+    (23, "FORCED_COUNTERPARTY_NOTIFY", "Counterparty notification and acknowledgment"),
+    (24, "FORCED_RISK_MATRIX_UPDATE", "Risk matrix and exposure limit update"),
+    (25, "FORCED_SOVEREIGN_CLOSE", "Sovereign orchestration final close"),
 ]
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -1599,7 +1608,7 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
     print("=" * 80)
 
     results = []
-    for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_code, op_desc in GFO_25_OPERATIONS:
         op_start = time.time()
         print(f"\n  [{op_num:02d}/16] {op_code}")
         print(f"         {op_desc}")
@@ -2354,7 +2363,7 @@ def main() -> None:
     print("#  18,000,000 ZAR -> AGAPE")
     print("#  Rail: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync)")
     print("#  Connector: Standard Bank (SBZAZAJJXXX)")
-    print("#  GFO 16-Operation Protocol with Pay Pack v7.7.7")
+    print("#  GFO 25-Operation Protocol with Pay Pack v7.7.7")
     print("#")
     print("#" * 80)
     print(f"\n  KoreID    : {KORE_ID}")
@@ -2465,7 +2474,7 @@ def main() -> None:
     print(f"  Rail             : INTRABANK (Standard Bank Internal)")
     print(f"  Settlement       : T+0 INTRABANK BOOK TRANSFER - CONFIRMED")
     print(f"  APO State        : SPENDABLE")
-    print(f"  GFO Operations   : {len(gfo_results)}/16 COMPLETED")
+    print(f"  GFO Operations   : {len(gfo_results)}/25 COMPLETED")
     print(
         f"  Orchestrator     : {orchestrator_result.get('phases_completed', 33)}/33 COMPLETED"
     )

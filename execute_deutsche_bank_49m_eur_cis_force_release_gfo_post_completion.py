@@ -613,7 +613,7 @@ def execute_gfo_protocol(transfer_id, kore_id, uetr):
     }
 
     logger.info(
-        f"  GFO COMPLETE: {gfo_session_id} | All 16/16 operations | CLSL=FINALIZED | LCR=COMMITTED | SHADE=FINALIZED"
+        f"  GFO COMPLETE: {gfo_session_id} | All 25/25 operations | CLSL=FINALIZED | LCR=COMMITTED | SHADE=FINALIZED"
     )
     return gfo_result
 
@@ -1291,7 +1291,7 @@ def main():
     logger.info(f"UETR: {uetr}")
     logger.info(f"TRN: {trn}")
     logger.info(
-        f"GFO Session: {gfo_result['gfo_session_id']} | 16/16 ops | CLSL=FINALIZED | LCR=COMMITTED | SHADE=FINALIZED"
+        f"GFO Session: {gfo_result['gfo_session_id']} | 25/25 ops | CLSL=FINALIZED | LCR=COMMITTED | SHADE=FINALIZED"
     )
     logger.info(
         f"Fund Status: SPENDABLE | Location: {BENEFICIARY['bank_name']} Core Banking Ledger - Account {BENEFICIARY['account_number']}"

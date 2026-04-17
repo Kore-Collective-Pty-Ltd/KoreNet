@@ -96,7 +96,7 @@ namespace Common.Fabric.Services
         private readonly ILedgerSyncOrchestrator _ledgerSyncOrchestrator;
         private readonly ITreasuryOpsContactService _treasuryOpsContactService;
 
-        private const int GFO_CLOSING_OPERATIONS = 16;
+        private const int GFO_CLOSING_OPERATIONS = 25;
         private const int DEFAULT_CLOSING_HOUR = 17; // 5 PM local time
         private const string CLOSING_VERSION = "7.7.7";
 
@@ -221,7 +221,7 @@ namespace Common.Fabric.Services
                 var escrowClosingResult = await CloseEscrowPositionsAsync(closingId, ct);
                 result.EscrowClosing = escrowClosingResult;
 
-                // Step 6: Execute GFO closing protocol (16 operations)
+                // Step 6: Execute GFO closing protocol (25 operations)
                 if (request.ExecuteGFOProtocol)
                 {
                     var gfoResult = await ExecuteGFOClosingProtocolAsync(closingId, ct);
@@ -728,7 +728,7 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             try
             {
-                // Execute all 16 GFO operations
+                // Execute all 25 GFO operations
                 for (int i = 1; i <= GFO_CLOSING_OPERATIONS; i++)
                 {
                     var operation = await ExecuteGFOClosingOperationAsync(gfoId, i, closingId, ct);
