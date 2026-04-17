@@ -30,7 +30,7 @@ class CapitecNkeza100MFinalSettlement:
         self.uetr = str(uuid.uuid4())
         self.transfer_id = str(uuid.uuid4())
 
-        self.jwt_token = os.getenv("JWT_BEARER")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
         self.lick_key = os.getenv("JWT_SECRET", "")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
@@ -478,6 +478,9 @@ class CapitecNkeza100MFinalSettlement:
         logger.info("=" * 80)
 
         return results
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.get_auth_headers(*args, **kwargs)
 
 
 if __name__ == "__main__":

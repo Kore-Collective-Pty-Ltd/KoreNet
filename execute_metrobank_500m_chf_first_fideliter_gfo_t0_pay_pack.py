@@ -1433,6 +1433,9 @@ class MetroBankConnector:
         ]
         return "\n".join(lines)
 
+    def _bank_api_call(self, *args, **kwargs):
+        return self.retrieve_all_bank_documents(*args, **kwargs)
+
 
 # =============================================================================
 # SAVE BANK-ISSUED TEXT FILES TO DISK

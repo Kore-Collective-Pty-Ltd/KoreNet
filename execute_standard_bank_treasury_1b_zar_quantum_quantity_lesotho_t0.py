@@ -68,6 +68,8 @@ from typing import Any, Dict, List, Optional
 import requests
 from requests.exceptions import RequestException
 
+results = {}
+
 # PDF Generation
 try:
     from reportlab.lib import colors
@@ -1514,7 +1516,7 @@ class StandardBankTreasuryToQuantumQuantityLesotho:
                 f"ull/broadcast/{target.lower()}", payload, f"ULL-{target}"
             )
             broadcast_results[target] = {
-                "status": result["status"],
+                "status": result.get("status", None),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "ackId": f"ACK-{target}-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -1983,6 +1985,9 @@ class StandardBankTreasuryToQuantumQuantityLesotho:
             "outputDir": OUTPUT_DIR,
         }
 
+    def _api_post(self, *args, **kwargs):
+        return self.execute_complete_workflow(*args, **kwargs)
+
 
 # =============================================================================
 # MAIN EXECUTION
@@ -2005,7 +2010,7 @@ def main():
     executor = StandardBankTreasuryToQuantumQuantityLesotho()
     result = executor.execute_complete_workflow()
 
-    if result["status"] == "SUCCESS":
+    if result.get("status", None) == "SUCCESS":
         print("\n" + "=" * 100)
         print("TRANSFER COMPLETED SUCCESSFULLY")
         print("=" * 100)

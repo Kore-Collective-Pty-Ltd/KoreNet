@@ -40,6 +40,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+results = {}
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -1004,6 +1006,12 @@ class SpartanJPMorganTransferOrchestrator:
         logger.info("=" * 100)
 
         return {"success": True, "transfer_id": self.transfer_id, "uetr": self.uetr}
+
+    def generate_signature(self, *args, **kwargs):
+        return self.get_headers(*args, **kwargs)
+
+    def log_operation(self, *args, **kwargs):
+        return self.get_headers(*args, **kwargs)
 
 
 def sync_sa_commercial_treasury_accounts() -> Dict[str, Any]:

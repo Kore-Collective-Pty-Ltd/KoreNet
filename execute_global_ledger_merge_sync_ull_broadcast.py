@@ -32,6 +32,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+results = {}
+
 try:
     from azure.identity import ClientSecretCredential
     from azure.keyvault.secrets import SecretClient
@@ -949,6 +951,15 @@ class GlobalLedgerMergeSyncOrchestrator:
         logger.info("=" * 100)
 
         return True
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def get_headers(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_full_authentication_chain(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():

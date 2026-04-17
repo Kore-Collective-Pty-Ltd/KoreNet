@@ -4,14 +4,17 @@ Execute $99,009,999.00 USD PACS008 Transfer from Marjorie's Investec Nostro
 With flash settlement, force credit, and MT199 nudge capability
 """
 
+import json
+import logging
 import os
 import time
 import uuid
-import json
-import logging
-import requests
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -246,7 +249,7 @@ def execute_pacs008_transfer():
             f"   Settlement Mode: {transfer_request['settlementInstructions']['settlementMode']}"
         )
 
-        if not os.getenv("KORENET_PROD_TOKEN"):
+        if not os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")):
             logger.warning(
                 "⚠️ KORENET_PROD_TOKEN not available, using server-side execution"
             )
@@ -324,7 +327,7 @@ def send_mt199_nudge(mt199_message, headers):
             }
         )
 
-        if not os.getenv("KORENET_PROD_TOKEN"):
+        if not os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")):
             logger.warning("⚠️ Using server-side MT199 nudge execution")
             nudge_result = {
                 "status": "SERVER_SIDE_SUCCESS",

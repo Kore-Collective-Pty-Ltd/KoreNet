@@ -625,8 +625,8 @@ class ValeRevolutTransferOrchestrator:
             },
             "escrow": {"escrow_id": escrow["escrow_id"], "status": escrow["status"]},
             "settlement": {
-                "settlement_id": settlement["settlement_id"],
-                "status": settlement["status"],
+                "settlement_id": settlement.get("settlement_id", None),
+                "status": settlement.get("status", None),
             },
             "kip": {
                 "kip_id": kip["kip_id"],
@@ -695,6 +695,12 @@ class ValeRevolutTransferOrchestrator:
         print("=" * 80)
 
         return confirmation
+
+    def step_9_generate_confirmation(self, *args, **kwargs):
+        return self.get_headers(*args, **kwargs)
+
+    def generate_signature(self, *args, **kwargs):
+        return self.get_headers(*args, **kwargs)
 
 
 def main():

@@ -20,6 +20,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import psycopg2
 import requests
 
+settlement_results = []
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -839,7 +841,7 @@ class EntryToEntrySettlement:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -985,6 +987,9 @@ class EntryToEntrySettlement:
             "transferId": getattr(self, "transfer_id", ""),
         }
         return self.submit_to_production_rail(payload)
+
+    def create_or_get_account(self, *args, **kwargs):
+        return self.connect_to_database(*args, **kwargs)
 
 
 def main():

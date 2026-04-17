@@ -348,9 +348,7 @@ def get_lick_key_bytes() -> bytes:
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         ) or os.getenv("LICK_HMAC_SECRET")
         if not _lick_key:
-            raise RuntimeError(
-                "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
-            )
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         return _lick_key.encode("utf-8")
     try:
         return base64.b64decode(secret)

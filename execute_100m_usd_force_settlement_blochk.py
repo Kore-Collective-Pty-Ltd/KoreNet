@@ -391,7 +391,7 @@ def execute_force_settlement():
 if __name__ == "__main__":
     result = execute_force_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
         print("\n🎯 $100M USD FORCE SETTLEMENT TO BLOCHK COMPLETE")
         print("Force settlement processing with MT199 nudge...")
         print("Emergency override protocols activated")

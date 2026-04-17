@@ -187,7 +187,7 @@ def main():
     print("=" * 80)
     for result in results:
         print(f"\n{result['payment']}: {result['status'].upper()}")
-        if result["status"] == "success":
+        if result.get("status", None) == "success":
             print(f"✅ Payment executed successfully")
         else:
             print(f"❌ Error: {result.get('error', 'Unknown error')}")

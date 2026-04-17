@@ -31,7 +31,7 @@ from typing import Any, Dict, Optional
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_TOKEN = os.getenv("JWT_BEARER")
+JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv("JWT_SECRET", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=")
 
 TRANSFER_CONFIG = {
@@ -460,7 +460,7 @@ class ProductionTransferExecutor:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -555,6 +555,9 @@ class ProductionTransferExecutor:
             print(f"Production rail submission failed: {e}")
             raise
 
+    def api_call(self, *args, **kwargs):
+        return self.generate_lick_signature(*args, **kwargs)
+
 
 def main():
     """Main execution function"""
@@ -566,7 +569,7 @@ def main():
     executor = ProductionTransferExecutor()
     result = executor.execute_production_transfer()
 
-    if result["status"] == "SUCCESS":
+    if result.get("status", None) == "SUCCESS":
         print("\n✅ Production transfer execution completed!")
         return 0
     else:

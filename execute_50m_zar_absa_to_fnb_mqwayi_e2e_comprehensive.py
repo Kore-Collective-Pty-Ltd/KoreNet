@@ -112,7 +112,7 @@ class ABSAToFNBE2EPayment:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -934,7 +934,7 @@ def main():
     payment = ABSAToFNBE2EPayment()
     result = payment.execute_complete_workflow()
 
-    if result["status"] == "SUCCESS":
+    if result.get("status", None) == "SUCCESS":
         print("\n✅ Payment execution completed successfully")
         sys.exit(0)
     else:

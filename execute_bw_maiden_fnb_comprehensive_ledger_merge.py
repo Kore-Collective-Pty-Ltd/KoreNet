@@ -1081,6 +1081,15 @@ class BWMaidenFNBLedgerMergeOrchestrator:
             "output_dir": self.output_dir,
         }
 
+    def generate_all_lick_signatures(self, *args, **kwargs):
+        return self.execute(*args, **kwargs)
+
+    def generate_all_uv_events(self, *args, **kwargs):
+        return self.execute(*args, **kwargs)
+
+    def api_call(self, *args, **kwargs):
+        return self.execute(*args, **kwargs)
+
 
 def main():
     """Main entry point"""

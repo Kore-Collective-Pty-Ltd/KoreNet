@@ -68,7 +68,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -509,7 +509,7 @@ def build_mt103(transfer, ids, release_codes):
         f":53A:{swift_code}",
         f":57A:{bic}",
         f":59:/{ben_acct}",
-        transfer["reference"],
+        transfer.get("reference", None),
         f":70:/ROC/{transfer['reference']}",
         f"KoreID: {ids['kore_id']}",
         "OMNIFINAL MX T+0 SETTLEMENT",
@@ -644,7 +644,7 @@ def execute_single_transfer(transfer, transfer_dir):
 
     transfer_payload = {
         "transferType": "OMNIFINAL_MX_GFO",
-        "accountHolder": transfer["reference"],
+        "accountHolder": transfer.get("reference", None),
         "swiftBic": transfer.get("bic", "BOFAUS3N") or "BOFAUS3N",
         "accountNumber": transfer.get("account", ""),
         "iban": transfer.get("iban", ""),
@@ -750,7 +750,7 @@ def execute_single_transfer(transfer, transfer_dir):
     credit_line_payload = {
         "kore_id": ids["kore_id"],
         "uetr": ids["uetr"],
-        "beneficiary_name": transfer["reference"],
+        "beneficiary_name": transfer.get("reference", None),
         "beneficiary_account": transfer.get("account", ""),
         "beneficiary_bank": transfer["dest_bank"],
         "amount": float(transfer["amount"]),
@@ -834,7 +834,7 @@ def execute_single_transfer(transfer, transfer_dir):
             "country": INVESTEC_TREASURY["country"],
         },
         "beneficiary": {
-            "name": transfer["reference"],
+            "name": transfer.get("reference", None),
             "bank": transfer["dest_bank"],
             "swift": transfer.get("bic", ""),
             "account": transfer.get("account", ""),
@@ -860,7 +860,7 @@ def execute_single_transfer(transfer, transfer_dir):
         "ssi_displayed": True,
         "transfer_details": {
             "amount": f"{transfer['currency']} {transfer['amount']:,.2f}",
-            "beneficiary": transfer["reference"],
+            "beneficiary": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
             "beneficiary_bank": transfer["dest_bank"],
             "originator": INVESTEC_TREASURY["account_name"],
@@ -884,7 +884,7 @@ def execute_single_transfer(transfer, transfer_dir):
             "event": events[i - 1],
             "kore_id": ids["kore_id"],
             "uetr": ids["uetr"],
-            "beneficiary": transfer["reference"],
+            "beneficiary": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
             "amount": transfer["amount"],
             "currency": transfer["currency"],
@@ -906,7 +906,7 @@ def execute_single_transfer(transfer, transfer_dir):
             "event": ss_events[i - 1],
             "kore_id": ids["kore_id"],
             "uetr": ids["uetr"],
-            "beneficiary": transfer["reference"],
+            "beneficiary": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
             "status": "COMPLETED",
         }
@@ -971,7 +971,7 @@ def execute_single_transfer(transfer, transfer_dir):
 
     result = {
         "transfer_num": num,
-        "reference": transfer["reference"],
+        "reference": transfer.get("reference", None),
         "amount": transfer["amount"],
         "currency": transfer["currency"],
         "dest_bank": transfer["dest_bank"],
@@ -1399,7 +1399,8 @@ def main():
     all_results = []
     for transfer in transfers:
         safe_ref = "".join(
-            c if c.isalnum() or c in "._-" else "_" for c in transfer["reference"]
+            c if c.isalnum() or c in "._-" else "_"
+            for c in transfer.get("reference", None)
         )[:40]
         transfer_dir = OUTPUT_DIR / f"transfer_{transfer['num']:03d}_{safe_ref}"
         result = execute_single_transfer(transfer, transfer_dir)

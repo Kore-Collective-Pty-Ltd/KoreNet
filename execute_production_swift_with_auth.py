@@ -75,7 +75,7 @@ def execute_swift_transfer(
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
         "settlementMode": "T+0",
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "uetr": transfer_data["uetr"],
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
@@ -228,7 +228,9 @@ def main():
     # Execute all transfers
     results = []
     for transfer in transfers:
-        result = execute_swift_transfer(transfer["data"], transfer["name"], jwt_token)
+        result = execute_swift_transfer(
+            transfer.get("data", None), transfer["name"], jwt_token
+        )
         results.append({"name": transfer["name"], "result": result})
         time.sleep(2)
 

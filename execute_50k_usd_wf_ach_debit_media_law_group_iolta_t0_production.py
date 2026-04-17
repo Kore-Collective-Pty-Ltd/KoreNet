@@ -978,7 +978,7 @@ class ULLBroadcastService:
                 # Server confirmed broadcast — derive per-target status from
                 # top-level status field (e.g. GodmodeOrchestrator returns
                 # {"status": "BROADCAST", "recipients": [...]}).
-                server_status = data["status"]
+                server_status = data.get("status", None)
                 broadcast_status = {
                     target: server_status for target in ULL_BROADCAST_TARGETS
                 }
@@ -1135,6 +1135,12 @@ class GoLiveOrchestratorService:
                 )
 
         return documents
+
+    def generate_dissolution(self, *args, **kwargs):
+        return self.generate_classic(*args, **kwargs)
+
+    def generate_envelope(self, *args, **kwargs):
+        return self.generate_classic(*args, **kwargs)
 
 
 # ============================================================================

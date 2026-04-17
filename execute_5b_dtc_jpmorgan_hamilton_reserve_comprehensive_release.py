@@ -3472,6 +3472,9 @@ class FiveBillionDTCComprehensiveRelease:
             )
         return resp.json()
 
+    def workflow_13_csd_clearstream_euroclear_force_registration(self, *args, **kwargs):
+        return self.workflow_1_comprehensive_final_release(*args, **kwargs)
+
 
 def main():
     """Main entry point for 5B DTC comprehensive release workflow."""

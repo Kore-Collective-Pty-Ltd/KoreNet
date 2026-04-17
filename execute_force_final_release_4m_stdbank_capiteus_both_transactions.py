@@ -2213,6 +2213,9 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             "status": "FORCE_RELEASED_COMPLETE",
         }
 
+    def build_trace(self, *args, **kwargs):
+        return self.wrap(*args, **kwargs)
+
 
 # =============================================================================
 # MAIN

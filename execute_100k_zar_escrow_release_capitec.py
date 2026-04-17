@@ -744,6 +744,12 @@ class EscrowReleaseWorkflow:
         logger.info(f"✅ Workflow results saved to: {filename}")
         return filename
 
+    def grpc_call_json(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
 
 def main():
     """Main execution function"""

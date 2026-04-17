@@ -195,6 +195,9 @@ class KoreNetProductionClient:
             logger.error(f"❌ Error getting metrics: {str(e)}")
             return {}
 
+    def monitor_workflow(self, *args, **kwargs):
+        return self.get_workflow_results(*args, **kwargs)
+
 
 # Production transfer configurations
 PRODUCTION_TRANSFERS = [

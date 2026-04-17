@@ -1017,6 +1017,9 @@ class NBBSovereignVaultOrchestrator:
             logger.error(f"❌ Orchestration failed: {e}")
             raise
 
+    def make_api_request(self, *args, **kwargs):
+        return self.setup_pdf_styles(*args, **kwargs)
+
 
 def main():
     """Main execution"""

@@ -344,10 +344,10 @@ def main():
     print(f"\n📋 DETAILED RESULTS:")
     for i, result in enumerate(transaction_results, 1):
         print(f"  {i}. {result['transfer']}: {result['status']}")
-        if result["data"]:
+        if result.get("data", None):
             print(f"     Transfer ID: {result['data'].get('transfer_id', 'N/A')}")
             print(f"     Status: {result['data'].get('status', 'N/A')}")
-            if "kore_id" in result["data"]:
+            if "kore_id" in result.get("data", None):
                 print(f"     Kore ID: {result['data'].get('kore_id', 'N/A')}")
 
     if successful_transfers == 3:

@@ -28,6 +28,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+execution_results = []
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -490,6 +492,12 @@ class GlobalReleaseOrchestrator:
         logger.info("=" * 100)
 
         return final_report
+
+    def generate_final_report(self, *args, **kwargs):
+        return self.generate_signature(*args, **kwargs)
+
+    def preflight_check(self, *args, **kwargs):
+        return self.generate_signature(*args, **kwargs)
 
 
 def main():

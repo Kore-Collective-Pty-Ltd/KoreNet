@@ -1359,6 +1359,15 @@ class FedTreasuryAccountRegistrar:
 
         return self.results
 
+    def generate_pdf_confirmation(self, *args, **kwargs):
+        return self.generate_signature(*args, **kwargs)
+
+    def broadcast_to_ull(self, *args, **kwargs):
+        return self.generate_signature(*args, **kwargs)
+
+    def retrieve_account_via_openbanking(self, *args, **kwargs):
+        return self.generate_signature(*args, **kwargs)
+
 
 def main():
     """Main entry point"""

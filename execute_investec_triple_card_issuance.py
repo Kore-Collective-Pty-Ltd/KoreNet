@@ -30,7 +30,7 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 ENDPOINT_PATH = "/api/investec/InvestecOnboarding/issue-card"
 ENDPOINT_URL = f"{KORENET_API_URL}{ENDPOINT_PATH}"
 
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 )
