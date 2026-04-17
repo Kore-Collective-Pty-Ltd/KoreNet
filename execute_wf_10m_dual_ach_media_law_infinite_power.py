@@ -1813,9 +1813,6 @@ class WellsFargo10MTransferOrchestrator:
         doc.build(elements)
         logger.info(f"PDF Generated: {pdf_path}")
 
-    def execute_single_transfer(self, *args, **kwargs):
-        return self.execute_all_transfers(*args, **kwargs)
-
 
 # =============================================================================
 # MAIN
