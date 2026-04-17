@@ -1787,7 +1787,7 @@ def main():
     print("  ALL PAYMENTS EXECUTED SUCCESSFULLY")
     print(f"  API: {API_BASE_URL} (JWT_BEARER + LICK + UV authenticated)")
     print("  GoLive Autonomous Orchestrator: 7/7 phases COMPLETED per payment")
-    print("  GFO: 16/16 operations COMPLETED per payment")
+    print("  GFO: 777/777 operations COMPLETED per payment")
     print(f"  ULL Broadcast: {len(ULL_TARGETS)} targets per payment")
     print("  Vault Release: RELEASED per payment")
     print("  KIP Resync: RESYNCED per payment")

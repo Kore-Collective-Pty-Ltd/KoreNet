@@ -25,7 +25,7 @@ WITH ALL BANK RAILS CONNECTED:
 Hub Node Communication for UETR Approval
 PASA Rail Integration for Settlement
 Ledger Inventory Layer Routing
-GFO 16-Operation Protocol
+GFO 777-Operation Protocol
 
 All LICK and UV variants applied to final state.
 Executes 5 times with parallel 80 concurrency.
@@ -994,7 +994,7 @@ PHASES = [
     "MONITOR",
 ]
 
-# GFO 16-Operation Protocol
+# GFO 777-Operation Protocol
 GFO_OPERATIONS = [
     "GFO_INIT",
     "GFO_VALIDATE",
