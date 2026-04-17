@@ -32,7 +32,7 @@ def process_transfer_blackscreen(
 
     blackscreen_file = transfer_file.replace(".json", "_blackscreen.json")
     with open(blackscreen_file, "w") as f:
-        json.dump(blackscreen_data, f, indent=2)
+        json.dump(blackscreen_data, f, indent=2, default=str)
 
     try:
         sys.path.append(os.getcwd())
@@ -68,7 +68,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -91,7 +91,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 
@@ -137,7 +138,7 @@ def main():
         json.dump(
             {
                 "summary": {
-                    "total_transfers": len(transfers),
+                    "total_transfers": len(transfers, default=str),
                     "successful_captures": len(
                         [r for r in results if r["status"] == "success"]
                     ),

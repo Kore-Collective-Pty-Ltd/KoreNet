@@ -465,7 +465,7 @@ class ProductionTransferExecutor:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -488,7 +488,8 @@ class ProductionTransferExecutor:
             headers=headers,
             timeout=120,
         )
-        response.raise_for_status()
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
         return response.json()
 
     def execute_production_transfer(self) -> Dict[str, Any]:

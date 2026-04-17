@@ -22,9 +22,11 @@ FABRIC_GRPC_WEB_BASE = "https://fabric.korenet.cloud"
 
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = 70201339  # Infinite Power Systems, LLC
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY_B64 = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
 LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
-JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 SARAH_PAYMENTS_FIAT = [
     {

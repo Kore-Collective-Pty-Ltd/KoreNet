@@ -6,16 +6,17 @@ using REST API with LICK authentication and Azure Key Vault HMAC key.
 This script uses REST API endpoints as an alternative to gRPC for better connectivity.
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
-import requests
 import uuid
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -78,7 +79,7 @@ def generate_lick_signature(body, timestamp, hmac_key_bytes):
 
 def get_korenet_prod_token():
     """Get KoreNet production token"""
-    return os.getenv("KORENET_PROD_TOKEN")
+    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def execute_rest_api_transfer(transfer_payload, endpoint, description, hmac_key_bytes):

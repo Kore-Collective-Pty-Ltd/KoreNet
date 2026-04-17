@@ -183,7 +183,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
         self.omnivision_log_dir.mkdir(parents=True, exist_ok=True)
 
         # Load JWT secret from environment
-        self.jwt_secret = os.environ.get("JWT_SECRET")
+        self.jwt_secret = os.environ.get("JWT_SECRET", "")
 
     def generate_integrity_hash(self, data: Dict[str, Any]) -> str:
         """Generate SHA-256 integrity hash for immutable logging"""
@@ -636,7 +636,7 @@ class GBCCCorrespondentAcknowledgmentEnforcer:
         print("=" * 80)
 
         api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
         for request in self.acknowledgment_requests:
             headers = {

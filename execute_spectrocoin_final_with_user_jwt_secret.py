@@ -4,15 +4,16 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using user-provided JWT secr
 Final execution using exact payload structure from working 1B USDT script
 """
 
+import base64
+import hashlib
+import json
 import os
 import sys
-import json
-import requests
-import jwt
 import time
-import hashlib
-import base64
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 print("🚀 SPECTROCOIN TRANSFER EXECUTION - USER JWT SECRET")
@@ -192,7 +193,7 @@ def execute_spectrocoin_transfer_with_user_jwt(token, amount, currency, referenc
         print(f"📋 Reference: {reference}")
         print(f"📋 Destination: {SPECTROCOIN_ETH_ADDRESS}")
         print(f"📋 Using User JWT Secret: {USER_JWT_SECRET}")
-        print(f"📋 Payload: {json.dumps(payload, indent=2)}")
+        print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         print(f"\n🔍 Testing primary endpoint: /api/transfer/crypto-transfer")
 
@@ -245,7 +246,7 @@ def execute_spectrocoin_transfer_with_user_jwt(token, amount, currency, referenc
                 with open(
                     f"spectrocoin_user_jwt_{currency.lower()}_transfer_log.json", "w"
                 ) as f:
-                    json.dump(log_entry, f, indent=2)
+                    json.dump(log_entry, f, indent=2, default=str)
 
                 print(
                     f"📝 Transfer logged to: spectrocoin_user_jwt_{currency.lower()}_transfer_log.json"

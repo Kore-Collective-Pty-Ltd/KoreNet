@@ -1,12 +1,15 @@
-import os
 import argparse
-import time
-import requests
 import json
-from typing import Optional, List, Dict, Any
+import os
+import time
+from typing import Any, Dict, List, Optional
+
+import requests
 
 API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
+TOKEN = os.environ.get(
+    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+) or os.environ.get("JWT_BEARER")
 VERIFY_TLS = str(os.environ.get("KORENET_VERIFY_TLS", "1")).lower() not in (
     "0",
     "false",

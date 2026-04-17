@@ -73,7 +73,7 @@ def execute_real_usdc_transfer_production_bypass(vault_id):
     }
 
     try:
-        print(f"Transfer request: {json.dumps(transfer_data, indent=2)}")
+        print(f"Transfer request: {json.dumps(transfer_data, indent=2, default=str)}")
 
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/execute",

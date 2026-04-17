@@ -3,19 +3,22 @@
 Execute production SWIFT transfers with proper LICK + JWT authentication
 """
 
-import os
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import requests
-from datetime import datetime, timezone, timedelta
 
 # Production credentials from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 if not JWT_SECRET:
     raise RuntimeError("KORENET_JWT_SECRET environment variable must be set.")

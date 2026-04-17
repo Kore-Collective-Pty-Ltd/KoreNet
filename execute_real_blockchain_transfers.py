@@ -5,14 +5,15 @@ User feedback: "Not real hash" - previous hashes were generated, not real blockc
 This script will attempt to execute actual blockchain transactions using available production services
 """
 
-import requests
+import hashlib
 import json
 import os
-from datetime import datetime, timezone
-import hashlib
 import secrets
+from datetime import datetime, timezone
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+import requests
+
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def execute_real_bitcoin_transfer():

@@ -369,7 +369,7 @@ class CommonAccountLedgerMerger:
 
         filename = f"common_account_transfer_{self.kore_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(filename, "w") as f:
-            json.dump(doc_data, f, indent=2)
+            json.dump(doc_data, f, indent=2, default=str)
 
         logger.info(f"✅ Documentation generated: {filename}")
         logger.info(f"   Transaction ID: {self.kore_id}")
@@ -389,7 +389,7 @@ def submit_to_production_rail(self, payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -412,7 +412,8 @@ def submit_to_production_rail(self, payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 

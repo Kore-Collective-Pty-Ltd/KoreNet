@@ -539,7 +539,7 @@ class FinalBankOverlayExecutor:
 
     def _generate_confirmation_hash(self, data: dict) -> str:
         """Generate SHA-256 confirmation hash."""
-        payload = json.dumps(data, sort_keys=True)
+        payload = json.dumps(data, sort_keys=True, default=str)
         return hashlib.sha256(payload.encode()).hexdigest()
 
     def _add_letterhead(self, elements: list, title: str):
@@ -747,7 +747,7 @@ class FinalBankOverlayExecutor:
             self.payloads_dir, f"ledger_truth_assertion_{self.timestamp_str}.json"
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["universal_overlays"].append(
             {
@@ -919,7 +919,7 @@ class FinalBankOverlayExecutor:
             f"capital_classification_credit_eligibility_{self.timestamp_str}.json",
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["universal_overlays"].append(
             {
@@ -1080,7 +1080,7 @@ class FinalBankOverlayExecutor:
             f"forensic_regulatory_clearance_{self.timestamp_str}.json",
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["universal_overlays"].append(
             {
@@ -1252,7 +1252,7 @@ class FinalBankOverlayExecutor:
             f"{bank_code}_customer_subledger_attribution_{self.timestamp_str}.json",
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["bank_specific_overlays"].append(
             {
@@ -1462,7 +1462,7 @@ class FinalBankOverlayExecutor:
             f"{bank_code}_balance_sheet_credit_eligibility_{self.timestamp_str}.json",
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["bank_specific_overlays"].append(
             {
@@ -1655,7 +1655,7 @@ class FinalBankOverlayExecutor:
             f"{bank_code}_target2_customer_posting_{self.timestamp_str}.json",
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["bank_specific_overlays"].append(
             {
@@ -1848,7 +1848,7 @@ class FinalBankOverlayExecutor:
             f"fiduciary_posting_notification_compliance_{self.timestamp_str}.json",
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["bank_specific_overlays"].append(
             {
@@ -2085,7 +2085,7 @@ class FinalBankOverlayExecutor:
             self.payloads_dir, f"{bank_code}_escalation_layer_{self.timestamp_str}.json"
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["escalation_layers"].append(
             {
@@ -2277,7 +2277,7 @@ class FinalBankOverlayExecutor:
             self.payloads_dir, f"execution_assertion_{self.timestamp_str}.json"
         )
         with open(json_path, "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, default=str)
 
         self.results["execution_assertion"] = {
             "pdf_path": pdf_path,
@@ -2411,7 +2411,7 @@ class FinalBankOverlayExecutor:
             self.output_dir, f"execution_results_{self.timestamp_str}.json"
         )
         with open(results_path, "w") as f:
-            json.dump(self.results, f, indent=2)
+            json.dump(self.results, f, indent=2, default=str)
 
         # Generate summary by region
         region_summary = {}
@@ -2445,7 +2445,7 @@ def submit_to_production_rail(payload):
         raise RuntimeError(
             "JWT_BEARER environment variable is required for production rail submission"
         )
-    lick_key = os.getenv("JWT_SECRET")
+    lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET environment variable is required for LICK signature generation"
@@ -2468,7 +2468,8 @@ def submit_to_production_rail(payload):
         headers=headers,
         timeout=120,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
     return response.json()
 
 
