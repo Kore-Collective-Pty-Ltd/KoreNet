@@ -4,7 +4,7 @@ Payment Tracer: 18M ZAR Standard Bank Intrabank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
 Transaction: TFR-STDBANK-INTRA-20260417_114535-911C0829
-UETR: b87ae61480a94920af86e46c32293fe6
+UETR: b87ae614-80a9-4920-af86-e46c32293fe6
 KoreID: KORE-TXN-17042601/7E43E0DD-0F02
 Rail: INTRABANK (Standard Bank Internal)
 """
@@ -31,7 +31,7 @@ TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 TXN = {
     "transaction_id": "TFR-STDBANK-INTRA-20260417_114535-911C0829",
     "kore_id": "KORE-TXN-17042601/7E43E0DD-0F02",
-    "uetr": "b87ae61480a94920af86e46c32293fe6",
+    "uetr": "b87ae614-80a9-4920-af86-e46c32293fe6",
     "trn": "KC-STDBANK-ZAR-INTRA-2026-04-17-C6C43A",
     "msg_id": "PACS008-STDBANK-INTRA-20260417114535-2B8DE8E1",
     "escrow_id": "KESF-2026-04-17-434451848712",
