@@ -109,7 +109,7 @@ Write-Host "      - Compliance & SARB certification" -ForegroundColor Gray
 Write-Host "      - Blockchain anchoring & escrow proof" -ForegroundColor Gray
 Write-Host "      - AML screening results & supporting documents" -ForegroundColor Gray
 Write-Host "      - Release codes & PID codes" -ForegroundColor Gray
-Write-Host "  11. KIP resync workflow (detect-and-complete strategy)" -ForegroundColor White
+Write-Host "  14. KIP resync workflow (detect-and-complete strategy)" -ForegroundColor White
 
 # Confirmation for live execution
 if (-not $DryRun) {
@@ -118,7 +118,7 @@ if (-not $DryRun) {
     Write-Host "   - ZAR 18,000,000.00 will be debited from Standard Bank vault" -ForegroundColor Yellow
     Write-Host "   - Escrow smart contract will be created and released" -ForegroundColor Yellow
     Write-Host "   - Settlement will be executed via INTRABANK book transfer (Standard Bank internal)" -ForegroundColor Yellow
-    Write-Host "   - ULL broadcast to all 11 systems" -ForegroundColor Yellow
+    Write-Host "   - ULL broadcast to all 15 systems" -ForegroundColor Yellow
     Write-Host "   - Vault pairings will be dissolved and reinstated" -ForegroundColor Yellow
 
     $confirmation = Read-Host "`nType 'EXECUTE' to proceed with live changes"
@@ -174,7 +174,7 @@ try {
         Write-Host "   Escrow:             CREATED AND RELEASED" -ForegroundColor Green
         Write-Host "   Transfer:           EXECUTED (INTRABANK BOOK TRANSFER, PACS.008/009 MX)" -ForegroundColor Green
         Write-Host "   Release Workflow:   COMPLETED (7 steps)" -ForegroundColor Green
-        Write-Host "   ULL Broadcast:      11 SYSTEMS SYNCHRONIZED" -ForegroundColor Green
+        Write-Host "   ULL Broadcast:      15 SYSTEMS SYNCHRONIZED" -ForegroundColor Green
         Write-Host "   T+0 Settlement:     CONFIRMED (INTRABANK - no external clearing)" -ForegroundColor Green
         Write-Host "   UETR Search (post): COMPLETED (consistency verified)" -ForegroundColor Green
         Write-Host "   Sentinel Monitor:   ALL CHECKS PASSED" -ForegroundColor Green
