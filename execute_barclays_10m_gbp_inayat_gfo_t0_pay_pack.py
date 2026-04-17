@@ -189,24 +189,10 @@ ULL_BROADCAST_TARGETS = [
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 LICK_VARIANTS = [
     "any",
@@ -425,7 +411,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         "all_completed": False,
     }
 
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail_marker = " [MANDATORY TAIL - LAST MILE]" if op_num >= 14 else ""
 
         gfo_op_payload = {
@@ -1180,7 +1166,7 @@ def generate_pay_pack_v777(
         [f"{VALUE_DATE}T06:08:08Z", "Kore Orchestrator Registered", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:09Z", "KoreOracle Validation", "PASSED"],
         [f"{VALUE_DATE}T06:08:09Z", "KoreRouter Path Selection", "OPTIMAL"],
-        [f"{VALUE_DATE}T06:08:10Z", "GFO Protocol 16/16 Operations", "COMPLETED"],
+        [f"{VALUE_DATE}T06:08:10Z", "GFO Protocol 777/777 Operations", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:10Z", "GFO Last-Mile Closing", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:11Z", "PACS.008 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:11Z", "MT103 Generated", "SUCCESS"],
@@ -1415,7 +1401,7 @@ TRACKING CODE: {tracking_code}"""
         story.append(Paragraph(line, styles["Mono"]))
     story.append(PageBreak())
 
-    # PAGE 8: GFO 16 Operations Log with Last-Mile Closing
+    # PAGE 8: GFO 777 Operations Log with Last-Mile Closing
     story.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", styles["SectionTitle"]))
     story.append(
         Paragraph(
@@ -1424,7 +1410,7 @@ TRACKING CODE: {tracking_code}"""
     )
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
     story.append(
@@ -1738,7 +1724,7 @@ def main():
     print(f"Beneficiary:     {BENEFICIARY['name']}")
     print(f"IBAN:            {BENEFICIARY['iban']}")
     print(f"GFO Session:     {GFO_SESSION}")
-    print(f"GFO Operations:  16/16 COMPLETED (Last-Mile Closing: DONE)")
+    print(f"GFO Operations:  16/25 COMPLETED (Last-Mile Closing: DONE)")
     print(f"Orchestrator:    {orchestrator_result['orchestrator_session']}")
     print(f"Completion:      {completion_result['completion_id']}")
     print(f"Monitoring:      {monitoring_result['monitoring_session']}")

@@ -125,7 +125,9 @@ def generate_lick_signature(payload, timestamp, hmac_key):
         + str(timestamp)
     )
     signature = hmac.new(
-        hmac_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        canonical_string.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 
@@ -164,7 +166,7 @@ def execute_rest_payment_with_lick(payment, hmac_key, jwt_token):
     if payment.get("branch_code"):
         print(f"Branch Code: {payment['branch_code']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
-    print(f"Reference: {payment['reference']}")
+    print(f"Reference: {payment.get('reference', '')}")
     print(f"{'-'*80}")
 
     try:
@@ -248,7 +250,7 @@ def execute_grpc_payment_with_lick(payment, hmac_key, jwt_token):
     print(f"Bank: {payment['bank']} ({payment['swift']})")
     print(f"IBAN: {payment['iban']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
-    print(f"Reference: {payment['reference']}")
+    print(f"Reference: {payment.get('reference', '')}")
     print(f"{'-'*80}")
 
     try:

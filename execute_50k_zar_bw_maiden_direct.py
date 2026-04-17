@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Direct execution for 50,000 ZAR payment to BW Maiden at FNB account 63143136273
 Uses production JWT token generation with fallback approaches when API is unavailable

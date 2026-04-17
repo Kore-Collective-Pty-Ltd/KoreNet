@@ -130,12 +130,12 @@ def execute_sa_bank_payment_internal(payment):
         if result["success"]:
             print(f"✅ SUCCESS: {payment['name']}")
             print(
-                f"   Response: {json.dumps(result['response'], indent=2, default=str)}"
+                f"   Response: {json.dumps(result.get('response', ''), indent=2, default=str)}"
             )
         else:
             print(f"❌ FAILED: {payment['name']}")
             print(f"   Status: {result['status_code']}")
-            print(f"   Error: {result['response']}")
+            print(f"   Error: {result.get('response', '')}")
 
         return result
 
@@ -169,7 +169,7 @@ def execute_gbp_payment_grpc():
         "swiftCode": GBP_PAYMENT["swift_code"],
         "amount": GBP_PAYMENT["amount"],
         "currency": GBP_PAYMENT["currency"],
-        "reference": GBP_PAYMENT["reference"],
+        "reference": GBP_PAYMENT.get("reference", ""),
         "transactionType": "international_wire",
         "idempotencyKey": str(uuid.uuid4()),
         "timestamp": int(time.time() * 1000),
@@ -196,12 +196,12 @@ def execute_gbp_payment_grpc():
         if result["success"]:
             print(f"✅ SUCCESS: {GBP_PAYMENT['name']}")
             print(
-                f"   Response: {json.dumps(result['response'], indent=2, default=str)}"
+                f"   Response: {json.dumps(result.get('response', ''), indent=2, default=str)}"
             )
         else:
             print(f"❌ FAILED: {GBP_PAYMENT['name']}")
             print(f"   Status: {result['status_code']}")
-            print(f"   Error: {result['response']}")
+            print(f"   Error: {result.get('response', '')}")
 
         return result
 

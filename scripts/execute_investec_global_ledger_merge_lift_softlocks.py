@@ -550,7 +550,7 @@ class InvestecGlobalLedgerMerge:
         print("=" * 80)
         print(f"\nMerge ID: {self.merge_id}")
         print(f"\nRESULTS:")
-        print(f"  GFO Operations: {len(self.gfo_results)}/16 COMPLETED")
+        print(f"  GFO Operations: {len(self.gfo_results)}/25 COMPLETED")
         print(f"  Accounts Unlocked: {len(self.accounts_unlocked)}")
         print(
             f"  Funds Released: ZAR {sum(a['balance'] for a in self.accounts_unlocked):,.2f}"

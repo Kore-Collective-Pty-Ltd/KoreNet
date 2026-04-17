@@ -135,7 +135,7 @@ def main():
         for r in successful:
             trn = r.get("response", {}).get("trn", "N/A")
             print(
-                f"  Payment {r['payment_num']}: UETR={r['uetr']}, KoreID={r['kore_id']}, TRN={trn}"
+                f"  Payment {r['payment_num']}: UETR={r.get('uetr', '')}, KoreID={r['kore_id']}, TRN={trn}"
             )
         print()
 

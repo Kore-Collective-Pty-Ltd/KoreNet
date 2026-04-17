@@ -33,7 +33,11 @@ REPORT_PATH = os.getenv(
 FLASHLOAN_INITIATE_PATH = os.getenv("FLASHLOAN_INITIATE_PATH")
 FLASHLOAN_SETTLE_PATH = os.getenv("FLASHLOAN_SETTLE_PATH")
 FLASHLOAN_HOST_HEADER = os.getenv("FLASHLOAN_HOST_HEADER")
-SKIP_TLS_VERIFY = os.getenv("SKIP_TLS_VERIFY", "false").lower() in ("1", "true", "yes")
+SKIP_TLS_VERIFY = (os.getenv("SKIP_TLS_VERIFY", "false") or "").lower() in (
+    "1",
+    "true",
+    "yes",
+)
 VERIFY_SSL = not SKIP_TLS_VERIFY
 
 
@@ -310,8 +314,8 @@ def main():
             print("Flash loan initiation failed")
             sys.exit(1)
         loan_id = (
-            step1["response"].get("loanId")
-            if isinstance(step1["response"], dict)
+            step1.get("response", "").get("loanId")
+            if isinstance(step1.get("response", ""), dict)
             else None
         )
 
@@ -341,10 +345,10 @@ def main():
             print("OVEX withdrawal failed")
             sys.exit(1)
         withdraw_txid = None
-        if isinstance(step3["response"], dict):
-            withdraw_txid = step3["response"].get("txid") or step3["response"].get(
-                "transactionId"
-            )
+        if isinstance(step3.get("response", ""), dict):
+            withdraw_txid = step3.get("response", "").get("txid") or step3.get(
+                "response", ""
+            ).get("transactionId")
         report["withdraw_txid"] = withdraw_txid
         if withdraw_txid:
             report["withdraw_explorer"] = f"https://mempool.space/tx/{withdraw_txid}"

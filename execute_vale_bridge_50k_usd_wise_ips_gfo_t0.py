@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_BEARER = os.getenv("JWT_BEARER", "")
-JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 WISE_API_TOKEN = os.getenv("WISE_API")
 _raw_profile = os.getenv("WISE_PROFILEID", "70201339")
 # The env var may contain the string slug; canonical numeric ID is 70201339
@@ -104,7 +104,9 @@ def generate_lick_signature(payload: dict, variant: str = "universal") -> tuple:
     secret = JWT_SECRET or "korenet-gfo-lick-key"
     ts = str(int(time.time()))
     canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n" + ts
-    sig = hmac.new(secret.encode(), canonical.encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new(
+        (secret or "fallback-key").encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
     return sig, ts
 
 

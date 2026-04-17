@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Priority FNB-20B-DRAWDOWN Release Operations with Comprehensive Documentation Pack
 Implements full workflow: release â†’ dissolve pairing â†’ re-add pairing â†’ sync with master vault â†’ broadcast
@@ -6,13 +6,13 @@ Generates complete documentation pack for all operations as standard
 """
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -650,7 +650,10 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["Account:", actual_operation_data["account"]],
         ["Vault ID:", actual_operation_data["vault_id"]],
         ["Status:", actual_operation_data["status"]],
-        ["Timestamp:", datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
+        [
+            "Timestamp:",
+            datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        ],
     ]
 
     release_table = Table(release_note_data, colWidths=[2 * inch, 4 * inch])

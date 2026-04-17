@@ -253,7 +253,7 @@ class AfricanUKComprehensiveSettlements:
     def execute_settlement(self, payment):
         payment_name = (
             payment.get("name")
-            or f"{payment['jurisdiction']}_{payment['transaction_id'][:20]}"
+            or f"{payment['jurisdiction']}_{payment.get('transaction_id', '')[:20]}"
         )
         logger.info(f"🔄 Processing {payment_name}...")
         logger.info(f"   Jurisdiction: {payment.get('jurisdiction')}")
@@ -337,7 +337,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -360,7 +370,7 @@ def submit_to_production_rail(self, payload):
             manual = self.define_manual_payments()
 
             all_payments = {
-                p["transaction_id"]: p for p in manual + discovered
+                p.get("transaction_id", ""): p for p in manual + discovered
             }.values()
             payments = list(all_payments)
         else:

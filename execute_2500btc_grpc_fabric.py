@@ -1,15 +1,18 @@
+import requests
+
 #!/usr/bin/env python3
 """
 2500 BTC Transfer via Fabric gRPC
 Production execution using KoreNet Fabric microservice
 """
-import grpc
-import json
-import sys
-import hmac
 import hashlib
-from datetime import datetime, timezone
+import hmac
+import json
 import secrets
+import sys
+from datetime import datetime, timezone
+
+import grpc
 
 # Fabric gRPC endpoint (internal cluster service)
 FABRIC_GRPC_URL = "korenet-microsoftfabric-integration.korenet.svc:50051"
