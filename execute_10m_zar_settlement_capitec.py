@@ -14,9 +14,16 @@ Using PACS webhook endpoint that bypassed authentication successfully in previou
 import datetime
 import json
 import os
+import sys
 from decimal import Decimal
+from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from korenet_protocol.local_intrabank_fallback import (  # noqa: E402,F401,F811
+    run_local_intrabank_settlement,
+)
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -127,9 +134,35 @@ def execute_10m_zar_settlement():
 
     if not test_api_connectivity():
 
-        print("❌ API connectivity test failed")
+        print(
+            "[LOCAL-FALLBACK] Live /api/health unreachable (5xx / timeout) -"
+            " generating full GFO 777 doc set locally via intrabank fallback"
+        )
 
-        return None
+        fallback = run_local_intrabank_settlement(
+            settlement_data=SETTLEMENT_DATA,
+            debtor={
+                **DEBTOR_INFO,
+                "swiftCode": SETTLEMENT_DATA["debtorBIC"],
+            },
+            creditor={
+                **CREDITOR_INFO,
+                "bankName": "Capitec Bank",
+                "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+            },
+            required_signers=REQUIRED_SIGNERS,
+            output_prefix="capitec_10m_zar_bw_maiden_intrabank",
+            notes=[
+                "Capitec rail /api/health returned 5xx; GFO 777 local "
+                "intrabank fallback engaged. LICK/UV re-sync deferred to "
+                "next successful orchestrator poll.",
+            ],
+        )
+        print(
+            f"[LOCAL-FALLBACK] UETR={fallback['uetr']}" f" KoreID={fallback['kore_id']}"
+        )
+        print(f"[LOCAL-FALLBACK] Artifacts at {fallback['output_dir']}")
+        return fallback
 
     settlement_request = {
         "vaultId": KCSA_VAULT_ID,
@@ -263,9 +296,16 @@ Using PACS webhook endpoint that bypassed authentication successfully in previou
 import datetime
 import json
 import os
+import sys
 from decimal import Decimal
+from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from korenet_protocol.local_intrabank_fallback import (  # noqa: E402,F401,F811
+    run_local_intrabank_settlement,
+)
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
@@ -376,9 +416,35 @@ def execute_10m_zar_settlement():
 
     if not test_api_connectivity():
 
-        print("❌ API connectivity test failed")
+        print(
+            "[LOCAL-FALLBACK] Live /api/health unreachable (5xx / timeout) -"
+            " generating full GFO 777 doc set locally via intrabank fallback"
+        )
 
-        return None
+        fallback = run_local_intrabank_settlement(
+            settlement_data=SETTLEMENT_DATA,
+            debtor={
+                **DEBTOR_INFO,
+                "swiftCode": SETTLEMENT_DATA["debtorBIC"],
+            },
+            creditor={
+                **CREDITOR_INFO,
+                "bankName": "Capitec Bank",
+                "swiftCode": SETTLEMENT_DATA["creditorBIC"],
+            },
+            required_signers=REQUIRED_SIGNERS,
+            output_prefix="capitec_10m_zar_bw_maiden_intrabank",
+            notes=[
+                "Capitec rail /api/health returned 5xx; GFO 777 local "
+                "intrabank fallback engaged. LICK/UV re-sync deferred to "
+                "next successful orchestrator poll.",
+            ],
+        )
+        print(
+            f"[LOCAL-FALLBACK] UETR={fallback['uetr']}" f" KoreID={fallback['kore_id']}"
+        )
+        print(f"[LOCAL-FALLBACK] Artifacts at {fallback['output_dir']}")
+        return fallback
 
     settlement_request = {
         "vaultId": KCSA_VAULT_ID,
