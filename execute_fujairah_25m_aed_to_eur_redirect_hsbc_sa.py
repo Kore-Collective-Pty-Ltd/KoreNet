@@ -105,7 +105,7 @@ HSBC_JERSEY_DESTINATION_CONFIG = {
 class FujairahAEDtoEURRedirectWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        self.jwt_token = os.getenv("JWT_BEARER")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
         self.lick_key = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )

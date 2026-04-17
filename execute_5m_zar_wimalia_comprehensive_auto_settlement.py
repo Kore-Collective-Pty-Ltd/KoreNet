@@ -79,7 +79,7 @@ class Wimalia5MAutoSettlementWorkflow:
     def setup_authentication(self) -> bool:
         """Setup production authentication using JWT_BEARER"""
         try:
-            jwt_bearer = os.getenv("JWT_BEARER")
+            jwt_bearer = os.getenv("JWT_BEARER", "")
             if jwt_bearer:
                 self.auth_headers = {
                     "Authorization": f"Bearer {jwt_bearer}",
@@ -107,7 +107,7 @@ class Wimalia5MAutoSettlementWorkflow:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"

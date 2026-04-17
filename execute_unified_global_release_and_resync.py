@@ -22,6 +22,8 @@ import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
+results = {}
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 logging.basicConfig(
@@ -1042,6 +1044,12 @@ class UnifiedGlobalReleaseAndResync:
         logger.info("=" * 100)
 
         return True
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def get_headers(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():

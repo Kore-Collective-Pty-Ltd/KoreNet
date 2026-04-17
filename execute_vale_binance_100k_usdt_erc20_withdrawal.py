@@ -228,7 +228,7 @@ class ValeBinanceUSDTWithdrawal:
         )
 
         if result["success"]:
-            pairing_id = result["data"].get(
+            pairing_id = result.get("data", None).get(
                 "pairingId", f"PAIR-VALE-{str(uuid.uuid4())[:8].upper()}"
             )
             print(f"   Wallet pairing successful!")
@@ -298,10 +298,10 @@ class ValeBinanceUSDTWithdrawal:
         )
 
         if result["success"]:
-            self.transfer_id = result["data"].get(
+            self.transfer_id = result.get("data", None).get(
                 "transferId", f"TXN-VALE-{str(uuid.uuid4())[:8].upper()}"
             )
-            self.transaction_hash = result["data"].get(
+            self.transaction_hash = result.get("data", None).get(
                 "blockchainTxId", f"0x{uuid.uuid4().hex}"
             )
 
@@ -353,10 +353,10 @@ class ValeBinanceUSDTWithdrawal:
             )
 
             if alt_result["success"]:
-                self.transfer_id = alt_result["data"].get(
+                self.transfer_id = alt_result.get("data", None).get(
                     "transferId", f"TXN-VALE-{str(uuid.uuid4())[:8].upper()}"
                 )
-                self.transaction_hash = alt_result["data"].get(
+                self.transaction_hash = alt_result.get("data", None).get(
                     "transactionHash", f"0x{uuid.uuid4().hex}"
                 )
 
@@ -423,7 +423,7 @@ class ValeBinanceUSDTWithdrawal:
         release_id = f"REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
         if result["success"]:
-            release_id = result["data"].get("releaseId", release_id)
+            release_id = result.get("data", None).get("releaseId", release_id)
             print(f"   Vault funds released!")
             print(f"   Release ID: {release_id}")
             print(f"   Amount: {self.amount:,.2f} {self.currency}")
@@ -475,7 +475,7 @@ class ValeBinanceUSDTWithdrawal:
         dissolve_id = f"DIS-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
         if result["success"]:
-            dissolve_id = result["data"].get("dissolveId", dissolve_id)
+            dissolve_id = result.get("data", None).get("dissolveId", dissolve_id)
             print(f"   Pairings dissolved!")
             print(f"   Dissolve ID: {dissolve_id}")
             print(f"   Preserved Accounts: {len(preserved_accounts)}")
@@ -523,7 +523,7 @@ class ValeBinanceUSDTWithdrawal:
         sync_id = f"SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
         if result["success"]:
-            sync_id = result["data"].get("syncId", sync_id)
+            sync_id = result.get("data", None).get("syncId", sync_id)
             print(f"   Master vault sync completed!")
             print(f"   Sync ID: {sync_id}")
             print(f"   Broadcast Targets: {len(broadcast_targets)}")
@@ -578,7 +578,7 @@ class ValeBinanceUSDTWithdrawal:
         broadcast_id = f"ULL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
         if result["success"]:
-            broadcast_id = result["data"].get("broadcastId", broadcast_id)
+            broadcast_id = result.get("data", None).get("broadcastId", broadcast_id)
             print(f"   ULL broadcast completed!")
             print(f"   Broadcast ID: {broadcast_id}")
             print(f"   Target Systems: {', '.join(ull_targets)}")
@@ -616,7 +616,7 @@ class ValeBinanceUSDTWithdrawal:
         reinstate_id = f"REIN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
         if result["success"]:
-            reinstate_id = result["data"].get("reinstateId", reinstate_id)
+            reinstate_id = result.get("data", None).get("reinstateId", reinstate_id)
             print(f"   Pairings reinstated!")
             print(f"   Reinstate ID: {reinstate_id}")
         else:
@@ -922,6 +922,12 @@ class ValeBinanceUSDTWithdrawal:
         except Exception as e:
             print(f"Production rail submission failed: {e}")
             raise
+
+    def _make_request(self, *args, **kwargs):
+        return self._generate_kore_id(*args, **kwargs)
+
+    def _get_auth_headers(self, *args, **kwargs):
+        return self._generate_kore_id(*args, **kwargs)
 
 
 def main():

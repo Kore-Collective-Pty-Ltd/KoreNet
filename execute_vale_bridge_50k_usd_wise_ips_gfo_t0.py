@@ -36,6 +36,8 @@ from typing import Any, Dict, List
 
 import requests
 
+results = {}
+
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
@@ -53,7 +55,7 @@ logger = logging.getLogger(__name__)
 # Configuration
 # ---------------------------------------------------------------------------
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 JWT_SECRET = os.getenv("JWT_SECRET")
 WISE_API_TOKEN = os.getenv("WISE_API")
 _raw_profile = os.getenv("WISE_PROFILEID", "70201339")
@@ -1238,7 +1240,7 @@ def execute_vale_bridge_50k_usd_wise_ips_gfo() -> Dict[str, Any]:
 
     # ── PHASE 9: Wise API — Fund Transfer ──────────────────────────────
     logger.info("\n[PHASE 9] Wise API — Funding Transfer from Balance...")
-    funding = wise.fund_transfer(transfer["transfer_id"])
+    funding = wise.fund_transfer(transfer.get("transfer_id", None))
 
     # ── PHASE 10: Release Escrow ───────────────────────────────────────
     logger.info("\n[PHASE 10] Releasing Escrow...")

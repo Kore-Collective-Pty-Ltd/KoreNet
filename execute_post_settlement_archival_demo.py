@@ -72,7 +72,7 @@ class PostSettlementArchivalWorkflowDemo:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -111,7 +111,7 @@ class PostSettlementArchivalWorkflowDemo:
         logger.info(f"📡 Endpoint: {endpoint}")
         logger.info(f"📦 Payload size: {len(json.dumps(payload))} bytes")
 
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError("JWT_BEARER environment variable is required")
         lick_key = os.getenv("JWT_SECRET", "")
@@ -719,6 +719,9 @@ class PostSettlementArchivalWorkflowDemo:
         logger.info("=" * 80)
 
         return workflow_results
+
+    def execute_api_call(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
 
 
 def main():

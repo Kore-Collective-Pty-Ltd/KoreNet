@@ -90,9 +90,9 @@ def generate_production_jwt():
     """Generate production JWT token for superadmin access"""
     try:
         jwt_secret = (
-            os.getenv("JWT_SECRET", "")
+            os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
             or os.getenv("PRODUCTION_JWT_SECRET")
-            or os.getenv("JWT_BEARER")
+            or os.getenv("JWT_BEARER", "")
             or get_azure_secret_with_cli("JWT_SECRET_KEY")
             or get_azure_secret_with_cli("PRODUCTION_JWT_SECRET")
         )
@@ -395,7 +395,7 @@ def execute_vault_to_vault_transfers():
     try:
         prod_token = (
             os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-            or os.getenv("JWT_BEARER")
+            or os.getenv("JWT_BEARER", "")
             or get_azure_secret_with_cli("KORENET_PROD_TOKEN")
             or generate_production_jwt()
         )

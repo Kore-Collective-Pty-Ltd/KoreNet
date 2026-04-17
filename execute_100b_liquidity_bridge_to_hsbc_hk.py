@@ -5,9 +5,12 @@ Then release the 3 payments using receiver bank release codes
 """
 
 import json
-import requests
 import os
 from datetime import datetime
+
+import requests
+
+results = {}
 
 
 def execute_100b_liquidity_bridge_transfer():
@@ -16,7 +19,7 @@ def execute_100b_liquidity_bridge_transfer():
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-    jwt_token = os.getenv("JWT_BEARER")
+    jwt_token = os.getenv("JWT_BEARER", "")
 
     headers = {
         "Authorization": f"Bearer {jwt_token}",

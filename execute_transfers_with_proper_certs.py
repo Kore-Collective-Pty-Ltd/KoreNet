@@ -77,7 +77,7 @@ def execute_transfer_with_mtls(transfer_name, transfer_data):
         "amount": transfer_data["amount"],
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "uetr": transfer_data["uetr"],
         "settlementMode": "T+0",
         "escrowEnabled": True,
@@ -193,7 +193,9 @@ def main():
     # Execute all transfers
     results = []
     for transfer in transfers:
-        success = execute_transfer_with_mtls(transfer["name"], transfer["data"])
+        success = execute_transfer_with_mtls(
+            transfer["name"], transfer.get("data", None)
+        )
         results.append((transfer["name"], success))
         time.sleep(2)  # Brief pause between transfers
 

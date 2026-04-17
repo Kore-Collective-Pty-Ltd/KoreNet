@@ -509,7 +509,7 @@ def build_deep_ledger_trace(
             "beneficiaryName": payment["beneficiary_name"],
             "beneficiaryIban": payment["iban"],
             "beneficiarySwiftBic": payment["swift_bic"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "batchReference": BATCH_REFERENCE,
         },
         "sourceAccount": {
@@ -995,7 +995,7 @@ def execute_all_payments():
             "beneficiarySwiftBic": payment["swift_bic"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "batchReference": BATCH_REFERENCE,
             "transferId": transfer_id,
             "koreId": kore_id,

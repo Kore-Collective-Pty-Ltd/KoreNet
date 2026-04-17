@@ -14,6 +14,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict
 
+results = {}
+
 ESCROW_CONFIG = {
     "amount": 2000000000.00,
     "currency": "USD",

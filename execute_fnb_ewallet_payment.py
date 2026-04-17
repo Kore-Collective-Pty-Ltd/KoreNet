@@ -20,6 +20,8 @@ from typing import Any, Dict
 
 import requests
 
+results = {}
+
 # Configuration - Production API
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv(

@@ -21,7 +21,7 @@ def execute_emergency_transfers_nostro_endpoint():
     print("Method: Nostro transfer endpoint with simplified authentication")
     print("=" * 70)
 
-    jwt_bearer = os.getenv("JWT_BEARER")
+    jwt_bearer = os.getenv("JWT_BEARER", "")
     jwt_secret = os.getenv("JWT_SECRET", "")
     korenet_prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 

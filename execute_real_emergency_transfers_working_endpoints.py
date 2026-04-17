@@ -64,7 +64,7 @@ def get_production_token():
     try:
         print("🔍 Getting production token from environment...")
 
-        jwt_bearer = os.getenv("JWT_BEARER")
+        jwt_bearer = os.getenv("JWT_BEARER", "")
         if jwt_bearer:
             print("✅ Found JWT_BEARER token")
             return jwt_bearer
@@ -444,7 +444,7 @@ def main():
 
         for method, data in results.items():
             if data.get("success") and data.get("result"):
-                result_data = data["result"]
+                result_data = data.get("result", None)
                 amount = result_data.get("amount", 0)
                 status = result_data.get("status", "null")
                 real_exec = result_data.get("real_execution", False)

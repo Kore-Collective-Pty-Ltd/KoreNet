@@ -26,7 +26,7 @@ LICK_HMAC_KEY_B64 = os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 )
 LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 
 SARAH_PAYMENTS = [
@@ -200,7 +200,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
                     response_data = response.json()
                     print(f"Response data: {json.dumps(response_data, indent=2)[:500]}")
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response_data,
@@ -209,7 +209,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
                     }
                 except:
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response.text,
@@ -224,7 +224,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
             continue
 
     return {
-        "payment_id": payment["payment_id"],
+        "payment_id": payment.get("payment_id", None),
         "status": "FAILED",
         "reason": "All Bitcoin endpoints failed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -284,7 +284,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
                 try:
                     response_data = response.json()
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response_data,
@@ -293,7 +293,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
                     }
                 except:
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response.text,
@@ -308,7 +308,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
             continue
 
     return {
-        "payment_id": payment["payment_id"],
+        "payment_id": payment.get("payment_id", None),
         "status": "FAILED",
         "reason": "All Wise endpoints failed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -374,7 +374,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
                 try:
                     response_data = response.json()
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response_data,
@@ -383,7 +383,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
                     }
                 except:
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response.text,
@@ -398,7 +398,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
             continue
 
     return {
-        "payment_id": payment["payment_id"],
+        "payment_id": payment.get("payment_id", None),
         "status": "FAILED",
         "reason": "All Treasury endpoints failed",
         "timestamp": datetime.now(timezone.utc).isoformat(),

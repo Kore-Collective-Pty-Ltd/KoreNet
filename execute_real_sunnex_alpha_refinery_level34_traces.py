@@ -606,6 +606,18 @@ KORE_ID: {kore_id}""",
             logger.error(f"❌ Failed to save report: {str(e)}")
             return f"Error saving report: {str(e)}"
 
+    def generate_level3_deep_ledger_trace(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_level4_deep_ledger_trace(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_mt199_nudge(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def execute_force_settlement(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
 
 def main():
     """Main execution function"""

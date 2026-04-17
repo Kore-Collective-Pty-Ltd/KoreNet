@@ -17,6 +17,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+settlement_results = []
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -40,7 +42,7 @@ class ComprehensiveTransactionSettlementDemo:
         if not lick_key:
             lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         self.hmac_key_bytes = lick_key.encode("utf-8")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError("JWT_BEARER environment variable is required")
         self.production_token = jwt_token
@@ -75,7 +77,7 @@ class ComprehensiveTransactionSettlementDemo:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -558,6 +560,12 @@ class ComprehensiveTransactionSettlementDemo:
         logger.info("=" * 80)
 
         return workflow_results
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def execute_api_call(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():

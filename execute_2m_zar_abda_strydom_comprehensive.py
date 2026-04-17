@@ -4,13 +4,14 @@ Execute 2M ZAR Payment for Abda L Strydom with Force Credit and Comprehensive Do
 Includes MT199 nudge, PACS008, all trace levels, and consolidated PDF generation
 """
 
-import requests
 import json
+import logging
+import os
 import time
 import uuid
-import os
-import logging
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -252,7 +253,7 @@ def generate_all_traces(payment_data, nudge_data):
                 sys.executable,
                 "generate_advanced_traces.py",
                 "--reference",
-                trace_data["reference"],
+                trace_data.get("reference", None),
                 "--amount",
                 "2000000.00",
                 "--currency",
@@ -286,7 +287,7 @@ def generate_all_traces(payment_data, nudge_data):
                 sys.executable,
                 "generate_advanced_traces.py",
                 "--reference",
-                trace_data["reference"],
+                trace_data.get("reference", None),
                 "--amount",
                 "2000000.00",
                 "--currency",
@@ -339,11 +340,11 @@ def generate_comprehensive_documentation(payment_data, nudge_data, trace_data):
         "mt199Details": {
             "nudgeId": nudge_data["nudge_id"],
             "messageType": "MT199",
-            "status": nudge_data["result"].get("status", "EXECUTED"),
+            "status": nudge_data.get("result", None).get("status", "EXECUTED"),
         },
         "forceCreditDetails": {
             "executionRef": payment_data["execution_ref"],
-            "status": payment_data["result"].get("settlementMode", "T+0"),
+            "status": payment_data.get("result", None).get("settlementMode", "T+0"),
         },
         "traceAnalysis": {
             "hummingbirdTrace": {

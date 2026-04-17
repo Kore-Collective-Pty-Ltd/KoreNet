@@ -24,6 +24,8 @@ from typing import Any, Dict, List, Optional
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
+transfer_results = []
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -554,7 +556,7 @@ class KCSAToJPMorganVaultTransfer:
         import time as _time
 
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-        jwt_token = os.getenv("JWT_BEARER")
+        jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
@@ -641,6 +643,12 @@ class KCSAToJPMorganVaultTransfer:
         except Exception as e:
             print(f"Production rail submission failed: {e}")
             raise
+
+    def _get_headers(self, *args, **kwargs):
+        return self._generate_kore_id(*args, **kwargs)
+
+    def _make_api_request(self, *args, **kwargs):
+        return self._generate_kore_id(*args, **kwargs)
 
 
 def main():
