@@ -1036,9 +1036,9 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
     validate_resp = api_call_safe("POST", "/api/treasury/transfer/validate", treasury_request)
     print(f"    Validation: {validate_resp.get('status', json.dumps(validate_resp)[:100])}")
 
-    # S1-S10: Execute via orchestrator
-    print("\n  [S1-S10] Executing via TreasuryTransferOrchestrator...")
-    exec_resp = api_call_safe("POST", "/api/treasury/transfer/execute", treasury_request)
+    # S1-S10: Execute via orchestrator (atomic settlement)
+    print("\n  [S1-S10] Executing via TreasuryTransferOrchestrator (atomic settlement)...")
+    exec_resp = api_call_safe("POST", "/api/treasury/transfer/orchestrator/execute", treasury_request)
     print(f"    Execution: {json.dumps(exec_resp, indent=2)[:500]}")
 
     receipt = {
@@ -1047,7 +1047,8 @@ def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
             and exec_resp.get("status_code") is None
             and "error" not in exec_resp
             and (
-                exec_resp.get("TransferId") is not None
+                exec_resp.get("executed") is True
+                or exec_resp.get("TransferId") is not None
                 or exec_resp.get("transferId") is not None
                 or exec_resp.get("Status") is not None
             )
@@ -1105,7 +1106,7 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
     print(f"  Source: {SOURCE_ACCOUNT['holder']} ({SOURCE_BANK['swift']})")
     print(f"  Beneficiary: {BENEFICIARY['name']} ({BENEFICIARY['account']})")
     print(f"  Amount: {TRANSFER['formatted']}")
-    resp = api_call_safe("POST", "/api/transfer/treasury-journal", journal_payload)
+    resp = api_call_safe("POST", "/api/treasury/transfer/orchestrator/execute", journal_payload)
     print(f"  Journal Response: {resp.get('status', 'API_CALLED')}")
     return {
         "journal_executed": True, "koreId": KORE_ID, "uetr": UETR,
