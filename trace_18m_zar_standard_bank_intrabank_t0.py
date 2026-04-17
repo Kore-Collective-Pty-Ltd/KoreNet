@@ -3,9 +3,9 @@
 Payment Tracer: 18M ZAR Standard Bank Intrabank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TFR-STDBANK-INTRA-20260416_113144-5F6CD5F2
-UETR: 0cd567fa84804c12bae4cb178c3abc7d
-KoreID: KORE-TXN-16042601/F192AA06-87B6
+Transaction: TFR-STDBANK-INTRA-20260417_010648-1BEFB936
+UETR: 3723cede60a34109a104f70fdbad24c3
+KoreID: KORE-TXN-17042601/E3CF9562-D0A5
 Rail: INTRABANK (Standard Bank Internal)
 """
 
