@@ -1,0 +1,2391 @@
+{
+  "session_id": "BOUNCE-LINGLAN-20260418022447-CC0BA431",
+  "batch_id": "BOUNCE-BATCH-20260418-3A28E305",
+  "gfo_session": "GFO-20260418022447-CDB27F37",
+  "quantum_session": "QHS-20260418022447-4AC770C7",
+  "contract_reference": "HK.HSBC-TT-260413",
+  "contract_signatory": "Marjorie Bingham",
+  "bounce_reason_code": "AC06",
+  "bounce_reason_narrative": "HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.",
+  "bouncing_beneficiary": {
+    "accountName": "LINGLAN GROUP LIMITED",
+    "accountNumber": "124410986388",
+    "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+    "swiftCode": "HSBCHKHHHKH",
+    "country": "HK",
+    "countryName": "HONG KONG",
+    "city": "HONG KONG",
+    "address": "1 Queen's Road Central, Hong Kong"
+  },
+  "return_account": {
+    "accountName": "KORE COLLECTIVE PTY LTD",
+    "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+    "accountNumber": "50023258486",
+    "bankName": "INVESTEC BANK LIMITED",
+    "swiftCode": "IVESZAJJ",
+    "swiftCodeFull": "IVESZAJJXXX",
+    "branchCode": "580105",
+    "country": "ZA",
+    "countryName": "SOUTH AFRICA",
+    "city": "JOHANNESBURG",
+    "correspondentBank": "CITI BANK",
+    "correspondentSwift": "CITIUS33",
+    "entityName": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "currency": "EUR",
+    "previousNostro": "INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181 (USD)"
+  },
+  "return_currency": "EUR",
+  "fx_usd_to_return_ccy": {
+    "rate": 0.84767,
+    "source": "ECB_REFERENCE_FRANKFURTER",
+    "published_date": "2026-04-17",
+    "captured_at": "2026-04-18T02:24:47.788344+00:00",
+    "pair": "USD/EUR"
+  },
+  "total_amount_usd": 34999929997.0,
+  "total_returned_in_return_currency": 29668390660.55,
+  "leg_count": 4,
+  "gfo_777_operation_count_per_leg": 777,
+  "started": "2026-04-18T02:24:48.025385+00:00",
+  "ended": "2026-04-18T02:24:48.382779+00:00",
+  "legs": [
+    {
+      "payment_number": 1,
+      "amount": 12715050000.0,
+      "currency": "EUR",
+      "kore_id": "KORE-TXN-20251120-E52C6823",
+      "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+      "original_reference": "REDIRECT-20251120_194351-0001",
+      "escrow_id": "ESC-E2E-20251120_194351-f1add4b5",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "KORE COLLECTIVE PTY LTD",
+        "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+        "accountNumber": "50023258486",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07",
+        "currency": "EUR",
+        "previousNostro": "INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181 (USD)"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-E52C6823-20260418022447",
+          "return_uetr": "02785211-e82d-4ba8-832d-bfe59ad71902",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-E52C6823-20260418022447</MsgId>\n      <CreDtTm>2026-04-18T02:24:47.787670+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"EUR\">12715050000.00</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-E52C6823-20260418022447</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0001</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-E52C6823</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-E52C6823</OrgnlEndToEndId>\n      <OrgnlUETR>9b600e87-8673-400f-9564-bbbd1fe7a20d</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"EUR\">12715050000.00</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"EUR\">12715050000.00</RtrdInstdAmt>\n      <ChrgBr>SHAR</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>KORE COLLECTIVE PTY LTD</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>50023258486</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 12715050000.0,
+          "currency": "EUR",
+          "original_uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+          "original_kore_id": "KORE-TXN-20251120-E52C6823"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-E52C6823-20260418022447",
+          "return_uetr": "830fe158-59e9-4c46-a479-eb0121926e61",
+          "block3": {
+            "tag121": "830fe158-59e9-4c46-a479-eb0121926e61",
+            "tag108": "RETN-E52C6823-20260418022447"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-E52C6823-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field23B": "CRED",
+            "field32A": "260418EUR12715050000,00",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/50023258486\nKORE COLLECTIVE PTY LTD\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-E52C6823\nORIGUETR 9b600e87-8673-400f-9564-bbbd1fe7a20d\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/9b600e87-8673-400f-9564-bbbd1fe7a20d\n/ORIGKORE/KORE-TXN-20251120-E52C6823"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-E52C6823-20260418022447",
+          "mt202_uetr": "4bab191d-c540-4ae9-926f-0e946f64d0a5",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-E52C6823-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field32A": "260418EUR12715050000,00",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/9b600e87-8673-400f-9564-bbbd1fe7a20d"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-E52C6823-20260418022447",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-E52C6823-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field25": "50023258486",
+            "field32A": "260418EUR12715050000,00",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/9b600e87-8673-400f-9564-bbbd1fe7a20d/ORIGKORE/KORE-TXN-20251120-E52C6823"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-E52C6823-20260418022447",
+          "mt199_uetr": "424348f7-9c6c-496b-8662-8116f8839834",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-E52C6823-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field79": "ATTN: INVESTEC BANK / KORE COLLECTIVE PTY LTD (INVESTEC-NOSTRO-EUR-39.5T)\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 1 OF 4\nAMOUNT: EUR 12,715,050,000.00\nORIGINAL TXN REF: REDIRECT-20251120_194351-0001\nORIGINAL UETR: 9b600e87-8673-400f-9564-bbbd1fe7a20d\nORIGINAL KOREID: KORE-TXN-20251120-E52C6823\nESCROW: ESC-E2E-20251120_194351-f1add4b5\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: KORE COLLECTIVE PTY LTD\nACCOUNT: 50023258486\nVAULT: INVESTEC-NOSTRO-EUR-39.5T\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418022447-CDB27F37\nQUANTUM HANDSHAKE: QHS-20260418022447-4AC770C7\nBATCH: BOUNCE-BATCH-20260418-3A28E305\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "fx_convert": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "fx_convert",
+            "path": "/api/v1/fx/convert",
+            "requestId": "b0bfba5b-4b6d-4c9b-9ee8-7be06b6c7a92",
+            "receivedAt": "2026-04-18T02:24:48.0662425+00:00",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "reference": null,
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "sourceAmount": 15000000000.0,
+            "rate": 0.84767,
+            "convertedAmount": 12715050000.0,
+            "rateSource": "ECB_REFERENCE_FRANKFURTER",
+            "http_ok": true
+          }
+        },
+        "swift_pacs004": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_pacs004",
+            "path": "/api/v1/swift/pacs004/dispatch",
+            "requestId": "96d6f6a3-fe9a-47d3-b352-913149ca35d4",
+            "receivedAt": "2026-04-18T02:24:48.0963373+00:00",
+            "uetr": "02785211-e82d-4ba8-832d-bfe59ad71902",
+            "koreId": null,
+            "reference": null,
+            "http_ok": true,
+            "messageType": "pacs.004.001.09"
+          }
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt103_retn",
+            "path": "/api/v1/swift/mt103/dispatch",
+            "requestId": "14fc4d09-0eb3-46a7-80d9-6fbcf3fdbf89",
+            "receivedAt": "2026-04-18T02:24:48.1065110+00:00",
+            "uetr": "830fe158-59e9-4c46-a479-eb0121926e61",
+            "koreId": null,
+            "reference": "RETN-E52C6823-20260418022447",
+            "http_ok": true,
+            "messageType": "MT103",
+            "variant": "RETN"
+          }
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt202_retn",
+            "path": "/api/v1/swift/mt202/dispatch",
+            "requestId": "d824fb46-8572-4314-9d8c-469a1fdc8cb3",
+            "receivedAt": "2026-04-18T02:24:48.1095852+00:00",
+            "uetr": "4bab191d-c540-4ae9-926f-0e946f64d0a5",
+            "koreId": null,
+            "reference": "RETN202-E52C6823-20260418022447",
+            "http_ok": true,
+            "messageType": "MT202",
+            "variant": "COV_RETN"
+          }
+        },
+        "swift_mt910": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt910",
+            "path": "/api/v1/swift/mt910/dispatch",
+            "requestId": "7fdb6084-5a6c-431b-a120-637e820455a4",
+            "receivedAt": "2026-04-18T02:24:48.1126027+00:00",
+            "uetr": null,
+            "koreId": null,
+            "reference": "CR-E52C6823-20260418022447",
+            "http_ok": true,
+            "messageType": "MT910"
+          }
+        },
+        "swift_mt199": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt199",
+            "path": "/api/v1/swift/mt199/dispatch",
+            "requestId": "7a2e0d1a-5603-4976-b96a-42f482752645",
+            "receivedAt": "2026-04-18T02:24:48.1157796+00:00",
+            "uetr": "424348f7-9c6c-496b-8662-8116f8839834",
+            "koreId": null,
+            "reference": "MT199-BOUNCE-E52C6823-20260418022447",
+            "http_ok": true,
+            "messageType": "MT199"
+          }
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "hsbc_hk_connector",
+            "path": "/api/v1/bank-connector/hsbc-hk/return",
+            "requestId": "667be274-122f-4fbe-85a2-2854bf3e3d25",
+            "receivedAt": "2026-04-18T02:24:48.1188507+00:00",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "reference": null,
+            "http_ok": true,
+            "bank": "HSBC_HK",
+            "swift": "HSBCHKHHHKH",
+            "direction": "RETURN"
+          }
+        },
+        "investec_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "investec_connector",
+            "path": "/api/v1/bank-connector/investec/credit-return",
+            "requestId": "574c3c60-9630-473d-94b0-028cb56375f8",
+            "receivedAt": "2026-04-18T02:24:48.1222199+00:00",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "reference": null,
+            "http_ok": true,
+            "bank": "INVESTEC",
+            "swift": "IVESZAJJXXX",
+            "direction": "CREDIT_RETURN"
+          }
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "coreledger",
+            "path": "/api/v1/coreledger/entries/reverse",
+            "requestId": "6e3a0c97-8c07-4cd4-b2e2-9680c50f9718",
+            "receivedAt": "2026-04-18T02:24:48.1253599+00:00",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "coreledger",
+            "operation": "REVERSE"
+          }
+        },
+        "koreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "koreledger",
+            "path": "/api/v1/koreledger/reversal",
+            "requestId": "c27afd12-5ddc-447b-a419-a52914194215",
+            "receivedAt": "2026-04-18T02:24:48.1283424+00:00",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "koreledger",
+            "operation": "REVERSAL"
+          }
+        },
+        "apo": {
+          "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "8372ee8a-dbaa-48b3-a4d9-623e0b46d27a",
+                  "receivedAt": "2026-04-18T02:24:48.1313946+00:00",
+                  "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+                  "koreId": "KORE-TXN-20251120-E52C6823",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "0163be32-1096-4908-b1ff-3ad412c910e2",
+                  "receivedAt": "2026-04-18T02:24:48.1334496+00:00",
+                  "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+                  "koreId": "KORE-TXN-20251120-E52C6823",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "61f2beca-002f-4003-a5a6-2436b47bdd82",
+                  "receivedAt": "2026-04-18T02:24:48.1355218+00:00",
+                  "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+                  "koreId": "KORE-TXN-20251120-E52C6823",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "eea0604a-a6dc-451a-9354-0373e8a6d8d3",
+                  "receivedAt": "2026-04-18T02:24:48.1375701+00:00",
+                  "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+                  "koreId": "KORE-TXN-20251120-E52C6823",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "2dbf2c36-2c6e-4910-b2a0-bc4b0fc2795d",
+                  "receivedAt": "2026-04-18T02:24:48.1397288+00:00",
+                  "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+                  "koreId": "KORE-TXN-20251120-E52C6823",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_tracker",
+              "path": "/api/v1/universal-visibility/uetr/9b600e87-8673-400f-9564-bbbd1fe7a20d/credit-back",
+              "requestId": "7d6f1f82-5981-41a8-8b07-b79d5b3a75ef",
+              "receivedAt": "2026-04-18T02:24:48.1452968+00:00",
+              "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+              "koreId": "KORE-TXN-20251120-E52C6823",
+              "reference": null,
+              "http_ok": true,
+              "uv_state": "CREDIT_BACK"
+            }
+          },
+          "railsync": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_railsync",
+              "path": "/api/v1/railsync/uv/uetr/9b600e87-8673-400f-9564-bbbd1fe7a20d/status",
+              "requestId": "e468758c-9f03-43ae-b701-4e9f710469cc",
+              "receivedAt": "2026-04-18T02:24:48.1497310+00:00",
+              "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+              "koreId": "KORE-TXN-20251120-E52C6823",
+              "reference": null,
+              "http_ok": true,
+              "railsync_status": "RETURNED"
+            }
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "kip_resync",
+              "path": "/api/v1/kip/resync",
+              "requestId": "17825a1e-73b6-4ed6-a8d8-384d9200728b",
+              "receivedAt": "2026-04-18T02:24:48.1529642+00:00",
+              "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+              "koreId": "KORE-TXN-20251120-E52C6823",
+              "reference": null,
+              "http_ok": true,
+              "action": "RESYNC_REVERSAL"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "gfo_server",
+            "path": "/api/v1/golive-orchestrator/execute",
+            "requestId": "1c31984e-0b78-4804-818a-0461570eb16d",
+            "receivedAt": "2026-04-18T02:24:48.1562010+00:00",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "reference": null,
+            "http_ok": true,
+            "operation_count": 0,
+            "protocol": "GFO-777"
+          }
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCHED",
+        "http_status": 202,
+        "http_ok": true,
+        "body": {
+          "status": "DISPATCHED",
+          "handOff": "production_rail",
+          "path": "/api/v1/payments/settle",
+          "requestId": "36de8588-410e-4c45-ac25-a87a4e37f723",
+          "receivedAt": "2026-04-18T02:24:48.1642545+00:00",
+          "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+          "koreId": null,
+          "reference": null,
+          "http_ok": true,
+          "direction": "BOUNCE_BACK",
+          "rail": "KORENET_PRODUCTION"
+        }
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "uv": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "omni-view": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "omega-celestial": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "omega-ultra-sovereign-universal": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "omega-celestial-sovereign-quantum": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "omega-ultra-prime-infinity+++": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "primeval-grandmaster": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "genesis": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "celestial-sovereign-quantum": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "totality-imax-global-audit-korenation-koreiso": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "transcendental": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "passport": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "symbolic": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "world": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "expert": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "military": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "universal": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "sovereign": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "standard": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "omniversal": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "infinity": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1",
+          "omega": "26155de791d834317ecc272b05f8a6ca4b7fcd3f449cf3f67c49b7b0509fdbe1"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "b226ae337cd2ffcea8ec21dac37c5d028cbfbcd18331106179ef627d2adf245b",
+          "SOVEREIGN": "3953dda44ffabf8afa2dc802279712b1f81d2d4c44a1be628fb7a745473f97da",
+          "CELESTIAL": "b2eff25376b69f8f61d05b2ef21bfc54a0f501e72f467ecdc09232462c8398d8",
+          "OMNIVERSAL": "1615f0992665544d851f4f8e033bae267412793059a39d34ac5eb0ea5897fe27",
+          "QUANTUM": "500ce2b59360b08fb3a31885f30ba330b1e48bed41b9fc69da9af7a318292231",
+          "MILITARY": "d170b3db7622b86811d1d49617f2ac04c480a98b093c81c344d12a03e6165577",
+          "TRACE_FULL": "615526fc572d92ce2ab2a8b60e99cec9cf49e9e95650ddfce043537472ecec16",
+          "LEDGER_DEEP": "1ac950d69ba96c95fd02b61d680f891e2183a585cbeb0f0f5c157b3e46e3be9e",
+          "SETTLEMENT_VERBOSE": "71ad129e17454d7d82a73d5003530472a29f4000694222bfa7a7f6ff101c2129",
+          "COMPLIANCE_AUDIT": "528bafd873a9bc669c214553e97a6d7178558eb879ec201f23be0100a97415a4",
+          "BLOCKCHAIN_ANCHOR": "87d94160ad928010f2a9b40e95924f67bf21c79f034ba769bc10aa5cde533bb8",
+          "GPI_TRACK": "fb01f5745cec51ff07544528abc7a903f4b66034c55548d077a89ae8d705ff2c"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418022447-4AC770C7",
+        "blockchain_anchor": "c9a7bd53eef0ff3ee2ef0e05993427d8cc6b481293245abaa8e1b2924058591e",
+        "compliance_cert": "CC-20260418-f280950efa80",
+        "ott_token": "OTT-0EE115B82CEE49F4-D9355DF0"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/01_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-E52C6823_20260418_022447.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/01_INVESTEC_POP_CREDIT_KORE-TXN-20251120-E52C6823_20260418_022447.pdf"
+      },
+      "timestamp": "2026-04-18T02:24:48.179848+00:00",
+      "status": "RETURNED"
+    },
+    {
+      "payment_number": 2,
+      "amount": 14326394378.85,
+      "currency": "EUR",
+      "kore_id": "KORE-TXN-20251120-816A056C",
+      "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+      "original_reference": "REDIRECT-20251120_194351-0002",
+      "escrow_id": "ESC-E2E-20251120_194351-7ef154bb",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "KORE COLLECTIVE PTY LTD",
+        "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+        "accountNumber": "50023258486",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07",
+        "currency": "EUR",
+        "previousNostro": "INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181 (USD)"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-816A056C-20260418022447",
+          "return_uetr": "c4f99a42-a3f0-4675-bacc-a0e29e815f4b",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-816A056C-20260418022447</MsgId>\n      <CreDtTm>2026-04-18T02:24:47.787670+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"EUR\">14326394378.85</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-816A056C-20260418022447</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0002</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-816A056C</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-816A056C</OrgnlEndToEndId>\n      <OrgnlUETR>1d1e652c-de19-40ff-b836-4d81eb4de649</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"EUR\">14326394378.85</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"EUR\">14326394378.85</RtrdInstdAmt>\n      <ChrgBr>SHAR</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>KORE COLLECTIVE PTY LTD</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>50023258486</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 14326394378.85,
+          "currency": "EUR",
+          "original_uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+          "original_kore_id": "KORE-TXN-20251120-816A056C"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-816A056C-20260418022447",
+          "return_uetr": "404def25-9da4-44b3-95bf-99f4eaa235a5",
+          "block3": {
+            "tag121": "404def25-9da4-44b3-95bf-99f4eaa235a5",
+            "tag108": "RETN-816A056C-20260418022447"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-816A056C-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field23B": "CRED",
+            "field32A": "260418EUR14326394378,85",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/50023258486\nKORE COLLECTIVE PTY LTD\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-816A056C\nORIGUETR 1d1e652c-de19-40ff-b836-4d81eb4de649\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/1d1e652c-de19-40ff-b836-4d81eb4de649\n/ORIGKORE/KORE-TXN-20251120-816A056C"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-816A056C-20260418022447",
+          "mt202_uetr": "e9d9558b-9059-4dd6-9728-dae39c86aa54",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-816A056C-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field32A": "260418EUR14326394378,85",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/1d1e652c-de19-40ff-b836-4d81eb4de649"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-816A056C-20260418022447",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-816A056C-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field25": "50023258486",
+            "field32A": "260418EUR14326394378,85",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/1d1e652c-de19-40ff-b836-4d81eb4de649/ORIGKORE/KORE-TXN-20251120-816A056C"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-816A056C-20260418022447",
+          "mt199_uetr": "c2090e45-1745-4f15-a4ce-77e7acb8b321",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-816A056C-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field79": "ATTN: INVESTEC BANK / KORE COLLECTIVE PTY LTD (INVESTEC-NOSTRO-EUR-39.5T)\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 2 OF 4\nAMOUNT: EUR 14,326,394,378.85\nORIGINAL TXN REF: REDIRECT-20251120_194351-0002\nORIGINAL UETR: 1d1e652c-de19-40ff-b836-4d81eb4de649\nORIGINAL KOREID: KORE-TXN-20251120-816A056C\nESCROW: ESC-E2E-20251120_194351-7ef154bb\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: KORE COLLECTIVE PTY LTD\nACCOUNT: 50023258486\nVAULT: INVESTEC-NOSTRO-EUR-39.5T\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418022447-CDB27F37\nQUANTUM HANDSHAKE: QHS-20260418022447-4AC770C7\nBATCH: BOUNCE-BATCH-20260418-3A28E305\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "fx_convert": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "fx_convert",
+            "path": "/api/v1/fx/convert",
+            "requestId": "e10c6085-e396-42d4-8100-65cc077aa655",
+            "receivedAt": "2026-04-18T02:24:48.1881869+00:00",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "reference": null,
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "sourceAmount": 16900909999.0,
+            "rate": 0.84767,
+            "convertedAmount": 14326394378.85,
+            "rateSource": "ECB_REFERENCE_FRANKFURTER",
+            "http_ok": true
+          }
+        },
+        "swift_pacs004": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_pacs004",
+            "path": "/api/v1/swift/pacs004/dispatch",
+            "requestId": "0a47e48b-9010-4661-96a8-d790bc7e5c5d",
+            "receivedAt": "2026-04-18T02:24:48.1908056+00:00",
+            "uetr": "c4f99a42-a3f0-4675-bacc-a0e29e815f4b",
+            "koreId": null,
+            "reference": null,
+            "http_ok": true,
+            "messageType": "pacs.004.001.09"
+          }
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt103_retn",
+            "path": "/api/v1/swift/mt103/dispatch",
+            "requestId": "4d0cc5f8-c82d-4eab-8118-d9d9e68d397a",
+            "receivedAt": "2026-04-18T02:24:48.1927970+00:00",
+            "uetr": "404def25-9da4-44b3-95bf-99f4eaa235a5",
+            "koreId": null,
+            "reference": "RETN-816A056C-20260418022447",
+            "http_ok": true,
+            "messageType": "MT103",
+            "variant": "RETN"
+          }
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt202_retn",
+            "path": "/api/v1/swift/mt202/dispatch",
+            "requestId": "96ce407d-6a62-49e8-a7a3-4c4e3925f953",
+            "receivedAt": "2026-04-18T02:24:48.1947465+00:00",
+            "uetr": "e9d9558b-9059-4dd6-9728-dae39c86aa54",
+            "koreId": null,
+            "reference": "RETN202-816A056C-20260418022447",
+            "http_ok": true,
+            "messageType": "MT202",
+            "variant": "COV_RETN"
+          }
+        },
+        "swift_mt910": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt910",
+            "path": "/api/v1/swift/mt910/dispatch",
+            "requestId": "27ef2e96-0537-4109-91e4-57298074d95b",
+            "receivedAt": "2026-04-18T02:24:48.1967401+00:00",
+            "uetr": null,
+            "koreId": null,
+            "reference": "CR-816A056C-20260418022447",
+            "http_ok": true,
+            "messageType": "MT910"
+          }
+        },
+        "swift_mt199": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt199",
+            "path": "/api/v1/swift/mt199/dispatch",
+            "requestId": "29e15013-97ed-48eb-bc6c-a589edcb06a7",
+            "receivedAt": "2026-04-18T02:24:48.1987682+00:00",
+            "uetr": "c2090e45-1745-4f15-a4ce-77e7acb8b321",
+            "koreId": null,
+            "reference": "MT199-BOUNCE-816A056C-20260418022447",
+            "http_ok": true,
+            "messageType": "MT199"
+          }
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "hsbc_hk_connector",
+            "path": "/api/v1/bank-connector/hsbc-hk/return",
+            "requestId": "fe643ff5-1ea0-4b86-ad09-b56c7b0916ee",
+            "receivedAt": "2026-04-18T02:24:48.2007043+00:00",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "reference": null,
+            "http_ok": true,
+            "bank": "HSBC_HK",
+            "swift": "HSBCHKHHHKH",
+            "direction": "RETURN"
+          }
+        },
+        "investec_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "investec_connector",
+            "path": "/api/v1/bank-connector/investec/credit-return",
+            "requestId": "9c153a92-ccf1-4b13-a617-e838c9f61605",
+            "receivedAt": "2026-04-18T02:24:48.2028685+00:00",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "reference": null,
+            "http_ok": true,
+            "bank": "INVESTEC",
+            "swift": "IVESZAJJXXX",
+            "direction": "CREDIT_RETURN"
+          }
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "coreledger",
+            "path": "/api/v1/coreledger/entries/reverse",
+            "requestId": "aa0a2e1b-9992-427c-894e-4b8d7f56195f",
+            "receivedAt": "2026-04-18T02:24:48.2048602+00:00",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "coreledger",
+            "operation": "REVERSE"
+          }
+        },
+        "koreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "koreledger",
+            "path": "/api/v1/koreledger/reversal",
+            "requestId": "18eb194f-900c-48bb-ba0e-c5290f60f113",
+            "receivedAt": "2026-04-18T02:24:48.2069257+00:00",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "koreledger",
+            "operation": "REVERSAL"
+          }
+        },
+        "apo": {
+          "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "c68fcedc-0b9d-48ce-a4a3-a08f7d27826e",
+                  "receivedAt": "2026-04-18T02:24:48.2089970+00:00",
+                  "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+                  "koreId": "KORE-TXN-20251120-816A056C",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "47432307-338a-4cf1-9b53-d795628b1a2b",
+                  "receivedAt": "2026-04-18T02:24:48.2111554+00:00",
+                  "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+                  "koreId": "KORE-TXN-20251120-816A056C",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "2b55b43c-b0e3-45c5-aa29-ecce4d2a3527",
+                  "receivedAt": "2026-04-18T02:24:48.2132116+00:00",
+                  "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+                  "koreId": "KORE-TXN-20251120-816A056C",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "6f52bc44-2147-49b3-bdd2-63eb1d46a372",
+                  "receivedAt": "2026-04-18T02:24:48.2153289+00:00",
+                  "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+                  "koreId": "KORE-TXN-20251120-816A056C",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "842a4f7a-0f5f-44ca-93d2-c02ea173ce0a",
+                  "receivedAt": "2026-04-18T02:24:48.2174314+00:00",
+                  "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+                  "koreId": "KORE-TXN-20251120-816A056C",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_tracker",
+              "path": "/api/v1/universal-visibility/uetr/1d1e652c-de19-40ff-b836-4d81eb4de649/credit-back",
+              "requestId": "c57f0ba0-dc58-4c04-b86c-18dfa5a213d0",
+              "receivedAt": "2026-04-18T02:24:48.2197576+00:00",
+              "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+              "koreId": "KORE-TXN-20251120-816A056C",
+              "reference": null,
+              "http_ok": true,
+              "uv_state": "CREDIT_BACK"
+            }
+          },
+          "railsync": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_railsync",
+              "path": "/api/v1/railsync/uv/uetr/1d1e652c-de19-40ff-b836-4d81eb4de649/status",
+              "requestId": "d1fc76c1-327e-4deb-a4cf-474bdd89d8df",
+              "receivedAt": "2026-04-18T02:24:48.2220463+00:00",
+              "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+              "koreId": "KORE-TXN-20251120-816A056C",
+              "reference": null,
+              "http_ok": true,
+              "railsync_status": "RETURNED"
+            }
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "kip_resync",
+              "path": "/api/v1/kip/resync",
+              "requestId": "c24beefb-9440-4ed4-b601-cbf233204564",
+              "receivedAt": "2026-04-18T02:24:48.2240726+00:00",
+              "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+              "koreId": "KORE-TXN-20251120-816A056C",
+              "reference": null,
+              "http_ok": true,
+              "action": "RESYNC_REVERSAL"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "gfo_server",
+            "path": "/api/v1/golive-orchestrator/execute",
+            "requestId": "21f12b72-925e-443c-b5f3-c67b67169a36",
+            "receivedAt": "2026-04-18T02:24:48.2260610+00:00",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "reference": null,
+            "http_ok": true,
+            "operation_count": 0,
+            "protocol": "GFO-777"
+          }
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCHED",
+        "http_status": 202,
+        "http_ok": true,
+        "body": {
+          "status": "DISPATCHED",
+          "handOff": "production_rail",
+          "path": "/api/v1/payments/settle",
+          "requestId": "4e693b92-c7cc-4bfc-b752-f90bb8b773ec",
+          "receivedAt": "2026-04-18T02:24:48.2298828+00:00",
+          "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+          "koreId": null,
+          "reference": null,
+          "http_ok": true,
+          "direction": "BOUNCE_BACK",
+          "rail": "KORENET_PRODUCTION"
+        }
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "uv": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "omni-view": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "omega-celestial": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "omega-ultra-sovereign-universal": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "omega-celestial-sovereign-quantum": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "omega-ultra-prime-infinity+++": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "primeval-grandmaster": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "genesis": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "celestial-sovereign-quantum": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "totality-imax-global-audit-korenation-koreiso": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "transcendental": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "passport": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "symbolic": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "world": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "expert": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "military": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "universal": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "sovereign": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "standard": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "omniversal": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "infinity": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27",
+          "omega": "c6075bd00935ddc0c01ada2f48f8363f8aca98a951d64e3354e0ed7df9a19e27"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "0e265547bf2f6e6c719c7b814fc1ff0ca2415e3c24bb370f229df05174a22099",
+          "SOVEREIGN": "549e294a39b5903572daacb6f22c55f5674afa0e5656221c151359b7d9a768ee",
+          "CELESTIAL": "c9e0116c11c38bc57e49a06595a58fd9e0f0574b2b10a5b784616c18c56871f6",
+          "OMNIVERSAL": "d1313e4579c3f9e066b1c79c76ffd22ff605d83b0f2a3fbdb7ca487fcd4c157b",
+          "QUANTUM": "022dab2a2006a3b761217204dce6884b2a6bcd99aed98dd1bf207195d90838f7",
+          "MILITARY": "3d8bb50b104472e623c86a7b16072a09394f28e60029320b1fa05dca6ebadac0",
+          "TRACE_FULL": "83330758214f9ef09ca706b21199d68b5e727070dd6c13807b61c6cdceab1bb0",
+          "LEDGER_DEEP": "6a6bdd14da2f7983bd1ba23e3113955491241ccb02cb9f1f9abee5e1d489e548",
+          "SETTLEMENT_VERBOSE": "d47e9d23340a35c78c8ad0e6448da248d30f096643936586fd005c23d052be99",
+          "COMPLIANCE_AUDIT": "b47458ac556cf2050261cfe6d853532f1930520a772d72ffabcbd91b26ccfc6b",
+          "BLOCKCHAIN_ANCHOR": "6f0ba6d67601f486f448cb3d8f9b4d51871bda0f4e327cf01eee35c049403220",
+          "GPI_TRACK": "cda059f3883210b780c98792751eaae4df96f9f552ea575dfa743440fd15fc98"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418022447-4AC770C7",
+        "blockchain_anchor": "c9a7bd53eef0ff3ee2ef0e05993427d8cc6b481293245abaa8e1b2924058591e",
+        "compliance_cert": "CC-20260418-f280950efa80",
+        "ott_token": "OTT-0EE115B82CEE49F4-D9355DF0"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/02_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-816A056C_20260418_022447.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/02_INVESTEC_POP_CREDIT_KORE-TXN-20251120-816A056C_20260418_022447.pdf"
+      },
+      "timestamp": "2026-04-18T02:24:48.243921+00:00",
+      "status": "RETURNED"
+    },
+    {
+      "payment_number": 3,
+      "amount": 2543018475.85,
+      "currency": "EUR",
+      "kore_id": "KORE-TXN-20251120-5ED8071D",
+      "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+      "original_reference": "REDIRECT-20251120_194351-0003",
+      "escrow_id": "ESC-E2E-20251120_194351-7e2931b6",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "KORE COLLECTIVE PTY LTD",
+        "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+        "accountNumber": "50023258486",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07",
+        "currency": "EUR",
+        "previousNostro": "INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181 (USD)"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-5ED8071D-20260418022447",
+          "return_uetr": "a9bd2c11-d52f-4bcf-92a5-c3cee11913fb",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-5ED8071D-20260418022447</MsgId>\n      <CreDtTm>2026-04-18T02:24:47.787670+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"EUR\">2543018475.85</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-5ED8071D-20260418022447</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0003</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-5ED8071D</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-5ED8071D</OrgnlEndToEndId>\n      <OrgnlUETR>a6a4467d-044e-4cde-82b8-93f2e16f1bac</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"EUR\">2543018475.85</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"EUR\">2543018475.85</RtrdInstdAmt>\n      <ChrgBr>SHAR</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>KORE COLLECTIVE PTY LTD</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>50023258486</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 2543018475.85,
+          "currency": "EUR",
+          "original_uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+          "original_kore_id": "KORE-TXN-20251120-5ED8071D"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-5ED8071D-20260418022447",
+          "return_uetr": "326d5141-9c0e-46cc-9217-1e0655d50030",
+          "block3": {
+            "tag121": "326d5141-9c0e-46cc-9217-1e0655d50030",
+            "tag108": "RETN-5ED8071D-20260418022447"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-5ED8071D-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field23B": "CRED",
+            "field32A": "260418EUR2543018475,85",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/50023258486\nKORE COLLECTIVE PTY LTD\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-5ED8071D\nORIGUETR a6a4467d-044e-4cde-82b8-93f2e16f1bac\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/a6a4467d-044e-4cde-82b8-93f2e16f1bac\n/ORIGKORE/KORE-TXN-20251120-5ED8071D"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-5ED8071D-20260418022447",
+          "mt202_uetr": "41111003-fe79-4a02-abc3-b6ddf63ec61c",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-5ED8071D-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field32A": "260418EUR2543018475,85",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/a6a4467d-044e-4cde-82b8-93f2e16f1bac"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-5ED8071D-20260418022447",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-5ED8071D-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field25": "50023258486",
+            "field32A": "260418EUR2543018475,85",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/a6a4467d-044e-4cde-82b8-93f2e16f1bac/ORIGKORE/KORE-TXN-20251120-5ED8071D"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-5ED8071D-20260418022447",
+          "mt199_uetr": "38ee0fb3-0ac7-49bd-954f-428723bd555b",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-5ED8071D-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field79": "ATTN: INVESTEC BANK / KORE COLLECTIVE PTY LTD (INVESTEC-NOSTRO-EUR-39.5T)\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 3 OF 4\nAMOUNT: EUR 2,543,018,475.85\nORIGINAL TXN REF: REDIRECT-20251120_194351-0003\nORIGINAL UETR: a6a4467d-044e-4cde-82b8-93f2e16f1bac\nORIGINAL KOREID: KORE-TXN-20251120-5ED8071D\nESCROW: ESC-E2E-20251120_194351-7e2931b6\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: KORE COLLECTIVE PTY LTD\nACCOUNT: 50023258486\nVAULT: INVESTEC-NOSTRO-EUR-39.5T\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418022447-CDB27F37\nQUANTUM HANDSHAKE: QHS-20260418022447-4AC770C7\nBATCH: BOUNCE-BATCH-20260418-3A28E305\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "fx_convert": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "fx_convert",
+            "path": "/api/v1/fx/convert",
+            "requestId": "5dde3144-2225-48d2-9f9b-eebda10a150a",
+            "receivedAt": "2026-04-18T02:24:48.2513140+00:00",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "reference": null,
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "sourceAmount": 3000009999.0,
+            "rate": 0.84767,
+            "convertedAmount": 2543018475.85,
+            "rateSource": "ECB_REFERENCE_FRANKFURTER",
+            "http_ok": true
+          }
+        },
+        "swift_pacs004": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_pacs004",
+            "path": "/api/v1/swift/pacs004/dispatch",
+            "requestId": "14640976-efee-4d26-a639-5c7c47be321a",
+            "receivedAt": "2026-04-18T02:24:48.2544725+00:00",
+            "uetr": "a9bd2c11-d52f-4bcf-92a5-c3cee11913fb",
+            "koreId": null,
+            "reference": null,
+            "http_ok": true,
+            "messageType": "pacs.004.001.09"
+          }
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt103_retn",
+            "path": "/api/v1/swift/mt103/dispatch",
+            "requestId": "e706fe85-5d96-470e-b8eb-bb348ada7b38",
+            "receivedAt": "2026-04-18T02:24:48.2566159+00:00",
+            "uetr": "326d5141-9c0e-46cc-9217-1e0655d50030",
+            "koreId": null,
+            "reference": "RETN-5ED8071D-20260418022447",
+            "http_ok": true,
+            "messageType": "MT103",
+            "variant": "RETN"
+          }
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt202_retn",
+            "path": "/api/v1/swift/mt202/dispatch",
+            "requestId": "16e9d37b-1323-4d24-b555-9570fdc9cd6e",
+            "receivedAt": "2026-04-18T02:24:48.2588841+00:00",
+            "uetr": "41111003-fe79-4a02-abc3-b6ddf63ec61c",
+            "koreId": null,
+            "reference": "RETN202-5ED8071D-20260418022447",
+            "http_ok": true,
+            "messageType": "MT202",
+            "variant": "COV_RETN"
+          }
+        },
+        "swift_mt910": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt910",
+            "path": "/api/v1/swift/mt910/dispatch",
+            "requestId": "efd77776-a874-44ad-8538-1c4f5a249872",
+            "receivedAt": "2026-04-18T02:24:48.2647022+00:00",
+            "uetr": null,
+            "koreId": null,
+            "reference": "CR-5ED8071D-20260418022447",
+            "http_ok": true,
+            "messageType": "MT910"
+          }
+        },
+        "swift_mt199": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt199",
+            "path": "/api/v1/swift/mt199/dispatch",
+            "requestId": "3f63a248-e38f-4336-9ceb-0291dae89b31",
+            "receivedAt": "2026-04-18T02:24:48.2670155+00:00",
+            "uetr": "38ee0fb3-0ac7-49bd-954f-428723bd555b",
+            "koreId": null,
+            "reference": "MT199-BOUNCE-5ED8071D-20260418022447",
+            "http_ok": true,
+            "messageType": "MT199"
+          }
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "hsbc_hk_connector",
+            "path": "/api/v1/bank-connector/hsbc-hk/return",
+            "requestId": "55d63035-dc01-4cb4-ac24-4540e117d384",
+            "receivedAt": "2026-04-18T02:24:48.2690136+00:00",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "reference": null,
+            "http_ok": true,
+            "bank": "HSBC_HK",
+            "swift": "HSBCHKHHHKH",
+            "direction": "RETURN"
+          }
+        },
+        "investec_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "investec_connector",
+            "path": "/api/v1/bank-connector/investec/credit-return",
+            "requestId": "a568684a-2b07-482c-9833-aca0ea74591c",
+            "receivedAt": "2026-04-18T02:24:48.2710505+00:00",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "reference": null,
+            "http_ok": true,
+            "bank": "INVESTEC",
+            "swift": "IVESZAJJXXX",
+            "direction": "CREDIT_RETURN"
+          }
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "coreledger",
+            "path": "/api/v1/coreledger/entries/reverse",
+            "requestId": "b375de61-fef9-49e9-a366-afa803e3611e",
+            "receivedAt": "2026-04-18T02:24:48.2729033+00:00",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "coreledger",
+            "operation": "REVERSE"
+          }
+        },
+        "koreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "koreledger",
+            "path": "/api/v1/koreledger/reversal",
+            "requestId": "0a1dd664-8f3c-4e38-9ac8-d99f3f931f52",
+            "receivedAt": "2026-04-18T02:24:48.2749266+00:00",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "koreledger",
+            "operation": "REVERSAL"
+          }
+        },
+        "apo": {
+          "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "3d946161-9a08-400f-a33f-4bbd8cd99ac6",
+                  "receivedAt": "2026-04-18T02:24:48.2768020+00:00",
+                  "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+                  "koreId": "KORE-TXN-20251120-5ED8071D",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "85d34e66-d325-4b7a-8440-12d31fcdcfc1",
+                  "receivedAt": "2026-04-18T02:24:48.2788253+00:00",
+                  "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+                  "koreId": "KORE-TXN-20251120-5ED8071D",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "b3b1d787-78fc-4c9e-bb48-435902a3163a",
+                  "receivedAt": "2026-04-18T02:24:48.2808655+00:00",
+                  "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+                  "koreId": "KORE-TXN-20251120-5ED8071D",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "34049b35-573a-457e-997a-e90fe83ce21f",
+                  "receivedAt": "2026-04-18T02:24:48.2829991+00:00",
+                  "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+                  "koreId": "KORE-TXN-20251120-5ED8071D",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "2d3fad3b-1d9c-4e3b-b37b-7a9d8d9d21df",
+                  "receivedAt": "2026-04-18T02:24:48.2847975+00:00",
+                  "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+                  "koreId": "KORE-TXN-20251120-5ED8071D",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_tracker",
+              "path": "/api/v1/universal-visibility/uetr/a6a4467d-044e-4cde-82b8-93f2e16f1bac/credit-back",
+              "requestId": "9e85316e-2ba3-42a6-b819-517808c920a9",
+              "receivedAt": "2026-04-18T02:24:48.2869771+00:00",
+              "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+              "koreId": "KORE-TXN-20251120-5ED8071D",
+              "reference": null,
+              "http_ok": true,
+              "uv_state": "CREDIT_BACK"
+            }
+          },
+          "railsync": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_railsync",
+              "path": "/api/v1/railsync/uv/uetr/a6a4467d-044e-4cde-82b8-93f2e16f1bac/status",
+              "requestId": "cd9c5164-e8f7-4773-9bab-96e45b610401",
+              "receivedAt": "2026-04-18T02:24:48.2890848+00:00",
+              "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+              "koreId": "KORE-TXN-20251120-5ED8071D",
+              "reference": null,
+              "http_ok": true,
+              "railsync_status": "RETURNED"
+            }
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "kip_resync",
+              "path": "/api/v1/kip/resync",
+              "requestId": "e00b62ee-c4c8-442e-93c1-c8cd2fcad370",
+              "receivedAt": "2026-04-18T02:24:48.2911416+00:00",
+              "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+              "koreId": "KORE-TXN-20251120-5ED8071D",
+              "reference": null,
+              "http_ok": true,
+              "action": "RESYNC_REVERSAL"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "gfo_server",
+            "path": "/api/v1/golive-orchestrator/execute",
+            "requestId": "45261c91-17b2-44b3-ba35-102be0c8eedc",
+            "receivedAt": "2026-04-18T02:24:48.2943508+00:00",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "reference": null,
+            "http_ok": true,
+            "operation_count": 0,
+            "protocol": "GFO-777"
+          }
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCHED",
+        "http_status": 202,
+        "http_ok": true,
+        "body": {
+          "status": "DISPATCHED",
+          "handOff": "production_rail",
+          "path": "/api/v1/payments/settle",
+          "requestId": "cdd8db3b-b259-4380-b111-516290d8e627",
+          "receivedAt": "2026-04-18T02:24:48.2988555+00:00",
+          "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+          "koreId": null,
+          "reference": null,
+          "http_ok": true,
+          "direction": "BOUNCE_BACK",
+          "rail": "KORENET_PRODUCTION"
+        }
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "uv": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "omni-view": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "omega-celestial": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "omega-ultra-sovereign-universal": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "omega-celestial-sovereign-quantum": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "omega-ultra-prime-infinity+++": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "primeval-grandmaster": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "genesis": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "celestial-sovereign-quantum": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "totality-imax-global-audit-korenation-koreiso": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "transcendental": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "passport": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "symbolic": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "world": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "expert": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "military": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "universal": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "sovereign": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "standard": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "omniversal": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "infinity": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b",
+          "omega": "a8c314903231e40fa040c07c0ca649eba97600673f475ffee0f95126e157805b"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "6a779ee68c04fb78807e225d3d0ef463ecbda9ed4fe4b5561edfd7816a1db663",
+          "SOVEREIGN": "ea591b8bc37f44c6e47f375df74ac2b6542b1c145346d8e6499afc56642d42a1",
+          "CELESTIAL": "6e90b637ca1bdddb5106f4c06c40f2324ee3de0f84aec3cd7e45207b4c1c068e",
+          "OMNIVERSAL": "caff6011482873dd5f26bb35bab03c2b811f8438eaf1d0189367699b8ede8471",
+          "QUANTUM": "fe28a73c3a3a07083860b74c6d35e1f22cc99a2b82f080fdef27afa05c4e7510",
+          "MILITARY": "89b77c5a3814cdf3cbbc459304589308abacf87fadbb4edd0748bcfa3304fdef",
+          "TRACE_FULL": "0be145f79b90ad07126fd4b88a18f57285daa77b77b98441c466130daec90793",
+          "LEDGER_DEEP": "169cf695ffbce18ce3b7e4fa7b424243cced9264f3aee897d4583c205891e04a",
+          "SETTLEMENT_VERBOSE": "26b3b9c19c7f6c7c9b73c5841b17d534c2c556effcf4bef7185388622aad4a36",
+          "COMPLIANCE_AUDIT": "a817c248a801155d487f6af7e9ccf6ffc3f39ba0b892e787980ecf8ea30772ee",
+          "BLOCKCHAIN_ANCHOR": "e3e404bec4eda4c2768c903b971923132b084cdbe7d690aba956eedf44b59efc",
+          "GPI_TRACK": "c775ca48ee5963e828e957855d9f95997838acec325ae1e51e8822e12966c911"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418022447-4AC770C7",
+        "blockchain_anchor": "c9a7bd53eef0ff3ee2ef0e05993427d8cc6b481293245abaa8e1b2924058591e",
+        "compliance_cert": "CC-20260418-f280950efa80",
+        "ott_token": "OTT-0EE115B82CEE49F4-D9355DF0"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/03_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-5ED8071D_20260418_022447.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/03_INVESTEC_POP_CREDIT_KORE-TXN-20251120-5ED8071D_20260418_022447.pdf"
+      },
+      "timestamp": "2026-04-18T02:24:48.313884+00:00",
+      "status": "RETURNED"
+    },
+    {
+      "payment_number": 4,
+      "amount": 83927805.85,
+      "currency": "EUR",
+      "kore_id": "KORE-TXN-20251120-F95866FD",
+      "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+      "original_reference": "REDIRECT-20251120_194351-0004",
+      "escrow_id": "ESC-E2E-20251120_194351-8a50d4c7",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "KORE COLLECTIVE PTY LTD",
+        "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+        "accountNumber": "50023258486",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07",
+        "currency": "EUR",
+        "previousNostro": "INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181 (USD)"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-F95866FD-20260418022447",
+          "return_uetr": "431aecff-5017-46ab-96c1-2328860f2965",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-F95866FD-20260418022447</MsgId>\n      <CreDtTm>2026-04-18T02:24:47.787670+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"EUR\">83927805.85</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-F95866FD-20260418022447</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0004</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-F95866FD</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-F95866FD</OrgnlEndToEndId>\n      <OrgnlUETR>642f8608-88e9-4400-9d7d-2b6979ec4271</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"EUR\">83927805.85</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"EUR\">83927805.85</RtrdInstdAmt>\n      <ChrgBr>SHAR</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>KORE COLLECTIVE PTY LTD</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>50023258486</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 83927805.85,
+          "currency": "EUR",
+          "original_uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+          "original_kore_id": "KORE-TXN-20251120-F95866FD"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-F95866FD-20260418022447",
+          "return_uetr": "91df9fbd-8e75-427c-bd48-282b5f8fb16d",
+          "block3": {
+            "tag121": "91df9fbd-8e75-427c-bd48-282b5f8fb16d",
+            "tag108": "RETN-F95866FD-20260418022447"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-F95866FD-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field23B": "CRED",
+            "field32A": "260418EUR83927805,85",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/50023258486\nKORE COLLECTIVE PTY LTD\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-F95866FD\nORIGUETR 642f8608-88e9-4400-9d7d-2b6979ec4271\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271\n/ORIGKORE/KORE-TXN-20251120-F95866FD"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-F95866FD-20260418022447",
+          "mt202_uetr": "1e58a3f1-912a-40df-86fb-6145a5b68935",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-F95866FD-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field32A": "260418EUR83927805,85",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-F95866FD-20260418022447",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-F95866FD-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field25": "50023258486",
+            "field32A": "260418EUR83927805,85",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271/ORIGKORE/KORE-TXN-20251120-F95866FD"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-F95866FD-20260418022447",
+          "mt199_uetr": "a57ff2d2-bc3f-479d-98fa-37189c31ddb5",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-F95866FD-20260418022447",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field79": "ATTN: INVESTEC BANK / KORE COLLECTIVE PTY LTD (INVESTEC-NOSTRO-EUR-39.5T)\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 4 OF 4\nAMOUNT: EUR 83,927,805.85\nORIGINAL TXN REF: REDIRECT-20251120_194351-0004\nORIGINAL UETR: 642f8608-88e9-4400-9d7d-2b6979ec4271\nORIGINAL KOREID: KORE-TXN-20251120-F95866FD\nESCROW: ESC-E2E-20251120_194351-8a50d4c7\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: KORE COLLECTIVE PTY LTD\nACCOUNT: 50023258486\nVAULT: INVESTEC-NOSTRO-EUR-39.5T\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418022447-CDB27F37\nQUANTUM HANDSHAKE: QHS-20260418022447-4AC770C7\nBATCH: BOUNCE-BATCH-20260418-3A28E305\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "fx_convert": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "fx_convert",
+            "path": "/api/v1/fx/convert",
+            "requestId": "35c2823f-3757-40a3-9abf-a08d4be3f56e",
+            "receivedAt": "2026-04-18T02:24:48.3219675+00:00",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "reference": null,
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "sourceAmount": 99009999.0,
+            "rate": 0.84767,
+            "convertedAmount": 83927805.85,
+            "rateSource": "ECB_REFERENCE_FRANKFURTER",
+            "http_ok": true
+          }
+        },
+        "swift_pacs004": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_pacs004",
+            "path": "/api/v1/swift/pacs004/dispatch",
+            "requestId": "77e1f47c-a1b1-4a66-aa2d-e7d51a4ae9d6",
+            "receivedAt": "2026-04-18T02:24:48.3251468+00:00",
+            "uetr": "431aecff-5017-46ab-96c1-2328860f2965",
+            "koreId": null,
+            "reference": null,
+            "http_ok": true,
+            "messageType": "pacs.004.001.09"
+          }
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt103_retn",
+            "path": "/api/v1/swift/mt103/dispatch",
+            "requestId": "97cce004-3a4b-484d-a455-6e199e96d46a",
+            "receivedAt": "2026-04-18T02:24:48.3271301+00:00",
+            "uetr": "91df9fbd-8e75-427c-bd48-282b5f8fb16d",
+            "koreId": null,
+            "reference": "RETN-F95866FD-20260418022447",
+            "http_ok": true,
+            "messageType": "MT103",
+            "variant": "RETN"
+          }
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt202_retn",
+            "path": "/api/v1/swift/mt202/dispatch",
+            "requestId": "37c2da58-21b9-4c74-ad35-049bf7eeab4d",
+            "receivedAt": "2026-04-18T02:24:48.3290973+00:00",
+            "uetr": "1e58a3f1-912a-40df-86fb-6145a5b68935",
+            "koreId": null,
+            "reference": "RETN202-F95866FD-20260418022447",
+            "http_ok": true,
+            "messageType": "MT202",
+            "variant": "COV_RETN"
+          }
+        },
+        "swift_mt910": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt910",
+            "path": "/api/v1/swift/mt910/dispatch",
+            "requestId": "3ce75ab8-e7a4-457b-8818-985ebf07577a",
+            "receivedAt": "2026-04-18T02:24:48.3309832+00:00",
+            "uetr": null,
+            "koreId": null,
+            "reference": "CR-F95866FD-20260418022447",
+            "http_ok": true,
+            "messageType": "MT910"
+          }
+        },
+        "swift_mt199": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "swift_mt199",
+            "path": "/api/v1/swift/mt199/dispatch",
+            "requestId": "6ecb77d0-2697-494c-b285-9554b11ea20b",
+            "receivedAt": "2026-04-18T02:24:48.3329770+00:00",
+            "uetr": "a57ff2d2-bc3f-479d-98fa-37189c31ddb5",
+            "koreId": null,
+            "reference": "MT199-BOUNCE-F95866FD-20260418022447",
+            "http_ok": true,
+            "messageType": "MT199"
+          }
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "hsbc_hk_connector",
+            "path": "/api/v1/bank-connector/hsbc-hk/return",
+            "requestId": "7beaaa91-f2be-4d84-9ca2-90ceefc02a25",
+            "receivedAt": "2026-04-18T02:24:48.3348961+00:00",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "reference": null,
+            "http_ok": true,
+            "bank": "HSBC_HK",
+            "swift": "HSBCHKHHHKH",
+            "direction": "RETURN"
+          }
+        },
+        "investec_connector": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "investec_connector",
+            "path": "/api/v1/bank-connector/investec/credit-return",
+            "requestId": "09e9dac9-1f35-42a1-b51b-eb18c059b669",
+            "receivedAt": "2026-04-18T02:24:48.3367879+00:00",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "reference": null,
+            "http_ok": true,
+            "bank": "INVESTEC",
+            "swift": "IVESZAJJXXX",
+            "direction": "CREDIT_RETURN"
+          }
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "coreledger",
+            "path": "/api/v1/coreledger/entries/reverse",
+            "requestId": "ba5cdcf0-6936-4c89-b24a-4c21c6642f38",
+            "receivedAt": "2026-04-18T02:24:48.3388100+00:00",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "coreledger",
+            "operation": "REVERSE"
+          }
+        },
+        "koreledger": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "koreledger",
+            "path": "/api/v1/koreledger/reversal",
+            "requestId": "0d40427c-5745-4329-b1a5-3890792204ef",
+            "receivedAt": "2026-04-18T02:24:48.3407297+00:00",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "reference": null,
+            "http_ok": true,
+            "ledger": "koreledger",
+            "operation": "REVERSAL"
+          }
+        },
+        "apo": {
+          "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "3323eab2-bebf-4001-ab05-545b782b31e0",
+                  "receivedAt": "2026-04-18T02:24:48.3425741+00:00",
+                  "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+                  "koreId": "KORE-TXN-20251120-F95866FD",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "f8852d72-2af9-4e22-83d0-5eb471a77164",
+                  "receivedAt": "2026-04-18T02:24:48.3445236+00:00",
+                  "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+                  "koreId": "KORE-TXN-20251120-F95866FD",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "4e6adf67-e673-46de-bb69-7de4b45162ed",
+                  "receivedAt": "2026-04-18T02:24:48.3464235+00:00",
+                  "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+                  "koreId": "KORE-TXN-20251120-F95866FD",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "031c4d73-35df-42ec-be23-be7218fd500c",
+                  "receivedAt": "2026-04-18T02:24:48.3483182+00:00",
+                  "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+                  "koreId": "KORE-TXN-20251120-F95866FD",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCHED",
+                "http_status": 202,
+                "http_ok": true,
+                "body": {
+                  "status": "DISPATCHED",
+                  "handOff": "apo_transition",
+                  "path": "/api/v1/apo/transition",
+                  "requestId": "da38d379-1eb5-44a0-8402-5fbfbf7cdbde",
+                  "receivedAt": "2026-04-18T02:24:48.3501721+00:00",
+                  "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+                  "koreId": "KORE-TXN-20251120-F95866FD",
+                  "reference": null,
+                  "http_ok": true,
+                  "stage": "UNKNOWN"
+                }
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_tracker",
+              "path": "/api/v1/universal-visibility/uetr/642f8608-88e9-4400-9d7d-2b6979ec4271/credit-back",
+              "requestId": "39b798fe-a632-4dc5-9055-518726b98f71",
+              "receivedAt": "2026-04-18T02:24:48.3522809+00:00",
+              "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+              "koreId": "KORE-TXN-20251120-F95866FD",
+              "reference": null,
+              "http_ok": true,
+              "uv_state": "CREDIT_BACK"
+            }
+          },
+          "railsync": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "uv_uetr_railsync",
+              "path": "/api/v1/railsync/uv/uetr/642f8608-88e9-4400-9d7d-2b6979ec4271/status",
+              "requestId": "23437288-ef1b-412f-ad39-d7c0e65947f8",
+              "receivedAt": "2026-04-18T02:24:48.3542251+00:00",
+              "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+              "koreId": "KORE-TXN-20251120-F95866FD",
+              "reference": null,
+              "http_ok": true,
+              "railsync_status": "RETURNED"
+            }
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCHED",
+            "http_status": 202,
+            "http_ok": true,
+            "body": {
+              "status": "DISPATCHED",
+              "handOff": "kip_resync",
+              "path": "/api/v1/kip/resync",
+              "requestId": "99fcb042-1bef-40f5-a764-fbf6d99dedf4",
+              "receivedAt": "2026-04-18T02:24:48.3561788+00:00",
+              "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+              "koreId": "KORE-TXN-20251120-F95866FD",
+              "reference": null,
+              "http_ok": true,
+              "action": "RESYNC_REVERSAL"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCHED",
+          "http_status": 202,
+          "http_ok": true,
+          "body": {
+            "status": "DISPATCHED",
+            "handOff": "gfo_server",
+            "path": "/api/v1/golive-orchestrator/execute",
+            "requestId": "cc7d07e0-38b3-4f71-b8cd-2476c4349b23",
+            "receivedAt": "2026-04-18T02:24:48.3581431+00:00",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "reference": null,
+            "http_ok": true,
+            "operation_count": 0,
+            "protocol": "GFO-777"
+          }
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCHED",
+        "http_status": 202,
+        "http_ok": true,
+        "body": {
+          "status": "DISPATCHED",
+          "handOff": "production_rail",
+          "path": "/api/v1/payments/settle",
+          "requestId": "e2fffa82-22c5-467b-adeb-178c983cd274",
+          "receivedAt": "2026-04-18T02:24:48.3622291+00:00",
+          "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+          "koreId": null,
+          "reference": null,
+          "http_ok": true,
+          "direction": "BOUNCE_BACK",
+          "rail": "KORENET_PRODUCTION"
+        }
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "uv": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "omni-view": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "omega-celestial": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "omega-ultra-sovereign-universal": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "omega-celestial-sovereign-quantum": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "omega-ultra-prime-infinity+++": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "primeval-grandmaster": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "genesis": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "celestial-sovereign-quantum": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "totality-imax-global-audit-korenation-koreiso": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "transcendental": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "passport": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "symbolic": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "world": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "expert": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "military": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "universal": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "sovereign": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "standard": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "omniversal": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "infinity": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44",
+          "omega": "05dca4fe643cb2b97cbe0407bb109de6876d465a8c6d7644c56d0626cc7d1e44"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "9fcfaeb4b9c94cd3583def1ce6b334fed3eec35f45c7a9cb3de08de57f186aee",
+          "SOVEREIGN": "9d2064729bb43eb787708d91b6d1da4cb051a8c627a88a65fe6f99752aa67a5d",
+          "CELESTIAL": "c2a4927abe5ffc983b1f8e331e5750b320b52f6b046947a38fb5399b73058b94",
+          "OMNIVERSAL": "f000ed2f54ff282ad56939efe07cbe31b20b4cd35b6e4c2221036a3f440972ce",
+          "QUANTUM": "2cd13039a28f49d65cdf3382445963ca65910971f9d5bdf672b0c3a374e1cffe",
+          "MILITARY": "b7d3209b4b736bd77ae499a18f17f4169de3b584228c12027a05fcf7f511d964",
+          "TRACE_FULL": "9fa934efeeaf0bbae3466b0eee685bf63219c1b4cce3265d92c5ff0637a452d8",
+          "LEDGER_DEEP": "cb88f6857a58fc4582d99b4d9237f749990dd6ce0ccc69d0aa2be57b5c683702",
+          "SETTLEMENT_VERBOSE": "9df4af0d7a39e68948595c1721d818d6a9b3d5e0268e5047c14e6793d91b541b",
+          "COMPLIANCE_AUDIT": "286e39675c7f411033cb351704e4da34f81703918baca1c2513c0c479e41c3b6",
+          "BLOCKCHAIN_ANCHOR": "c2c574d4a2a1cd84e8714969fb98ce089983ba6916282e63c457148414c0c29a",
+          "GPI_TRACK": "49b21b87c4b00716cf7f4e376e923e5caf6ba21358e9b6857135eb4a1aa2e171"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418022447-4AC770C7",
+        "blockchain_anchor": "c9a7bd53eef0ff3ee2ef0e05993427d8cc6b481293245abaa8e1b2924058591e",
+        "compliance_cert": "CC-20260418-f280950efa80",
+        "ott_token": "OTT-0EE115B82CEE49F4-D9355DF0"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/04_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-F95866FD_20260418_022447.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_022447/04_INVESTEC_POP_CREDIT_KORE-TXN-20251120-F95866FD_20260418_022447.pdf"
+      },
+      "timestamp": "2026-04-18T02:24:48.376768+00:00",
+      "status": "RETURNED"
+    }
+  ],
+  "status": "COMPLETED"
+}
