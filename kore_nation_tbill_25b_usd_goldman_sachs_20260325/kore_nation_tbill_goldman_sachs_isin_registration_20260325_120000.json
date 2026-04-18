@@ -96,5 +96,17 @@
       "status": "REGISTERED",
       "searchable": true
     }
+  },
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
   }
 }
