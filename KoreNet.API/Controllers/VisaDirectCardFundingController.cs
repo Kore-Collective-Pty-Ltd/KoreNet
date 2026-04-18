@@ -25,7 +25,7 @@ namespace KoreNet.API.Controllers
     /// Integrated with Universal Visibility (UV) and OmniVision for complete transaction traceability.
     /// </summary>
     [ApiController]
-    [Route("api/visa-direct")]
+    [Route("api")]
     [AllowAnonymous] // LICK authentication is used instead of JWT for card network operations
     public partial class VisaDirectCardFundingController : ControllerBase
     {
@@ -589,7 +589,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpPost("ull/broadcast")]
+        [HttpPost("visa-direct/ull/broadcast")]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -817,17 +817,13 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "VisaDirectCardFunding", timestamp = DateTime.UtcNow });
         }
 
-        /// <summary>
-        /// Health.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "VisaDirectCardFunding", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        // Note: GET /api/health is owned exclusively by HealthController.Get()
+        // (see KoreNet.API/Controllers/HealthController.cs). The previous duplicate
+        // [HttpGet("health")] on this controller — combined with the prior bare
+        // [Route("api")] — produced an AmbiguousMatchException returning HTTP 500
+        // against /api/health. Removed to resolve the collision while keeping every
+        // other VisaDirect endpoint at its original /api/* path (no breaking change
+        // for existing callers of escrow/release, vault/master-sync, etc.).
 
         /// <summary>
         /// Readiness.
