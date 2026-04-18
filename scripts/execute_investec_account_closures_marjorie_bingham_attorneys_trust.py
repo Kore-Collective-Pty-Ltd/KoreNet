@@ -661,8 +661,16 @@ def sweep_residual_balance(ctx: ClosureContext) -> None:
 
 
 def fail_closed_gate(ctx: ClosureContext) -> bool:
-    """Block closure unless residual sweep is done or not required."""
-    if ctx.sweep_status in ("NOT_REQUIRED", "SETTLED", "SUBMITTED"):
+    """Block closure unless residual sweep has actually settled (or is not required).
+
+    Per the module docstring: the account is NOT closed if residual settlement
+    did not complete. A ``SUBMITTED`` sweep means the payment was dispatched but
+    node-desk crossing has not been confirmed, so funds could still be in transit
+    — closing the account in that window would strand the residual balance.
+    Only ``NOT_REQUIRED`` (zero balance) and ``SETTLED`` (node-desk crossing
+    verified APO SPENDABLE/SETTLED/POSTED) are allowed through.
+    """
+    if ctx.sweep_status in ("NOT_REQUIRED", "SETTLED"):
         return True
     logger.error(
         "  [%s] fail-closed gate BLOCKED closure (sweep_status=%s, residual=%s)",
