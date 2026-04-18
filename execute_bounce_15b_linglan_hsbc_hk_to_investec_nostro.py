@@ -1169,41 +1169,53 @@ def generate_hsbc_bounce_notice_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> 
     return filename
 
 
-def generate_investec_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
-    """Receiver-branded (Investec) Proof-of-Credit / deposit slip."""
+def generate_kore_nation_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
+    """Kore Nation branded Proof-of-Credit / nostro deposit slip.
+
+    The account being credited (INVESTEC-NOSTRO-EUR-39.5T) is a Kore Collective
+    nostro held at Investec Bank Limited. The PDF letterhead therefore carries
+    Kore Nation branding (the account owner), with Investec shown only as a
+    routing data field inside the deposit slip.
+    """
     if not REPORTLAB_AVAILABLE:
         return ""
     filename = str(
         OUTPUT_DIR
-        / f"{p['payment_number']:02d}_INVESTEC_POP_CREDIT_{p['kore_id']}_{TIMESTAMP_STR}.pdf"
+        / f"{p['payment_number']:02d}_KORE_NATION_POP_CREDIT_{p['kore_id']}_{TIMESTAMP_STR}.pdf"
     )
     doc = _build_a4_doc(filename)
     styles = getSampleStyleSheet()
     story: List[Any] = []
     hdr = ParagraphStyle(
-        "InvHdr",
+        "KNHdr",
         parent=styles["Heading1"],
         fontSize=15,
-        textColor=colors.HexColor("#002E5D"),
+        textColor=colors.HexColor("#0A1F44"),
         alignment=TA_CENTER,
         spaceAfter=10,
     )
     sub = ParagraphStyle(
-        "InvSub",
+        "KNSub",
         parent=styles["Heading2"],
         fontSize=11,
-        textColor=colors.HexColor("#002E5D"),
+        textColor=colors.HexColor("#B08D57"),
         alignment=TA_CENTER,
         spaceAfter=8,
     )
     body = ParagraphStyle(
-        "InvBody",
+        "KNBody",
         parent=styles["Normal"],
         fontSize=9,
         alignment=TA_JUSTIFY,
         wordWrap="LTR",
     )
-    story.append(Paragraph("INVESTEC BANK LIMITED", hdr))
+    story.append(Paragraph("KORE NATION", hdr))
+    story.append(
+        Paragraph(
+            "Sovereign Treasury &amp; Settlement Orchestration",
+            sub,
+        )
+    )
     story.append(Paragraph("PROOF OF CREDIT / NOSTRO DEPOSIT SLIP", sub))
     story.append(
         Paragraph(
@@ -1247,7 +1259,7 @@ def generate_investec_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
             [
                 ("FONT", (0, 0), (-1, -1), "Helvetica", 8),
                 ("FONT", (0, 0), (0, -1), "Helvetica-Bold", 8),
-                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#002E5D")),
+                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#0A1F44")),
                 ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CCCCCC")),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("WORDWRAP", (0, 0), (-1, -1), True),
@@ -1256,7 +1268,7 @@ def generate_investec_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
     )
     story.append(table)
     story.append(Spacer(1, 0.2 * inch))
-    barcode_payload = f"{p['kore_id']}|{p['uetr']}|INVESTEC|{msgs['mt910']['ref']}"
+    barcode_payload = f"{p['kore_id']}|{p['uetr']}|KORE_NATION|{msgs['mt910']['ref']}"
     story.append(
         Paragraph(
             f"<b>Banking Barcode (SHA-256 / Code128-eq):</b> "
@@ -1268,10 +1280,12 @@ def generate_investec_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
     story.append(
         Paragraph(
             f"<i>This Proof of Credit confirms the correspondent return has been posted to the "
-            f"{RETURN_ACCOUNT['accountName']} nostro account ({RETURN_ACCOUNT['accountNumber']}) "
-            f"on the bank's core ledger and beneficiary ledger in full, with no deduction, "
-            f"and is now AVAILABLE and SPENDABLE on the Investec ledger. "
-            f"Settlement is to the core ledger and beneficiary ledger, not to the vault.</i>",
+            f"{RETURN_ACCOUNT['accountName']} Kore Nation nostro account "
+            f"({RETURN_ACCOUNT['accountNumber']}) held at {RETURN_ACCOUNT['bankName']} "
+            f"({RETURN_ACCOUNT['swiftCodeFull']}) on the correspondent core ledger and "
+            f"beneficiary ledger in full, with no deduction, and is now AVAILABLE and "
+            f"SPENDABLE on the Kore Nation ledger. Settlement is to the core ledger and "
+            f"beneficiary ledger, not to the vault.</i>",
             body,
         )
     )
@@ -1408,7 +1422,7 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
 
     # PDFs
     hsbc_pdf = generate_hsbc_bounce_notice_pdf(p, msgs)
-    investec_pdf = generate_investec_pop_pdf(p, msgs)
+    kore_nation_pdf = generate_kore_nation_pop_pdf(p, msgs)
 
     # Honour settlement-visibility contract: a leg is only "RETURNED" when every
     # downstream hand-off (SWIFT + bank connectors + ledgers + production rail
@@ -1478,7 +1492,7 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
         },
         "production_rail": rail,
         "authentication": auth,
-        "pdfs": {"hsbc_notice": hsbc_pdf, "investec_pop": investec_pdf},
+        "pdfs": {"hsbc_notice": hsbc_pdf, "kore_nation_pop": kore_nation_pdf},
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "status": leg_status,
     }
@@ -1602,7 +1616,7 @@ def execute() -> Dict[str, Any]:
         )
         lines.append(
             f"   HSBC Notice PDF={os.path.basename(leg['pdfs']['hsbc_notice']) or 'N/A'}  "
-            f"Investec POP PDF={os.path.basename(leg['pdfs']['investec_pop']) or 'N/A'}"
+            f"Kore Nation POP PDF={os.path.basename(leg['pdfs']['kore_nation_pop']) or 'N/A'}"
         )
     lines.append("-" * 100)
     lines.append(f"GFO-777 ops per leg: {len(GFO_777_OPERATIONS)}")
