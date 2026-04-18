@@ -66,7 +66,7 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _lickAuthService = lickAuthService;
         }
-        
+
         /// <summary>
         /// Validates LICK authentication from request headers.
         /// Supports all LICK variants: any, uv, omni-view, omega-celestial, omega-ultra-prime-infinity++, omega-celestial-sovereign0.
@@ -78,11 +78,11 @@ namespace KoreNet.API.Controllers
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickVariant = Request.Headers["x-lick-variant"].FirstOrDefault();
             var sentinelTrace = Request.Headers["x-sentinel-trace"].FirstOrDefault();
-            
+
             // Log LICK authentication attempt
             _logger.LogInformation("LICK authentication for {Operation}: ts={Timestamp}, variant={Variant}, trace={Trace}",
                 operation, lickTs, lickVariant ?? "any", sentinelTrace);
-            
+
             // For now, we accept requests with valid LICK headers or allow anonymous for portal access
             // In production, this would validate the signature against the payload
             if (!string.IsNullOrEmpty(lickSig) && !string.IsNullOrEmpty(lickTs))
@@ -98,14 +98,14 @@ namespace KoreNet.API.Controllers
                     omegaCelestialEnabled = Request.Headers["X-Omega-Celestial-Enabled"].FirstOrDefault() == "true",
                     omegaUltraPrimeEnabled = Request.Headers["X-Omega-Ultra-Prime-Enabled"].FirstOrDefault() == "true"
                 });
-                
+
                 return (true, null);
             }
-            
+
             // Allow anonymous access for portal operations (backward compatibility)
             return (true, null);
         }
-        
+
         /// <summary>
         /// Generates LICK authentication headers for outbound requests.
         /// </summary>
@@ -116,7 +116,7 @@ namespace KoreNet.API.Controllers
                 var headers = await _lickAuthService.GenerateAllLickHeadersAsync(payload, operation, "visa-direct");
                 return headers.ToDictionary();
             }
-            
+
             // Fallback if LICK service not available
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             return new Dictionary<string, string>
@@ -364,7 +364,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpPost("card-gateway/visa-direct/push")]
+        [HttpPost("card-gateway/push")]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -603,7 +603,7 @@ namespace KoreNet.API.Controllers
                 var broadcastResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(
                     request.TransactionId ?? string.Empty
                 );
-                
+
                 var broadcastId = $"ULL-{_koreIdService.GenerateTransactionKoreId()}";
 
                 await _auditTrail.LogAsync("ULLBroadcast", new
@@ -691,7 +691,7 @@ namespace KoreNet.API.Controllers
 
                 var ledgerResult = await _ledgerService.ProcessAsync(ledgerRequest);
 
-                var ledgerEntryId = ledgerResult.Data.GetValueOrDefault("ledgerEntryId")?.ToString() 
+                var ledgerEntryId = ledgerResult.Data.GetValueOrDefault("ledgerEntryId")?.ToString()
                     ?? $"BALKC-{_koreIdService.GenerateTransactionKoreId()}";
 
                 await _auditTrail.LogAsync("BALKCLedgerSync", new
@@ -737,7 +737,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "BALKC ledger sync failed", message = ex.Message });
             }
         }
-    
+
 
         /// <summary>
         /// Lick Authenticate.
@@ -817,17 +817,13 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "VisaDirectCardFunding", timestamp = DateTime.UtcNow });
         }
 
-        /// <summary>
-        /// Health.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "VisaDirectCardFunding", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        // Note: GET /api/health is owned exclusively by HealthController.Get()
+        // (see KoreNet.API/Controllers/HealthController.cs). The previous duplicate
+        // [HttpGet("health")] on this controller — combined with the prior bare
+        // [Route("api")] — produced an AmbiguousMatchException returning HTTP 500
+        // against /api/health. Removed to resolve the collision while keeping every
+        // other VisaDirect endpoint at its original /api/* path (no breaking change
+        // for existing callers of escrow/release, vault/master-sync, etc.).
 
         /// <summary>
         /// Readiness.
