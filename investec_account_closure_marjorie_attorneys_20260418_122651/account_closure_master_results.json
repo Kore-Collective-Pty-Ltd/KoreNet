@@ -1,0 +1,43 @@
+{
+  "masterReference": "ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418",
+  "startedAt": "2026-04-18T12:26:51.653895+00:00",
+  "endedAt": "2026-04-18T12:27:12.356920+00:00",
+  "sweepTarget": {
+    "accountId": "INVESTEC-NOSTRO-50023258486",
+    "accountNumber": "50023258486",
+    "accountHolder": "KORE COLLECTIVE PTY LTD",
+    "swift": "IVESZAJJXXX",
+    "branchCode": "580105",
+    "currency": "ZAR"
+  },
+  "entities": [
+    {
+      "entityName": "Marjorie Bingham",
+      "entityType": "INDIVIDUAL",
+      "koreId": "ACCT-CLOSE-MARJORIE-20260418122651-D6D3AF7D",
+      "accountId": "INVESTEC-INDIVIDUAL-D6D3AF7D",
+      "accountNumber": "",
+      "residualBalance": 0.0,
+      "sweepUetr": "",
+      "sweepStatus": "NOT_REQUIRED",
+      "closureStatus": "CLOSED",
+      "closureHash": "29b05506f062942deb03e798a952c50a9f592f8bcaef7d33730965186745e237"
+    },
+    {
+      "entityName": "Attorneys Trust Account",
+      "entityType": "TRUST",
+      "koreId": "ACCT-CLOSE-ATTORNEYS-TRUST-20260418122651-7535F264",
+      "accountId": "INVESTEC-TRUST-7535F264",
+      "accountNumber": "",
+      "residualBalance": 0.0,
+      "sweepUetr": "",
+      "sweepStatus": "NOT_REQUIRED",
+      "closureStatus": "CLOSED",
+      "closureHash": "cbd8fa18e64ac5b2077f2695f5c9c413e212f83f2cfa1b6cc7d25957459bdc39"
+    }
+  ],
+  "emailPath": "investec_account_closure_marjorie_attorneys_20260418_122651/00_INVESTEC_OPS_ACCOUNT_CLOSURE_EMAIL_BODY.txt",
+  "eventBusPath": "investec_account_closure_marjorie_attorneys_20260418_122651/event_bus_publish.json",
+  "summaryPath": "investec_account_closure_marjorie_attorneys_20260418_122651/account_closure_summary.txt",
+  "outDir": "investec_account_closure_marjorie_attorneys_20260418_122651"
+}
