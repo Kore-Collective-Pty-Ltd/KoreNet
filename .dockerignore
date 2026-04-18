@@ -9,10 +9,14 @@
 **/.venv
 **/venv
 **/__pycache__
+**/bin
+**/obj
 *.py
 *.ps1
 *.md
+!README.md
 *.txt
+!requirements.txt
 *.sh
 wf_ach_gfo_*
 standard_bank_*
