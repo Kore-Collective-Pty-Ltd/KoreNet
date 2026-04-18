@@ -1,0 +1,47 @@
+{
+  "topic": "korenet.ops.nodedesk-crossing.investec",
+  "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
+  "publishedAt": "2026-04-18T19:44:19.562719+00:00",
+  "legs": [
+    {
+      "koreId": "KORE-TXN-20251120-E52C6823",
+      "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "reconcileStatus": "RECONCILED",
+      "amountEur": 12715050000.0,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194356-3BAC81FA",
+      "sentinelTier": "CLOSED"
+    },
+    {
+      "koreId": "KORE-TXN-20251120-816A056C",
+      "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "reconcileStatus": "RECONCILED",
+      "amountEur": 14326394378.85,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194403-6DDB5833",
+      "sentinelTier": "CLOSED"
+    },
+    {
+      "koreId": "KORE-TXN-20251120-5ED8071D",
+      "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "reconcileStatus": "RECONCILED",
+      "amountEur": 2543018475.85,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194411-3AA6E723",
+      "sentinelTier": "CLOSED"
+    },
+    {
+      "koreId": "KORE-TXN-20251120-F95866FD",
+      "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+      "nodeDeskStatus": "FINAL",
+      "apoState": "SPENDABLE",
+      "reconcileStatus": "RECONCILED",
+      "amountEur": 83927805.85,
+      "crossingSessionId": "NODEDESK-CROSS-20260418194418-96D9D42C",
+      "sentinelTier": "CLOSED"
+    }
+  ]
+}
