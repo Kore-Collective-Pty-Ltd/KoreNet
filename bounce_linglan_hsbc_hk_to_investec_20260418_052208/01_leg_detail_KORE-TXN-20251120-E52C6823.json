@@ -584,7 +584,7 @@
   },
   "pdfs": {
     "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_052208/01_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-E52C6823_20260418_052208.pdf",
-    "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_052208/01_INVESTEC_POP_CREDIT_KORE-TXN-20251120-E52C6823_20260418_052208.pdf"
+    "kore_nation_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_052208/01_KORE_NATION_POP_CREDIT_KORE-TXN-20251120-E52C6823_20260418_052208.pdf"
   },
   "timestamp": "2026-04-18T05:22:14.019112+00:00",
   "status": "RETURNED",
