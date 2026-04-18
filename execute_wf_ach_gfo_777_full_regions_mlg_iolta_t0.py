@@ -335,19 +335,63 @@ class KoreNetClient:
         timeout: int = 30,
     ) -> Dict[str, Any]:
         body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-        headers = self._headers(
-            body,
-            quantum_handshake_id=quantum_handshake_id,
-            idempotency_key=idempotency_key,
-        )
+        # Pin the idempotency key once so every retry of the same logical op
+        # carries the same key (exactly-once semantics). If we let
+        # `_headers()` auto-generate a fresh uuid4 on each call inside the
+        # retry loop, the server could end up processing the same payment op
+        # twice — once for the retry that actually landed and once for the
+        # previous attempt that had already partially committed server-side.
+        effective_idem_key = idempotency_key or str(uuid.uuid4())
         started = time.time()
-        resp = self.http.post(
-            url,
-            data=body.encode("utf-8"),
-            headers=headers,
-            cert=self.mtls,
-            timeout=timeout,
-        )
+        # Transient 5xx retry loop. Any of nginx 502/503/504 on a single op
+        # in a 777-op sequence kills the whole run under fail-closed posture;
+        # these are almost always ephemeral upstream blips (pod recycle,
+        # burst-limit on the reverse proxy), so retry a bounded number of
+        # times with exponential backoff before giving up.
+        resp = None
+        last_exc: Optional[Exception] = None
+        max_attempts = 5
+        for attempt in range(max_attempts):
+            # Recompute headers on every attempt so x-lick-ts / x-lick-sig
+            # are fresh — a stale LICK timestamp will be rejected by the
+            # server after the exponential backoff sleep. Idempotency key
+            # stays stable across attempts (pinned above the loop).
+            headers = self._headers(
+                body,
+                quantum_handshake_id=quantum_handshake_id,
+                idempotency_key=effective_idem_key,
+            )
+            try:
+                resp = self.http.post(
+                    url,
+                    data=body.encode("utf-8"),
+                    headers=headers,
+                    cert=self.mtls,
+                    timeout=timeout,
+                )
+            except (
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout,
+            ) as exc:
+                last_exc = exc
+                if attempt + 1 == max_attempts:
+                    raise FailClosed(
+                        f"FAIL-CLOSED — {url} network error after "
+                        f"{max_attempts} attempts: {exc}"
+                    )
+                time.sleep(2**attempt)
+                continue
+            if resp.status_code in (502, 503, 504):
+                if attempt + 1 == max_attempts:
+                    break
+                time.sleep(2**attempt)
+                continue
+            break
+        if resp is None:
+            raise FailClosed(
+                f"FAIL-CLOSED — {url} unreachable after {max_attempts} attempts: "
+                f"{last_exc}"
+            )
         elapsed_ms = int((time.time() - started) * 1000)
         try:
             data = resp.json() if resp.text else {}
