@@ -1144,12 +1144,10 @@ Digitally Signed | Blockchain Anchored | LICK Authenticated
         try:
             rail_result = submit_to_production_rail(
                 {
-                    "transferId": getattr(
-                        self, "transfer_id", getattr(self, "kore_id", "")
-                    ),
-                    "uetr": getattr(self, "uetr", ""),
-                    "amount": getattr(self, "amount", 0),
-                    "currency": getattr(self, "currency", "USD"),
+                    "transferId": self.kore_id,
+                    "uetr": self.uetr,
+                    "amount": self.transfer_config["amount"],
+                    "currency": self.transfer_config["currency"],
                     "status": "SETTLED",
                     "settlementMode": "PRODUCTION_RAIL",
                 }
