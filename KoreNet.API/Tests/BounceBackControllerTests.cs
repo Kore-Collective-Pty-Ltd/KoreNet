@@ -140,9 +140,10 @@ namespace KoreNet.API.Tests
         public void LickAuth_AcceptsFullLengthLowercaseHeaders()
         {
             // submit_to_production_rail in the bounce script sends
-            // x-lick-signature / x-lick-timestamp (full words, lowercase).
-            // Without this the final /payments/settle leg 401s and the whole
-            // leg collapses to RETURN_PENDING_ACK.
+            // x-lick-signature as the full-word header; the timestamp header
+            // can arrive as either x-lick-ts or x-lick-timestamp. Widening
+            // the controller to accept the long-form signature prevents
+            // /payments/settle from 401'ing when no Bearer token is present.
             var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
             var ctx = new DefaultHttpContext();
             ctx.Request.Headers["x-lick-signature"] = "sig-xyz";
@@ -152,6 +153,37 @@ namespace KoreNet.API.Tests
 
             var result = controller.PaymentsSettle(Payload(new { uetr = "u-rail" }));
             Assert.IsType<AcceptedResult>(result);
+        }
+
+        [Fact]
+        public void LickAuth_AcceptsSecondsTimestamp()
+        {
+            // submit_to_production_rail emits the LICK timestamp as seconds
+            // (int(time.time())) rather than milliseconds. The controller
+            // must normalize so legs don't 401 on that path.
+            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
+            var ctx = new DefaultHttpContext();
+            ctx.Request.Headers["x-lick-signature"] = "sig-sec";
+            ctx.Request.Headers["x-lick-ts"] =
+                DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            controller.ControllerContext = new ControllerContext { HttpContext = ctx };
+
+            var result = controller.PaymentsSettle(Payload(new { uetr = "u-rail-sec" }));
+            Assert.IsType<AcceptedResult>(result);
+        }
+
+        [Fact]
+        public void LickAuth_RejectsStaleSecondsTimestamp()
+        {
+            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
+            var ctx = new DefaultHttpContext();
+            ctx.Request.Headers["x-lick-signature"] = "sig-stale-sec";
+            ctx.Request.Headers["x-lick-ts"] =
+                DateTimeOffset.UtcNow.AddMinutes(-10).ToUnixTimeSeconds().ToString();
+            controller.ControllerContext = new ControllerContext { HttpContext = ctx };
+
+            var result = controller.PaymentsSettle(Payload(new { uetr = "u-rail-stale" }));
+            Assert.IsType<UnauthorizedObjectResult>(result);
         }
 
         [Fact]
