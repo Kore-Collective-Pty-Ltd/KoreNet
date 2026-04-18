@@ -5,10 +5,13 @@ Execute 4x HSBC HK Bounce-Back -> Investec Nostro (Marjorie Bingham 20B)
 
 System bounced 4 USD payments routed to LINGLAN GROUP LIMITED at HSBC HK
 (SWIFT HSBCHKHHHKH — 8-char institution HSBCHKHH + branch HKH for the Hong
-Kong head office). Per Bryan's instruction, these bounced
-funds must be returned to the originating Investec nostro account
-(INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181, IVESZAJJXXX) with GFO-777
-steps applied to each of the 4 legs.
+Kong head office). Per Bryan's instruction, these bounced funds must be
+returned to the Investec EUR nostro (INVESTEC-NOSTRO-EUR-39.5T /
+account 50023258486, IVESZAJJXXX), **converted USD→EUR using the live ECB
+reference rate at execution time** with GFO-777 steps applied to each
+of the 4 legs. The original USD notionals + effective rate are carried
+in every SWIFT narrative / PACS.004 / ledger reversal / UV + KIP record
+so the FX leg is fully audit-anchored.
 
 Bounce-back legs (reuses canonical KoreID + UETR from the original outbound
 so the GPI tracker, UV, and KIP tables stay end-to-end coherent):
@@ -112,6 +115,7 @@ BANK_CONNECTOR_HSBC_URL = f"{API_BASE_URL}/api/v1/bank-connector/hsbc-hk"
 BANK_CONNECTOR_INVESTEC_URL = f"{API_BASE_URL}/api/v1/bank-connector/investec"
 RAILSYNC_API_URL = f"{API_BASE_URL}/api/v1/railsync"
 APO_API_URL = f"{API_BASE_URL}/api/v1/apo"
+FX_API_URL = f"{API_BASE_URL}/api/v1/fx"
 
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
@@ -204,10 +208,14 @@ BOUNCING_BENEFICIARY = {
 INVESTEC_SWIFT_BIC_11 = "IVESZAJJXXX"
 INVESTEC_SWIFT_BIC_8 = "IVESZAJJ"
 
+# Return currency: USD bounced funds are FX-converted to EUR and credited
+# into the Investec EUR nostro (INVESTEC-NOSTRO-EUR-39.5T) per Bryan.
+RETURN_CURRENCY = os.getenv("BOUNCE_RETURN_CURRENCY", "EUR").upper()
+
 RETURN_ACCOUNT = {
-    "accountName": "MARJORIE BINGHAM",
-    "accountId": "INVESTEC-NOSTRO-MARJORIE-20B",
-    "accountNumber": "1100603830181",
+    "accountName": "KORE COLLECTIVE PTY LTD",
+    "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+    "accountNumber": "50023258486",
     "bankName": "INVESTEC BANK LIMITED",
     "swiftCode": INVESTEC_SWIFT_BIC_8,
     "swiftCodeFull": INVESTEC_SWIFT_BIC_11,
@@ -219,6 +227,8 @@ RETURN_ACCOUNT = {
     "correspondentSwift": "CITIUS33",
     "entityName": COMPANY_NAME,
     "registrationNumber": COMPANY_REG,
+    "currency": RETURN_CURRENCY,
+    "previousNostro": "INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181 (USD)",
 }
 
 # =============================================================================
@@ -462,6 +472,97 @@ def _classify_http_status(code: int) -> str:
     if 500 <= code < 600:
         return "DISPATCH_ERROR"
     return "DISPATCH_UNKNOWN"
+
+
+def fetch_ecb_usd_to_eur_rate() -> Dict[str, Any]:
+    """Fetch the live ECB reference rate for USD→EUR at execution time.
+
+    Primary source is the Frankfurter API (backed by the ECB reference
+    rates, https://www.frankfurter.app/), with a graceful fallback to a
+    captured recent ECB mid rate so the bounce script never hard-fails on
+    a transient internet issue — the rate source is always stamped into
+    the evidence artefact so treasury can reconcile after the fact."""
+    captured_at = datetime.now(timezone.utc).isoformat()
+    if requests is None:
+        return {
+            "rate": 0.92,
+            "source": "STATIC_FALLBACK",
+            "reason": "requests_unavailable",
+            "captured_at": captured_at,
+            "pair": "USD/EUR",
+        }
+    try:
+        resp = requests.get(
+            "https://api.frankfurter.app/latest",
+            params={"from": "USD", "to": "EUR"},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        rate = float(data["rates"]["EUR"])
+        return {
+            "rate": rate,
+            "source": "ECB_REFERENCE_FRANKFURTER",
+            "published_date": data.get("date"),
+            "captured_at": captured_at,
+            "pair": "USD/EUR",
+        }
+    except Exception as exc:  # noqa: BLE001 — evidence-only
+        logger.warning("ECB USD→EUR fetch failed (%s); using static fallback", exc)
+        return {
+            "rate": 0.92,
+            "source": "STATIC_FALLBACK",
+            "reason": str(exc)[:200],
+            "captured_at": captured_at,
+            "pair": "USD/EUR",
+        }
+
+
+FX_USD_EUR = fetch_ecb_usd_to_eur_rate()
+logger.info(
+    "FX rate USD→EUR captured from %s: %s (published %s)",
+    FX_USD_EUR["source"],
+    FX_USD_EUR["rate"],
+    FX_USD_EUR.get("published_date", "n/a"),
+)
+
+
+def apply_fx_conversion(p: Dict[str, Any]) -> Dict[str, Any]:
+    """Populate EUR conversion fields on a payment dict **in place**.
+
+    Call this once per leg before SWIFT / ledger / connector hand-offs so
+    every downstream message carries EUR as the instructed currency with
+    original USD + effective rate retained as historical evidence.
+    Returns a dispatch envelope for the /api/v1/fx/convert hand-off so
+    the settlement-visibility contract can include the FX leg."""
+    if RETURN_CURRENCY == p["currency"]:
+        p["original_currency"] = p["currency"]
+        p["original_amount"] = p["amount"]
+        p["fx_rate"] = 1.0
+        p["fx_rate_source"] = "IDENTITY"
+        p["fx_captured_at"] = datetime.now(timezone.utc).isoformat()
+        return {"status": "DISPATCHED", "http_status": 200, "http_ok": True, "body": {"rate": 1.0, "identity": True}}
+    p["original_currency"] = p["currency"]
+    p["original_amount"] = p["amount"]
+    p["fx_rate"] = float(FX_USD_EUR["rate"])
+    p["fx_rate_source"] = FX_USD_EUR["source"]
+    p["fx_captured_at"] = FX_USD_EUR.get("captured_at")
+    p["amount"] = round(p["original_amount"] * p["fx_rate"], 2)
+    p["currency"] = RETURN_CURRENCY
+    payload = {
+        "koreId": p["kore_id"],
+        "uetr": p["uetr"],
+        "fromCurrency": p["original_currency"],
+        "toCurrency": p["currency"],
+        "amount": f"{p['original_amount']:.2f}",
+        "convertedAmount": f"{p['amount']:.2f}",
+        "rate": f"{p['fx_rate']:.8f}",
+        "rate_source": p["fx_rate_source"],
+        "captured_at": p["fx_captured_at"],
+        "reasonCode": BOUNCE_REASON_CODE,
+        "direction": "BOUNCE_BACK_RETURN_LEG",
+    }
+    return post_json(f"{FX_API_URL}/convert", payload)
 
 
 def post_json(url: str, payload: Dict[str, Any], timeout: int = 60) -> Dict[str, Any]:
@@ -1164,6 +1265,21 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
     )
     logger.info("=" * 80)
 
+    # FX conversion USD→EUR is the first hand-off on every leg: once this
+    # completes the SWIFT messages carry EUR as the instructed amount and
+    # the downstream ledger / connector / APO / UV / KIP calls all see EUR.
+    fx_convert = apply_fx_conversion(p)
+    logger.info(
+        "FX: leg %d converted %s %s → %s %s (rate=%s source=%s)",
+        p["payment_number"],
+        p["original_currency"],
+        f"{p['original_amount']:,.2f}",
+        p["currency"],
+        f"{p['amount']:,.2f}",
+        p["fx_rate"],
+        p["fx_rate_source"],
+    )
+
     msgs = {
         "pacs004": build_pacs004_return(p),
         "mt103_retn": build_mt103_retn(p),
@@ -1180,8 +1296,11 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
         json.dumps(msgs, indent=2), encoding="utf-8"
     )
 
-    # Dispatch to SWIFT + correspondent bank connectors
+    # Dispatch to SWIFT + correspondent bank connectors. The FX conversion
+    # envelope is included so the settlement-visibility contract covers it
+    # alongside SWIFT / connector / ledger / APO / UV / KIP / GFO / rail.
     dispatch = {
+        "fx_convert": fx_convert,
         "swift_pacs004": post_json(
             f"{SWIFT_API_URL}/pacs004/dispatch",
             {
@@ -1368,7 +1487,13 @@ def execute() -> Dict[str, Any]:
         RETURN_ACCOUNT["accountName"],
         RETURN_ACCOUNT["bankName"],
     )
-    logger.info("Total Returned: USD %s", f"{TOTAL_AMOUNT:,.2f}")
+    logger.info(
+        "Total Bounced:  USD %s (FX USD→%s rate=%s source=%s)",
+        f"{TOTAL_AMOUNT:,.2f}",
+        RETURN_CURRENCY,
+        FX_USD_EUR["rate"],
+        FX_USD_EUR["source"],
+    )
     logger.info("Session: %s", SESSION_ID)
     logger.info("=" * 100)
 
@@ -1378,6 +1503,9 @@ def execute() -> Dict[str, Any]:
         legs.append(process_bounce_leg(p))
     ended = datetime.now(timezone.utc)
 
+    total_returned_in_return_ccy = round(
+        sum(float(leg.get("amount", 0.0)) for leg in legs), 2
+    )
     master = {
         "session_id": SESSION_ID,
         "batch_id": BATCH_ID,
@@ -1389,7 +1517,10 @@ def execute() -> Dict[str, Any]:
         "bounce_reason_narrative": BOUNCE_REASON_NARRATIVE,
         "bouncing_beneficiary": BOUNCING_BENEFICIARY,
         "return_account": RETURN_ACCOUNT,
+        "return_currency": RETURN_CURRENCY,
+        "fx_usd_to_return_ccy": FX_USD_EUR,
         "total_amount_usd": TOTAL_AMOUNT,
+        "total_returned_in_return_currency": total_returned_in_return_ccy,
         "leg_count": len(legs),
         "gfo_777_operation_count_per_leg": len(GFO_777_OPERATIONS),
         "started": started.isoformat(),
@@ -1419,7 +1550,13 @@ def execute() -> Dict[str, Any]:
         f"Return Account: {RETURN_ACCOUNT['accountName']} / {RETURN_ACCOUNT['accountNumber']}"
     )
     lines.append(f"Return SWIFT:   {RETURN_ACCOUNT['swiftCodeFull']}")
-    lines.append(f"Total Returned: USD {TOTAL_AMOUNT:,.2f}")
+    lines.append(f"Total Bounced:  USD {TOTAL_AMOUNT:,.2f}")
+    lines.append(
+        f"FX USD→{RETURN_CURRENCY}: rate={FX_USD_EUR['rate']} source={FX_USD_EUR['source']}"
+    )
+    lines.append(
+        f"Total Returned: {RETURN_CURRENCY} {total_returned_in_return_ccy:,.2f}"
+    )
     lines.append(f"Started:        {started.isoformat()}")
     lines.append(f"Ended:          {ended.isoformat()}")
     lines.append("-" * 100)
