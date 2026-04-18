@@ -106,8 +106,22 @@ def parse_email_headers(email_body_path: Path) -> Dict[str, Any]:
     return headers
 
 
+def _html_escape(value: str) -> str:
+    """Minimal HTML escape for interpolating untrusted strings into our email
+    body template. Every attribute / text node we build must pass through this
+    helper so a master ref or parsed email header value containing ``<``, ``>``,
+    ``&`` or ``"`` can't break or inject HTML."""
+    return (
+        value.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+
 def build_body_html(raw_body: str, master_ref: str) -> str:
-    esc = raw_body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    esc_body = _html_escape(raw_body)
+    esc_ref = _html_escape(master_ref)
     return (
         '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body '
         "style=\"font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.55; "
@@ -116,12 +130,12 @@ def build_body_html(raw_body: str, master_ref: str) -> str:
         'border-radius:6px 6px 0 0;">'
         '<div style="font-size:12px;letter-spacing:0.12em;opacity:0.85;">KORE COLLECTIVE PTY LTD · OPS</div>'
         f'<div style="font-size:22px;font-weight:600;margin-top:4px;">Investec Account Closure Instruction</div>'
-        f'<div style="font-size:12px;margin-top:6px;opacity:0.9;">Master reference: {master_ref}</div>'
+        f'<div style="font-size:12px;margin-top:6px;opacity:0.9;">Master reference: {esc_ref}</div>'
         "</div>"
         '<pre style="white-space:pre-wrap;word-wrap:break-word;background:#f7fafc;'
         "border:1px solid #e2e8f0;border-top:none;padding:22px;margin:0;"
         "border-radius:0 0 6px 6px;font-family:'Segoe UI',Arial,sans-serif;"
-        f'font-size:14px;">{esc}</pre>'
+        f'font-size:14px;">{esc_body}</pre>'
         "</body></html>"
     )
 
@@ -201,6 +215,7 @@ def send_closure_email(
             len(attachments),
         )
         return {
+            "ok": True,
             "dry_run": True,
             "to": to_emails,
             "cc": cc_emails,
