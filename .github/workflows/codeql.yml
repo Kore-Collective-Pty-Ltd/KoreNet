@@ -48,7 +48,9 @@ jobs:
         - language: csharp
           build-mode: none
         - language: go
-          build-mode: none
+          # Go does not support build-mode: none (CodeQL will reject init).
+          # The root go.mod + SentinelCLI/go.mod give autobuild enough to run.
+          build-mode: autobuild
         - language: java-kotlin
           build-mode: none
         - language: javascript-typescript
