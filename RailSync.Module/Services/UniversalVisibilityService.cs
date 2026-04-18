@@ -14,10 +14,10 @@ namespace RailSync.Module.Services
     /// <summary>
     /// UNIVERSAL VISIBILITY (UV) SERVICE
     /// Version: 7.7.7
-    /// 
+    ///
     /// Implements the APO (Available, Pending, Outstanding) visibility pipeline
     /// that converts credits through states: VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE
-    /// 
+    ///
     /// UV API Versions:
     /// - UV_V1: Basic visibility tracking
     /// - UV_V2: Enhanced with hold state management
@@ -25,13 +25,13 @@ namespace RailSync.Module.Services
     /// - UV_V4: Real-time visibility streaming
     /// - UV_V5: Predictive visibility with ML
     /// - UV_V6: Cross-border visibility with regulatory compliance
-    /// 
+    ///
     /// APO Pipeline States:
     /// - VISIBLE: Transaction is visible in the system
     /// - DEPENDABLE: Transaction can be depended upon for planning
     /// - AVAILABLE: Funds are available for use
     /// - SPENDABLE: Funds can be spent/transferred
-    /// 
+    ///
     /// Hold States:
     /// - fraud_pending
     /// - aml_hold
@@ -39,7 +39,7 @@ namespace RailSync.Module.Services
     /// - settlement_only
     /// - ledger_premerge
     /// - treasury_restriction
-    /// 
+    ///
     /// Transaction Identifiers:
     /// - UETR (Unique End-to-end Transaction Reference)
     /// - PID (Payment ID)
@@ -69,17 +69,102 @@ namespace RailSync.Module.Services
     public class UniversalVisibilityService : IUniversalVisibilityService
     {
         private readonly ILogger<UniversalVisibilityService> _logger;
+        private readonly IUvPersistentStore _persistentStore;
         private static readonly ConcurrentDictionary<string, UvStatusRecord> _visibilityRecords = new();
         private static readonly ConcurrentDictionary<Guid, string> _uetrToTransactionId = new();
         private static readonly ConcurrentDictionary<string, List<UvAuditEntry>> _auditTrail = new();
         private static readonly ConcurrentDictionary<string, UvStreamSubscription> _subscriptions = new();
 
-        public UniversalVisibilityService(ILogger<UniversalVisibilityService> logger)
+        // Guards the one-time rehydrate-from-persistent-store on first construction
+        // of the (singleton) service. Subsequent instances are a no-op; this lets us
+        // survive pod restarts — Redis is re-read on boot so UETRs that were
+        // registered before the restart are still searchable / spendable.
+        private static int _rehydrated;
+
+        public UniversalVisibilityService(
+            ILogger<UniversalVisibilityService> logger,
+            IUvPersistentStore? persistentStore = null)
         {
             _logger = logger;
+            _persistentStore = persistentStore ?? new NoOpUvPersistentStore();
+
+            if (_persistentStore.IsAvailable &&
+                Interlocked.CompareExchange(ref _rehydrated, 1, 0) == 0)
+            {
+                try
+                {
+                    _persistentStore.RehydrateAsync(
+                        record => _visibilityRecords[record.TransactionId] = record,
+                        (uetr, txId) => _uetrToTransactionId[uetr] = txId,
+                        (txId, entries) => _auditTrail[txId] = entries
+                    ).GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "UV: rehydrate from persistent store failed — in-memory caches start empty");
+                }
+            }
         }
 
-        public Task<UvStatusResult> GetVisibilityStatusAsync(string transactionId, UvVersion version, CancellationToken ct = default)
+        private async Task EnsureRecordLoadedAsync(string transactionId, CancellationToken ct)
+        {
+            if (_visibilityRecords.ContainsKey(transactionId)) return;
+            if (!_persistentStore.IsAvailable) return;
+            var loaded = await _persistentStore.LoadRecordAsync(transactionId, ct).ConfigureAwait(false);
+            if (loaded != null)
+            {
+                _visibilityRecords[transactionId] = loaded;
+                if (loaded.Uetr.HasValue)
+                    _uetrToTransactionId[loaded.Uetr.Value] = transactionId;
+            }
+        }
+
+        private async Task EnsureUetrLoadedAsync(Guid uetr, CancellationToken ct)
+        {
+            if (_uetrToTransactionId.ContainsKey(uetr)) return;
+            if (!_persistentStore.IsAvailable) return;
+            var txId = await _persistentStore.LoadUetrMappingAsync(uetr, ct).ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(txId))
+            {
+                _uetrToTransactionId[uetr] = txId!;
+                await EnsureRecordLoadedAsync(txId!, ct).ConfigureAwait(false);
+            }
+        }
+
+        private void PersistRecordFireAndForget(UvStatusRecord record)
+        {
+            if (!_persistentStore.IsAvailable) return;
+            // Fire-and-forget — never block the caller on a Redis round-trip, but
+            // swallow-and-log any failures so UV state changes are not silently
+            // dropped from the persistent store.
+            _ = Task.Run(async () =>
+            {
+                try { await _persistentStore.SaveRecordAsync(record).ConfigureAwait(false); }
+                catch (Exception ex) { _logger.LogError(ex, "UV: async SaveRecord failed for {TxId}", record.TransactionId); }
+            });
+        }
+
+        private void PersistUetrMappingFireAndForget(Guid uetr, string transactionId)
+        {
+            if (!_persistentStore.IsAvailable) return;
+            _ = Task.Run(async () =>
+            {
+                try { await _persistentStore.SaveUetrMappingAsync(uetr, transactionId).ConfigureAwait(false); }
+                catch (Exception ex) { _logger.LogError(ex, "UV: async SaveUetrMapping failed for {Uetr}", uetr); }
+            });
+        }
+
+        private void PersistAuditFireAndForget(string transactionId, UvAuditEntry entry)
+        {
+            if (!_persistentStore.IsAvailable) return;
+            _ = Task.Run(async () =>
+            {
+                try { await _persistentStore.AppendAuditAsync(transactionId, entry).ConfigureAwait(false); }
+                catch (Exception ex) { _logger.LogError(ex, "UV: async AppendAudit failed for {TxId}", transactionId); }
+            });
+        }
+
+        public async Task<UvStatusResult> GetVisibilityStatusAsync(string transactionId, UvVersion version, CancellationToken ct = default)
         {
             var result = new UvStatusResult
             {
@@ -91,6 +176,7 @@ namespace RailSync.Module.Services
 
             try
             {
+                await EnsureRecordLoadedAsync(transactionId, ct).ConfigureAwait(false);
                 if (_visibilityRecords.TryGetValue(transactionId, out var record))
                 {
                     result.Success = true;
@@ -105,19 +191,20 @@ namespace RailSync.Module.Services
                     result.ErrorMessage = $"Transaction {transactionId} not found in visibility system";
                 }
 
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to get visibility status for {TransactionId}", transactionId);
                 result.ErrorCode = "QUERY_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
         }
 
         public async Task<UvStatusResult> GetVisibilityByUetrAsync(Guid uetr, UvVersion version, CancellationToken ct = default)
         {
+            await EnsureUetrLoadedAsync(uetr, ct).ConfigureAwait(false);
             if (_uetrToTransactionId.TryGetValue(uetr, out var transactionId))
             {
                 return await GetVisibilityStatusAsync(transactionId, version, ct);
@@ -133,7 +220,7 @@ namespace RailSync.Module.Services
             };
         }
 
-        public Task<UvTransitionResult> TransitionVisibilityAsync(string transactionId, ApoState targetState, UvTransitionContext context, CancellationToken ct = default)
+        public async Task<UvTransitionResult> TransitionVisibilityAsync(string transactionId, ApoState targetState, UvTransitionContext context, CancellationToken ct = default)
         {
             var result = new UvTransitionResult
             {
@@ -149,6 +236,7 @@ namespace RailSync.Module.Services
                     "UV: Transitioning {TransactionId} to state {TargetState}",
                     transactionId, targetState);
 
+                await EnsureRecordLoadedAsync(transactionId, ct).ConfigureAwait(false);
                 if (!_visibilityRecords.TryGetValue(transactionId, out var record))
                 {
                     record = new UvStatusRecord
@@ -170,6 +258,7 @@ namespace RailSync.Module.Services
                     if (context.Uetr.HasValue)
                     {
                         _uetrToTransactionId[context.Uetr.Value] = transactionId;
+                        PersistUetrMappingFireAndForget(context.Uetr.Value, transactionId);
                     }
                 }
 
@@ -179,14 +268,14 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "INVALID_TRANSITION";
                     result.ErrorMessage = $"Cannot transition from {previousState} to {targetState}";
-                    return Task.FromResult(result); // Production: sync result wrapped
+                    return result;
                 }
 
                 if (record.HasActiveHolds && targetState == ApoState.SPENDABLE)
                 {
                     result.ErrorCode = "HOLDS_ACTIVE";
                     result.ErrorMessage = $"Cannot transition to SPENDABLE while holds are active: {string.Join(", ", record.ActiveHolds!.Select(h => h.HoldType))}";
-                    return Task.FromResult(result); // Production: sync result wrapped
+                    return result;
                 }
 
                 record.PreviousState = previousState;
@@ -211,6 +300,7 @@ namespace RailSync.Module.Services
                 }
 
                 RecordAudit(transactionId, "STATE_TRANSITION", $"{previousState} → {targetState}", context.TransitionedBy);
+                PersistRecordFireAndForget(record);
 
                 result.Success = true;
                 result.PreviousState = previousState;
@@ -220,18 +310,18 @@ namespace RailSync.Module.Services
                     "UV: Successfully transitioned {TransactionId} from {PreviousState} to {TargetState}",
                     transactionId, previousState, targetState);
 
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to transition {TransactionId} to {TargetState}", transactionId, targetState);
                 result.ErrorCode = "TRANSITION_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
         }
 
-        public Task<UvHoldResult> ApplyHoldAsync(string transactionId, HoldType holdType, HoldContext context, CancellationToken ct = default)
+        public async Task<UvHoldResult> ApplyHoldAsync(string transactionId, HoldType holdType, HoldContext context, CancellationToken ct = default)
         {
             var result = new UvHoldResult
             {
@@ -247,11 +337,12 @@ namespace RailSync.Module.Services
                     "UV: Applying hold {HoldType} to {TransactionId}",
                     holdType, transactionId);
 
+                await EnsureRecordLoadedAsync(transactionId, ct).ConfigureAwait(false);
                 if (!_visibilityRecords.TryGetValue(transactionId, out var record))
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Transaction {transactionId} not found";
-                    return Task.FromResult(result); // Production: sync result wrapped
+                    return result;
                 }
 
                 record.ActiveHolds ??= new List<ActiveHold>();
@@ -260,7 +351,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "HOLD_EXISTS";
                     result.ErrorMessage = $"Hold {holdType} already active on transaction";
-                    return Task.FromResult(result); // Production: sync result wrapped
+                    return result;
                 }
 
                 var hold = new ActiveHold
@@ -287,6 +378,7 @@ namespace RailSync.Module.Services
                 }
 
                 RecordAudit(transactionId, "HOLD_APPLIED", $"{holdType}: {context.Reason}", context.AppliedBy);
+                PersistRecordFireAndForget(record);
 
                 result.Success = true;
                 result.Hold = hold;
@@ -296,18 +388,18 @@ namespace RailSync.Module.Services
                     "UV: Successfully applied hold {HoldType} to {TransactionId}",
                     holdType, transactionId);
 
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to apply hold {HoldType} to {TransactionId}", holdType, transactionId);
                 result.ErrorCode = "HOLD_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
         }
 
-        public Task<UvHoldResult> ReleaseHoldAsync(string transactionId, HoldType holdType, HoldReleaseContext context, CancellationToken ct = default)
+        public async Task<UvHoldResult> ReleaseHoldAsync(string transactionId, HoldType holdType, HoldReleaseContext context, CancellationToken ct = default)
         {
             var result = new UvHoldResult
             {
@@ -323,11 +415,12 @@ namespace RailSync.Module.Services
                     "UV: Releasing hold {HoldType} from {TransactionId}",
                     holdType, transactionId);
 
+                await EnsureRecordLoadedAsync(transactionId, ct).ConfigureAwait(false);
                 if (!_visibilityRecords.TryGetValue(transactionId, out var record))
                 {
                     result.ErrorCode = "NOT_FOUND";
                     result.ErrorMessage = $"Transaction {transactionId} not found";
-                    return Task.FromResult(result); // Production: sync result wrapped
+                    return result;
                 }
 
                 var hold = record.ActiveHolds?.FirstOrDefault(h => h.HoldType == holdType && h.IsActive);
@@ -335,7 +428,7 @@ namespace RailSync.Module.Services
                 {
                     result.ErrorCode = "HOLD_NOT_FOUND";
                     result.ErrorMessage = $"No active hold of type {holdType} found";
-                    return Task.FromResult(result); // Production: sync result wrapped
+                    return result;
                 }
 
                 hold.IsActive = false;
@@ -347,6 +440,7 @@ namespace RailSync.Module.Services
                 record.UpdatedAt = DateTime.UtcNow;
 
                 RecordAudit(transactionId, "HOLD_RELEASED", $"{holdType}: {context.ReleaseReason}", context.ReleasedBy);
+                PersistRecordFireAndForget(record);
 
                 result.Success = true;
                 result.Hold = hold;
@@ -356,14 +450,14 @@ namespace RailSync.Module.Services
                     "UV: Successfully released hold {HoldType} from {TransactionId}",
                     holdType, transactionId);
 
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV: Failed to release hold {HoldType} from {TransactionId}", holdType, transactionId);
                 result.ErrorCode = "RELEASE_FAILED";
                 result.ErrorMessage = ex.Message;
-                return Task.FromResult(result); // Production: sync result wrapped
+                return result;
             }
         }
 
@@ -685,6 +779,7 @@ namespace RailSync.Module.Services
                 _auditTrail[transactionId] = entries;
             }
             entries.Add(entry);
+            PersistAuditFireAndForget(transactionId, entry);
         }
     }
 
