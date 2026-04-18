@@ -75,6 +75,18 @@ namespace RailSync.Module.Services
         private static readonly ConcurrentDictionary<string, List<UvAuditEntry>> _auditTrail = new();
         private static readonly ConcurrentDictionary<string, UvStreamSubscription> _subscriptions = new();
 
+        // Per-transaction mutex. Every mutation of a UvStatusRecord's
+        // non-thread-safe members (notably record.ActiveHolds : List<T>) and
+        // every serialization of that record for persistence acquires this
+        // lock. This closes the full concurrent-mutation race that
+        // pre-serialization alone only partially addressed — two requests
+        // mutating the same txId's ActiveHolds simultaneously, or one
+        // mutating while another is mid-serialize, now serialize through
+        // this lock.
+        private static readonly ConcurrentDictionary<string, object> _recordLocks = new();
+        private static object GetRecordLock(string transactionId)
+            => _recordLocks.GetOrAdd(transactionId, _ => new object());
+
         // Guards the one-time rehydrate-from-persistent-store on first construction
         // of the (singleton) service. Subsequent instances are a no-op; this lets us
         // survive pod restarts — Redis is re-read on boot so UETRs that were
@@ -136,30 +148,37 @@ namespace RailSync.Module.Services
             if (!_persistentStore.IsAvailable) return;
             if (record == null || string.IsNullOrEmpty(record.TransactionId)) return;
 
-            // Pre-serialize on the CALLER thread, before spawning Task.Run.
+            // Pre-serialize on the CALLER thread, inside the per-record lock,
+            // before spawning Task.Run.
             //
-            // The record lives in the static _visibilityRecords dictionary and is
-            // mutated in place by other concurrent requests (e.g. ApplyHoldAsync
-            // appending to record.ActiveHolds). If we deferred serialization to
-            // the background task, JsonSerializer.Serialize would enumerate the
-            // ActiveHolds list while a concurrent request mutated it, throwing
-            // InvalidOperationException("Collection was modified…") mid-
-            // enumeration. The try/catch below would swallow it, and the Redis
-            // write would silently drop — directly defeating the persistence
-            // guarantee. Doing the serialize synchronously captures an immutable
-            // string snapshot at a known consistent point.
+            // The record lives in the static _visibilityRecords dictionary and
+            // is mutated in place by other concurrent requests (e.g.
+            // ApplyHoldAsync appending to record.ActiveHolds). All mutation
+            // sites acquire the same per-record lock via GetRecordLock(txId)
+            // before touching non-thread-safe members, so holding that lock
+            // around JsonSerializer.Serialize guarantees the serializer sees
+            // a stable snapshot — eliminating the "Collection was modified
+            // during enumeration" race that would otherwise silently drop
+            // the Redis write through the catch below.
+            //
+            // Lock is reentrant, so callers that already hold the lock (e.g.
+            // ApplyHoldAsync invoking PersistRecordFireAndForget immediately
+            // after record.ActiveHolds.Add) don't deadlock.
+            var txId = record.TransactionId;
             string json;
             try
             {
-                json = JsonSerializer.Serialize(record, _persistentStore.JsonOptions);
+                lock (GetRecordLock(txId))
+                {
+                    json = JsonSerializer.Serialize(record, _persistentStore.JsonOptions);
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "UV: failed to serialize record for {TxId} — persistence skipped for this mutation", record.TransactionId);
+                _logger.LogError(ex, "UV: failed to serialize record for {TxId} — persistence skipped for this mutation", txId);
                 return;
             }
 
-            var txId = record.TransactionId;
             _ = Task.Run(async () =>
             {
                 try { await _persistentStore.SaveRecordJsonAsync(txId, json).ConfigureAwait(false); }
@@ -281,70 +300,77 @@ namespace RailSync.Module.Services
                     transactionId, targetState);
 
                 await EnsureRecordLoadedAsync(transactionId, ct).ConfigureAwait(false);
-                if (!_visibilityRecords.TryGetValue(transactionId, out var record))
-                {
-                    record = new UvStatusRecord
-                    {
-                        Id = Guid.NewGuid(),
-                        TransactionId = transactionId,
-                        Uetr = context.Uetr,
-                        KoreId = context.KoreId,
-                        PID = context.PID,
-                        VaultId = context.VaultId,
-                        EscrowAddress = context.EscrowAddress,
-                        UllRid = context.UllRid,
-                        CurrentState = ApoState.VISIBLE,
-                        CreatedAt = DateTime.UtcNow,
-                        ActiveHolds = new List<ActiveHold>()
-                    };
-                    _visibilityRecords[transactionId] = record;
 
-                    if (context.Uetr.HasValue)
+                ApoState previousState;
+                UvStatusRecord record;
+                lock (GetRecordLock(transactionId))
+                {
+                    if (!_visibilityRecords.TryGetValue(transactionId, out var existing))
                     {
-                        _uetrToTransactionId[context.Uetr.Value] = transactionId;
-                        PersistUetrMappingFireAndForget(context.Uetr.Value, transactionId);
+                        existing = new UvStatusRecord
+                        {
+                            Id = Guid.NewGuid(),
+                            TransactionId = transactionId,
+                            Uetr = context.Uetr,
+                            KoreId = context.KoreId,
+                            PID = context.PID,
+                            VaultId = context.VaultId,
+                            EscrowAddress = context.EscrowAddress,
+                            UllRid = context.UllRid,
+                            CurrentState = ApoState.VISIBLE,
+                            CreatedAt = DateTime.UtcNow,
+                            ActiveHolds = new List<ActiveHold>()
+                        };
+                        _visibilityRecords[transactionId] = existing;
+
+                        if (context.Uetr.HasValue)
+                        {
+                            _uetrToTransactionId[context.Uetr.Value] = transactionId;
+                            PersistUetrMappingFireAndForget(context.Uetr.Value, transactionId);
+                        }
                     }
+                    record = existing;
+
+                    previousState = record.CurrentState;
+
+                    if (!IsValidTransition(previousState, targetState))
+                    {
+                        result.ErrorCode = "INVALID_TRANSITION";
+                        result.ErrorMessage = $"Cannot transition from {previousState} to {targetState}";
+                        return result;
+                    }
+
+                    if (record.HasActiveHolds && targetState == ApoState.SPENDABLE)
+                    {
+                        result.ErrorCode = "HOLDS_ACTIVE";
+                        result.ErrorMessage = $"Cannot transition to SPENDABLE while holds are active: {string.Join(", ", record.ActiveHolds!.Select(h => h.HoldType))}";
+                        return result;
+                    }
+
+                    record.PreviousState = previousState;
+                    record.CurrentState = targetState;
+                    record.StateChangedAt = DateTime.UtcNow;
+                    record.UpdatedAt = DateTime.UtcNow;
+
+                    switch (targetState)
+                    {
+                        case ApoState.VISIBLE:
+                            record.VisibleAt = DateTime.UtcNow;
+                            break;
+                        case ApoState.DEPENDABLE:
+                            record.DependableAt = DateTime.UtcNow;
+                            break;
+                        case ApoState.AVAILABLE:
+                            record.AvailableAt = DateTime.UtcNow;
+                            break;
+                        case ApoState.SPENDABLE:
+                            record.SpendableAt = DateTime.UtcNow;
+                            break;
+                    }
+
+                    RecordAudit(transactionId, "STATE_TRANSITION", $"{previousState} → {targetState}", context.TransitionedBy);
+                    PersistRecordFireAndForget(record);
                 }
-
-                var previousState = record.CurrentState;
-
-                if (!IsValidTransition(previousState, targetState))
-                {
-                    result.ErrorCode = "INVALID_TRANSITION";
-                    result.ErrorMessage = $"Cannot transition from {previousState} to {targetState}";
-                    return result;
-                }
-
-                if (record.HasActiveHolds && targetState == ApoState.SPENDABLE)
-                {
-                    result.ErrorCode = "HOLDS_ACTIVE";
-                    result.ErrorMessage = $"Cannot transition to SPENDABLE while holds are active: {string.Join(", ", record.ActiveHolds!.Select(h => h.HoldType))}";
-                    return result;
-                }
-
-                record.PreviousState = previousState;
-                record.CurrentState = targetState;
-                record.StateChangedAt = DateTime.UtcNow;
-                record.UpdatedAt = DateTime.UtcNow;
-
-                switch (targetState)
-                {
-                    case ApoState.VISIBLE:
-                        record.VisibleAt = DateTime.UtcNow;
-                        break;
-                    case ApoState.DEPENDABLE:
-                        record.DependableAt = DateTime.UtcNow;
-                        break;
-                    case ApoState.AVAILABLE:
-                        record.AvailableAt = DateTime.UtcNow;
-                        break;
-                    case ApoState.SPENDABLE:
-                        record.SpendableAt = DateTime.UtcNow;
-                        break;
-                }
-
-                RecordAudit(transactionId, "STATE_TRANSITION", $"{previousState} → {targetState}", context.TransitionedBy);
-                PersistRecordFireAndForget(record);
 
                 result.Success = true;
                 result.PreviousState = previousState;
@@ -389,40 +415,50 @@ namespace RailSync.Module.Services
                     return result;
                 }
 
-                record.ActiveHolds ??= new List<ActiveHold>();
-
-                if (record.ActiveHolds.Any(h => h.HoldType == holdType && h.IsActive))
+                // Serialize mutation of record.ActiveHolds (List<T>) and the
+                // subsequent serialization-for-persistence under the per-txId
+                // lock — protects both against concurrent ApplyHold /
+                // ReleaseHold / TransitionVisibility on the same txId and
+                // against a background Task.Run serializer iterating the
+                // list mid-mutation.
+                ActiveHold hold;
+                lock (GetRecordLock(transactionId))
                 {
-                    result.ErrorCode = "HOLD_EXISTS";
-                    result.ErrorMessage = $"Hold {holdType} already active on transaction";
-                    return result;
+                    record.ActiveHolds ??= new List<ActiveHold>();
+
+                    if (record.ActiveHolds.Any(h => h.HoldType == holdType && h.IsActive))
+                    {
+                        result.ErrorCode = "HOLD_EXISTS";
+                        result.ErrorMessage = $"Hold {holdType} already active on transaction";
+                        return result;
+                    }
+
+                    hold = new ActiveHold
+                    {
+                        Id = Guid.NewGuid(),
+                        HoldType = holdType,
+                        Reason = context.Reason,
+                        AppliedAt = DateTime.UtcNow,
+                        AppliedBy = context.AppliedBy,
+                        ExpiresAt = context.ExpiresAt,
+                        IsActive = true,
+                        ReferenceId = context.ReferenceId
+                    };
+
+                    record.ActiveHolds.Add(hold);
+                    record.HasActiveHolds = true;
+                    record.UpdatedAt = DateTime.UtcNow;
+
+                    if (record.CurrentState == ApoState.SPENDABLE)
+                    {
+                        record.PreviousState = record.CurrentState;
+                        record.CurrentState = ApoState.AVAILABLE;
+                        record.StateChangedAt = DateTime.UtcNow;
+                    }
+
+                    RecordAudit(transactionId, "HOLD_APPLIED", $"{holdType}: {context.Reason}", context.AppliedBy);
+                    PersistRecordFireAndForget(record);
                 }
-
-                var hold = new ActiveHold
-                {
-                    Id = Guid.NewGuid(),
-                    HoldType = holdType,
-                    Reason = context.Reason,
-                    AppliedAt = DateTime.UtcNow,
-                    AppliedBy = context.AppliedBy,
-                    ExpiresAt = context.ExpiresAt,
-                    IsActive = true,
-                    ReferenceId = context.ReferenceId
-                };
-
-                record.ActiveHolds.Add(hold);
-                record.HasActiveHolds = true;
-                record.UpdatedAt = DateTime.UtcNow;
-
-                if (record.CurrentState == ApoState.SPENDABLE)
-                {
-                    record.PreviousState = record.CurrentState;
-                    record.CurrentState = ApoState.AVAILABLE;
-                    record.StateChangedAt = DateTime.UtcNow;
-                }
-
-                RecordAudit(transactionId, "HOLD_APPLIED", $"{holdType}: {context.Reason}", context.AppliedBy);
-                PersistRecordFireAndForget(record);
 
                 result.Success = true;
                 result.Hold = hold;
@@ -467,24 +503,28 @@ namespace RailSync.Module.Services
                     return result;
                 }
 
-                var hold = record.ActiveHolds?.FirstOrDefault(h => h.HoldType == holdType && h.IsActive);
-                if (hold == null)
+                ActiveHold? hold;
+                lock (GetRecordLock(transactionId))
                 {
-                    result.ErrorCode = "HOLD_NOT_FOUND";
-                    result.ErrorMessage = $"No active hold of type {holdType} found";
-                    return result;
+                    hold = record.ActiveHolds?.FirstOrDefault(h => h.HoldType == holdType && h.IsActive);
+                    if (hold == null)
+                    {
+                        result.ErrorCode = "HOLD_NOT_FOUND";
+                        result.ErrorMessage = $"No active hold of type {holdType} found";
+                        return result;
+                    }
+
+                    hold.IsActive = false;
+                    hold.ReleasedAt = DateTime.UtcNow;
+                    hold.ReleasedBy = context.ReleasedBy;
+                    hold.ReleaseReason = context.ReleaseReason;
+
+                    record.HasActiveHolds = record.ActiveHolds!.Any(h => h.IsActive);
+                    record.UpdatedAt = DateTime.UtcNow;
+
+                    RecordAudit(transactionId, "HOLD_RELEASED", $"{holdType}: {context.ReleaseReason}", context.ReleasedBy);
+                    PersistRecordFireAndForget(record);
                 }
-
-                hold.IsActive = false;
-                hold.ReleasedAt = DateTime.UtcNow;
-                hold.ReleasedBy = context.ReleasedBy;
-                hold.ReleaseReason = context.ReleaseReason;
-
-                record.HasActiveHolds = record.ActiveHolds!.Any(h => h.IsActive);
-                record.UpdatedAt = DateTime.UtcNow;
-
-                RecordAudit(transactionId, "HOLD_RELEASED", $"{holdType}: {context.ReleaseReason}", context.ReleasedBy);
-                PersistRecordFireAndForget(record);
 
                 result.Success = true;
                 result.Hold = hold;
@@ -817,12 +857,19 @@ namespace RailSync.Module.Services
                 Timestamp = DateTime.UtcNow
             };
 
-            if (!_auditTrail.TryGetValue(transactionId, out var entries))
+            // GetOrAdd closes the pre-existing TOCTOU race where two concurrent
+            // callers (for different mutation sites on the same txId) could both
+            // see TryGetValue return false, each create a fresh List, and one
+            // overwrite the other — losing the first audit entry. Current
+            // callers all hold GetRecordLock(transactionId) so the subsequent
+            // entries.Add is also serialized; the GetOrAdd here is belt-and-
+            // braces for any future caller that might invoke RecordAudit
+            // outside the lock.
+            var entries = _auditTrail.GetOrAdd(transactionId, _ => new List<UvAuditEntry>());
+            lock (GetRecordLock(transactionId))
             {
-                entries = new List<UvAuditEntry>();
-                _auditTrail[transactionId] = entries;
+                entries.Add(entry);
             }
-            entries.Add(entry);
             PersistAuditFireAndForget(transactionId, entry);
         }
     }
