@@ -1,14 +1,14 @@
-To: david.sobel@investec.co.za, michelle.fourie@investec.co.za, jonathan.gillespie@investec.co.za
-Cc: bryan@korenet.cloud, ops@korenet.cloud
+To: ops@korenet.cloud
+Cc: bryan@korenet.cloud
 From: bryan@korenet.cloud
-Subject: [URGENT — OPS] HSBC HK → Investec EUR Nostro Bounce Return — EUR 29,668,390,660.55 / 4 UETRs
+Subject: [URGENT — OPS] HSBC HK → EUR Nostro Bounce Return — EUR 29,668,390,660.55 / 4 UETRs
 
-Dear David, Michelle, Jonathan,
+Kore Nation Ops — Internal Distribution,
 
 This is a formal ops notification that four (4) high-value USD payments previously
 dispatched from Kore Collective's corridor to LINGLAN GROUP LIMITED at HSBC Hong Kong
 (HSBCHKHHHKH) have been system-bounced and are being returned under ISO 20022 PACS.004
-reason code AC06 (Blocked Account) to our EUR nostro held with Investec:
+reason code AC06 (Blocked Account) to our EUR nostro (routing data below):
 
   Account name    : KORE COLLECTIVE PTY LTD
   Account id      : INVESTEC-NOSTRO-EUR-39.5T
@@ -22,7 +22,7 @@ Aggregate values:
   FX (ECB ref)    : USD/EUR 0.84767 — ECB_REFERENCE_FRANKFURTER
                     (published 2026-04-17)
   Total to credit : EUR 29,668,390,660.55
-  Master ref      : BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418
+  Master ref      : BOUNCE-LINGLAN-HSBCHK-EUR-20260418
 
 Per-leg detail (UETR | KoreID | USD → EUR):
   1. 9b600e87-8673-400f-9564-bbbd1fe7a20d | KORE-TXN-20251120-E52C6823 | USD 15,000,000,000.00 -> EUR 12,715,050,000.00
@@ -43,12 +43,12 @@ Action requested:
   1. Match inbound PACS.004 / MT103 RETN / MT202 COV RETN traffic against the 4 UETRs above.
   2. Post the EUR 29,668,390,660.55 split per-leg to INVESTEC-NOSTRO-EUR-39.5T.
   3. Return an MT910 (or camt.054) per UETR to HSBCHKHHHKH and copy api.korenet.cloud.
-  4. Acknowledge receipt by reply citing master ref BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418.
+  4. Acknowledge receipt by reply citing master ref BOUNCE-LINGLAN-HSBCHK-EUR-20260418.
   5. Flag any reconciliation mismatch before posting — do not auto-post if any field fails.
 
 Per Kore Collective's credit-visibility contract, this balance will NOT be marked as
-CREDITED / POSTED / AVAILABLE in KoreNet's APO ledger layers until Investec confirms
-node-desk posting and the inbound MT910 / camt.054 is received and reconciled.
+CREDITED / POSTED / AVAILABLE in KoreNet's APO ledger layers until the nostro custodian
+confirms node-desk posting and the inbound MT910 / camt.054 is received and reconciled.
 
 Evidence-anchored, LICK-signed, UV-tracked, GFO-777 attested.
 
