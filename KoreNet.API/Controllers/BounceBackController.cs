@@ -454,7 +454,7 @@ namespace KoreNet.API.Controllers
                         receivedAt = r.ReceivedAt.ToString("o"),
                         status = r.Status,
                         digest = r.RequestDigest,
-                    }),
+                    }).ToList(),
                 });
             }
         }
