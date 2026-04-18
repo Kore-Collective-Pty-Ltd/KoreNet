@@ -754,14 +754,34 @@ def close_account(ctx: ClosureContext) -> None:
 
 
 def uv_broadcast_closure(ctx: ClosureContext) -> None:
-    """Broadcast closure to KoreNetwork / KorePulse / KoreGuard / KoreRouter /
-    KoreSettlement / ULL / MasterVault."""
+    """Broadcast closure outcome to KoreNetwork / KorePulse / KoreGuard /
+    KoreRouter / KoreSettlement / ULL / MasterVault.
+
+    The event name reflects the actual outcome so downstream consumers on the
+    ``korenet.ops.account-closure.investec`` topic don't have to inspect
+    ``closureStatus`` to disambiguate: ``INVESTEC_ACCOUNT_CLOSED`` is emitted
+    only for successful closures, ``INVESTEC_ACCOUNT_CLOSURE_BLOCKED`` for
+    fail-closed-gate blocks, and ``INVESTEC_ACCOUNT_CLOSURE_FAILED`` for every
+    other non-``CLOSED`` terminal state (API errors, unexpected status, etc.).
+    The audit trail is still published — the broadcast just tells the truth.
+    """
+    if ctx.closure_status == "CLOSED":
+        event = "INVESTEC_ACCOUNT_CLOSED"
+    elif ctx.closure_status == "BLOCKED_RESIDUAL_UNSETTLED":
+        event = "INVESTEC_ACCOUNT_CLOSURE_BLOCKED"
+    else:
+        event = "INVESTEC_ACCOUNT_CLOSURE_FAILED"
     payload = {
         "entityId": ctx.account_id,
         "koreId": ctx.kore_id,
         "entityName": ctx.entity_name,
-        "event": "INVESTEC_ACCOUNT_CLOSED",
+        "event": event,
+        "closureStatus": ctx.closure_status,
         "closureHash": ctx.closure_hash,
+        "sweepStatus": ctx.sweep_status,
+        "sweepUetr": ctx.sweep_uetr,
+        "residualBalance": float(ctx.residual_balance),
+        "currency": ctx.currency,
         "masterReference": MASTER_REFERENCE,
         "recipients": [
             "KoreNetwork",
