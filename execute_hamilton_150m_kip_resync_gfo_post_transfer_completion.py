@@ -1021,7 +1021,7 @@ def main():
     )
     logger.info(f"  LICK Variants: 17 | UV Modes: 16 | GFO Operations: 16")
     logger.info(
-        f"  Source: Denzil Thomas Hamilton (8033128801) -> Beneficiary: FINHANCED INC (483111870953)"
+        "  Source: Kore Collective Pty Ltd (8033128801) -> Beneficiary: Kore Collective Pty Ltd (483111870953)"
     )
     logger.info("=" * 100)
 
