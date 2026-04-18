@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
     ///     POST /api/v1/railsync/uv/uetr/{uetr}/status
     ///
     ///   KIP resync + GFO-777 execute + production rail settle
-    ///     POST /api/v1/kip/resync
+    ///     POST /api/v1/bounce-back/kip/resync
     ///     POST /api/v1/golive-orchestrator/execute
     ///     POST /api/v1/payments/settle
     ///
