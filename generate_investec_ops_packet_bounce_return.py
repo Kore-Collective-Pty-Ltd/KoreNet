@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """
-Generate Investec Ops Notification Packet for the HSBC HK (LINGLAN) → Investec EUR
-nostro bounce-back return.
+Generate Kore Nation Ops Notification Packet for the HSBC HK (LINGLAN) → Kore
+Collective EUR nostro (held at Investec Bank Limited) bounce-back return.
+
+All letterheads/branding are Kore Nation. The receiving institution (Investec
+Bank Limited, IVESZAJJXXX) appears only as routing data inside the documents
+and as the ops-desk recipient of the notification — it is NOT used as the
+visual letterhead on any generated PDF.
 
 Produces:
-  - KoreNet-branded Ops Cover Letter PDF (A4, word-wrapped, no cross-page splits)
+  - Kore Nation branded Ops Cover Letter PDF (A4, word-wrapped, no cross-page splits)
   - Consolidated master MT199 referencing all 4 UETRs in a single narrative
   - JSON manifest with contact list, totals, FX, UETRs
   - Plain-text ops email body (ready for Microsoft Graph send)
@@ -15,18 +20,20 @@ Produces:
       * 4 × MT199 per-leg narratives
       * 4 × MT103 RETN + MT202 COV RETN + MT910 envelopes (from messages JSON)
       * 4 × HSBC HK sender-branded bounce notices
-      * 4 × Investec receiver-branded POP credit slips
+      * 4 × Kore Nation branded Proof-of-Credit / nostro deposit slips
       * master bounce results JSON
       * bounce summary TXT
       * manifest.json + email_body.txt
 
-No real money moves. This packet is the payload Investec Ops needs to post the EUR
-credit into INVESTEC-NOSTRO-EUR-39.5T / 50023258486 / IVESZAJJXXX once received.
+No real money moves. This packet is the payload Investec Corporate Treasury
+needs to post the EUR credit into INVESTEC-NOSTRO-EUR-39.5T / 50023258486 /
+IVESZAJJXXX once received.
 """
 from __future__ import annotations
 
 import datetime as _dt
 import json
+import os
 import shutil
 import zipfile
 from pathlib import Path
@@ -45,8 +52,13 @@ from reportlab.platypus import (
 )
 
 REPO = Path(__file__).resolve().parent
-BUNDLE = REPO / "bounce_linglan_hsbc_hk_to_investec_20260418_023713"
-OUT_DIR = REPO / "investec_ops_packet_bounce_return_20260418"
+# Allow override via env so we can point to the latest live evidence bundle.
+_DEFAULT_BUNDLE = "bounce_linglan_hsbc_hk_to_investec_20260418_023713"
+BUNDLE = REPO / os.environ.get("BOUNCE_BUNDLE_DIR", _DEFAULT_BUNDLE)
+OUT_DIR_NAME = os.environ.get(
+    "OPS_PACKET_DIR", "kore_nation_ops_packet_bounce_return_20260418"
+)
+OUT_DIR = REPO / OUT_DIR_NAME
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 KC_NAVY = colors.HexColor("#0A1F44")
@@ -216,7 +228,7 @@ def _header_footer(canvas, doc):
     canvas.rect(0, A4[1] - 18 * mm, A4[0], 18 * mm, fill=1, stroke=0)
     canvas.setFillColor(colors.white)
     canvas.setFont("Helvetica-Bold", 12)
-    canvas.drawString(18 * mm, A4[1] - 11 * mm, "KORE COLLECTIVE")
+    canvas.drawString(18 * mm, A4[1] - 11 * mm, "KORE NATION")
     canvas.setFont("Helvetica", 9)
     canvas.drawString(
         18 * mm, A4[1] - 15.5 * mm, "Sovereign Treasury & Settlement Orchestration"
@@ -224,7 +236,7 @@ def _header_footer(canvas, doc):
     canvas.setFont("Helvetica-Oblique", 8)
     canvas.setFillColor(KC_GOLD)
     canvas.drawRightString(
-        A4[0] - 18 * mm, A4[1] - 11 * mm, "Ops Notification — Investec Bank Limited"
+        A4[0] - 18 * mm, A4[1] - 11 * mm, "Ops Notification — Bounce-Back Credit Return"
     )
     canvas.drawRightString(
         A4[0] - 18 * mm,
@@ -246,7 +258,7 @@ def _header_footer(canvas, doc):
 
 
 def build_cover_letter(master: dict) -> Path:
-    out = OUT_DIR / "00_INVESTEC_OPS_COVER_LETTER_bounce_return_20260418.pdf"
+    out = OUT_DIR / "00_KORE_NATION_OPS_COVER_LETTER_bounce_return_20260418.pdf"
     styles = _build_styles()
     doc = SimpleDocTemplate(
         str(out),
@@ -255,7 +267,7 @@ def build_cover_letter(master: dict) -> Path:
         rightMargin=18 * mm,
         topMargin=26 * mm,
         bottomMargin=20 * mm,
-        title="Investec Ops Notification — HSBC HK Bounce Return (EUR 29.67B)",
+        title="Kore Nation Ops Notification — HSBC HK Bounce Return (EUR 29.67B)",
         author="Kore Collective Pty Ltd",
     )
 
@@ -472,10 +484,14 @@ def build_cover_letter(master: dict) -> Path:
             "This operation was executed under the KoreNet fail-closed settlement policy. "
             "All hand-offs are LICK-signed, UV-tracked, GFO-777 attested, and evidence-anchored "
             "in the KoreNet audit chain. The attached PACS.004 XMLs, MT narratives, sender-branded "
-            "HSBC HK bounce notices, and receiver-branded Investec POP credit slips constitute the "
-            "binding evidence bundle. Per Kore Collective's credit-visibility contract, the EUR "
-            "nostro balance will not be marked as CREDITED / POSTED / AVAILABLE in KoreNet's ledger "
-            "layers until Investec Corporate Treasury confirms node-desk posting and the inbound "
+            "HSBC HK bounce notices, and Kore Nation branded Proof-of-Credit / nostro deposit "
+            "slips constitute the "
+            "binding evidence bundle. All generated PDFs carry Kore Nation letterhead "
+            "branding — Investec Bank Limited appears only as the custodian of the EUR "
+            "nostro and as the routing destination, not as the document originator. Per "
+            "Kore Collective's credit-visibility contract, the EUR nostro balance will "
+            "not be marked as CREDITED / POSTED / AVAILABLE in KoreNet's ledger layers "
+            "until Investec Corporate Treasury confirms node-desk posting and the inbound "
             "MT910 (or camt.054) is received and reconciled.",
             styles["KCBody"],
         )
@@ -487,7 +503,7 @@ def build_cover_letter(master: dict) -> Path:
         ["", "Principal", "Bryan Maiden — bryan@korenet.cloud"],
         ["", "Ops Desk", "ops@korenet.cloud"],
     ]
-    c_rows.append(["Investec", "", ""])
+    c_rows.append(["Investec (custodian of EUR nostro)", "", ""])
     for c in INVESTEC_CONTACTS:
         c_rows.append(["", c["name"], f"{c['title']} — {c['email']} / {c['phone']}"])
     ct = Table(c_rows, colWidths=[28 * mm, 42 * mm, None])
@@ -626,7 +642,7 @@ Attached you will find:
   • 4 × PACS.004 payment-return XMLs (ISO 20022)
   • 4 × per-leg MT199 narratives, MT103 RETN, MT202 COV RETN, MT910 credit advices
   • 4 × HSBC Hong Kong sender-branded bounce notices (PDF)
-  • 4 × Investec receiver-branded Proof-of-Credit slips (PDF)
+  • 4 × Kore Nation branded Proof-of-Credit / nostro deposit slips (PDF)
   • Master audit-anchored JSON + human-readable summary TXT
 
 Action requested:
@@ -648,7 +664,7 @@ Principal — Kore Collective Pty Ltd
 bryan@korenet.cloud | ops@korenet.cloud
 https://api.korenet.cloud
 """
-    out = OUT_DIR / "00_INVESTEC_OPS_EMAIL_BODY.txt"
+    out = OUT_DIR / "00_KORE_NATION_OPS_EMAIL_BODY.txt"
     out.write_text(body)
     return out
 
@@ -718,7 +734,9 @@ def assemble_packet() -> Path:
         "*_pacs004_*.xml",
         "*_messages_*.json",
         "*_HSBC_HK_BOUNCE_NOTICE_*.pdf",
-        "*_INVESTEC_POP_CREDIT_*.pdf",
+        "*_KORE_NATION_POP_CREDIT_*.pdf",
+        # legacy Investec-branded POPs are deliberately skipped so the
+        # packet only ships Kore Nation letterhead copies
         "*_leg_detail_*.json",
         "bounce_master_results_*.json",
         "bounce_summary_*.txt",
@@ -731,7 +749,7 @@ def assemble_packet() -> Path:
     manifest = build_manifest(master, copied)
     copied.append(manifest)
 
-    zip_out = REPO / "investec_ops_packet_bounce_return_20260418.zip"
+    zip_out = REPO / f"{OUT_DIR_NAME}.zip"
     with zipfile.ZipFile(zip_out, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in copied:
             zf.write(f, f.name)
