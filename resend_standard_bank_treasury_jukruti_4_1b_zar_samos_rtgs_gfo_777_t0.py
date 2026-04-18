@@ -399,12 +399,19 @@ def build_pacs008_xml(dispatch: Dict[str, Any]) -> str:
     fito = ET.SubElement(root, f"{{{ns}}}FIToFICstmrCdtTrf")
 
     def _build(parent: ET.Element, data: Dict[str, Any]) -> None:
+        # Per ISO 20022: when a dict mixes a "value" key with other scalar keys,
+        # those sibling scalars represent XML attributes on this element
+        # (e.g. IntrBkSttlmAmt -> {"Ccy": "ZAR", "value": "4100000000.00"}).
+        has_value = "value" in data
         for key, value in data.items():
             if key == "value":
                 parent.text = str(value)
                 continue
             if key.startswith("@"):
                 parent.set(key[1:], str(value))
+                continue
+            if has_value and not isinstance(value, (dict, list)):
+                parent.set(key, str(value))
                 continue
             if isinstance(value, list):
                 for item in value:
