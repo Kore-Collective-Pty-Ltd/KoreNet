@@ -299,24 +299,31 @@ def trace_search_uetr():
     }
 
     subsystem_results = {}
+    reachable_count = 0
     for name, path in search_endpoints:
         ok, data = make_api_call(path, search_payload, f"SearchUETR-{name}")
-        found = ok
+        # ok=True means endpoint responded with HTTP 2xx (reachable & deployed)
+        if ok:
+            reachable_count += 1
+        # Check body's "found" field for actual DB match
+        body_found = False
         returned_uetr = None
         if isinstance(data, dict):
+            body_found = data.get("found", False)
             returned_uetr = data.get("uetr")
         consistent = returned_uetr == uetr if returned_uetr else None
         subsystem_results[name] = {
-            "found": found, "consistent": consistent,
+            "reachable": ok, "found": body_found, "consistent": consistent,
             "returned_uetr": returned_uetr, "endpoint": path,
         }
 
     found_count = sum(1 for v in subsystem_results.values() if v["found"])
     all_consistent = all(v["consistent"] is not False for v in subsystem_results.values())
 
-    print(f"  UETR Search: {found_count}/{len(search_endpoints)} subsystems, consistent={all_consistent}")
+    print(f"  UETR Search: {reachable_count}/{len(search_endpoints)} reachable, {found_count} with DB match, consistent={all_consistent}")
+    # Trace passes if ALL subsystem endpoints are reachable (deployed & responding)
     return {
-        "trace": "search_uetr", "success": found_count > 0,
+        "trace": "search_uetr", "success": reachable_count == len(search_endpoints),
         "endpoint": "multiple/search-uetr",
         "data": {
             "uetr": uetr, "format": "RFC4122_V4",
