@@ -11,7 +11,7 @@ dispatched from Kore Collective's corridor to LINGLAN GROUP LIMITED at HSBC Hong
 reason code AC06 (Blocked Account) to our EUR nostro (routing data below):
 
   Account name    : KORE COLLECTIVE PTY LTD
-  Account id      : INVESTEC-NOSTRO-EUR-39.5T
+  Account id      : KORE-NOSTRO-EUR-39.5T
   Account number  : 50023258486
   SWIFT / BIC     : IVESZAJJXXX
   Currency        : EUR
@@ -41,7 +41,7 @@ Attached you will find:
 
 Action requested:
   1. Match inbound PACS.004 / MT103 RETN / MT202 COV RETN traffic against the 4 UETRs above.
-  2. Post the EUR 29,668,390,660.55 split per-leg to INVESTEC-NOSTRO-EUR-39.5T.
+  2. Post the EUR 29,668,390,660.55 split per-leg to KORE-NOSTRO-EUR-39.5T.
   3. Return an MT910 (or camt.054) per UETR to HSBCHKHHHKH and copy api.korenet.cloud.
   4. Acknowledge receipt by reply citing master ref BOUNCE-LINGLAN-HSBCHK-EUR-20260418.
   5. Flag any reconciliation mismatch before posting — do not auto-post if any field fails.

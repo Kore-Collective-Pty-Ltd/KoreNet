@@ -77,7 +77,11 @@ KC_GREY = colors.HexColor("#4A4A4A")
 
 RETURN_ACCOUNT = {
     "accountName": "KORE COLLECTIVE PTY LTD",
-    "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
+    # Kore-assigned Vault ID for the EUR nostro. Kore Nation-authored
+    # documents use the scrubbed internal identifier; audit-evidence files
+    # (PACS.004, messages JSON, leg_detail, master_results) retain the
+    # legacy identifier that was baked in when the bounce was dispatched.
+    "accountId": "KORE-NOSTRO-EUR-39.5T",
     "accountNumber": "50023258486",
     "swift": "IVESZAJJXXX",
     "currency": "EUR",
