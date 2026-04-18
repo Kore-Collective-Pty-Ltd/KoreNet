@@ -26,7 +26,7 @@ Total: USD 34,999,929,997.00 (= 15,000,000,000 + 16,900,909,999 + 3,000,009,999 
 Per-leg deliverables:
   - PACS.004 Payment Return (ISO 20022 XML)
   - MT103 RETN customer bounce-back + MT202 COV return
-  - MT910 credit advice to Investec (MARJORIE BINGHAM nostro)
+  - MT910 credit advice to Investec (KORE COLLECTIVE EUR nostro)
   - MT199 free-format bounce explanation
   - CoreLedger + KoreLedger reversal entries (POSTED -> REVERSED)
   - APO pipeline reversal (SPENDABLE -> AVAILABLE -> DEPENDABLE -> VISIBLE -> REVERSED)
@@ -202,7 +202,7 @@ BOUNCING_BENEFICIARY = {
 }
 
 # =============================================================================
-# DESTINATION (RETURN TARGET) - INVESTEC NOSTRO MARJORIE BINGHAM 20B
+# DESTINATION (RETURN TARGET) - INVESTEC EUR NOSTRO (KORE COLLECTIVE)
 # =============================================================================
 
 INVESTEC_SWIFT_BIC_11 = "IVESZAJJXXX"
@@ -631,7 +631,7 @@ def build_pacs004_return(p: Dict[str, Any]) -> Dict[str, Any]:
         <AddtlInf>{BOUNCE_REASON_NARRATIVE}</AddtlInf>
       </RtrRsnInf>
       <OrgnlTxRef>
-        <Dbtr><Nm>MARJORIE BINGHAM</Nm></Dbtr>
+        <Dbtr><Nm>{RETURN_ACCOUNT['accountName']}</Nm></Dbtr>
         <DbtrAcct><Id><Othr><Id>{RETURN_ACCOUNT['accountNumber']}</Id></Othr></Id></DbtrAcct>
         <DbtrAgt><FinInstnId><BICFI>{INVESTEC_SWIFT_BIC_11}</BICFI></FinInstnId></DbtrAgt>
         <CdtrAgt><FinInstnId><BICFI>{HSBC_HK_SWIFT}</BICFI></FinInstnId></CdtrAgt>
@@ -655,7 +655,7 @@ def build_pacs004_return(p: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def build_mt103_retn(p: Dict[str, Any]) -> Dict[str, Any]:
-    """MT103 RETN customer credit return back to Investec (MARJORIE BINGHAM)."""
+    """MT103 RETN customer credit return back to the Investec EUR nostro."""
     ref = f"RETN-{p['kore_id'][-8:]}-{TIMESTAMP_NOW.strftime('%Y%m%d%H%M%S')}"
     return_uetr = str(uuid.uuid4())
     value_date_yymmdd = TIMESTAMP_NOW.strftime("%y%m%d")
@@ -764,7 +764,7 @@ def build_mt199_bounce_notice(p: Dict[str, Any]) -> Dict[str, Any]:
     ref = f"MT199-BOUNCE-{p['kore_id'][-8:]}-{TIMESTAMP_NOW.strftime('%Y%m%d%H%M%S')}"
     mt199_uetr = str(uuid.uuid4())
     narrative = (
-        f"ATTN: INVESTEC BANK / MARJORIE BINGHAM NOSTRO\n"
+        f"ATTN: INVESTEC BANK / {RETURN_ACCOUNT['accountName']} ({RETURN_ACCOUNT['accountId']})\n"
         f"RE: BOUNCE-BACK RETURN NOTICE\n"
         f"CONTRACT: {CONTRACT_REFERENCE}\n"
         f"SIGNED BY: {CONTRACT_SIGNATORY}\n"
@@ -1239,9 +1239,9 @@ def generate_investec_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
     story.append(Spacer(1, 0.15 * inch))
     story.append(
         Paragraph(
-            "<i>This Proof of Credit confirms the correspondent return has been posted to the "
-            "MARJORIE BINGHAM nostro (INVESTEC-NOSTRO-MARJORIE-20B) in full, with no deduction, "
-            "and is now AVAILABLE and SPENDABLE on the Investec ledger.</i>",
+            f"<i>This Proof of Credit confirms the correspondent return has been posted to the "
+            f"{RETURN_ACCOUNT['accountName']} nostro ({RETURN_ACCOUNT['accountId']} / {RETURN_ACCOUNT['accountNumber']}) in full, with no deduction, "
+            f"and is now AVAILABLE and SPENDABLE on the Investec ledger.</i>",
             body,
         )
     )
