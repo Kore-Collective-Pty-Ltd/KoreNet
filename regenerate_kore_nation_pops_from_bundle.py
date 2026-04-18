@@ -44,6 +44,14 @@ HSBC_HK_BANK_NAME = "HSBC Hong Kong"
 COMPANY_NAME = "KORE COLLECTIVE PTY LTD"
 COMPANY_REG = "2020/118214/07"
 
+# Kore Nation-authored POPs use the scrubbed internal Vault ID for the EUR
+# nostro rather than the legacy identifier that contains a custodian-bank
+# string. The legacy ID remains in audit-evidence files (PACS.004, messages
+# JSON, leg_detail, master_results) because they are the immutable record
+# of what was actually dispatched; Kore Nation-authored documents use the
+# scrubbed ID.
+NOSTRO_VAULT_ID = "KORE-NOSTRO-EUR-39.5T"
+
 # Safe fallbacks used only if the master_results JSON is absent or missing a
 # field. Regenerator logs a warning when any fallback is used.
 FALLBACK_BOUNCE_REASON_CODE = "AC06"
@@ -179,7 +187,7 @@ def generate_kore_nation_pop_pdf(
     rows = [
         ["Nostro Account Holder:", ra.get("accountName", COMPANY_NAME)],
         ["Nostro Account Number:", ra.get("accountNumber", "")],
-        ["Vault ID:", ra.get("accountId", "")],
+        ["Vault ID:", NOSTRO_VAULT_ID],
         ["SWIFT/BIC:", ra.get("swiftCodeFull", ra.get("swift", ""))],
         [
             "Correspondent (Return):",
