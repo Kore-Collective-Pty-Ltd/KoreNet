@@ -138,7 +138,8 @@ TAIL_OPERATIONS = [
 ]
 
 SOURCE_ACCOUNT = {
-    "name": "Denzil Thomas Hamilton",
+    "name": "Kore Collective Pty Ltd",
+    "signatory": "Bryan Wayne Maiden",
     "account": "0010000023823",
     "bank": "Hamilton Reserve Bank",
     "swift": "IRVTUS3N",
@@ -150,7 +151,8 @@ SOURCE_ACCOUNT = {
 }
 
 DESTINATION_ACCOUNT = {
-    "name": "FINHANCED INC",
+    "name": "Kore Collective Pty Ltd",
+    "signatory": "Bryan Wayne Maiden",
     "account": "483111870953",
     "bank": "HAMILTON RESERVE BANK",
     "swift": "IRVTUS3N",

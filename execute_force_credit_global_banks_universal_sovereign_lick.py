@@ -383,7 +383,8 @@ AFRICA_PAYMENTS = [
 RESERVE_PAYMENTS = [
     {
         "name": "Hamilton Reserve 150M EUR",
-        "beneficiary_name": "Denzil Thomas Hamilton",
+        "beneficiary_name": "Kore Collective Pty Ltd",
+        "beneficiary_signatory": "Bryan Wayne Maiden",
         "account_number": "8033128801",
         "iban": "GB29BARC20031234567890",
         "bank_name": "Hamilton Reserve Bank",
