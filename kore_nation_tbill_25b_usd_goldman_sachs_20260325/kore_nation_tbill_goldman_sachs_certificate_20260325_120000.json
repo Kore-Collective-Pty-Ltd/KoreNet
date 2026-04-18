@@ -174,8 +174,8 @@
     "usi_format": "CFTC Compliant",
     "etr_valid": true,
     "etr_format": "Lowercase with hyphen separator",
-    "check_digit_isin": "7",
-    "check_digit_cusip": "5",
+    "check_digit_isin": "0",
+    "check_digit_cusip": "3",
     "country_code": "ZA",
     "isin_cusip_cross_reference": "VALID",
     "cusip_embedded_in_isin": true
