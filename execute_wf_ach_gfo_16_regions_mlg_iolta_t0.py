@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """
-execute_wf_ach_gfo_777_regions_mlg_iolta_t0.py
+execute_wf_ach_gfo_16_regions_mlg_iolta_t0.py
 
-Wells Fargo ACH debit re-execution via KoreNet GFO 777-step protocol
-(16 mandatory LICK-signed FORCED_* operations → v7.7.7 Pay Pack).
+Wells Fargo ACH debit re-execution via the 16-op slice of the KoreNet GFO
+protocol (ops 1-16 only: LICK-signed FORCED_* operations → v7.7.7 Pay Pack).
+
+For the full 777-op sovereign protocol, use
+``execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0.py`` instead. Any
+reference to "gfo 777" should route to that ``_full_`` script; this 16-op
+variant is retained for compatibility with short-run diagnostic flows.
 
 Two transactions, both sourced from Bryan Maiden @ Wells Fargo, T+0:
 
@@ -62,7 +67,9 @@ JWT_PATH_PRIMARY = "/tmp/session_jwt.txt"
 JWT_PATH_FALLBACK = "/tmp/superadmin_jwt.txt"
 LICK_KEY_PATH = "/tmp/lick_bryan_maiden.txt"  # base64-encoded
 
-# GFO-777 step set (16 mandatory FORCED_ ops).
+# GFO 16-op slice (ops 1-16 of the canonical 777 protocol).
+# This is intentionally the short variant; the full 777-op runner lives in
+# execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0.py.
 GFO_OPERATIONS: List[Tuple[int, str, str, Dict[str, Any]]] = [
     (
         1,
@@ -833,7 +840,7 @@ def _write_delivery_failed(
 
 def main() -> int:
     ts = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
-    root = pathlib.Path(f"wf_ach_gfo_777_{ts}")
+    root = pathlib.Path(f"wf_ach_gfo_16_{ts}")
     root.mkdir(exist_ok=True)
 
     try:
@@ -887,7 +894,7 @@ def main() -> int:
             exit_code = 1
             print(f"   -> FAIL-CLOSED: {e}", flush=True)
 
-    (root / "gfo_777_orchestration.json").write_text(
+    (root / "gfo_16_orchestration.json").write_text(
         json.dumps(overall, indent=2, default=str)
     )
     print(f"\nArtifacts under: {root}", flush=True)
