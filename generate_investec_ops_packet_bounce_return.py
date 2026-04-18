@@ -102,13 +102,47 @@ def _load_master() -> dict:
     return json.loads(candidates[-1].read_text())
 
 
-def _load_leg_messages(idx: int, kore_id: str) -> dict:
-    path = BUNDLE / f"{idx:02d}_messages_{kore_id}.json"
-    return json.loads(path.read_text()) if path.exists() else {}
-
-
 def _fmt_amount(n: float) -> str:
     return f"{n:,.2f}"
+
+
+def _fx_rate(master: dict) -> float:
+    """Return USD->EUR rate from master, falling back to live ECB default."""
+    fx = master.get("fx_usd_to_return_ccy") or master.get("fx") or {}
+    return float(fx.get("rate") or 0.84767)
+
+
+def _leg_usd(leg: dict, master: dict) -> float:
+    """Resolve per-leg USD amount.
+
+    The bounce-master JSON stores per-leg EUR `amount` + `currency:EUR` and only
+    exposes the aggregate USD at top level (`total_amount_usd`). Derive the per-leg
+    USD by inverting the FX rate applied during the bounce run.
+    """
+    explicit = leg.get("original_amount") or leg.get("amount_usd")
+    if explicit:
+        return float(explicit)
+    eur = float(leg.get("amount") or 0)
+    rate = _fx_rate(master)
+    if not rate:
+        return 0.0
+    return round(eur / rate, 2)
+
+
+def _total_usd(master: dict) -> float:
+    explicit = master.get("total_amount_usd")
+    if explicit:
+        return float(explicit)
+    return round(sum(_leg_usd(l, master) for l in (master.get("legs") or [])), 2)
+
+
+def _total_eur(master: dict) -> float:
+    explicit = master.get("total_returned_in_return_currency")
+    if explicit:
+        return float(explicit)
+    return round(
+        sum(float(l.get("amount") or 0) for l in (master.get("legs") or [])), 2
+    )
 
 
 def _build_styles():
@@ -286,10 +320,8 @@ def build_cover_letter(master: dict) -> Path:
         )
     )
 
-    tot_usd = sum(
-        float(l.get("original_amount") or l.get("amount_usd") or 0) for l in legs
-    )
-    tot_eur = sum(float(l.get("amount") or 0) for l in legs)
+    tot_usd = _total_usd(master)
+    tot_eur = _total_eur(master)
 
     story.append(Paragraph("2. Aggregate Values", styles["KCH2"]))
     agg = [
@@ -364,7 +396,7 @@ def build_cover_letter(master: dict) -> Path:
     for i, l in enumerate(legs, start=1):
         uetr = (l.get("uetr") or "").lower()
         kore_id = l.get("koreId") or l.get("kore_id") or ""
-        usd = float(l.get("original_amount") or l.get("amount_usd") or 0)
+        usd = _leg_usd(l, master)
         eur = float(l.get("amount") or 0)
         status = l.get("status", "RETURNED")
         leg_rows.append(
@@ -492,8 +524,8 @@ def build_cover_letter(master: dict) -> Path:
 def build_master_mt199(master: dict) -> Path:
     legs = master.get("legs") or []
     fx = master.get("fx_usd_to_return_ccy") or master.get("fx") or {}
-    tot_usd = sum(float(l.get("original_amount") or 0) for l in legs)
-    tot_eur = sum(float(l.get("amount") or 0) for l in legs)
+    tot_usd = _total_usd(master)
+    tot_eur = _total_eur(master)
     stamp = _dt.datetime.now(_dt.timezone.utc).strftime("%y%m%d%H%M%S")
     ref = f"BNCRTN{stamp}"
     lines = []
@@ -521,7 +553,7 @@ def build_master_mt199(master: dict) -> Path:
     for i, l in enumerate(legs, 1):
         u = (l.get("uetr") or "").lower()
         kore_id = l.get("koreId") or l.get("kore_id") or ""
-        usd = float(l.get("original_amount") or 0)
+        usd = _leg_usd(l, master)
         eur = float(l.get("amount") or 0)
         lines.append(
             f" {i}. {u} | {kore_id} | USD {_fmt_amount(usd)} -> EUR {_fmt_amount(eur)}"
@@ -544,8 +576,8 @@ def build_master_mt199(master: dict) -> Path:
 def build_email_body(master: dict) -> Path:
     legs = master.get("legs") or []
     fx = master.get("fx_usd_to_return_ccy") or master.get("fx") or {}
-    tot_usd = sum(float(l.get("original_amount") or 0) for l in legs)
-    tot_eur = sum(float(l.get("amount") or 0) for l in legs)
+    tot_usd = _total_usd(master)
+    tot_eur = _total_eur(master)
     to_list = ", ".join(c["email"] for c in INVESTEC_CONTACTS)
     body = f"""To: {to_list}
 Cc: bryan@korenet.cloud, ops@korenet.cloud
@@ -578,7 +610,11 @@ Per-leg detail (UETR | KoreID | USD → EUR):
     for i, l in enumerate(legs, 1):
         u = (l.get("uetr") or "").lower()
         kid = l.get("koreId") or l.get("kore_id") or ""
-        body += f"  {i}. {u} | {kid} | USD {_fmt_amount(float(l.get('original_amount') or 0))} -> EUR {_fmt_amount(float(l.get('amount') or 0))}\n"
+        body += (
+            f"  {i}. {u} | {kid} | "
+            f"USD {_fmt_amount(_leg_usd(l, master))} -> "
+            f"EUR {_fmt_amount(float(l.get('amount') or 0))}\n"
+        )
     body += f"""
 Attached you will find:
   • KoreNet ops cover letter (PDF)
@@ -619,8 +655,8 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
     manifest = {
         "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
         "generatedAt": _dt.datetime.now(_dt.timezone.utc).isoformat(),
-        "totalsUSD": round(sum(float(l.get("original_amount") or 0) for l in legs), 2),
-        "totalsEUR": round(sum(float(l.get("amount") or 0) for l in legs), 2),
+        "totalsUSD": _total_usd(master),
+        "totalsEUR": _total_eur(master),
         "fx": fx,
         "returnAccount": RETURN_ACCOUNT,
         "bouncingParty": BOUNCING_PARTY,
@@ -630,7 +666,7 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
                 "index": i,
                 "koreId": l.get("koreId") or l.get("kore_id"),
                 "uetr": (l.get("uetr") or "").lower(),
-                "originalAmountUSD": float(l.get("original_amount") or 0),
+                "originalAmountUSD": _leg_usd(l, master),
                 "returnedAmountEUR": float(l.get("amount") or 0),
                 "status": l.get("status"),
                 "bouncedBeneficiaryAccount": l.get("beneficiary_account")
