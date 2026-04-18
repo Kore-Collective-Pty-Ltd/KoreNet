@@ -366,8 +366,15 @@ ULL_BROADCAST_TARGETS = [
 # All 9 ledger types that must show SYNCED in the Account Unity View after
 # settlement — matches the MT950 consolidated ledger positions pattern.
 LEDGER_TYPES = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain",
-    "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "KoreChain",
+    "BeneficiaryLedger",
+    "GovernanceLedger",
+    "ComplianceLedger",
 ]
 
 # =============================================================================
@@ -548,7 +555,12 @@ def apply_fx_conversion(p: Dict[str, Any]) -> Dict[str, Any]:
         p["fx_rate"] = 1.0
         p["fx_rate_source"] = "IDENTITY"
         p["fx_captured_at"] = datetime.now(timezone.utc).isoformat()
-        return {"status": "DISPATCHED", "http_status": 200, "http_ok": True, "body": {"rate": 1.0, "identity": True}}
+        return {
+            "status": "DISPATCHED",
+            "http_status": 200,
+            "http_ok": True,
+            "body": {"rate": 1.0, "identity": True},
+        }
     p["original_currency"] = p["currency"]
     p["original_amount"] = p["amount"]
     p["fx_rate"] = float(FX_USD_EUR["rate"])
@@ -921,7 +933,7 @@ def kip_resync(p: Dict[str, Any]) -> Dict[str, Any]:
         "koreId": p["kore_id"],
         "action": "RESYNC_REVERSAL",
     }
-    resp = post_json(f"{API_BASE_URL}/api/v1/kip/resync", payload)
+    resp = post_json(f"{API_BASE_URL}/api/v1/bounce-back/kip/resync", payload)
     return {"payload": payload, "response": resp}
 
 
