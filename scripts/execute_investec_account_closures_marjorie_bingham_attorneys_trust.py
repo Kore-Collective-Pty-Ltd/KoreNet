@@ -359,12 +359,21 @@ def generate_lick_signature(
 
 def make_headers(
     kore_id: str,
-    payload: Dict[str, Any],
+    payload: Optional[Dict[str, Any]],
     variant: str = "omega-celestial-sovereign-quantum",
     route: str = "production-account-closure",
 ) -> tuple:
+    """Build the full JWT + LICK + ops header set for a single API call.
+
+    ``payload=None`` signals a body-less request (GET/DELETE). In that case the
+    canonical body signed under the LICK HMAC is the empty string, which matches
+    what the server-side ``LickAuthHandler`` hashes for body-less requests — if
+    the client signs ``"{}"`` instead, signatures diverge and the server rejects
+    with ``401 invalid signature`` on every GET. Pass the real dict on POSTs.
+    """
+
     token = generate_jwt_token()
-    body_json = json.dumps(payload, separators=(",", ":"))
+    body_json = "" if payload is None else json.dumps(payload, separators=(",", ":"))
     idem_key = str(uuid.uuid4())
     sentinel_trace = str(uuid.uuid4())
     headers = {
@@ -511,16 +520,16 @@ def resolve_live_account(ctx: ClosureContext) -> None:
     ctx.branch_code = resolved.get("branchCode", SWEEP_TARGET_BRANCH)
     ctx.currency = resolved.get("currency", ctx.currency)
 
-    # GET /api/Account/{accountId}
-    get_headers, _, _ = make_headers(ctx.kore_id, {}, "universal")
+    # GET /api/Account/{accountId} — payload=None so LICK signs empty body, matching the server handler.
+    get_headers, _, _ = make_headers(ctx.kore_id, None, "universal")
     get_rec = _get(f"/api/Account/{ctx.account_id}", get_headers, timeout=30)
     get_rec["step"] = "account-get"
     ctx.api_calls.append(get_rec)
     if get_rec.get("ok") and isinstance(get_rec.get("body"), dict):
         ctx.apo_state = get_rec["body"].get("apoState", ctx.apo_state)
 
-    # GET /api/Account/{accountId}/balance
-    bal_headers, _, _ = make_headers(ctx.kore_id, {}, "sovereign")
+    # GET /api/Account/{accountId}/balance — body-less GET, sign empty body.
+    bal_headers, _, _ = make_headers(ctx.kore_id, None, "sovereign")
     bal_rec = _get(f"/api/Account/{ctx.account_id}/balance", bal_headers, timeout=30)
     bal_rec["step"] = "account-balance"
     ctx.api_calls.append(bal_rec)
@@ -536,8 +545,8 @@ def resolve_live_account(ctx: ClosureContext) -> None:
         except Exception:
             ctx.residual_balance = Decimal("0")
 
-    # Secondary OpenBanking balance read (LICK-authoritative)
-    ob_headers, _, _ = make_headers(ctx.kore_id, {}, "omega-celestial")
+    # Secondary OpenBanking balance read (LICK-authoritative) — body-less GET.
+    ob_headers, _, _ = make_headers(ctx.kore_id, None, "omega-celestial")
     ob_rec = _get(
         f"/api/investec/openbanking/accounts/{ctx.account_id}/balance",
         ob_headers,
