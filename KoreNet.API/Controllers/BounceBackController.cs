@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
     ///     POST /api/v1/railsync/uv/uetr/{uetr}/status
     ///
     ///   KIP resync + GFO-777 execute + production rail settle
-    ///     POST /api/v1/kip/resync
+    ///     POST /api/v1/bounce-back/kip/resync
     ///     POST /api/v1/golive-orchestrator/execute
     ///     POST /api/v1/payments/settle
     ///
@@ -361,9 +361,11 @@ namespace KoreNet.API.Controllers
         // KIP RESYNC
         // ===============================================================
 
-        [HttpPost("/api/v1/kip/resync")]
+        // Route distinct from GodmodeOrchestratorController's /api/v1/kip/resync to avoid
+        // AmbiguousMatchException. Bounce script targets this bounce-back-scoped endpoint.
+        [HttpPost("/api/v1/bounce-back/kip/resync")]
         public IActionResult KipResync([FromBody] JsonElement payload) =>
-            AcceptHandOff("kip_resync", "/api/v1/kip/resync", "DISPATCHED", payload,
+            AcceptHandOff("kip_resync", "/api/v1/bounce-back/kip/resync", "DISPATCHED", payload,
                 new() { ["action"] = PickString(payload, "action") ?? "RESYNC_REVERSAL" });
 
         // ===============================================================
