@@ -150,7 +150,11 @@ def send_closure_email(
     parsed = parse_email_headers(email_body_path)
     body_lines = parsed["_lines"][parsed["body_start"] :]
     raw_body = "".join(body_lines).lstrip("\n")
-    to_emails = override_to or parsed["to"]
+    # Use ``is not None`` on both override lists so that an explicit empty list
+    # (e.g. ``--override-to`` with no trailing args, under ``nargs="*"``) is
+    # honoured as "send to nobody" rather than silently falling back to the
+    # production Investec ops contacts parsed from the email body.
+    to_emails = override_to if override_to is not None else parsed["to"]
     cc_emails = override_cc if override_cc is not None else parsed["cc"]
     subject = parsed["subject"] or f"Investec Account Closure — {master_ref}"
 
