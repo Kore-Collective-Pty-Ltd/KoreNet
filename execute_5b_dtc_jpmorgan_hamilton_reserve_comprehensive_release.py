@@ -25,9 +25,9 @@ Transfer Details:
 - Destination: Hamilton Reserve Bank (NIBTKNNE)
 - Receiving Bank (SWIFT Field 57): BNY Mellon (IRVTUS3N)
 - Further Credit (Line 57A): Hamilton Reserve Bank (NIBTKNNE)
-- Account Name: IRON HORSE CAPITAL LTD
+- Account Name: KORE COLLECTIVE PTY LTD
 - Account Number: 001000024252
-- Account Signatory: MS. ANDREA CANNON
+- Account Signatory: Bryan Wayne Maiden
 - Transfer Type: DTC (Demand Transfer Certificate)
 - Settlement: T+0 Real-Time
 - Status: ALREADY SENT - executing release pipeline
@@ -128,9 +128,9 @@ TRANSFER_CONFIG = {
             "bank_name": "Hamilton Reserve",
             "bank_address": "Nevis, St Kitts and Nevis",
             "swift_code": "NIBTKNNE",
-            "account_name": "IRON HORSE CAPITAL LTD",
+            "account_name": "KORE COLLECTIVE PTY LTD",
             "account_number": "001000024252",
-            "account_signatory": "MS. ANDREA CANNON",
+            "account_signatory": "Bryan Wayne Maiden",
         },
     },
     "transfer_type": "DTC",  # Demand Transfer Certificate
@@ -799,7 +799,7 @@ class FiveBillionDTCComprehensiveRelease:
             ),
             (
                 "LEDGER_CREDIT_POSTING",
-                "Post credit to Iron Horse Capital Ltd (001000024252)",
+                "Post credit to Kore Collective Pty Ltd (001000024252)",
             ),
             ("VAULT_SYNCHRONIZATION", "Synchronize vault states"),
             ("RELEASE_ANCHOR", "Anchor release hash to ULL and KoreChain"),
@@ -1522,7 +1522,7 @@ class FiveBillionDTCComprehensiveRelease:
             ("COMPLIANCE_FINAL_CHECK", "Final compliance verification"),
             (
                 "BENEFICIARY_CREDIT_VERIFICATION",
-                "Verify credit to Iron Horse Capital Ltd (001000024252)",
+                "Verify credit to Kore Collective Pty Ltd (001000024252)",
             ),
             ("AUDIT_TRAIL_COMPLETION", "Complete audit trail documentation"),
             ("NOTIFICATION_DISPATCH", "Dispatch completion notifications"),
@@ -1594,8 +1594,8 @@ class FiveBillionDTCComprehensiveRelease:
                 "Hamilton Reserve core banking ledger (NIBTKNNE)",
             ),
             (
-                "IRON_HORSE_CAPITAL_LEDGER",
-                "Iron Horse Capital Ltd account 001000024252",
+                "KORE_COLLECTIVE_LEDGER",
+                "Kore Collective Pty Ltd account 001000024252",
             ),
             ("FEDWIRE_LEDGER", "Federal Reserve Fedwire ledger"),
             ("CHIPS_LEDGER", "CHIPS clearing ledger"),
