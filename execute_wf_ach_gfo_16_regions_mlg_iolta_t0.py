@@ -378,7 +378,7 @@ class KoreNetClient:
         self.lick_key = _load_secret(LICK_KEY_PATH)
         self.mtls = _mtls()
         self.session_id = (
-            f"GFO-777-{_dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d%H%M%S')}-"
+            f"GFO-16-{_dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d%H%M%S')}-"
             f"{uuid.uuid4().hex[:8].upper()}"
         )
 
@@ -398,7 +398,7 @@ class KoreNetClient:
             "x-lick-sig": sig,
             "x-lick-signer": "bryan-maiden",
             "x-sentinel-trace": str(uuid.uuid4()),
-            "x-krpt-route": "gfo-777-wf-ach",
+            "x-krpt-route": "gfo-16-wf-ach",
             "x-superadmin-override": "true",
             "x-sovereign-authority": "true",
             "x-quantum-handshake": "true",
@@ -407,7 +407,7 @@ class KoreNetClient:
             "idempotency_key": idempotency_key or str(uuid.uuid4()),
             "audit_tags": (
                 f"org=KORE,env=prod,team=payments,"
-                f"operation=gfo-777-wf-ach,session={self.session_id}"
+                f"operation=gfo-16-wf-ach,session={self.session_id}"
             ),
         }
         if quantum_handshake_id:
@@ -460,7 +460,7 @@ class KoreNetClient:
 
 
 # ---------------------------------------------------------------------------
-# GFO 777 pipeline
+# GFO 16-op pipeline (slice of the canonical 777 protocol)
 # ---------------------------------------------------------------------------
 
 
@@ -496,10 +496,10 @@ def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, 
     return rec
 
 
-def _run_gfo_777_for_txn(
+def _run_gfo_16_for_txn(
     client: KoreNetClient, txn: Dict[str, Any], out_dir: pathlib.Path
 ) -> Dict[str, Any]:
-    """Run all 16 forced ops for a single payment. Fail-closed."""
+    """Run the 16-op slice of the GFO protocol for a single payment. Fail-closed."""
     out_dir.mkdir(parents=True, exist_ok=True)
 
     base_payload: Dict[str, Any] = {
@@ -571,7 +571,7 @@ def _run_gfo_777_for_txn(
         "quantum_handshake_record": qh_rec,
         "gfo_operations": op_records,
         "uetr_tracker": uetr_status,
-        "final_status": "EXECUTED_VIA_GFO_777",
+        "final_status": "EXECUTED_VIA_GFO_16",
         "timestamp_utc": _now_iso(),
     }
 
@@ -658,7 +658,7 @@ def _generate_pay_pack_v777(
         canvas_obj.drawCentredString(
             A4[0] / 2,
             0.12 * inch,
-            "PAY PACK v7.7.7 | GFO-777 16-step forced operation protocol "
+            "PAY PACK v7.7.7 | GFO-16 (16-op slice of GFO-777 protocol) "
             "| fail-closed",
         )
         canvas_obj.restoreState()
@@ -740,9 +740,12 @@ def _generate_pay_pack_v777(
     story.append(t)
     story.append(PageBreak())
 
-    # Section 3 — GFO 777 evidence
+    # Section 3 — GFO 16-op evidence (slice of GFO-777 protocol)
     story.append(
-        Paragraph("3. GFO-777 Forced Operation Evidence (16 steps)", styles["WFHeader"])
+        Paragraph(
+            "3. GFO-16 Forced Operation Evidence (16-op slice of GFO-777 protocol)",
+            styles["WFHeader"],
+        )
     )
     gfo_rows = [["#", "Operation", "HTTP", "Op ID"]]
     for rec in gfo_result["gfo_operations"]:
@@ -827,7 +830,7 @@ def _write_delivery_failed(
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     txt = (
-        "DELIVERY_FAILED — GFO-777 pipeline aborted fail-closed.\n\n"
+        "DELIVERY_FAILED — GFO-16 pipeline aborted fail-closed.\n\n"
         f"Transaction ID: {txn['transactionId']}\n"
         f"UETR: {txn['uetr']}\n"
         f"Rail: {txn['rail']} ({txn['railType']})\n"
@@ -870,13 +873,13 @@ def main() -> int:
             flush=True,
         )
         try:
-            gfo_result = _run_gfo_777_for_txn(client, txn, sub)
+            gfo_result = _run_gfo_16_for_txn(client, txn, sub)
             pdf_path = _generate_pay_pack_v777(txn, gfo_result, sub)
             gfo_result["pay_pack_pdf"] = str(pdf_path)
             overall["transactions"].append(
                 {
                     "slug": txn["slug"],
-                    "status": "EXECUTED_VIA_GFO_777",
+                    "status": "EXECUTED_VIA_GFO_16",
                     "result": gfo_result,
                     "pay_pack_pdf": str(pdf_path),
                 }
