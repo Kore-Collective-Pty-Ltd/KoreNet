@@ -78,16 +78,41 @@ DEFAULT_RECEIVER_BIC = "IVESZAJJXXX"
 # -----------------------------------------------------------------------------
 
 
+# Evidence-pack families this dispatcher knows about. Each entry is a
+# ``(glob, masterReference)`` tuple. The first match in filesystem order is
+# used as the auto-discovered default when ``--pack-dir`` is omitted.
+_PACK_FAMILIES: List[Tuple[str, str]] = [
+    (
+        "investec_account_closure_marjorie_attorneys_*",
+        "ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418",
+    ),
+    (
+        "investec_eur_nostro_nodedesk_crossing_*",
+        "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
+    ),
+]
+
+
+def _pack_master_reference(pack_dir: Path) -> str:
+    name = pack_dir.name
+    for pattern, master in _PACK_FAMILIES:
+        prefix = pattern.rstrip("*")
+        if name.startswith(prefix):
+            return master
+    return MASTER_REFERENCE
+
+
 def _latest_pack_dir() -> Optional[Path]:
-    candidates = sorted(
-        REPO_ROOT.glob("investec_account_closure_marjorie_attorneys_*"),
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )
-    for c in candidates:
-        if c.is_dir():
-            return c
-    return None
+    best: Optional[Path] = None
+    best_mtime = -1.0
+    for pattern, _ in _PACK_FAMILIES:
+        for c in REPO_ROOT.glob(pattern):
+            if c.is_dir():
+                m = c.stat().st_mtime
+                if m > best_mtime:
+                    best_mtime = m
+                    best = c
+    return best
 
 
 # -----------------------------------------------------------------------------
@@ -246,7 +271,17 @@ def dispatch_one(
 
 
 def _mt199_files(pack_dir: Path) -> List[Path]:
-    return sorted(pack_dir.glob("??_MT199_CLOSURE_INSTRUCTION_*.txt"))
+    """Return every MT199 text artefact in the pack, regardless of kind.
+
+    Matches closure instructions (``??_MT199_CLOSURE_INSTRUCTION_*.txt``),
+    node-desk crossing trace followups
+    (``??_MT199_TRACE_FOLLOWUP_*.txt``) and any future ``??_MT199_*.txt``
+    naming that slots into the same evidence-pack convention.
+    """
+    return sorted(
+        {p for p in pack_dir.glob("??_MT199_*.txt") if p.is_file()},
+        key=lambda p: p.name,
+    )
 
 
 def main() -> int:
@@ -311,7 +346,7 @@ def main() -> int:
             )
 
     receipt = {
-        "masterReference": MASTER_REFERENCE,
+        "masterReference": _pack_master_reference(pack_dir),
         "packDir": str(pack_dir),
         "dispatchedAt": datetime.now(timezone.utc).isoformat(),
         "targetEndpoint": f"{API_ROOT}{SWIFTNET_PATH}",
