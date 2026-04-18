@@ -836,6 +836,7 @@ class NCDRegistry:
         return {"locked": True, "locked_at": locked_at, "ncd_count": len(self._ncds)}
 
     def get_dashboard(self) -> Dict[str, Any]:
+        self._ensure_initialized()
         ncds = list(self._ncds.values())
         total_usd = sum(n.face_value_usd for n in ncds)
         return {
