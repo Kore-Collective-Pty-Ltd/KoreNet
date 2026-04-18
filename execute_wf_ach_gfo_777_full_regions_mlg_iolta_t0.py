@@ -341,13 +341,46 @@ class KoreNetClient:
             idempotency_key=idempotency_key,
         )
         started = time.time()
-        resp = self.http.post(
-            url,
-            data=body.encode("utf-8"),
-            headers=headers,
-            cert=self.mtls,
-            timeout=timeout,
-        )
+        # Transient 5xx retry loop. Any of nginx 502/503/504 on a single op
+        # in a 777-op sequence kills the whole run under fail-closed posture;
+        # these are almost always ephemeral upstream blips (pod recycle,
+        # burst-limit on the reverse proxy), so retry a bounded number of
+        # times with exponential backoff before giving up.
+        resp = None
+        last_exc: Optional[Exception] = None
+        max_attempts = 5
+        for attempt in range(max_attempts):
+            try:
+                resp = self.http.post(
+                    url,
+                    data=body.encode("utf-8"),
+                    headers=headers,
+                    cert=self.mtls,
+                    timeout=timeout,
+                )
+            except (
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout,
+            ) as exc:
+                last_exc = exc
+                if attempt + 1 == max_attempts:
+                    raise FailClosed(
+                        f"FAIL-CLOSED — {url} network error after "
+                        f"{max_attempts} attempts: {exc}"
+                    )
+                time.sleep(2**attempt)
+                continue
+            if resp.status_code in (502, 503, 504):
+                if attempt + 1 == max_attempts:
+                    break
+                time.sleep(2**attempt)
+                continue
+            break
+        if resp is None:
+            raise FailClosed(
+                f"FAIL-CLOSED — {url} unreachable after {max_attempts} attempts: "
+                f"{last_exc}"
+            )
         elapsed_ms = int((time.time() - started) * 1000)
         try:
             data = resp.json() if resp.text else {}
