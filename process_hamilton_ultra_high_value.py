@@ -9,15 +9,12 @@ Process $10.32B USD and $150M USD transfers to Hamilton Reserve Bank (NIBTKNNE)
 """
 
 
+import datetime
 import json
+import os
+from typing import Any, Dict, List
 
 import requests
-
-import datetime
-
-import os
-
-from typing import Dict, Any, List
 
 
 class HamiltonReserveProcessor:
@@ -206,13 +203,15 @@ def main():
     transfers = [
         {
             "amount": 10320000000.00,
-            "beneficiary": "AMBIENT MORRISON CONNECT CC",
+            "beneficiary": "Kore Collective Pty Ltd",
+            "signatory": "Bryan Wayne Maiden",
             "account": "0010000023640",
             "description": "$10.32 Billion USD Ultra High-Value Transfer",
         },
         {
             "amount": 150000000.00,
-            "beneficiary": "Denzil Thomas",
+            "beneficiary": "Kore Collective Pty Ltd",
+            "signatory": "Bryan Wayne Maiden",
             "account": "0010000022491",
             "description": "$150 Million USD High-Value Transfer",
         },
