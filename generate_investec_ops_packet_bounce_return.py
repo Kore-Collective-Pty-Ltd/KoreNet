@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
-import os
 import shutil
 import zipfile
 from pathlib import Path
@@ -37,7 +36,6 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
-    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -46,7 +44,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-REPO = Path("/home/ubuntu/repos/KoreNet")
+REPO = Path(__file__).resolve().parent
 BUNDLE = REPO / "bounce_linglan_hsbc_hk_to_investec_20260418_023713"
 OUT_DIR = REPO / "investec_ops_packet_bounce_return_20260418"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -115,13 +113,19 @@ def _fx_rate(master: dict) -> float:
 def _leg_usd(leg: dict, master: dict) -> float:
     """Resolve per-leg USD amount.
 
-    The bounce-master JSON stores per-leg EUR `amount` + `currency:EUR` and only
-    exposes the aggregate USD at top level (`total_amount_usd`). Derive the per-leg
-    USD by inverting the FX rate applied during the bounce run.
+    Priority order:
+      1. Explicit top-level fields (original_amount / amount_usd)
+      2. dispatch.fx_convert.body.sourceAmount (exact pre-conversion USD)
+      3. Back-calculate from EUR amount / FX rate (approximate)
     """
     explicit = leg.get("original_amount") or leg.get("amount_usd")
     if explicit:
         return float(explicit)
+    # The fx_convert dispatch body carries the exact pre-conversion USD amount
+    fx_body = (leg.get("dispatch") or {}).get("fx_convert", {}).get("body", {})
+    source_amt = fx_body.get("sourceAmount")
+    if source_amt:
+        return float(source_amt)
     eur = float(leg.get("amount") or 0)
     rate = _fx_rate(master)
     if not rate:
@@ -683,7 +687,11 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
             },
             "swift_mt199": {
                 "master": "00_MASTER_MT199_bounce_return_consolidated.txt",
-                "perLeg": [f"{i:02d}_messages_*.json" for i in range(1, len(legs) + 1)],
+                "perLeg": sorted(
+                    str(f.relative_to(OUT_DIR))
+                    for f in files
+                    if f.name.endswith(".json") and "_messages_" in f.name
+                ),
                 "destination": "IVESZAJJXXX",
             },
             "event_bus": {
