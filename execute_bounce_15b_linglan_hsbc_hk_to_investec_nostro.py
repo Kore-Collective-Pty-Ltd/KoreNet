@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 4x HSBC HK Bounce-Back -> Investec Nostro (Marjorie Bingham 20B)
-========================================================================
+------------------------------------------------------------------------
 
 System bounced 4 USD payments routed to LINGLAN GROUP LIMITED at HSBC HK
 (SWIFT HSBCHKHHHKH — 8-char institution HSBCHKHH + branch HKH for the Hong
@@ -1255,7 +1255,7 @@ def generate_investec_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
 
 
 def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
-    logger.info("=" * 80)
+    logger.info("-" * 80)
     logger.info(
         "BOUNCE-BACK LEG %d/4 | %s %s | %s",
         p["payment_number"],
@@ -1263,7 +1263,7 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
         f"{p['amount']:,.2f}",
         p["kore_id"],
     )
-    logger.info("=" * 80)
+    logger.info("-" * 80)
 
     # FX conversion USD→EUR is the first hand-off on every leg: once this
     # completes the SWIFT messages carry EUR as the instructed amount and
@@ -1478,7 +1478,7 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def execute() -> Dict[str, Any]:
-    logger.info("=" * 100)
+    logger.info("-" * 100)
     logger.info("HSBC HK -> INVESTEC NOSTRO BOUNCE-BACK (4 legs, GFO-777 each)")
     logger.info(
         "Bouncing Bene: %s @ %s | Return: %s @ %s",
@@ -1495,7 +1495,7 @@ def execute() -> Dict[str, Any]:
         FX_USD_EUR["source"],
     )
     logger.info("Session: %s", SESSION_ID)
-    logger.info("=" * 100)
+    logger.info("-" * 100)
 
     started = datetime.now(timezone.utc)
     legs: List[Dict[str, Any]] = []
@@ -1538,9 +1538,9 @@ def execute() -> Dict[str, Any]:
 
     # Human-readable summary
     lines: List[str] = []
-    lines.append("=" * 100)
+    lines.append("-" * 100)
     lines.append("HSBC HK -> INVESTEC NOSTRO BOUNCE-BACK SUMMARY")
-    lines.append("=" * 100)
+    lines.append("-" * 100)
     lines.append(f"Session:        {SESSION_ID}")
     lines.append(f"Batch:          {BATCH_ID}")
     lines.append(f"Contract:       {CONTRACT_REFERENCE}")
@@ -1579,7 +1579,7 @@ def execute() -> Dict[str, Any]:
     lines.append(f"LICK variants:       {len(LICK_VARIANTS)}")
     lines.append(f"UV modes:            {len(UV_MODES)}")
     lines.append(f"OmniVision variants: {len(OMNIVISION_VARIANTS)}")
-    lines.append("=" * 100)
+    lines.append("-" * 100)
     (OUTPUT_DIR / f"bounce_summary_{TIMESTAMP_STR}.txt").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
