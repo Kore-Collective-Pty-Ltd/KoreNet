@@ -174,20 +174,25 @@ UV_VARIANTS = [
 ]
 AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
 
+# GFO-777 16-operation sequence. Names here MATCH the canonical server-side
+# sequence returned by /api/v1/gfo/execute-full (see `operations[].operationName`
+# in the recorded API traces). The GFO orchestrator on the server runs this
+# sequence deterministically regardless of client-supplied names; we pass the
+# same list here so the request body is self-describing for audit purposes.
 GFO_LICK_OPERATIONS = [
-    "FORCED_POST",
-    "FORCED_VISIBLE",
-    "FORCED_RECONCILE",
-    "FORCED_ACKNOWLEDGE",
-    "FORCED_CONFIRM",
-    "FORCED_BROADCAST",
-    "FORCED_VISIBILITY",
-    "FORCED_COMMON_LEDGER_MERGE",
-    "FORCED_SETTLE",
-    "FORCED_RELEASE",
-    "FORCED_CREDIT",
+    "FORCED_INIT",
     "FORCED_VALIDATE",
-    "FORCED_INTEGRATE",
+    "FORCED_PREPARE",
+    "FORCED_STAGE",
+    "FORCED_VERIFY",
+    "FORCED_COMMIT_PREP",
+    "FORCED_COMMIT",
+    "FORCED_PROPAGATE",
+    "FORCED_SYNC",
+    "FORCED_ANCHOR",
+    "FORCED_VERIFY_ANCHOR",
+    "FORCED_BROADCAST",
+    "FORCED_CONFIRM",
     "FORCED_INDEX_RESET",
     "FORCED_NODE_RECALIBRATE",
     "FORCED_FINALIZE",
@@ -434,6 +439,14 @@ def execute_gfo_crossing(leg: LegContext) -> Dict[str, Any]:
     record = _post("/api/v1/gfo/execute-full", headers, body, timeout=120)
     record["step"] = "gfo-execute-full"
     leg.api_calls.append(record)
+    # The GFO execute-full response is the AUTHORITATIVE source of
+    # nodeDeskStatus for the crossing. Capture it here rather than relying on a
+    # downstream verify step that does not surface the field.
+    if record.get("ok") and isinstance(record.get("body"), dict):
+        body_obj = record["body"]
+        node_desk = body_obj.get("nodeDeskStatus")
+        if isinstance(node_desk, str) and node_desk:
+            leg.node_desk_status = node_desk
     return record
 
 
@@ -458,10 +471,16 @@ def verify_node_desk_crossing(leg: LegContext) -> Dict[str, Any]:
     record = _post("/transfers/complete", headers, body, timeout=30)
     record["step"] = "node-desk-verify"
     leg.api_calls.append(record)
-    node_status = "UNKNOWN"
+    # /transfers/complete returns transfer lifecycle fields (status, apoState,
+    # fundLocation) — not nodeDeskStatus. Capture apoState here as an
+    # additional signal; the authoritative nodeDeskStatus comes from the
+    # /gfo/execute-full call above, and the visibility-repair call below will
+    # further reconcile apoState against the full 5-layer ledger view.
     if record.get("ok") and isinstance(record.get("body"), dict):
-        node_status = record["body"].get("nodeDeskStatus", "UNKNOWN")
-    leg.node_desk_status = node_status
+        body_obj = record["body"]
+        apo = body_obj.get("apoState")
+        if isinstance(apo, str) and apo:
+            leg.apo_state = apo
     return record
 
 
