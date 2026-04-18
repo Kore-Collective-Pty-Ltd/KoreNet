@@ -117,7 +117,6 @@ DYNAMICS_CASE_REASON = (
     "script can advance APO state VISIBLE -> DEPENDABLE -> AVAILABLE -> "
     "SPENDABLE on INVESTEC-NOSTRO-EUR-39.5T."
 )
-DYNAMICS_CASE_DISPATCH_PATH = "/api/v1/bounce-back/kip/resync"
 
 
 # -----------------------------------------------------------------------------
@@ -192,12 +191,12 @@ def build_mt910(leg: Dict[str, Any], now: datetime) -> Dict[str, Any]:
         f"{CREDIT_ACCOUNT_NAME}\n"
         f":52A:{SENDER_BIC}\n"
         "INVESTEC BANK LIMITED\n"
-        ":72:/ACC/CONFIRMATION OF CREDIT — NODE-DESK CROSSING FINAL\n"
+        ":72:/ACC/CONFIRMATION OF CREDIT - NODE-DESK CROSSING FINAL\n"
         f"/BNF/{CREDIT_ACCOUNT_NAME}\n"
         f"/REF/{MASTER_REFERENCE}\n"
         f"/RFB/{CONTRACT_REFERENCE}\n"
         f"/UETR/{uetr}\n"
-        "/NOTE/DYNAMICS OPS POST — TREASURY_SUSPENSE_RELEASE\n"
+        "/NOTE/DYNAMICS OPS POST - TREASURY_SUSPENSE_RELEASE\n"
         "-}"
     )
 
@@ -238,14 +237,15 @@ def dispatch_leg(
     dynamics_case_id = _short_dynamics_case_id(kore_id)
     dynamics_ref = f"{MASTER_REFERENCE}:{kore_id}"
 
-    # Write the MT910 body into the evidence pack (audit chain-of-custody).
+    # Compute evidence + inbound advice file paths up front (needed in the
+    # record regardless of dry_run), but defer writes until after the dry_run
+    # guard. Writing the inbound advice file during a dry run would poison
+    # the reconcile fail-closed gate — check_inbound_credit_advice() in
+    # scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py
+    # scans investec_inbound_advice/ for the hyphen-stripped UETR substring
+    # and would advance APO state from AWAITING_BANK_CONFIRMATION even though
+    # no MT910 was actually dispatched to the API.
     evidence_file = evidence_pack_dir / f"ZZ_MT910_{uetr}.txt"
-    evidence_file.write_text(mt910["message"], encoding="utf-8")
-
-    # Write the file the reconcile fail-closed gate searches for. The gate
-    # matches on the hyphen-stripped UETR substring, so both the filename
-    # and body include the UETR in both forms for safety.
-    INBOUND_ADVICE_DIR.mkdir(parents=True, exist_ok=True)
     inbound_file = INBOUND_ADVICE_DIR / f"MT910_NODEDESK_{uetr}.txt"
     inbound_body = (
         f"UETR: {uetr}\n"
@@ -262,7 +262,6 @@ def dispatch_leg(
         "\n"
         f"{mt910['message']}\n"
     )
-    inbound_file.write_text(inbound_body, encoding="utf-8")
 
     # Build the MT910 dispatch request payload — matches the shape the other
     # Dynamics-orchestrated scripts post to /api/v1/swift/mt910/dispatch.
@@ -339,6 +338,14 @@ def dispatch_leg(
         record["statusCode"] = 0
         record["responseBody"] = None
         return record
+
+    # Only on a real dispatch: write the audit evidence + reconcile-gate
+    # trigger files. Deferring past the dry_run guard keeps --dry-run from
+    # poisoning check_inbound_credit_advice() by creating UETR-matching files
+    # in investec_inbound_advice/ without a real MT910 ever leaving.
+    evidence_file.write_text(mt910["message"], encoding="utf-8")
+    INBOUND_ADVICE_DIR.mkdir(parents=True, exist_ok=True)
+    inbound_file.write_text(inbound_body, encoding="utf-8")
 
     resp = _post(MT910_DISPATCH_PATH, headers, body_json, timeout=60)
     record["statusCode"] = resp.get("status_code")
