@@ -38,14 +38,15 @@
     "holder": "Goldman Sachs Group, Inc."
   },
   "identifiers": {
-    "isin": "ZAKN2TBILL57",
-    "cusip": "KN2TBILL5",
+    "isin": "ZA38141GKN30",
+    "cusip": "38141GKN3",
     "usi": "KORECOLLNCD20260325KN2TBIL",
     "etr": "kore-tbill-20260325-25busd-gs-kn2tbill",
     "coreledger_isin": "CLBK20260325KN2TBIL",
     "bloomberg": "KORETBILLGS Corp",
     "reuters": "KORETBILLGS.JO",
-    "figi": "BBGKN2TBIGSUS"
+    "figi": "BBGKN2TBIGSUS",
+    "cins": "S3814GK29"
   },
   "use_of_proceeds": {
     "description": "The proceeds from the issuance of this Treasury Bill will be used for general treasury operations, sovereign infrastructure development, and strategic reserve management by Kore Nation. Issued to Goldman Sachs Group, Inc..",
@@ -68,16 +69,19 @@
     "central_securities_depository": "STRATE",
     "clearstream": {
       "status": "REGISTERED",
-      "settlement": "TARGET2 Securities"
+      "settlement": "TARGET2 Securities",
+      "cins": "S3814GK29"
     },
     "euroclear": {
       "status": "REGISTERED",
-      "settlement": "Euroclear System"
+      "settlement": "Euroclear System",
+      "cins": "S3814GK29"
     },
     "binance_custody": {
       "status": "REGISTERED",
       "custody": "Ceffu",
-      "tokenized": true
+      "tokenized": true,
+      "cins": "S3814GK29"
     },
     "settlement_cycle": "T+2",
     "global_searchability": "Registered across 21+ global databases including LexisNexis"
