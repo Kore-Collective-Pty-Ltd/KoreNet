@@ -339,32 +339,37 @@ def dispatch_leg(
         record["responseBody"] = None
         return record
 
-    # Only on a real dispatch: write the audit evidence + reconcile-gate
-    # trigger files. Deferring past the dry_run guard keeps --dry-run from
-    # poisoning check_inbound_credit_advice() by creating UETR-matching files
-    # in investec_inbound_advice/ without a real MT910 ever leaving.
-    evidence_file.write_text(mt910["message"], encoding="utf-8")
-    INBOUND_ADVICE_DIR.mkdir(parents=True, exist_ok=True)
-    inbound_file.write_text(inbound_body, encoding="utf-8")
-
+    # Dispatch FIRST. Only on a confirmed-successful dispatch do we write the
+    # audit evidence + reconcile-gate trigger files. Writing before the POST
+    # (or unconditionally after it) would leave files on disk after a 4xx/5xx
+    # or network failure, poisoning check_inbound_credit_advice() in
+    # scripts/execute_investec_eur_nostro_nodedesk_crossing_reconcile_hsbchk_bounce.py
+    # which scans investec_inbound_advice/ for the hyphen-stripped UETR
+    # substring and would advance APO state from AWAITING_BANK_CONFIRMATION
+    # even though no MT910 was actually accepted by the SWIFT controller.
     resp = _post(MT910_DISPATCH_PATH, headers, body_json, timeout=60)
     record["statusCode"] = resp.get("status_code")
     record["responseBody"] = resp.get("body")
     record["ok"] = bool(resp.get("ok"))
     if not record["ok"]:
         logger.warning(
-            "MT910 dispatch failed for UETR %s (status=%s): %s",
+            "MT910 dispatch failed for UETR %s (status=%s): %s — skipping "
+            "evidence + inbound advice writes to keep reconcile gate closed.",
             uetr,
             resp.get("status_code"),
             resp.get("body"),
         )
-    else:
-        logger.info(
-            "MT910 dispatched OK — UETR %s caseId=%s status=%s",
-            uetr,
-            dynamics_case_id,
-            resp.get("status_code"),
-        )
+        return record
+
+    evidence_file.write_text(mt910["message"], encoding="utf-8")
+    INBOUND_ADVICE_DIR.mkdir(parents=True, exist_ok=True)
+    inbound_file.write_text(inbound_body, encoding="utf-8")
+    logger.info(
+        "MT910 dispatched OK — UETR %s caseId=%s status=%s",
+        uetr,
+        dynamics_case_id,
+        resp.get("status_code"),
+    )
     return record
 
 
