@@ -172,13 +172,15 @@ def generate_kore_nation_pop_pdf(
     msgs = leg["messages"]
     src_ben = leg.get("source_beneficiary") or BOUNCING_BENEFICIARY
 
+    # Kore Nation-authored POP: custodian of the EUR nostro is identified only
+    # by SWIFT BIC + account number (the pure routing data required to post
+    # the credit). No custodian-bank name, branch code, letterhead or contact
+    # block appears on Kore Nation letterhead documents.
     rows = [
         ["Nostro Account Holder:", ra.get("accountName", COMPANY_NAME)],
         ["Nostro Account Number:", ra.get("accountNumber", "")],
         ["Vault ID:", ra.get("accountId", "")],
-        ["Bank:", ra.get("bankName", "")],
         ["SWIFT/BIC:", ra.get("swiftCodeFull", ra.get("swift", ""))],
-        ["Branch:", ra.get("branchCode", "")],
         [
             "Correspondent (Return):",
             f"{HSBC_HK_BANK_NAME} ({leg.get('source_bank_swift', HSBC_HK_SWIFT)})",
@@ -240,12 +242,11 @@ def generate_kore_nation_pop_pdf(
         Paragraph(
             f"<i>This Proof of Credit confirms the correspondent return has been "
             f"posted to the {ra.get('accountName', COMPANY_NAME)} Kore Nation nostro "
-            f"account ({ra.get('accountNumber', '')}) held at "
-            f"{ra.get('bankName', '')} ({ra.get('swiftCodeFull', ra.get('swift', ''))}) "
-            f"on the correspondent core ledger and beneficiary ledger in full, "
-            f"with no deduction, and is now AVAILABLE and SPENDABLE on the Kore "
-            f"Nation ledger. Settlement is to the core ledger and beneficiary "
-            f"ledger, not to the vault.</i>",
+            f"account ({ra.get('accountNumber', '')} / "
+            f"{ra.get('swiftCodeFull', ra.get('swift', ''))}) on the correspondent "
+            f"core ledger and beneficiary ledger in full, with no deduction, and "
+            f"is now AVAILABLE and SPENDABLE on the Kore Nation ledger. Settlement "
+            f"is to the core ledger and beneficiary ledger, not to the vault.</i>",
             body,
         )
     )
