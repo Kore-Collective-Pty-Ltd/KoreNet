@@ -134,19 +134,45 @@ namespace RailSync.Module.Services
         private void PersistRecordFireAndForget(UvStatusRecord record)
         {
             if (!_persistentStore.IsAvailable) return;
-            // Fire-and-forget — never block the caller on a Redis round-trip, but
-            // swallow-and-log any failures so UV state changes are not silently
-            // dropped from the persistent store.
+            if (record == null || string.IsNullOrEmpty(record.TransactionId)) return;
+
+            // Pre-serialize on the CALLER thread, before spawning Task.Run.
+            //
+            // The record lives in the static _visibilityRecords dictionary and is
+            // mutated in place by other concurrent requests (e.g. ApplyHoldAsync
+            // appending to record.ActiveHolds). If we deferred serialization to
+            // the background task, JsonSerializer.Serialize would enumerate the
+            // ActiveHolds list while a concurrent request mutated it, throwing
+            // InvalidOperationException("Collection was modified…") mid-
+            // enumeration. The try/catch below would swallow it, and the Redis
+            // write would silently drop — directly defeating the persistence
+            // guarantee. Doing the serialize synchronously captures an immutable
+            // string snapshot at a known consistent point.
+            string json;
+            try
+            {
+                json = JsonSerializer.Serialize(record, _persistentStore.JsonOptions);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UV: failed to serialize record for {TxId} — persistence skipped for this mutation", record.TransactionId);
+                return;
+            }
+
+            var txId = record.TransactionId;
             _ = Task.Run(async () =>
             {
-                try { await _persistentStore.SaveRecordAsync(record).ConfigureAwait(false); }
-                catch (Exception ex) { _logger.LogError(ex, "UV: async SaveRecord failed for {TxId}", record.TransactionId); }
+                try { await _persistentStore.SaveRecordJsonAsync(txId, json).ConfigureAwait(false); }
+                catch (Exception ex) { _logger.LogError(ex, "UV: async SaveRecordJson failed for {TxId}", txId); }
             });
         }
 
         private void PersistUetrMappingFireAndForget(Guid uetr, string transactionId)
         {
             if (!_persistentStore.IsAvailable) return;
+            // SaveUetrMappingAsync only reads immutable primitives (Guid + string)
+            // — no enumeration race is possible, so the straight fire-and-forget
+            // path is safe here.
             _ = Task.Run(async () =>
             {
                 try { await _persistentStore.SaveUetrMappingAsync(uetr, transactionId).ConfigureAwait(false); }
@@ -157,10 +183,28 @@ namespace RailSync.Module.Services
         private void PersistAuditFireAndForget(string transactionId, UvAuditEntry entry)
         {
             if (!_persistentStore.IsAvailable) return;
+            if (entry == null) return;
+
+            // UvAuditEntry is a freshly-constructed object per call (see
+            // RecordAudit), but pre-serializing is still the defensive default
+            // — it matches the record-level fire-and-forget pattern and rules
+            // out any future regression if UvAuditEntry ever gains a mutable
+            // collection property.
+            string json;
+            try
+            {
+                json = JsonSerializer.Serialize(entry, _persistentStore.JsonOptions);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UV: failed to serialize audit entry for {TxId} — persistence skipped for this entry", transactionId);
+                return;
+            }
+
             _ = Task.Run(async () =>
             {
-                try { await _persistentStore.AppendAuditAsync(transactionId, entry).ConfigureAwait(false); }
-                catch (Exception ex) { _logger.LogError(ex, "UV: async AppendAudit failed for {TxId}", transactionId); }
+                try { await _persistentStore.AppendAuditJsonAsync(transactionId, json).ConfigureAwait(false); }
+                catch (Exception ex) { _logger.LogError(ex, "UV: async AppendAuditJson failed for {TxId}", transactionId); }
             });
         }
 
