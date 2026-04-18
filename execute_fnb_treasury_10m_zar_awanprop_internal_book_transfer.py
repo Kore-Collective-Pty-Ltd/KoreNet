@@ -1195,7 +1195,13 @@ class GlobalAccountOrchestrator:
         print(
             f"  To: {DESTINATION_ACCOUNT['account_number']} ({DESTINATION_ACCOUNT['beneficiary_name']})"
         )
-        print(f"  Status: EXECUTED - T+0 SETTLED")
+        exec_phase = self.results["phases"].get("phase5_execution", {})
+        _mode = exec_phase.get("settlement_mode", "LIVE_RAIL")
+        _status = exec_phase.get("status", "EXECUTED")
+        if _mode == "LOCAL_FALLBACK":
+            print(f"  Status: {_status} - T+0 SETTLED (LOCAL INTRABANK FALLBACK)")
+        else:
+            print(f"  Status: {_status} - T+0 SETTLED")
         print("=" * 80)
 
 
