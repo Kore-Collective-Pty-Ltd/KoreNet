@@ -80,7 +80,7 @@ def parse_email_headers(email_body_path: Path) -> Dict[str, Any]:
         "cc": [],
         "from": None,
         "subject": None,
-        "body_start": 0,
+        "body_start": None,
     }
     with email_body_path.open() as fh:
         lines = fh.readlines()
@@ -102,6 +102,16 @@ def parse_email_headers(email_body_path: Path) -> Dict[str, Any]:
             headers["from"] = stripped[5:].strip()
         elif lower.startswith("subject:"):
             headers["subject"] = stripped[8:].strip()
+    # A missing blank line between headers and body means the rendered file
+    # is malformed — bail loudly rather than let the whole header block be
+    # sent to Investec ops as the visible body (which would leak the raw
+    # From/To/Cc/Subject metadata into the message content).
+    if headers["body_start"] is None:
+        raise ValueError(
+            f"{email_body_path} has no blank line separating headers from body; "
+            "refusing to dispatch — the entire file would otherwise be sent "
+            "as the email body, including the raw header block."
+        )
     headers["_lines"] = lines
     return headers
 
