@@ -4,12 +4,14 @@ Hamilton 150M USD KIP Resync GFO Post-Transfer Completion Workflow (T+0)
 ========================================================================
 
 Executes comprehensive KIP resync with GFO protocol replay and post-transfer
-completion for the Hamilton Reserve Bank 150M USD FINHANCED INC transfer
+completion for the Hamilton Reserve Bank 150M USD Kore Collective Pty Ltd transfer
 following account correction (sender/beneficiary swap fix).
 
 Transfer Details (Corrected):
-- Source: Denzil Thomas Hamilton (Account: 8033128801) at Hamilton Reserve Bank
-- Beneficiary: FINHANCED INC (Account: 483111870953) at Hamilton Reserve Bank
+- Source: Kore Collective Pty Ltd (Account: 8033128801) at Hamilton Reserve Bank
+  Signatory: Bryan Wayne Maiden
+- Beneficiary: Kore Collective Pty Ltd (Account: 483111870953) at Hamilton Reserve Bank
+  Signatory: Bryan Wayne Maiden
 - Amount: USD 150,000,000.00
 - SWIFT: NIBTKNNE (Hamilton Reserve Bank)
 - Correspondent: THE BANK OF NEW YORK MELLON (IRVTUS3N)
@@ -75,7 +77,8 @@ TRANSFER_CONFIG = {
     "amount": 150000000.00,
     "currency": "USD",
     "source": {
-        "name": "Denzil Thomas Hamilton",
+        "name": "Kore Collective Pty Ltd",
+        "signatory": "Bryan Wayne Maiden",
         "account": "8033128801",
         "bank": "Hamilton Reserve Bank",
         "swift": "NIBTKNNE",
@@ -85,7 +88,8 @@ TRANSFER_CONFIG = {
         "address": "64 Ketchum Avenue, Hicksville, NY 11801",
     },
     "beneficiary": {
-        "name": "FINHANCED INC",
+        "name": "Kore Collective Pty Ltd",
+        "signatory": "Bryan Wayne Maiden",
         "account": "0010000023823",
         "bank": "HAMILTON RESERVE BANK",
         "swift": "NIBTKNNE",
@@ -315,7 +319,7 @@ def generate_hash(data: Any) -> str:
 class Hamilton150MKIPResyncGFOPostTransfer:
     """
     Comprehensive KIP Resync, GFO Replay, and Post-Transfer Completion Workflow
-    for the Hamilton Reserve Bank 150M USD Denzil Thomas Hamilton -> FINHANCED INC transfer.
+    for the Hamilton Reserve Bank 150M USD Kore Collective Pty Ltd (signatory: Bryan Wayne Maiden) transfer.
 
     Workflow:
     1. Lift invisibility blanket (all LICK + UV variants)
@@ -760,12 +764,12 @@ class Hamilton150MKIPResyncGFOPostTransfer:
                 {
                     "state": "AVAILABLE",
                     "status": "COMPLETED",
-                    "description": "Funds posted to FINHANCED INC account 483111870953",
+                    "description": "Funds posted to Kore Collective Pty Ltd account 483111870953",
                 },
                 {
                     "state": "SPENDABLE",
                     "status": "COMPLETED",
-                    "description": "Funds available for withdrawal/use by FINHANCED INC",
+                    "description": "Funds available for withdrawal/use by Kore Collective Pty Ltd",
                 },
             ],
             "current_state": "SPENDABLE",
@@ -775,7 +779,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         logger.info(f"  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
         logger.info(f"  Current State: SPENDABLE")
         logger.info(
-            f"  Funds location: FINHANCED INC account 483111870953 at Hamilton Reserve Bank"
+            f"  Funds location: Kore Collective Pty Ltd account 483111870953 at Hamilton Reserve Bank"
         )
 
         release_result["fund_location"] = {
