@@ -90,6 +90,27 @@ LICK_HMAC_KEY = (
     or JWT_SECRET
 )
 
+
+def _resolve_hmac_bytes(key_str: str) -> bytes:
+    """Match server-side LickKeyService key resolution: try base64 first, fall
+    back to UTF-8 bytes. Server at Common.Fabric/Security/LickKeyService.cs does
+    the same — if the Key Vault secret is base64-encoded raw bytes, it decodes;
+    otherwise it uses UTF-8. Client must match or signatures diverge."""
+    import base64 as _b64
+    import binascii as _bx
+
+    try:
+        raw = _b64.b64decode(key_str, validate=True)
+        # Only treat as base64 if length + padding look like real base64 output
+        if len(raw) >= 16 and len(key_str) % 4 == 0:
+            return raw
+    except (_bx.Error, ValueError):
+        pass
+    return key_str.encode()
+
+
+LICK_HMAC_BYTES = _resolve_hmac_bytes(LICK_HMAC_KEY) if LICK_HMAC_KEY else b""
+
 if not JWT_SECRET:
     raise ValueError(
         "JWT secret must be set (JWT_SECRET, KORENET_JWT_SECRET, or JWT_BEARER)"
@@ -331,7 +352,7 @@ def generate_lick_signature(
         canonical = payload_json_str.strip()
     canonical_string = canonical + "\n" + timestamp
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
+        LICK_HMAC_BYTES, canonical_string.encode(), hashlib.sha256
     ).hexdigest()
     return signature, timestamp
 
