@@ -78,6 +78,11 @@ def _load_master_context(bundle_path: Path) -> Dict[str, Any]:
     Returns a dict with keys: gfo_session, batch_id, contract_signatory,
     contract_reference, value_date, bounce_reason_code. Missing fields fall
     back to safe defaults, and a warning is printed to stderr.
+
+    All fields are read from the **top level** of the master_results JSON
+    (where the execution script writes them). A recursive scan is deliberately
+    avoided because keys like ``bounce_reason_code`` also appear inside the
+    nested ``legs[*]`` objects and could be picked up by accident.
     """
     master_files = sorted(bundle_path.glob("bounce_master_results_*.json"))
     if not master_files:
@@ -96,28 +101,13 @@ def _load_master_context(bundle_path: Path) -> Dict[str, Any]:
         }
     master = json.loads(master_files[0].read_text())
 
-    def _scan(obj: Any, key: str) -> Any:
-        if isinstance(obj, dict):
-            if key in obj and not isinstance(obj[key], (dict, list)):
-                return obj[key]
-            for v in obj.values():
-                found = _scan(v, key)
-                if found is not None:
-                    return found
-        elif isinstance(obj, list):
-            for v in obj:
-                found = _scan(v, key)
-                if found is not None:
-                    return found
-        return None
-
     ctx = {
-        "gfo_session": _scan(master, "gfo_session") or "",
-        "batch_id": _scan(master, "batch_id") or "",
-        "contract_signatory": _scan(master, "contract_signatory") or "",
-        "contract_reference": _scan(master, "contract_reference") or "",
-        "value_date": _scan(master, "value_date") or FALLBACK_VALUE_DATE,
-        "bounce_reason_code": _scan(master, "bounce_reason_code")
+        "gfo_session": master.get("gfo_session") or "",
+        "batch_id": master.get("batch_id") or "",
+        "contract_signatory": master.get("contract_signatory") or "",
+        "contract_reference": master.get("contract_reference") or "",
+        "value_date": master.get("value_date") or FALLBACK_VALUE_DATE,
+        "bounce_reason_code": master.get("bounce_reason_code")
         or FALLBACK_BOUNCE_REASON_CODE,
     }
     missing = [k for k, v in ctx.items() if not v]
