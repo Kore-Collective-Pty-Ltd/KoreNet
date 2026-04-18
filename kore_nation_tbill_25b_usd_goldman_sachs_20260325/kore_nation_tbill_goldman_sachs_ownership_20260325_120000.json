@@ -21,10 +21,10 @@
     "maturity_value": 43750000000.0
   },
   "registered_owner": {
-    "legal_name": "Goldman Sachs Group, Inc.",
-    "jurisdiction": "United States of America",
+    "legal_name": "Empresa Durese, S.A.",
+    "jurisdiction": "Spain",
     "kore_id": "",
-    "lei": "784F5XWPLTWKTBV3E584",
+    "lei": "959800EDSA2026041800",
     "ownership_type": "BENEFICIAL_OWNER",
     "ownership_percentage": 100.0,
     "ownership_status": "CONFIRMED"
@@ -90,5 +90,17 @@
     }
   ],
   "certificate_hash": "4844efd2533a88dd2cc34aab4d2eba111a4fbdc318c1efe34468e00869845627",
-  "issued_at": "2026-03-25T12:00:00.000000+00:00"
+  "issued_at": "2026-03-25T12:00:00.000000+00:00",
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }
