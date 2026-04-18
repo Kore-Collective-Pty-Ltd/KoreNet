@@ -4,7 +4,8 @@ Execute 4x HSBC HK Bounce-Back -> Investec Nostro (Marjorie Bingham 20B)
 ========================================================================
 
 System bounced 4 USD payments routed to LINGLAN GROUP LIMITED at HSBC HK
-(SWIFT HSBCHKHHKHH / HSBCHKHHHKH). Per Bryan's instruction, these bounced
+(SWIFT HSBCHKHHHKH — 8-char institution HSBCHKHH + branch HKH for the Hong
+Kong head office). Per Bryan's instruction, these bounced
 funds must be returned to the originating Investec nostro account
 (INVESTEC-NOSTRO-MARJORIE-20B / 1100603830181, IVESZAJJXXX) with GFO-777
 steps applied to each of the 4 legs.
@@ -17,7 +18,7 @@ so the GPI tracker, UV, and KIP tables stay end-to-end coherent):
   3. USD  3,000,009,999.00  KORE-TXN-20251120-5ED8071D / a6a4467d-044e-4cde-82b8-93f2e16f1bac
   4. USD     99,009,999.00  KORE-TXN-20251120-F95866FD / 642f8608-88e9-4400-9d7d-2b6979ec4271
 
-Total: USD 35,000,029,997.00
+Total: USD 34,999,929,997.00 (= 15,000,000,000 + 16,900,909,999 + 3,000,009,999 + 99,009,999)
 
 Per-leg deliverables:
   - PACS.004 Payment Return (ISO 20022 XML)
@@ -175,8 +176,13 @@ BOUNCE_REASON_NARRATIVE = (
 # BOUNCING BANK (HSBC HK) - ORIGINATOR OF THE RETURN LEG
 # =============================================================================
 
+# Canonical HSBC HK 11-char BIC (8-char institution code HSBCHKHH + 3-char
+# branch code HKH for Hong Kong head office). The earlier artifact bundles
+# carried a transposed variant (HSBCHKHHKHH) on the beneficiary record which
+# is not a valid BIC; Devin Review flagged the inconsistency. Standardising
+# on the real BIC everywhere (instructing / instructed / beneficiary bank).
 HSBC_HK_SWIFT = "HSBCHKHHHKH"
-HSBC_HK_SWIFT_ALT = "HSBCHKHHKHH"
+HSBC_HK_SWIFT_8 = "HSBCHKHH"
 HSBC_HK_BANK_NAME = "The Hongkong and Shanghai Banking Corporation Limited"
 HSBC_HK_ADDRESS = "1 Queen's Road Central, Hong Kong"
 
@@ -184,7 +190,7 @@ BOUNCING_BENEFICIARY = {
     "accountName": "LINGLAN GROUP LIMITED",
     "accountNumber": "124410986388",
     "bankName": HSBC_HK_BANK_NAME,
-    "swiftCode": HSBC_HK_SWIFT_ALT,
+    "swiftCode": HSBC_HK_SWIFT,
     "country": "HK",
     "countryName": "HONG KONG",
     "city": "HONG KONG",
@@ -445,6 +451,19 @@ def get_mtls_session() -> Any:
     return session
 
 
+def _classify_http_status(code: int) -> str:
+    """Map HTTP status to a rail outcome that honours the settlement-visibility
+    contract: only 2xx counts as DISPATCHED; 4xx/5xx are DISPATCH_ERROR so that
+    downstream audit cannot mistake a 404/502 for a successful bank hand-off."""
+    if 200 <= code < 300:
+        return "DISPATCHED"
+    if 400 <= code < 500:
+        return "DISPATCH_ERROR"
+    if 500 <= code < 600:
+        return "DISPATCH_ERROR"
+    return "DISPATCH_UNKNOWN"
+
+
 def post_json(url: str, payload: Dict[str, Any], timeout: int = 60) -> Dict[str, Any]:
     """POST JSON to a KoreNet endpoint. Returns the response dict or a local
     fallback ack record if the endpoint is unreachable (fail-closed on the
@@ -454,18 +473,17 @@ def post_json(url: str, payload: Dict[str, Any], timeout: int = 60) -> Dict[str,
     session = get_mtls_session()
     try:
         resp = session.post(url, json=payload, timeout=timeout)
+        status = _classify_http_status(resp.status_code)
         try:
-            return {
-                "status": "DISPATCHED",
-                "http_status": resp.status_code,
-                "body": resp.json(),
-            }
+            body = resp.json()
         except Exception:
-            return {
-                "status": "DISPATCHED",
-                "http_status": resp.status_code,
-                "body": resp.text[:4000],
-            }
+            body = resp.text[:4000]
+        return {
+            "status": status,
+            "http_status": resp.status_code,
+            "http_ok": status == "DISPATCHED",
+            "body": body,
+        }
     except Exception as e:  # noqa: BLE001 - evidence only
         return {"status": "LOCAL_FALLBACK", "reason": str(e)[:200]}
 
@@ -835,7 +853,13 @@ def submit_to_production_rail(p: Dict[str, Any]) -> Dict[str, Any]:
             body = resp.json()
         except Exception:
             body = resp.text[:4000]
-        return {"status": "DISPATCHED", "http_status": resp.status_code, "body": body}
+        status = _classify_http_status(resp.status_code)
+        return {
+            "status": status,
+            "http_status": resp.status_code,
+            "http_ok": status == "DISPATCHED",
+            "body": body,
+        }
     except Exception as e:  # noqa: BLE001
         return {"status": "LOCAL_FALLBACK", "reason": str(e)[:200]}
 
@@ -1237,6 +1261,53 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
     hsbc_pdf = generate_hsbc_bounce_notice_pdf(p, msgs)
     investec_pdf = generate_investec_pop_pdf(p, msgs)
 
+    # Honour settlement-visibility contract: a leg is only "RETURNED" when every
+    # downstream hand-off (SWIFT + bank connectors + ledgers + production rail
+    # + APO walk + UV UETR tracker/railsync + KIP resync + GFO server ack)
+    # actually returned a 2xx. Any 4xx/5xx, LOCAL_FALLBACK, or unknown status
+    # collapses the leg to RETURN_PENDING_ACK so treasury audit cannot mistake
+    # a 404/502 / network drop on the dispatch plane for a successful credit
+    # on Investec nostro.
+    def _collect_statuses(obj: Any) -> List[str]:
+        """Recursively collect the transport-level `status` string out of a
+        nested dict/list of post_json-shaped envelopes.
+
+        Only the OUTER envelope `status` counts (DISPATCHED / DISPATCH_ERROR /
+        DISPATCH_UNKNOWN / LOCAL_FALLBACK). We must NOT descend into the `body`
+        field, because a 2xx JSON response body may legitimately contain its
+        own `status` key (e.g. `{"status": "SUCCESS"}`) which would otherwise
+        poison the check and force every leg to RETURN_PENDING_ACK even on
+        successful hand-offs."""
+        found: List[str] = []
+        if isinstance(obj, dict):
+            if isinstance(obj.get("status"), str):
+                found.append(obj["status"])
+            for k, v in obj.items():
+                if k in ("body", "payload"):
+                    # Don't walk into API response bodies or outbound request
+                    # payloads — both may carry unrelated `status` values.
+                    continue
+                if isinstance(v, (dict, list)):
+                    found.extend(_collect_statuses(v))
+        elif isinstance(obj, list):
+            for item in obj:
+                found.extend(_collect_statuses(item))
+        return found
+
+    all_statuses: List[str] = []
+    all_statuses.extend(_collect_statuses(dispatch))
+    all_statuses.extend(_collect_statuses(ledger))  # coreledger, koreledger,
+    # apo.walk[*].response, uv_uetr.tracker, uv_uetr.railsync, kip_resync.response
+    all_statuses.extend(_collect_statuses(rail))
+    all_statuses.extend(_collect_statuses(gfo.get("server_response", {})))
+
+    all_ok = bool(all_statuses) and all(s == "DISPATCHED" for s in all_statuses)
+    if all_ok:
+        leg_status = "RETURNED"
+    else:
+        # Any non-2xx, LOCAL_FALLBACK, DISPATCH_UNKNOWN -> pending ack.
+        leg_status = "RETURN_PENDING_ACK"
+
     leg_summary = {
         "payment_number": p["payment_number"],
         "amount": p["amount"],
@@ -1260,7 +1331,7 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
         "authentication": auth,
         "pdfs": {"hsbc_notice": hsbc_pdf, "investec_pop": investec_pdf},
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "RETURNED",
+        "status": leg_status,
     }
 
     # Per-leg detailed JSON (gfo ops record kept here only; master summary omits)
@@ -1324,7 +1395,11 @@ def execute() -> Dict[str, Any]:
         "started": started.isoformat(),
         "ended": ended.isoformat(),
         "legs": legs,
-        "status": "COMPLETED",
+        "status": (
+            "COMPLETED"
+            if all(leg.get("status") == "RETURNED" for leg in legs)
+            else "COMPLETED_WITH_PENDING_ACKS"
+        ),
     }
     (OUTPUT_DIR / f"bounce_master_results_{TIMESTAMP_STR}.json").write_text(
         json.dumps(master, indent=2, default=str), encoding="utf-8"
