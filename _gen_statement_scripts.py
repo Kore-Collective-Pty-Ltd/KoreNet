@@ -36,6 +36,7 @@ BANKS = [
         "api_env_prefix": "INVESTEC",
         "api_url_path": "investec",
         "brand_color": "#003366",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "bidvest",
@@ -57,6 +58,7 @@ BANKS = [
         "api_env_prefix": "BIDVEST",
         "api_url_path": "bidvest",
         "brand_color": "#003366",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "fnb",
@@ -78,6 +80,7 @@ BANKS = [
         "api_env_prefix": "FNB",
         "api_url_path": "fnb",
         "brand_color": "#009A44",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "standard_bank",
@@ -99,6 +102,7 @@ BANKS = [
         "api_env_prefix": "STANDARD_BANK",
         "api_url_path": "standard-bank",
         "brand_color": "#0033A0",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "nedbank",
@@ -120,6 +124,7 @@ BANKS = [
         "api_env_prefix": "NEDBANK",
         "api_url_path": "nedbank",
         "brand_color": "#006747",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "capitec",
@@ -141,6 +146,7 @@ BANKS = [
         "api_env_prefix": "CAPITEC",
         "api_url_path": "capitec",
         "brand_color": "#00A3E0",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "capitec_business",
@@ -162,6 +168,7 @@ BANKS = [
         "api_env_prefix": "CAPITEC_BUSINESS",
         "api_url_path": "capitec-business",
         "brand_color": "#E31837",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "african_bank",
@@ -183,6 +190,7 @@ BANKS = [
         "api_env_prefix": "AFRICAN_BANK",
         "api_url_path": "african-bank",
         "brand_color": "#FF6600",
+        "regulatory_body": "South African Reserve Bank (SARB)",
     },
     {
         "key": "ithala",
@@ -204,6 +212,29 @@ BANKS = [
         "api_env_prefix": "ITHALA",
         "api_url_path": "ithala",
         "brand_color": "#8B4513",
+        "regulatory_body": "South African Reserve Bank (SARB)",
+    },
+    {
+        "key": "hamilton_reserve",
+        "accounts_module": "_bank_accounts_hamilton_reserve",
+        "output_file": "retrieve_hamilton_reserve_statements_treasury_ops_vaults.py",
+        "bank_short": "HAMILTON",
+        "bank_upper": "HAMILTON_RESERVE",
+        "bank_name": "Hamilton Reserve Bank",
+        "bank_legal_name": "Hamilton Reserve Bank",
+        "registration": "ECCB-Licensed",
+        "swift_code": "HAMRKNSK",
+        "branch_code": "HRBK-001",
+        "branch_name": "Hamilton Reserve Head Office",
+        "branch_address": "Bank Street, Basseterre, St. Kitts and Nevis",
+        "fsp_number": "N/A",
+        "phone": "+1 869 465 2265",
+        "fax": "+1 869 465 2200",
+        "connector_name": "Hamilton Reserve Bank Connector",
+        "api_env_prefix": "HAMILTON_RESERVE",
+        "api_url_path": "hamilton-reserve",
+        "brand_color": "#1B3A5C",
+        "regulatory_body": "Eastern Caribbean Central Bank (ECCB)",
     },
 ]
 
@@ -405,7 +436,7 @@ ENTITY_CONFIG = {{
     "branch_name": "{b["branch_name"]}",
     "branch_address": "{b["branch_address"]}",
     "fsp_number": "{b["fsp_number"]}",
-    "regulatory_body": "South African Reserve Bank (SARB)",
+    "regulatory_body": "{b["regulatory_body"]}",
     "phone": "{b["phone"]}",
     "fax": "{b["fax"]}",
 }}
