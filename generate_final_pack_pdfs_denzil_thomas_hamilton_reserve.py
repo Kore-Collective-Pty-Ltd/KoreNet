@@ -76,7 +76,7 @@ class FinalPackPDFGenerator:
 
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = f"/home/ubuntu/repos/KoreNet/final_pack_pdfs_denzil_thomas_hamilton_{int(self.timestamp.timestamp())}"
+        self.output_dir = f"/home/ubuntu/repos/KoreNet/final_pack_pdfs_kore_collective_hamilton_{int(self.timestamp.timestamp())}"
         os.makedirs(self.output_dir, exist_ok=True)
 
         # Payment: Kore Collective Pty Ltd - EUR 150M at Hamilton Reserve Bank
@@ -950,7 +950,7 @@ SETTLEMENT: MX (ISO 20022) via Universal Settlement -> NY Mellon -> Hamilton Res
         """Execute the Final Pack PDF generation workflow"""
 
         print("=" * 80)
-        print("GENERATING FINAL PACK PDFs - DENZIL THOMAS HAMILTON RESERVE")
+        print("GENERATING FINAL PACK PDFs - KORE COLLECTIVE PTY LTD HAMILTON RESERVE")
         print("=" * 80)
         print()
 
