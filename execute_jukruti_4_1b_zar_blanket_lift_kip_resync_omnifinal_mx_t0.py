@@ -23,13 +23,13 @@ Original Transfer:
   Settlement: T+0 (Real-Time Gross)
 """
 
-import base64
 import hashlib
 import hmac
 import json
 import logging
 import os
 import sys
+import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
@@ -41,13 +41,12 @@ from typing import Any, Dict, List
 try:
     from reportlab.graphics.barcode.code128 import Code128
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import inch, mm
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
         Flowable,
-        KeepTogether,
         PageBreak,
         Paragraph,
         SimpleDocTemplate,
@@ -67,11 +66,18 @@ try:
 except ImportError:
     REQUESTS_AVAILABLE = False
 
+import tempfile
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler("/tmp/jukruti_4_1b_blanket_lift_kip_resync.log"),
+        logging.FileHandler(
+            os.path.join(
+                tempfile.gettempdir(),
+                "jukruti_4_1b_blanket_lift_kip_resync.log",
+            )
+        ),
         logging.StreamHandler(sys.stdout),
     ],
 )
@@ -280,8 +286,11 @@ class JukrutiBlanketLiftKIPResync:
         self.timestamp = datetime.now(timezone.utc)
         self.ts_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(
-            f"/home/ubuntu/repos/KoreNet/jukruti_4_1b_blanket_lift_kip_resync_{self.ts_str}"
-        )
+            os.getenv(
+                "KORENET_OUTPUT_DIR",
+                str(Path(__file__).resolve().parent),
+            )
+        ) / f"jukruti_4_1b_blanket_lift_kip_resync_{self.ts_str}"
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         # Post-transfer completion inherits identifiers from the settled
@@ -391,7 +400,7 @@ class JukrutiBlanketLiftKIPResync:
         }
 
         sig, ts = self.lick_signature(
-            json.dumps(payload, separators=(",", ":")), "sovereign"
+            json.dumps(payload, separators=(",", ":"), sort_keys=True), "sovereign"
         )
 
         result = self.api_call("POST", f"{VAULT_ENDPOINT}/lift-blanket", payload)
@@ -432,6 +441,7 @@ class JukrutiBlanketLiftKIPResync:
                     "uetr": self.uetr,
                 },
                 separators=(",", ":"),
+                sort_keys=True,
             )
             sig, ts = self.lick_signature(phase_payload, "omniversal")
 
@@ -555,7 +565,8 @@ class JukrutiBlanketLiftKIPResync:
                 "account_location": "BENEFICIARY_LEDGER_ACCOUNT",
             }
             sig, ts = self.lick_signature(
-                json.dumps(state_payload, separators=(",", ":")), "sovereign"
+                json.dumps(state_payload, separators=(",", ":"), sort_keys=True),
+                "sovereign",
             )
 
             result = self.api_call(
@@ -1376,7 +1387,7 @@ APO STATE: SPENDABLE
                 f"IBAN Transfer to {BENEFICIARY['name']}",
                 "4,100,000,000.00",
                 "",
-                "500,000,000.00",
+                "96,400,000,000.00",
             ],
             [
                 value_date,
@@ -1384,7 +1395,7 @@ APO STATE: SPENDABLE
                 "Transfer Fee",
                 "0.00",
                 "",
-                "500,000,000.00",
+                "96,400,000,000.00",
             ],
         ]
         ledger_style = TableStyle(
