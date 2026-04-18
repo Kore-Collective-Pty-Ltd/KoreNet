@@ -1,0 +1,97 @@
+"""Citibank, N.A. account data for statement generation."""
+
+BANK_CONFIG = {
+    "bank_name": "Citibank, N.A.",
+    "bank_legal_name": "Citibank, National Association",
+    "registration": "OCC-Charter-1461",
+    "swift_code": "CITIUS33",
+    "branch_code": "021000089",
+    "branch_name": "Citibank Corporate Treasury",
+    "branch_address": "388 Greenwich Street, New York, NY 10013, United States",
+    "fsp_number": "N/A",
+    "regulatory_body": "Office of the Comptroller of the Currency (OCC)",
+    "phone": "+1 212 559 1000",
+    "fax": "+1 212 793 3946",
+    "brand_color": "#003B70",
+}
+
+TREASURY_ACCOUNTS = [
+    {
+        "account_id": "CITI-TREASURY-USD-MAIN",
+        "account_number": "CITI-SPV-45B-USD-001",
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_type": "Sovereign Treasury Account",
+        "category": "TREASURY",
+        "currency": "USD",
+        "balance": "45000000000.00",
+        "credit_line": "135000000000.00",
+        "credit_line_type": "Sovereign Treasury Credit Facility",
+        "liquidity_pool": "CITI-USD-POOL",
+        "liquidity_pool_capacity": "180000000000.00",
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Robert Chen",
+        "bank_officer": "Patricia Miller",
+        "apo_state": "SPENDABLE",
+    },
+    {
+        "account_id": "CITI-TREASURY-EUR-RESERVE",
+        "account_number": "CITI-EUR-NOSTRO-001",
+        "account_holder": "Kore Collective Pty Ltd - EUR Nostro",
+        "account_type": "Nostro (EUR Correspondent)",
+        "category": "TREASURY",
+        "currency": "EUR",
+        "balance": "10000000000.00",
+        "credit_line": "30000000000.00",
+        "credit_line_type": "Nostro Correspondent Facility",
+        "liquidity_pool": "CITI-EUR-POOL",
+        "liquidity_pool_capacity": "50000000000.00",
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Robert Chen",
+        "bank_officer": "Patricia Miller",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+OPERATIONAL_ACCOUNTS = [
+    {
+        "account_id": "CITI-OPS-ESCROW-001",
+        "account_number": "ESC-CITI-001-20260418",
+        "account_holder": "Kore Collective Pty Ltd - Sovereign Escrow",
+        "account_type": "Escrow Facility",
+        "category": "OPERATIONAL",
+        "currency": "USD",
+        "balance": "45000000000.00",
+        "credit_line": "45000000000.00",
+        "credit_line_type": "Escrow Facility",
+        "liquidity_pool": "CITI-USD-POOL",
+        "liquidity_pool_capacity": "180000000000.00",
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "Robert Chen",
+        "bank_officer": "Patricia Miller",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+VAULT_ACCOUNTS = [
+    {
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+        "vault_name": "Citibank Sovereign Perpetual Vault",
+        "vault_type": "Perpetual Sovereign",
+        "vault_custodian": "kcsa-sovereign-custodian@korenet.vip",
+        "bond_type": "Notarised Sovereign",
+        "insurance_type": "Sovereign Surety",
+        "currency": "USD",
+        "total_value": "100000000000.00",
+        "status": "ACTIVE",
+        "authorized_signers": ["Bryan Wayne Maiden", "General Benjii"],
+        "multi_sig_threshold": 2,
+        "linked_accounts": [
+            "CITI-SPV-45B-USD-001",
+            "CITI-EUR-NOSTRO-001",
+            "ESC-CITI-001-20260418",
+        ],
+    },
+]
