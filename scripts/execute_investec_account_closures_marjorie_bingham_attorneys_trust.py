@@ -232,6 +232,10 @@ class ClosureContext:
     currency: str = "ZAR"
     apo_state: str = "UNKNOWN"
     residual_balance: Decimal = Decimal("0")
+    # True only once at least one balance endpoint returned 2xx; guards the
+    # fail-closed gate from treating an all-401/500 balance fetch as an
+    # implicit zero-balance 'NOT_REQUIRED' sweep. See sweep_residual_balance.
+    balance_resolved: bool = False
     sweep_uetr: str = ""
     sweep_status: str = "PENDING"
     closure_status: str = "PENDING"
@@ -548,6 +552,7 @@ def resolve_live_account(ctx: ClosureContext) -> None:
             raw_bal = 0
         try:
             ctx.residual_balance = Decimal(str(raw_bal))
+            ctx.balance_resolved = True
         except Exception:
             ctx.residual_balance = Decimal("0")
 
@@ -572,6 +577,7 @@ def resolve_live_account(ctx: ClosureContext) -> None:
         if ob_bal is not None:
             try:
                 ctx.residual_balance = Decimal(str(ob_bal))
+                ctx.balance_resolved = True
             except Exception:
                 pass
 
@@ -617,7 +623,25 @@ def pre_closure_audit(ctx: ClosureContext) -> None:
 
 
 def sweep_residual_balance(ctx: ClosureContext) -> None:
-    """Sweep the residual balance to the Investec ZAR nostro (preserved)."""
+    """Sweep the residual balance to the Investec ZAR nostro (preserved).
+
+    Fail-closed on unresolved balance: if neither balance endpoint returned
+    2xx (e.g. both GETs 401 in the _120553 pre-LICK-fix run), the default
+    Decimal('0') residual would otherwise be treated as 'NOT_REQUIRED' and
+    pass the fail_closed_gate, allowing closure to proceed against an
+    unverified balance. Set sweep_status to BALANCE_UNVERIFIED in that case
+    so the gate blocks closure instead.
+    """
+    if not ctx.balance_resolved:
+        ctx.sweep_status = "BALANCE_UNVERIFIED"
+        logger.error(
+            "  [%s] balance never resolved (no 2xx from /api/Account/{id}/balance "
+            "or /api/investec/openbanking/accounts/{id}/balance) — refusing to "
+            "treat default Decimal('0') as a zero-balance signal; fail-closed "
+            "gate will block closure",
+            ctx.entity_name,
+        )
+        return
     if ctx.residual_balance <= Decimal("0"):
         ctx.sweep_status = "NOT_REQUIRED"
         logger.info(
@@ -900,10 +924,27 @@ def write_closure_instruction(out_dir: Path, ctx: ClosureContext) -> Path:
     return path
 
 
+def _swift_short_ref(prefix: str, seed: str) -> str:
+    """Produce a SWIFT-compliant 16-char reference for MT fields that cap at 16
+    (e.g. :20: Transaction Reference Number, :21: Related Reference). Composes
+    ``prefix`` with a deterministic SHA1 truncation of ``seed`` so the ref is
+    stable across retries but still fits inside the SWIFT field length.
+    """
+    remaining = 16 - len(prefix)
+    if remaining <= 0:
+        return prefix[:16]
+    digest = hashlib.sha1(seed.encode("utf-8")).hexdigest().upper()
+    return (prefix + digest)[:16]
+
+
 def write_mt199_closure(out_dir: Path, ctx: ClosureContext) -> Path:
     path = out_dir / f"{ctx.index:02d}_MT199_CLOSURE_INSTRUCTION_{ctx.entity_type}.txt"
     now = datetime.now(timezone.utc).strftime("%y%m%d%H%M")
-    msg_id = f"CLOSE-{ctx.kore_id.replace('-', '')[:16].upper()}-{now}"
+    # :20: Transaction Reference Number — SWIFT hard limit 16 chars.
+    msg_id = _swift_short_ref("CLOSE", f"{ctx.kore_id}|{now}")
+    # :21: Related Reference — same 16-char limit; full MASTER_REFERENCE stays
+    # visible in the :79: free-text body where length isn't constrained.
+    related_ref = _swift_short_ref("REF", MASTER_REFERENCE)
     # Valid UUID4, lowercase, hyphenated — GPI-trackable UETR.
     uetr = str(uuid.uuid4())
     body = [
@@ -912,7 +953,7 @@ def write_mt199_closure(out_dir: Path, ctx: ClosureContext) -> Path:
         f"{{3:{{108:{msg_id}}}{{121:{uetr}}}}}",
         "{4:",
         f":20:{msg_id}",
-        f":21:{MASTER_REFERENCE}",
+        f":21:{related_ref}",
         ":79:",
         f"FREE FORMAT MT199 ACCOUNT CLOSURE INSTRUCTION - {MASTER_REFERENCE}",
         f"MASTER REF: {MASTER_REFERENCE}",
