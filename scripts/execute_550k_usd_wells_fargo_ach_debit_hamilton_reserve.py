@@ -1010,7 +1010,7 @@ def generate_nacha_ach_batch(
         "8"  # Check Digit
         f"{'':17}"  # DFI Account Number (17 chars, populated by bank)
         f"{amount_cents:010d}"  # Amount (10 digits, in cents)
-        f"{'KORE COLLECTVE':15}"  # Individual Identification Number (15 chars)
+        f"{'KORE COLLECTIVE':15}"  # Individual Identification Number (15 chars)
         f"{'BRYAN MAIDEN':22}"  # Individual Name (22 chars)
         "  "  # Discretionary Data
         "0"  # Addenda Record Indicator
