@@ -335,6 +335,13 @@ class KoreNetClient:
         timeout: int = 30,
     ) -> Dict[str, Any]:
         body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+        # Pin the idempotency key once so every retry of the same logical op
+        # carries the same key (exactly-once semantics). If we let
+        # `_headers()` auto-generate a fresh uuid4 on each call inside the
+        # retry loop, the server could end up processing the same payment op
+        # twice — once for the retry that actually landed and once for the
+        # previous attempt that had already partially committed server-side.
+        effective_idem_key = idempotency_key or str(uuid.uuid4())
         started = time.time()
         # Transient 5xx retry loop. Any of nginx 502/503/504 on a single op
         # in a 777-op sequence kills the whole run under fail-closed posture;
@@ -347,11 +354,12 @@ class KoreNetClient:
         for attempt in range(max_attempts):
             # Recompute headers on every attempt so x-lick-ts / x-lick-sig
             # are fresh — a stale LICK timestamp will be rejected by the
-            # server after the exponential backoff sleep.
+            # server after the exponential backoff sleep. Idempotency key
+            # stays stable across attempts (pinned above the loop).
             headers = self._headers(
                 body,
                 quantum_handshake_id=quantum_handshake_id,
-                idempotency_key=idempotency_key,
+                idempotency_key=effective_idem_key,
             )
             try:
                 resp = self.http.post(
