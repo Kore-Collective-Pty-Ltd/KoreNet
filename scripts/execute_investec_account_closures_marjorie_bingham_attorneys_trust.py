@@ -773,18 +773,25 @@ def close_account(ctx: ClosureContext) -> None:
             body_obj.get("closedAt") or datetime.now(timezone.utc).isoformat()
         )
         ctx.closure_status = body_obj.get("status", "CLOSED")
+        # Matches InvestecFundRecallService.CloseAllAccountsAsync closure hash
+        # (ACCOUNT_CLOSE:<accountId>:<session>:<timestamp>). Only generated on
+        # successful API response — downstream systems should never see a
+        # valid-looking closure hash paired with an API_FAILED status in the
+        # evidence pack, the MT199 :79: body, or the Investec ops email. A
+        # single ``now`` is captured so the HMAC timestamp and the year that
+        # derives the HMAC key cannot straddle a midnight boundary (e.g. Dec
+        # 31 -> Jan 1) and diverge from the server-side recomputation.
+        now_utc = datetime.now(timezone.utc)
+        ts = str(int(now_utc.timestamp()))
+        message = f"ACCOUNT_CLOSE:{ctx.account_id}:{MASTER_REFERENCE}:{ts}"
+        ctx.closure_hash = hmac.new(
+            f"KORE-ACCT-CLOSE-KEY-{now_utc.year}".encode(),
+            message.encode(),
+            hashlib.sha256,
+        ).hexdigest()
     else:
         ctx.closure_status = "API_FAILED"
-
-    # Matches InvestecFundRecallService.CloseAllAccountsAsync closure hash
-    # (ACCOUNT_CLOSE:<accountId>:<session>:<timestamp>)
-    ts = str(int(datetime.now(timezone.utc).timestamp()))
-    message = f"ACCOUNT_CLOSE:{ctx.account_id}:{MASTER_REFERENCE}:{ts}"
-    ctx.closure_hash = hmac.new(
-        f"KORE-ACCT-CLOSE-KEY-{datetime.now(timezone.utc).year}".encode(),
-        message.encode(),
-        hashlib.sha256,
-    ).hexdigest()
+        ctx.closure_hash = ""
 
 
 def uv_broadcast_closure(ctx: ClosureContext) -> None:
