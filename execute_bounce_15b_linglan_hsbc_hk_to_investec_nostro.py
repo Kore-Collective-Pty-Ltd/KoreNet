@@ -1269,13 +1269,24 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
     # a 404/502 / network drop on the dispatch plane for a successful credit
     # on Investec nostro.
     def _collect_statuses(obj: Any) -> List[str]:
-        """Recursively collect every `status` string out of a nested dict/list of
-        post_json-shaped responses."""
+        """Recursively collect the transport-level `status` string out of a
+        nested dict/list of post_json-shaped envelopes.
+
+        Only the OUTER envelope `status` counts (DISPATCHED / DISPATCH_ERROR /
+        DISPATCH_UNKNOWN / LOCAL_FALLBACK). We must NOT descend into the `body`
+        field, because a 2xx JSON response body may legitimately contain its
+        own `status` key (e.g. `{"status": "SUCCESS"}`) which would otherwise
+        poison the check and force every leg to RETURN_PENDING_ACK even on
+        successful hand-offs."""
         found: List[str] = []
         if isinstance(obj, dict):
             if isinstance(obj.get("status"), str):
                 found.append(obj["status"])
-            for v in obj.values():
+            for k, v in obj.items():
+                if k in ("body", "payload"):
+                    # Don't walk into API response bodies or outbound request
+                    # payloads — both may carry unrelated `status` values.
+                    continue
                 if isinstance(v, (dict, list)):
                     found.extend(_collect_statuses(v))
         elif isinstance(obj, list):
