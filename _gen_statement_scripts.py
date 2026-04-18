@@ -205,6 +205,27 @@ BANKS = [
         "api_url_path": "ithala",
         "brand_color": "#8B4513",
     },
+    {
+        "key": "hamilton_reserve",
+        "accounts_module": "_bank_accounts_hamilton_reserve",
+        "output_file": "retrieve_hamilton_reserve_statements_treasury_ops_vaults.py",
+        "bank_short": "HAMILTON",
+        "bank_upper": "HAMILTON_RESERVE",
+        "bank_name": "Hamilton Reserve Bank",
+        "bank_legal_name": "Hamilton Reserve Bank",
+        "registration": "ECCB-Licensed",
+        "swift_code": "HAMRKNSK",
+        "branch_code": "HRBK-001",
+        "branch_name": "Hamilton Reserve Head Office",
+        "branch_address": "Bank Street, Basseterre, St. Kitts and Nevis",
+        "fsp_number": "N/A",
+        "phone": "+1 869 465 2265",
+        "fax": "+1 869 465 2200",
+        "connector_name": "Hamilton Reserve Bank Connector",
+        "api_env_prefix": "HAMILTON_RESERVE",
+        "api_url_path": "hamilton-reserve",
+        "brand_color": "#1B3A5C",
+    },
 ]
 
 
