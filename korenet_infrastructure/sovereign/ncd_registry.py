@@ -829,6 +829,7 @@ class NCDRegistry:
         return list(self._ncds.values())
 
     def lock_all(self) -> Dict[str, Any]:
+        self._ensure_initialized()
         self._locked = True
         locked_at = _utcnow()
         for ncd in self._ncds.values():
