@@ -1,0 +1,555 @@
+{
+  "index": 1,
+  "koreId": "KORE-TXN-20251120-E52C6823",
+  "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+  "amountEur": 12715050000.0,
+  "currency": "EUR",
+  "crossingSessionId": "NODEDESK-CROSS-20260418194356-3BAC81FA",
+  "nodeDeskStatus": "FINAL",
+  "apoState": "SPENDABLE",
+  "inboundMt910Received": true,
+  "reconcileStatus": "RECONCILED",
+  "driftScore": {
+    "score": 0.0,
+    "layers": {
+      "Kore": {
+        "hash": "02354d5df1763234f2b6f0f688685ba7b1cc69a23c87e3d2849a0354f678c540",
+        "normalizedTo": "d188381f43b02d33b4e41c5e5e3d4f672277b76ebf4e1ecf9034f33cba4aee5c",
+        "match": true
+      },
+      "Core": {
+        "hash": "6f8d9dd8794da0d4e0c7e7103dff99ac86cbc823d2ac53122ce744b521fa32c3",
+        "normalizedTo": "d188381f43b02d33b4e41c5e5e3d4f672277b76ebf4e1ecf9034f33cba4aee5c",
+        "match": true
+      },
+      "ULL": {
+        "hash": "0ebdb5f206f6da905f82c0fd13a6f8bc6fc76290ac25ef2b46e17905bd0e7492",
+        "normalizedTo": "d188381f43b02d33b4e41c5e5e3d4f672277b76ebf4e1ecf9034f33cba4aee5c",
+        "match": true
+      },
+      "Beneficiary": {
+        "hash": "f98ff7ffe473be3014c715893b96e70a6a9254b98dcd963e64075609e873edae",
+        "normalizedTo": "d188381f43b02d33b4e41c5e5e3d4f672277b76ebf4e1ecf9034f33cba4aee5c",
+        "match": true
+      },
+      "Governance": {
+        "hash": "00723a0defa9a948279af64092d38d9e5c7e2bfee8d4a5eeafedb0fa675ef976",
+        "normalizedTo": "d188381f43b02d33b4e41c5e5e3d4f672277b76ebf4e1ecf9034f33cba4aee5c",
+        "match": true
+      }
+    },
+    "rootHash": "d188381f43b02d33b4e41c5e5e3d4f672277b76ebf4e1ecf9034f33cba4aee5c"
+  },
+  "sentinelEscalation": {
+    "tier": "CLOSED",
+    "action": "none_required"
+  },
+  "matching": {
+    "pacs004ReturnId": "PACS004-RETN-E52C6823-20260418023713",
+    "mt103RetnRef": "RETN-E52C6823-20260418023713",
+    "mt910ExpectedRef": "CR-E52C6823-20260418023713"
+  },
+  "routing": {
+    "sourceBankSwift": "HSBCHKHHHKH",
+    "returnBankSwift": "IVESZAJJXXX",
+    "returnAccountId": "INVESTEC-NOSTRO-EUR-39.5T",
+    "returnAccountNumber": "50023258486",
+    "returnAccountName": "KORE COLLECTIVE PTY LTD",
+    "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
+    "contractReference": "HK.HSBC-TT-260413",
+    "reasonCode": "AC06"
+  },
+  "auth": {
+    "lickSignatureCount": 26,
+    "uvBroadcastCount": 31,
+    "authTiers": [
+      "OmniVision",
+      "Genesis",
+      "Apex",
+      "Sovereign"
+    ]
+  },
+  "apiCalls": [
+    {
+      "url": "https://api.korenet.cloud/api/v1/gfo/execute-full",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "sessionId": "GFO-20260418194357-1f8ed3d1",
+        "koreId": "KORE-TXN-20251120-E52C6823",
+        "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+        "accountNumber": "50023258486",
+        "vaultId": "INVESTEC-NOSTRO-EUR-39.5T",
+        "completedOperations": 16,
+        "operations": [
+          {
+            "operationNumber": 1,
+            "operationName": "FORCED_INIT",
+            "success": true,
+            "signature": "6f097e8439de6c8afda5b561686817b8ec0a6576cc8df948daad73651b22f13b",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.56907Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 2,
+            "operationName": "FORCED_VALIDATE",
+            "success": true,
+            "signature": "af397750478601e307d98b31f04b4ad3aaf82f94b836afb3887b5ff93bf7fc9c",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5690955Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 3,
+            "operationName": "FORCED_PREPARE",
+            "success": true,
+            "signature": "858ce6582330104bf5d15868fe5b84db26573f75c47f2509b20e74f764133af8",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5691295Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 4,
+            "operationName": "FORCED_STAGE",
+            "success": true,
+            "signature": "42b8d7feedd65664e5722cab83edd8c75fe5c115ac6568cff717f77c2e87ace9",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5691416Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 5,
+            "operationName": "FORCED_VERIFY",
+            "success": true,
+            "signature": "53c6cd85ed4fe116b28c2631451f5165dc3cea99bd6eda359fb11c254fae2c55",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5691656Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 6,
+            "operationName": "FORCED_COMMIT_PREP",
+            "success": true,
+            "signature": "cb3a37d9171d190f620de6c06365d1d44839168410c50c099130f9774ee93911",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5691818Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 7,
+            "operationName": "FORCED_COMMIT",
+            "success": true,
+            "signature": "fdc27c4ec263f115feebf58ae914794b419770b391949a4459c49781e86da851",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5692001Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 8,
+            "operationName": "FORCED_PROPAGATE",
+            "success": true,
+            "signature": "498d91522bdb3dcc2360f5e3803219172fefb78294b2e8548df76e6c7027dc99",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5692288Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 9,
+            "operationName": "FORCED_SYNC",
+            "success": true,
+            "signature": "17a59d54da2ef59fe26d68807aecaa1fae4732c87abf4f5a3d152e424d7a6eaa",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5692446Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 10,
+            "operationName": "FORCED_ANCHOR",
+            "success": true,
+            "signature": "45d929344fe44a98bec60ca5267e7e6295735d2a718a091a1f9fa071507e8765",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5692689Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 11,
+            "operationName": "FORCED_VERIFY_ANCHOR",
+            "success": true,
+            "signature": "4dd9153bb4e86ae00c9ffb2745ae2d8f6d5139b71e0af972a340dc6229337418",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5692857Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 12,
+            "operationName": "FORCED_BROADCAST",
+            "success": true,
+            "signature": "1704636a3ba6827946a5c31788d94c33927af4f2e0d9fd06652975b33c42606a",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5692997Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 13,
+            "operationName": "FORCED_CONFIRM",
+            "success": true,
+            "signature": "b32b3327debde5542af494a36884cf64773d6af2dcbc87a7f9b91cd11fb2a328",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5693282Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 14,
+            "operationName": "FORCED_INDEX_RESET",
+            "success": true,
+            "signature": "502055baf44356a9eb10590d3cbcaf12c3fe312dcefddab23b1ed71e7ebf61d3",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5693447Z",
+            "isTailOperation": true,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 15,
+            "operationName": "FORCED_NODE_RECALIBRATE",
+            "success": true,
+            "signature": "ebe77d34d6f34fffcb7c6ffaec1ff5edf2a1a4e8aecae1e28375731114780dd4",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5693678Z",
+            "isTailOperation": true,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 16,
+            "operationName": "FORCED_FINALIZE",
+            "success": true,
+            "signature": "81ce4c54526ce373139ae5499bddbe220ed018f58ab7d0032b61d870f8b8a6e4",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:57.5693933Z",
+            "isTailOperation": true,
+            "isLockInCommit": true,
+            "finalCommitHash": "7a215001b43dbe65f9f778fb29b7acc295b58a67fc554e6c5275901d31a6b338",
+            "errorCode": null,
+            "errorMessage": null
+          }
+        ],
+        "startedAt": "2026-04-18T19:43:57.568888Z",
+        "completedAt": "2026-04-18T19:43:57.5694075Z",
+        "duration": "00:00:00.0005197",
+        "finalCommitHash": "7a215001b43dbe65f9f778fb29b7acc295b58a67fc554e6c5275901d31a6b338",
+        "visibilityStatus": "FULLY_VISIBLE",
+        "nodeDeskStatus": "FINAL",
+        "pasaRailStatus": "CROSSED",
+        "ullBroadcastStatus": "COMPLETED"
+      },
+      "step": "gfo-execute-full"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/v1/transfers/complete",
+      "status_code": 401,
+      "ok": false,
+      "body": {
+        "error": "lick_auth_required",
+        "message": "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+      },
+      "step": "node-desk-verify"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/v1/gfo/visibility-repair",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "repairSessionId": "GFO-REPAIR-20260418194358-07769cde",
+        "accountNumber": "50023258486",
+        "vaultId": "INVESTEC-NOSTRO-EUR-39.5T",
+        "koreId": "KORE-TXN-20251120-E52C6823",
+        "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+        "amount": 12715050000.0,
+        "currency": "EUR",
+        "gfoOperationsCompleted": 16,
+        "operations": [
+          {
+            "operationNumber": 1,
+            "operationName": "FORCED_INIT",
+            "success": true,
+            "signature": "4ef3edcc60da5635ac622cb8fa290fd10756d06e90d1ab715cc6a9526dd29711",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4647233Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 2,
+            "operationName": "FORCED_VALIDATE",
+            "success": true,
+            "signature": "76862c811ce77f15c3e08b75939fdbeb621dabcbacd0bd053ee5d8f413c5b1af",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4647872Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 3,
+            "operationName": "FORCED_PREPARE",
+            "success": true,
+            "signature": "94f5e3a362bbd9b1c86a0ccafe0a4945593417717ff26e00a534bae8a22c4d22",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4648494Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 4,
+            "operationName": "FORCED_STAGE",
+            "success": true,
+            "signature": "052ddc733fb0e10fe2fca7af88b31752bac67335cfbface9ab550de5b32f6345",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4649106Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 5,
+            "operationName": "FORCED_VERIFY",
+            "success": true,
+            "signature": "d0a6204a7cc0a78befc0ce977a4e03932b52bf5e5f36b4ed4b74f0cd78520db3",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.46497Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 6,
+            "operationName": "FORCED_COMMIT_PREP",
+            "success": true,
+            "signature": "ed1954e386d360b212cdb975d288f9cd1f02ba9cb57483a0790e3c6181e2f59e",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4650321Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 7,
+            "operationName": "FORCED_COMMIT",
+            "success": true,
+            "signature": "85d788769733eefcadd32df2367f06eae9aa7884c584cd1f320e81a09fdad7ee",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4650926Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 8,
+            "operationName": "FORCED_PROPAGATE",
+            "success": true,
+            "signature": "b45bef833994a7acd82829cb3b975481e7ff19062814ba19f191607ca4ec6658",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4651513Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 9,
+            "operationName": "FORCED_SYNC",
+            "success": true,
+            "signature": "f6ecbfab8d7fb8f0122556a626250ea94c02ad2dfc24350b95b4840ecfa7b268",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4652111Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 10,
+            "operationName": "FORCED_ANCHOR",
+            "success": true,
+            "signature": "ad1707d9e88751af45791fa4a61809b98ef017da56f1c30ae16388ffaab7fb76",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4652716Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 11,
+            "operationName": "FORCED_VERIFY_ANCHOR",
+            "success": true,
+            "signature": "d5ca6c7c1f6f7af19c7fa905305ce95a21b288bbaa9505aed0f360e668788247",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4653304Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 12,
+            "operationName": "FORCED_BROADCAST",
+            "success": true,
+            "signature": "f96dd75de83dd3a6b017fd3da9ed0a07ecd024becac0e6120fce59976bfcf49e",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4653905Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 13,
+            "operationName": "FORCED_CONFIRM",
+            "success": true,
+            "signature": "26ced09e87aa00c0a39461366af875707b17edaf3ddc829b87d697a21da5169b",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4654502Z",
+            "isTailOperation": false,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 14,
+            "operationName": "FORCED_INDEX_RESET",
+            "success": true,
+            "signature": "a0e85d38d93b1a5308fca6fdf98d0165510f8ea4c531bcf940bf2dc748abb63d",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4655077Z",
+            "isTailOperation": true,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 15,
+            "operationName": "FORCED_NODE_RECALIBRATE",
+            "success": true,
+            "signature": "9da6bd0d98602b6cf5b45ff6973fa29c934353c2bee7515ca7ea207ba029a428",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4655667Z",
+            "isTailOperation": true,
+            "isLockInCommit": false,
+            "finalCommitHash": null,
+            "errorCode": null,
+            "errorMessage": null
+          },
+          {
+            "operationNumber": 16,
+            "operationName": "FORCED_FINALIZE",
+            "success": true,
+            "signature": "f1755ff21ee40aa6709ae26ead506790ac7c5082c1c73fc0232ed89c8e47fecb",
+            "lickVersion": "V6",
+            "executedAt": "2026-04-18T19:43:58.4656257Z",
+            "isTailOperation": true,
+            "isLockInCommit": true,
+            "finalCommitHash": "2d7826d7ed8bccb6b6a3ac1cb25768001dab0162bb952161d4e289baee36a038",
+            "errorCode": null,
+            "errorMessage": null
+          }
+        ],
+        "visibilityStatus": {
+          "apoState": "SPENDABLE",
+          "portalVisibility": "FULLY_VISIBLE",
+          "ledgerBalance": 12715050000.0,
+          "availableBalance": 12715050000.0,
+          "nodeDeskStatus": "FINAL",
+          "pasaRailStatus": "CROSSED",
+          "creditedStatus": true,
+          "postedStatus": true
+        },
+        "repairedAt": "2026-04-18T19:43:58.4656452Z"
+      },
+      "step": "visibility-repair"
+    }
+  ]
+}
