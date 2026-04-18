@@ -140,10 +140,10 @@ namespace KoreNet.API.Tests
         public void LickAuth_AcceptsFullLengthLowercaseHeaders()
         {
             // submit_to_production_rail in the bounce script sends
-            // x-lick-signature as the full-word header; the timestamp header
-            // can arrive as either x-lick-ts or x-lick-timestamp. Widening
-            // the controller to accept the long-form signature prevents
-            // /payments/settle from 401'ing when no Bearer token is present.
+            // x-lick-signature (full-word) for the signature and x-lick-ts
+            // (abbreviated) for the timestamp. This test verifies the controller
+            // also accepts x-lick-timestamp (full-word) as a fallback for the
+            // timestamp header, preventing 401s if a caller uses the long form.
             var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
             var ctx = new DefaultHttpContext();
             ctx.Request.Headers["x-lick-signature"] = "sig-xyz";
@@ -247,6 +247,79 @@ namespace KoreNet.API.Tests
             var c = Build();
             var audit = c.GetAudit(Guid.NewGuid().ToString());
             Assert.IsType<NotFoundObjectResult>(audit);
+        }
+
+        [Fact]
+        public void KoreLedgerReversal_EchoesSettlementTarget()
+        {
+            // Funds must settle to the nostro core ledger + beneficiary ledger,
+            // NOT to the vault. The controller must echo toAccount and
+            // settlementTarget so the audit trail records the correct target.
+            var c = Build();
+            var result = c.KoreLedgerReversal(Payload(new
+            {
+                uetr = "u-kl",
+                toAccount = "50023258486",
+                settlementTarget = "NOSTRO_CORE_LEDGER",
+                beneficiaryLedgerCredit = true,
+            }));
+            var accepted = Assert.IsType<AcceptedResult>(result);
+            var body = (System.Collections.Generic.IDictionary<string, object?>)accepted.Value!;
+            Assert.Equal("50023258486", body["toAccount"]);
+            Assert.Equal("NOSTRO_CORE_LEDGER", body["settlementTarget"]);
+        }
+
+        [Fact]
+        public void CoreLedgerReverse_EchoesAccounts()
+        {
+            // Core ledger reversal must echo fromAccount + toAccount so the
+            // audit trail confirms debit/credit landed on accounts, not vaults.
+            var c = Build();
+            var result = c.CoreLedgerReverse(Payload(new
+            {
+                uetr = "u-cl",
+                fromAccount = "124410986388",
+                toAccount = "50023258486",
+            }));
+            var accepted = Assert.IsType<AcceptedResult>(result);
+            var body = (System.Collections.Generic.IDictionary<string, object?>)accepted.Value!;
+            Assert.Equal("124410986388", body["fromAccount"]);
+            Assert.Equal("50023258486", body["toAccount"]);
+        }
+
+        [Fact]
+        public void InvestecCreditReturn_EchoesCreditedAccount()
+        {
+            // The Investec connector must echo the credited account number
+            // to confirm funds land on the nostro account, not the vault.
+            var c = Build();
+            var result = c.InvestecCreditReturn(Payload(new
+            {
+                uetr = "u-inv",
+                account = "50023258486",
+            }));
+            var accepted = Assert.IsType<AcceptedResult>(result);
+            var body = (System.Collections.Generic.IDictionary<string, object?>)accepted.Value!;
+            Assert.Equal("50023258486", body["creditedAccount"]);
+        }
+
+        [Fact]
+        public void PaymentsSettle_EchoesToAccount()
+        {
+            // Production rail settlement must echo the target account so
+            // the audit trail confirms funds go to the nostro, not vault.
+            var c = Build();
+            var result = c.PaymentsSettle(Payload(new
+            {
+                uetr = "u-settle",
+                direction = "RETURN",
+                toAccount = "50023258486",
+                toSwift = "IVESZAJJXXX",
+            }));
+            var accepted = Assert.IsType<AcceptedResult>(result);
+            var body = (System.Collections.Generic.IDictionary<string, object?>)accepted.Value!;
+            Assert.Equal("50023258486", body["toAccount"]);
+            Assert.Equal("IVESZAJJXXX", body["toSwift"]);
         }
     }
 }
