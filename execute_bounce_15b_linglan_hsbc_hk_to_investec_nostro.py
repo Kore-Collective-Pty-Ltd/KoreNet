@@ -18,7 +18,7 @@ so the GPI tracker, UV, and KIP tables stay end-to-end coherent):
   3. USD  3,000,009,999.00  KORE-TXN-20251120-5ED8071D / a6a4467d-044e-4cde-82b8-93f2e16f1bac
   4. USD     99,009,999.00  KORE-TXN-20251120-F95866FD / 642f8608-88e9-4400-9d7d-2b6979ec4271
 
-Total: USD 35,000,029,997.00
+Total: USD 34,999,929,997.00 (= 15,000,000,000 + 16,900,909,999 + 3,000,009,999 + 99,009,999)
 
 Per-leg deliverables:
   - PACS.004 Payment Return (ISO 20022 XML)
@@ -1262,33 +1262,40 @@ def process_bounce_leg(p: Dict[str, Any]) -> Dict[str, Any]:
     investec_pdf = generate_investec_pop_pdf(p, msgs)
 
     # Honour settlement-visibility contract: a leg is only "RETURNED" when every
-    # downstream hand-off (SWIFT + bank connectors + ledgers + production rail)
-    # actually returned a 2xx. Anything else is RETURN_PENDING_ACK so treasury
-    # audit cannot mistake a 404/502 on the dispatch plane for a successful
-    # credit on Investec nostro.
-    dispatch_statuses = [v.get("status") for v in dispatch.values()]
-    ledger_statuses = [
-        v.get("status")
-        for v in ledger.values()
-        if isinstance(v, dict) and "status" in v
-    ]
-    rail_status = rail.get("status")
-    all_ok = all(
-        s == "DISPATCHED"
-        for s in (*dispatch_statuses, *ledger_statuses, rail_status)
-        if s is not None
-    )
-    any_error = any(
-        s == "DISPATCH_ERROR"
-        for s in (*dispatch_statuses, *ledger_statuses, rail_status)
-        if s is not None
-    )
+    # downstream hand-off (SWIFT + bank connectors + ledgers + production rail
+    # + APO walk + UV UETR tracker/railsync + KIP resync + GFO server ack)
+    # actually returned a 2xx. Any 4xx/5xx, LOCAL_FALLBACK, or unknown status
+    # collapses the leg to RETURN_PENDING_ACK so treasury audit cannot mistake
+    # a 404/502 / network drop on the dispatch plane for a successful credit
+    # on Investec nostro.
+    def _collect_statuses(obj: Any) -> List[str]:
+        """Recursively collect every `status` string out of a nested dict/list of
+        post_json-shaped responses."""
+        found: List[str] = []
+        if isinstance(obj, dict):
+            if isinstance(obj.get("status"), str):
+                found.append(obj["status"])
+            for v in obj.values():
+                if isinstance(v, (dict, list)):
+                    found.extend(_collect_statuses(v))
+        elif isinstance(obj, list):
+            for item in obj:
+                found.extend(_collect_statuses(item))
+        return found
+
+    all_statuses: List[str] = []
+    all_statuses.extend(_collect_statuses(dispatch))
+    all_statuses.extend(_collect_statuses(ledger))  # coreledger, koreledger,
+    # apo.walk[*].response, uv_uetr.tracker, uv_uetr.railsync, kip_resync.response
+    all_statuses.extend(_collect_statuses(rail))
+    all_statuses.extend(_collect_statuses(gfo.get("server_response", {})))
+
+    all_ok = bool(all_statuses) and all(s == "DISPATCHED" for s in all_statuses)
     if all_ok:
         leg_status = "RETURNED"
-    elif any_error:
-        leg_status = "RETURN_PENDING_ACK"
     else:
-        leg_status = "RETURN_UNKNOWN"
+        # Any non-2xx, LOCAL_FALLBACK, DISPATCH_UNKNOWN -> pending ack.
+        leg_status = "RETURN_PENDING_ACK"
 
     leg_summary = {
         "payment_number": p["payment_number"],
