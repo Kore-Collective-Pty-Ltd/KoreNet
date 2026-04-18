@@ -419,7 +419,7 @@ def step_generate_escrow(
     logger.info("  STEP 3 - Generate escrow smart contract (KoreChain-anchored)")
     return {
         "escrow_id": f"ESC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-        "korechain_contract_address": f"kc1{uuid.uuid4().hex[:40]}",
+        "korechain_contract_address": f"kc1{(uuid.uuid4().hex + uuid.uuid4().hex)[:40]}",
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
         "source_vault": SOURCE_ACCOUNT["vault_id"],
@@ -544,11 +544,9 @@ def step_submit_boa_connector(
     }
 
     lick_ts = str(int(_time.time()))
-    lick_key = LICK_HMAC_SECRET
+    lick_key_bytes = get_lick_key_bytes()
     canonical = transfer_payload["transferId"] + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
-    ).hexdigest()
+    lick_sig = hmac.new(lick_key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
 
     headers = {
         "Authorization": f"Bearer {JWT_BEARER}" if JWT_BEARER else "",
