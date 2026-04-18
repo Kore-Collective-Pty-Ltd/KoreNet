@@ -23,13 +23,40 @@ namespace RailSync.Module.Services
         bool IsAvailable { get; }
 
         Task SaveRecordAsync(UvStatusRecord record, CancellationToken ct = default);
+
+        /// <summary>
+        /// Thread-safe pre-serialized overload. Callers that fire-and-forget
+        /// persistence MUST use this path — it avoids a race where the
+        /// background Task.Run serializer enumerates a <see cref="UvStatusRecord"/>
+        /// reference while another request is mutating it (e.g.
+        /// <c>ApplyHoldAsync</c> appending to <c>ActiveHolds</c>), which would
+        /// otherwise throw <see cref="InvalidOperationException"/> mid-
+        /// enumeration and silently drop the Redis write.
+        /// </summary>
+        Task SaveRecordJsonAsync(string transactionId, string preSerializedJson, CancellationToken ct = default);
+
         Task<UvStatusRecord?> LoadRecordAsync(string transactionId, CancellationToken ct = default);
 
         Task SaveUetrMappingAsync(Guid uetr, string transactionId, CancellationToken ct = default);
         Task<string?> LoadUetrMappingAsync(Guid uetr, CancellationToken ct = default);
 
         Task AppendAuditAsync(string transactionId, UvAuditEntry entry, CancellationToken ct = default);
+
+        /// <summary>
+        /// Thread-safe pre-serialized overload for audit entries. See
+        /// <see cref="SaveRecordJsonAsync"/> for rationale.
+        /// </summary>
+        Task AppendAuditJsonAsync(string transactionId, string preSerializedJson, CancellationToken ct = default);
+
         Task<List<UvAuditEntry>> LoadAuditAsync(string transactionId, CancellationToken ct = default);
+
+        /// <summary>
+        /// JSON options used by callers to pre-serialize records and audit
+        /// entries on their own thread before fire-and-forget persistence.
+        /// Exposed on the interface so the serialization format is guaranteed
+        /// to match the store's own reader.
+        /// </summary>
+        JsonSerializerOptions JsonOptions { get; }
 
         /// <summary>
         /// Called once at UV-service construction. Populates the in-memory
@@ -52,15 +79,24 @@ namespace RailSync.Module.Services
     /// </summary>
     public sealed class NoOpUvPersistentStore : IUvPersistentStore
     {
+        private static readonly JsonSerializerOptions _jsonOpts = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = false,
+        };
+
         public bool IsAvailable => false;
+        public JsonSerializerOptions JsonOptions => _jsonOpts;
 
         public Task SaveRecordAsync(UvStatusRecord record, CancellationToken ct = default) => Task.CompletedTask;
+        public Task SaveRecordJsonAsync(string transactionId, string preSerializedJson, CancellationToken ct = default) => Task.CompletedTask;
         public Task<UvStatusRecord?> LoadRecordAsync(string transactionId, CancellationToken ct = default) => Task.FromResult<UvStatusRecord?>(null);
 
         public Task SaveUetrMappingAsync(Guid uetr, string transactionId, CancellationToken ct = default) => Task.CompletedTask;
         public Task<string?> LoadUetrMappingAsync(Guid uetr, CancellationToken ct = default) => Task.FromResult<string?>(null);
 
         public Task AppendAuditAsync(string transactionId, UvAuditEntry entry, CancellationToken ct = default) => Task.CompletedTask;
+        public Task AppendAuditJsonAsync(string transactionId, string preSerializedJson, CancellationToken ct = default) => Task.CompletedTask;
         public Task<List<UvAuditEntry>> LoadAuditAsync(string transactionId, CancellationToken ct = default) => Task.FromResult(new List<UvAuditEntry>());
 
         public Task RehydrateAsync(
@@ -108,6 +144,8 @@ namespace RailSync.Module.Services
 
         public bool IsAvailable => _redis.IsConnected;
 
+        public JsonSerializerOptions JsonOptions => _jsonOpts;
+
         private IDatabase Db => _redis.GetDatabase();
 
         public async Task SaveRecordAsync(UvStatusRecord record, CancellationToken ct = default)
@@ -117,13 +155,27 @@ namespace RailSync.Module.Services
             try
             {
                 var json = JsonSerializer.Serialize(record, _jsonOpts);
-                var db = Db;
-                await db.StringSetAsync(RecordKey(record.TransactionId), json).ConfigureAwait(false);
-                await db.SetAddAsync(TxIdsSetKey, record.TransactionId).ConfigureAwait(false);
+                await SaveRecordJsonAsync(record.TransactionId, json, ct).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV-persist: failed to SaveRecord for {TxId}", record.TransactionId);
+            }
+        }
+
+        public async Task SaveRecordJsonAsync(string transactionId, string preSerializedJson, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (string.IsNullOrEmpty(transactionId) || preSerializedJson == null) return;
+            try
+            {
+                var db = Db;
+                await db.StringSetAsync(RecordKey(transactionId), preSerializedJson).ConfigureAwait(false);
+                await db.SetAddAsync(TxIdsSetKey, transactionId).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UV-persist: failed to SaveRecordJson for {TxId}", transactionId);
             }
         }
 
@@ -183,11 +235,25 @@ namespace RailSync.Module.Services
             try
             {
                 var json = JsonSerializer.Serialize(entry, _jsonOpts);
-                await Db.ListRightPushAsync(AuditKey(transactionId), json).ConfigureAwait(false);
+                await AppendAuditJsonAsync(transactionId, json, ct).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV-persist: failed to AppendAudit for {TxId}", transactionId);
+            }
+        }
+
+        public async Task AppendAuditJsonAsync(string transactionId, string preSerializedJson, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (string.IsNullOrEmpty(transactionId) || preSerializedJson == null) return;
+            try
+            {
+                await Db.ListRightPushAsync(AuditKey(transactionId), preSerializedJson).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UV-persist: failed to AppendAuditJson for {TxId}", transactionId);
             }
         }
 
