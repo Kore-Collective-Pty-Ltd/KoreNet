@@ -129,7 +129,7 @@ HAMILTON_RESERVE_BANK = {
     "branch_name": "Hamilton Reserve Head Office",
     "branch_address": "Bank Street, Basseterre, St. Kitts and Nevis",
     "fsp_number": "N/A",
-    "regulatory_body": "South African Reserve Bank (SARB)",
+    "regulatory_body": "Eastern Caribbean Central Bank (ECCB)",
     "phone": "+1 869 465 2265",
     "fax": "+1 869 465 2200",
 }
