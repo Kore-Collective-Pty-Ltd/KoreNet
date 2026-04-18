@@ -2,7 +2,7 @@
   "prospectus": {
     "document_type": "PROSPECTUS",
     "document_id": "PROSP-TBILL-5B3B1FE30643",
-    "title": "PROSPECTUS - KORE NATION TREASURY BILL - Goldman Sachs Group, Inc.",
+    "title": "PROSPECTUS - KORE NATION TREASURY BILL - Empresa Durese, S.A.",
     "subtitle": "USD 25,000,000,000 Treasury Bill - 7.5% Coupon - 10 Year Term",
     "date": "2026-03-25",
     "status": "FINAL"
@@ -35,7 +35,7 @@
     "form": "Bearer instrument, freely negotiable",
     "governing_law": "South African law",
     "listing": "Registered with STRATE, Clearstream, Euroclear, Binance Custody",
-    "holder": "Goldman Sachs Group, Inc."
+    "holder": "Empresa Durese, S.A."
   },
   "identifiers": {
     "isin": "ZA38141GKN30",
@@ -49,7 +49,7 @@
     "cins": "S3814GK29"
   },
   "use_of_proceeds": {
-    "description": "The proceeds from the issuance of this Treasury Bill will be used for general treasury operations, sovereign infrastructure development, and strategic reserve management by Kore Nation. Issued to Goldman Sachs Group, Inc..",
+    "description": "The proceeds from the issuance of this Treasury Bill will be used for general treasury operations, sovereign infrastructure development, and strategic reserve management by Kore Nation. Issued to Empresa Durese, S.A..",
     "allocation": {
       "sovereign_infrastructure": "40%",
       "strategic_reserves": "30%",
@@ -119,5 +119,17 @@
       "date": "2026-03-25"
     }
   ],
-  "disclaimer": "This prospectus is for informational purposes. It does not constitute an offer to sell or solicitation of an offer to buy any securities in any jurisdiction where such offer or solicitation would be unlawful."
+  "disclaimer": "This prospectus is for informational purposes. It does not constitute an offer to sell or solicitation of an offer to buy any securities in any jurisdiction where such offer or solicitation would be unlawful.",
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }
