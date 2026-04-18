@@ -273,12 +273,36 @@ def send_closure_email(
     return result
 
 
+_PACK_DIR_GLOB = "investec_account_closure_marjorie_attorneys_*"
+
+
+def _latest_pack_dir() -> Optional[Path]:
+    """Return the most-recent evidence pack directory under the repo root that
+    matches the closure pack naming convention, or ``None`` if none exists.
+
+    Used as the default for ``--pack-dir`` so re-running
+    ``execute_investec_account_closures_*.py`` (which creates a fresh
+    ``*_YYYYMMDD_HHMMSS`` directory) doesn't require the dispatch operator to
+    update a hardcoded path every time.
+    """
+    repo_root = Path(__file__).resolve().parent.parent
+    candidates = sorted(
+        (p for p in repo_root.glob(_PACK_DIR_GLOB) if p.is_dir()),
+        key=lambda p: p.name,
+    )
+    return candidates[-1] if candidates else None
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--pack-dir",
-        default="investec_account_closure_marjorie_attorneys_20260418_124744",
-        help="Evidence pack directory (relative to repo root or absolute).",
+        default=None,
+        help=(
+            "Evidence pack directory (relative to repo root or absolute). "
+            "Defaults to the most recent "
+            f"{_PACK_DIR_GLOB!r} directory under the repo root."
+        ),
     )
     parser.add_argument(
         "--master-ref",
@@ -305,9 +329,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    pack_dir = Path(args.pack_dir)
-    if not pack_dir.is_absolute():
-        pack_dir = Path(__file__).resolve().parent.parent / pack_dir
+    if args.pack_dir is None:
+        latest = _latest_pack_dir()
+        if latest is None:
+            logger.error(
+                "no evidence pack directory matching %r found under the repo "
+                "root; pass --pack-dir explicitly",
+                _PACK_DIR_GLOB,
+            )
+            return 2
+        pack_dir = latest
+        logger.info("auto-selected latest evidence pack: %s", pack_dir)
+    else:
+        pack_dir = Path(args.pack_dir)
+        if not pack_dir.is_absolute():
+            pack_dir = Path(__file__).resolve().parent.parent / pack_dir
     if not pack_dir.is_dir():
         logger.error("pack dir not found: %s", pack_dir)
         return 2
