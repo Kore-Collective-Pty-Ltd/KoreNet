@@ -534,12 +534,18 @@ def resolve_live_account(ctx: ClosureContext) -> None:
     bal_rec["step"] = "account-balance"
     ctx.api_calls.append(bal_rec)
     if bal_rec.get("ok") and isinstance(bal_rec.get("body"), dict):
-        raw_bal = (
-            bal_rec["body"].get("availableBalance")
-            or bal_rec["body"].get("balance")
-            or bal_rec["body"].get("currentBalance")
-            or 0
-        )
+        # Explicit None checks — availableBalance=0 is a legitimate reading
+        # (account fully encumbered by holds) and MUST NOT fall through to
+        # currentBalance, which could include unavailable funds and inflate
+        # the residual into an overdraft attempt during the sweep.
+        body_obj = bal_rec["body"]
+        raw_bal = body_obj.get("availableBalance")
+        if raw_bal is None:
+            raw_bal = body_obj.get("balance")
+        if raw_bal is None:
+            raw_bal = body_obj.get("currentBalance")
+        if raw_bal is None:
+            raw_bal = 0
         try:
             ctx.residual_balance = Decimal(str(raw_bal))
         except Exception:
@@ -555,15 +561,19 @@ def resolve_live_account(ctx: ClosureContext) -> None:
     ob_rec["step"] = "openbanking-balance"
     ctx.api_calls.append(ob_rec)
     if ob_rec.get("ok") and isinstance(ob_rec.get("body"), dict):
-        ob_bal = (
-            ob_rec["body"].get("availableBalance") or ob_rec["body"].get("balance") or 0
-        )
-        try:
-            # Prefer the openbanking-sourced balance if present
-            if Decimal(str(ob_bal)) != Decimal("0"):
+        # Same explicit-None discipline — availableBalance=0 is a valid
+        # OpenBanking reading and must override the primary read when the
+        # endpoint is present, without compounding with the truthy-check
+        # bug the primary path was just fixed for.
+        ob_body = ob_rec["body"]
+        ob_bal = ob_body.get("availableBalance")
+        if ob_bal is None:
+            ob_bal = ob_body.get("balance")
+        if ob_bal is not None:
+            try:
                 ctx.residual_balance = Decimal(str(ob_bal))
-        except Exception:
-            pass
+            except Exception:
+                pass
 
     logger.info(
         "  [%s] resolved: accountId=%s accountNumber=%s APO=%s residual=%s %s",
