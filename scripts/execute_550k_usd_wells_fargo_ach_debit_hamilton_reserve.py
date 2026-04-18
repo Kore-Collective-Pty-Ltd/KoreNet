@@ -1010,7 +1010,7 @@ def generate_nacha_ach_batch(
         "8"  # Check Digit
         f"{'':17}"  # DFI Account Number (17 chars, populated by bank)
         f"{amount_cents:010d}"  # Amount (10 digits, in cents)
-        f"{'PILANEHURST FIN':15}"  # Individual Identification Number (15 chars)
+        f"{'KORE COLLECTVE':15}"  # Individual Identification Number (15 chars)
         f"{'BRYAN MAIDEN':22}"  # Individual Name (22 chars)
         "  "  # Discretionary Data
         "0"  # Addenda Record Indicator
@@ -1603,7 +1603,7 @@ def main():
     logger.info("=" * 100)
     logger.info("WELLS FARGO ACH DEBIT → BNYM NOSTRO → HAMILTON RESERVE BANK")
     logger.info(
-        "$550,000 USD — FOR FURTHER CREDIT: PILANEHURST FINANCIAL SERVICES (PTY) LTD"
+        "$550,000 USD — FOR FURTHER CREDIT: KORE COLLECTIVE PTY LTD (Signatory: Bryan Wayne Maiden)"
     )
     logger.info(
         "LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator"
