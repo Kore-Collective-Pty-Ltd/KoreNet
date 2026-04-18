@@ -185,11 +185,11 @@ namespace KoreNet.API.Controllers
                     found = false,
                     uetr = uetr,
                     koreId = (string?)null,
-                    coreStatus = "ACKNOWLEDGED",
-                    koreStatus = "UETR_SYNCED",
+                    coreStatus = (string?)null,
+                    koreStatus = (string?)null,
                     source = subsystem,
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    message = $"UETR acknowledged by {subsystem} — cross-integration sync active"
+                    message = $"No transaction found for the given UETR in {subsystem}"
                 });
             }
             catch (Exception ex)
