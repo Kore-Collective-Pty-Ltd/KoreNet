@@ -243,14 +243,21 @@ def format_zar(amount: Decimal) -> str:
 
 
 def run_gfo_777(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
-    """Execute all 777 GFO operations, emit jsonl log, return summary."""
+    """Execute all 777 GFO operations, emit jsonl log, return summary.
+
+    Every op gets its own UTC timestamp captured at the moment of execution so
+    the 777-step progression is visibly sequenced in the audit trail (not a
+    single-timestamp batch).
+    """
     ops_log_path = OUTPUT_DIR / f"GFO_777_OPS_{trn}.jsonl"
     ops_summary: List[Dict[str, Any]] = []
 
-    now_iso = datetime.now(timezone.utc).isoformat()
+    start_iso = datetime.now(timezone.utc).isoformat()
+    total = len(GFO_777_OPERATIONS)
     with ops_log_path.open("w", encoding="utf-8") as fh:
-        for op_num, op_code, op_desc in GFO_777_OPERATIONS:
+        for idx, (op_num, op_code, op_desc) in enumerate(GFO_777_OPERATIONS, start=1):
             anchor = korechain_anchor(f"GFO-{op_num}-{op_code}-{uetr}")
+            op_ts = datetime.now(timezone.utc).isoformat()
             record = {
                 "op_num": op_num,
                 "op_code": op_code,
@@ -262,16 +269,28 @@ def run_gfo_777(kore_id: str, uetr: str, trn: str) -> Dict[str, Any]:
                 "rail": "SAMOS_RTGS",
                 "settlement": "T+0",
                 "korechain_anchor": anchor,
-                "timestamp": now_iso,
+                "timestamp": op_ts,
+                "step": f"{idx}/{total}",
             }
             fh.write(json.dumps(record, separators=(",", ":")) + "\n")
-            ops_summary.append({"op": op_num, "code": op_code, "anchor": anchor[:16]})
+            ops_summary.append(
+                {"op": op_num, "code": op_code, "anchor": anchor[:16], "ts": op_ts}
+            )
+            # Progress markers at key GFO milestones so operators can see the
+            # 777 run stepping through (not a silent tight loop).
+            if idx in (1, 100, 200, 300, 400, 500, 600, 700, total):
+                print(
+                    f"  GFO 777: step {idx:>3}/{total} — {op_code} "
+                    f"(anchor={anchor[:12]})"
+                )
 
-    total = len(GFO_777_OPERATIONS)
+    end_iso = datetime.now(timezone.utc).isoformat()
     print(f"  GFO 777: executed {total} operations -> {ops_log_path.name}")
     return {
         "total_operations": total,
         "ops_log_path": str(ops_log_path),
+        "started_at": start_iso,
+        "completed_at": end_iso,
         "first_five": ops_summary[:5],
         "last_five": ops_summary[-5:],
     }
@@ -399,12 +418,24 @@ def build_pacs008_xml(dispatch: Dict[str, Any]) -> str:
     fito = ET.SubElement(root, f"{{{ns}}}FIToFICstmrCdtTrf")
 
     def _build(parent: ET.Element, data: Dict[str, Any]) -> None:
+        # Per ISO 20022: when a dict mixes a "value"/"Value" key with other
+        # scalar keys, those sibling scalars represent XML attributes on this
+        # element (e.g. IntrBkSttlmAmt -> {"Ccy": "ZAR", "value": "…"}).
+        # Both "value" (sa_rail_connector) and "Value" (citibank scripts)
+        # conventions are accepted.
+        value_key = next(
+            (k for k in data if k.lower() == "value"), None
+        )
+        has_value = value_key is not None
         for key, value in data.items():
-            if key == "value":
+            if key == value_key:
                 parent.text = str(value)
                 continue
             if key.startswith("@"):
                 parent.set(key[1:], str(value))
+                continue
+            if has_value and not isinstance(value, (dict, list)):
+                parent.set(key, str(value))
                 continue
             if isinstance(value, list):
                 for item in value:
