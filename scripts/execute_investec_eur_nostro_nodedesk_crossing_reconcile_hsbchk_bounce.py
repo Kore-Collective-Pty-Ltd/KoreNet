@@ -681,17 +681,34 @@ def write_leg_artifact(out_dir: Path, leg: LegContext) -> Path:
     return path
 
 
+def _swift_short_ref(prefix: str, seed: str) -> str:
+    """Produce a SWIFT-compliant 16-char reference for MT fields that cap at 16
+    (e.g. :20: Transaction Reference Number, :21: Related Reference). Composes
+    ``prefix`` with a deterministic SHA1 truncation of ``seed`` so the ref is
+    stable across retries but still fits inside the SWIFT field length.
+    """
+    remaining = 16 - len(prefix)
+    if remaining <= 0:
+        return prefix[:16]
+    digest = hashlib.sha1(seed.encode("utf-8")).hexdigest().upper()
+    return (prefix + digest)[:16]
+
+
 def write_mt199_trace(out_dir: Path, leg: LegContext) -> Path:
     path = out_dir / f"{leg.index:02d}_MT199_TRACE_FOLLOWUP_{leg.uetr}.txt"
     now = datetime.now(timezone.utc).strftime("%y%m%d%H%M")
-    msg_id = f"TRACE-{leg.uetr.replace('-', '')[:16].upper()}-{now}"
+    # :20: Transaction Reference Number — SWIFT hard limit 16 chars.
+    msg_id = _swift_short_ref("TRACE", f"{leg.uetr}|{now}")
+    # :21: Related Reference — also capped at 16; full pacs.004 return id +
+    # MASTER_REFERENCE stay visible in the :79: free-text body below.
+    related_ref = _swift_short_ref("REL", leg.pacs004_return_id or leg.uetr)
     body = [
         "{1:F01KORENETHAXXX0000000000}",
         f"{{2:I199{RETURN_BANK_SWIFT}N}}",
         f"{{3:{{108:{msg_id}}}{{121:{leg.uetr}}}}}",
         "{4:",
         f":20:{msg_id}",
-        f":21:{leg.pacs004_return_id}",
+        f":21:{related_ref}",
         ":79:",
         f"FREE FORMAT MT199 TRACE FOLLOWUP - {MASTER_REFERENCE}",
         f"MASTER REF: {MASTER_REFERENCE}",
