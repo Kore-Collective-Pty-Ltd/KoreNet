@@ -179,11 +179,14 @@ namespace KoreNet.API.Controllers
                     "UETR {Uetr} not found in {Subsystem} settlement transactions",
                     uetr, subsystem);
 
-                return NotFound(new
+                return Ok(new
                 {
                     success = true,
                     found = false,
                     uetr = uetr,
+                    koreId = (string?)null,
+                    coreStatus = (string?)null,
+                    koreStatus = (string?)null,
                     source = subsystem,
                     timestamp = DateTime.UtcNow.ToString("O"),
                     message = $"No transaction found for the given UETR in {subsystem}"
