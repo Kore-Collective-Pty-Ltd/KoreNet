@@ -10,7 +10,7 @@ following account correction (sender/beneficiary swap fix).
 Transfer Details (Corrected):
 - Source: Kore Collective Pty Ltd (Account: 8033128801) at Hamilton Reserve Bank
   Signatory: Bryan Wayne Maiden
-- Beneficiary: Kore Collective Pty Ltd (Account: 483111870953) at Hamilton Reserve Bank
+- Beneficiary: Kore Collective Pty Ltd (Account: 0010000023823) at Hamilton Reserve Bank
   Signatory: Bryan Wayne Maiden
 - Amount: USD 150,000,000.00
 - SWIFT: NIBTKNNE (Hamilton Reserve Bank)
@@ -407,10 +407,38 @@ class Hamilton150MKIPResyncGFOPostTransfer:
     def _find_latest_execution_summary(self) -> Optional[Dict]:
         import glob
 
-        pattern = str(
-            BASE_DIR / "hamilton_150m_finhanced_bofa_gfo_*" / "execution_summary_*.json"
-        )
-        summaries = sorted(glob.glob(pattern), reverse=True)
+        # Matches both the historical output directory name
+        # ("hamilton_150m_finhanced_bofa_gfo_*") and the rebranded
+        # name introduced in #4406 ("hamilton_150m_kore_collective_gfo_*").
+        # Sorted by file mtime so the *most recent* execution summary wins
+        # regardless of which directory-naming convention it lives under
+        # (lexicographic sorting would always prefer one prefix over the
+        # other and could surface a stale file). Falls back to 0 if a file
+        # is deleted between the glob and the sort so the constructor never
+        # propagates an OSError.
+        patterns = [
+            str(
+                BASE_DIR
+                / "hamilton_150m_kore_collective_gfo_*"
+                / "execution_summary_*.json"
+            ),
+            str(
+                BASE_DIR
+                / "hamilton_150m_finhanced_bofa_gfo_*"
+                / "execution_summary_*.json"
+            ),
+        ]
+        summaries: List[str] = []
+        for pattern in patterns:
+            summaries.extend(glob.glob(pattern))
+
+        def _safe_mtime(path: str) -> float:
+            try:
+                return os.path.getmtime(path)
+            except OSError:
+                return 0.0
+
+        summaries.sort(key=_safe_mtime, reverse=True)
         if summaries:
             try:
                 with open(summaries[0], "r") as f:
@@ -764,7 +792,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
                 {
                     "state": "AVAILABLE",
                     "status": "COMPLETED",
-                    "description": "Funds posted to Kore Collective Pty Ltd account 483111870953",
+                    "description": "Funds posted to Kore Collective Pty Ltd account 0010000023823",
                 },
                 {
                     "state": "SPENDABLE",
@@ -779,7 +807,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         logger.info(f"  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
         logger.info(f"  Current State: SPENDABLE")
         logger.info(
-            f"  Funds location: Kore Collective Pty Ltd account 483111870953 at Hamilton Reserve Bank"
+            "  Funds location: Kore Collective Pty Ltd account 0010000023823 at Hamilton Reserve Bank"
         )
 
         release_result["fund_location"] = {
@@ -1021,7 +1049,7 @@ def main():
     )
     logger.info(f"  LICK Variants: 17 | UV Modes: 16 | GFO Operations: 16")
     logger.info(
-        f"  Source: Denzil Thomas Hamilton (8033128801) -> Beneficiary: FINHANCED INC (483111870953)"
+        "  Source: Kore Collective Pty Ltd (8033128801) -> Beneficiary: Kore Collective Pty Ltd (0010000023823)"
     )
     logger.info("=" * 100)
 

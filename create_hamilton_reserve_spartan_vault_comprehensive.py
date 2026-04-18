@@ -167,7 +167,7 @@ class HamiltonReserveSpartanVaultCreator:
         escrow_address = f"0x{contract_hash[:40]}"
         return {
             "contract_address": escrow_address,
-            "contract_type": "Multisig Escrow with on-chain anchor",
+            "contract_type": "Single-Signer Escrow with on-chain anchor",
             "platform": "KoreNet Escrow Framework",
             "settlement_policy": "T+0 subject to bank confirmation",
             "required_signers": ["Bryan Wayne Maiden"],
