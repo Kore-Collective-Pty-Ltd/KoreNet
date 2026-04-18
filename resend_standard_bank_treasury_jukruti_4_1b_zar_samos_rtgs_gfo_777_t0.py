@@ -35,7 +35,7 @@ import os
 import sys
 import uuid
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List
@@ -56,13 +56,12 @@ from korenet_protocol.gfo_777 import GFO_777_OPERATIONS  # noqa: E402
 
 try:
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import inch, mm
+    from reportlab.lib.units import mm
     from reportlab.platypus import (
         HRFlowable,
-        PageBreak,
         Paragraph,
         SimpleDocTemplate,
         Spacer,
@@ -407,17 +406,19 @@ def build_pacs008_xml(dispatch: Dict[str, Any]) -> str:
             if key.startswith("@"):
                 parent.set(key[1:], str(value))
                 continue
-            child = ET.SubElement(parent, f"{{{ns}}}{key}")
-            if isinstance(value, dict):
-                _build(child, value)
-            elif isinstance(value, list):
+            if isinstance(value, list):
                 for item in value:
+                    child = ET.SubElement(parent, f"{{{ns}}}{key}")
                     if isinstance(item, dict):
                         _build(child, item)
                     else:
                         child.text = str(item)
             else:
-                child.text = str(value)
+                child = ET.SubElement(parent, f"{{{ns}}}{key}")
+                if isinstance(value, dict):
+                    _build(child, value)
+                else:
+                    child.text = str(value)
 
     _build(fito, doc)
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(
@@ -427,7 +428,8 @@ def build_pacs008_xml(dispatch: Dict[str, Any]) -> str:
 
 def build_mt103_text(kore_id: str, uetr: str, trn: str) -> str:
     """MT103 Single Customer Credit Transfer — SBZA→ABSA (SAMOS RTGS, ZAR)."""
-    now_sast = datetime.now(timezone.utc).astimezone()
+    sast = timezone(timedelta(hours=2))
+    now_sast = datetime.now(sast)
     value_date = now_sast.strftime("%y%m%d")
     return (
         "{1:F01SBZAZAJJAXXX0000000000}"
@@ -484,12 +486,6 @@ def _styles() -> Dict[str, ParagraphStyle]:
             fontSize=9,
             leading=12,
             alignment=TA_LEFT,
-        ),
-        "Right": ParagraphStyle(
-            "Right",
-            parent=base["BodyText"],
-            fontSize=9,
-            alignment=TA_RIGHT,
         ),
     }
 
