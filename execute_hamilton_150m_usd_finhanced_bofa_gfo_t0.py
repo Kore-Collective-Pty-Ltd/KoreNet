@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-Hamilton Reserve 150M USD -> FINHANCED INC (Hamilton Reserve Bank) GFO T+0 Transfer
-====================================================================================
+Hamilton Reserve 150M USD -> Kore Collective Pty Ltd (Hamilton Reserve Bank) GFO T+0 Transfer
+==============================================================================================
 
-Execute 150,000,000 USD production LOCAL BOOK TRANSFER from Denzil Thomas Hamilton
-account to FINHANCED INC account, BOTH at Hamilton Reserve Bank (same bank transfer).
+Execute 150,000,000 USD production LOCAL BOOK TRANSFER between two Kore Collective
+Pty Ltd accounts, BOTH at Hamilton Reserve Bank (same bank transfer).
 
 Source Account:
-- Account Holder: Denzil Thomas Hamilton
+- Account Holder: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)
 - Bank: Hamilton Reserve Bank
 - SWIFT: IRVTUS3N
 - Account: 0010000023823
 - Vault: KORENET-HAMILTON-VAULT-USD-001
 
 Destination Account:
-- Account Name: FINHANCED INC
+- Account Name: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)
 - Account Number: 483111870953
 - Bank: Hamilton Reserve Bank
 - SWIFT: IRVTUS3N
@@ -250,8 +250,8 @@ class GFOOperationResult:
 
 class Hamilton150MFinhancedGFOTransfer:
     """
-    150M USD GFO production transfer from Denzil Thomas Hamilton (Hamilton Reserve)
-    to FINHANCED INC (Bank of America) with complete 16 LICK operations and T+0 settlement.
+    150M USD GFO production LOCAL BOOK TRANSFER between two Kore Collective Pty Ltd
+    accounts at Hamilton Reserve Bank with complete 16 LICK operations and T+0 settlement.
     """
 
     def __init__(self):
@@ -335,7 +335,7 @@ class Hamilton150MFinhancedGFOTransfer:
 
         logger.info("=" * 100)
         logger.info(
-            "HAMILTON 150M USD -> FINHANCED INC (BANK OF AMERICA) GFO T+0 TRANSFER"
+            "HAMILTON 150M USD -> KORE COLLECTIVE PTY LTD (HAMILTON RESERVE BANK) GFO T+0 TRANSFER"
         )
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
@@ -1757,7 +1757,7 @@ class Hamilton150MFinhancedGFOTransfer:
         logger.info("")
         logger.info("=" * 100)
         logger.info(
-            "HAMILTON 150M USD -> FINHANCED INC (BANK OF AMERICA) GFO T+0 TRANSFER"
+            "HAMILTON 150M USD -> KORE COLLECTIVE PTY LTD (HAMILTON RESERVE BANK) GFO T+0 TRANSFER"
         )
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
@@ -1871,7 +1871,7 @@ def main():
 
         print("\n" + "=" * 100)
         print(
-            "HAMILTON 150M USD -> FINHANCED INC (BANK OF AMERICA) GFO T+0 TRANSFER COMPLETE"
+            "HAMILTON 150M USD -> KORE COLLECTIVE PTY LTD (HAMILTON RESERVE BANK) GFO T+0 TRANSFER COMPLETE"
         )
         print("=" * 100)
         print(f"Status: {result.get('status', 'unknown')}")
