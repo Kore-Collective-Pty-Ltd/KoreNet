@@ -124,6 +124,37 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
+        public void ApoTransition_AcceptsTargetStateKey()
+        {
+            // Script-side payload uses "targetState" (camel case). Controller must
+            // capture it as the canonical stage, otherwise the audit envelope
+            // records "UNKNOWN" for every APO walk step.
+            var c = Build();
+            var result = c.ApoTransition(Payload(new { uetr = "u-target", targetState = "VISIBLE" }));
+            var accepted = Assert.IsType<AcceptedResult>(result);
+            var body = (System.Collections.Generic.IDictionary<string, object?>)accepted.Value!;
+            Assert.Equal("VISIBLE", body["stage"]);
+        }
+
+        [Fact]
+        public void LickAuth_AcceptsFullLengthLowercaseHeaders()
+        {
+            // submit_to_production_rail in the bounce script sends
+            // x-lick-signature / x-lick-timestamp (full words, lowercase).
+            // Without this the final /payments/settle leg 401s and the whole
+            // leg collapses to RETURN_PENDING_ACK.
+            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
+            var ctx = new DefaultHttpContext();
+            ctx.Request.Headers["x-lick-signature"] = "sig-xyz";
+            ctx.Request.Headers["x-lick-timestamp"] =
+                DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            controller.ControllerContext = new ControllerContext { HttpContext = ctx };
+
+            var result = controller.PaymentsSettle(Payload(new { uetr = "u-rail" }));
+            Assert.IsType<AcceptedResult>(result);
+        }
+
+        [Fact]
         public void UvCreditBack_AndRailsync_Accept()
         {
             var c = Build();

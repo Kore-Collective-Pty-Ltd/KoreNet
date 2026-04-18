@@ -122,18 +122,20 @@ namespace KoreNet.API.Controllers
             }
 
             var lickSig = Request.Headers["X-KoreNet-LICK-Signature"].FirstOrDefault()
-                          ?? Request.Headers["x-lick-sig"].FirstOrDefault();
+                          ?? Request.Headers["x-lick-sig"].FirstOrDefault()
+                          ?? Request.Headers["x-lick-signature"].FirstOrDefault();
             var lickTs = Request.Headers["X-KoreNet-LICK-Timestamp"].FirstOrDefault()
-                         ?? Request.Headers["x-lick-ts"].FirstOrDefault();
+                         ?? Request.Headers["x-lick-ts"].FirstOrDefault()
+                         ?? Request.Headers["x-lick-timestamp"].FirstOrDefault();
 
             if (string.IsNullOrEmpty(lickSig))
             {
-                return (false, "Missing LICK signature (X-KoreNet-LICK-Signature or x-lick-sig required) and no Bearer token present.");
+                return (false, "Missing LICK signature (X-KoreNet-LICK-Signature, x-lick-sig, or x-lick-signature required) and no Bearer token present.");
             }
 
             if (string.IsNullOrEmpty(lickTs))
             {
-                return (false, "Missing LICK timestamp (X-KoreNet-LICK-Timestamp or x-lick-ts required).");
+                return (false, "Missing LICK timestamp (X-KoreNet-LICK-Timestamp, x-lick-ts, or x-lick-timestamp required).");
             }
 
             if (!long.TryParse(lickTs, out var ts))
@@ -292,7 +294,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("/api/v1/apo/transition")]
         public IActionResult ApoTransition([FromBody] JsonElement payload)
         {
-            var stage = PickString(payload, "stage") ?? "UNKNOWN";
+            var stage = PickString(payload, "stage", "targetState", "target_state", "toState", "to_state") ?? "UNKNOWN";
             return AcceptHandOff("apo_transition", "/api/v1/apo/transition", "DISPATCHED", payload,
                 new() { ["stage"] = stage });
         }
