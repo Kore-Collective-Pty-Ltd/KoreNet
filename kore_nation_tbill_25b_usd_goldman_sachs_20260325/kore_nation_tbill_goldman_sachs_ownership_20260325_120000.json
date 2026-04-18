@@ -5,10 +5,11 @@
     "bill_id": "KORE-TBILL-GS-001-20260325",
     "bill_number": 1,
     "total_bills": 1,
-    "isin": "ZAKN2TBILL57",
-    "cusip": "KN2TBILL5",
+    "isin": "ZA38141GKN30",
+    "cusip": "38141GKN3",
     "issue_date": "2026-03-25",
-    "maturity_date": "2036-03-24"
+    "maturity_date": "2036-03-24",
+    "cins": "S3814GK29"
   },
   "instrument": {
     "type": "TREASURY_BILL",
@@ -38,17 +39,20 @@
     "clearstream": {
       "status": "REGISTERED",
       "claimable": true,
-      "transferable": true
+      "transferable": true,
+      "cins": "S3814GK29"
     },
     "euroclear": {
       "status": "REGISTERED",
       "claimable": true,
-      "transferable": true
+      "transferable": true,
+      "cins": "S3814GK29"
     },
     "binance_custody": {
       "status": "REGISTERED",
       "claimable": true,
-      "transferable": true
+      "transferable": true,
+      "cins": "S3814GK29"
     }
   },
   "rights": {
