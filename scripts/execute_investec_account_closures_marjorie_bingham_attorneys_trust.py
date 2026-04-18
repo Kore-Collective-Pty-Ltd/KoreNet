@@ -587,7 +587,10 @@ def sweep_residual_balance(ctx: ClosureContext) -> None:
         )
         return
 
-    uetr = uuid.uuid4().hex + uuid.uuid4().hex[:4]  # 36 chars, no hyphens
+    # UETR = valid UUID4, lowercase, with hyphens, 36 chars — per KoreNet UETR
+    # formatting rule so the receiver + their bank can find and claim the payment
+    # via the GPI tracker.
+    uetr = str(uuid.uuid4())
     ctx.sweep_uetr = uetr
     logger.info(
         "  [%s] sweeping residual %s %s -> %s (UETR=%s)",
@@ -841,7 +844,8 @@ def write_mt199_closure(out_dir: Path, ctx: ClosureContext) -> Path:
     path = out_dir / f"{ctx.index:02d}_MT199_CLOSURE_INSTRUCTION_{ctx.entity_type}.txt"
     now = datetime.now(timezone.utc).strftime("%y%m%d%H%M")
     msg_id = f"CLOSE-{ctx.kore_id.replace('-', '')[:16].upper()}-{now}"
-    uetr = uuid.uuid4().hex + uuid.uuid4().hex[:4]  # 36 chars, no hyphens
+    # Valid UUID4, lowercase, hyphenated — GPI-trackable UETR.
+    uetr = str(uuid.uuid4())
     body = [
         "{1:F01KORENETHAXXX0000000000}",
         f"{{2:I199{SWEEP_TARGET_SWIFT}N}}",
