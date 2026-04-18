@@ -63,9 +63,10 @@ class HamiltonReserve1Point5MTransfer:
             "routing": "121000248",
         }
 
-        # Beneficiary: Hamilton Reserve Bank
+        # Beneficiary: Kore Collective Pty Ltd at Hamilton Reserve Bank
         self.beneficiary = {
-            "name": "HAMILTON RESERVE BANK",
+            "name": "KORE COLLECTIVE PTY LTD",
+            "signatory": "Bryan Wayne Maiden",
             "account": "9876543210987",
             "bank": "HAMILTON RESERVE BANK",
             "swift": "HRBNKNUS",

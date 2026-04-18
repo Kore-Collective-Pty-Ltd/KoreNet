@@ -6,8 +6,8 @@ Transfer ID: e5620e50-598c-47f1-949d-fef243a182b7
 """
 
 import json
-from datetime import datetime, timezone
 import uuid
+from datetime import datetime, timezone
 
 TRANSFER_ID = "e5620e50-598c-47f1-949d-fef243a182b7"
 AMOUNT = 150000000.0
@@ -17,7 +17,9 @@ CURRENCY = "EUR"
 def generate_hamilton_mt103_message():
     """Generate MT103 SWIFT message for Hamilton Reserve transfer"""
 
-    sepa_transfer_id = f"SEPA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex}"
+    sepa_transfer_id = (
+        f"SEPA-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex}"
+    )
 
     mt103_message = f"""
 :20:{sepa_transfer_id}
@@ -29,11 +31,12 @@ QUANTUM SECURED SETTLEMENT
 LONDON GB
 :52A:BARCGB22
 :59:/GB29BARC20031234567890
-DENZIL THOMAS HAMILTON
+KORE COLLECTIVE PTY LTD
 HAMILTON RESERVE ACCOUNT
 BARCLAYS BANK PLC
 :70:SEPA TRANSFER - HAMILTON RESERVE
-DENZIL THOMAS HAMILTON ACCOUNT
+KORE COLLECTIVE PTY LTD ACCOUNT
+SIGNATORY: BRYAN WAYNE MAIDEN
 EUR ACCOUNT: 8033128801
 :71A:BEN
 :72:/ACC/VALIDATED
@@ -56,7 +59,8 @@ def generate_payment_slip_trace():
         "currency": CURRENCY,
         "status": "SWIFT_MT103_INITIATED",
         "paymentDetails": {
-            "beneficiaryName": "DENZIL THOMAS HAMILTON",
+            "beneficiaryName": "KORE COLLECTIVE PTY LTD",
+            "beneficiarySignatory": "Bryan Wayne Maiden",
             "beneficiaryAccount": "EUR 8033128801",
             "beneficiaryBank": "Hamilton Reserve LLC",
             "routingBank": "New York Mellon",
@@ -105,7 +109,7 @@ def main():
     print("=" * 70)
     print(f"Transfer ID: {TRANSFER_ID}")
     print(f"Amount: {AMOUNT:,.0f} {CURRENCY}")
-    print(f"Beneficiary: Denzil Thomas Hamilton")
+    print(f"Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print("=" * 70)
 
@@ -126,7 +130,7 @@ def main():
     print(f"✅ Transfer ID: {TRANSFER_ID}")
     print(f"✅ SEPA Transfer ID: {sepa_id}")
     print(f"✅ Amount: {AMOUNT:,.0f} {CURRENCY}")
-    print(f"✅ Beneficiary: Denzil Thomas Hamilton")
+    print(f"✅ Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print(f"✅ Hamilton Reserve Account: EUR 8033128801")
     print(f"✅ SWIFT Routing: IRVTUS3N (New York Mellon)")
     print(f"✅ SEPA Routing: BARCGB22 (Barclays)")
@@ -141,7 +145,9 @@ def main():
     print("- :32A: Value Date, Currency, Amount")
     print("- :50K: Ordering Customer (Vault Operations)")
     print("- :52A: Ordering Institution (Barclays)")
-    print("- :59: Beneficiary (Denzil Thomas Hamilton)")
+    print(
+        "- :59: Beneficiary (Kore Collective Pty Ltd - Signatory: Bryan Wayne Maiden)"
+    )
     print("- :70: Remittance Information")
     print("- :71A: Details of Charges (BEN = Beneficiary)")
     print("- :72: Sender to Receiver Information")
