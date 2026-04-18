@@ -60,13 +60,12 @@ import requests
 
 try:
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import inch, mm
+    from reportlab.lib.units import mm
     from reportlab.platypus import (
         HRFlowable,
-        PageBreak,
         Paragraph,
         SimpleDocTemplate,
         Spacer,
@@ -569,8 +568,12 @@ def step_submit_boa_connector(
             timeout=TIMEOUT,
         )
         try:
-            api_response = r.json()
+            body = r.json()
         except Exception:
+            body = None
+        if isinstance(body, dict):
+            api_response = body
+        else:
             api_response = {
                 "status": r.status_code,
                 "body": (r.text or "")[:500],
@@ -728,7 +731,7 @@ def generate_receiver_deposit_slip_text(payment: Dict[str, Any]) -> str:
         "  OFFICIAL DEPOSIT SLIP / INCOMING WIRE CREDIT\n"
         "============================================================\n"
         f"  Issued:         {now.isoformat()}\n"
-        f"  Branch Ref:     {ben.get('bank_short').upper().replace(' ', '-')}-DEP-{uuid.uuid4().hex[:10].upper()}\n"
+        f"  Branch Ref:     {ben['bank_short'].upper().replace(' ', '-')}-DEP-{uuid.uuid4().hex[:10].upper()}\n"
         f"  UETR:           {ids['uetr']}\n"
         f"  TRN:            {ids['trn']}\n"
         f"  GPI Tracker:    {codes['gpiTrackerId']}\n"
