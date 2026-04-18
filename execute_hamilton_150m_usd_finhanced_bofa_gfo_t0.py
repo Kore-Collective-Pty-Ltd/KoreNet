@@ -248,7 +248,7 @@ class GFOOperationResult:
     is_tail_operation: bool = False
 
 
-class Hamilton150MFinhancedGFOTransfer:
+class Hamilton150MKoreCollectiveGFOTransfer:
     """
     150M USD GFO production LOCAL BOOK TRANSFER between two Kore Collective Pty Ltd
     accounts at Hamilton Reserve Bank with complete 16 LICK operations and T+0 settlement.
@@ -258,7 +258,7 @@ class Hamilton150MFinhancedGFOTransfer:
         self.timestamp = dt.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(
-            f"/home/ubuntu/repos/KoreNet/hamilton_150m_finhanced_bofa_gfo_{self.timestamp_str}"
+            f"/home/ubuntu/repos/KoreNet/hamilton_150m_kore_collective_gfo_{self.timestamp_str}"
         )
         self.output_dir.mkdir(exist_ok=True)
 
@@ -428,7 +428,7 @@ class Hamilton150MFinhancedGFOTransfer:
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
-                "name": "KoreNet Superadmin - GFO 150M USD Hamilton-Finhanced",
+                "name": "KoreNet Superadmin - GFO 150M USD Hamilton-Kore-Collective",
                 "roles": "superadmin,korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,transfer:execute,vault_admin:access,universal_lick:authorize,sovereign_lick:authorize,forced_all:execute,kip_resync:execute,ledger_merge:execute,common_ledger:write,escrow:release,orchestrator:execute,router:execute,index_reset:execute,node_recalibrate:execute,finalize:execute,gfo:execute",
                 "permissions": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access,forced_all:execute,kip_resync:execute,ledger_merge:execute,common_ledger:write,escrow:release,global:execute,index_reset:execute,node_recalibrate:execute,finalize:execute,gfo:execute",
                 "iss": "korenet.cloud",
@@ -477,9 +477,9 @@ class Hamilton150MFinhancedGFOTransfer:
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
             "x-sentinel-trace": str(uuid.uuid4()),
-            "x-krpt-route": "gfo-150m-hamilton-finhanced-bofa",
+            "x-krpt-route": "gfo-150m-hamilton-kore-collective",
             "idempotency_key": str(uuid.uuid4()),
-            "audit_tags": f"org=KORE,env=prod,team=payments,operation=gfo-150m-hamilton-finhanced,session={self.session_id}",
+            "audit_tags": f"org=KORE,env=prod,team=payments,operation=gfo-150m-hamilton-kore-collective,session={self.session_id}",
         }
         timestamp = str(int(time.time()))
         if data:
@@ -672,7 +672,7 @@ class Hamilton150MFinhancedGFOTransfer:
                     **base_payload,
                     "reconciliationType": "FULL",
                     "sourceLedger": "HAMILTON_VAULT_LEDGER",
-                    "targetLedger": "HAMILTON_RESERVE_FINHANCED_LEDGER",
+                    "targetLedger": "HAMILTON_RESERVE_KORE_COLLECTIVE_LEDGER",
                 },
             )
         )
@@ -740,7 +740,7 @@ class Hamilton150MFinhancedGFOTransfer:
                     **base_payload,
                     "sourceLedgers": [
                         "HAMILTON_VAULT_LEDGER",
-                        "HAMILTON_RESERVE_FINHANCED_LEDGER",
+                        "HAMILTON_RESERVE_KORE_COLLECTIVE_LEDGER",
                     ],
                     "targetLedger": "COMMON_LEDGER",
                     "mergeType": "FULL_SYNC",
@@ -1085,7 +1085,7 @@ class Hamilton150MFinhancedGFOTransfer:
             "status": "completed",
             "dissolved_pairings": [
                 f"HAMILTON-VAULT-{self.source['account']}",
-                f"HAMILTON-FINHANCED-PAIRING-{self.destination['account']}",
+                f"HAMILTON-KORE-COLLECTIVE-PAIRING-{self.destination['account']}",
             ],
             "preserved_accounts": [
                 "INVESTEC-NOSTRO-50023258486",
@@ -1101,7 +1101,7 @@ class Hamilton150MFinhancedGFOTransfer:
             "status": "completed",
             "master_vault_sync": "synchronized",
             "hamilton_vault_sync": "synchronized",
-            "finhanced_vault_sync": "synchronized",
+            "kore_collective_vault_sync": "synchronized",
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
         self.execution_summary["steps_completed"].append("master_vault_sync")
@@ -1129,7 +1129,7 @@ class Hamilton150MFinhancedGFOTransfer:
             "status": "completed",
             "new_pairing_configuration": {
                 "hamilton_vault": self.source["vault_id"],
-                "finhanced_vault": f"HAMILTON-USD-Vault-{self.destination['account']}",
+                "kore_collective_vault": f"HAMILTON-USD-Vault-{self.destination['account']}",
                 "master_vault": "Master-Vault-USD",
                 "escrow_integration": "preserved",
             },
@@ -1213,7 +1213,7 @@ class Hamilton150MFinhancedGFOTransfer:
 
         filename = str(
             self.output_dir
-            / f"HAMILTON_150M_FINHANCED_BOFA_GFO_T0_CONSOLIDATED_{self.timestamp_str}.pdf"
+            / f"HAMILTON_150M_KORE_COLLECTIVE_GFO_T0_CONSOLIDATED_{self.timestamp_str}.pdf"
         )
         doc = SimpleDocTemplate(
             filename,
@@ -1475,7 +1475,7 @@ class Hamilton150MFinhancedGFOTransfer:
             ),
             (
                 ":70:",
-                f"/RFB/{self.kore_id}\nT+0 GFO SETTLEMENT - HAMILTON TO FINHANCED\nPURPOSE CODE: 6110",
+                f"/RFB/{self.kore_id}\nT+0 GFO SETTLEMENT - HAMILTON TO KORE COLLECTIVE\nPURPOSE CODE: 6110",
                 "Remittance Information",
             ),
             (":71A:", "OUR", "Details of Charges"),
@@ -1737,7 +1737,7 @@ class Hamilton150MFinhancedGFOTransfer:
     def _generate_json_documentation(self) -> str:
         filename = str(
             self.output_dir
-            / f"HAMILTON_150M_FINHANCED_BOFA_GFO_DOCUMENTATION_{self.timestamp_str}.json"
+            / f"HAMILTON_150M_KORE_COLLECTIVE_GFO_DOCUMENTATION_{self.timestamp_str}.json"
         )
         with open(filename, "w") as f:
             json.dump(self.execution_summary, f, indent=2, default=str)
@@ -1866,7 +1866,7 @@ class Hamilton150MFinhancedGFOTransfer:
 
 def main():
     try:
-        transfer = Hamilton150MFinhancedGFOTransfer()
+        transfer = Hamilton150MKoreCollectiveGFOTransfer()
         result = transfer.execute_gfo_production_workflow()
 
         print("\n" + "=" * 100)
