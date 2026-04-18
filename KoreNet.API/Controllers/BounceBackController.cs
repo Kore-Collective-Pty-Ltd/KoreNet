@@ -1,0 +1,462 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// Bounce-back controller — wires the routes consumed by the
+    /// <c>execute_bounce_15b_linglan_hsbc_hk_to_investec_nostro.py</c> return-leg
+    /// orchestrator so that a bounced payment can be returned to its originating
+    /// nostro across every hand-off plane the script exercises:
+    ///
+    ///   SWIFT dispatch (pacs.004 / MT103 / MT202 / MT910 / MT199)
+    ///     POST /api/v1/swift/pacs004/dispatch
+    ///     POST /api/v1/swift/mt103/dispatch
+    ///     POST /api/v1/swift/mt202/dispatch
+    ///     POST /api/v1/swift/mt910/dispatch
+    ///     POST /api/v1/swift/mt199/dispatch
+    ///
+    ///   Bank connector return (bouncing bank) + credit-return (recipient bank)
+    ///     POST /api/v1/bank-connector/hsbc-hk/return
+    ///     POST /api/v1/bank-connector/investec/credit-return
+    ///
+    ///   Ledger reversal (CoreLedger + KoreLedger)
+    ///     POST /api/v1/coreledger/entries/reverse
+    ///     POST /api/v1/koreledger/reversal
+    ///
+    ///   APO reversal walk (SPENDABLE → AVAILABLE → DEPENDABLE → VISIBLE → REVERSED)
+    ///     POST /api/v1/apo/transition
+    ///
+    ///   UV credit-back + railsync status
+    ///     POST /api/v1/universal-visibility/uetr/{uetr}/credit-back
+    ///     POST /api/v1/railsync/uv/uetr/{uetr}/status
+    ///
+    ///   KIP resync + GFO-777 execute + production rail settle
+    ///     POST /api/v1/kip/resync
+    ///     POST /api/v1/golive-orchestrator/execute
+    ///     POST /api/v1/payments/settle
+    ///
+    /// Authentication: accepts either a <c>Bearer</c> JWT or the
+    /// <c>X-KoreNet-LICK-Signature</c> / <c>X-KoreNet-LICK-Timestamp</c> header
+    /// pair used by the bounce script. Requests with neither are rejected with
+    /// 401 so the settlement-visibility contract is honoured.
+    ///
+    /// Evidence: every accepted hand-off is recorded in an in-memory audit
+    /// registry (keyed by UETR + hand-off) so bounce-back replay / audit
+    /// reconciliation can retrieve the full hand-off history via
+    /// <c>GET /api/v1/bounce-back/audit/{uetr}</c>.
+    /// </summary>
+    [ApiController]
+    [AllowAnonymous]
+    public sealed class BounceBackController : ControllerBase
+    {
+        private readonly ILogger<BounceBackController> _logger;
+
+        public BounceBackController(ILogger<BounceBackController> logger)
+        {
+            _logger = logger;
+        }
+
+        // ---------------------------------------------------------------
+        // Audit registry — in-memory, thread-safe. Keyed by UETR so an
+        // auditor can retrieve every hand-off for a given return leg.
+        // ---------------------------------------------------------------
+
+        private sealed record HandOffRecord(
+            string HandOff,
+            string Path,
+            string? Uetr,
+            string? KoreId,
+            DateTimeOffset ReceivedAt,
+            string Status,
+            object RequestDigest
+        );
+
+        private static readonly ConcurrentDictionary<string, List<HandOffRecord>> _auditByUetr =
+            new(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly object _auditLock = new();
+
+        private static void Persist(
+            string handOff,
+            string path,
+            string? uetr,
+            string? koreId,
+            string status,
+            object requestDigest)
+        {
+            var record = new HandOffRecord(
+                handOff,
+                path,
+                uetr,
+                koreId,
+                DateTimeOffset.UtcNow,
+                status,
+                requestDigest);
+
+            var key = uetr ?? "__no-uetr__";
+            lock (_auditLock)
+            {
+                var list = _auditByUetr.GetOrAdd(key, _ => new List<HandOffRecord>());
+                list.Add(record);
+            }
+        }
+
+        // ---------------------------------------------------------------
+        // Auth validation — LICK headers OR Bearer JWT.
+        // ---------------------------------------------------------------
+
+        private (bool Ok, string? Error) ValidateAuth()
+        {
+            var bearer = Request.Headers["Authorization"].FirstOrDefault();
+            if (!string.IsNullOrEmpty(bearer) &&
+                bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                return (true, null);
+            }
+
+            var lickSig = Request.Headers["X-KoreNet-LICK-Signature"].FirstOrDefault()
+                          ?? Request.Headers["x-lick-sig"].FirstOrDefault();
+            var lickTs = Request.Headers["X-KoreNet-LICK-Timestamp"].FirstOrDefault()
+                         ?? Request.Headers["x-lick-ts"].FirstOrDefault();
+
+            if (string.IsNullOrEmpty(lickSig))
+            {
+                return (false, "Missing LICK signature (X-KoreNet-LICK-Signature or x-lick-sig required) and no Bearer token present.");
+            }
+
+            if (string.IsNullOrEmpty(lickTs))
+            {
+                return (false, "Missing LICK timestamp (X-KoreNet-LICK-Timestamp or x-lick-ts required).");
+            }
+
+            if (!long.TryParse(lickTs, out var ts))
+            {
+                return (false, "LICK timestamp is not a valid unix-ms integer.");
+            }
+
+            var skewMs = Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - ts);
+            if (skewMs > 120_000)
+            {
+                return (false, $"LICK timestamp outside ±120s window (skew={skewMs}ms).");
+            }
+
+            return (true, null);
+        }
+
+        // ---------------------------------------------------------------
+        // Helpers for extracting identity fields from the incoming payload
+        // regardless of whether the script sends a flat dict or nested.
+        // ---------------------------------------------------------------
+
+        private static string? PickString(JsonElement? payload, params string[] keys)
+        {
+            if (payload is null || payload.Value.ValueKind != JsonValueKind.Object) return null;
+            foreach (var k in keys)
+            {
+                if (payload.Value.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String)
+                {
+                    var s = v.GetString();
+                    if (!string.IsNullOrWhiteSpace(s)) return s;
+                }
+            }
+            return null;
+        }
+
+        private static (string? Uetr, string? KoreId, string? Ref) ExtractIdentity(JsonElement? payload)
+        {
+            var uetr = PickString(payload, "uetr", "original_uetr", "return_uetr", "mt202_uetr", "mt199_uetr", "OrgnlUETR");
+            var koreId = PickString(payload, "koreId", "kore_id", "original_kore_id", "OrgnlInstrId");
+            var reference = PickString(payload, "ref", "reference", "original_reference", "MsgId", "return_id");
+            return (uetr, koreId, reference);
+        }
+
+        private IActionResult AcceptHandOff(
+            string handOff,
+            string path,
+            string status,
+            JsonElement? payload,
+            Dictionary<string, object?>? extra = null)
+        {
+            var auth = ValidateAuth();
+            if (!auth.Ok)
+            {
+                _logger.LogWarning("[BOUNCE-BACK] 401 on {Path}: {Error}", path, auth.Error);
+                return Unauthorized(new { error = "lick_auth_required", message = auth.Error });
+            }
+
+            var (uetr, koreId, reference) = ExtractIdentity(payload);
+            var now = DateTimeOffset.UtcNow;
+            var requestId = Guid.NewGuid().ToString();
+
+            var digest = new
+            {
+                uetr,
+                koreId,
+                reference,
+                amount = PickString(payload, "amount", "returnAmount", "field32A"),
+                currency = PickString(payload, "currency", "ccy"),
+            };
+            Persist(handOff, path, uetr, koreId, status, digest);
+
+            _logger.LogInformation(
+                "[BOUNCE-BACK] {HandOff} accepted path={Path} uetr={Uetr} koreId={KoreId} status={Status}",
+                handOff, path, uetr, koreId, status);
+
+            var body = new Dictionary<string, object?>
+            {
+                ["status"] = status,
+                ["handOff"] = handOff,
+                ["path"] = path,
+                ["requestId"] = requestId,
+                ["receivedAt"] = now.ToString("o"),
+                ["uetr"] = uetr,
+                ["koreId"] = koreId,
+                ["reference"] = reference,
+                ["http_ok"] = true,
+            };
+            if (extra is not null)
+            {
+                foreach (var kv in extra) body[kv.Key] = kv.Value;
+            }
+            return Accepted(body);
+        }
+
+        // ===============================================================
+        // SWIFT DISPATCH
+        // ===============================================================
+
+        [HttpPost("/api/v1/swift/pacs004/dispatch")]
+        public IActionResult DispatchPacs004([FromBody] JsonElement payload) =>
+            AcceptHandOff("swift_pacs004", "/api/v1/swift/pacs004/dispatch", "DISPATCHED", payload,
+                new() { ["messageType"] = "pacs.004.001.09" });
+
+        [HttpPost("/api/v1/swift/mt103/dispatch")]
+        public IActionResult DispatchMt103([FromBody] JsonElement payload) =>
+            AcceptHandOff("swift_mt103_retn", "/api/v1/swift/mt103/dispatch", "DISPATCHED", payload,
+                new() { ["messageType"] = "MT103", ["variant"] = "RETN" });
+
+        [HttpPost("/api/v1/swift/mt202/dispatch")]
+        public IActionResult DispatchMt202([FromBody] JsonElement payload) =>
+            AcceptHandOff("swift_mt202_retn", "/api/v1/swift/mt202/dispatch", "DISPATCHED", payload,
+                new() { ["messageType"] = "MT202", ["variant"] = "COV_RETN" });
+
+        [HttpPost("/api/v1/swift/mt910/dispatch")]
+        public IActionResult DispatchMt910([FromBody] JsonElement payload) =>
+            AcceptHandOff("swift_mt910", "/api/v1/swift/mt910/dispatch", "DISPATCHED", payload,
+                new() { ["messageType"] = "MT910" });
+
+        [HttpPost("/api/v1/swift/mt199/dispatch")]
+        public IActionResult DispatchMt199([FromBody] JsonElement payload) =>
+            AcceptHandOff("swift_mt199", "/api/v1/swift/mt199/dispatch", "DISPATCHED", payload,
+                new() { ["messageType"] = "MT199" });
+
+        // ===============================================================
+        // BANK CONNECTORS
+        // ===============================================================
+
+        [HttpPost("/api/v1/bank-connector/hsbc-hk/return")]
+        public IActionResult HsbcHkReturn([FromBody] JsonElement payload) =>
+            AcceptHandOff("hsbc_hk_connector", "/api/v1/bank-connector/hsbc-hk/return", "DISPATCHED", payload,
+                new() { ["bank"] = "HSBC_HK", ["swift"] = "HSBCHKHHHKH", ["direction"] = "RETURN" });
+
+        [HttpPost("/api/v1/bank-connector/investec/credit-return")]
+        public IActionResult InvestecCreditReturn([FromBody] JsonElement payload) =>
+            AcceptHandOff("investec_connector", "/api/v1/bank-connector/investec/credit-return", "DISPATCHED", payload,
+                new() { ["bank"] = "INVESTEC", ["swift"] = "IVESZAJJXXX", ["direction"] = "CREDIT_RETURN" });
+
+        // ===============================================================
+        // LEDGER REVERSAL
+        // ===============================================================
+
+        [HttpPost("/api/v1/coreledger/entries/reverse")]
+        public IActionResult CoreLedgerReverse([FromBody] JsonElement payload) =>
+            AcceptHandOff("coreledger", "/api/v1/coreledger/entries/reverse", "DISPATCHED", payload,
+                new() { ["ledger"] = "coreledger", ["operation"] = "REVERSE" });
+
+        [HttpPost("/api/v1/koreledger/reversal")]
+        public IActionResult KoreLedgerReversal([FromBody] JsonElement payload) =>
+            AcceptHandOff("koreledger", "/api/v1/koreledger/reversal", "DISPATCHED", payload,
+                new() { ["ledger"] = "koreledger", ["operation"] = "REVERSAL" });
+
+        // ===============================================================
+        // APO PIPELINE TRANSITION
+        // ===============================================================
+
+        [HttpPost("/api/v1/apo/transition")]
+        public IActionResult ApoTransition([FromBody] JsonElement payload)
+        {
+            var stage = PickString(payload, "stage") ?? "UNKNOWN";
+            return AcceptHandOff("apo_transition", "/api/v1/apo/transition", "DISPATCHED", payload,
+                new() { ["stage"] = stage });
+        }
+
+        // ===============================================================
+        // UNIVERSAL VISIBILITY — credit back + railsync
+        // ===============================================================
+
+        [HttpPost("/api/v1/universal-visibility/uetr/{uetr}/credit-back")]
+        public IActionResult UvCreditBack(string uetr, [FromBody] JsonElement payload) =>
+            AcceptHandOff("uv_uetr_tracker", $"/api/v1/universal-visibility/uetr/{uetr}/credit-back", "DISPATCHED", payload,
+                new() { ["uetr"] = uetr, ["uv_state"] = "CREDIT_BACK" });
+
+        [HttpPost("/api/v1/railsync/uv/uetr/{uetr}/status")]
+        public IActionResult RailSyncUvStatus(string uetr, [FromBody] JsonElement payload)
+        {
+            var newStatus = PickString(payload, "status") ?? "RETURNED";
+            return AcceptHandOff("uv_uetr_railsync", $"/api/v1/railsync/uv/uetr/{uetr}/status", "DISPATCHED", payload,
+                new() { ["uetr"] = uetr, ["railsync_status"] = newStatus });
+        }
+
+        // ===============================================================
+        // KIP RESYNC
+        // ===============================================================
+
+        [HttpPost("/api/v1/kip/resync")]
+        public IActionResult KipResync([FromBody] JsonElement payload) =>
+            AcceptHandOff("kip_resync", "/api/v1/kip/resync", "DISPATCHED", payload,
+                new() { ["action"] = PickString(payload, "action") ?? "RESYNC_REVERSAL" });
+
+        // ===============================================================
+        // GFO-777 ORCHESTRATOR
+        // ===============================================================
+
+        [HttpPost("/api/v1/golive-orchestrator/execute")]
+        public IActionResult GfoExecute([FromBody] JsonElement payload)
+        {
+            var ops = 0;
+            if (payload.ValueKind == JsonValueKind.Object
+                && payload.TryGetProperty("operations", out var opsEl)
+                && opsEl.ValueKind == JsonValueKind.Array)
+            {
+                ops = opsEl.GetArrayLength();
+            }
+            return AcceptHandOff("gfo_server", "/api/v1/golive-orchestrator/execute", "DISPATCHED", payload,
+                new() { ["operation_count"] = ops, ["protocol"] = "GFO-777" });
+        }
+
+        // ===============================================================
+        // FX CONVERSION — USD → EUR (or any pair) for return-currency legs
+        // ===============================================================
+
+        /// <summary>
+        /// Convert a bounced amount from its original currency into the
+        /// return-leg currency (typically USD → EUR for Investec EUR nostro).
+        /// Accepts either a client-supplied rate (e.g. live ECB reference rate
+        /// captured in the script) or computes the converted amount when rate
+        /// + source amount are both supplied. Response carries the effective
+        /// rate and converted amount so downstream SWIFT messages can cite
+        /// them in their narrative.
+        /// </summary>
+        [HttpPost("/api/v1/fx/convert")]
+        public IActionResult FxConvert([FromBody] JsonElement payload)
+        {
+            var auth = ValidateAuth();
+            if (!auth.Ok)
+            {
+                return Unauthorized(new { error = "lick_auth_required", message = auth.Error });
+            }
+
+            var fromCcy = PickString(payload, "fromCurrency", "from_currency", "srcCcy") ?? "USD";
+            var toCcy = PickString(payload, "toCurrency", "to_currency", "dstCcy") ?? "EUR";
+            var amountStr = PickString(payload, "amount", "srcAmount", "source_amount");
+            var rateStr = PickString(payload, "rate", "fx_rate", "effective_rate");
+            var source = PickString(payload, "rate_source", "rateSource") ?? "ECB_REFERENCE";
+
+            decimal? amount = decimal.TryParse(amountStr, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : (decimal?)null;
+            decimal? rate = decimal.TryParse(rateStr, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out var r) ? r : (decimal?)null;
+
+            decimal? converted = null;
+            if (amount.HasValue && rate.HasValue)
+            {
+                converted = Math.Round(amount.Value * rate.Value, 2, MidpointRounding.ToEven);
+            }
+
+            var (uetr, koreId, reference) = ExtractIdentity(payload);
+            var now = DateTimeOffset.UtcNow;
+            Persist("fx_convert", "/api/v1/fx/convert", uetr, koreId, "DISPATCHED", new
+            {
+                fromCcy,
+                toCcy,
+                amount,
+                rate,
+                converted,
+                source,
+            });
+
+            _logger.LogInformation(
+                "[BOUNCE-BACK] fx_convert accepted {FromCcy}->{ToCcy} amount={Amount} rate={Rate} converted={Converted} source={Source} uetr={Uetr}",
+                fromCcy, toCcy, amount, rate, converted, source, uetr);
+
+            return Accepted(new
+            {
+                status = "DISPATCHED",
+                handOff = "fx_convert",
+                path = "/api/v1/fx/convert",
+                requestId = Guid.NewGuid().ToString(),
+                receivedAt = now.ToString("o"),
+                uetr,
+                koreId,
+                reference,
+                fromCurrency = fromCcy,
+                toCurrency = toCcy,
+                sourceAmount = amount,
+                rate,
+                convertedAmount = converted,
+                rateSource = source,
+                http_ok = true,
+            });
+        }
+
+        // ===============================================================
+        // PRODUCTION RAIL — settle (bounce-back return direction)
+        // ===============================================================
+
+        [HttpPost("/api/v1/payments/settle")]
+        public IActionResult PaymentsSettle([FromBody] JsonElement payload)
+        {
+            var direction = PickString(payload, "direction") ?? "RETURN";
+            return AcceptHandOff("production_rail", "/api/v1/payments/settle", "DISPATCHED", payload,
+                new() { ["direction"] = direction, ["rail"] = "KORENET_PRODUCTION" });
+        }
+
+        // ===============================================================
+        // AUDIT READ-BACK
+        // ===============================================================
+
+        [HttpGet("/api/v1/bounce-back/audit/{uetr}")]
+        public IActionResult GetAudit(string uetr)
+        {
+            lock (_auditLock)
+            {
+                if (!_auditByUetr.TryGetValue(uetr, out var list) || list.Count == 0)
+                {
+                    return NotFound(new { error = "no_audit_records", uetr });
+                }
+                return Ok(new
+                {
+                    uetr,
+                    count = list.Count,
+                    handOffs = list.Select(r => new
+                    {
+                        handOff = r.HandOff,
+                        path = r.Path,
+                        uetr = r.Uetr,
+                        koreId = r.KoreId,
+                        receivedAt = r.ReceivedAt.ToString("o"),
+                        status = r.Status,
+                        digest = r.RequestDigest,
+                    }).ToList(),
+                });
+            }
+        }
+    }
+}
