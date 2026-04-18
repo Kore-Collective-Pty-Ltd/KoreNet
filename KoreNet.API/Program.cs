@@ -2275,7 +2275,13 @@ app.MapMetrics("/metrics");
 // .NET controller that matches the same path (none exist today for
 // /api/v1/uetr/search/*, /api/v1/swift/trackers, etc.) still wins. Routes
 // that don't match a controller fall through to the reverse-proxy.
-app.MapReverseProxy();
+//
+// .RequireRateLimiting("ApiPolicy") matches the policy already applied to
+// MapControllers above — without this, all YARP-proxied paths would bypass
+// the gateway's rate-limiter (100 req/min fixed window, queue 10) that
+// protects every other /api/* endpoint, allowing an attacker to flood the
+// FastAPI upstream directly.
+app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
