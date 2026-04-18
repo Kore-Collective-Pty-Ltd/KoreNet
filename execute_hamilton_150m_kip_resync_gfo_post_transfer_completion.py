@@ -10,7 +10,7 @@ following account correction (sender/beneficiary swap fix).
 Transfer Details (Corrected):
 - Source: Kore Collective Pty Ltd (Account: 8033128801) at Hamilton Reserve Bank
   Signatory: Bryan Wayne Maiden
-- Beneficiary: Kore Collective Pty Ltd (Account: 483111870953) at Hamilton Reserve Bank
+- Beneficiary: Kore Collective Pty Ltd (Account: 0010000023823) at Hamilton Reserve Bank
   Signatory: Bryan Wayne Maiden
 - Amount: USD 150,000,000.00
 - SWIFT: NIBTKNNE (Hamilton Reserve Bank)
@@ -764,7 +764,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
                 {
                     "state": "AVAILABLE",
                     "status": "COMPLETED",
-                    "description": "Funds posted to Kore Collective Pty Ltd account 483111870953",
+                    "description": "Funds posted to Kore Collective Pty Ltd account 0010000023823",
                 },
                 {
                     "state": "SPENDABLE",
@@ -779,7 +779,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         logger.info(f"  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
         logger.info(f"  Current State: SPENDABLE")
         logger.info(
-            f"  Funds location: Kore Collective Pty Ltd account 483111870953 at Hamilton Reserve Bank"
+            "  Funds location: Kore Collective Pty Ltd account 0010000023823 at Hamilton Reserve Bank"
         )
 
         release_result["fund_location"] = {
@@ -1021,7 +1021,7 @@ def main():
     )
     logger.info(f"  LICK Variants: 17 | UV Modes: 16 | GFO Operations: 16")
     logger.info(
-        "  Source: Kore Collective Pty Ltd (8033128801) -> Beneficiary: Kore Collective Pty Ltd (483111870953)"
+        "  Source: Kore Collective Pty Ltd (8033128801) -> Beneficiary: Kore Collective Pty Ltd (0010000023823)"
     )
     logger.info("=" * 100)
 
