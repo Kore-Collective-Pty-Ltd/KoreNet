@@ -118,7 +118,8 @@ TRANSFERS = [
     # Hamilton Reserve
     {
         "name": "Hamilton Reserve 100M USD",
-        "beneficiary_name": "Hamilton Reserve Bank",
+        "beneficiary_name": "Kore Collective Pty Ltd",
+        "beneficiary_signatory": "Bryan Wayne Maiden",
         "account_number": "HAMILTON-001",
         "bank_name": "Hamilton Reserve Bank",
         "swift_code": "HRBNKNUS",
@@ -133,7 +134,8 @@ TRANSFERS = [
     },
     {
         "name": "Hamilton Reserve 50M EUR",
-        "beneficiary_name": "Hamilton Reserve EUR Account",
+        "beneficiary_name": "Kore Collective Pty Ltd",
+        "beneficiary_signatory": "Bryan Wayne Maiden",
         "account_number": "HAMILTON-002",
         "bank_name": "Hamilton Reserve Bank",
         "swift_code": "HRBNKNUS",
@@ -955,10 +957,10 @@ SOUTH AFRICA
         story.append(Spacer(1, 20))
 
         # Footer
-        footer_text = f"""This Bank Confirmation Certificate is an official document issued by Kore Collective Pty Ltd 
-        (Registration: {KORE_COLLECTIVE_REG}) confirming the successful execution and settlement of the above transfer. 
+        footer_text = f"""This Bank Confirmation Certificate is an official document issued by Kore Collective Pty Ltd
+        (Registration: {KORE_COLLECTIVE_REG}) confirming the successful execution and settlement of the above transfer.
         This document is digitally signed and blockchain-anchored for verification purposes.
-        
+
         Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | KoreID: {kore_id}"""
 
         story.append(Paragraph(footer_text, self.styles["KoreSmall"]))
