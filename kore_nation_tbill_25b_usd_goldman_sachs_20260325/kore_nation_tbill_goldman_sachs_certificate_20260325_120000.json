@@ -15,7 +15,7 @@
   "issue_number": "KORE-TBILL-20260325-001",
   "instrument_kore_id": "KORE-TBILL-001-C081ADDE",
   "title": "TREASURY BILL",
-  "subtitle": "Kore Nation - USD 25,000,000,000 - Goldman Sachs Group, Inc. - 10 Year Term",
+  "subtitle": "Kore Nation - USD 25,000,000,000 - Empresa Durese, S.A. - 10 Year Term",
   "issuer": {
     "legal_name": "Kore Collective Pty Ltd",
     "trading_name": "Kore Nation",
@@ -31,11 +31,13 @@
     "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN2TBIL"
   },
   "holder": {
-    "name": "Goldman Sachs Group, Inc.",
-    "jurisdiction": "United States of America",
-    "lei": "784F5XWPLTWKTBV3E584",
-    "swift_bic": "GABORUSGXXX",
-    "registered_address": "200 West Street, New York, NY 10282, USA"
+    "name": "Empresa Durese, S.A.",
+    "jurisdiction": "Spain",
+    "lei": "959800EDSA2026041800",
+    "swift_bic": "EDURSAESXXX",
+    "registered_address": "Paseo de la Castellana 259, 28046 Madrid, Spain",
+    "registration_number": "CIF A-28000001",
+    "country_code": "ES"
   },
   "instrument_details": {
     "principal_amount": 25000000000,
@@ -188,5 +190,17 @@
   "sweep_status": "SWEPT",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
   "visibility_pipeline_complete": true,
-  "cins": "S3814GK29"
+  "cins": "S3814GK29",
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }
