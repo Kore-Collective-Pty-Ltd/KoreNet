@@ -407,10 +407,25 @@ class Hamilton150MKIPResyncGFOPostTransfer:
     def _find_latest_execution_summary(self) -> Optional[Dict]:
         import glob
 
-        pattern = str(
-            BASE_DIR / "hamilton_150m_finhanced_bofa_gfo_*" / "execution_summary_*.json"
-        )
-        summaries = sorted(glob.glob(pattern), reverse=True)
+        # Matches both the historical output directory name
+        # ("hamilton_150m_finhanced_bofa_gfo_*") and the rebranded
+        # name introduced in #4406 ("hamilton_150m_kore_collective_gfo_*").
+        patterns = [
+            str(
+                BASE_DIR
+                / "hamilton_150m_kore_collective_gfo_*"
+                / "execution_summary_*.json"
+            ),
+            str(
+                BASE_DIR
+                / "hamilton_150m_finhanced_bofa_gfo_*"
+                / "execution_summary_*.json"
+            ),
+        ]
+        summaries: List[str] = []
+        for pattern in patterns:
+            summaries.extend(glob.glob(pattern))
+        summaries.sort(reverse=True)
         if summaries:
             try:
                 with open(summaries[0], "r") as f:
