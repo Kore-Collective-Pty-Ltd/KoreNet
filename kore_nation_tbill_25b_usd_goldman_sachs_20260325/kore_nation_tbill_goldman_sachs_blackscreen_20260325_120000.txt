@@ -26,8 +26,9 @@ COUPON:       7.5% per annum (Fixed)
 +----------------+--------------------------------------------------+
 | IDENTIFIER     | VALUE                                            |
 +----------------+--------------------------------------------------+
-| ISIN           | ZAKN2TBILL57                                     |
-| CUSIP          | KN2TBILL5                                        |
+| ISIN           | ZA38141GKN30                                     |
+| CUSIP          | 38141GKN3                                        |
+| CINS           | S3814GK29                                        |
 | USI            | KORECOLLNCD20260325KN2TBIL                       |
 | ETR            | kore-tbill-20260325-25busd-gs-kn2tbill           |
 | CoreLedger     | CLBK20260325KN2TBIL                              |
