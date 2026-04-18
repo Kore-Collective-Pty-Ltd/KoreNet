@@ -90,9 +90,9 @@ jobs:
         # For more details on CodeQL's query packs, refer to: https://docs.github.com/en/code-security/code-scanning/automatically-scanning-your-code-for-vulnerabilities-and-errors/configuring-code-scanning#using-queries-in-ql-packs
         # queries: security-extended,security-and-quality
 
-    # All languages use build-mode: none for buildless extraction. This sidesteps
-    # the lack of a root Maven/Gradle project (the repo only has Android Gradle
-    # and a misplaced stand-alone Java file) and avoids brittle `dotnet build`
+    # Most languages use build-mode: none (buildless extraction); Go uses
+    # autobuild since it does not support build-mode: none. This sidesteps the
+    # lack of a root Maven/Gradle project and avoids brittle `dotnet build`
     # steps for C# that don't reliably build every .csproj in the monorepo.
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
