@@ -116,6 +116,8 @@ BANK_CONNECTOR_INVESTEC_URL = f"{API_BASE_URL}/api/v1/bank-connector/investec"
 RAILSYNC_API_URL = f"{API_BASE_URL}/api/v1/railsync"
 APO_API_URL = f"{API_BASE_URL}/api/v1/apo"
 FX_API_URL = f"{API_BASE_URL}/api/v1/fx"
+LEDGER_SYNC_API_URL = f"{API_BASE_URL}/api/v1/ledger-sync"
+UNIFIED_ACCOUNTS_API_URL = f"{API_BASE_URL}/api/UnifiedAccounts"
 
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
@@ -361,7 +363,12 @@ ULL_BROADCAST_TARGETS = [
     "ULL",
 ]
 
-LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
+# All 9 ledger types that must show SYNCED in the Account Unity View after
+# settlement — matches the MT950 consolidated ledger positions pattern.
+LEDGER_TYPES = [
+    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain",
+    "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+]
 
 # =============================================================================
 # UNIQUE IDENTIFIERS FOR THIS BOUNCE-BACK SESSION
@@ -802,7 +809,8 @@ def build_mt199_bounce_notice(p: Dict[str, Any]) -> Dict[str, Any]:
         f"AUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\n"
         f"ENTITY: {COMPANY_NAME} ({COMPANY_REG})\n"
         f"\n"
-        f"ACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n"
+        f"ACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO CORE LEDGER\n"
+        f"AND BENEFICIARY LEDGER (NOT VAULT)\n"
         f"/ACK/REQUEST ACKNOWLEDGMENT"
     )
     return {
@@ -844,14 +852,22 @@ def reverse_coreledger(p: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def reverse_koreledger(p: Dict[str, Any]) -> Dict[str, Any]:
+    # Funds must settle to the bank's core ledger and the beneficiary ledger
+    # in the nostro — NOT to the vault.  The vault is a custody wrapper;
+    # settlement-of-record is the nostro account (50023258486) on the core
+    # ledger, with a corresponding credit on the beneficiary ledger.
     payload = {
         "action": "REVERSE_AND_ANCHOR",
         "koreId": p["kore_id"],
         "uetr": p["uetr"],
         "amount": p["amount"],
         "currency": p["currency"],
-        "sourceVault": "HSBC-HK-LINGLAN-CORRESPONDENT",
-        "targetVault": RETURN_ACCOUNT["accountId"],
+        "fromAccount": BOUNCING_BENEFICIARY["accountNumber"],
+        "fromBankSwift": HSBC_HK_SWIFT,
+        "toAccount": RETURN_ACCOUNT["accountNumber"],
+        "toBankSwift": INVESTEC_SWIFT_BIC_11,
+        "settlementTarget": "NOSTRO_CORE_LEDGER",
+        "beneficiaryLedgerCredit": True,
         "reasonCode": BOUNCE_REASON_CODE,
         "blockchainAnchor": BLOCKCHAIN_ANCHOR,
     }
@@ -1240,8 +1256,10 @@ def generate_investec_pop_pdf(p: Dict[str, Any], msgs: Dict[str, Any]) -> str:
     story.append(
         Paragraph(
             f"<i>This Proof of Credit confirms the correspondent return has been posted to the "
-            f"{RETURN_ACCOUNT['accountName']} nostro ({RETURN_ACCOUNT['accountId']} / {RETURN_ACCOUNT['accountNumber']}) in full, with no deduction, "
-            f"and is now AVAILABLE and SPENDABLE on the Investec ledger.</i>",
+            f"{RETURN_ACCOUNT['accountName']} nostro account ({RETURN_ACCOUNT['accountNumber']}) "
+            f"on the bank's core ledger and beneficiary ledger in full, with no deduction, "
+            f"and is now AVAILABLE and SPENDABLE on the Investec ledger. "
+            f"Settlement is to the core ledger and beneficiary ledger, not to the vault.</i>",
             body,
         )
     )
