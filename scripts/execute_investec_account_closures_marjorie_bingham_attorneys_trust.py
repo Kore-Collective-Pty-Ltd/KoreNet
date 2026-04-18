@@ -542,19 +542,26 @@ def resolve_live_account(ctx: ClosureContext) -> None:
         # (account fully encumbered by holds) and MUST NOT fall through to
         # currentBalance, which could include unavailable funds and inflate
         # the residual into an overdraft attempt during the sweep.
+        #
+        # ``balance_resolved`` is only flipped to True when an actual balance
+        # field was present in the payload — a 200 response with no
+        # availableBalance/balance/currentBalance field is NOT a confirmed
+        # zero balance and must not pass the fail-closed gate on the default
+        # Decimal('0'). This guards against 200-with-different-schema
+        # payloads (e.g. {"success": false, ...}) being silently treated as
+        # zero-balance accounts.
         body_obj = bal_rec["body"]
         raw_bal = body_obj.get("availableBalance")
         if raw_bal is None:
             raw_bal = body_obj.get("balance")
         if raw_bal is None:
             raw_bal = body_obj.get("currentBalance")
-        if raw_bal is None:
-            raw_bal = 0
-        try:
-            ctx.residual_balance = Decimal(str(raw_bal))
-            ctx.balance_resolved = True
-        except Exception:
-            ctx.residual_balance = Decimal("0")
+        if raw_bal is not None:
+            try:
+                ctx.residual_balance = Decimal(str(raw_bal))
+                ctx.balance_resolved = True
+            except Exception:
+                ctx.residual_balance = Decimal("0")
 
     # Secondary OpenBanking balance read (LICK-authoritative) — body-less GET.
     ob_headers, _, _ = make_headers(ctx.kore_id, None, "omega-celestial")
@@ -569,7 +576,9 @@ def resolve_live_account(ctx: ClosureContext) -> None:
         # Same explicit-None discipline — availableBalance=0 is a valid
         # OpenBanking reading and must override the primary read when the
         # endpoint is present, without compounding with the truthy-check
-        # bug the primary path was just fixed for.
+        # bug the primary path was just fixed for. ``balance_resolved`` is
+        # only flipped True when a balance field is actually present — a
+        # 200 response with no recognised field is not a confirmed reading.
         ob_body = ob_rec["body"]
         ob_bal = ob_body.get("availableBalance")
         if ob_bal is None:
@@ -696,7 +705,22 @@ def sweep_residual_balance(ctx: ClosureContext) -> None:
     if rec.get("ok"):
         body_obj = rec.get("body") if isinstance(rec.get("body"), dict) else {}
         status = body_obj.get("paymentStatus") or body_obj.get("status") or "SUBMITTED"
-        ctx.sweep_status = status
+        # The payment API can return a terminal-looking status
+        # (``SETTLED`` / ``POSTED`` / ``COMPLETED``) as soon as it has
+        # acknowledged the payment request, but the fail-closed contract in
+        # ``fail_closed_gate`` reserves ``SETTLED`` for the specific meaning
+        # "node-desk crossing verified APO SPENDABLE/SETTLED/POSTED". If we
+        # propagated the payment API's terminal status straight into
+        # ``sweep_status``, and the verify step below subsequently failed
+        # (timeout, 5xx, non-matching apoState), the gate would still see
+        # ``SETTLED`` from this line and wave the closure through, bypassing
+        # the node-desk crossing verification entirely. Downgrade any
+        # terminal-looking API status to ``SUBMITTED`` and let the verify
+        # step be the sole path that can promote sweep_status to SETTLED.
+        if status in ("SETTLED", "POSTED", "COMPLETED"):
+            ctx.sweep_status = "SUBMITTED"
+        else:
+            ctx.sweep_status = status
 
         # Node-desk crossing verification for fail-closed gate
         verify_payload = {
@@ -1030,9 +1054,13 @@ def write_email_body(out_dir: Path, contexts: List[ClosureContext]) -> Path:
             f"      Residual: {ctx.residual_balance:,.2f} {ctx.currency}  "
             f"Sweep: {ctx.sweep_status}  UETR: {ctx.sweep_uetr or '<none>'}"
         )
+        # closure_hash is intentionally empty on API_FAILED /
+        # BLOCKED_RESIDUAL_UNSETTLED, so guard the preview to avoid the
+        # externally-facing "Hash: …" rendering that looks like a truncation
+        # glitch to Investec ops.
+        hash_preview = f"{ctx.closure_hash[:16]}…" if ctx.closure_hash else "<none>"
         lines.append(
-            f"      Closure status: {ctx.closure_status}  "
-            f"Hash: {ctx.closure_hash[:16]}…"
+            f"      Closure status: {ctx.closure_status}  " f"Hash: {hash_preview}"
         )
     lines.append("")
     lines.append("Action requested (per account):")
