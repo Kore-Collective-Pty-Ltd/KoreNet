@@ -34,19 +34,20 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 REPO = Path(__file__).resolve().parent
 DEFAULT_BUNDLE = REPO / "bounce_linglan_hsbc_hk_to_investec_20260418_052208"
 
-# Constants mirrored from execute_bounce_15b_linglan_hsbc_hk_to_investec_nostro.py
-# so this rebrand script has no runtime dependency on that module (which does
-# a network fetch at import time to get the live ECB FX rate).
+# Static constants that are invariant across bundles. Dynamic per-run values
+# (gfo_session, batch_id, contract_signatory, contract_reference, value_date,
+# bounce_reason_code) are loaded from the bundle's bounce_master_results_*.json
+# at runtime so the regenerated POPs stay consistent with the rest of the
+# evidence artifacts.
 HSBC_HK_SWIFT = "HSBCHKHHHKH"
 HSBC_HK_BANK_NAME = "HSBC Hong Kong"
-BOUNCE_REASON_CODE = "AC06"
-VALUE_DATE = "2026-04-18"
-CONTRACT_REFERENCE = "HK.HSBC-TT-260413"
-CONTRACT_SIGNATORY = "Bryan Maiden — Principal, Kore Collective Pty Ltd"
 COMPANY_NAME = "KORE COLLECTIVE PTY LTD"
 COMPANY_REG = "2020/118214/07"
-GFO_SESSION = "GFO-777-BOUNCE-LINGLAN-20260418"
-BATCH_ID = "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418"
+
+# Safe fallbacks used only if the master_results JSON is absent or missing a
+# field. Regenerator logs a warning when any fallback is used.
+FALLBACK_BOUNCE_REASON_CODE = "AC06"
+FALLBACK_VALUE_DATE = "2026-04-18"
 
 BOUNCING_BENEFICIARY = {
     "accountName": "LINGLAN GROUP LIMITED",
@@ -71,8 +72,59 @@ def _build_a4_doc(filename: str) -> SimpleDocTemplate:
     )
 
 
+def _load_master_context(bundle_path: Path) -> Dict[str, Any]:
+    """Load dynamic audit fields from the bundle's master_results JSON.
+
+    Returns a dict with keys: gfo_session, batch_id, contract_signatory,
+    contract_reference, value_date, bounce_reason_code. Missing fields fall
+    back to safe defaults, and a warning is printed to stderr.
+
+    All fields are read from the **top level** of the master_results JSON
+    (where the execution script writes them). A recursive scan is deliberately
+    avoided because keys like ``bounce_reason_code`` also appear inside the
+    nested ``legs[*]`` objects and could be picked up by accident.
+    """
+    master_files = sorted(bundle_path.glob("bounce_master_results_*.json"))
+    if not master_files:
+        print(
+            f"WARN  no bounce_master_results_*.json in {bundle_path}; "
+            "falling back to static defaults",
+            file=sys.stderr,
+        )
+        return {
+            "gfo_session": "",
+            "batch_id": "",
+            "contract_signatory": "",
+            "contract_reference": "",
+            "value_date": FALLBACK_VALUE_DATE,
+            "bounce_reason_code": FALLBACK_BOUNCE_REASON_CODE,
+        }
+    master = json.loads(master_files[0].read_text())
+
+    ctx = {
+        "gfo_session": master.get("gfo_session") or "",
+        "batch_id": master.get("batch_id") or "",
+        "contract_signatory": master.get("contract_signatory") or "",
+        "contract_reference": master.get("contract_reference") or "",
+        "value_date": master.get("value_date") or FALLBACK_VALUE_DATE,
+        "bounce_reason_code": master.get("bounce_reason_code")
+        or FALLBACK_BOUNCE_REASON_CODE,
+    }
+    missing = [k for k, v in ctx.items() if not v]
+    if missing:
+        print(
+            f"WARN  missing master fields {missing} in {master_files[0].name}; "
+            "POP PDFs will show empty values for these rows",
+            file=sys.stderr,
+        )
+    return ctx
+
+
 def generate_kore_nation_pop_pdf(
-    leg: Dict[str, Any], out_dir: Path, timestamp_stamp: str
+    leg: Dict[str, Any],
+    out_dir: Path,
+    timestamp_stamp: str,
+    ctx: Dict[str, Any],
 ) -> Path:
     """Write a Kore Nation branded Proof-of-Credit / nostro deposit slip."""
     payment_number = int(leg["payment_number"])
@@ -110,8 +162,9 @@ def generate_kore_nation_pop_pdf(
     story.append(Paragraph("KORE NATION", hdr))
     story.append(Paragraph("Sovereign Treasury &amp; Settlement Orchestration", sub))
     story.append(Paragraph("PROOF OF CREDIT / NOSTRO DEPOSIT SLIP", sub))
+    value_date = ctx.get("value_date") or FALLBACK_VALUE_DATE
     story.append(
-        Paragraph(f"Correspondent Return from HSBC HK - Value Date {VALUE_DATE}", sub)
+        Paragraph(f"Correspondent Return from HSBC HK - Value Date {value_date}", sub)
     )
     story.append(Spacer(1, 0.15 * inch))
 
@@ -136,9 +189,15 @@ def generate_kore_nation_pop_pdf(
             src_ben.get("accountNumber", BOUNCING_BENEFICIARY["accountNumber"]),
         ],
         ["Credit Amount:", f"{leg['currency']} {float(leg['amount']):,.2f}"],
-        ["Value Date:", VALUE_DATE],
+        ["Value Date:", value_date],
         ["Entry Type:", "CORRESPONDENT PAYMENT RETURN (PACS.004 / MT103 RETN)"],
-        ["Reason Code:", leg.get("bounce_reason_code", BOUNCE_REASON_CODE)],
+        [
+            "Reason Code:",
+            leg.get(
+                "bounce_reason_code",
+                ctx.get("bounce_reason_code") or FALLBACK_BOUNCE_REASON_CODE,
+            ),
+        ],
         ["Original UETR:", leg["uetr"]],
         ["Original KoreID:", kore_id],
         ["Original Reference:", leg["original_reference"]],
@@ -146,12 +205,12 @@ def generate_kore_nation_pop_pdf(
         ["MT103 RETN Ref:", msgs["mt103_retn"]["ref"]],
         ["MT910 Credit Advice:", msgs["mt910"]["ref"]],
         ["MT199 Notice:", msgs["mt199"]["ref"]],
-        ["Contract:", CONTRACT_REFERENCE],
-        ["Signatory:", CONTRACT_SIGNATORY],
+        ["Contract:", ctx.get("contract_reference", "")],
+        ["Signatory:", ctx.get("contract_signatory", "")],
         ["Authorized By:", "BW Maiden - Governor (SUPERADMIN)"],
         ["Entity:", f"{COMPANY_NAME} ({COMPANY_REG})"],
-        ["GFO Session:", GFO_SESSION],
-        ["Batch ID:", BATCH_ID],
+        ["GFO Session:", ctx.get("gfo_session", "")],
+        ["Batch ID:", ctx.get("batch_id", "")],
     ]
     table = Table(rows, colWidths=[55 * mm, 125 * mm])
     table.setStyle(
@@ -215,10 +274,17 @@ def main() -> int:
     else:
         stamp = bundle_path.name.split("_")[-2] + "_" + bundle_path.name.split("_")[-1]
 
+    ctx = _load_master_context(bundle_path)
+    print(
+        f"Using master context: gfo_session={ctx['gfo_session']!r} "
+        f"batch_id={ctx['batch_id']!r} "
+        f"contract_signatory={ctx['contract_signatory']!r}"
+    )
+
     generated: List[Path] = []
     for lf in leg_files:
         leg = json.loads(lf.read_text())
-        out_pdf = generate_kore_nation_pop_pdf(leg, bundle_path, stamp)
+        out_pdf = generate_kore_nation_pop_pdf(leg, bundle_path, stamp, ctx)
         print(f"OK  {out_pdf.name}  ({out_pdf.stat().st_size} bytes)")
         generated.append(out_pdf)
 
