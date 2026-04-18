@@ -406,7 +406,6 @@ class Hamilton150MKIPResyncGFOPostTransfer:
 
     def _find_latest_execution_summary(self) -> Optional[Dict]:
         import glob
-        import os
 
         # Matches both the historical output directory name
         # ("hamilton_150m_finhanced_bofa_gfo_*") and the rebranded
@@ -414,7 +413,9 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         # Sorted by file mtime so the *most recent* execution summary wins
         # regardless of which directory-naming convention it lives under
         # (lexicographic sorting would always prefer one prefix over the
-        # other and could surface a stale file).
+        # other and could surface a stale file). Falls back to 0 if a file
+        # is deleted between the glob and the sort so the constructor never
+        # propagates an OSError.
         patterns = [
             str(
                 BASE_DIR
@@ -430,7 +431,14 @@ class Hamilton150MKIPResyncGFOPostTransfer:
         summaries: List[str] = []
         for pattern in patterns:
             summaries.extend(glob.glob(pattern))
-        summaries.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+
+        def _safe_mtime(path: str) -> float:
+            try:
+                return os.path.getmtime(path)
+            except OSError:
+                return 0.0
+
+        summaries.sort(key=_safe_mtime, reverse=True)
         if summaries:
             try:
                 with open(summaries[0], "r") as f:
