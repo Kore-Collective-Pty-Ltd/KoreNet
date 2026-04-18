@@ -335,11 +335,6 @@ class KoreNetClient:
         timeout: int = 30,
     ) -> Dict[str, Any]:
         body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-        headers = self._headers(
-            body,
-            quantum_handshake_id=quantum_handshake_id,
-            idempotency_key=idempotency_key,
-        )
         started = time.time()
         # Transient 5xx retry loop. Any of nginx 502/503/504 on a single op
         # in a 777-op sequence kills the whole run under fail-closed posture;
@@ -350,6 +345,14 @@ class KoreNetClient:
         last_exc: Optional[Exception] = None
         max_attempts = 5
         for attempt in range(max_attempts):
+            # Recompute headers on every attempt so x-lick-ts / x-lick-sig
+            # are fresh — a stale LICK timestamp will be rejected by the
+            # server after the exponential backoff sleep.
+            headers = self._headers(
+                body,
+                quantum_handshake_id=quantum_handshake_id,
+                idempotency_key=idempotency_key,
+            )
             try:
                 resp = self.http.post(
                     url,
