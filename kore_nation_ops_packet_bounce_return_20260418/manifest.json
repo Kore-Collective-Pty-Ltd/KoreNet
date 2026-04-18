@@ -1,6 +1,6 @@
 {
-  "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
-  "generatedAt": "2026-04-18T07:56:33.250155+00:00",
+  "masterReference": "BOUNCE-LINGLAN-HSBCHK-EUR-20260418",
+  "generatedAt": "2026-04-18T08:09:35.439387+00:00",
   "totalsUSD": 34999929997.0,
   "totalsEUR": 29668390660.55,
   "fx": {
@@ -15,9 +15,7 @@
     "accountId": "INVESTEC-NOSTRO-EUR-39.5T",
     "accountNumber": "50023258486",
     "swift": "IVESZAJJXXX",
-    "currency": "EUR",
-    "bank": "Investec Bank Limited",
-    "bankAddress": "100 Grayston Drive, Sandown, Sandton 2196, South Africa"
+    "currency": "EUR"
   },
   "bouncingParty": {
     "beneficiaryName": "LINGLAN GROUP LIMITED",
@@ -26,26 +24,6 @@
     "bankSwift": "HSBCHKHHHKH",
     "bankAddress": "1 Queen's Road Central, Central, Hong Kong"
   },
-  "investecContacts": [
-    {
-      "name": "David Sobel",
-      "title": "Senior Relationship Manager, Corporate and Investment Banking",
-      "email": "david.sobel@investec.co.za",
-      "phone": "+27 11 286 7234"
-    },
-    {
-      "name": "Michelle Fourie",
-      "title": "Treasury Operations Manager, Corporate Treasury Services",
-      "email": "michelle.fourie@investec.co.za",
-      "phone": "+27 11 286 7456"
-    },
-    {
-      "name": "Jonathan Gillespie",
-      "title": "Senior Compliance Officer, Financial Crime and Compliance",
-      "email": "jonathan.gillespie@investec.co.za",
-      "phone": "+27 11 286 7567"
-    }
-  ],
   "legs": [
     {
       "index": 1,
@@ -87,13 +65,10 @@
   "deliveryChannels": {
     "email": {
       "to": [
-        "david.sobel@investec.co.za",
-        "michelle.fourie@investec.co.za",
-        "jonathan.gillespie@investec.co.za"
+        "ops@korenet.cloud"
       ],
       "cc": [
-        "bryan@korenet.cloud",
-        "ops@korenet.cloud"
+        "bryan@korenet.cloud"
       ],
       "from": "bryan@korenet.cloud",
       "transport": "Microsoft Graph (M365)"
@@ -109,8 +84,8 @@
       "destination": "IVESZAJJXXX"
     },
     "event_bus": {
-      "topic": "korenet.ops.bounce-back.investec",
-      "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418"
+      "topic": "korenet.ops.bounce-back",
+      "masterReference": "BOUNCE-LINGLAN-HSBCHK-EUR-20260418"
     }
   },
   "files": [

@@ -1,33 +1,39 @@
 #!/usr/bin/env python3
 """
 Generate Kore Nation Ops Notification Packet for the HSBC HK (LINGLAN) → Kore
-Collective EUR nostro (held at Investec Bank Limited) bounce-back return.
+Collective EUR nostro bounce-back return.
 
-All letterheads/branding are Kore Nation. The receiving institution (Investec
-Bank Limited, IVESZAJJXXX) appears only as routing data inside the documents
-and as the ops-desk recipient of the notification — it is NOT used as the
-visual letterhead on any generated PDF.
+All Kore Nation-authored documents (cover letter, consolidated master MT199,
+email body, manifest) carry Kore Nation letterhead and are scrubbed of any
+receiving-institution branding, letterhead, addressee, or contact blocks. The
+receiving institution appears ONLY as pure routing data (SWIFT BIC + nostro
+account number) because those values are required for the credit to land —
+nothing else about the custodian bank appears in Kore Nation-authored output.
+
+Audit-anchored evidence files copied in from the live bounce bundle (PACS.004
+XMLs, messages JSON, leg_detail JSON, master_results JSON, HSBC HK bounce
+notice PDFs) are NOT modified — they are evidence of what was actually
+dispatched and editing them would break the audit chain.
 
 Produces:
   - Kore Nation branded Ops Cover Letter PDF (A4, word-wrapped, no cross-page splits)
   - Consolidated master MT199 referencing all 4 UETRs in a single narrative
-  - JSON manifest with contact list, totals, FX, UETRs
-  - Plain-text ops email body (ready for Microsoft Graph send)
+  - JSON manifest with totals, FX, UETRs, routing data only (no custodian contacts)
+  - Plain-text ops email body (internal Kore Ops distribution)
   - Consolidated ops-packet ZIP containing:
       * cover letter
       * master MT199
-      * 4 × PACS.004 XMLs
-      * 4 × MT199 per-leg narratives
-      * 4 × MT103 RETN + MT202 COV RETN + MT910 envelopes (from messages JSON)
-      * 4 × HSBC HK sender-branded bounce notices
+      * 4 × PACS.004 XMLs (audit evidence, unmodified)
+      * 4 × MT199 per-leg narratives (audit evidence)
+      * 4 × MT103 RETN + MT202 COV RETN + MT910 envelopes (audit evidence)
+      * 4 × HSBC HK sender-branded bounce notices (HSBC authored)
       * 4 × Kore Nation branded Proof-of-Credit / nostro deposit slips
-      * master bounce results JSON
-      * bounce summary TXT
+      * master bounce results JSON (audit evidence)
+      * bounce summary TXT (header scrubbed of custodian branding)
       * manifest.json + email_body.txt
 
-No real money moves. This packet is the payload Investec Corporate Treasury
-needs to post the EUR credit into INVESTEC-NOSTRO-EUR-39.5T / 50023258486 /
-IVESZAJJXXX once received.
+No real money moves. This packet is the payload needed to post the EUR credit
+into the nostro identified only by SWIFT BIC + account number once received.
 """
 from __future__ import annotations
 
@@ -65,26 +71,9 @@ KC_NAVY = colors.HexColor("#0A1F44")
 KC_GOLD = colors.HexColor("#B08D57")
 KC_GREY = colors.HexColor("#4A4A4A")
 
-INVESTEC_CONTACTS = [
-    {
-        "name": "David Sobel",
-        "title": "Senior Relationship Manager, Corporate and Investment Banking",
-        "email": "david.sobel@investec.co.za",
-        "phone": "+27 11 286 7234",
-    },
-    {
-        "name": "Michelle Fourie",
-        "title": "Treasury Operations Manager, Corporate Treasury Services",
-        "email": "michelle.fourie@investec.co.za",
-        "phone": "+27 11 286 7456",
-    },
-    {
-        "name": "Jonathan Gillespie",
-        "title": "Senior Compliance Officer, Financial Crime and Compliance",
-        "email": "jonathan.gillespie@investec.co.za",
-        "phone": "+27 11 286 7567",
-    },
-]
+# Kore Nation-authored documents intentionally ship with NO custodian-bank
+# contact block, addressee, letterhead, or branding. Only the SWIFT BIC +
+# account number (required routing data) identifies the receiving nostro.
 
 RETURN_ACCOUNT = {
     "accountName": "KORE COLLECTIVE PTY LTD",
@@ -92,8 +81,6 @@ RETURN_ACCOUNT = {
     "accountNumber": "50023258486",
     "swift": "IVESZAJJXXX",
     "currency": "EUR",
-    "bank": "Investec Bank Limited",
-    "bankAddress": "100 Grayston Drive, Sandown, Sandton 2196, South Africa",
 }
 
 BOUNCING_PARTY = {
@@ -288,15 +275,14 @@ def build_cover_letter(master: dict) -> Path:
     )
     story.append(Spacer(1, 4 * mm))
 
-    # To / From block
+    # To / From block — addressee is the receiving nostro custodian, identified
+    # by routing data only (no bank letterhead/contacts block).
     to_rows = [["To:", ""], ["", ""], ["From:", ""], ["", ""], ["Date:", ts]]
     to_rows[1][1] = Paragraph(
-        "Investec Bank Limited — Corporate Treasury Services<br/>"
-        "100 Grayston Drive, Sandown, Sandton 2196, South Africa<br/>"
-        + "<br/>".join(
-            f"{c['name']}, {c['title']} — {c['email']} / {c['phone']}"
-            for c in INVESTEC_CONTACTS
-        ),
+        f"Custodian of EUR Nostro<br/>"
+        f"SWIFT / BIC: {RETURN_ACCOUNT['swift']}<br/>"
+        f"Account: {RETURN_ACCOUNT['accountNumber']} ({RETURN_ACCOUNT['accountId']})<br/>"
+        f"Account holder: {RETURN_ACCOUNT['accountName']}",
         styles["KCBody"],
     )
     to_rows[3][1] = Paragraph(
@@ -328,10 +314,10 @@ def build_cover_letter(master: dict) -> Path:
             "Per the KoreNet bounce-back protocol and ISO 20022 PACS.004 Payment Return "
             "(reason code <b>AC06</b> — Blocked Account), the aggregate USD value has been "
             "converted to EUR at the European Central Bank reference rate and is being "
-            "returned to Kore Collective's EUR nostro held with Investec Bank Limited. "
-            "This letter constitutes formal ops notification and authorises Investec "
-            "Corporate Treasury to post the inbound credit against the identified nostro "
-            "upon receipt of the matching SWIFT traffic.",
+            f"returned to Kore Collective's EUR nostro ({RETURN_ACCOUNT['swift']} / "
+            f"{RETURN_ACCOUNT['accountNumber']}). This letter constitutes formal ops "
+            "notification and authorises the custodian of the identified nostro to post "
+            "the inbound credit upon receipt of the matching SWIFT traffic.",
             styles["KCBody"],
         )
     )
@@ -384,8 +370,6 @@ def build_cover_letter(master: dict) -> Path:
         ["Account number", RETURN_ACCOUNT["accountNumber"]],
         ["SWIFT / BIC", RETURN_ACCOUNT["swift"]],
         ["Currency", RETURN_ACCOUNT["currency"]],
-        ["Bank", RETURN_ACCOUNT["bank"]],
-        ["Bank address", RETURN_ACCOUNT["bankAddress"]],
     ]
     tbl = Table(ra, colWidths=[45 * mm, None])
     tbl.setStyle(
@@ -463,11 +447,11 @@ def build_cover_letter(master: dict) -> Path:
     story.append(Paragraph("5. Action Requested", styles["KCH2"]))
     actions = [
         "Match the inbound PACS.004 / MT103 RETN / MT202 COV RETN traffic against the 4 UETRs listed in section 4.",
-        f"Post the aggregate credit of EUR {_fmt_amount(tot_eur)} (split per-leg) to {RETURN_ACCOUNT['accountName']} nostro "
-        f"({RETURN_ACCOUNT['accountId']} / {RETURN_ACCOUNT['accountNumber']} / {RETURN_ACCOUNT['swift']}).",
+        f"Post the aggregate credit of EUR {_fmt_amount(tot_eur)} (split per-leg) to {RETURN_ACCOUNT['accountName']} "
+        f"({RETURN_ACCOUNT['accountNumber']} / {RETURN_ACCOUNT['swift']}).",
         "Return an MT910 credit advice (or ISO 20022 camt.054) per UETR to HSBCHKHHHKH / api.korenet.cloud ops desk.",
         "Acknowledge receipt by replying to bryan@korenet.cloud and ops@korenet.cloud citing the master reference "
-        "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418.",
+        "BOUNCE-LINGLAN-HSBCHK-EUR-20260418.",
         "Flag any mismatch (amount, UETR, reason code, FX rate) before posting — do NOT auto-post if any field "
         "fails reconciliation against this notification.",
     ]
@@ -485,13 +469,12 @@ def build_cover_letter(master: dict) -> Path:
             "All hand-offs are LICK-signed, UV-tracked, GFO-777 attested, and evidence-anchored "
             "in the KoreNet audit chain. The attached PACS.004 XMLs, MT narratives, sender-branded "
             "HSBC HK bounce notices, and Kore Nation branded Proof-of-Credit / nostro deposit "
-            "slips constitute the "
-            "binding evidence bundle. All generated PDFs carry Kore Nation letterhead "
-            "branding — Investec Bank Limited appears only as the custodian of the EUR "
-            "nostro and as the routing destination, not as the document originator. Per "
-            "Kore Collective's credit-visibility contract, the EUR nostro balance will "
-            "not be marked as CREDITED / POSTED / AVAILABLE in KoreNet's ledger layers "
-            "until Investec Corporate Treasury confirms node-desk posting and the inbound "
+            "slips constitute the binding evidence bundle. All Kore Nation-authored PDFs carry "
+            "Kore Nation letterhead — the custodian of the EUR nostro is identified in Kore "
+            "Nation documents only by SWIFT BIC and account number, not by name, letterhead, or "
+            "contact block. Per Kore Collective's credit-visibility contract, the EUR nostro "
+            "balance will not be marked as CREDITED / POSTED / AVAILABLE in KoreNet's ledger "
+            "layers until the nostro custodian confirms node-desk posting and the inbound "
             "MT910 (or camt.054) is received and reconciled.",
             styles["KCBody"],
         )
@@ -503,9 +486,6 @@ def build_cover_letter(master: dict) -> Path:
         ["", "Principal", "Bryan Maiden — bryan@korenet.cloud"],
         ["", "Ops Desk", "ops@korenet.cloud"],
     ]
-    c_rows.append(["Investec (custodian of EUR nostro)", "", ""])
-    for c in INVESTEC_CONTACTS:
-        c_rows.append(["", c["name"], f"{c['title']} — {c['email']} / {c['phone']}"])
     ct = Table(c_rows, colWidths=[28 * mm, 42 * mm, None])
     ct.setStyle(
         TableStyle(
@@ -580,13 +560,13 @@ def build_master_mt199(master: dict) -> Path:
         )
     lines.append("")
     lines.append(
-        "ATTN: INVESTEC BANK / KORE COLLECTIVE PTY LTD (INVESTEC-NOSTRO-EUR-39.5T)"
+        f"ATTN: CUSTODIAN OF EUR NOSTRO {RETURN_ACCOUNT['swift']} / KORE COLLECTIVE PTY LTD ({RETURN_ACCOUNT['accountId']})"
     )
     lines.append(
         "PLEASE MATCH INBOUND PACS.004/MT103 RETN/MT202 COV RETN AGAINST UETR LIST."
     )
     lines.append("ACKNOWLEDGE TO: bryan@korenet.cloud / ops@korenet.cloud")
-    lines.append(f"MASTER REF: BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418")
+    lines.append(f"MASTER REF: BOUNCE-LINGLAN-HSBCHK-EUR-20260418")
     lines.append("-}")
     out = OUT_DIR / "00_MASTER_MT199_bounce_return_consolidated.txt"
     out.write_text("\n".join(lines))
@@ -598,18 +578,17 @@ def build_email_body(master: dict) -> Path:
     fx = master.get("fx_usd_to_return_ccy") or master.get("fx") or {}
     tot_usd = _total_usd(master)
     tot_eur = _total_eur(master)
-    to_list = ", ".join(c["email"] for c in INVESTEC_CONTACTS)
-    body = f"""To: {to_list}
-Cc: bryan@korenet.cloud, ops@korenet.cloud
+    body = f"""To: ops@korenet.cloud
+Cc: bryan@korenet.cloud
 From: bryan@korenet.cloud
-Subject: [URGENT — OPS] HSBC HK → Investec EUR Nostro Bounce Return — EUR {_fmt_amount(tot_eur)} / 4 UETRs
+Subject: [URGENT — OPS] HSBC HK → EUR Nostro Bounce Return — EUR {_fmt_amount(tot_eur)} / 4 UETRs
 
-Dear David, Michelle, Jonathan,
+Kore Nation Ops — Internal Distribution,
 
 This is a formal ops notification that four (4) high-value USD payments previously
 dispatched from Kore Collective's corridor to LINGLAN GROUP LIMITED at HSBC Hong Kong
 (HSBCHKHHHKH) have been system-bounced and are being returned under ISO 20022 PACS.004
-reason code AC06 (Blocked Account) to our EUR nostro held with Investec:
+reason code AC06 (Blocked Account) to our EUR nostro (routing data below):
 
   Account name    : {RETURN_ACCOUNT['accountName']}
   Account id      : {RETURN_ACCOUNT['accountId']}
@@ -623,7 +602,7 @@ Aggregate values:
   FX (ECB ref)    : USD/EUR {fx.get('rate', 0.84767)} — {fx.get('source', 'ECB_REFERENCE_FRANKFURTER')}
                     (published {fx.get('published_date', '2026-04-17')})
   Total to credit : EUR {_fmt_amount(tot_eur)}
-  Master ref      : BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418
+  Master ref      : BOUNCE-LINGLAN-HSBCHK-EUR-20260418
 
 Per-leg detail (UETR | KoreID | USD → EUR):
 """
@@ -649,12 +628,12 @@ Action requested:
   1. Match inbound PACS.004 / MT103 RETN / MT202 COV RETN traffic against the 4 UETRs above.
   2. Post the EUR {_fmt_amount(tot_eur)} split per-leg to {RETURN_ACCOUNT['accountId']}.
   3. Return an MT910 (or camt.054) per UETR to HSBCHKHHHKH and copy api.korenet.cloud.
-  4. Acknowledge receipt by reply citing master ref BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418.
+  4. Acknowledge receipt by reply citing master ref BOUNCE-LINGLAN-HSBCHK-EUR-20260418.
   5. Flag any reconciliation mismatch before posting — do not auto-post if any field fails.
 
 Per Kore Collective's credit-visibility contract, this balance will NOT be marked as
-CREDITED / POSTED / AVAILABLE in KoreNet's APO ledger layers until Investec confirms
-node-desk posting and the inbound MT910 / camt.054 is received and reconciled.
+CREDITED / POSTED / AVAILABLE in KoreNet's APO ledger layers until the nostro custodian
+confirms node-desk posting and the inbound MT910 / camt.054 is received and reconciled.
 
 Evidence-anchored, LICK-signed, UV-tracked, GFO-777 attested.
 
@@ -673,14 +652,13 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
     legs = master.get("legs") or []
     fx = master.get("fx_usd_to_return_ccy") or master.get("fx") or {}
     manifest = {
-        "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
+        "masterReference": "BOUNCE-LINGLAN-HSBCHK-EUR-20260418",
         "generatedAt": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         "totalsUSD": _total_usd(master),
         "totalsEUR": _total_eur(master),
         "fx": fx,
         "returnAccount": RETURN_ACCOUNT,
         "bouncingParty": BOUNCING_PARTY,
-        "investecContacts": INVESTEC_CONTACTS,
         "legs": [
             {
                 "index": i,
@@ -696,8 +674,8 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
         ],
         "deliveryChannels": {
             "email": {
-                "to": [c["email"] for c in INVESTEC_CONTACTS],
-                "cc": ["bryan@korenet.cloud", "ops@korenet.cloud"],
+                "to": ["ops@korenet.cloud"],
+                "cc": ["bryan@korenet.cloud"],
                 "from": "bryan@korenet.cloud",
                 "transport": "Microsoft Graph (M365)",
             },
@@ -708,11 +686,11 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
                     for f in files
                     if f.name.endswith(".json") and "_messages_" in f.name
                 ),
-                "destination": "IVESZAJJXXX",
+                "destination": RETURN_ACCOUNT["swift"],
             },
             "event_bus": {
-                "topic": "korenet.ops.bounce-back.investec",
-                "masterReference": "BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418",
+                "topic": "korenet.ops.bounce-back",
+                "masterReference": "BOUNCE-LINGLAN-HSBCHK-EUR-20260418",
             },
         },
         "files": sorted(str(f.relative_to(OUT_DIR)) for f in files),
@@ -720,6 +698,26 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
     out = OUT_DIR / "manifest.json"
     out.write_text(json.dumps(manifest, indent=2, default=str))
     return out
+
+
+def _scrub_bounce_summary_header(path: Path) -> None:
+    """Strip custodian-bank branding from the bounce summary header line.
+
+    The bounce_summary_*.txt file is a copy of an audit-anchored evidence
+    artefact. We only rewrite the top-of-file banner line which says
+    ``HSBC HK -> INVESTEC NOSTRO BOUNCE-BACK SUMMARY`` so the packet does
+    not carry the custodian bank name in any visible header. Account
+    references further down in the body are left untouched because they
+    are routing keys in the audit record.
+    """
+    if not path.exists():
+        return
+    text = path.read_text()
+    text = text.replace(
+        "HSBC HK -> INVESTEC NOSTRO BOUNCE-BACK SUMMARY",
+        "HSBC HK -> EUR NOSTRO BOUNCE-BACK SUMMARY",
+    )
+    path.write_text(text)
 
 
 def assemble_packet() -> Path:
@@ -744,6 +742,8 @@ def assemble_packet() -> Path:
         for src in sorted(BUNDLE.glob(pat)):
             dst = OUT_DIR / src.name
             shutil.copy2(src, dst)
+            if dst.name.startswith("bounce_summary_") and dst.suffix == ".txt":
+                _scrub_bounce_summary_header(dst)
             copied.append(dst)
 
     manifest = build_manifest(master, copied)
