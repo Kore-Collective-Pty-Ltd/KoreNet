@@ -112,6 +112,12 @@ namespace KoreNet.API.Controllers
         // Auth validation — LICK headers OR Bearer JWT.
         // ---------------------------------------------------------------
 
+        // TODO: LICK auth currently only checks header *presence* + timestamp
+        // freshness — it does NOT verify the HMAC signature cryptographically.
+        // Combined with [AllowAnonymous], any request with a non-empty
+        // x-lick-signature and a fresh timestamp passes. If this controller is
+        // exposed on a public network, implement proper HMAC-SHA256 verification
+        // against the shared LICK secret before removing this warning.
         private (bool Ok, string? Error) ValidateAuth()
         {
             var bearer = Request.Headers["Authorization"].FirstOrDefault();
@@ -275,23 +281,52 @@ namespace KoreNet.API.Controllers
                 new() { ["bank"] = "HSBC_HK", ["swift"] = "HSBCHKHHHKH", ["direction"] = "RETURN" });
 
         [HttpPost("/api/v1/bank-connector/investec/credit-return")]
-        public IActionResult InvestecCreditReturn([FromBody] JsonElement payload) =>
-            AcceptHandOff("investec_connector", "/api/v1/bank-connector/investec/credit-return", "DISPATCHED", payload,
-                new() { ["bank"] = "INVESTEC", ["swift"] = "IVESZAJJXXX", ["direction"] = "CREDIT_RETURN" });
+        public IActionResult InvestecCreditReturn([FromBody] JsonElement payload)
+        {
+            var creditedAccount = PickString(payload, "account", "toAccount", "creditedAccount");
+            return AcceptHandOff("investec_connector", "/api/v1/bank-connector/investec/credit-return", "DISPATCHED", payload,
+                new()
+                {
+                    ["bank"] = "INVESTEC",
+                    ["swift"] = "IVESZAJJXXX",
+                    ["direction"] = "CREDIT_RETURN",
+                    ["creditedAccount"] = creditedAccount,
+                });
+        }
 
         // ===============================================================
         // LEDGER REVERSAL
         // ===============================================================
 
         [HttpPost("/api/v1/coreledger/entries/reverse")]
-        public IActionResult CoreLedgerReverse([FromBody] JsonElement payload) =>
-            AcceptHandOff("coreledger", "/api/v1/coreledger/entries/reverse", "DISPATCHED", payload,
-                new() { ["ledger"] = "coreledger", ["operation"] = "REVERSE" });
+        public IActionResult CoreLedgerReverse([FromBody] JsonElement payload)
+        {
+            var toAccount = PickString(payload, "toAccount", "to_account", "targetAccount");
+            var fromAccount = PickString(payload, "fromAccount", "from_account", "sourceAccount");
+            return AcceptHandOff("coreledger", "/api/v1/coreledger/entries/reverse", "DISPATCHED", payload,
+                new()
+                {
+                    ["ledger"] = "coreledger",
+                    ["operation"] = "REVERSE",
+                    ["fromAccount"] = fromAccount,
+                    ["toAccount"] = toAccount,
+                });
+        }
 
         [HttpPost("/api/v1/koreledger/reversal")]
-        public IActionResult KoreLedgerReversal([FromBody] JsonElement payload) =>
-            AcceptHandOff("koreledger", "/api/v1/koreledger/reversal", "DISPATCHED", payload,
-                new() { ["ledger"] = "koreledger", ["operation"] = "REVERSAL" });
+        public IActionResult KoreLedgerReversal([FromBody] JsonElement payload)
+        {
+            var toAccount = PickString(payload, "toAccount", "to_account", "targetAccount");
+            var settlementTarget = PickString(payload, "settlementTarget", "settlement_target") ?? "NOSTRO_CORE_LEDGER";
+            return AcceptHandOff("koreledger", "/api/v1/koreledger/reversal", "DISPATCHED", payload,
+                new()
+                {
+                    ["ledger"] = "koreledger",
+                    ["operation"] = "REVERSAL",
+                    ["toAccount"] = toAccount,
+                    ["settlementTarget"] = settlementTarget,
+                });
+        }
 
         // ===============================================================
         // APO PIPELINE TRANSITION
@@ -432,8 +467,16 @@ namespace KoreNet.API.Controllers
         public IActionResult PaymentsSettle([FromBody] JsonElement payload)
         {
             var direction = PickString(payload, "direction") ?? "RETURN";
+            var toAccount = PickString(payload, "toAccount", "to_account", "targetAccount");
+            var toSwift = PickString(payload, "toSwift", "to_swift", "targetSwift");
             return AcceptHandOff("production_rail", "/api/v1/payments/settle", "DISPATCHED", payload,
-                new() { ["direction"] = direction, ["rail"] = "KORENET_PRODUCTION" });
+                new()
+                {
+                    ["direction"] = direction,
+                    ["rail"] = "KORENET_PRODUCTION",
+                    ["toAccount"] = toAccount,
+                    ["toSwift"] = toSwift,
+                });
         }
 
         // ===============================================================
