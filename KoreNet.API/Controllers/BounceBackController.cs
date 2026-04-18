@@ -140,10 +140,16 @@ namespace KoreNet.API.Controllers
 
             if (!long.TryParse(lickTs, out var ts))
             {
-                return (false, "LICK timestamp is not a valid unix-ms integer.");
+                return (false, "LICK timestamp is not a valid unix integer (seconds or milliseconds).");
             }
 
-            var skewMs = Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - ts);
+            // Accept either seconds or milliseconds — submit_to_production_rail
+            // in the bounce script emits seconds (int(time.time())), while
+            // _compute_lick_headers emits milliseconds. Any 10-digit value is
+            // treated as seconds, 13-digit as ms.
+            var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var tsMs = ts < 100_000_000_000L ? ts * 1000 : ts;
+            var skewMs = Math.Abs(nowMs - tsMs);
             if (skewMs > 120_000)
             {
                 return (false, $"LICK timestamp outside ±120s window (skew={skewMs}ms).");
