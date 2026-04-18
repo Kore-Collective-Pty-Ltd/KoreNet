@@ -85,9 +85,11 @@ KORE ID:        06122501/69936189-C860-4D4C-9B19-E4A4
 ================================================================================
 
 ENTITY:         Empresa Durese, S.A.
-JURISDICTION:   United States of America
-LEI:            784F5XWPLTWKTBV3E584
-SWIFT BIC:      GABORUSGXXX
+JURISDICTION:   Spain
+LEI:            959800EDSA2026041800
+SWIFT BIC:      EDURSAESXXX
+ADDRESS:        Paseo de la Castellana 259, 28046 Madrid, Spain
+REGISTRATION:   CIF A-28000001
 
 ================================================================================
               DEPOSITORY STATUS
@@ -191,8 +193,9 @@ CUSIP <-> ETR:      VALID
 ETR lowercase:      VALID
 ETR contains '-':   VALID
 CUSIP in ISIN:      VALID (chars 3-11)
-ISIN check digit:   7 (VALID)
-CUSIP check digit:  5 (VALID)
+ISIN check digit:   0 (VALID)
+CUSIP check digit:  3 (VALID)
+CINS check digit:   9 (VALID)
 ALL CROSS-REFS:     VALID
 
 ================================================================================
