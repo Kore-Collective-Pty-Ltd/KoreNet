@@ -176,6 +176,10 @@ spec:
     server: https://kubernetes.default.svc
   - namespace: 'kip-production'
     server: https://kubernetes.default.svc
+  - namespace: 'kip-monitoring'
+    server: https://kubernetes.default.svc
+  - namespace: 'kip-sentinel'
+    server: https://kubernetes.default.svc
   clusterResourceWhitelist:
   - group: ''
     kind: Namespace
