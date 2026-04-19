@@ -31,6 +31,8 @@ watermark, heraldic architecture infographic, and formal cover.
 | 19 | KoreNation | Sovereign jurisdiction policy and rail entitlement | [korenation.md](./korenation.md) | [pdf/korenation.pdf](./pdf/korenation.pdf) |
 | 20 | KoreSettlement | SWIFT and ISO 20022 settlement engine | [koresettlement.md](./koresettlement.md) | [pdf/koresettlement.pdf](./pdf/koresettlement.pdf) |
 | 21 | Escrow | Smart-contract escrow and atomic release | [escrow.md](./escrow.md) | [pdf/escrow.pdf](./pdf/escrow.pdf) |
+| 22 | Kore Academy | Sovereign certification programme for the Kore Nation | [koreacademy.md](./koreacademy.md) | [pdf/koreacademy.pdf](./pdf/koreacademy.pdf) |
+| 23 | KoreChain-DLT Certification | Distributed ledger certification pathway & Sovereign Validator Charter | [korechain-certification.md](./korechain-certification.md) | [pdf/korechain-certification.pdf](./pdf/korechain-certification.pdf) |
 
 ## Rebuilding the PDFs
 
