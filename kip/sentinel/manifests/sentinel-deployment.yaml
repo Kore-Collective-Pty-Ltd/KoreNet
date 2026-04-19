@@ -6,40 +6,47 @@ metadata:
   labels:
     kip.module: sentinel
     kip.managed: "true"
+    app: sentinel
 spec:
   replicas: 1
   selector:
     matchLabels:
+      app: sentinel
       kip.module: sentinel
   template:
     metadata:
       labels:
+        app: sentinel
         kip.module: sentinel
         kip.managed: "true"
     spec:
       containers:
       - name: sentinel-api
-        image: argoproj/argocd:7.7.7
+        image: korenetsacr.azurecr.io/korenet/sentinel:7.7.7
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8080
           name: http
+          protocol: TCP
+        - containerPort: 50051
+          name: grpc
+          protocol: TCP
         env:
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080"
+        - name: DOTNET_ENVIRONMENT
+          value: "Production"
+        - name: Grpc__Port
+          value: "50051"
         - name: MODULE_NAME
           value: "sentinel"
-        - name: ARGOCD_SERVER_INSECURE
-          value: "true"
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "100m"
+            memory: "128Mi"
+            cpu: "50m"
           limits:
             memory: "512Mi"
             cpu: "500m"
-        command:
-        - argocd-server
-        - --insecure
-        - --staticassets
-        - /shared/app
 ---
 apiVersion: v1
 kind: Service
@@ -49,11 +56,18 @@ metadata:
   labels:
     kip.module: sentinel
     kip.managed: "true"
+    app: sentinel
 spec:
   selector:
+    app: sentinel
     kip.module: sentinel
   ports:
   - port: 8080
     targetPort: 8080
     name: http
+    protocol: TCP
+  - port: 50051
+    targetPort: 50051
+    name: grpc
+    protocol: TCP
   type: ClusterIP
