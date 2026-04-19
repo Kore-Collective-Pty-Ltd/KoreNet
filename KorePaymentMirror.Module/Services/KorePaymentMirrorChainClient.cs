@@ -89,6 +89,21 @@ public class KorePaymentMirrorChainClient : IKorePaymentMirrorChainClient
         }
     }
 
+    /// <summary>
+    /// Submits a mutating call to the KoreChain gateway and returns the on-chain tx
+    /// hash. Falls back to a deterministic placeholder hash only when <see cref="KorePaymentMirrorOptions.ChainMode"/>
+    /// is "off" (dry-run / CI) OR when the gateway is unreachable.
+    ///
+    /// WARNING — divergence risk (tracked as v2 follow-up):
+    /// In production (<c>ChainMode=on</c>) a fallback tx hash means the local repository
+    /// will record the tranche mutation even though the on-chain write may have failed.
+    /// v2 will replace this with: (a) hard-fail 503 when <c>ChainMode=on</c> and the
+    /// gateway is unreachable, and (b) a <c>TrancheReconciler</c> that re-submits any
+    /// tranche whose <c>TxHash</c> is still a fallback placeholder after a grace period,
+    /// and marks the tranche <c>Paused</c> with reason <c>chain-divergence</c> if it
+    /// fails repeatedly. Do NOT treat this fallback path as production-grade in
+    /// <c>ChainMode=on</c> — see PR #4426 discussion.
+    /// </summary>
     private async Task<string> CallAsync(string method, object payload, CancellationToken ct)
     {
         var url = $"{_koreChainEndpoint}/contracts/korepaymentmirror/call/{method}";
@@ -114,7 +129,8 @@ public class KorePaymentMirrorChainClient : IKorePaymentMirrorChainClient
     /// <summary>
     /// Deterministic placeholder tx-hash used only when the chain gateway is unavailable,
     /// to allow the orchestrator's off-chain ledger to continue and reconcile when the
-    /// gateway returns. Real tx hashes overwrite this on reconciliation.
+    /// gateway returns. Real tx hashes overwrite this on reconciliation. See the
+    /// divergence-risk note on <see cref="CallAsync"/>.
     /// </summary>
     private static string DeriveTxHashFallback(string method, object payload)
     {
