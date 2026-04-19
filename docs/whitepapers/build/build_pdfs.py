@@ -188,6 +188,21 @@ async def render_one(browser, slug: str) -> Path:
     infographic_path.write_text(svg, encoding="utf-8")
 
     body_text = strip_abstract(md_text)
+    # Resolve relative image paths (e.g. assets/heroes/<slug>.png embedded in
+    # the markdown) to absolute file:// URIs so Playwright can load them from
+    # the staging HTML location.
+    import re as _re
+
+    def _resolve_img(m: "_re.Match[str]") -> str:
+        alt, path = m.group(1), m.group(2).strip()
+        if path.startswith(("http://", "https://", "file://", "data:")):
+            return m.group(0)
+        abs_path = (ROOT / path).resolve()
+        if abs_path.exists():
+            return f"![{alt}]({abs_path.as_uri()})"
+        return m.group(0)
+
+    body_text = _re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _resolve_img, body_text)
     body_markdown_html = markdown_to_html(body_text)
 
     staging = ROOT / "build" / "_staging"
