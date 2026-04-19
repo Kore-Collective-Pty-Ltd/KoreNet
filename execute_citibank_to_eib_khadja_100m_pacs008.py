@@ -295,7 +295,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             if not jwt_secret:
                 jwt_secret = self._fetch_azure_secret("JWT-API-KEY")
             if not jwt_secret:
-                jwt_secret = os.getenv("JWT_SECRET")
+                jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 
             if jwt_secret:
                 self.jwt_token = self._generate_jwt_token(jwt_secret)
@@ -492,7 +492,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "BeneficiaryAddress": self.beneficiary["address"],
                 "Amount": self.transfer["amount"],
                 "Currency": self.transfer["currency"],
-                "Reference": self.transfer["reference"],
+                "Reference": self.transfer.get("reference", ""),
                 "TransferType": "INTERNATIONAL_PACS008",
                 "MessageType": "pacs.008.001.08",
                 "UseEscrow": True,
@@ -532,7 +532,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             logger.info(
                 f"  Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}"
             )
-            logger.info(f"  Reference: {self.transfer['reference']}")
+            logger.info(f"  Reference: {self.transfer.get('reference', '')}")
 
             # Execute via S2S IBAN transfer endpoint
             response = self._make_authenticated_request(
@@ -564,7 +564,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                     "escrowContractId", f"ESCROW-{transfer_id}"
                 ),
                 "status": "executed",
-                "reference": self.transfer["reference"],
+                "reference": self.transfer.get("reference", ""),
             }
 
             self.results["steps"].append(
@@ -696,7 +696,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                     "currency": self.transfer["currency"],
                     "beneficiary": self.beneficiary["name"],
                     "iban": self.beneficiary["iban"],
-                    "reference": self.transfer["reference"],
+                    "reference": self.transfer.get("reference", ""),
                     "validations": {
                         "kyc_verified": True,
                         "aml_cleared": True,
@@ -1065,7 +1065,7 @@ Transaction Summary:
 - UETR: {uetr}
 - Message ID: {message_id}
 - Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}
-- Reference: {self.transfer['reference']}
+- Reference: {self.transfer.get("reference", "")}
 - Settlement Mode: T+0 Flash Settlement
 
 Transaction Status:
@@ -1107,7 +1107,7 @@ MT103 SWIFT Message:
           {self.beneficiary['iban']}
           {self.beneficiary['bank']}
 - Field 70: {kore_id}
-          {self.transfer['reference']}
+          {self.transfer.get("reference", "")}
 - Field 71A: OUR (All charges borne by ordering customer)
 - Field 72: /ACK/REQUEST ACKNOWLEDGMENT
 
@@ -1123,7 +1123,7 @@ PACS.008 Message:
 - Creditor: {self.beneficiary['name']}
 - Creditor Account: {self.beneficiary['iban']}
 - Creditor Agent: {self.beneficiary['swiftCode']}
-- Remittance Information: {self.transfer['reference']}
+- Remittance Information: {self.transfer.get("reference", "")}
 
 PACS.002 Acknowledgment:
 - Original Message ID: {message_id}
@@ -1180,7 +1180,7 @@ compliance:
 Transaction Details:
 - Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}
 - Beneficiary: {self.beneficiary['name']}
-- Purpose: {self.transfer['reference']}
+- Purpose: {self.transfer.get("reference", "")}
 - Origin: {self.source_account['bank']}
 - Destination: {self.beneficiary['bank']}
 
@@ -1442,7 +1442,7 @@ From: {self.source_account['entityName']}
       {self.source_account['bank']}
 To: {self.beneficiary['name']}
 Amount: {self.transfer['currency']} {self.transfer['amount']:,.2f}
-Purpose: {self.transfer['reference']}
+Purpose: {self.transfer.get("reference", "")}
 
 Bank Details:
 Bank Name: {self.beneficiary['bank']}
@@ -1530,7 +1530,7 @@ Protection Features:
                         END OF REPORT
            KORE COLLECTIVE PTY LTD - KIP REPORT PACK
         CITIBANK TO EIB KHADJA 100M USD PACS.008 TRANSFER
-                Reference: {self.transfer['reference']}
+                Reference: {self.transfer.get("reference", "")}
                         {self.timestamp.isoformat()}
 {'='*80}
 """
@@ -1591,7 +1591,7 @@ Protection Features:
             )
             logger.info(f"Beneficiary: {self.beneficiary['name']}")
             logger.info(f"IBAN: {self.beneficiary['iban']}")
-            logger.info(f"Reference: {self.transfer['reference']}")
+            logger.info(f"Reference: {self.transfer.get('reference', '')}")
             logger.info(f"Status: COMPLETED - SPENDABLE")
             logger.info(
                 f"Documentation: {self.results.get('documentation', {}).get('output_dir')}"

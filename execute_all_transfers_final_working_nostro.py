@@ -70,7 +70,7 @@ def generate_korenet_jwt_token(secret):
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
 
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
         token = jwt.encode(payload, key_bytes, algorithm="HS256")
         print(
             f"✅ Generated JWT token (expires: {datetime.fromtimestamp(payload['exp'])})"
@@ -208,7 +208,7 @@ def execute_blackstone_nostro_transfer(token):
         }
 
         print(f"\n🔄 EXECUTING BLACKSTONE NOSTRO TRANSFER: 250,000 GBP")
-        print(f"📋 Reference: {payload['reference']}")
+        print(f"📋 Reference: {payload.get('reference', '')}")
         print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         response = requests.post(

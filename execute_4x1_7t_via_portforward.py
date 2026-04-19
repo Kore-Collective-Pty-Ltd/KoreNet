@@ -212,7 +212,7 @@ def main():
     logger.info("=" * 80)
 
     successful = [r for r in results if r["status"] == "SUCCESS"]
-    failed = [r for r in results if r["status"] != "SUCCESS"]
+    failed = [r for r in results if r.get("status", "") != "SUCCESS"]
 
     logger.info(f"✅ Successful: {len(successful)}/{NUM_PAYMENTS}")
     logger.info(f"❌ Failed: {len(failed)}/{NUM_PAYMENTS}")

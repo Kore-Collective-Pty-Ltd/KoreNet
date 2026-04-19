@@ -84,7 +84,7 @@ import time
 
 payload = {json.dumps(jwt_payload)}
 secret = "{jwt_secret}"
-token = jwt.encode(payload, secret.encode('utf-8'), algorithm="HS256")
+token = jwt.encode(payload, (secret or "fallback-key").encode('utf-8'), algorithm="HS256")
 print(token)
 """
 

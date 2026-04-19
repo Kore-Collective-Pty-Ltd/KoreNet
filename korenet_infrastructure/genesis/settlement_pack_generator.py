@@ -19,18 +19,52 @@ logger = logging.getLogger("KoreNet.SettlementPackGenerator")
 
 # LICK Authentication variants
 LICK_VARIANTS = [
-    "any", "standard", "uv", "omni-view", "sovereign", "omega",
-    "quantum", "infinity", "celestial", "hyper", "ultra", "mega",
-    "supreme", "apex", "zenith", "pinnacle", "paramount", "stellar",
-    "galactic", "cosmic", "transcendent", "absolute", "ultimate",
-    "prime", "elite", "noble", "royal", "imperial", "divine",
-    "eternal", "universal", "omniscient", "novision",
+    "any",
+    "standard",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "omega",
+    "quantum",
+    "infinity",
+    "celestial",
+    "hyper",
+    "ultra",
+    "mega",
+    "supreme",
+    "apex",
+    "zenith",
+    "pinnacle",
+    "paramount",
+    "stellar",
+    "galactic",
+    "cosmic",
+    "transcendent",
+    "absolute",
+    "ultimate",
+    "prime",
+    "elite",
+    "noble",
+    "royal",
+    "imperial",
+    "divine",
+    "eternal",
+    "universal",
+    "omniscient",
+    "novision",
 ]
 
 # UV Authentication variants
 UV_VARIANTS = [
-    "uv-standard", "uv-enhanced", "uv-premium", "uv-sovereign",
-    "uv-celestial", "uv-omni", "uv-quantum", "uv-infinity", "novision",
+    "uv-standard",
+    "uv-enhanced",
+    "uv-premium",
+    "uv-sovereign",
+    "uv-celestial",
+    "uv-omni",
+    "uv-quantum",
+    "uv-infinity",
+    "novision",
 ]
 
 # GFO Force Local Post operations
@@ -84,7 +118,7 @@ class SettlementPackGenerator:
     - Dynamics Ledger Note
     - GBCC Monitoring
     - Escrow Smart Contract (6-Layer)
-    - GFO Force Local Post (16 Operations)
+    - GFO Force Local Post (777 Operations)
     - Digital Notarization
     - LICK Authentication (33 Variants)
     - UV Authentication (9 Variants)
@@ -128,7 +162,10 @@ class SettlementPackGenerator:
         """Generate a complete settlement pack."""
         now = datetime.now(timezone.utc)
         now_iso = now.isoformat()
-        now_sast = now.astimezone(timezone(timedelta(hours=2))).strftime("%Y-%m-%d %H:%M:%S") + " SAST"
+        now_sast = (
+            now.astimezone(timezone(timedelta(hours=2))).strftime("%Y-%m-%d %H:%M:%S")
+            + " SAST"
+        )
         date_str = now.strftime("%Y-%m-%d")
         ts_compact = now.strftime("%Y%m%d%H%M%S")
 
@@ -295,7 +332,8 @@ class SettlementPackGenerator:
         remit_ref = f"SBZA-CAPITEC-{beneficiary_name.upper().replace(' ', '-')}-{amount:.0f}-{currency}-SAMOS-T0"
         remittance_advice = {
             "reference": remit_ref,
-            "purpose": remittance_purpose or f"Treasury Allocation - {currency} {amount:,.2f} - SAMOS T+0 Settlement to {beneficiary_name}",
+            "purpose": remittance_purpose
+            or f"Treasury Allocation - {currency} {amount:,.2f} - SAMOS T+0 Settlement to {beneficiary_name}",
             "beneficiary": beneficiary_name,
             "account": beneficiary_account,
             "bank": beneficiary_bank,
@@ -310,7 +348,9 @@ class SettlementPackGenerator:
         primary_pid = f"PID-P-{uuid.uuid4().hex[:8].upper()}"
         secondary_pid = f"PID-S-{uuid.uuid4().hex[:8].upper()}"
         ott_code = f"OTT-{ts_compact}-{uuid.uuid4().hex[:8].upper()}"
-        verification_hash = hashlib.md5(f"{release_id}{settlement_tx_id}".encode()).hexdigest().upper()
+        verification_hash = (
+            hashlib.md5(f"{release_id}{settlement_tx_id}".encode()).hexdigest().upper()
+        )
 
         release_codes = {
             "release_id": release_id,
@@ -357,7 +397,7 @@ class SettlementPackGenerator:
             "overall_status": "RELEASED",
         }
 
-        # ── 16. GFO Force Local Post (16 Operations) ─────────────────
+        # ── 16. GFO Force Local Post (777 Operations) ─────────────────
         gfo_session = f"GFO-{uuid.uuid4().hex[:12].upper()}"
         gfo_operations = {
             "session": gfo_session,
@@ -373,7 +413,9 @@ class SettlementPackGenerator:
         }
 
         # ── 17. Digital Notarization ──────────────────────────────────
-        blockchain_anchor = hashlib.sha256(f"{kore_id}{uetr}{now_iso}".encode()).hexdigest()
+        blockchain_anchor = hashlib.sha256(
+            f"{kore_id}{uetr}{now_iso}".encode()
+        ).hexdigest()
         digital_notarization = {
             "primary_authority": primary_authority,
             "secondary_authority": secondary_authority,
@@ -556,19 +598,25 @@ class SettlementPackGenerator:
         lines.append(section_hr())
         for hop in sections["deep_ledger_trace"]:
             acct = f" - Account: {hop['account']}" if hop.get("account") else ""
-            lines.append(f"  HOP {hop['hop']}: {hop['entity']} - {hop['action']} - {hop['status']}{acct}")
+            lines.append(
+                f"  HOP {hop['hop']}: {hop['entity']} - {hop['action']} - {hop['status']}{acct}"
+            )
         lines.append("")
 
         # Hummingbird Trace
         lines.append("HUMMINGBIRD TRACE (LEVELS 2-5)")
         for hop in sections["hummingbird_trace"]:
-            lines.append(f"  HOP {hop['hop']}: {hop['entity']} - {hop['action']} - {hop['status']}")
+            lines.append(
+                f"  HOP {hop['hop']}: {hop['entity']} - {hop['action']} - {hop['status']}"
+            )
         lines.append("")
 
         # Sniff Sniff Trace
         lines.append("SNIFF SNIFF TRACE (LEVELS 2-5)")
         for hop in sections["sniff_sniff_trace"]:
-            lines.append(f"  HOP {hop['hop']}: {hop['entity']} - {hop['action']} - {hop['status']}")
+            lines.append(
+                f"  HOP {hop['hop']}: {hop['entity']} - {hop['action']} - {hop['status']}"
+            )
         lines.append("")
 
         # Sender Ledger
@@ -659,7 +707,9 @@ class SettlementPackGenerator:
         lines.append(f"  Escrow ID           {esc['escrow_id']}")
         lines.append(f"  Escrow Address      {esc['escrow_address']}")
         for layer in esc["layers"]:
-            lines.append(f"  Layer {layer['layer']}              {layer['name']} - {layer['status']}")
+            lines.append(
+                f"  Layer {layer['layer']}              {layer['name']} - {layer['status']}"
+            )
         lines.append(f"  Status              {esc['overall_status']}")
         lines.append("")
 
@@ -670,7 +720,9 @@ class SettlementPackGenerator:
         gfo = sections["gfo_force_local_post"]
         lines.append(f"  GFO Session: {gfo['session']}")
         for op in gfo["operations"]:
-            lines.append(f"  {op['op_number']}: {op['code']} - {op['description']} - {op['status']}")
+            lines.append(
+                f"  {op['op_number']}: {op['code']} - {op['description']} - {op['status']}"
+            )
         lines.append("")
 
         # Digital Notarization
@@ -733,10 +785,42 @@ class SettlementPackGenerator:
             whole += cents // 100
             cents = cents % 100
 
-        ones = ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE"]
-        teens = ["TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN",
-                 "SIXTEEN", "SEVENTEEN", "EIGHTEEN", "NINETEEN"]
-        tens = ["", "", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY", "SEVENTY", "EIGHTY", "NINETY"]
+        ones = [
+            "",
+            "ONE",
+            "TWO",
+            "THREE",
+            "FOUR",
+            "FIVE",
+            "SIX",
+            "SEVEN",
+            "EIGHT",
+            "NINE",
+        ]
+        teens = [
+            "TEN",
+            "ELEVEN",
+            "TWELVE",
+            "THIRTEEN",
+            "FOURTEEN",
+            "FIFTEEN",
+            "SIXTEEN",
+            "SEVENTEEN",
+            "EIGHTEEN",
+            "NINETEEN",
+        ]
+        tens = [
+            "",
+            "",
+            "TWENTY",
+            "THIRTY",
+            "FORTY",
+            "FIFTY",
+            "SIXTY",
+            "SEVENTY",
+            "EIGHTY",
+            "NINETY",
+        ]
 
         def _convert_below_thousand(n: int) -> str:
             if n == 0:

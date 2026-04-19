@@ -1259,7 +1259,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1460,7 +1470,7 @@ def generate_comprehensive_pdf(ncd_data: Dict, all_results: Dict) -> str:
 
     pdf.add_row("ISIN:", isin_reg["isin"])
     pdf.add_row("Registration ID:", isin_reg["registration_id"])
-    pdf.add_row("Status:", isin_reg["status"])
+    pdf.add_row("Status:", isin_reg.get("status", "unknown"))
     pdf.add_row("Registry:", isin_reg["registry"])
     pdf.add_row("Registration Timestamp:", isin_reg["registration_timestamp"])
 
@@ -1485,7 +1495,7 @@ def generate_comprehensive_pdf(ncd_data: Dict, all_results: Dict) -> str:
     for tier in lick["tiers"]:
         pdf.add_row(
             f"Tier {tier['level']} - {tier['tier']}:",
-            f"{tier['status']} | Sig: {tier['signature'][:40]}...",
+            f"{tier.get('status', 'unknown')} | Sig: {tier['signature'][:40]}...",
         )
 
     # ==================== SECTION G: LEDGER SYNC ====================
@@ -1508,7 +1518,7 @@ def generate_comprehensive_pdf(ncd_data: Dict, all_results: Dict) -> str:
     for ledger in sync["ledgers"]:
         pdf.add_row(
             ledger["name"] + ":",
-            f"{ledger['status']} | Block: {ledger['blockHeight']} | Hash: {ledger['transactionHash'][:32]}...",
+            f"{ledger.get('status', 'unknown')} | Block: {ledger['blockHeight']} | Hash: {ledger['transactionHash'][:32]}...",
         )
 
     # ==================== SECTION H: DEEP LEDGER TRACE ====================
@@ -1657,14 +1667,16 @@ def generate_comprehensive_pdf(ncd_data: Dict, all_results: Dict) -> str:
 
     pdf.add_row("Release ID:", release["releaseId"])
     pdf.add_row("Timestamp:", release["timestamp"])
-    pdf.add_row("Status:", release["status"])
+    pdf.add_row("Status:", release.get("status", "unknown"))
     pdf.ln(3)
 
     pdf.set_font("Helvetica", "B", 10)
     pdf.cell(0, 6, "Workflow Phases", 0, 1)
     pdf.set_font("Helvetica", "", 9)
     for phase in release["phases"]:
-        pdf.add_row(f"Phase {phase['phase']} - {phase['name']}:", phase["status"])
+        pdf.add_row(
+            f"Phase {phase['phase']} - {phase['name']}:", phase.get("status", "unknown")
+        )
     pdf.ln(3)
 
     pdf.set_font("Helvetica", "B", 10)
@@ -1691,13 +1703,13 @@ def generate_comprehensive_pdf(ncd_data: Dict, all_results: Dict) -> str:
 
     pdf.add_row("KIP Resync ID:", kip["kipResyncId"])
     pdf.add_row("Timestamp:", kip["timestamp"])
-    pdf.add_row("Status:", kip["status"])
+    pdf.add_row("Status:", kip.get("status", "unknown"))
     pdf.ln(3)
 
     pdf.set_font("Helvetica", "B", 10)
     pdf.cell(0, 6, "Detection Phase", 0, 1)
     pdf.set_font("Helvetica", "", 9)
-    pdf.add_row("Status:", kip["phases"]["detection"]["status"])
+    pdf.add_row("Status:", kip["phases"]["detection"].get("status", "unknown"))
     pdf.add_row(
         "Artifacts Found:", ", ".join(kip["phases"]["detection"]["artifactsFound"])
     )
@@ -1706,14 +1718,14 @@ def generate_comprehensive_pdf(ncd_data: Dict, all_results: Dict) -> str:
     pdf.set_font("Helvetica", "B", 10)
     pdf.cell(0, 6, "Rebuild Phase", 0, 1)
     pdf.set_font("Helvetica", "", 9)
-    pdf.add_row("Status:", kip["phases"]["rebuild"]["status"])
+    pdf.add_row("Status:", kip["phases"]["rebuild"].get("status", "unknown"))
     pdf.add_row("Stages Rebuilt:", ", ".join(kip["phases"]["rebuild"]["stagesRebuilt"]))
     pdf.ln(3)
 
     pdf.set_font("Helvetica", "B", 10)
     pdf.cell(0, 6, "Reconcile Phase", 0, 1)
     pdf.set_font("Helvetica", "", 9)
-    pdf.add_row("Status:", kip["phases"]["reconcile"]["status"])
+    pdf.add_row("Status:", kip["phases"]["reconcile"].get("status", "unknown"))
     pdf.add_row("GL Reconciled:", str(kip["phases"]["reconcile"]["glReconciled"]))
     pdf.add_row(
         "Messages Reconciled:", str(kip["phases"]["reconcile"]["messagesReconciled"])
@@ -1837,7 +1849,7 @@ def main():
 
     print(f"   ISIN: {isin}")
     print(f"   Registration ID: {isin_registration['registration_id']}")
-    print(f"   Status: {isin_registration['status']}")
+    print(f"   Status: {isin_registration.get('status', 'unknown')}")
 
     # Print UIPs - visible, open, searchable
     uips = {
@@ -1909,13 +1921,13 @@ def main():
     print("\n[9/10] Executing release workflow...")
     release_workflow = execute_release_workflow(ncd_data)
     print(f"   Release ID: {release_workflow['releaseId']}")
-    print(f"   Status: {release_workflow['status']}")
+    print(f"   Status: {release_workflow.get('status', 'unknown')}")
 
     # Execute KIP resync
     print("\n[10/10] Executing KIP resync...")
     kip_resync = execute_kip_resync(ncd_data)
     print(f"   KIP Resync ID: {kip_resync['kipResyncId']}")
-    print(f"   Status: {kip_resync['status']}")
+    print(f"   Status: {kip_resync.get('status', 'unknown')}")
 
     # Compile all results
     all_results = {
@@ -1972,8 +1984,8 @@ def main():
     print(f"Clearstream:      REGISTERED")
     print(f"LICK Auth:        ALL 12 TIERS EXECUTED")
     print(f"Ledger Sync:      {ledger_sync['syncedLedgers']} LEDGERS SYNCED")
-    print(f"Release:          {release_workflow['status']}")
-    print(f"KIP Resync:       {kip_resync['status']}")
+    print(f"Release:          {release_workflow.get('status', 'unknown')}")
+    print(f"KIP Resync:       {kip_resync.get('status', 'unknown')}")
     print(f"UIPs:             VISIBLE | OPEN | SEARCHABLE")
     print(f"\nJSON Output:      {json_filename}")
     if pdf_filename:

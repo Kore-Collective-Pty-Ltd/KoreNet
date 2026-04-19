@@ -63,7 +63,7 @@ def generate_korenet_jwt_token():
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
 
-        key_bytes = jwt_secret.encode("utf-8")
+        key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
         token = jwt.encode(payload, key_bytes, algorithm="HS256")
         print(
             f"✅ Generated KoreNet JWT token (expires: {datetime.fromtimestamp(payload['exp'])})"

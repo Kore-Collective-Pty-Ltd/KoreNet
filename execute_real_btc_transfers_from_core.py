@@ -71,7 +71,7 @@ def check_node_status():
 
     result = exec_bitcoin_cli(["getblockchaininfo"])
     if not result["success"]:
-        print(f"❌ Failed to connect: {result['error']}")
+        print(f"❌ Failed to connect: {result.get('error', '')}")
         return None
 
     try:
@@ -138,10 +138,10 @@ def send_bitcoin(address, amount, comment, comment_to):
             "amount": amount,
         }
     else:
-        print(f"❌ Transaction failed: {result['error']}")
+        print(f"❌ Transaction failed: {result.get('error', '')}")
         return {
             "success": False,
-            "error": result["error"],
+            "error": result.get("error", ""),
             "address": address,
             "amount": amount,
         }
@@ -179,7 +179,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

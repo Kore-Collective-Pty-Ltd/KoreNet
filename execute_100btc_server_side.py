@@ -114,7 +114,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -144,12 +154,12 @@ def main():
 
     log_section("EXECUTION SUMMARY")
 
-    successful = sum(1 for r in results if r["result"].get("success"))
+    successful = sum(1 for r in results if r.get("result", "").get("success"))
     total_btc = 0
 
     for r in results:
         vault = r["vault"]
-        result = r["result"]
+        result = r.get("result", "")
         if result.get("success"):
             print(f"✅ {vault}: SUCCESS")
             print(f"   TX ID: {result.get('txid')}")

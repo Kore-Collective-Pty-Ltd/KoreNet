@@ -41,6 +41,8 @@ spec:
             {{- .valueFrom | toYaml | nindent 12 }}
           {{- else }}
           value: {{ .value | default "" | quote }}
+          {{- end }}
+        {{- end }}
         - name: MicrosoftGraph__TenantId
           valueFrom:
             secretKeyRef:
@@ -56,8 +58,6 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-client-secret
-          {{- end }}
-        {{- end }}
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

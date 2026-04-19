@@ -42,7 +42,7 @@ def execute_transfer_via_database(transfer_data):
 
     exec_data = transfer_data.get("transferExecution", transfer_data)
     transfer_id = exec_data["transferId"]
-    uetr = exec_data["uetr"]
+    uetr = exec_data.get("uetr", "")
     amount = exec_data["amount"]
     currency = exec_data["currency"]
     beneficiary = exec_data["beneficiary"]
@@ -247,7 +247,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

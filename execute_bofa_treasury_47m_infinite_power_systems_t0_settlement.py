@@ -160,7 +160,9 @@ def generate_omad() -> str:
 def generate_lick_signature(variant: str, payload: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     secret = f"LICK-{variant}-{TIMESTAMP.strftime('%Y%m%d')}"
-    signature = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        (secret or "fallback-key").encode(), payload.encode(), hashlib.sha256
+    ).hexdigest()
     return signature
 
 

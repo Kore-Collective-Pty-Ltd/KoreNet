@@ -270,7 +270,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
             "case_type": "TREASURY_RELEASE_TO_BENEFICIARY_LEDGER",
             "payment_id": payment["id"],
             "kore_id": payment["kore_id"],
-            "uetr": payment["uetr"],
+            "uetr": payment.get("uetr", ""),
             "amount": payment["amount"],
             "currency": payment["currency"],
             "beneficiary_name": payment["beneficiary_name"],
@@ -314,14 +314,14 @@ class DynamicsMuziMavasoReleaseOrchestrator:
 {{2:O9101200{self.timestamp.strftime('%y%m%d')}{payment['source_swift']}XXXX00000000001200{self.timestamp.strftime('%y%m%d')}N}}
 {{4:
 :20:{payment['trn']}
-:21:{payment['uetr'][:16]}
+:21:{payment.get("uetr", "")[:16]}
 :25:{payment['account_number']}
 :13D:{self.timestamp.strftime('%y%m%d')}1200+0200
 :60F:C{self.timestamp.strftime('%y%m%d')}{payment['currency']}0,00
 :61:{self.timestamp.strftime('%y%m%d')}1200C{payment['currency']}{payment['amount']:,.2f}NTRF{payment['trn'][:16]}
 :86:CREDIT FROM {payment['source_bank']}
 /KORE-ID/{payment['kore_id']}
-/UETR/{payment['uetr']}
+/UETR/{payment.get("uetr", "")}
 :62F:C{self.timestamp.strftime('%y%m%d')}{payment['currency']}{payment['amount']:,.2f}
 -}}"""
 
@@ -330,7 +330,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
             "message_type": "MT910",
             "payment_id": payment["id"],
             "kore_id": payment["kore_id"],
-            "uetr": payment["uetr"],
+            "uetr": payment.get("uetr", ""),
             "trn": payment["trn"],
             "beneficiary_name": payment["beneficiary_name"],
             "beneficiary_account": payment["account_number"],
@@ -417,7 +417,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
         )
         print(f"  Source: {payment['source_bank']} ({payment['source_swift']})")
         print(f"  KoreID: {payment['kore_id']}")
-        print(f"  UETR: {payment['uetr']}")
+        print(f"  UETR: {payment.get('uetr', '')}")
         print(f"  TRN: {payment['trn']}")
 
         result = {
@@ -438,7 +438,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
         dynamics_case = self.create_dynamics_case(payment)
         result["dynamics_case"] = dynamics_case
         print(f"        Case ID: {dynamics_case['case_id']}")
-        print(f"        Status: {dynamics_case['status']}")
+        print(f"        Status: {dynamics_case.get('status', 'unknown')}")
 
         # 2. Release to Beneficiary Ledger
         print(f"\n  [2/7] Releasing to Beneficiary Ledger...")
@@ -453,7 +453,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
         mt910 = self.force_post_mt910(payment)
         result["mt910_confirmation"] = mt910
         print(f"        MT910 ID: {mt910['mt910_id']}")
-        print(f"        Status: {mt910['status']}")
+        print(f"        Status: {mt910.get('status', 'unknown')}")
 
         # 4. Lift Invisibility Blanket
         print(f"\n  [4/7] Lifting Invisibility Blanket...")
@@ -468,14 +468,14 @@ class DynamicsMuziMavasoReleaseOrchestrator:
         lick_sigs = self.generate_all_lick_signatures(payment)
         result["lick_authentications"] = lick_sigs
         for sig in lick_sigs:
-            print(f"        {sig['variant']}: {sig['status']}")
+            print(f"        {sig['variant']}: {sig.get('status', 'unknown')}")
 
         # 6. All UV Modes
         print(f"\n  [6/7] Executing All UV Modes ({len(UVVariant)} modes)...")
         uv_acks = self.generate_all_uv_acknowledgments(payment)
         result["uv_acknowledgments"] = uv_acks
         for ack in uv_acks:
-            print(f"        {ack['variant']}: {ack['status']}")
+            print(f"        {ack['variant']}: {ack.get('status', 'unknown')}")
 
         # 7. Full GFO (16 operations)
         print(f"\n  [7/7] Executing Full GFO (16 Forced Operations)...")
@@ -483,7 +483,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
         result["gfo_operations"] = gfo_ops
         for op in gfo_ops:
             print(
-                f"        [{op['operation_number']:02d}/16] {op['operation']}: {op['status']}"
+                f"        [{op['operation_number']:02d}/16] {op['operation']}: {op.get('status', 'unknown')}"
             )
 
         # ULL Broadcast
@@ -491,7 +491,9 @@ class DynamicsMuziMavasoReleaseOrchestrator:
         ull_broadcasts = self.broadcast_to_ull(payment)
         result["ull_broadcasts"] = ull_broadcasts
         for broadcast in ull_broadcasts:
-            print(f"        {broadcast['target']}: {broadcast['status']}")
+            print(
+                f"        {broadcast['target']}: {broadcast.get('status', 'unknown')}"
+            )
 
         result["final_status"] = "ACSC"
         print(f"\n  [FINAL STATUS] ACSC (Accepted Settlement Completed)")
@@ -601,7 +603,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

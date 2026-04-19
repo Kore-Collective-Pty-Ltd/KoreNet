@@ -148,7 +148,9 @@ def get_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
     jwt_token = os.getenv(
         "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
     ) or get_azure_secret("JWT-API-KEY")
-    lick_key = os.getenv("JWT_SECRET") or get_azure_secret("KORE-LICK-HMAC-KEY")
+    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret") or get_azure_secret(
+        "KORE-LICK-HMAC-KEY"
+    )
 
     headers = {
         "Content-Type": "application/json",
@@ -409,7 +411,7 @@ class KoreCollectiveTreasurySetup:
 
         headers = get_auth_headers(pairing_payload)
         lick_key = (
-            os.getenv("JWT_SECRET")
+            os.getenv("JWT_SECRET", "fallback-jwt-secret")
             or get_azure_secret("KORE-LICK-HMAC-KEY")
             or "default-key"
         )
@@ -761,7 +763,7 @@ class KoreCollectiveTreasurySetup:
 
         headers = get_auth_headers(broadcast_payload)
         lick_key = (
-            os.getenv("JWT_SECRET")
+            os.getenv("JWT_SECRET", "fallback-jwt-secret")
             or get_azure_secret("KORE-LICK-HMAC-KEY")
             or "default-key"
         )

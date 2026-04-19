@@ -356,7 +356,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1101,7 +1111,7 @@ def generate_drawdown_confirmation_pdf(
         ["Broadcast Status", "COMPLETED"],
     ]
     for entry in result["ull_broadcast"]["ledger_entries"]:
-        ull_data.append([entry["ledger"], entry["status"]])
+        ull_data.append([entry["ledger"], entry.get("status", "unknown")])
     story.append(make_table(ull_data))
     story.append(Spacer(1, 12))
 
@@ -1580,7 +1590,7 @@ def main():
         f"Settlement:        T+0 to Capitec Bank {TPM_BANK['account_number_display']}"
     )
     print(f"Force Local Post:  CONFIRMED")
-    print(f"Status:            {result['status']}")
+    print(f"Status:            {result.get('status', 'unknown')}")
     print(f"\nGENERATED DOCUMENTS:")
     print(f"  1. Drawdown Confirmation:  {confirmation_path}")
     print(f"  2. Bank Slip:              {bank_slip_path}")
