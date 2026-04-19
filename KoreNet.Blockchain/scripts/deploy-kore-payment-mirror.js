@@ -4,7 +4,10 @@
  * Environment variables:
  *   KORESTABLE_ADDRESS  - address of the already-deployed KoreStable contract
  *   ORCHESTRATOR_ADDR   - address of the off-chain orchestrator (LICK-signing service)
- *   DAILY_MINT_LIMIT    - daily mint limit to grant the mirror on KoreStable (in wei)
+ *   DAILY_MINT_LIMIT    - daily mint limit to grant the mirror on KoreStable,
+ *                         expressed in WHOLE TOKENS (not wei). Converted internally
+ *                         via ethers.parseEther. Default: 1_000_000_000 (1B tokens).
+ *                         Example: DAILY_MINT_LIMIT=50000000 means 50M KoreStable/day.
  *
  * Usage:
  *   npx hardhat run --network korechain scripts/deploy-kore-payment-mirror.js
@@ -15,7 +18,8 @@ const { ethers } = hre;
 async function main() {
   const koreStableAddr = process.env.KORESTABLE_ADDRESS;
   const orchestratorAddr = process.env.ORCHESTRATOR_ADDR;
-  const dailyLimit = process.env.DAILY_MINT_LIMIT || ethers.parseEther("100000000").toString();
+  const dailyLimitTokens = (process.env.DAILY_MINT_LIMIT ?? "").trim() || "1000000000";
+  const dailyLimit = ethers.parseEther(dailyLimitTokens).toString();
 
   if (!koreStableAddr) throw new Error("KORESTABLE_ADDRESS required");
   if (!orchestratorAddr) throw new Error("ORCHESTRATOR_ADDR required");
