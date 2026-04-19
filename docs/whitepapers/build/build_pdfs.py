@@ -21,6 +21,7 @@ Outputs:
 from __future__ import annotations
 
 import asyncio
+import html
 import sys
 from pathlib import Path
 
@@ -80,22 +81,20 @@ def _body_html(
         abstract
     ]
     abstract_html = "\n".join(
-        f'<p class="abstract-text">{p}</p>' for p in abstract_paragraphs
+        f'<p class="abstract-text">{html.escape(p)}</p>' for p in abstract_paragraphs
     )
-    watermark_uri = _asset_uri("watermark.png")
+    # Watermark is composited onto each body page by pypdf in _merge_watermark()
+    # below — Chrome ignores `background-image` inside an @page rule, so we don't
+    # set one here. The running header/footer are injected by Chrome's print API.
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"/>
-<title>{title}</title>
+<title>{html.escape(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>{CSS}</style>
 <style>
 @page {{
   size: A4;
   margin: 24mm 18mm 22mm 18mm;
-  background-image: url('{watermark_uri}');
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: 130mm auto;
 }}
 html, body {{ background: transparent; }}
 .body {{ page: auto; background: transparent; }}
@@ -106,8 +105,8 @@ html, body {{ background: transparent; }}
   <div class="content">
     <section class="abstract-hero">
       <div class="eyebrow">ABSTRACT · {meta["reference"]}</div>
-      <h1>{title}</h1>
-      <div class="tagline">{meta["tagline"]}</div>
+      <h1>{html.escape(title)}</h1>
+      <div class="tagline">{html.escape(meta["tagline"])}</div>
       {abstract_html}
     </section>
 
