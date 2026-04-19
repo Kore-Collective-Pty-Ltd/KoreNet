@@ -608,6 +608,11 @@ def build_header_footer(module_name: str, reference: str) -> tuple[str, str]:
     displayHeaderFooter print feature. These render on EVERY page including
     the cover, so we suppress them on page 1 via @page-index CSS + a
     display:none on .first-page class which Chrome injects."""
+    # Escape both fields so the running header stays well-formed even if a
+    # future module name or reference ever contains <, >, or &. Consistent
+    # with _cover_html() / _body_html() / build_html() escaping policy.
+    module_name_escaped = html.escape(module_name.upper())
+    reference_escaped = html.escape(reference)
     header = f"""
     <div style="font-family: 'Cinzel', 'EB Garamond', Georgia, serif; width:100%; padding: 0 18mm; margin:0;
                 font-size: 8pt; color:#061633; letter-spacing: 0.28em;
@@ -617,8 +622,8 @@ def build_header_footer(module_name: str, reference: str) -> tuple[str, str]:
         @page :first {{ /* no-op placeholder */ }}
       </style>
       <div style="display:flex; justify-content:space-between; align-items:center; height: 16mm; padding-top: 6mm;">
-        <span style="font-weight:700;">{module_name.upper()}</span>
-        <span style="letter-spacing: 0.32em; color:#8c6a1d;">{reference}</span>
+        <span style="font-weight:700;">{module_name_escaped}</span>
+        <span style="letter-spacing: 0.32em; color:#8c6a1d;">{reference_escaped}</span>
       </div>
     </div>
     """
