@@ -1,6 +1,7 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using KorePaymentMirror.Module.Config;
+using KorePaymentMirror.Module.Events;
 using KorePaymentMirror.Module.Models;
 using Microsoft.Extensions.Options;
 
@@ -27,6 +28,7 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
     private readonly ICitibankInfinityCreditClient _infinity;
     private readonly IMasterWalletReceiptClient _receipt;
     private readonly ITrancheRepository _repo;
+    private readonly IPaymentMirrorEventPublisher _events;
     private readonly KorePaymentMirrorOptions _options;
 
     public KorePaymentMirrorService(
@@ -42,6 +44,7 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
         ICitibankInfinityCreditClient infinity,
         IMasterWalletReceiptClient receipt,
         ITrancheRepository repo,
+        IPaymentMirrorEventPublisher events,
         IOptions<KorePaymentMirrorOptions> options)
     {
         _logger = logger;
@@ -56,13 +59,55 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
         _infinity = infinity;
         _receipt = receipt;
         _repo = repo;
+        _events = events;
         _options = options.Value;
     }
 
     public async Task<MirrorOperationResult> MintForPaymentAsync(MirrorMintRequest req, CancellationToken ct = default)
     {
-        _logger.LogInformation("PaymentMirror.MintForPayment uetr={Uetr} amount={Amount} dest={Dest}",
-            req.Uetr, req.Amount, req.DestinationBankAccount);
+        _logger.LogInformation("PaymentMirror.MintForPayment uetr={Uetr} amount={Amount} dest={Dest} rail={Rail} outcome={Outcome}",
+            req.Uetr, req.Amount, req.DestinationBankAccount, req.RailName, req.EgressOutcome);
+
+        // FAIL-CLOSED: only mint when the rail has positively dispatched the payment.
+        // Any other outcome (NACK, timeout, rejection, cancellation) means the bank has
+        // not accepted the payment; minting would create unbacked supply with no offsetting
+        // tombstone fiat.
+        if (req.EgressOutcome != EgressOutcome.Dispatched)
+        {
+            await _auditTrail.LogAsync("KorePaymentMirror.MintAborted.EgressFailed", new
+            {
+                uetr = req.Uetr,
+                rail = req.RailName,
+                outcome = req.EgressOutcome.ToString(),
+                customer = req.CustomerKoreId,
+                destinationBankAccount = req.DestinationBankAccount
+            });
+            _logger.LogWarning("PaymentMirror.MintAborted.EgressFailed uetr={Uetr} rail={Rail} outcome={Outcome}",
+                req.Uetr, req.RailName, req.EgressOutcome);
+            await _events.PublishAsync(new PaymentMirrorMintAbortedEvent(
+                req.Uetr, "EgressFailed", req.RailName, req.CustomerKoreId,
+                req.EgressOutcome.ToString(), DateTimeOffset.UtcNow), ct);
+            return new MirrorOperationResult(false, req.Uetr, "mint", null,
+                $"egress outcome {req.EgressOutcome} is not Dispatched; mint refused", DateTimeOffset.UtcNow);
+        }
+
+        // Per-rail mint toggle. v1.1 ships defaulting to false so each rail must be
+        // explicitly opted in via KorePaymentMirror:RailToggles:{RailName} = true.
+        if (!IsRailEnabled(req.RailName))
+        {
+            await _auditTrail.LogAsync("KorePaymentMirror.MintAborted.RailDisabled", new
+            {
+                uetr = req.Uetr,
+                rail = req.RailName,
+                customer = req.CustomerKoreId
+            });
+            _logger.LogInformation("PaymentMirror.MintSkipped.RailDisabled uetr={Uetr} rail={Rail}", req.Uetr, req.RailName);
+            await _events.PublishAsync(new PaymentMirrorMintAbortedEvent(
+                req.Uetr, "RailDisabled", req.RailName, req.CustomerKoreId,
+                null, DateTimeOffset.UtcNow), ct);
+            return new MirrorOperationResult(false, req.Uetr, "mint", null,
+                $"rail {req.RailName} is not enabled in KorePaymentMirror:RailToggles", DateTimeOffset.UtcNow);
+        }
 
         var existing = await _repo.GetAsync(req.Uetr, ct);
         if (existing is not null)
@@ -146,6 +191,12 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
             receiptNft = receiptTokenId
         });
 
+        await _events.PublishAsync(new PaymentMirrorMintedEvent(
+            req.Uetr, req.CustomerKoreId, resolution.OnChainRecipient,
+            req.Asset, req.Amount, req.Currency, req.RailName, req.RailRef,
+            txHashMint, receiptTokenId, resolution.VaultPaired,
+            DateTimeOffset.UtcNow), ct);
+
         return new MirrorOperationResult(true, req.Uetr, "mint", txHashMint, null, DateTimeOffset.UtcNow);
     }
 
@@ -169,6 +220,8 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
         }, ct);
 
         await _auditTrail.LogAsync("KorePaymentMirror.Settled", new { uetr = req.Uetr, settledAt = req.SettledAt, txHash });
+        await _events.PublishAsync(new PaymentMirrorSettledEvent(
+            req.Uetr, req.SettledAt, txHash, DateTimeOffset.UtcNow), ct);
         return new MirrorOperationResult(true, req.Uetr, "settle", txHash, null, DateTimeOffset.UtcNow);
     }
 
@@ -244,6 +297,10 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
             txHash
         });
 
+        await _events.PublishAsync(new PaymentMirrorRedeemedEvent(
+            req.Uetr, req.Amount, newOutstanding, req.DestinationBankAccount,
+            bridgeId, txHash, DateTimeOffset.UtcNow), ct);
+
         return new MirrorOperationResult(true, req.Uetr, "redeem", txHash, null, DateTimeOffset.UtcNow);
     }
 
@@ -296,6 +353,12 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
             txHash
         });
 
+        await _events.PublishAsync(new PaymentMirrorProceedsCapturedEvent(
+            req.Uetr, req.TokenAmount, sell.Venue, sell.VenuePoolAddress,
+            sell.ProceedsAsset, sell.UsdcAmount,
+            allocation?.BenjiAllocationRef, allocation?.StandardCharteredMirrorRef,
+            txHash, DateTimeOffset.UtcNow), ct);
+
         return new ProceedsCaptureResult(true, req.Uetr, req.TokenAmount, sell.UsdcAmount,
             sell.Venue, allocation?.BenjiAllocationRef, allocation?.StandardCharteredMirrorRef, null);
     }
@@ -312,6 +375,7 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
         var txHash = await _chain.CloseTrancheAsync(uetr, ct);
         await _repo.UpsertAsync(tranche with { Status = TrancheStatus.Closed }, ct);
         await _auditTrail.LogAsync("KorePaymentMirror.Closed", new { uetr, txHash, lickSignature });
+        await _events.PublishAsync(new PaymentMirrorClosedEvent(uetr, txHash, DateTimeOffset.UtcNow), ct);
 
         return new MirrorOperationResult(true, uetr, "close", txHash, null, DateTimeOffset.UtcNow);
     }
@@ -346,6 +410,7 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
         var txHash = await _chain.PauseTrancheAsync(uetr, reason, ct);
         await _repo.UpsertAsync(tranche with { Status = TrancheStatus.Paused }, ct);
         await _auditTrail.LogAsync("KorePaymentMirror.Paused", new { uetr, reason, txHash, lickSignature });
+        await _events.PublishAsync(new PaymentMirrorPausedEvent(uetr, reason, txHash, DateTimeOffset.UtcNow), ct);
 
         return new MirrorOperationResult(true, uetr, "pause", txHash, null, DateTimeOffset.UtcNow);
     }
@@ -364,5 +429,18 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
             "KORESTABLE" or "KRSTAB" => _options.KoreStableAddress,
             _ => _options.KoreStableAddress
         };
+    }
+
+    /// <summary>
+    /// Looks up the per-rail mint toggle. Falls back to <see cref="KorePaymentMirrorOptions.RailToggleDefault"/>
+    /// when the rail is not present in the toggle map. v1.1 default is opt-in (false)
+    /// so ops must explicitly enable each rail.
+    /// </summary>
+    private bool IsRailEnabled(string railName)
+    {
+        if (string.IsNullOrWhiteSpace(railName)) return _options.RailToggleDefault;
+        return _options.RailToggles.TryGetValue(railName, out var enabled)
+            ? enabled
+            : _options.RailToggleDefault;
     }
 }
