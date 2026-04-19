@@ -191,7 +191,7 @@ sum(outstanding) <= tombstoneFiat
 
 | Adapter | BIC examples | Rail toggle key |
 |---|---|---|
-| `SaRailEgressBridge` over `SamosRtgsRailAdapter` | `ABSAZAJJ`, `FIRNZAJJ`, `SBZAZAJJ`, `NEDSZAJJ`, `CABLZAJJ`, `IVESZAJJ`, `SARBZAJP` | `SAMOS_RTGS` |
+| `SaRailEgressBridge` over `SamosRtgsRailAdapter` | `ABSAZAJJ`, `FIRNZAJJ`, `SBZAZAJJ`, `NEDSZAJJ`, `CABLZAJJ`, `IVESZAJJ`, `SARBZAJP` | `SARB_RTGS` |
 | `SaRailEgressBridge` over `BankservAfricaEftRailAdapter` | All ZA banks | `BANKSERV_EFT` |
 | `SaRailEgressBridge` over `RtcRailAdapter` | All RTC participants | `RTC` |
 | `SaRailEgressBridge` over `PayShapRailAdapter` | PayShap participants | `PAYSHAP` |

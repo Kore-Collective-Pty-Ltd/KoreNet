@@ -82,6 +82,40 @@ public class PaymentMirrorEventPublisherTests
     }
 
     [Fact]
+    public async Task PublishAsync_WhenTopicAndAuditBothFail_StillDoesNotThrow_AndContinuesRemainingTopics()
+    {
+        // Regression: audit.LogAsync can throw (e.g. encryption service unavailable). Before the
+        // nested try/catch around the audit call, that throw escaped the outer catch, skipped
+        // remaining topics, and propagated to callers (MintForPaymentAsync etc.) AFTER on-chain
+        // state was already committed. PublishAsync must remain best-effort end-to-end.
+        _bus.Setup(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.RealtimeBroadcastTopic, It.IsAny<PaymentMirrorMintedEvent>()))
+            .ThrowsAsync(new InvalidOperationException("service bus offline"));
+        _bus.Setup(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsNotificationsTopic, It.IsAny<PaymentMirrorMintedEvent>()))
+            .ThrowsAsync(new InvalidOperationException("teams topic offline"));
+        _audit.Setup(a => a.LogAsync(It.IsAny<string>(), It.IsAny<object>()))
+            .ThrowsAsync(new InvalidOperationException("audit encryption service unavailable"));
+
+        var publisher = Build();
+        var evt = SampleMint();
+
+        var act = async () => await publisher.PublishAsync(evt);
+        await act.Should().NotThrowAsync(
+            "audit failures must never propagate — best-effort contract requires PublishAsync to swallow infra failures");
+
+        // All four topics must still be attempted even though both topic-2 and topic-3 throw and audit also throws.
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.CanonicalTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.RealtimeBroadcastTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsNotificationsTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.FleetEventsTopic, evt), Times.Once);
+    }
+
+    [Fact]
     public async Task PublishAsync_AcceptsEveryEventVariant()
     {
         var publisher = Build();
