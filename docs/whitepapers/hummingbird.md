@@ -149,7 +149,7 @@ Every transition on this flow is individually evidenced, with inputs signed by t
 
 ## 5. Public Interfaces & Data Contracts
 
-Hummingbird exposes the following canonical contracts. These are verbatim from the production codebase; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
+Hummingbird exposes the following representative contracts. These are illustrative of the production interfaces; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
 
 ### 5.1 Sniff-trace entry
 
@@ -158,9 +158,9 @@ Hummingbird exposes the following canonical contracts. These are verbatim from t
   "uetr": "4dd0a0a4-5c2b-4f88-bfee-fd09be1e5b93",
   "persona": "bw-maiden",
   "scoring": [
-    { "at_state": "INGRESS_ACCEPTED", "score": 0.08,
+    { "at_state": "SUBMITTED", "score": 0.08,
       "top_features": ["velocity_30s", "geo_home", "counterparty_history"] },
-    { "at_state": "LOCKED", "score": 0.09,
+    { "at_state": "BANK_ACCEPTED", "score": 0.09,
       "top_features": ["amount_band", "velocity_300s", "geo_home"] }
   ],
   "pep_match": false,
