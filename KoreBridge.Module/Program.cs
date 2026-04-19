@@ -67,14 +67,6 @@ var koreChainOptions = new KoreChainOptions
     TimeoutSeconds = 30
 };
 
-builder.Services.AddSingleton(koreChainOptions);
-builder.Services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>()
-    .ConfigureHttpClient(client =>
-    {
-        client.BaseAddress = new Uri(koreChainEndpoint);
-        client.Timeout = TimeSpan.FromSeconds(30);
-    });
-
 // Military-Grade Security (KoreBridge-specific; not supplied by AddCommonFabric).
 builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
 builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSystem>();
@@ -88,13 +80,27 @@ builder.Services.AddScoped<ICrossChainOrchestrationService, CrossChainOrchestrat
 // KoreNet:EventHub:Enabled=true it also inserts the EventHubMirroringMessageBus
 // decorator in front of IMessageBus so every IMessageBus.PublishAsync fans out
 // to Azure Event Hubs in addition to the authoritative Service Bus. The previous
-// KoreBridge bootstrap re-registered each of these as singletons before and a
-// hand-rolled singleton IMessageBus after, which (a) captured scoped deps from a
-// singleton (captive-dependency anti-pattern fixed on
-// PaymentMirrorEventPublisher in #4428 and KoreEventHubPublisher in #4430) and
-// (b) silently excluded KoreBridge from the control-plane Event Hub fan-out.
-// Dropping both overrides lets the canonical Common.Fabric wiring stand.
+// KoreBridge bootstrap re-registered the common services as singletons before and
+// a hand-rolled singleton IMessageBus after, which captured scoped deps from a
+// singleton (captive-dependency anti-pattern fixed on PaymentMirrorEventPublisher
+// in #4428 and KoreEventHubPublisher in #4430) and silently excluded KoreBridge
+// from the control-plane Event Hub fan-out. Dropping both overrides lets the
+// canonical Common.Fabric wiring stand.
 Common.Fabric.DependencyInjection.AddCommonFabric(builder.Services, builder.Configuration);
+
+// KoreChain client — KoreBridge-specific overrides. Must run AFTER AddCommonFabric
+// because Common.Fabric/DependencyInjection.cs:297-304 also registers KoreChainOptions
+// (with no Key-Vault-sourced ApiKey) and an unconfigured HttpClient<IKoreChainClient>
+// (no BaseAddress, no Timeout). Last-registration-wins; ordering these after ensures
+// KoreBridge's Key-Vault-resolved ApiKey, Transport=http, BaseAddress, and Timeout
+// on the typed HttpClient stand. Addresses Devin Review finding 3106398049 on #4431.
+builder.Services.AddSingleton(koreChainOptions);
+builder.Services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>()
+    .ConfigureHttpClient(client =>
+    {
+        client.BaseAddress = new Uri(koreChainEndpoint);
+        client.Timeout = TimeSpan.FromSeconds(30);
+    });
 builder.Services.AddHostedService<BitcoinFiatBridgeRelayService>();
 builder.Services.AddScoped<IBitcoinFiatBridgeRelayService>(sp =>
     sp.GetServices<IHostedService>().OfType<BitcoinFiatBridgeRelayService>().First());
