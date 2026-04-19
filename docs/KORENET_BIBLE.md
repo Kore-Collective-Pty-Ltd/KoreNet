@@ -57,6 +57,8 @@ Immutable operating doctrine (applies to every module, script, pipeline, and dep
 
 KoreNet is composed of **158+ .NET 10 service modules** (`*.Module`), a Python `korenet_infrastructure` layer, and a Go/Helm/Kubernetes control plane. Everything sits behind a single `KoreNet.API` gateway and the `Common.Fabric` shared infrastructure library.
 
+> **Note on the two counts.** The **158** figure refers to the `.NET` service-module assemblies (`*.Module/`) in the C# solution; the **272** figure used elsewhere (and in the KoreNation Bible) is the total count of deployed services across every technology — the 158 `.NET` modules plus the Python `korenet_infrastructure` services, the Go/Helm control-plane services, the `KoreNation.Module` sovereign stack, and the `Infrastructure/k8s/korenation/` engineering package (validators, bridges, AI services, command centre, gateway, personas). **KORS** treats all **272** as first-class and will block Go-Live until every one of them reports READY.
+
 ---
 
 ## 3. The 6-Layer Payment Processing Architecture
