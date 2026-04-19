@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
@@ -18,32 +20,32 @@ namespace KoreBridge.Module.Services
         Task ProcessReconciliationCycleAsync();
     }
 
+    /// <summary>
+    /// Background relay that bridges Bitcoin on-chain activity to the ISO 20022
+    /// SWIFT rails. Registered as a <see cref="BackgroundService"/> (singleton
+    /// lifetime), so scoped collaborators (<see cref="IAuditTrail"/>,
+    /// <see cref="IKoreIdService"/>, <see cref="IIso20022MessageMapper"/>,
+    /// <see cref="IUtxoAccountReconciliationService"/>,
+    /// <see cref="IDualLayerValidatorService"/>) must be resolved per-operation
+    /// through <see cref="IServiceScopeFactory"/>. Injecting them directly
+    /// would pin them to the singleton's lifetime (captive-dependency
+    /// anti-pattern) — same fix shape applied to <c>PaymentMirrorEventPublisher</c>
+    /// (#4428) and <c>KoreEventHubPublisher</c> (#4430).
+    /// </summary>
     public class BitcoinFiatBridgeRelayService : BackgroundService, IBitcoinFiatBridgeRelayService
     {
         private readonly ILogger<BitcoinFiatBridgeRelayService> _logger;
-        private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
-        private readonly IIso20022MessageMapper _iso20022Mapper;
-        private readonly IUtxoAccountReconciliationService _utxoReconciliation;
-        private readonly IDualLayerValidatorService _dualValidator;
-        private readonly Dictionary<string, BridgeTransferStatus> _transfers;
+        private readonly IServiceScopeFactory _scopeFactory;
+        private readonly ConcurrentDictionary<string, BridgeTransferStatus> _transfers;
         private readonly TimeSpan _reconciliationInterval;
 
         public BitcoinFiatBridgeRelayService(
             ILogger<BitcoinFiatBridgeRelayService> logger,
-            IAuditTrail auditTrail,
-            IKoreIdService koreIdService,
-            IIso20022MessageMapper iso20022Mapper,
-            IUtxoAccountReconciliationService utxoReconciliation,
-            IDualLayerValidatorService dualValidator)
+            IServiceScopeFactory scopeFactory)
         {
             _logger = logger;
-            _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
-            _iso20022Mapper = iso20022Mapper;
-            _utxoReconciliation = utxoReconciliation;
-            _dualValidator = dualValidator;
-            _transfers = new Dictionary<string, BridgeTransferStatus>();
+            _scopeFactory = scopeFactory;
+            _transfers = new ConcurrentDictionary<string, BridgeTransferStatus>();
             _reconciliationInterval = TimeSpan.FromSeconds(5); // Configurable
         }
 
@@ -58,6 +60,10 @@ namespace KoreBridge.Module.Services
                     await ProcessReconciliationCycleAsync();
                     await Task.Delay(_reconciliationInterval, stoppingToken);
                 }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error in reconciliation cycle");
@@ -70,10 +76,17 @@ namespace KoreBridge.Module.Services
 
         public async Task<BridgeTransferResult> InitiateBridgeTransferAsync(BitcoinFiatBridgeTransferRequest request)
         {
-            var transferId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             var startTime = DateTime.UtcNow;
 
-            await _auditTrail.LogAsync("BridgeTransferInitiated", new
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var sp = scope.ServiceProvider;
+            var koreIdService = sp.GetRequiredService<IKoreIdService>();
+            var auditTrail = sp.GetRequiredService<IAuditTrail>();
+            var iso20022Mapper = sp.GetRequiredService<IIso20022MessageMapper>();
+
+            var transferId = koreIdService.GenerateKoreId(KoreIdType.Transaction);
+
+            await auditTrail.LogAsync("BridgeTransferInitiated", new
             {
                 transferId,
                 bitcoinTxId = request.BitcoinTxId,
@@ -95,8 +108,8 @@ namespace KoreBridge.Module.Services
                     ReceiverBic = request.ReceiverBic
                 };
 
-                var iso20022Message = await _iso20022Mapper.MapBitcoinToIso20022Async(iso20022Request);
-                var iso20022Xml = await _iso20022Mapper.GeneratePacs008XmlAsync(iso20022Message);
+                var iso20022Message = await iso20022Mapper.MapBitcoinToIso20022Async(iso20022Request);
+                var iso20022Xml = await iso20022Mapper.GeneratePacs008XmlAsync(iso20022Message);
 
                 _logger.LogInformation(
                     "Generated ISO 20022 message {MessageId} for Bitcoin TX {TxId}",
@@ -126,7 +139,7 @@ namespace KoreBridge.Module.Services
                 {
                     try
                     {
-                        // Production implementation with fail-safe pattern
+                        // Fire-and-forget reconciliation runs in its own scope.
                         await ProcessTransferReconciliationAsync(transferId);
                     }
                     catch (Exception ex)
@@ -135,7 +148,7 @@ namespace KoreBridge.Module.Services
                     }
                 });
 
-                await _auditTrail.LogAsync("BridgeTransferCreated", new
+                await auditTrail.LogAsync("BridgeTransferCreated", new
                 {
                     transferId,
                     bitcoinTxId = request.BitcoinTxId,
@@ -161,18 +174,18 @@ namespace KoreBridge.Module.Services
             }
         }
 
-        public async Task<BridgeTransferStatus> GetTransferStatusAsync(string transferId)
+        public Task<BridgeTransferStatus> GetTransferStatusAsync(string transferId)
         {
-            // Production implementation with fail-safe pattern
-            return _transfers.TryGetValue(transferId, out var status) ? status : null;
+            return Task.FromResult(
+                _transfers.TryGetValue(transferId, out var status) ? status : null!);
         }
 
-        public async Task<List<BridgeTransferStatus>> GetPendingTransfersAsync()
+        public Task<List<BridgeTransferStatus>> GetPendingTransfersAsync()
         {
-            // Production implementation with fail-safe pattern
-            return _transfers.Values
+            var pending = _transfers.Values
                 .Where(t => t.Status != BridgeStatus.Completed && t.Status != BridgeStatus.Failed)
                 .ToList();
+            return Task.FromResult(pending);
         }
 
         public async Task ProcessReconciliationCycleAsync()
@@ -208,6 +221,12 @@ namespace KoreBridge.Module.Services
 
             _logger.LogDebug("Processing reconciliation for transfer {TransferId}", transferId);
 
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var sp = scope.ServiceProvider;
+            var dualValidator = sp.GetRequiredService<IDualLayerValidatorService>();
+            var utxoReconciliation = sp.GetRequiredService<IUtxoAccountReconciliationService>();
+            var auditTrail = sp.GetRequiredService<IAuditTrail>();
+
             var validationRequest = new DualValidationRequest
             {
                 BitcoinTxId = transfer.BitcoinTxId,
@@ -216,7 +235,7 @@ namespace KoreBridge.Module.Services
                 RequiredConfirmations = 3
             };
 
-            var validationResult = await _dualValidator.ValidateBothLayersAsync(validationRequest);
+            var validationResult = await dualValidator.ValidateBothLayersAsync(validationRequest);
 
             transfer.BitcoinConfirmations = validationResult.BitcoinResult?.Confirmations ?? 0;
             transfer.SwiftAcknowledged = validationResult.SwiftResult?.IsValid ?? false;
@@ -234,22 +253,22 @@ namespace KoreBridge.Module.Services
                 {
                     BitcoinTxId = transfer.BitcoinTxId,
                     OutputIndex = 0, // Assuming first output
-                    TargetAccountId = transfer.Direction == "BTC_TO_FIAT" 
-                        ? transfer.ReceiverAccount 
+                    TargetAccountId = transfer.Direction == "BTC_TO_FIAT"
+                        ? transfer.ReceiverAccount
                         : transfer.SenderAccount,
                     Amount = transfer.Amount,
                     Confirmations = transfer.BitcoinConfirmations,
                     Uetr = transfer.Uetr
                 };
 
-                var reconciliationResult = await _utxoReconciliation.ReconcileUtxoToAccountAsync(reconciliationRequest);
+                var reconciliationResult = await utxoReconciliation.ReconcileUtxoToAccountAsync(reconciliationRequest);
 
                 if (reconciliationResult.Success)
                 {
                     transfer.Status = BridgeStatus.Completed;
                     transfer.CompletedAt = DateTime.UtcNow;
 
-                    await _auditTrail.LogAsync("BridgeTransferCompleted", new
+                    await auditTrail.LogAsync("BridgeTransferCompleted", new
                     {
                         transferId,
                         bitcoinTxId = transfer.BitcoinTxId,
