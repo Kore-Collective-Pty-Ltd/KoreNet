@@ -109,7 +109,7 @@ html, body {{ background: transparent; }}
 <div class="body">
   <div class="content">
     <section class="abstract-hero">
-      <div class="eyebrow">ABSTRACT · {meta["reference"]}</div>
+      <div class="eyebrow">ABSTRACT · {html.escape(meta["reference"])}</div>
       <h1>{html.escape(title)}</h1>
       <div class="tagline">{html.escape(meta["tagline"])}</div>
       {abstract_html}
@@ -117,7 +117,7 @@ html, body {{ background: transparent; }}
 
     <section class="infographic-section">
       {svg}
-      <div class="caption">FIGURE 1 — {meta["name"].upper()} SOVEREIGN ARCHITECTURE</div>
+      <div class="caption">FIGURE 1 — {html.escape(meta["name"].upper())} SOVEREIGN ARCHITECTURE</div>
     </section>
 
     {body_markdown_html}
