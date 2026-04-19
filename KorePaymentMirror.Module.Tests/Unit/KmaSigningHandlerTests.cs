@@ -140,6 +140,22 @@ public class KmaSigningHandlerTests
         inner.LastRequest.Should().BeNull();
     }
 
+    [Fact]
+    public async Task SendAsync_WhenCredentialProviderThrowsOperationCanceled_PropagatesWithoutWrapping()
+    {
+        // Devin Review 📝 regression guard: cooperative cancellation must never be
+        // reclassified as a KMA resolution failure, otherwise downstream observability
+        // (error budgets, alerting, retry policies) will treat cancellations as KMA
+        // outages and page operators incorrectly.
+        var creds = new StubCredentialProvider(new OperationCanceledException("ct fired"));
+        var (http, inner) = BuildPipeline(creds);
+
+        var act = async () => await http.PostAsJsonAsync("api/v1/kma/resolve-mirror-recipient", new { x = 1 });
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        inner.LastRequest.Should().BeNull("request must NOT be sent unsigned when cancellation is requested");
+    }
+
     [Theory]
     [InlineData("supersecret", "1700000000\nABCDEF\nPOST\n/api/v1/kma/resolve-mirror-recipient\nb94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9", "8c2efbb6b58a26da12d6c92e0c3eb4f4e15bd86b1f4f9b3b5a3d2e35a0a44d68")]
     public void ComputeHmacHex_IsLowercaseHexHmacSha256(string secret, string canonical, string _expected)
