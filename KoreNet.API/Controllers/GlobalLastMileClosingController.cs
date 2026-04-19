@@ -529,7 +529,7 @@ namespace KoreNet.API.Controllers
                 features = new[]
                 {
                     "Global closing across 10 jurisdictions",
-                    "GFO protocol with 16 LICK operations",
+                    "GFO protocol with 25 LICK operations",
                     "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
                     "ULL broadcast to 10 targets",
                     "Escrow conclusion with smart contract finalization",

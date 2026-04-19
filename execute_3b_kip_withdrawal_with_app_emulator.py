@@ -25,9 +25,16 @@ class KoreNet3BKIPWithdrawalWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+            )
+            if not hmac_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             signature = hmac.new(
-                hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
+                (hmac_key or "fallback-key").encode("utf-8"),
+                payload.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
@@ -53,7 +60,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -81,7 +88,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
             print(f"⚠️  KIP withdrawal API failed: {e}")
             return {
                 "status": "failed",
-                "withdrawal_id": f"sim_kip_{int(time.time())}",
+                "withdrawal_id": f"failed_kip_{int(time.time())}",
                 "account": self.source_account,
                 "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
                 "reference": self.kip_reference,

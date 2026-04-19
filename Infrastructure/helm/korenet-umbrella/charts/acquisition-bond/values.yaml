@@ -370,8 +370,8 @@ platformAccess:
     - live_operations
     - fund_management
   - name: KoreConex
-    url: https://koreconex.com
-    apiEndpoint: https://api.koreconex.com
+    url: https://koreconex.korenet.cloud
+    apiEndpoint: https://api.koreconex.korenet.cloud
     features:
     - settlement
     - ledger_reconciliation

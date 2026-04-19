@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -33,7 +34,8 @@ public class PaymentsOrchestrator : IPaymentsOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<PaymentsOrchestrator> _logger;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private readonly IRailsService _railsService;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     private static readonly string[] BroadcastTargets =
@@ -48,13 +50,15 @@ public class PaymentsOrchestrator : IPaymentsOrchestrator
     private readonly HttpClient _httpClient;
     public PaymentsOrchestrator(IHttpClientFactory httpClientFactory, ILogger<PaymentsOrchestrator> logger,
         ILickSigner lickSigner,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
         _httpClient = httpClientFactory.CreateClient("PaymentsOrchestrator");
         _logger = logger;
+        _railsService = railsService;
         _logger.LogInformation("[PaymentsOrchestrator] v{Version} initialized — {TargetCount} broadcast targets", VERSION, BroadcastTargets.Length);
     }
 
@@ -202,7 +206,7 @@ public class PaymentsOrchestrator : IPaymentsOrchestrator
         }
 
 
-        return new GlobalPaymentsOrchestrationResult(orchId, 0L, 0m, "ZAR", true, DateTime.UtcNow);
+        return new GlobalPaymentsOrchestrationResult(orchId, 0L, 0m, "ZAR", false, DateTime.UtcNow);
     }
 
     // ======================================================

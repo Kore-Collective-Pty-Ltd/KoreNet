@@ -1,0 +1,59 @@
+================================================================================
+DEEP ROOT PAYMENT TRACE - 18M ZAR STANDARD BANK INTRABANK TO AGAPE
+================================================================================
+
+Trace ID      : TRACE-20260417011047-637D9CC5
+Generated     : 2026-04-17T01:10:47.400422+00:00
+Status        : PARTIAL (7/9)
+Endpoints     : 7/9 VERIFIED
+
+--------------------------------------------------------------------------------
+TRANSACTION IDENTIFIERS
+--------------------------------------------------------------------------------
+Transaction ID : TFR-STDBANK-INTRA-20260417_010648-1BEFB936
+KoreID         : KORE-TXN-17042601/E3CF9562-D0A5
+UETR           : 3723cede60a34109a104f70fdbad24c3
+TRN            : KC-STDBANK-ZAR-INTRA-2026-04-17-1BF5BC
+Message ID     : PACS008-STDBANK-INTRA-20260417010648-1BEFB936
+Rail           : INTRABANK
+Amount         : ZAR 18,000,000.00
+Settlement     : T+0 INTRABANK BOOK TRANSFER
+Executed At    : 2026-04-17T01:06:48+00:00
+
+--------------------------------------------------------------------------------
+ORIGINATOR
+--------------------------------------------------------------------------------
+Name    : Kore Collective (Pty) Ltd
+Bank    : Standard Bank of South Africa Limited
+SWIFT   : SBZAZAJJXXX
+Account : 05100727463
+
+--------------------------------------------------------------------------------
+BENEFICIARY
+--------------------------------------------------------------------------------
+Name    : AGAPE
+Bank    : Standard Bank of South Africa Limited
+SWIFT   : SBZAZAJJXXX
+Account : 070319634
+
+--------------------------------------------------------------------------------
+TRACE RESULTS
+--------------------------------------------------------------------------------
+  Trace 1: escrow_postpayment_report                | /v1/escrow/postpaymentreport                       | VERIFIED
+  Trace 2: orchestrator_execution                   | /postpaymentreport/orchestrator/execute            | VERIFIED
+  Trace 3: gfo_escrow_release                       | /postpaymentreport/gfo/execute                     | VERIFIED
+  Trace 4: cross_integration_sync                   | /postpaymentreport/cross-integration/sync          | VERIFIED
+  Trace 5: ull_broadcast_verification               | /postpaymentreport/ull/broadcast                   | FAILED
+  Trace 6: ledger_sync                              | /postpaymentreport/ledger/sync                     | FAILED
+  Trace 7: lick_authentication                      | /postpaymentreport/lick/authenticate               | VERIFIED
+  Trace 8: uv_visibility                            | /postpaymentreport/uv/visibility                   | VERIFIED
+  Trace 9: escrow_contract_verification             | /global-payment-escrow/verify/KESF-2026-04-17-761FDC5B0B5A | VERIFIED
+
+--------------------------------------------------------------------------------
+HASHES
+--------------------------------------------------------------------------------
+Trace Hash        : b54ea352f7ba31db6364f02717dafd46e5e0a6d7c8677748d2d3b689e70637ce
+Immutability Hash : 0eb071d0f97cee57d94b81357d6f042ac8ea8c812adb580cd784143418587067
+Blockchain Anchor : e3781e22001ac8f001158a1d9fde9c8f130fb2e28cb3d5118bfec57cf95f6310
+
+================================================================================

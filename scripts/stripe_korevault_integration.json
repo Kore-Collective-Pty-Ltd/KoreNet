@@ -109,8 +109,8 @@
     },
     "korenow_integration": {
       "enabled": true,
-      "analytics_endpoint": "https://api.korenow.com/v1/analytics/stripe",
-      "settlement_endpoint": "https://api.korenow.com/v1/settlement/instant"
+      "analytics_endpoint": "https://api.korenow.korenet.cloud/v1/analytics/stripe",
+      "settlement_endpoint": "https://api.korenow.korenet.cloud/v1/settlement/instant"
     },
     "vault_funding": {
       "enabled": true,

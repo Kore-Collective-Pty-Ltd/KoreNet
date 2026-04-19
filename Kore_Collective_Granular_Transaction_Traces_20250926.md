@@ -22,7 +22,7 @@
 ## 1. Executive Metadata
 - **Report Generated:** 2025-09-26  
 - **Prepared By:** Kore Collective Pty Ltd  
-- **Contact:** compliance@korecollective.com  
+- **Contact:** compliance@korecollective.korenet.cloud  
 - **Trace Level:** Level 1–5 (Hummingbird, Deep, Full Chain, Audit, Blockchain)
 
 ---

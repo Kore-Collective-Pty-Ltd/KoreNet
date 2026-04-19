@@ -85,7 +85,7 @@ SIGNATORIES = [
     {
         "name": "Kore Society Sovereign DAO Cooperative",
         "role": "DAO Authority",
-        "email": "dao@koresociety.org",
+        "email": "dao@koresociety.korenet.cloud",
         "signature_id": "SIG-DAO-003",
     },
     {
@@ -510,7 +510,7 @@ def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
                 else account.get("cin", "N/A")
             ),
             "address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
-            "email": "corporate@korecollective.com",
+            "email": "corporate@korecollective.korenet.cloud",
             "phone": "+1-212-555-0199",
         },
         "financial_position": {

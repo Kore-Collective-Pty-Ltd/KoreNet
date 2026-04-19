@@ -226,7 +226,7 @@ if __name__ == "__main__":
 
     result = execute_450k_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $450K USD SETTLEMENT TO MISS.SITA NO-JIT IN THAILAND COMPLETE")
 
@@ -483,7 +483,7 @@ if __name__ == "__main__":
 
     result = execute_450k_usd_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $450K USD SETTLEMENT TO MISS.SITA NO-JIT IN THAILAND COMPLETE")
 

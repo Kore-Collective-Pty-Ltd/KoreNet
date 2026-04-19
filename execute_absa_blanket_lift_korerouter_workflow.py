@@ -4,15 +4,16 @@ ABSA Blanket Lift and KoreRouter Fund Management Workflow
 Lifts invisibility blankets on ABSA accounts and ensures funds are usable via KoreRouter
 """
 
-import json
-import time
-import os
-import requests
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import os
+import time
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 
 class ABSABlanketLiftKoreRouterWorkflow:
@@ -51,7 +52,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
             ).hexdigest()
             return signature
         except Exception as e:
-            # PRODUCTION: Fail explicitly instead of using simulated signature
+            # PRODUCTION: Fail explicitly — live HSM signing required
             is_production = (
                 os.getenv("ENVIRONMENT", "").lower() == "production"
                 or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"

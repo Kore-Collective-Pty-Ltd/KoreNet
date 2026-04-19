@@ -49,7 +49,7 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
 
-        private const int PARALLEL_CONCURRENCY = 15;
+        private const int PARALLEL_CONCURRENCY = 10;
         private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
 

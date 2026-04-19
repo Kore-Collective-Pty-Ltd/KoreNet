@@ -3,22 +3,22 @@ Comprehensive API Integration Gateway
 Combines all KoreNet APIs into a unified service
 """
 
+import asyncio
+import json
+import logging
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Dict, List, Optional, Any, Union
-from uuid import uuid4
-import logging
-import asyncio
 from enum import Enum
-import json
+from typing import Any, Dict, List, Optional, Union
+from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Header, Depends, BackgroundTasks, Request
+import uvicorn
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-import uvicorn
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -65,7 +65,7 @@ SERVICES = {
         "description": "Core KoreNet API",
     },
     "korenow": {
-        "base_url": "https://api.korenow.com/v1",
+        "base_url": "https://api.korenow.korenet.cloud/v1",
         "health_endpoint": "/health",
         "description": "KoreNow Real-time Messaging",
     },
@@ -90,6 +90,7 @@ global_store = {
     "users": {},
     "accounts": {},
 }
+
 
 # Authentication
 async def verify_unified_auth(authorization: Optional[str] = Header(None)):
@@ -120,6 +121,7 @@ async def verify_unified_auth(authorization: Optional[str] = Header(None)):
 
     return valid_tokens[token]
 
+
 # Request/Response Models
 class ServiceHealthStatus(BaseModel):
     service: str
@@ -128,11 +130,13 @@ class ServiceHealthStatus(BaseModel):
     last_check: datetime
     version: str
 
+
 class UnifiedHealthResponse(BaseModel):
     gateway_status: str
     timestamp: datetime
     services: List[ServiceHealthStatus]
     overall_health_score: float
+
 
 class UnifiedTransactionRequest(BaseModel):
     amount: Decimal
@@ -144,6 +148,7 @@ class UnifiedTransactionRequest(BaseModel):
     security_level: str = "enhanced"
     compliance_check: bool = True
 
+
 class UnifiedTransactionResponse(BaseModel):
     transaction_id: str
     status: str
@@ -154,11 +159,13 @@ class UnifiedTransactionResponse(BaseModel):
     sentinel_scan_id: Optional[str] = None
     timestamp: datetime
 
+
 class CrossServiceSearchRequest(BaseModel):
     query: str
     services: List[str] = ["korenet", "korenow", "vaults", "sentinel"]
     filters: Optional[Dict[str, Any]] = None
     limit: int = 10
+
 
 class SearchResult(BaseModel):
     service: str
@@ -169,11 +176,13 @@ class SearchResult(BaseModel):
     relevance_score: float
     metadata: Dict[str, Any]
 
+
 class CrossServiceSearchResponse(BaseModel):
     query: str
     total_results: int
     results: List[SearchResult]
     search_time_ms: float
+
 
 # Utility functions
 async def check_service_health(
@@ -185,20 +194,23 @@ async def check_service_health(
     start_time = time.time()
 
     try:
-        
+
         import os
-        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
-        
+
+        is_production = (
+            os.getenv("ENVIRONMENT").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+        )
+
         if is_production:
             raise RuntimeError(
                 f"Mock health check for {service_name} is not allowed in production. "
                 "Configure real service health endpoints. "
                 "Set ENVIRONMENT=development to enable mock health checks for testing."
             )
-        
+
         # Development/test health check - NOT FOR PRODUCTION USE
-        await asyncio.sleep(0.01)  
+        await asyncio.sleep(0.01)
 
         # Development/test version data - NOT FOR PRODUCTION USE
         status = "healthy"
@@ -228,6 +240,7 @@ async def check_service_health(
             last_check=datetime.now(timezone.utc),
             version="unknown",
         )
+
 
 async def cross_service_transaction(
     request: UnifiedTransactionRequest, auth: Dict
@@ -287,7 +300,9 @@ async def cross_service_transaction(
         logger.error(f"Cross-service transaction failed: {e}")
         raise HTTPException(status_code=500, detail=f"Transaction failed: {str(e)}")
 
+
 # API Routes
+
 
 @app.get("/")
 async def root():
@@ -299,6 +314,7 @@ async def root():
         "services": list(SERVICES.keys()),
         "timestamp": datetime.now(timezone.utc),
     }
+
 
 @app.get("/health", response_model=UnifiedHealthResponse)
 async def unified_health_check():
@@ -328,6 +344,7 @@ async def unified_health_check():
         services=health_checks,
         overall_health_score=overall_health_score,
     )
+
 
 @app.post("/unified/transaction", response_model=UnifiedTransactionResponse)
 async def unified_transaction(
@@ -365,6 +382,7 @@ async def unified_transaction(
         timestamp=datetime.now(timezone.utc),
     )
 
+
 @app.get("/unified/transaction/{transaction_id}")
 async def get_unified_transaction_status(
     transaction_id: str, auth: Dict = Depends(verify_unified_auth)
@@ -388,6 +406,7 @@ async def get_unified_transaction_status(
         "details": transaction_data["results"],
     }
 
+
 @app.post("/unified/search", response_model=CrossServiceSearchResponse)
 async def cross_service_search(
     request: CrossServiceSearchRequest, auth: Dict = Depends(verify_unified_auth)
@@ -406,9 +425,8 @@ async def cross_service_search(
 
     results = []
 
-    
     for service in allowed_services:
-        service_results = await simulate_service_search(
+        service_results = await execute_service_search(
             service, request.query, request.filters
         )
         results.extend(service_results)
@@ -428,24 +446,33 @@ async def cross_service_search(
         search_time_ms=search_time,
     )
 
-async def simulate_service_search(
+
+async def execute_service_search(
     service: str, query: str, filters: Optional[Dict]
 ) -> List[SearchResult]:
-    """Simulate search within a specific service"""
-    
+    """Execute search within a specific service.
+
+    In production, this raises RuntimeError — real service search endpoints
+    must be configured.  In development/test environments it returns
+    sample results for integration testing only.
+    """
+
     import os
-    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
-    
+
+    is_production = (
+        os.getenv("ENVIRONMENT").lower() == "production"
+        or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+    )
+
     if is_production:
         raise RuntimeError(
             f"Mock search results for {service} are not allowed in production. "
             "Configure real service search endpoints. "
             "Set ENVIRONMENT=development to enable mock search for testing."
         )
-    
+
     # Development/test search - NOT FOR PRODUCTION USE
-    await asyncio.sleep(0.01)  
+    await asyncio.sleep(0.01)
 
     # Development/test search results - NOT FOR PRODUCTION USE
     mock_results = {
@@ -497,6 +524,7 @@ async def simulate_service_search(
 
     return mock_results.get(service, [])
 
+
 @app.get("/services")
 async def list_services(auth: Dict = Depends(verify_unified_auth)):
     """List available services and their status"""
@@ -522,6 +550,7 @@ async def list_services(auth: Dict = Depends(verify_unified_auth)):
         "user_role": auth["role"],
     }
 
+
 @app.get("/analytics/dashboard")
 async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
     """Get unified analytics dashboard data"""
@@ -531,15 +560,17 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
             status_code=403, detail="Insufficient permissions for analytics"
         )
 
-    
     import os
-    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
-    
+
+    is_production = (
+        os.getenv("ENVIRONMENT").lower() == "production"
+        or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+    )
+
     if is_production:
         raise HTTPException(
             status_code=503,
-            detail="Mock analytics data is not allowed in production. Configure real analytics service."
+            detail="Mock analytics data is not allowed in production. Configure real analytics service.",
         )
 
     # Development/test analytics data - NOT FOR PRODUCTION USE
@@ -577,10 +608,11 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
 
     return dashboard_data
 
+
 # Background tasks
 async def process_transaction_notifications(transaction_id: str, results: Dict):
     """Background task to process transaction notifications"""
-    await asyncio.sleep(1)  
+    await asyncio.sleep(1)
 
     # Update transaction status
     if transaction_id in global_store["transactions"]:
@@ -590,6 +622,7 @@ async def process_transaction_notifications(transaction_id: str, results: Dict):
         )
 
     logger.info(f"Transaction notifications processed for {transaction_id}")
+
 
 # Error handlers
 @app.exception_handler(HTTPException)
@@ -605,6 +638,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         },
     )
 
+
 @app.exception_handler(ValueError)
 async def value_error_handler(request: Request, exc: ValueError):
     logger.error(f"Value error: {str(exc)} - {request.url}")
@@ -618,15 +652,18 @@ async def value_error_handler(request: Request, exc: ValueError):
         },
     )
 
+
 # Startup/shutdown events
 @app.on_event("startup")
 async def startup_event():
     logger.info("KoreNet Unified API Gateway starting up...")
     logger.info(f"Integrated services: {list(SERVICES.keys())}")
 
+
 @app.on_event("shutdown")
 async def shutdown_event():
     logger.info("KoreNet Unified API Gateway shutting down...")
+
 
 if __name__ == "__main__":
     uvicorn.run(

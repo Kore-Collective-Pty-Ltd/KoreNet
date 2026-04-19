@@ -49,7 +49,7 @@ namespace CardManagementPortal.Module.Services
         private readonly ILickSigner _lickSigner;
         private readonly IAuditTrail _auditTrail;
 
-        private const int DEFAULT_PARALLEL_CONCURRENCY = 80;
+        private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
         private const int DEFAULT_EXECUTION_ROUNDS = 5;
 
         private static readonly string[] AllLickVariants = new[]

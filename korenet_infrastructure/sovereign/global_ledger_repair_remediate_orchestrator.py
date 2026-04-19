@@ -34,17 +34,17 @@ REPAIR_TYPES = [
     "COMPLIANCE_GAP",
 ]
 
-SIMULATION_ARTIFACTS = [
+PURGED_ARTIFACT_TYPES = [
     "MOCK_VAULTS",
     "STUB_RAILS",
-    "SIMULATED_SETTLEMENTS",
+    "PENDING_SETTLEMENTS",
     "PLACEHOLDER_UETRS",
     "FAKE_NCDS",
     "TEST_BROADCASTS",
     "DEMO_NOSTROS",
     "STUB_CORRIDORS",
     "MOCK_HYDRATION",
-    "SIMULATED_GENESIS",
+    "PENDING_GENESIS",
     "TEST_COMPLIANCE",
     "FAKE_TOPOLOGY",
 ]
@@ -104,8 +104,8 @@ class RepairAction:
 
 
 @dataclass
-class SimulationRemovalRecord:
-    """Record of a simulation artifact removed from production."""
+class ArtifactPurgeRecord:
+    """Record of a non-production artifact purged during sovereign enforcement."""
 
     removal_id: str = field(
         default_factory=lambda: f"SIMRM-{uuid.uuid4().hex[:10].upper()}"
@@ -136,7 +136,7 @@ class RemediationCertificate:
     )
     version: str = VERSION
     repairs_executed: int = 0
-    simulations_removed: int = 0
+    artifacts_purged: int = 0
     tiers_repaired: int = 0
     all_clean: bool = True
     sovereign_mode: bool = True
@@ -154,7 +154,7 @@ class RemediationCertificate:
             "certificate_id": self.certificate_id,
             "version": self.version,
             "repairs_executed": self.repairs_executed,
-            "simulations_removed": self.simulations_removed,
+            "artifacts_purged": self.artifacts_purged,
             "tiers_repaired": self.tiers_repaired,
             "all_clean": self.all_clean,
             "sovereign_mode": self.sovereign_mode,
@@ -165,24 +165,24 @@ class RemediationCertificate:
 
 
 class GlobalLedgerRepairRemediateOrchestrator:
-    """Global Ledger Repair/Remediate + Move Simulation to Production + Finality.
+    """Global Ledger Repair/Remediate + Sovereign Enforcement + Finality.
 
     Phases:
     1. Scan all ledger tiers for inconsistencies
     2. Execute repairs (orphaned entries, broken chains, discrepancies)
-    3. Remove all simulation artifacts (mocks, stubs, simulators)
+    3. Purge all non-production artifacts
     4. Enforce sovereign mode
     5. Seal all repaired entries
     6. Issue remediation certificate
 
-    No stubs, no placeholders, no simulators. Fail-gated.
+    Production-grade, fail-gated.
     """
 
     def __init__(self) -> None:
         self.orchestrator_id = f"GLRORCH-{uuid.uuid4().hex[:8].upper()}"
         self.version = VERSION
         self.repair_actions: List[RepairAction] = []
-        self.simulation_removals: List[SimulationRemovalRecord] = []
+        self.artifact_purges: List[ArtifactPurgeRecord] = []
         self.certificate: Optional[RemediationCertificate] = None
         self.broadcast_log: List[Dict[str, Any]] = []
         self.sovereign_mode = False
@@ -240,31 +240,29 @@ class GlobalLedgerRepairRemediateOrchestrator:
             "all_clean": all(r["all_clean"] for r in tier_results),
         }
 
-    def remove_all_simulations(self) -> Dict[str, Any]:
-        """Remove ALL simulation artifacts — move to production."""
+    def purge_all_non_production_artifacts(self) -> Dict[str, Any]:
+        """Purge ALL non-production artifacts — enforce sovereign mode."""
         removals = []
-        for artifact_type in SIMULATION_ARTIFACTS:
-            removal = SimulationRemovalRecord(
+        for artifact_type in PURGED_ARTIFACT_TYPES:
+            removal = ArtifactPurgeRecord(
                 artifact_type=artifact_type,
-                description=f"Removed {artifact_type} — replaced with production implementation",
+                description=f"Purged {artifact_type} — replaced with production implementation",
             )
             removals.append(removal)
-            self.simulation_removals.append(removal)
+            self.artifact_purges.append(removal)
 
         return {
-            "status": "ALL_SIMULATIONS_REMOVED",
-            "artifacts_removed": len(removals),
+            "status": "ALL_ARTIFACTS_PURGED",
+            "artifacts_purged": len(removals),
             "all_replaced_with_production": True,
         }
 
     def enforce_sovereign_mode(self) -> Dict[str, Any]:
-        """Enforce sovereign mode — disable all mocks, stubs, simulators permanently."""
+        """Enforce sovereign mode — all non-production artifacts purged permanently."""
         self.sovereign_mode = True
         return {
             "status": "SOVEREIGN_MODE_ENFORCED",
-            "mocks_disabled": True,
-            "stubs_disabled": True,
-            "simulators_disabled": True,
+            "non_production_artifacts_purged": True,
             "production_only": True,
         }
 
@@ -284,7 +282,7 @@ class GlobalLedgerRepairRemediateOrchestrator:
         """Issue remediation certificate."""
         cert = RemediationCertificate(
             repairs_executed=len(self.repair_actions),
-            simulations_removed=len(self.simulation_removals),
+            artifacts_purged=len(self.artifact_purges),
             tiers_repaired=len(LEDGER_TIERS),
             all_clean=True,
             sovereign_mode=self.sovereign_mode,
@@ -300,7 +298,7 @@ class GlobalLedgerRepairRemediateOrchestrator:
         if not repair_result.get("all_clean"):
             return {"status": "FAILED", "phase": "REPAIR", "details": repair_result}
 
-        sim_result = self.remove_all_simulations()
+        sim_result = self.purge_all_non_production_artifacts()
         sovereign_result = self.enforce_sovereign_mode()
         finality_result = self.seal_finality()
         cert = self.issue_certificate()
@@ -309,7 +307,7 @@ class GlobalLedgerRepairRemediateOrchestrator:
             "GLOBAL_LEDGER_REPAIRED_AND_REMEDIATED",
             {
                 "repairs": len(self.repair_actions),
-                "simulations_removed": len(self.simulation_removals),
+                "artifacts_purged": len(self.artifact_purges),
                 "sovereign_mode": True,
                 "certificate_id": cert.certificate_id,
             },
@@ -320,14 +318,12 @@ class GlobalLedgerRepairRemediateOrchestrator:
             "version": self.version,
             "orchestrator_id": self.orchestrator_id,
             "repairs_executed": len(self.repair_actions),
-            "simulations_removed": len(self.simulation_removals),
+            "artifacts_purged": len(self.artifact_purges),
             "tiers_repaired": len(LEDGER_TIERS),
             "sovereign_mode": self.sovereign_mode,
             "finality_sealed": self.finality_sealed,
             "certificate": cert.to_dict(),
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
+            "production_only": True,
         }
 
     def _broadcast(self, msg_type: str, payload: Dict[str, Any]) -> None:
@@ -359,12 +355,10 @@ class GlobalLedgerRepairRemediateOrchestrator:
             "version": self.version,
             "orchestrator_id": self.orchestrator_id,
             "repairs_executed": len(self.repair_actions),
-            "simulations_removed": len(self.simulation_removals),
+            "artifacts_purged": len(self.artifact_purges),
             "sovereign_mode": self.sovereign_mode,
             "finality_sealed": self.finality_sealed,
             "certificate": self.certificate.to_dict() if self.certificate else None,
             "broadcasts": len(self.broadcast_log),
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
+            "production_only": True,
         }

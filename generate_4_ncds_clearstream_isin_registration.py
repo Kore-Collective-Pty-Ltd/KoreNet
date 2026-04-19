@@ -1381,7 +1381,7 @@ def generate_fund_location_instructions(ncd_data: dict, output_dir: Path, styles
     legal_contact = [
         ["Department:", "Corporate Securities"],
         ["Phone:", "+27 11 123 4568"],
-        ["Email:", "legal@korecollective.com"],
+        ["Email:", "legal@korecollective.korenet.cloud"],
         ["Hours:", "Monday-Friday 08:00-17:00 SAST"],
         ["Reference:", f"Quote NCD ID: {ncd_data['ncd_id']}"],
     ]

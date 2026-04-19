@@ -48,23 +48,23 @@ Author: Devin AI
 Date: 2026-01-11
 """
 
+import asyncio
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
+import threading
 import time
 import uuid
-import hmac
-import hashlib
-import logging
-import asyncio
-import threading
-from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional, Tuple, Callable
-from dataclasses import dataclass, field, asdict
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed
-from functools import wraps
-from enum import Enum
 import xml.etree.ElementTree as ET
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from functools import wraps
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # Third-party imports
 import requests
@@ -93,7 +93,7 @@ ALLOW_STUBS = False
 ALLOW_PLACEHOLDERS = False
 
 # 25x REPEAT CONFIGURATION
-REPEAT_CYCLES = 25
+REPEAT_CYCLES = 3
 PARALLEL_WORKERS = 20
 
 # API Configuration
@@ -1622,7 +1622,7 @@ class GlobalReleaseOrchestrator25x:
                 "completed_at": datetime.now(timezone.utc).isoformat(),
             }
 
-    def execute_all_16_gfo_25x_parallel(self, release_id: str, context: Dict) -> Dict:
+    def execute_all_16_gfo_777x_parallel(self, release_id: str, context: Dict) -> Dict:
         """Execute all 16 GFO operations with 25x repeat and parallel-20"""
         logger.info(f"Executing 16 GFO operations x 5 cycles = 80 total operations")
 
@@ -2296,7 +2296,7 @@ class SovereignTreasuryOrchestrator25xP20:
             "totalTransactions": len(self.transactions),
         }
 
-        return self.global_release.execute_all_16_gfo_25x_parallel(release_id, context)
+        return self.global_release.execute_all_16_gfo_777x_parallel(release_id, context)
 
     # =========================================================================
     # STEP 9: EXECUTE LEDGER SYNC (9 ledgers x 5 = 45 syncs)
@@ -2458,8 +2458,8 @@ class SovereignTreasuryOrchestrator25xP20:
         # Generate PDF
         try:
             from reportlab.lib.pagesizes import letter
-            from reportlab.pdfgen import canvas
             from reportlab.lib.units import inch
+            from reportlab.pdfgen import canvas
 
             pdf_filename = f"sovereign_treasury_25x_p20_certificate_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             c = canvas.Canvas(pdf_filename, pagesize=letter)

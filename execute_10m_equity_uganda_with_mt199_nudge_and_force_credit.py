@@ -5,12 +5,12 @@ Comprehensive implementation with full documentation pack generation
 """
 
 import datetime
-from datetime import timezone
 import json
 import logging
 import os
 import sys
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -40,7 +40,7 @@ logging.basicConfig(
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 EQUITY_UGANDA_ACCOUNT = {
     "bank_name": "EQUITY BANK UGANDA",
@@ -76,7 +76,8 @@ class EquityUganda10MExecutor:
             "sub": "devin-ai-equity-uganda-10m",
             "iss": "korenet-production",
             "aud": "korenet-api",
-            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+            "exp": datetime.datetime.now(timezone.utc)
+            + datetime.timedelta(minutes=1440),
             "iat": datetime.datetime.now(timezone.utc),
             "scope": [
                 "vault:read",
@@ -814,7 +815,7 @@ def main():
 
         execution_result = executor.execute_equity_uganda_transfer_with_mt199_nudge()
 
-        if execution_result["status"] == "SUCCESS":
+        if execution_result.get("status", None) == "SUCCESS":
             logging.info("=" * 80)
             doc_filename = executor.generate_comprehensive_documentation_pack(
                 execution_result

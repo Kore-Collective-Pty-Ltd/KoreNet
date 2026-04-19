@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -39,8 +40,9 @@ public class KoreOrchestrator : IKoreOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<KoreOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private const string VERSION = "7.7.7";
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 10;
 
     private static readonly Dictionary<string, string> KoreCoreServiceEndpoints = new()
     {
@@ -59,13 +61,15 @@ public class KoreOrchestrator : IKoreOrchestrator
     private readonly HttpClient _httpClient;
     public KoreOrchestrator(IHttpClientFactory httpClientFactory, ILogger<KoreOrchestrator> logger,
         ILickSigner lickSigner,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
         _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
         _logger = logger;
+        _railsService = railsService;
         _logger.LogInformation("[KoreOrchestrator] v{Version} initialized — {Count} core services", VERSION, KoreCoreServiceEndpoints.Count);
     }
 
@@ -140,7 +144,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreOrchestrator] UpdateKoreRoutingTables failed");
-            return new KoreRouterResult(0, 0, VERSION, true, DateTime.UtcNow);
+            return new KoreRouterResult(0, 0, VERSION, false, DateTime.UtcNow);
         }
     }
 
@@ -158,36 +162,6 @@ public class KoreOrchestrator : IKoreOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreOrchestrator] ExecuteKoreNowOperation failed operationId={OperationId}", operationId);
-        // ═══════════════════════════════════════════════════════════════
-        // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
-        // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
-        try
-        {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
-            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
-
-            // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
-            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
-
-            // 3. Query Transaction Store
-            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
-            _logger.LogInformation("[KoreOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
-
-            // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[KoreOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
-        }
-        catch (Exception _orchEx)
-        {
-            _logger.LogError(_orchEx, "[KoreOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
-        }
-
-
-
             return new KoreNowResult(operationId, operationType, false, string.Empty, DateTime.UtcNow);
         }
     }

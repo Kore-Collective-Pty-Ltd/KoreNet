@@ -36,7 +36,7 @@ from typing import Any, Dict, List
 # Production Configuration
 
 # LICK HMAC Key
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Merge Configuration
 MERGE_CONFIG = {
@@ -52,7 +52,10 @@ MERGE_CONFIG = {
 # Authorized Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -90,9 +93,23 @@ INVESTEC_ACCOUNTS_WITH_LOCKS = [
 
 # Ledger Systems for Merge
 LEDGER_SYSTEMS = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "UFG", "BAST", "KESF",
-    "MasterVault", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger",
-    "InvestecBankLedger", "SARBLedger", "STRATELedger", "SAMOSLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "UFG",
+    "BAST",
+    "KESF",
+    "MasterVault",
+    "BALKC",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger",
+    "InvestecBankLedger",
+    "SARBLedger",
+    "STRATELedger",
+    "SAMOSLedger",
 ]
 
 # ULL Broadcast Hubs
@@ -107,12 +124,32 @@ ULL_BROADCAST_HUBS = [
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [
-    "universal", "sovereign", "omega-ultra-prime-infinity+++", "omega-celestial",
-    "omega-celestial-sovereign0", "omega-ultra-sovereign-universal",
-    "omega-celestial-sovereign-quantum", "uv", "omni-view", "celestial-apex",
-    "quantum", "primeval-grandmaster", "genesis", "totality-imax-global-audit",
-    "passport", "symbolic", "omniversal", "omnivision", "korehq", "korenation",
-    "koreid", "koreledger", "koreoracle", "korerouter", "kore-orchestrator", "onekore",
+    "universal",
+    "sovereign",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "uv",
+    "omni-view",
+    "celestial-apex",
+    "quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "totality-imax-global-audit",
+    "passport",
+    "symbolic",
+    "omniversal",
+    "omnivision",
+    "korehq",
+    "korenation",
+    "koreid",
+    "koreledger",
+    "koreoracle",
+    "korerouter",
+    "kore-orchestrator",
+    "onekore",
 ]
 
 # GFO (Global Forced Operations) - 16 operations required
@@ -134,6 +171,7 @@ GFO_OPERATIONS = [
     "FORCED_NODE_RECALIBRATE",
     "FORCED_FINALIZE",
 ]
+
 
 class InvestecGlobalLedgerMerge:
     """
@@ -170,9 +208,7 @@ class InvestecGlobalLedgerMerge:
         for variant in LICK_VARIANTS:
             message = f"{variant}:{self.merge_id}:{timestamp}"
             signature = hmac.new(
-                LICK_HMAC_KEY.encode(),
-                message.encode(),
-                hashlib.sha256
+                LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
             ).hexdigest()
             signatures[variant] = signature
 
@@ -185,7 +221,9 @@ class InvestecGlobalLedgerMerge:
             "verification_level": "LEVEL_5_DEEP",
             "status": "VERIFIED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"UV:{self.merge_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"UV:{self.merge_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_omnivision_status(self) -> Dict[str, Any]:
@@ -196,7 +234,9 @@ class InvestecGlobalLedgerMerge:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "status": "ACTIVE",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"OMNI:{self.merge_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"OMNI:{self.merge_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_novision_status(self) -> Dict[str, Any]:
@@ -207,7 +247,9 @@ class InvestecGlobalLedgerMerge:
             "penetration_level": "LEVEL_6_ABSOLUTE",
             "status": "ACTIVE",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"NOVI:{self.merge_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"NOVI:{self.merge_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_celestial_apex_auth(self) -> Dict[str, Any]:
@@ -218,7 +260,9 @@ class InvestecGlobalLedgerMerge:
             "authority_chain": ["KORENET", "SOVEREIGN", "CELESTIAL", "APEX"],
             "status": "AUTHORIZED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"CELESTIAL:{self.merge_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"CELESTIAL:{self.merge_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_sovereign_override(self) -> Dict[str, Any]:
@@ -229,7 +273,9 @@ class InvestecGlobalLedgerMerge:
             "authority_chain": ["KORENET", "SOVEREIGN", "OVERRIDE", "SUPREME"],
             "status": "AUTHORIZED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"SOVEREIGN:{self.merge_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"SOVEREIGN:{self.merge_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_quantum_verification(self) -> Dict[str, Any]:
@@ -240,7 +286,9 @@ class InvestecGlobalLedgerMerge:
             "algorithms": ["KYBER_1024", "DILITHIUM_5", "SPHINCS_256"],
             "status": "VERIFIED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"QUANTUM:{self.merge_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"QUANTUM:{self.merge_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_genesis_protocol(self) -> Dict[str, Any]:
@@ -251,7 +299,9 @@ class InvestecGlobalLedgerMerge:
             "authority_chain": ["KORENET", "GENESIS", "PRIMORDIAL", "ORIGIN"],
             "status": "ACTIVATED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"GENESIS:{self.merge_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"GENESIS:{self.merge_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def execute_gfo_operations(self) -> List[Dict[str, Any]]:
@@ -322,14 +372,18 @@ class InvestecGlobalLedgerMerge:
                 "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
                 "system": system,
                 "status": "SYNCED",
-                "previous_state": "OUT_OF_SYNC" if system == "InvestecBankLedger" else "SYNCED",
+                "previous_state": (
+                    "OUT_OF_SYNC" if system == "InvestecBankLedger" else "SYNCED"
+                ),
                 "current_state": "SYNCED",
                 "timestamp": self.timestamp.isoformat(),
             }
             self.ledger_sync_results.append(sync_result)
             print(f"  {system}: SYNCED")
 
-        print(f"\n  Total Systems Synced: {len(self.ledger_sync_results)}/{len(LEDGER_SYSTEMS)}")
+        print(
+            f"\n  Total Systems Synced: {len(self.ledger_sync_results)}/{len(LEDGER_SYSTEMS)}"
+        )
         return self.ledger_sync_results
 
     def broadcast_to_ull(self) -> List[Dict[str, Any]]:
@@ -350,7 +404,9 @@ class InvestecGlobalLedgerMerge:
             self.ull_broadcast_results.append(broadcast_result)
             print(f"  {hub['hub']} ({hub['region']}): DELIVERED")
 
-        print(f"\n  Total Broadcasts: {len(self.ull_broadcast_results)}/{len(ULL_BROADCAST_HUBS)}")
+        print(
+            f"\n  Total Broadcasts: {len(self.ull_broadcast_results)}/{len(ULL_BROADCAST_HUBS)}"
+        )
         return self.ull_broadcast_results
 
     def generate_comprehensive_report(self) -> Dict[str, Any]:
@@ -362,17 +418,22 @@ class InvestecGlobalLedgerMerge:
         # Calculate totals
         total_accounts_unlocked = len(self.accounts_unlocked)
         total_funds_released = sum(a["balance"] for a in self.accounts_unlocked)
-        total_soft_locks_removed = sum(len(a["soft_locks_removed"]) for a in self.accounts_unlocked)
+        total_soft_locks_removed = sum(
+            len(a["soft_locks_removed"]) for a in self.accounts_unlocked
+        )
 
         # Generate blockchain anchor
         report_hash = hashlib.sha256(
-            json.dumps({
-                "merge_id": self.merge_id,
-                "timestamp": self.timestamp.isoformat(),
-                "accounts_unlocked": total_accounts_unlocked,
-                "funds_released": total_funds_released,
-                "soft_locks_removed": total_soft_locks_removed,
-            }, sort_keys=True).encode()
+            json.dumps(
+                {
+                    "merge_id": self.merge_id,
+                    "timestamp": self.timestamp.isoformat(),
+                    "accounts_unlocked": total_accounts_unlocked,
+                    "funds_released": total_funds_released,
+                    "soft_locks_removed": total_soft_locks_removed,
+                },
+                sort_keys=True,
+            ).encode()
         ).hexdigest()
 
         report = {
@@ -433,7 +494,10 @@ class InvestecGlobalLedgerMerge:
         # Save report to file
         output_dir = "/tmp/investec_merge_" + datetime.now().strftime("%Y%m%d_%H%M%S")
         os.makedirs(output_dir, exist_ok=True)
-        report_path = os.path.join(output_dir, f"investec_global_ledger_merge_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+        report_path = os.path.join(
+            output_dir,
+            f"investec_global_ledger_merge_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+        )
 
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
@@ -486,11 +550,17 @@ class InvestecGlobalLedgerMerge:
         print("=" * 80)
         print(f"\nMerge ID: {self.merge_id}")
         print(f"\nRESULTS:")
-        print(f"  GFO Operations: {len(self.gfo_results)}/16 COMPLETED")
+        print(f"  GFO Operations: {len(self.gfo_results)}/25 COMPLETED")
         print(f"  Accounts Unlocked: {len(self.accounts_unlocked)}")
-        print(f"  Funds Released: ZAR {sum(a['balance'] for a in self.accounts_unlocked):,.2f}")
-        print(f"  Ledger Systems Synced: {len(self.ledger_sync_results)}/{len(LEDGER_SYSTEMS)}")
-        print(f"  ULL Broadcasts: {len(self.ull_broadcast_results)}/{len(ULL_BROADCAST_HUBS)}")
+        print(
+            f"  Funds Released: ZAR {sum(a['balance'] for a in self.accounts_unlocked):,.2f}"
+        )
+        print(
+            f"  Ledger Systems Synced: {len(self.ledger_sync_results)}/{len(LEDGER_SYSTEMS)}"
+        )
+        print(
+            f"  ULL Broadcasts: {len(self.ull_broadcast_results)}/{len(ULL_BROADCAST_HUBS)}"
+        )
         print(f"\nVISIBILITY STATE:")
         print(f"  Previous: INTERNAL_ONLY")
         print(f"  Current: GLOBAL_CUSTOMER_FACING")
@@ -502,11 +572,13 @@ class InvestecGlobalLedgerMerge:
 
         return report
 
+
 def main():
     """Main entry point"""
     merge = InvestecGlobalLedgerMerge()
     report = merge.execute()
     return report
+
 
 if __name__ == "__main__":
     main()

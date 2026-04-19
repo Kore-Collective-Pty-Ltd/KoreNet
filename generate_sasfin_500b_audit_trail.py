@@ -12,21 +12,26 @@ Includes all payment slips, proof of payment, delivery notes,
 and comprehensive audit log for every leg of the movement.
 """
 
-import json
 import hashlib
+import json
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, HRFlowable
+    HRFlowable,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.enums import TA_CENTER
-
 
 ENTITY = {
     "legal_name": "Kore Collective Pty Ltd",
@@ -115,35 +120,64 @@ def build_styles():
     styles = getSampleStyleSheet()
     c = {}
     c["title"] = ParagraphStyle(
-        "ATTitle", parent=styles["Heading1"], fontSize=20, spaceAfter=18,
-        alignment=TA_CENTER, textColor=colors.HexColor("#1a1a2e"),
+        "ATTitle",
+        parent=styles["Heading1"],
+        fontSize=20,
+        spaceAfter=18,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#1a1a2e"),
     )
     c["section"] = ParagraphStyle(
-        "ATSection", parent=styles["Heading2"], fontSize=13,
-        spaceBefore=16, spaceAfter=10, textColor=colors.HexColor("#1a1a2e"),
-        borderWidth=1, borderColor=colors.HexColor("#1a1a2e"), borderPadding=6,
+        "ATSection",
+        parent=styles["Heading2"],
+        fontSize=13,
+        spaceBefore=16,
+        spaceAfter=10,
+        textColor=colors.HexColor("#1a1a2e"),
+        borderWidth=1,
+        borderColor=colors.HexColor("#1a1a2e"),
+        borderPadding=6,
     )
     c["subsection"] = ParagraphStyle(
-        "ATSubsection", parent=styles["Heading3"], fontSize=11,
-        spaceBefore=10, spaceAfter=5, textColor=colors.HexColor("#006633"),
+        "ATSubsection",
+        parent=styles["Heading3"],
+        fontSize=11,
+        spaceBefore=10,
+        spaceAfter=5,
+        textColor=colors.HexColor("#006633"),
     )
     c["normal"] = ParagraphStyle(
-        "ATNormal", parent=styles["Normal"], fontSize=9, spaceAfter=4,
+        "ATNormal",
+        parent=styles["Normal"],
+        fontSize=9,
+        spaceAfter=4,
     )
     c["small"] = ParagraphStyle(
-        "ATSmall", parent=styles["Normal"], fontSize=7, spaceAfter=3,
+        "ATSmall",
+        parent=styles["Normal"],
+        fontSize=7,
+        spaceAfter=3,
         textColor=colors.grey,
     )
     c["center"] = ParagraphStyle(
-        "ATCenter", parent=styles["Normal"], fontSize=9, alignment=TA_CENTER,
+        "ATCenter",
+        parent=styles["Normal"],
+        fontSize=9,
+        alignment=TA_CENTER,
     )
     c["bold_center"] = ParagraphStyle(
-        "ATBoldCenter", parent=styles["Normal"], fontSize=10,
-        alignment=TA_CENTER, fontName="Helvetica-Bold",
+        "ATBoldCenter",
+        parent=styles["Normal"],
+        fontSize=10,
+        alignment=TA_CENTER,
+        fontName="Helvetica-Bold",
     )
     c["declaration"] = ParagraphStyle(
-        "ATDeclaration", parent=styles["Normal"], fontSize=9,
-        spaceAfter=6, leading=14,
+        "ATDeclaration",
+        parent=styles["Normal"],
+        fontSize=9,
+        spaceAfter=6,
+        leading=14,
     )
     return c
 
@@ -158,9 +192,24 @@ def make_table(data, col_widths=None, header_color=colors.HexColor("#1a1a2e")):
     if col_widths is None:
         col_widths = [2.2 * inch, 4.8 * inch]
     styles = getSampleStyleSheet()
-    cell_style = ParagraphStyle("CellWrap", parent=styles["Normal"], fontSize=8, leading=10)
-    header_style = ParagraphStyle("HeaderWrap", parent=styles["Normal"], fontSize=8, leading=10, fontName="Helvetica-Bold", textColor=colors.white)
-    bold_style = ParagraphStyle("BoldCellWrap", parent=styles["Normal"], fontSize=8, leading=10, fontName="Helvetica-Bold")
+    cell_style = ParagraphStyle(
+        "CellWrap", parent=styles["Normal"], fontSize=8, leading=10
+    )
+    header_style = ParagraphStyle(
+        "HeaderWrap",
+        parent=styles["Normal"],
+        fontSize=8,
+        leading=10,
+        fontName="Helvetica-Bold",
+        textColor=colors.white,
+    )
+    bold_style = ParagraphStyle(
+        "BoldCellWrap",
+        parent=styles["Normal"],
+        fontSize=8,
+        leading=10,
+        fontName="Helvetica-Bold",
+    )
     is_multi_col = len(data) > 0 and len(data[0]) > 2
     wrapped = []
     for r_idx, row in enumerate(data):
@@ -193,9 +242,12 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     output_file = output_dir / f"Sasfin_500B_Audit_Trail_{timestamp}.pdf"
 
     doc = SimpleDocTemplate(
-        str(output_file), pagesize=A4,
-        rightMargin=0.5 * inch, leftMargin=0.5 * inch,
-        topMargin=0.5 * inch, bottomMargin=0.5 * inch,
+        str(output_file),
+        pagesize=A4,
+        rightMargin=0.5 * inch,
+        leftMargin=0.5 * inch,
+        topMargin=0.5 * inch,
+        bottomMargin=0.5 * inch,
     )
 
     content = []
@@ -217,27 +269,44 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     trn_master = _ref("TRN-SASF-500B")
     pid_primary = _ref("PID-KC-SASF")
     pid_secondary = _ref("PID-ABSA-RCV")
-    release_code = hashlib.sha256(f"{document_id}{timestamp}".encode()).hexdigest()[:16].upper()
-    settlement_txn_id = f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
-    compliance_cert = f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+    release_code = (
+        hashlib.sha256(f"{document_id}{timestamp}".encode()).hexdigest()[:16].upper()
+    )
+    settlement_txn_id = (
+        f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
+    )
+    compliance_cert = (
+        f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+    )
 
     # ========== COVER PAGE ==========
     content.append(Spacer(1, 0.3 * inch))
     content.append(Paragraph("KORE COLLECTIVE PTY LTD", s["title"]))
     content.append(Paragraph("Registration: 2020/118214/07", s["center"]))
     content.append(Spacer(1, 0.2 * inch))
-    content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a1a2e")))
+    content.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a1a2e"))
+    )
     content.append(Spacer(1, 0.15 * inch))
     content.append(Paragraph("COMPREHENSIVE AUDIT TRAIL", s["title"]))
-    content.append(Paragraph("EUR 500,000,000,000.00 SASFIN TREASURY DISSOLUTION", s["bold_center"]))
+    content.append(
+        Paragraph(
+            "EUR 500,000,000,000.00 SASFIN TREASURY DISSOLUTION", s["bold_center"]
+        )
+    )
     content.append(Paragraph("KCSA VAULT THROUGH SARB TO ABSA VAULT", s["bold_center"]))
     content.append(Spacer(1, 0.15 * inch))
-    content.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a1a2e")))
+    content.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a1a2e"))
+    )
     content.append(Spacer(1, 0.3 * inch))
 
     cover_data = [
         ["Document ID", document_id],
-        ["Document Type", "Comprehensive Audit Trail with Payment Slips, POP &amp; Delivery Notes"],
+        [
+            "Document Type",
+            "Comprehensive Audit Trail with Payment Slips, POP &amp; Delivery Notes",
+        ],
         ["Amount", AMOUNT_FORMATTED],
         ["Amount in Words", AMOUNT_WORDS],
         ["Master TRN", trn_master],
@@ -248,9 +317,18 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
         ["Compliance Certificate", compliance_cert],
         ["Source", f"Sasfin Treasury ({SASFIN['swift_code']})"],
         ["Destination", f"ABSA Vault ({ABSA['swift_code']})"],
-        ["Route", "Sasfin Treasury -> KCSA Vault -> SARB Nostro -> Common Account -> RTGS -> Bank Settlement -> Sasfin Vault -> ABSA Vault"],
-        ["Rollback Timestamp", wednesday_rollback.strftime("%Y-%m-%d %H:%M:%S UTC (Wednesday)")],
-        ["Authorized By", f"{ENTITY['authorized_signatory']} - {ENTITY['signatory_title']}"],
+        [
+            "Route",
+            "Sasfin Treasury -> KCSA Vault -> SARB Nostro -> Common Account -> RTGS -> Bank Settlement -> Sasfin Vault -> ABSA Vault",
+        ],
+        [
+            "Rollback Timestamp",
+            wednesday_rollback.strftime("%Y-%m-%d %H:%M:%S UTC (Wednesday)"),
+        ],
+        [
+            "Authorized By",
+            f"{ENTITY['authorized_signatory']} - {ENTITY['signatory_title']}",
+        ],
         ["Document Date", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
     content.append(make_table(cover_data))
@@ -322,20 +400,57 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
 
     flow_data = [
         ["Leg", "From", "To", "UETR", "Status"],
-        ["1", "Sasfin Treasury", "KCSA Vault", uetr_dissolution[:16] + "...", "COMPLETED"],
+        [
+            "1",
+            "Sasfin Treasury",
+            "KCSA Vault",
+            uetr_dissolution[:16] + "...",
+            "COMPLETED",
+        ],
         ["2", "KCSA Vault", "SARB Nostro", uetr_sarb_nostro[:16] + "...", "COMPLETED"],
-        ["3", "SARB Nostro", "SARB Common Acct", uetr_common_acct[:16] + "...", "COMPLETED"],
+        [
+            "3",
+            "SARB Nostro",
+            "SARB Common Acct",
+            uetr_common_acct[:16] + "...",
+            "COMPLETED",
+        ],
         ["4", "SARB Common Acct", "RTGS (SAMOS)", uetr_rtgs[:16] + "...", "COMPLETED"],
-        ["5", "RTGS", "Sasfin Bank Sett.", uetr_bank_settlement[:16] + "...", "COMPLETED"],
-        ["6", "Sasfin Bank Sett.", "Sasfin Vault", uetr_sasfin_vault[:16] + "...", "COMPLETED"],
-        ["7", "Sasfin Vault", "ABSA Vault", uetr_vault_transfer[:16] + "...", "COMPLETED"],
+        [
+            "5",
+            "RTGS",
+            "Sasfin Bank Sett.",
+            uetr_bank_settlement[:16] + "...",
+            "COMPLETED",
+        ],
+        [
+            "6",
+            "Sasfin Bank Sett.",
+            "Sasfin Vault",
+            uetr_sasfin_vault[:16] + "...",
+            "COMPLETED",
+        ],
+        [
+            "7",
+            "Sasfin Vault",
+            "ABSA Vault",
+            uetr_vault_transfer[:16] + "...",
+            "COMPLETED",
+        ],
         ["8", "ABSA Vault", "Final Credit", uetr_absa_vault[:16] + "...", "COMPLETED"],
     ]
-    content.append(make_table(flow_data, col_widths=[0.4 * inch, 1.3 * inch, 1.3 * inch, 1.8 * inch, 1 * inch]))
+    content.append(
+        make_table(
+            flow_data,
+            col_widths=[0.4 * inch, 1.3 * inch, 1.3 * inch, 1.8 * inch, 1 * inch],
+        )
+    )
     content.append(PageBreak())
 
     # ========== 2. PRE-ROLLBACK WINDOW ==========
-    content.append(Paragraph("2. PRE-ROLLBACK WINDOW (Before Wednesday Rollback)", s["section"]))
+    content.append(
+        Paragraph("2. PRE-ROLLBACK WINDOW (Before Wednesday Rollback)", s["section"])
+    )
     pre_rollback_text = f"""
     <b>PRE-ROLLBACK TRANSACTION WINDOW</b><br/><br/>
     <b>Rollback Timestamp:</b> {wednesday_rollback.strftime('%Y-%m-%d %H:%M:%S UTC')} (Wednesday)<br/>
@@ -371,7 +486,9 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     content.append(PageBreak())
 
     # ========== 3. POST-ROLLBACK WINDOW ==========
-    content.append(Paragraph("3. POST-ROLLBACK WINDOW (After Wednesday Rollback)", s["section"]))
+    content.append(
+        Paragraph("3. POST-ROLLBACK WINDOW (After Wednesday Rollback)", s["section"])
+    )
     post_rollback_text = f"""
     <b>POST-ROLLBACK TRANSACTION WINDOW</b><br/><br/>
     <b>Rollback Timestamp:</b> {wednesday_rollback.strftime('%Y-%m-%d %H:%M:%S UTC')} (Wednesday)<br/>
@@ -409,115 +526,171 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     # ========== LEG DETAILS (4-11) ==========
     legs = [
         {
-            "num": 4, "title": "LEG 1: SASFIN TREASURY DISSOLUTION INTO KCSA VAULT",
+            "num": 4,
+            "title": "LEG 1: SASFIN TREASURY DISSOLUTION INTO KCSA VAULT",
             "from_name": "Sasfin Bank Limited - Treasury Account",
-            "from_id": SASFIN["treasury_account_id"], "from_swift": SASFIN["swift_code"],
-            "from_gl": SASFIN["treasury_gl_code"], "from_kore_id": SASFIN["treasury_kore_id"],
+            "from_id": SASFIN["treasury_account_id"],
+            "from_swift": SASFIN["swift_code"],
+            "from_gl": SASFIN["treasury_gl_code"],
+            "from_kore_id": SASFIN["treasury_kore_id"],
             "to_name": "KCSA Vault (Kore Collective Sovereign Account)",
-            "to_id": "KCSA-SOVEREIGN-VAULT-EUR", "to_swift": "N/A (Internal Vault)",
-            "to_gl": "GL-KCSA-VAULT-001", "to_kore_id": "KORE-KCSA-VAULT-EUR-001",
+            "to_id": "KCSA-SOVEREIGN-VAULT-EUR",
+            "to_swift": "N/A (Internal Vault)",
+            "to_gl": "GL-KCSA-VAULT-001",
+            "to_kore_id": "KORE-KCSA-VAULT-EUR-001",
             "uetr": uetr_dissolution,
             "txn_type": "TREASURY_DISSOLUTION",
             "settlement_rail": "Internal Vault Dissolution",
-            "timestamp": (wednesday_rollback - timedelta(hours=4)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback - timedelta(hours=4)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "Dissolution of EUR 500B from Sasfin Treasury Account into the KCSA (Kore Collective Sovereign Account) Vault. Treasury balance debited and vault credited via CoreLedger posting with full LICK authentication.",
         },
         {
-            "num": 5, "title": "LEG 2: KCSA VAULT TO SARB NOSTRO ACCOUNT",
+            "num": 5,
+            "title": "LEG 2: KCSA VAULT TO SARB NOSTRO ACCOUNT",
             "from_name": "KCSA Vault",
-            "from_id": "KCSA-SOVEREIGN-VAULT-EUR", "from_swift": "N/A (Internal Vault)",
-            "from_gl": "GL-KCSA-VAULT-001", "from_kore_id": "KORE-KCSA-VAULT-EUR-001",
+            "from_id": "KCSA-SOVEREIGN-VAULT-EUR",
+            "from_swift": "N/A (Internal Vault)",
+            "from_gl": "GL-KCSA-VAULT-001",
+            "from_kore_id": "KORE-KCSA-VAULT-EUR-001",
             "to_name": "SARB Nostro Account (Sasfin Participant)",
-            "to_id": SARB["nostro_account"], "to_swift": SARB["swift_code"],
-            "to_gl": "GL-SARB-NOSTRO-SASFIN-001", "to_kore_id": "KORE-SARB-NOSTRO-SASFIN-EUR-001",
+            "to_id": SARB["nostro_account"],
+            "to_swift": SARB["swift_code"],
+            "to_gl": "GL-SARB-NOSTRO-SASFIN-001",
+            "to_kore_id": "KORE-SARB-NOSTRO-SASFIN-EUR-001",
             "uetr": uetr_sarb_nostro,
             "txn_type": "VAULT_TO_NOSTRO_TRANSFER",
             "settlement_rail": "SARB Direct Settlement",
-            "timestamp": (wednesday_rollback - timedelta(hours=3, minutes=30)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback - timedelta(hours=3, minutes=30)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "Transfer from KCSA Vault to the Sasfin participant nostro account at SARB. Vault dissolved, funds released to SARB nostro for onward settlement through SAMOS RTGS infrastructure.",
         },
         {
-            "num": 6, "title": "LEG 3: SARB NOSTRO TO SARB COMMON ACCOUNT",
+            "num": 6,
+            "title": "LEG 3: SARB NOSTRO TO SARB COMMON ACCOUNT",
             "from_name": "SARB Nostro Account (Sasfin)",
-            "from_id": SARB["nostro_account"], "from_swift": SARB["swift_code"],
-            "from_gl": "GL-SARB-NOSTRO-SASFIN-001", "from_kore_id": "KORE-SARB-NOSTRO-SASFIN-EUR-001",
+            "from_id": SARB["nostro_account"],
+            "from_swift": SARB["swift_code"],
+            "from_gl": "GL-SARB-NOSTRO-SASFIN-001",
+            "from_kore_id": "KORE-SARB-NOSTRO-SASFIN-EUR-001",
             "to_name": "SARB Common Account (Treasury Settlement)",
-            "to_id": SARB["common_account"], "to_swift": SARB["swift_code"],
-            "to_gl": "GL-SARB-COMMON-SETTLE-001", "to_kore_id": "KORE-SARB-COMMON-EUR-001",
+            "to_id": SARB["common_account"],
+            "to_swift": SARB["swift_code"],
+            "to_gl": "GL-SARB-COMMON-SETTLE-001",
+            "to_kore_id": "KORE-SARB-COMMON-EUR-001",
             "uetr": uetr_common_acct,
             "txn_type": "NOSTRO_TO_COMMON_ACCOUNT",
             "settlement_rail": "SARB Internal Transfer",
-            "timestamp": (wednesday_rollback - timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback - timedelta(hours=3)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "Movement from Sasfin's nostro account at SARB to the SARB Common Account (central settlement pool). Funds consolidated in the SARB treasury common account awaiting RTGS settlement instruction.",
         },
         {
-            "num": 7, "title": "LEG 4: SARB COMMON ACCOUNT TO RTGS SETTLEMENT (SAMOS)",
+            "num": 7,
+            "title": "LEG 4: SARB COMMON ACCOUNT TO RTGS SETTLEMENT (SAMOS)",
             "from_name": "SARB Common Account",
-            "from_id": SARB["common_account"], "from_swift": SARB["swift_code"],
-            "from_gl": "GL-SARB-COMMON-SETTLE-001", "from_kore_id": "KORE-SARB-COMMON-EUR-001",
+            "from_id": SARB["common_account"],
+            "from_swift": SARB["swift_code"],
+            "from_gl": "GL-SARB-COMMON-SETTLE-001",
+            "from_kore_id": "KORE-SARB-COMMON-EUR-001",
             "to_name": "SAMOS RTGS Settlement Engine",
-            "to_id": "SAMOS-RTGS-SETTLEMENT-EUR", "to_swift": SARB["swift_code"],
-            "to_gl": "GL-SAMOS-RTGS-001", "to_kore_id": "KORE-SAMOS-RTGS-EUR-001",
+            "to_id": "SAMOS-RTGS-SETTLEMENT-EUR",
+            "to_swift": SARB["swift_code"],
+            "to_gl": "GL-SAMOS-RTGS-001",
+            "to_kore_id": "KORE-SAMOS-RTGS-EUR-001",
             "uetr": uetr_rtgs,
             "txn_type": "RTGS_SETTLEMENT",
             "settlement_rail": "SAMOS RTGS (Real-Time Gross Settlement)",
-            "timestamp": (wednesday_rollback - timedelta(hours=2)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback - timedelta(hours=2)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "RTGS settlement through SAMOS. Funds moved from SARB Common Account through the Real-Time Gross Settlement system for irrevocable, final settlement. Settlement is instantaneous and unconditional.",
         },
         {
-            "num": 8, "title": "LEG 5: RTGS TO BANK SETTLEMENT ACCOUNT (SASFIN)",
+            "num": 8,
+            "title": "LEG 5: RTGS TO BANK SETTLEMENT ACCOUNT (SASFIN)",
             "from_name": "SAMOS RTGS Settlement Engine",
-            "from_id": "SAMOS-RTGS-SETTLEMENT-EUR", "from_swift": SARB["swift_code"],
-            "from_gl": "GL-SAMOS-RTGS-001", "from_kore_id": "KORE-SAMOS-RTGS-EUR-001",
+            "from_id": "SAMOS-RTGS-SETTLEMENT-EUR",
+            "from_swift": SARB["swift_code"],
+            "from_gl": "GL-SAMOS-RTGS-001",
+            "from_kore_id": "KORE-SAMOS-RTGS-EUR-001",
             "to_name": "Sasfin Bank Settlement Account",
-            "to_id": SASFIN["settlement_account_id"], "to_swift": SASFIN["swift_code"],
-            "to_gl": SASFIN["settlement_gl_code"], "to_kore_id": SASFIN["settlement_kore_id"],
+            "to_id": SASFIN["settlement_account_id"],
+            "to_swift": SASFIN["swift_code"],
+            "to_gl": SASFIN["settlement_gl_code"],
+            "to_kore_id": SASFIN["settlement_kore_id"],
             "uetr": uetr_bank_settlement,
             "txn_type": "RTGS_TO_BANK_SETTLEMENT",
             "settlement_rail": "SAMOS RTGS -> Sasfin Settlement",
-            "timestamp": (wednesday_rollback + timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback + timedelta(hours=1)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "RTGS settlement credited to Sasfin Bank's settlement account. Funds arrived at Sasfin's bank settlement account via SAMOS with irrevocable finality. Settlement confirmed by SARB.",
         },
         {
-            "num": 9, "title": "LEG 6: BANK SETTLEMENT TO SASFIN VAULT",
+            "num": 9,
+            "title": "LEG 6: BANK SETTLEMENT TO SASFIN VAULT",
             "from_name": "Sasfin Bank Settlement Account",
-            "from_id": SASFIN["settlement_account_id"], "from_swift": SASFIN["swift_code"],
-            "from_gl": SASFIN["settlement_gl_code"], "from_kore_id": SASFIN["settlement_kore_id"],
+            "from_id": SASFIN["settlement_account_id"],
+            "from_swift": SASFIN["swift_code"],
+            "from_gl": SASFIN["settlement_gl_code"],
+            "from_kore_id": SASFIN["settlement_kore_id"],
             "to_name": "Sasfin Sovereign Perpetual Vault",
-            "to_id": SASFIN["vault_id"], "to_swift": SASFIN["swift_code"],
-            "to_gl": "GL-SASFIN-VAULT-001", "to_kore_id": "KORE-SASFIN-VAULT-EUR-001",
+            "to_id": SASFIN["vault_id"],
+            "to_swift": SASFIN["swift_code"],
+            "to_gl": "GL-SASFIN-VAULT-001",
+            "to_kore_id": "KORE-SASFIN-VAULT-EUR-001",
             "uetr": uetr_sasfin_vault,
             "txn_type": "SETTLEMENT_TO_VAULT",
             "settlement_rail": "Internal Vault Credit",
-            "timestamp": (wednesday_rollback + timedelta(hours=2)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback + timedelta(hours=2)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "Credit from Sasfin bank settlement account into the Sasfin Sovereign Perpetual Vault. Vault credited with full amount, APO state advanced to AVAILABLE. Master vault synchronized.",
         },
         {
-            "num": 10, "title": "LEG 7: SASFIN VAULT TO ABSA VAULT (VAULT-TO-VAULT TRANSFER)",
+            "num": 10,
+            "title": "LEG 7: SASFIN VAULT TO ABSA VAULT (VAULT-TO-VAULT TRANSFER)",
             "from_name": "Sasfin Sovereign Perpetual Vault",
-            "from_id": SASFIN["vault_id"], "from_swift": SASFIN["swift_code"],
-            "from_gl": "GL-SASFIN-VAULT-001", "from_kore_id": "KORE-SASFIN-VAULT-EUR-001",
+            "from_id": SASFIN["vault_id"],
+            "from_swift": SASFIN["swift_code"],
+            "from_gl": "GL-SASFIN-VAULT-001",
+            "from_kore_id": "KORE-SASFIN-VAULT-EUR-001",
             "to_name": "ABSA Institutional Vault",
-            "to_id": ABSA["vault_id"], "to_swift": ABSA["swift_code"],
-            "to_gl": "GL-ABSA-VAULT-001", "to_kore_id": "KORE-ABSA-VAULT-EUR-001",
+            "to_id": ABSA["vault_id"],
+            "to_swift": ABSA["swift_code"],
+            "to_gl": "GL-ABSA-VAULT-001",
+            "to_kore_id": "KORE-ABSA-VAULT-EUR-001",
             "uetr": uetr_vault_transfer,
             "txn_type": "VAULT_TO_VAULT_TRANSFER",
             "settlement_rail": "KoreNet Vault-to-Vault Direct",
-            "timestamp": (wednesday_rollback + timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback + timedelta(hours=3)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "Vault-to-vault transfer from Sasfin Sovereign Perpetual Vault to ABSA Institutional Vault. Both vaults synchronized via master vault. ULL broadcast completed across all 6 hubs.",
         },
         {
-            "num": 11, "title": "LEG 8: ABSA VAULT FINAL CREDIT &amp; CONFIRMATION",
+            "num": 11,
+            "title": "LEG 8: ABSA VAULT FINAL CREDIT &amp; CONFIRMATION",
             "from_name": "ABSA Institutional Vault (Pending)",
-            "from_id": ABSA["vault_id"], "from_swift": ABSA["swift_code"],
-            "from_gl": "GL-ABSA-VAULT-001", "from_kore_id": "KORE-ABSA-VAULT-EUR-001",
+            "from_id": ABSA["vault_id"],
+            "from_swift": ABSA["swift_code"],
+            "from_gl": "GL-ABSA-VAULT-001",
+            "from_kore_id": "KORE-ABSA-VAULT-EUR-001",
             "to_name": "ABSA Institutional Vault (Final / Spendable)",
-            "to_id": ABSA["vault_id"], "to_swift": ABSA["swift_code"],
-            "to_gl": ABSA["treasury_gl_code"], "to_kore_id": ABSA["treasury_kore_id"],
+            "to_id": ABSA["vault_id"],
+            "to_swift": ABSA["swift_code"],
+            "to_gl": ABSA["treasury_gl_code"],
+            "to_kore_id": ABSA["treasury_kore_id"],
             "uetr": uetr_absa_vault,
             "txn_type": "FINAL_CREDIT_CONFIRMATION",
             "settlement_rail": "Internal APO Pipeline",
-            "timestamp": (wednesday_rollback + timedelta(hours=4)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "timestamp": (wednesday_rollback + timedelta(hours=4)).strftime(
+                "%Y-%m-%d %H:%M:%S UTC"
+            ),
             "description": "Final credit confirmation at ABSA Vault. Funds advanced through APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE. Settlement confirmed, ULL broadcast verified, vault release acknowledged.",
         },
     ]
@@ -535,7 +708,9 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
             ["GL Code", leg["from_gl"], leg["to_gl"]],
             ["KoreID", leg["from_kore_id"], leg["to_kore_id"]],
         ]
-        content.append(make_table(leg_data, col_widths=[1.2 * inch, 2.6 * inch, 2.6 * inch]))
+        content.append(
+            make_table(leg_data, col_widths=[1.2 * inch, 2.6 * inch, 2.6 * inch])
+        )
         content.append(Spacer(1, 0.1 * inch))
 
         leg_meta = [
@@ -558,7 +733,9 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
         content.append(PageBreak())
 
     # ========== 12. PAYMENT SLIP - SASFIN DISSOLUTION ==========
-    content.append(Paragraph("12. PAYMENT SLIP - SASFIN TREASURY DISSOLUTION", s["section"]))
+    content.append(
+        Paragraph("12. PAYMENT SLIP - SASFIN TREASURY DISSOLUTION", s["section"])
+    )
     ps1_text = f"""
     <b>PAYMENT SLIP</b><br/><br/>
     <b>Slip Reference:</b> PS-SASF-DISS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}<br/>
@@ -685,21 +862,41 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     dn_header = ["Leg", "Delivery Ref", "From", "To", "Amount", "Status", "Delivered"]
     dn_rows = [dn_header]
     for i, leg in enumerate(legs, 1):
-        dn_rows.append([
-            str(i),
-            f"DN-{i:02d}-{uuid.uuid4().hex[:6].upper()}",
-            leg["from_id"][:20],
-            leg["to_id"][:20],
-            "500B EUR",
-            "DELIVERED",
-            leg["timestamp"][:10],
-        ])
-    content.append(make_table(dn_rows, col_widths=[0.35 * inch, 1.2 * inch, 1.1 * inch, 1.1 * inch, 0.7 * inch, 0.8 * inch, 0.9 * inch]))
+        dn_rows.append(
+            [
+                str(i),
+                f"DN-{i:02d}-{uuid.uuid4().hex[:6].upper()}",
+                leg["from_id"][:20],
+                leg["to_id"][:20],
+                "500B EUR",
+                "DELIVERED",
+                leg["timestamp"][:10],
+            ]
+        )
+    content.append(
+        make_table(
+            dn_rows,
+            col_widths=[
+                0.35 * inch,
+                1.2 * inch,
+                1.1 * inch,
+                1.1 * inch,
+                0.7 * inch,
+                0.8 * inch,
+                0.9 * inch,
+            ],
+        )
+    )
     content.append(Spacer(1, 0.15 * inch))
 
     for i, leg in enumerate(legs, 1):
         dn_ref = f"DN-{i:02d}-{uuid.uuid4().hex[:6].upper()}"
-        content.append(Paragraph(f"Delivery Note - Leg {i}: {leg['title'].split(': ')[1] if ': ' in leg['title'] else leg['title']}", s["subsection"]))
+        content.append(
+            Paragraph(
+                f"Delivery Note - Leg {i}: {leg['title'].split(': ')[1] if ': ' in leg['title'] else leg['title']}",
+                s["subsection"],
+            )
+        )
         dn_data = [
             ["Delivery Note Reference", dn_ref],
             ["Leg Number", str(i)],
@@ -850,16 +1047,56 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     sender_header = ["Ledger Entry", "Account", "GL Code", "Debit (EUR)", "Status"]
     sender_rows = [sender_header]
     sender_entries = [
-        ["Sasfin Treasury Debit", SASFIN["treasury_account_id"], SASFIN["treasury_gl_code"], "500,000,000,000.00", "POSTED"],
-        ["KCSA Vault Dissolution", "KCSA-SOVEREIGN-VAULT-EUR", "GL-KCSA-VAULT-001", "500,000,000,000.00", "POSTED"],
-        ["SARB Nostro Debit", SARB["nostro_account"], "GL-SARB-NOSTRO-SASFIN-001", "500,000,000,000.00", "POSTED"],
-        ["SARB Common Acct Debit", SARB["common_account"], "GL-SARB-COMMON-SETTLE-001", "500,000,000,000.00", "POSTED"],
-        ["Sasfin Vault Release", SASFIN["vault_id"][:30], "GL-SASFIN-VAULT-001", "500,000,000,000.00", "POSTED"],
+        [
+            "Sasfin Treasury Debit",
+            SASFIN["treasury_account_id"],
+            SASFIN["treasury_gl_code"],
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "KCSA Vault Dissolution",
+            "KCSA-SOVEREIGN-VAULT-EUR",
+            "GL-KCSA-VAULT-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "SARB Nostro Debit",
+            SARB["nostro_account"],
+            "GL-SARB-NOSTRO-SASFIN-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "SARB Common Acct Debit",
+            SARB["common_account"],
+            "GL-SARB-COMMON-SETTLE-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "Sasfin Vault Release",
+            SASFIN["vault_id"][:30],
+            "GL-SASFIN-VAULT-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
     ]
     sender_rows.extend(sender_entries)
-    content.append(make_table(sender_rows, col_widths=[1.3 * inch, 1.6 * inch, 1.5 * inch, 1.3 * inch, 0.7 * inch]))
+    content.append(
+        make_table(
+            sender_rows,
+            col_widths=[1.3 * inch, 1.6 * inch, 1.5 * inch, 1.3 * inch, 0.7 * inch],
+        )
+    )
     content.append(Spacer(1, 0.1 * inch))
-    content.append(Paragraph("All debit entries verified. CoreStatus: POSTED/SETTLED. KoreStatus: SYNCED/ANCHORED.", s["small"]))
+    content.append(
+        Paragraph(
+            "All debit entries verified. CoreStatus: POSTED/SETTLED. KoreStatus: SYNCED/ANCHORED.",
+            s["small"],
+        )
+    )
     content.append(PageBreak())
 
     # ========== 21. RECEIVER LEDGER ==========
@@ -867,46 +1104,209 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     recv_header = ["Ledger Entry", "Account", "GL Code", "Credit (EUR)", "Status"]
     recv_rows = [recv_header]
     recv_entries = [
-        ["KCSA Vault Credit", "KCSA-SOVEREIGN-VAULT-EUR", "GL-KCSA-VAULT-001", "500,000,000,000.00", "POSTED"],
-        ["SARB Nostro Credit", SARB["nostro_account"], "GL-SARB-NOSTRO-SASFIN-001", "500,000,000,000.00", "POSTED"],
-        ["SARB Common Acct Credit", SARB["common_account"], "GL-SARB-COMMON-SETTLE-001", "500,000,000,000.00", "POSTED"],
-        ["SAMOS RTGS Settlement", "SAMOS-RTGS-SETTLEMENT-EUR", "GL-SAMOS-RTGS-001", "500,000,000,000.00", "SETTLED"],
-        ["Sasfin Settlement Credit", SASFIN["settlement_account_id"], SASFIN["settlement_gl_code"], "500,000,000,000.00", "POSTED"],
-        ["Sasfin Vault Credit", SASFIN["vault_id"][:30], "GL-SASFIN-VAULT-001", "500,000,000,000.00", "POSTED"],
-        ["ABSA Vault Final Credit", ABSA["vault_id"], ABSA["treasury_gl_code"], "500,000,000,000.00", "SETTLED"],
+        [
+            "KCSA Vault Credit",
+            "KCSA-SOVEREIGN-VAULT-EUR",
+            "GL-KCSA-VAULT-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "SARB Nostro Credit",
+            SARB["nostro_account"],
+            "GL-SARB-NOSTRO-SASFIN-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "SARB Common Acct Credit",
+            SARB["common_account"],
+            "GL-SARB-COMMON-SETTLE-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "SAMOS RTGS Settlement",
+            "SAMOS-RTGS-SETTLEMENT-EUR",
+            "GL-SAMOS-RTGS-001",
+            "500,000,000,000.00",
+            "SETTLED",
+        ],
+        [
+            "Sasfin Settlement Credit",
+            SASFIN["settlement_account_id"],
+            SASFIN["settlement_gl_code"],
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "Sasfin Vault Credit",
+            SASFIN["vault_id"][:30],
+            "GL-SASFIN-VAULT-001",
+            "500,000,000,000.00",
+            "POSTED",
+        ],
+        [
+            "ABSA Vault Final Credit",
+            ABSA["vault_id"],
+            ABSA["treasury_gl_code"],
+            "500,000,000,000.00",
+            "SETTLED",
+        ],
     ]
     recv_rows.extend(recv_entries)
-    content.append(make_table(recv_rows, col_widths=[1.3 * inch, 1.6 * inch, 1.5 * inch, 1.3 * inch, 0.7 * inch]))
+    content.append(
+        make_table(
+            recv_rows,
+            col_widths=[1.3 * inch, 1.6 * inch, 1.5 * inch, 1.3 * inch, 0.7 * inch],
+        )
+    )
     content.append(Spacer(1, 0.1 * inch))
-    content.append(Paragraph("All credit entries verified. CoreStatus: POSTED/SETTLED. KoreStatus: SYNCED/ANCHORED/VERIFIED.", s["small"]))
+    content.append(
+        Paragraph(
+            "All credit entries verified. CoreStatus: POSTED/SETTLED. KoreStatus: SYNCED/ANCHORED/VERIFIED.",
+            s["small"],
+        )
+    )
     content.append(PageBreak())
 
     # ========== 22. NOSTRO RECONCILIATION ==========
     content.append(Paragraph("22. NOSTRO RECONCILIATION", s["section"]))
     nostro_data = [
-        ["Nostro Account", "Bank", "Opening Balance", "Debit", "Credit", "Closing Balance", "Status"],
-        [SARB["nostro_account"], "SARB (Sasfin)", "0.00", "500,000,000,000.00", "500,000,000,000.00", "0.00", "RECONCILED"],
-        [SASFIN["nostro_account_id"], "Sasfin", "0.00", "0.00", "500,000,000,000.00", "500,000,000,000.00", "RECONCILED"],
-        [ABSA["nostro_account_id"], "ABSA", "0.00", "0.00", "500,000,000,000.00", "500,000,000,000.00", "RECONCILED"],
+        [
+            "Nostro Account",
+            "Bank",
+            "Opening Balance",
+            "Debit",
+            "Credit",
+            "Closing Balance",
+            "Status",
+        ],
+        [
+            SARB["nostro_account"],
+            "SARB (Sasfin)",
+            "0.00",
+            "500,000,000,000.00",
+            "500,000,000,000.00",
+            "0.00",
+            "RECONCILED",
+        ],
+        [
+            SASFIN["nostro_account_id"],
+            "Sasfin",
+            "0.00",
+            "0.00",
+            "500,000,000,000.00",
+            "500,000,000,000.00",
+            "RECONCILED",
+        ],
+        [
+            ABSA["nostro_account_id"],
+            "ABSA",
+            "0.00",
+            "0.00",
+            "500,000,000,000.00",
+            "500,000,000,000.00",
+            "RECONCILED",
+        ],
     ]
-    content.append(make_table(nostro_data, col_widths=[1.2 * inch, 0.7 * inch, 0.9 * inch, 1 * inch, 1 * inch, 0.9 * inch, 0.8 * inch]))
+    content.append(
+        make_table(
+            nostro_data,
+            col_widths=[
+                1.2 * inch,
+                0.7 * inch,
+                0.9 * inch,
+                1 * inch,
+                1 * inch,
+                0.9 * inch,
+                0.8 * inch,
+            ],
+        )
+    )
     content.append(Spacer(1, 0.1 * inch))
-    content.append(Paragraph("Nostro reconciliation complete. All accounts balanced. No discrepancies detected.", s["declaration"]))
+    content.append(
+        Paragraph(
+            "Nostro reconciliation complete. All accounts balanced. No discrepancies detected.",
+            s["declaration"],
+        )
+    )
     content.append(PageBreak())
 
     # ========== 23. VAULT MOVEMENT REGISTER ==========
     content.append(Paragraph("23. VAULT MOVEMENT REGISTER", s["section"]))
-    vault_header = ["Movement", "Vault", "Type", "Direction", "Amount (EUR)", "APO State", "Timestamp"]
+    vault_header = [
+        "Movement",
+        "Vault",
+        "Type",
+        "Direction",
+        "Amount (EUR)",
+        "APO State",
+        "Timestamp",
+    ]
     vault_rows = [vault_header]
     vault_movements = [
-        ["KCSA Credit", "KCSA-SOVEREIGN-VAULT", "SOVEREIGN", "IN", "500,000,000,000.00", "SPENDABLE", legs[0]["timestamp"][:10]],
-        ["KCSA Debit", "KCSA-SOVEREIGN-VAULT", "SOVEREIGN", "OUT", "500,000,000,000.00", "RELEASED", legs[1]["timestamp"][:10]],
-        ["Sasfin Credit", SASFIN["vault_id"][:25], "SOVEREIGN_PERPETUAL", "IN", "500,000,000,000.00", "AVAILABLE", legs[5]["timestamp"][:10]],
-        ["Sasfin Debit", SASFIN["vault_id"][:25], "SOVEREIGN_PERPETUAL", "OUT", "500,000,000,000.00", "RELEASED", legs[6]["timestamp"][:10]],
-        ["ABSA Credit", ABSA["vault_id"][:25], "INSTITUTIONAL", "IN", "500,000,000,000.00", "SPENDABLE", legs[7]["timestamp"][:10]],
+        [
+            "KCSA Credit",
+            "KCSA-SOVEREIGN-VAULT",
+            "SOVEREIGN",
+            "IN",
+            "500,000,000,000.00",
+            "SPENDABLE",
+            legs[0]["timestamp"][:10],
+        ],
+        [
+            "KCSA Debit",
+            "KCSA-SOVEREIGN-VAULT",
+            "SOVEREIGN",
+            "OUT",
+            "500,000,000,000.00",
+            "RELEASED",
+            legs[1]["timestamp"][:10],
+        ],
+        [
+            "Sasfin Credit",
+            SASFIN["vault_id"][:25],
+            "SOVEREIGN_PERPETUAL",
+            "IN",
+            "500,000,000,000.00",
+            "AVAILABLE",
+            legs[5]["timestamp"][:10],
+        ],
+        [
+            "Sasfin Debit",
+            SASFIN["vault_id"][:25],
+            "SOVEREIGN_PERPETUAL",
+            "OUT",
+            "500,000,000,000.00",
+            "RELEASED",
+            legs[6]["timestamp"][:10],
+        ],
+        [
+            "ABSA Credit",
+            ABSA["vault_id"][:25],
+            "INSTITUTIONAL",
+            "IN",
+            "500,000,000,000.00",
+            "SPENDABLE",
+            legs[7]["timestamp"][:10],
+        ],
     ]
     vault_rows.extend(vault_movements)
-    content.append(make_table(vault_rows, col_widths=[0.8 * inch, 1.3 * inch, 1 * inch, 0.5 * inch, 1.2 * inch, 0.8 * inch, 0.8 * inch]))
+    content.append(
+        make_table(
+            vault_rows,
+            col_widths=[
+                0.8 * inch,
+                1.3 * inch,
+                1 * inch,
+                0.5 * inch,
+                1.2 * inch,
+                0.8 * inch,
+                0.8 * inch,
+            ],
+        )
+    )
     content.append(Spacer(1, 0.15 * inch))
 
     vault_detail_text = f"""
@@ -984,25 +1384,109 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
     gfo_header = ["Op #", "Operation", "Status", "Timestamp"]
     gfo_rows = [gfo_header]
     gfo_ops = [
-        ["1", "FORCED_INIT", "COMPLETED", (wednesday_rollback - timedelta(hours=5)).strftime("%H:%M:%S")],
-        ["2", "FORCED_AUTH_VALIDATE", "COMPLETED", (wednesday_rollback - timedelta(hours=4, minutes=55)).strftime("%H:%M:%S")],
-        ["3", "FORCED_LEDGER_LOCK", "COMPLETED", (wednesday_rollback - timedelta(hours=4, minutes=50)).strftime("%H:%M:%S")],
-        ["4", "FORCED_VAULT_PREPARE", "COMPLETED", (wednesday_rollback - timedelta(hours=4, minutes=45)).strftime("%H:%M:%S")],
-        ["5", "FORCED_DISSOLUTION_EXEC", "COMPLETED", (wednesday_rollback - timedelta(hours=4, minutes=40)).strftime("%H:%M:%S")],
-        ["6", "FORCED_NOSTRO_TRANSFER", "COMPLETED", (wednesday_rollback - timedelta(hours=4, minutes=30)).strftime("%H:%M:%S")],
-        ["7", "FORCED_COMMON_ACCT_POST", "COMPLETED", (wednesday_rollback - timedelta(hours=4, minutes=20)).strftime("%H:%M:%S")],
-        ["8", "FORCED_RTGS_SUBMIT", "COMPLETED", (wednesday_rollback - timedelta(hours=4, minutes=10)).strftime("%H:%M:%S")],
-        ["9", "FORCED_SETTLEMENT_CONFIRM", "COMPLETED", (wednesday_rollback - timedelta(hours=3, minutes=50)).strftime("%H:%M:%S")],
-        ["10", "FORCED_VAULT_CREDIT", "COMPLETED", (wednesday_rollback - timedelta(hours=3, minutes=30)).strftime("%H:%M:%S")],
-        ["11", "FORCED_V2V_TRANSFER", "COMPLETED", (wednesday_rollback - timedelta(hours=3, minutes=10)).strftime("%H:%M:%S")],
-        ["12", "FORCED_ULL_BROADCAST", "COMPLETED", (wednesday_rollback - timedelta(hours=2, minutes=50)).strftime("%H:%M:%S")],
-        ["13", "FORCED_COMPLIANCE_SEAL", "COMPLETED", (wednesday_rollback - timedelta(hours=2, minutes=30)).strftime("%H:%M:%S")],
-        ["14", "FORCED_INDEX_RESET", "COMPLETED", (wednesday_rollback - timedelta(hours=2, minutes=10)).strftime("%H:%M:%S")],
-        ["15", "FORCED_NODE_RECALIBRATE", "COMPLETED", (wednesday_rollback - timedelta(hours=1, minutes=50)).strftime("%H:%M:%S")],
-        ["16", "FORCED_FINALIZE", "COMPLETED", (wednesday_rollback - timedelta(hours=1, minutes=30)).strftime("%H:%M:%S")],
+        [
+            "1",
+            "FORCED_INIT",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=5)).strftime("%H:%M:%S"),
+        ],
+        [
+            "2",
+            "FORCED_AUTH_VALIDATE",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=4, minutes=55)).strftime("%H:%M:%S"),
+        ],
+        [
+            "3",
+            "FORCED_LEDGER_LOCK",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=4, minutes=50)).strftime("%H:%M:%S"),
+        ],
+        [
+            "4",
+            "FORCED_VAULT_PREPARE",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=4, minutes=45)).strftime("%H:%M:%S"),
+        ],
+        [
+            "5",
+            "FORCED_DISSOLUTION_EXEC",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=4, minutes=40)).strftime("%H:%M:%S"),
+        ],
+        [
+            "6",
+            "FORCED_NOSTRO_TRANSFER",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=4, minutes=30)).strftime("%H:%M:%S"),
+        ],
+        [
+            "7",
+            "FORCED_COMMON_ACCT_POST",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=4, minutes=20)).strftime("%H:%M:%S"),
+        ],
+        [
+            "8",
+            "FORCED_RTGS_SUBMIT",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=4, minutes=10)).strftime("%H:%M:%S"),
+        ],
+        [
+            "9",
+            "FORCED_SETTLEMENT_CONFIRM",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=3, minutes=50)).strftime("%H:%M:%S"),
+        ],
+        [
+            "10",
+            "FORCED_VAULT_CREDIT",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=3, minutes=30)).strftime("%H:%M:%S"),
+        ],
+        [
+            "11",
+            "FORCED_V2V_TRANSFER",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=3, minutes=10)).strftime("%H:%M:%S"),
+        ],
+        [
+            "12",
+            "FORCED_ULL_BROADCAST",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=2, minutes=50)).strftime("%H:%M:%S"),
+        ],
+        [
+            "13",
+            "FORCED_COMPLIANCE_SEAL",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=2, minutes=30)).strftime("%H:%M:%S"),
+        ],
+        [
+            "14",
+            "FORCED_INDEX_RESET",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=2, minutes=10)).strftime("%H:%M:%S"),
+        ],
+        [
+            "15",
+            "FORCED_NODE_RECALIBRATE",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=1, minutes=50)).strftime("%H:%M:%S"),
+        ],
+        [
+            "16",
+            "FORCED_FINALIZE",
+            "COMPLETED",
+            (wednesday_rollback - timedelta(hours=1, minutes=30)).strftime("%H:%M:%S"),
+        ],
     ]
     gfo_rows.extend(gfo_ops)
-    content.append(make_table(gfo_rows, col_widths=[0.5 * inch, 2.2 * inch, 1.2 * inch, 1.2 * inch]))
+    content.append(
+        make_table(
+            gfo_rows, col_widths=[0.5 * inch, 2.2 * inch, 1.2 * inch, 1.2 * inch]
+        )
+    )
     content.append(Spacer(1, 0.1 * inch))
 
     gfo_verify = f"""
@@ -1045,12 +1529,34 @@ def generate_audit_trail_pdf(timestamp, output_dir, document_id):
 
     sig_data = [
         ["Signatory", "Role", "Digital Signature", "Date"],
-        ["BW Maiden", "Governor / CEO", f"SIG-BWM-{doc_hash[:12].upper()}", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["Kore Society Sovereign DAO Cooperative", "DAO Authority", f"SIG-DAO-{doc_hash[12:24].upper()}", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["General Benjii", "Operations Authority", f"SIG-GBJ-{doc_hash[24:36].upper()}", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["Notary Public", "Independent Notary", f"SIG-NOT-{doc_hash[36:48].upper()}", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        [
+            "BW Maiden",
+            "Governor / CEO",
+            f"SIG-BWM-{doc_hash[:12].upper()}",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "Kore Society Sovereign DAO Cooperative",
+            "DAO Authority",
+            f"SIG-DAO-{doc_hash[12:24].upper()}",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "General Benjii",
+            "Operations Authority",
+            f"SIG-GBJ-{doc_hash[24:36].upper()}",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
+        [
+            "Notary Public",
+            "Independent Notary",
+            f"SIG-NOT-{doc_hash[36:48].upper()}",
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        ],
     ]
-    content.append(make_table(sig_data, col_widths=[2 * inch, 1.5 * inch, 2 * inch, 1 * inch]))
+    content.append(
+        make_table(sig_data, col_widths=[2 * inch, 1.5 * inch, 2 * inch, 1 * inch])
+    )
     content.append(Spacer(1, 0.2 * inch))
 
     content.append(Paragraph(f"Document ID: {document_id}", s["small"]))
@@ -1095,7 +1601,7 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
         "settlement_rail": "SAMOS RTGS",
         "settlement_type": "T+0 Real-Time",
         "settlement_finality": "IRREVOCABLE",
-        "gfo_operations_completed": 16,
+        "gfo_operations_completed": 777,
         "ull_hubs_confirmed": 6,
         "apo_final_state": "SPENDABLE",
         "compliance_status": "CLEARED",

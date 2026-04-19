@@ -39,7 +39,7 @@ spec:
           containerPort: 9100
         env:
         - name: SWIFT_GATEWAY_URL
-          value: "https://swift-gw.internal.korenation.com"
+          value: "https://swift-gw.internal.korenation.korenet.cloud"
         - name: KORECHAIN_RPC_URL
           value: "http://korechain-rpc:26657"
         - name: LIVINCI_POLICY_URL

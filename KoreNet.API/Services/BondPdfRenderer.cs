@@ -96,7 +96,7 @@ namespace KoreNet.API.Services
                         row.RelativeItem().Column(col =>
                         {
                             col.Item().Text("Kore Collective Pty Ltd").SemiBold().FontSize(16).FontColor("#0B0F1A");
-                            col.Item().Text("info@korecollective.com • www.korecollective.com").FontSize(10);
+                            col.Item().Text("info@korecollective.korenet.cloud • www.korecollective.korenet.cloud").FontSize(10);
                         });
                     });
                     page.Content().Column(col =>
@@ -128,7 +128,7 @@ namespace KoreNet.API.Services
                         row.RelativeItem().Column(col =>
                         {
                             col.Item().Text("Kore Collective Pty Ltd").SemiBold().FontSize(16).FontColor("#0B0F1A");
-                            col.Item().Text("info@korecollective.com • www.korecollective.com").FontSize(10);
+                            col.Item().Text("info@korecollective.korenet.cloud • www.korecollective.korenet.cloud").FontSize(10);
                         });
                     });
                     page.Content().Column(col =>
@@ -155,7 +155,7 @@ namespace KoreNet.API.Services
                         row.RelativeItem().Column(col =>
                         {
                             col.Item().Text("Kore Collective Pty Ltd").SemiBold().FontSize(16).FontColor("#0B0F1A");
-                            col.Item().Text("info@korecollective.com • www.korecollective.com").FontSize(10);
+                            col.Item().Text("info@korecollective.korenet.cloud • www.korecollective.korenet.cloud").FontSize(10);
                         });
                     });
                     page.Content().Column(col =>
@@ -184,7 +184,7 @@ namespace KoreNet.API.Services
                         row.RelativeItem().Column(col =>
                         {
                             col.Item().Text("Kore Collective Pty Ltd").SemiBold().FontSize(16).FontColor("#0B0F1A");
-                            col.Item().Text("info@korecollective.com • www.korecollective.com").FontSize(10);
+                            col.Item().Text("info@korecollective.korenet.cloud • www.korecollective.korenet.cloud").FontSize(10);
                         });
                     });
                     page.Content().Column(col =>

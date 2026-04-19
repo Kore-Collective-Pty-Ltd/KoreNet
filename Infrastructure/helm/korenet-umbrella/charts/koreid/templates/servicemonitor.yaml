@@ -3,12 +3,10 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "koreid.fullname" . }}
-  labels:
-    {{- include "koreid.labels" . | nindent 4 }}
+  labels: {{ include "koreid.labels" . | nindent 4 }}
 spec:
   selector:
-    matchLabels:
-      {{- include "koreid.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "koreid.selectorLabels" . | nindent 6 }}
   endpoints:
   - port: metrics
     interval: 30s

@@ -45,7 +45,7 @@ def execute_fund_visibility_management():
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def setup_authentication():
@@ -195,7 +195,7 @@ def execute_comprehensive_release_workflow(transfer_data):
             {
                 "packs": [
                     {
-                        "pid": transfer_data["transfer_id"],
+                        "pid": transfer_data.get("transfer_id", None),
                         "uetr": f"UETR-{transfer_data['transfer_id']}",
                         "bank_name": "REVOLUT BANK UAB",
                         "kore_id": transfer_data.get("kore_id", ""),
@@ -253,7 +253,7 @@ def generate_comprehensive_documentation(transfer_data, workflow_results):
             "bank": "Revolut Bank UAB",
             "iban": "IT94J0366901600659444437565",
             "swift": "REVOITM2",
-            "transfer_id": transfer_data["transfer_id"],
+            "transfer_id": transfer_data.get("transfer_id", None),
             "kore_id": transfer_data.get("kore_id", ""),
             "correspondent_bank": "CHASDEFX",
             "source_account": "INVESTEC-NOSTRO-MARJORIE-20B",

@@ -74,6 +74,10 @@ class DiscoveryBankLICKSigner:
                 "⚠️ Azure Key Vault access failed, checking environment variables..."
             )
             env_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not env_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if env_key:
                 logger.info("✅ LICK HMAC key retrieved from environment")
                 return env_key.encode("utf-8")

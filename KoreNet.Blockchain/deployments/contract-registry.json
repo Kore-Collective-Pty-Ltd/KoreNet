@@ -1,0 +1,204 @@
+{
+  "version": "1.0.0",
+  "network": {
+    "name": "KoreChain",
+    "chainId": 7777,
+    "rpcEndpoint": "https://rpc.korenet.cloud",
+    "explorerUrl": "https://explorer.korenet.cloud",
+    "testnet": {
+      "chainId": 7778,
+      "rpcEndpoint": "https://testnet-rpc.korenet.cloud"
+    }
+  },
+  "tokens": {
+    "KUSD": {
+      "name": "KoreStable USD",
+      "symbol": "KUSD",
+      "type": "ERC-20",
+      "decimals": 18,
+      "initialSupply": "10000000",
+      "maxSupply": "10000000000",
+      "contract": "KoreStable",
+      "purpose": "Stablecoin pegged to USD with minting/burning and compliance features",
+      "deployScript": "deploy-all-korechain.js",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://stablecoin.korenet.cloud",
+        "exchange": "https://koreexchange.korenet.cloud"
+      }
+    },
+    "KGOLD": {
+      "name": "KoreGold Token",
+      "symbol": "KGOLD",
+      "type": "ERC-20",
+      "decimals": 18,
+      "contract": "GoldBackedToken",
+      "purpose": "LBMA-certified gold reserves tokenized with quantum-secure features",
+      "sourceFile": "src/core/smartContracts/GoldBackedToken.sol",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://tokenization.korenet.cloud",
+        "exchange": "https://koreexchange.korenet.cloud"
+      }
+    },
+    "KORE-MW": {
+      "name": "KoreNet Master Wallet",
+      "symbol": "KORE-MW",
+      "type": "ERC-721",
+      "contract": "MasterWallet",
+      "capacity": "5000000000",
+      "purpose": "Metadata NFT system with 5B token capacity per wallet, dual wallet = 10B total",
+      "deployScript": "deploy-all-korechain.js",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://vault.korenet.cloud"
+      }
+    },
+    "KBOL": {
+      "name": "KoreGateway Bill of Lading",
+      "symbol": "KBOL",
+      "type": "ERC-721",
+      "contract": "BillOfLading",
+      "purpose": "Tokenized shipping documents with IoT integration and SWIFT compatibility",
+      "sourceFile": "src/core/smartContracts/BillOfLading.sol",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://koregateway.korenet.cloud"
+      }
+    }
+  },
+  "contracts": {
+    "KoreStable": {
+      "sourceDir": "KoreNet.Blockchain/contracts/KoreStable.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "REGISTERED"
+    },
+    "SplitForwarder": {
+      "sourceDir": "KoreNet.Blockchain/contracts/SplitForwarder.sol",
+      "solidity": "0.8.20",
+      "purpose": "Payment splitting: 50% Treasury, 30% Operations, 20% Reserve",
+      "registrationStatus": "REGISTERED"
+    },
+    "MasterWallet": {
+      "sourceDir": "KoreNet.Blockchain/contracts/MasterWallet.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreVault": {
+      "sourceDir": "KoreNet.Blockchain/contracts/security/KoreVault.sol",
+      "solidity": "0.8.20",
+      "purpose": "Quantum-resistant vault security",
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreNow": {
+      "sourceDir": "KoreNet.Blockchain/contracts/performance/KoreNow.sol",
+      "solidity": "0.8.20",
+      "purpose": "Performance optimization layer targeting 10K TPS",
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreNetIntegrated": {
+      "sourceDir": "KoreNet.Blockchain/contracts/KoreNetIntegrated.sol",
+      "solidity": "0.8.20",
+      "purpose": "Unified KoreVault + KoreNow interface",
+      "registrationStatus": "REGISTERED"
+    },
+    "CentralBankEscrowSystem": {
+      "sourceDir": "KoreNet.Blockchain/contracts/escrow/CentralBankEscrowSystem.sol",
+      "solidity": "0.8.20",
+      "purpose": "Bank of Ghana escrow operations",
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreNetProofOfFundsRegistry": {
+      "sourceDir": "KoreNet.Blockchain/contracts/regulatory/KoreNetProofOfFundsRegistry.sol",
+      "solidity": "0.8.20",
+      "purpose": "AML/risk grading on-chain registry",
+      "registrationStatus": "REGISTERED"
+    },
+    "RegulatoryRegistrationSystem": {
+      "sourceDir": "KoreNet.Blockchain/contracts/regulatory/RegulatoryRegistrationSystem.sol",
+      "solidity": "0.8.20",
+      "purpose": "BOG/GRA/SEC-GH licensing and regulatory compliance",
+      "registrationStatus": "REGISTERED"
+    },
+    "ABSANostroConnector": {
+      "sourceDir": "KoreNet.Blockchain/contracts/banking/ABSANostroConnector.sol",
+      "solidity": "0.8.20",
+      "purpose": "ABSA Ghana STP connector with 100M daily limit",
+      "registrationStatus": "REGISTERED"
+    },
+    "LedgerSynchronizationSystem": {
+      "sourceDir": "KoreNet.Blockchain/contracts/sync/LedgerSynchronizationSystem.sol",
+      "solidity": "0.8.20",
+      "purpose": "Bank of Ghana core banking ledger synchronization",
+      "registrationStatus": "REGISTERED"
+    },
+    "GoldBackedToken": {
+      "sourceDir": "src/core/smartContracts/GoldBackedToken.sol",
+      "solidity": "0.8.19",
+      "purpose": "LBMA gold-backed ERC-20 token",
+      "registrationStatus": "REGISTERED"
+    },
+    "BillOfLading": {
+      "sourceDir": "src/core/smartContracts/BillOfLading.sol",
+      "solidity": "0.8.19",
+      "purpose": "Tokenized trade finance NFT with IoT/SWIFT integration",
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreEscrow": {
+      "sourceDir": "ITT-Transmission-Settlement-Escrow/contracts/KoreEscrow.sol",
+      "solidity": "0.8.19",
+      "purpose": "ITT settlement escrow with oracle integration",
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreChainNotary": {
+      "sourceDir": "Infrastructure/korechain-anchoring/contracts/KoreChainNotary.sol",
+      "solidity": "0.8.20",
+      "purpose": "Document anchoring with IPFS integration",
+      "registrationStatus": "REGISTERED"
+    },
+    "OmniversalEscrow": {
+      "sourceDir": "Infrastructure/blockchain/omniversal-escrow-contract.sol",
+      "solidity": "0.8.19",
+      "purpose": "109 mainnets + fiat + CBDCs escrow system",
+      "registrationStatus": "REGISTERED"
+    }
+  },
+  "services": {
+    "KoreExchange": {
+      "endpoint": "https://koreexchange.korenet.cloud",
+      "mode": "PRODUCTION",
+      "supportedPairs": ["ETH/USD", "BTC/USD", "USDT/USD", "USDC/USD", "BNB/USD", "SOL/USD", "ETH/USDT", "BTC/USDT", "KUSD/USD", "KGOLD/USD"],
+      "supportedCurrencies": ["EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "KUSD", "KGOLD"],
+      "registrationStatus": "REGISTERED"
+    },
+    "KoreDEX": {
+      "endpoint": "https://koredex.korenet.cloud",
+      "mode": "PRODUCTION",
+      "ammProtocol": "ConstantProduct",
+      "defaultSlippage": 0.005,
+      "maxSlippage": 0.05,
+      "registeredTokens": ["KUSD", "KGOLD", "KORE-MW", "KBOL"],
+      "registrationStatus": "REGISTERED"
+    },
+    "CryptoHost": {
+      "endpoint": "https://cryptohost.korenet.cloud",
+      "mode": "PRODUCTION",
+      "registrationStatus": "REGISTERED"
+    }
+  },
+  "deploymentConfig": {
+    "deployer": "env:KORECHAIN_DEPLOYER_KEY",
+    "rpcUrl": "env:KORECHAIN_RPC_URL || https://rpc.korenet.cloud",
+    "chainId": 7777,
+    "gasPrice": "auto",
+    "deploymentScript": "scripts/deploy-all-korechain.js",
+    "command": "npx hardhat run scripts/deploy-all-korechain.js --network korechain"
+  },
+  "registrationSummary": {
+    "totalContracts": 16,
+    "totalTokens": 4,
+    "totalServices": 3,
+    "allRegistered": true,
+    "lastUpdated": "2026-04-15T22:00:00.000Z"
+  }
+}
