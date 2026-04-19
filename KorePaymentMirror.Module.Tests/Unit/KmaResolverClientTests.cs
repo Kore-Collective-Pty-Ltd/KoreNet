@@ -61,6 +61,52 @@ public class KmaResolverClientTests
         ex.Which.Message.Should().Contain("unreachable");
     }
 
+    [Fact]
+    public async Task ResolveMirrorRecipientAsync_OnCancellation_PropagatesOperationCanceledWithoutWrapping()
+    {
+        // Devin Review 📝 regression guard: cooperative cancellation must flow through
+        // as OperationCanceledException rather than being reclassified as a KMA outage
+        // (which would poison retry/alerting policies).
+        var client = BuildClient(null, throwOnSend: new OperationCanceledException("ct fired"));
+
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1");
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
+    public async Task ResolveMirrorRecipientAsync_OnNonSuccessStatus_DisposesHttpResponseMessage()
+    {
+        // Devin Review 📝 regression guard: the response (and its connection-pool
+        // lease) must be disposed on the error throw-branch. If it leaks, the HTTP
+        // connection pool can't recycle the underlying socket promptly.
+        var response = new HttpResponseMessage(HttpStatusCode.InternalServerError)
+        {
+            Content = new TrackingStringContent("boom", Encoding.UTF8, "text/plain", out var content)
+        };
+        var client = BuildClient(response);
+
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1");
+        await act.Should().ThrowAsync<KmaResolutionException>();
+
+        content.Disposed.Should().BeTrue("response Content must be disposed on the error throw-path");
+    }
+
+    private sealed class TrackingStringContent : StringContent
+    {
+        public bool Disposed { get; private set; }
+        public TrackingStringContent(string content, Encoding encoding, string mediaType, out TrackingStringContent self)
+            : base(content, encoding, mediaType)
+        {
+            self = this;
+        }
+        protected override void Dispose(bool disposing)
+        {
+            Disposed = true;
+            base.Dispose(disposing);
+        }
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.InternalServerError)]
     [InlineData(HttpStatusCode.BadGateway)]
