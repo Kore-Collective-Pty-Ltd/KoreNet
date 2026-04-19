@@ -7,6 +7,7 @@ using Azure.Identity;
 using Azure.Messaging.EventHubs;
 using Azure.Messaging.EventHubs.Producer;
 using Common.Fabric.Audit;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -29,7 +30,7 @@ namespace Common.Fabric.Messaging
     {
         private readonly KoreEventHubOptions _options;
         private readonly ILogger<KoreEventHubPublisher> _logger;
-        private readonly IAuditTrail _auditTrail;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ConcurrentDictionary<string, EventHubProducerClient> _producers = new();
         private readonly string? _connectionString;
         private readonly string? _fqdn;
@@ -38,26 +39,36 @@ namespace Common.Fabric.Messaging
         public KoreEventHubPublisher(
             IOptions<KoreEventHubOptions> options,
             ILogger<KoreEventHubPublisher> logger,
-            IAuditTrail auditTrail)
+            IServiceScopeFactory scopeFactory)
         {
+            // Injecting IServiceScopeFactory (rather than IAuditTrail directly)
+            // avoids the singleton-captures-scoped captive-dependency anti-pattern
+            // that Devin Review flagged on the sibling PaymentMirrorEventPublisher
+            // in v1.1b (PR #4428). Audit trail is resolved inside a short-lived
+            // scope only on the failure path.
             _options = options.Value;
             _logger = logger;
-            _auditTrail = auditTrail;
+            _scopeFactory = scopeFactory;
 
             _connectionString = _options.ConnectionString
                 ?? Environment.GetEnvironmentVariable("KORENET_EVENTHUB_CONNECTION_STRING");
             _fqdn = _options.FullyQualifiedNamespace
                 ?? Environment.GetEnvironmentVariable("KORENET_EVENTHUB_FQDN");
 
-            IsEnabled = !string.IsNullOrWhiteSpace(_connectionString)
-                || !string.IsNullOrWhiteSpace(_fqdn);
+            // IsEnabled requires both the feature flag and a transport config so
+            // that flipping KoreNet:EventHub:Enabled=true without provisioning a
+            // connection string / FQDN does not partially arm the publisher.
+            IsEnabled = _options.Enabled
+                && (!string.IsNullOrWhiteSpace(_connectionString)
+                    || !string.IsNullOrWhiteSpace(_fqdn));
 
-            if (!IsEnabled)
+            if (_options.Enabled && !IsEnabled)
             {
                 _logger.LogWarning(
-                    "KoreEventHubPublisher: neither ConnectionString nor FullyQualifiedNamespace " +
-                    "configured; publisher is disabled. Configure KoreNet:EventHub:ConnectionString " +
-                    "(or env KORENET_EVENTHUB_CONNECTION_STRING) or KoreNet:EventHub:FullyQualifiedNamespace.");
+                    "KoreEventHubPublisher: KoreNet:EventHub:Enabled=true but neither ConnectionString " +
+                    "nor FullyQualifiedNamespace is configured; publisher is disabled. Configure " +
+                    "KoreNet:EventHub:ConnectionString (or env KORENET_EVENTHUB_CONNECTION_STRING) " +
+                    "or KoreNet:EventHub:FullyQualifiedNamespace.");
             }
         }
 
@@ -86,7 +97,10 @@ namespace Common.Fabric.Messaging
 
             // Topic-to-EventHub name remap (lets ops redirect a canonical topic to a
             // renamed Event Hub without code changes — e.g. map 'settlement-events'
-            // to 'korenet-settlement-events-v2' during a migration).
+            // to 'korenet-settlement-events-v2' during a migration). The pre-remap
+            // name is preserved as 'kore.originalTopic' so consumers can still trace
+            // an event back to the canonical topic that produced it.
+            var originalTopic = eventHubName;
             if (_options.TopicToEventHub.TryGetValue(eventHubName, out var mapped)
                 && !string.IsNullOrWhiteSpace(mapped))
             {
@@ -107,6 +121,10 @@ namespace Common.Fabric.Messaging
                 };
                 data.Properties["kore.source"] = "korenet";
                 data.Properties["kore.topic"] = eventHubName;
+                if (!string.Equals(originalTopic, eventHubName, StringComparison.Ordinal))
+                {
+                    data.Properties["kore.originalTopic"] = originalTopic;
+                }
                 if (!string.IsNullOrWhiteSpace(partitionKey))
                 {
                     data.Properties["kore.partitionKey"] = partitionKey;
@@ -136,15 +154,24 @@ namespace Common.Fabric.Messaging
 
                 try
                 {
-                    await _auditTrail.LogAsync(
-                        "KoreEventHubPublishFailed",
-                        new
-                        {
-                            eventHub = eventHubName,
-                            partitionKey,
-                            error = ex.Message,
-                            errorType = ex.GetType().FullName,
-                        }).ConfigureAwait(false);
+                    // Resolve IAuditTrail inside a short-lived scope to avoid the
+                    // captive-dependency anti-pattern (singleton publisher would
+                    // otherwise pin a single scoped audit-trail / encryption-service
+                    // instance for the lifetime of the process).
+                    using var scope = _scopeFactory.CreateScope();
+                    var auditTrail = scope.ServiceProvider.GetService<IAuditTrail>();
+                    if (auditTrail is not null)
+                    {
+                        await auditTrail.LogAsync(
+                            "KoreEventHubPublishFailed",
+                            new
+                            {
+                                eventHub = eventHubName,
+                                partitionKey,
+                                error = ex.Message,
+                                errorType = ex.GetType().FullName,
+                            }).ConfigureAwait(false);
+                    }
                 }
                 catch
                 {
