@@ -190,13 +190,28 @@ HERO_PROMPTS: dict[str, str] = {
         "filigree (no lettering). Deep navy council chamber backdrop "
         "with faint honeycomb validator mesh pattern."
     ),
+    "korenet-certification-roles": (
+        "A sovereign quadripartite council chamber: four grand "
+        "antique-gold heraldic standards arrayed in a perfect cross "
+        "formation around a central raised dais, each standard bearing "
+        "a distinct ceremonial sigil — a hammer-and-anvil crossed over "
+        "a gearwheel (Technical), a ceremonial quill crossed over a "
+        "ledger scroll (Administrative), a sovereign sceptre crossed "
+        "over a laurel-wreathed gavel (Governance), and a ship's wheel "
+        "crossed over a corridor-arch (Operative). At the dais centre, "
+        "four interlocking gold chains converge on a single five-pointed "
+        "sovereign star medallion, with fine filigree cross-walks "
+        "(no lettering) showing the composition of families. Four ornate "
+        "corner cartouches. Deep midnight-navy vaulted council chamber "
+        "with faint guilloch\u00e9 moir\u00e9 pattern behind."
+    ),
 }
 
 # Atlas cover image prompt — separate composition, most ornate of all
 ATLAS_COVER_PROMPT = (
     "The grand sovereign KoreNation heraldic atlas cover illustration: "
     "a magnificent antique-gold globe at the centre, encircled by three "
-    "concentric orbital rings of interconnected module sigils (twenty-three "
+    "concentric orbital rings of interconnected module sigils (twenty-four "
     "distinct heraldic crests arrayed around the rings — vault doors, "
     "signet shields, scales, satellites, bridges, keys, etc., no text). "
     "Crowned at the apex by a five-pointed sovereign star. Flanked left "
@@ -210,7 +225,7 @@ ATLAS_COVER_PROMPT = (
 ATLAS_INTERIOR_PROMPTS: dict[str, str] = {
     "atlas-constellation": (
         "A full-spread heraldic constellation map of the KoreNation "
-        "ecosystem: twenty-three distinct gold sigils arrayed as stars in a "
+        "ecosystem: twenty-four distinct gold sigils arrayed as stars in a "
         "night sky, connected by gossamer gold lines showing integration "
         "pathways; central bright sovereign sun-sigil anchors the map. "
         "Deep navy celestial backdrop with faint nebula dust."
