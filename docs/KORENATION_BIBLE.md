@@ -502,10 +502,8 @@ Update this document **in the same PR** as any change to: the gRPC surface, the 
 
 - `docs/KORENET_BIBLE.md` — Universal Payment Gateway & Settlement System canon.
 - `Infrastructure/k8s/korenation/README.md` — engineering package README.
-- `docs/GlobalInfinityMesh.md` — hub topology & Vale liquidity bridge.
 - `docs/GOVERNANCE_PIPELINE.md` — 12 banking + 3 omega governance layers.
 - `docs/Genesis_Block_07_Architecture.md` — Genesis Block 07 activation pipeline.
-- `docs/NOMFC_Investec_Primary_Node.md` — sovereign hub node spec.
 - `KoreNation.Module/Protos/korenation.proto` — authoritative gRPC contract.
 
 ---
