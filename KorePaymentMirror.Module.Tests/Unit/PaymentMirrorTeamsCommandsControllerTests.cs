@@ -42,14 +42,33 @@ public class PaymentMirrorTeamsCommandsControllerTests
         ReceiptNftTokenId: null);
 
     [Fact]
-    public async Task Status_WhenTrancheExists_ReturnsOkWithSummary()
+    public async Task Status_WithoutLickSignature_ReturnsUnauthorized()
+    {
+        // Devin Review 🚩 regression guard: the /mirror status endpoint must not
+        // leak tranche state (customer KoreID, rail refs, minted/outstanding) to
+        // unauthenticated callers. LICK enforcement applies to every verb now.
+        var ctrl = Build();
+        var result = await ctrl.HandleCommandAsync(
+            new PaymentMirrorTeamsCommandRequest("/mirror status uetr-1"), CancellationToken.None);
+
+        result.Should().BeOfType<UnauthorizedObjectResult>();
+        _mirror.Verify(m => m.GetTrancheAsync(
+            It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never, "must NOT resolve tranche state without LICK signature");
+    }
+
+    [Fact]
+    public async Task Status_WithLickSignature_WhenTrancheExists_ReturnsOkWithSummary()
     {
         _mirror.Setup(m => m.GetTrancheAsync("uetr-1", It.IsAny<CancellationToken>()))
             .ReturnsAsync(SampleTranche("uetr-1"));
 
         var ctrl = Build();
         var result = await ctrl.HandleCommandAsync(
-            new PaymentMirrorTeamsCommandRequest("/mirror status uetr-1"), CancellationToken.None);
+            new PaymentMirrorTeamsCommandRequest(
+                "/mirror status uetr-1",
+                LickSignature: "lick-sig-1"),
+            CancellationToken.None);
 
         var ok = result.Should().BeOfType<OkObjectResult>().Subject;
         var body = ok.Value.Should().BeOfType<PaymentMirrorTeamsCommandResponse>().Subject;
@@ -57,14 +76,17 @@ public class PaymentMirrorTeamsCommandsControllerTests
     }
 
     [Fact]
-    public async Task Status_WhenTrancheMissing_ReturnsOkWithNotFoundMessage()
+    public async Task Status_WithLickSignature_WhenTrancheMissing_ReturnsOkWithNotFoundMessage()
     {
         _mirror.Setup(m => m.GetTrancheAsync("missing", It.IsAny<CancellationToken>()))
             .ReturnsAsync((Tranche?)null);
 
         var ctrl = Build();
         var result = await ctrl.HandleCommandAsync(
-            new PaymentMirrorTeamsCommandRequest("/mirror status missing"), CancellationToken.None);
+            new PaymentMirrorTeamsCommandRequest(
+                "/mirror status missing",
+                LickSignature: "lick-sig-1"),
+            CancellationToken.None);
 
         var ok = result.Should().BeOfType<OkObjectResult>().Subject;
         var body = ok.Value.Should().BeOfType<PaymentMirrorTeamsCommandResponse>().Subject;
@@ -146,17 +168,48 @@ public class PaymentMirrorTeamsCommandsControllerTests
     }
 
     [Theory]
+    // These shapes fail parse before the dispatcher ever sees a verb, so LICK
+    // enforcement does not apply — empty/garbled input returns BadRequest even
+    // when unauthenticated.
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("/mirror")]
     [InlineData("/notmirror status uetr-1")]
-    [InlineData("/mirror unknown uetr-1")]
-    public async Task UnknownOrEmptyCommand_ReturnsBadRequest(string text)
+    public async Task MalformedCommand_ReturnsBadRequest(string text)
     {
         var ctrl = Build();
         var result = await ctrl.HandleCommandAsync(
             new PaymentMirrorTeamsCommandRequest(text), CancellationToken.None);
 
         result.Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
+    public async Task UnknownVerb_WithLickSignature_ReturnsBadRequest()
+    {
+        // Authenticated-but-unknown verb should still return BadRequest so clients
+        // can distinguish an auth problem (401) from a typo (400).
+        var ctrl = Build();
+        var result = await ctrl.HandleCommandAsync(
+            new PaymentMirrorTeamsCommandRequest(
+                "/mirror unknown uetr-1",
+                LickSignature: "lick-sig-1"),
+            CancellationToken.None);
+
+        result.Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
+    public async Task UnknownVerb_WithoutLickSignature_ReturnsUnauthorized()
+    {
+        // Devin Review 🚩 regression guard: before any dispatcher branch, the LICK
+        // check must fire, so even unknown verbs cannot be used to probe the API
+        // surface without a signature.
+        var ctrl = Build();
+        var result = await ctrl.HandleCommandAsync(
+            new PaymentMirrorTeamsCommandRequest("/mirror unknown uetr-1"),
+            CancellationToken.None);
+
+        result.Should().BeOfType<UnauthorizedObjectResult>();
     }
 }

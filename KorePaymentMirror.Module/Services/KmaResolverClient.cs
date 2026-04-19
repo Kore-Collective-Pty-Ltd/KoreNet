@@ -48,6 +48,11 @@ public class KmaResolverClient : IKmaResolverClient
         {
             res = await _http.PostAsJsonAsync("api/v1/kma/resolve-mirror-recipient", payload, ct);
         }
+        catch (OperationCanceledException)
+        {
+            // Pass through cooperative cancellation — never wrap as KmaResolutionException.
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "KMA resolve-mirror-recipient transport failure for koreId={KoreId}", customerKoreId);
@@ -55,37 +60,47 @@ public class KmaResolverClient : IKmaResolverClient
                 $"KMA resolver unreachable: {ex.Message}", ex);
         }
 
-        if (!res.IsSuccessStatusCode)
+        // `using` ensures the response (and its socket / connection-pool lease) is
+        // disposed on every exit path, including all of the throw-branches below.
+        // Prior code only disposed on the happy path, leaking connections on error.
+        using (res)
         {
-            _logger.LogError("KMA resolve-mirror-recipient non-success status={Status} for koreId={KoreId}", res.StatusCode, customerKoreId);
-            throw new KmaResolutionException(customerKoreId, destinationBankAccount,
-                $"KMA resolver returned non-success status {(int)res.StatusCode} ({res.StatusCode})");
-        }
+            if (!res.IsSuccessStatusCode)
+            {
+                _logger.LogError("KMA resolve-mirror-recipient non-success status={Status} for koreId={KoreId}", res.StatusCode, customerKoreId);
+                throw new KmaResolutionException(customerKoreId, destinationBankAccount,
+                    $"KMA resolver returned non-success status {(int)res.StatusCode} ({res.StatusCode})");
+            }
 
-        KmaResolveResponse? body;
-        try
-        {
-            body = await res.Content.ReadFromJsonAsync<KmaResolveResponse>(cancellationToken: ct);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "KMA resolve-mirror-recipient malformed payload for koreId={KoreId}", customerKoreId);
-            throw new KmaResolutionException(customerKoreId, destinationBankAccount,
-                $"KMA resolver returned malformed payload: {ex.Message}", ex);
-        }
+            KmaResolveResponse? body;
+            try
+            {
+                body = await res.Content.ReadFromJsonAsync<KmaResolveResponse>(cancellationToken: ct);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "KMA resolve-mirror-recipient malformed payload for koreId={KoreId}", customerKoreId);
+                throw new KmaResolutionException(customerKoreId, destinationBankAccount,
+                    $"KMA resolver returned malformed payload: {ex.Message}", ex);
+            }
 
-        if (body is null || string.IsNullOrWhiteSpace(body.OnChainRecipient))
-        {
-            throw new KmaResolutionException(customerKoreId, destinationBankAccount,
-                "KMA resolver returned empty or null on-chain recipient");
-        }
+            if (body is null || string.IsNullOrWhiteSpace(body.OnChainRecipient))
+            {
+                throw new KmaResolutionException(customerKoreId, destinationBankAccount,
+                    "KMA resolver returned empty or null on-chain recipient");
+            }
 
-        return new KmaResolutionResult(
-            customerKoreId,
-            body.OnChainRecipient,
-            body.VaultPairedWallet,
-            body.KmaDefaultWallet,
-            body.VaultPaired);
+            return new KmaResolutionResult(
+                customerKoreId,
+                body.OnChainRecipient,
+                body.VaultPairedWallet,
+                body.KmaDefaultWallet,
+                body.VaultPaired);
+        }
     }
 
     private record KmaResolveResponse(string OnChainRecipient, string? VaultPairedWallet, string KmaDefaultWallet, bool VaultPaired);
