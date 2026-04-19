@@ -39,6 +39,12 @@ spec:
           value: "50051"
         - name: MODULE_NAME
           value: "sentinel"
+        envFrom:
+        # korenet-secrets carries POSTGRES_CONNECTION_STRING + LICK + Service Bus
+        # config; matches the pattern used by the reference default/sentinel Deployment.
+        - secretRef:
+            name: korenet-secrets
+            optional: true
         resources:
           requests:
             memory: "128Mi"
