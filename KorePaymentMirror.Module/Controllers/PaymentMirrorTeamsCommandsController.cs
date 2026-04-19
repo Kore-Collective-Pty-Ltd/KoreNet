@@ -128,10 +128,11 @@ public sealed class PaymentMirrorTeamsCommandsController : ControllerBase
     private async Task<IActionResult> HandlePauseAsync(
         string[] parts, PaymentMirrorTeamsCommandRequest req, CancellationToken ct)
     {
+        // LICK-signature presence is already enforced by HandleCommandAsync before
+        // verb dispatch. No local auth check here — per-verb duplication was flagged
+        // as dead code by Devin Review #4428 after the uniform guard landed.
         if (parts.Length < 4)
             return BadRequest(BuildResponse("Usage: `/mirror pause <uetr> <reason>` (LICK signature required)"));
-        if (string.IsNullOrWhiteSpace(req.LickSignature))
-            return Unauthorized(BuildResponse("LICK signature required for pause."));
 
         var uetr = parts[2];
         var reason = string.Join(' ', parts.Skip(3));
@@ -145,10 +146,11 @@ public sealed class PaymentMirrorTeamsCommandsController : ControllerBase
     private async Task<IActionResult> HandleCloseAsync(
         string[] parts, PaymentMirrorTeamsCommandRequest req, CancellationToken ct)
     {
+        // LICK-signature presence is already enforced by HandleCommandAsync before
+        // verb dispatch. No local auth check here — per-verb duplication was flagged
+        // as dead code by Devin Review #4428 after the uniform guard landed.
         if (parts.Length < 3)
             return BadRequest(BuildResponse("Usage: `/mirror close <uetr>` (LICK signature required)"));
-        if (string.IsNullOrWhiteSpace(req.LickSignature))
-            return Unauthorized(BuildResponse("LICK signature required for close."));
 
         var uetr = parts[2];
         var result = await _mirror.CloseTrancheAsync(uetr, req.LickSignature, ct);
