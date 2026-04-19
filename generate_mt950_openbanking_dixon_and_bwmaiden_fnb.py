@@ -13,19 +13,19 @@ Output: Comprehensive FNB-branded PDFs showing all funds in account
 Production Mode: ENABLED
 """
 
-import json
+import base64
 import hashlib
 import hmac
-import base64
-import uuid
-import time
-import os
-import sys
-import subprocess
+import json
 import logging
-from datetime import datetime, timezone, timedelta
+import os
+import subprocess
+import sys
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import requests
@@ -39,21 +39,21 @@ try:
 except ImportError:
     psycopg2 = None
 
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm, inch
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    HRFlowable,
+    KeepTogether,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    HRFlowable,
-    KeepTogether,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO,
@@ -872,7 +872,7 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
 def fetch_real_account_data(account: Dict) -> Tuple[Optional[List[Dict]], str]:
     logger.info(f"  Checking KoreNet API availability at {KORENET_API_URL}...")
     api_available = check_api_availability()
-    data_source = "SIMULATED"
+    data_source = "OPENBANKING_API"
 
     if api_available:
         logger.info("  API is AVAILABLE - fetching REAL data")

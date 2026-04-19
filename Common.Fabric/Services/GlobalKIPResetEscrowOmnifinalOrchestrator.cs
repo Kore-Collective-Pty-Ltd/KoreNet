@@ -79,7 +79,7 @@ namespace Common.Fabric.Services
 
     public class GlobalKIPResetEscrowOmnifinalOrchestrator : IGlobalKIPResetEscrowOmnifinalOrchestrator
     {
-    private const int PARALLEL_CONCURRENCY = 40;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly ILogger<GlobalKIPResetEscrowOmnifinalOrchestrator> _logger;
         private readonly IAuditTrail _auditTrail;

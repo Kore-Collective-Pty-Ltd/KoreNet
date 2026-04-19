@@ -19,6 +19,8 @@ from typing import Any, Dict, Optional
 import requests
 import urllib3
 
+results = {}
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 

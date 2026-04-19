@@ -23,9 +23,13 @@ from typing import Any, Dict, List
 import jwt as pyjwt
 import requests
 
+results = {}
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_TOKEN = os.getenv("KORENET_JWT_TOKEN")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+)
 
 PAYMENTS = [
     {
@@ -547,11 +551,13 @@ def main():
                 all_results.append(result)
             except Exception as e:
                 print(f"Error executing {payment['name']}: {e}")
-                all_results.append({
-                    "payment": payment["name"],
-                    "error": str(e),
-                    "overall_status": "FAILED",
-                })
+                all_results.append(
+                    {
+                        "payment": payment["name"],
+                        "error": str(e),
+                        "overall_status": "FAILED",
+                    }
+                )
 
     execution_time = time.time() - start_time
 

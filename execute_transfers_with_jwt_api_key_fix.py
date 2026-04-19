@@ -4,14 +4,15 @@ Execute transfers using JWT-API-KEY from Azure Key Vault after dual validation f
 This script uses the correct Azure Key Vault secret and tests the authentication fix
 """
 
-import jwt
-import time
-import requests
-import json
-import hashlib
 import base64
+import hashlib
+import json
 import subprocess
+import time
 from datetime import datetime
+
+import jwt
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 
@@ -71,7 +72,7 @@ def generate_korenet_jwt_token_with_azure_secret():
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
     }
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 

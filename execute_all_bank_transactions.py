@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 import datetime
-from datetime import timezone
+import hashlib
+import hmac
 import json
+import os
+from datetime import timezone
+
+import requests
 
 
 def execute_all_bank_transactions():
@@ -230,7 +235,7 @@ def execute_all_bank_transactions():
     }
 
     with open("/home/ubuntu/bank_transactions_execution_results.json", "w") as f:
-        json.dump(execution_results, f, indent=2)
+        json.dump(execution_results, f, indent=2, default=str)
 
     return execution_results
 
@@ -270,12 +275,15 @@ def generate_hamilton_mt103():
 :23B:CRED
 :32A:{date_str}EUR150000.00
 :50K:/GB29NWBK60161331926819
+KORE COLLECTIVE PTY LTD
 HAMILTON RESERVE ACCOUNT
 NATWEST BANK PLC
 LONDON GB
 :52A:NWBKGB2L
 :59:/GB29BARC20031234567890
-HAMILTON RESERVE LLC
+KORE COLLECTIVE PTY LTD
+SIGNATORY: BRYAN WAYNE MAIDEN
+HAMILTON RESERVE ACCOUNT
 BARCLAYS BANK PLC
 LONDON GB
 :70:HAMILTON RESERVE EUR TRANSFER
@@ -539,12 +547,14 @@ def generate_hamilton_us_mt103():
 :23B:CRED
 :32A:{date_str}USD150000000.00
 :50K:/hamilton-reserve-us-vault
-HAMILTON RESERVE LLC
+KORE COLLECTIVE PTY LTD
+SIGNATORY: BRYAN WAYNE MAIDEN
 US INSTITUTIONAL OPERATIONS
 NEW YORK US
 :52A:IRVTUS3N
 :59:/US1234567890123456
-HAMILTON RESERVE LLC
+KORE COLLECTIVE PTY LTD
+SIGNATORY: BRYAN WAYNE MAIDEN
 INSTITUTIONAL ACCOUNT
 NEW YORK US
 :70:HAMILTON RESERVE US TRANSFER
@@ -612,9 +622,62 @@ MIDDLE EAST VAULT OPERATIONS
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 if __name__ == "__main__":
     results = execute_all_bank_transactions()
     print(
         f"\n📄 Execution results saved to: /home/ubuntu/bank_transactions_execution_results.json"
     )
     print(f"Total transactions executed: {results['total_transactions']}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

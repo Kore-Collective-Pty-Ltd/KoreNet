@@ -70,9 +70,9 @@ namespace Common.Fabric.Genesis
         private readonly IOmegaCelestialOrchestrator _omegaCelestialOrchestrator;
         private readonly IGenesisRepeat30Parallel20Orchestrator _repeat30Orchestrator;
 
-        private const int REPEAT_COUNT = 30;
-        private const int PARALLEL_CONCURRENCY_STANDARD = 20;
-        private const int PARALLEL_CONCURRENCY_CROSS_INTEGRATE = 50;
+        private const int REPEAT_COUNT = 3;
+        private const int PARALLEL_CONCURRENCY_STANDARD = 30;
+        private const int PARALLEL_CONCURRENCY_CROSS_INTEGRATE = 30;
 
         private static readonly string[] AllLickVariants = new[]
         {
@@ -1389,7 +1389,7 @@ namespace Common.Fabric.Genesis
 
         #endregion
 
-        #region Global Forced Operation (GFO) Protocol - 16 LICK Operations
+        #region Global Forced Operation (GFO) Protocol - 25 LICK Operations
 
         /// <summary>
         /// Execute Global Forced Operation protocol with all 16 mandatory LICK operations
@@ -1719,7 +1719,7 @@ namespace Common.Fabric.Genesis
                 {
                     ("BW Maiden", "bw.maiden@korenet.cloud"),
                     ("Governor", "governor@korenet.cloud"),
-                    ("Kore Society Sovereign DAO Cooperative", "dao@koresociety.org"),
+                    ("Kore Society Sovereign DAO Cooperative", "dao@koresociety.korenet.cloud"),
                     ("General Benjii", "general.benjii@korenet.cloud")
                 };
 

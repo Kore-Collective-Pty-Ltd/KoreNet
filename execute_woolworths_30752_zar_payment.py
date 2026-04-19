@@ -26,21 +26,24 @@ Workflow:
 9. Generate consolidated PDF with all traces and compliance docs
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import logging
-import requests
 import time
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
 import jwt
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
+import requests
 from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -124,7 +127,9 @@ class WoolworthsPaymentOrchestrator:
 
     def generate_jwt_token(self) -> str:
         """Generate JWT token for API authentication"""
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if jwt_token:
             logger.info("✅ Using JWT token from environment")
             return jwt_token
@@ -137,7 +142,9 @@ class WoolworthsPaymentOrchestrator:
 
     def get_lick_key(self) -> Optional[str]:
         """Get LICK HMAC key from environment"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+        )
         if not lick_key:
             logger.warning("⚠️ LICK key not found in environment")
         return lick_key
@@ -893,6 +900,9 @@ class WoolworthsPaymentOrchestrator:
 
         logger.info(f"💾 Workflow results saved: {filename}")
         return filename
+
+    def get_auth_headers(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
 
 
 def main():

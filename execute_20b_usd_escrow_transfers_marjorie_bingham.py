@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 20B USD Escrow Transfers for Marjorie Bingham
 - 20B USD to Bank of China escrow account
@@ -76,7 +76,9 @@ def get_session():
 
 def generate_lick_signature(payload, timestamp):
     """Generate LICK HMAC signature for authentication"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default-lick-key")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     canonical_string = (
         json.dumps(payload, separators=(",", ":"), sort_keys=True)
         + "\n"
@@ -590,6 +592,43 @@ def generate_certified_ledger_documentation(
         raise
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    lick_key = os.getenv("JWT_SECRET")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def main():
     """Main function to execute 20B USD escrow transfers and generate documentation"""
     logger.info("ðŸš€ EXECUTING 20B USD ESCROW TRANSFERS FOR MARJORIE BINGHAM")
@@ -657,6 +696,23 @@ def main():
         logger.error(f"âŒ ESCROW TRANSFER OPERATION FAILED: {str(e)}")
         logger.error("Operation terminated due to critical error")
         return False
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

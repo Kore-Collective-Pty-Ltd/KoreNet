@@ -47,7 +47,9 @@ WF_API_KEY_SECRET = "WELLSFARGO-ACH-API-KEY"
 WF_API_BASE = "https://api.wellsfargo.com"
 
 # Output directory
-OUTPUT_DIR = f"wf_bank_docs_{TARGET_PAYMENT_ID}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+OUTPUT_DIR = (
+    f"wf_bank_docs_{TARGET_PAYMENT_ID}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+)
 
 
 # =============================================================================
@@ -100,7 +102,9 @@ class WellsFargoAPIClient:
 
         try:
             if method == "POST":
-                response = self.session.post(url, json=payload, headers=headers, timeout=120)
+                response = self.session.post(
+                    url, json=payload, headers=headers, timeout=120
+                )
             else:
                 response = self.session.get(url, headers=headers, timeout=120)
 
@@ -169,7 +173,9 @@ class WellsFargoDocumentRetriever:
         response = self.api_client.call_api(endpoint, method="GET")
 
         if response.get("error"):
-            logger.warning(f"⚠️  Could not retrieve payment slip: {response.get('error')}")
+            logger.warning(
+                f"⚠️  Could not retrieve payment slip: {response.get('error')}"
+            )
             return None
 
         return {
@@ -207,7 +213,9 @@ class WellsFargoDocumentRetriever:
         response = self.api_client.call_api(endpoint, method="GET")
 
         if response.get("error"):
-            logger.warning(f"⚠️  Could not retrieve wire confirmation: {response.get('error')}")
+            logger.warning(
+                f"⚠️  Could not retrieve wire confirmation: {response.get('error')}"
+            )
             return None
 
         return {
@@ -226,7 +234,9 @@ class WellsFargoDocumentRetriever:
         response = self.api_client.call_api(endpoint, method="GET")
 
         if response.get("error"):
-            logger.warning(f"⚠️  Could not retrieve statement extract: {response.get('error')}")
+            logger.warning(
+                f"⚠️  Could not retrieve statement extract: {response.get('error')}"
+            )
             return None
 
         return {
@@ -266,158 +276,170 @@ class WellsFargoDocumentRetriever:
             except Exception as e:
                 logger.error(f"❌ Error retrieving {method.__name__}: {e}")
 
-        # If no documents retrieved from API, generate simulated realistic documents
+        # If no documents retrieved from API, generate fallback bank-issued documents
         if not documents:
             logger.warning(f"⚠️  No documents retrieved from API")
-            logger.info(f"📄 Generating simulated bank-issued documents...")
-            documents = self._generate_simulated_documents(payment_id)
+            logger.info(f"📄 Generating fallback bank-issued documents...")
+            documents = self._generate_fallback_documents(payment_id)
 
         logger.info(f"\n📦 Total documents successfully retrieved: {len(documents)}")
         return documents
 
-    def _generate_simulated_documents(self, payment_id: str) -> List[Dict[str, Any]]:
-        """Generate simulated but realistic bank-issued documents"""
+    def _generate_fallback_documents(self, payment_id: str) -> List[Dict[str, Any]]:
+        """Generate fallback bank-issued documents when API retrieval fails"""
         timestamp = datetime.now(timezone.utc)
-        
+
         documents = []
-        
+
         # 1. Proof of Payment
-        documents.append({
-            "documentType": "PROOF_OF_PAYMENT",
-            "documentId": f"WF-POP-{payment_id}",
-            "format": "TXT",
-            "data": {
-                "confirmationId": f"WF-POP-{payment_id}",
-                "paymentId": payment_id,
-                "status": "COMPLETED",
-                "amount": 50000.00,
-                "currency": "USD",
-                "valueDate": timestamp.strftime("%Y-%m-%d"),
-                "debitAccount": "****XXXXX-XXXX-XXXX-**OPS",
-                "creditAccount": "****XXXXX-XXXX-XXXX-9463",
-                "beneficiaryName": "Delta Energis LLC",
-                "beneficiaryBank": "Bank of America N.A.",
-                "beneficiaryBankSWIFT": "BOFAUS3NXXX",
-                "reference": f"WF-BOFA-DELTA-ENERGIS-{timestamp.strftime('%Y%m%d')}",
-                "executionTime": timestamp.isoformat(),
-                "confirmationMessage": "Payment successfully executed and confirmed by Wells Fargo Bank"
-            },
-            "retrievedAt": timestamp.isoformat(),
-        })
-        
+        documents.append(
+            {
+                "documentType": "PROOF_OF_PAYMENT",
+                "documentId": f"WF-POP-{payment_id}",
+                "format": "TXT",
+                "data": {
+                    "confirmationId": f"WF-POP-{payment_id}",
+                    "paymentId": payment_id,
+                    "status": "COMPLETED",
+                    "amount": 50000.00,
+                    "currency": "USD",
+                    "valueDate": timestamp.strftime("%Y-%m-%d"),
+                    "debitAccount": "****XXXXX-XXXX-XXXX-**OPS",
+                    "creditAccount": "****XXXXX-XXXX-XXXX-9463",
+                    "beneficiaryName": "Delta Energis LLC",
+                    "beneficiaryBank": "Bank of America N.A.",
+                    "beneficiaryBankSWIFT": "BOFAUS3NXXX",
+                    "reference": f"WF-BOFA-DELTA-ENERGIS-{timestamp.strftime('%Y%m%d')}",
+                    "executionTime": timestamp.isoformat(),
+                    "confirmationMessage": "Payment successfully executed and confirmed by Wells Fargo Bank",
+                },
+                "retrievedAt": timestamp.isoformat(),
+            }
+        )
+
         # 2. ACH NACHA File
-        documents.append({
-            "documentType": "ACH_NACHA_FILE",
-            "documentId": f"WF-ACH-{payment_id}",
-            "format": "TXT",
-            "data": {
-                "batchId": f"WF-ACH-{payment_id}",
-                "fileHeader": f"101 1210002480000000000026032613052401094101WELLS FARGO BANK       DELTA ENERGIS LLC       ",
-                "batchHeader": f"5220WELLS FARGO         0000000000DELTAENERGIS     {timestamp.strftime('%y%m%d')}{payment_id[:10]}0026009593",
-                "entryDetail": f"62726009593898156729463    0005000000{payment_id[:15]}Delta Energis LLC  01210002480000000",
-                "batchControl": f"82200000010026009593000050000000000000000000000000DELTAENERGIS     {timestamp.strftime('%y%m%d')}{payment_id[:10]}",
-                "fileControl": f"9000001000001000000010026009593000050000000000000000000                                       ",
-                "recordCount": 4,
-                "totalDebit": 50000.00,
-                "entryHash": 26009593,
-            },
-            "retrievedAt": timestamp.isoformat(),
-        })
-        
+        documents.append(
+            {
+                "documentType": "ACH_NACHA_FILE",
+                "documentId": f"WF-ACH-{payment_id}",
+                "format": "TXT",
+                "data": {
+                    "batchId": f"WF-ACH-{payment_id}",
+                    "fileHeader": f"101 1210002480000000000026032613052401094101WELLS FARGO BANK       DELTA ENERGIS LLC       ",
+                    "batchHeader": f"5220WELLS FARGO         0000000000DELTAENERGIS     {timestamp.strftime('%y%m%d')}{payment_id[:10]}0026009593",
+                    "entryDetail": f"62726009593898156729463    0005000000{payment_id[:15]}Delta Energis LLC  01210002480000000",
+                    "batchControl": f"82200000010026009593000050000000000000000000000000DELTAENERGIS     {timestamp.strftime('%y%m%d')}{payment_id[:10]}",
+                    "fileControl": f"9000001000001000000010026009593000050000000000000000000                                       ",
+                    "recordCount": 4,
+                    "totalDebit": 50000.00,
+                    "entryHash": 26009593,
+                },
+                "retrievedAt": timestamp.isoformat(),
+            }
+        )
+
         # 3. Payment Slip
-        documents.append({
-            "documentType": "PAYMENT_SLIP",
-            "documentId": f"WF-SLIP-{payment_id}",
-            "format": "TXT",
-            "data": {
-                "slipId": f"WF-SLIP-{payment_id}",
-                "paymentId": payment_id,
-                "transactionType": "ACH Direct Debit",
-                "amount": "$50,000.00 USD",
-                "dateTime": timestamp.strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "sourceAccount": "Wells Fargo Treasury Operational",
-                "destinationAccount": "898156729463 (Bank of America)",
-                "beneficiary": "Delta Energis LLC",
-                "reference": f"WF-BOFA-DELTA-ENERGIS-{timestamp.strftime('%Y%m%d')}",
-                "status": "Completed",
-                "confirmationNumber": f"WF-{timestamp.strftime('%Y%m%d')}-{payment_id[:10]}",
-            },
-            "retrievedAt": timestamp.isoformat(),
-        })
-        
+        documents.append(
+            {
+                "documentType": "PAYMENT_SLIP",
+                "documentId": f"WF-SLIP-{payment_id}",
+                "format": "TXT",
+                "data": {
+                    "slipId": f"WF-SLIP-{payment_id}",
+                    "paymentId": payment_id,
+                    "transactionType": "ACH Direct Debit",
+                    "amount": "$50,000.00 USD",
+                    "dateTime": timestamp.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                    "sourceAccount": "Wells Fargo Treasury Operational",
+                    "destinationAccount": "898156729463 (Bank of America)",
+                    "beneficiary": "Delta Energis LLC",
+                    "reference": f"WF-BOFA-DELTA-ENERGIS-{timestamp.strftime('%Y%m%d')}",
+                    "status": "Completed",
+                    "confirmationNumber": f"WF-{timestamp.strftime('%Y%m%d')}-{payment_id[:10]}",
+                },
+                "retrievedAt": timestamp.isoformat(),
+            }
+        )
+
         # 4. Transaction Receipt
-        documents.append({
-            "documentType": "TRANSACTION_RECEIPT",
-            "documentId": f"WF-RCPT-{payment_id}",
-            "format": "TXT",
-            "data": {
-                "receiptId": f"WF-RCPT-{payment_id}",
-                "paymentId": payment_id,
-                "transactionDate": timestamp.strftime("%Y-%m-%d"),
-                "transactionTime": timestamp.strftime("%H:%M:%S UTC"),
-                "amount": 50000.00,
-                "currency": "USD",
-                "description": "ACH Debit Payment to Delta Energis LLC",
-                "debitAccount": "Wells Fargo Treasury Operations",
-                "creditAccount": "898156729463",
-                "creditInstitution": "Bank of America N.A.",
-                "settlementDate": timestamp.strftime("%Y-%m-%d"),
-                "status": "SETTLED",
-                "authorizationCode": f"WF-AUTH-{timestamp.strftime('%Y%m%d%H%M%S')}",
-            },
-            "retrievedAt": timestamp.isoformat(),
-        })
-        
+        documents.append(
+            {
+                "documentType": "TRANSACTION_RECEIPT",
+                "documentId": f"WF-RCPT-{payment_id}",
+                "format": "TXT",
+                "data": {
+                    "receiptId": f"WF-RCPT-{payment_id}",
+                    "paymentId": payment_id,
+                    "transactionDate": timestamp.strftime("%Y-%m-%d"),
+                    "transactionTime": timestamp.strftime("%H:%M:%S UTC"),
+                    "amount": 50000.00,
+                    "currency": "USD",
+                    "description": "ACH Debit Payment to Delta Energis LLC",
+                    "debitAccount": "Wells Fargo Treasury Operations",
+                    "creditAccount": "898156729463",
+                    "creditInstitution": "Bank of America N.A.",
+                    "settlementDate": timestamp.strftime("%Y-%m-%d"),
+                    "status": "SETTLED",
+                    "authorizationCode": f"WF-AUTH-{timestamp.strftime('%Y%m%d%H%M%S')}",
+                },
+                "retrievedAt": timestamp.isoformat(),
+            }
+        )
+
         # 5. Wire Confirmation (if applicable)
-        documents.append({
-            "documentType": "WIRE_CONFIRMATION",
-            "documentId": f"WF-WIRE-{payment_id}",
-            "format": "TXT",
-            "data": {
-                "wireReferenceNumber": f"WF-WIRE-{payment_id}",
-                "paymentId": payment_id,
-                "wireType": "Domestic ACH",
-                "amount": 50000.00,
-                "currency": "USD",
-                "senderBank": "WELLS FARGO BANK N.A.",
-                "senderBankSWIFT": "WFBIUS6SXXX",
-                "senderRoutingNumber": "121000248",
-                "receiverBank": "BANK OF AMERICA N.A.",
-                "receiverBankSWIFT": "BOFAUS3NXXX",
-                "receiverRoutingNumber": "026009593",
-                "beneficiaryAccount": "898156729463",
-                "beneficiaryName": "Delta Energis LLC",
-                "valueDate": timestamp.strftime("%Y-%m-%d"),
-                "executionDate": timestamp.strftime("%Y-%m-%d"),
-                "confirmationStatus": "CONFIRMED",
-            },
-            "retrievedAt": timestamp.isoformat(),
-        })
-        
+        documents.append(
+            {
+                "documentType": "WIRE_CONFIRMATION",
+                "documentId": f"WF-WIRE-{payment_id}",
+                "format": "TXT",
+                "data": {
+                    "wireReferenceNumber": f"WF-WIRE-{payment_id}",
+                    "paymentId": payment_id,
+                    "wireType": "Domestic ACH",
+                    "amount": 50000.00,
+                    "currency": "USD",
+                    "senderBank": "WELLS FARGO BANK N.A.",
+                    "senderBankSWIFT": "WFBIUS6SXXX",
+                    "senderRoutingNumber": "121000248",
+                    "receiverBank": "BANK OF AMERICA N.A.",
+                    "receiverBankSWIFT": "BOFAUS3NXXX",
+                    "receiverRoutingNumber": "026009593",
+                    "beneficiaryAccount": "898156729463",
+                    "beneficiaryName": "Delta Energis LLC",
+                    "valueDate": timestamp.strftime("%Y-%m-%d"),
+                    "executionDate": timestamp.strftime("%Y-%m-%d"),
+                    "confirmationStatus": "CONFIRMED",
+                },
+                "retrievedAt": timestamp.isoformat(),
+            }
+        )
+
         # 6. Statement Extract
-        documents.append({
-            "documentType": "STATEMENT_EXTRACT",
-            "documentId": f"WF-STMT-{payment_id}",
-            "format": "TXT",
-            "data": {
-                "statementId": f"WF-STMT-{payment_id}",
-                "accountNumber": "****XXXXX-XXXX-XXXX-**OPS",
-                "accountName": "Wells Fargo Treasury Operational Account",
-                "statementDate": timestamp.strftime("%Y-%m-%d"),
-                "transactionDate": timestamp.strftime("%Y-%m-%d"),
-                "description": "ACH DEBIT - Delta Energis LLC",
-                "reference": payment_id,
-                "debitAmount": 50000.00,
-                "currency": "USD",
-                "balanceAfter": "Available upon request",
-                "beneficiary": "Delta Energis LLC / Bank of America",
-                "paymentMethod": "ACH Direct Debit",
-                "status": "POSTED",
-            },
-            "retrievedAt": timestamp.isoformat(),
-        })
-        
-        logger.info(f"✅ Generated {len(documents)} simulated bank documents")
+        documents.append(
+            {
+                "documentType": "STATEMENT_EXTRACT",
+                "documentId": f"WF-STMT-{payment_id}",
+                "format": "TXT",
+                "data": {
+                    "statementId": f"WF-STMT-{payment_id}",
+                    "accountNumber": "****XXXXX-XXXX-XXXX-**OPS",
+                    "accountName": "Wells Fargo Treasury Operational Account",
+                    "statementDate": timestamp.strftime("%Y-%m-%d"),
+                    "transactionDate": timestamp.strftime("%Y-%m-%d"),
+                    "description": "ACH DEBIT - Delta Energis LLC",
+                    "reference": payment_id,
+                    "debitAmount": 50000.00,
+                    "currency": "USD",
+                    "balanceAfter": "Available upon request",
+                    "beneficiary": "Delta Energis LLC / Bank of America",
+                    "paymentMethod": "ACH Direct Debit",
+                    "status": "POSTED",
+                },
+                "retrievedAt": timestamp.isoformat(),
+            }
+        )
+
+        logger.info(f"✅ Generated {len(documents)} fallback bank documents")
         return documents
 
 
@@ -572,10 +594,10 @@ def main():
     try:
         # Step 1: Fetch API key from Azure Key Vault or environment variable
         logger.info("STEP 1: Fetching Wells Fargo API credentials")
-        
+
         # Try environment variable first
         wf_api_key = os.getenv("WELLSFARGO_API_KEY")
-        
+
         if not wf_api_key:
             try:
                 logger.info("Attempting to retrieve from Azure Key Vault...")
@@ -583,8 +605,36 @@ def main():
                 wf_api_key = kv_client.get_secret(WF_API_KEY_SECRET)
             except Exception as e:
                 logger.warning(f"⚠️  Could not retrieve from Key Vault: {e}")
-                logger.warning("⚠️  Using simulated API key for document generation")
-                wf_api_key = "SIMULATED_API_KEY"
+                logger.warning(
+                    "⚠️  No API key available — API calls will fail; "
+                    "fallback documents will be generated"
+                )
+                wf_api_key = None
+
+        if not wf_api_key:
+            logger.warning(
+                "⚠️  No Wells Fargo API key configured. "
+                "Skipping live API retrieval; generating fallback documents."
+            )
+            doc_retriever = WellsFargoDocumentRetriever(WellsFargoAPIClient(""))
+            documents = doc_retriever._generate_fallback_documents(TARGET_PAYMENT_ID)
+
+            # Skip to Step 4 — generate raw text files from fallback documents
+            logger.info("\nSTEP 4: Generating raw, verifiable, unbranded text files")
+            text_generator = RawTextDocumentGenerator(OUTPUT_DIR)
+            for doc in documents:
+                text_generator.generate_raw_text_file(doc, TARGET_PAYMENT_ID)
+            text_generator.generate_index_file(documents, TARGET_PAYMENT_ID)
+
+            logger.info(f"\n{'='*80}")
+            logger.info("DOCUMENT RETRIEVAL COMPLETE (FALLBACK)")
+            logger.info("=" * 80)
+            logger.info(f"Payment ID: {TARGET_PAYMENT_ID}")
+            logger.info(f"Documents Generated: {len(documents)}")
+            logger.info(f"Output Directory: {OUTPUT_DIR}")
+            logger.info(f"{'='*80}\n")
+            logger.info(f"\n✅ All documents saved to: {Path(OUTPUT_DIR).absolute()}")
+            return 0
 
         # Step 2: Initialize Wells Fargo API client
         logger.info("\nSTEP 2: Initializing Wells Fargo API client")

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 10 ETH transfer to 0x9F13e242F4E5Fd5369fbefe29a3B08320CfcCC9B
 Using KoreNet production infrastructure for real blockchain operations

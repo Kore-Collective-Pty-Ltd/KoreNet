@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: card-pairing-portal
-          image: korenetsacr.azurecr.io/card-pairing-portal:1.5.0
+          image: korenetsacr.azurecr.io/korenet/card-pairing-portal:3.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80

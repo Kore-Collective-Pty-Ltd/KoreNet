@@ -85,18 +85,31 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.environ.get("JWT_SECRET")
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
+# Match the 18m AGAPE intrabank secret-resolution chain so this script runs
+# under the locked-in GFO 777 standard whether or not KORE_LICK_HMAC_KEY is set
+# on the box.
+JWT_SECRET = (
+    os.getenv("KORENET_JWT_SECRET")
+    or os.environ.get("JWT_SECRET")
+    or os.environ.get("JWT_BEARER")
+)
+LICK_HMAC_KEY = (
+    os.environ.get("KORE_LICK_HMAC_KEY")
+    or os.environ.get("LICK_HMAC_KEY")
+    or JWT_SECRET
+)
 
 if not JWT_SECRET:
-    logger.error("JWT_SECRET environment variable is not set")
+    logger.error("No JWT secret available (JWT_SECRET / JWT_BEARER unset)")
     raise ValueError(
-        "JWT_SECRET environment variable must be set - no hardcoded fallbacks allowed"
+        "JWT secret must be set (JWT_SECRET, KORENET_JWT_SECRET, or JWT_BEARER)"
+        " - no hardcoded fallbacks allowed"
     )
 if not LICK_HMAC_KEY:
-    logger.error("KORE_LICK_HMAC_KEY environment variable is not set")
+    logger.error("No LICK HMAC key available")
     raise ValueError(
-        "KORE_LICK_HMAC_KEY environment variable must be set - no hardcoded fallbacks allowed"
+        "LICK HMAC key must be resolvable (KORE_LICK_HMAC_KEY, LICK_HMAC_KEY, or"
+        " the JWT secret used as the fallback)"
     )
 
 # =============================================================================

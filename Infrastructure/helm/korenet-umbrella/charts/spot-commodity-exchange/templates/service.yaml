@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "spot-commodity-exchange.fullname" . }}
-  labels:
-    {{- include "spot-commodity-exchange.labels" . | nindent 4 }}
+  labels: {{ include "spot-commodity-exchange.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
       targetPort: {{ .Values.service.grpc.targetPort }}
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "spot-commodity-exchange.selectorLabels" . | nindent 4 }}
+  selector: {{ include "spot-commodity-exchange.selectorLabels" . | nindent 4 }}

@@ -3,19 +3,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "sentinel-forceclear.fullname" . }}-engine
-  labels:
-    {{- include "sentinel-forceclear.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-forceclear.labels" . | nindent 4 }}
     app.kubernetes.io/component: engine
 spec:
   replicas: {{ .Values.engine.replicaCount }}
   selector:
-    matchLabels:
-      {{- include "sentinel-forceclear.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sentinel-forceclear.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: engine
   template:
     metadata:
-      labels:
-        {{- include "sentinel-forceclear.selectorLabels" . | nindent 8 }}
+      labels: {{ include "sentinel-forceclear.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: engine
     spec:
       serviceAccountName: {{ include "sentinel-forceclear.serviceAccountName" . }}

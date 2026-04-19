@@ -21,14 +21,28 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "sovereign-escrow.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
 {{- define "sovereign-escrow.labels" -}}
-helm.sh/chart: {{ include "sovereign-escrow.name" . }}
-app.kubernetes.io/name: {{ include "sovereign-escrow.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+helm.sh/chart: {{ include "sovereign-escrow.chart" . }}
+{{ include "sovereign-escrow.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
+{{/*
+Selector labels
+*/}}
 {{- define "sovereign-escrow.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "sovereign-escrow.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "controlcenter.fullname" . }}-frontend
-  labels:
-    {{- include "controlcenter.labels" . | nindent 4 }}
+  labels: {{ include "controlcenter.labels" . | nindent 4 }}
     app: controlcenter-frontend
 spec:
   {{- if not .Values.autoscaling.enabled }}
@@ -105,6 +104,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           {{- end }}
           livenessProbe:
             httpGet:

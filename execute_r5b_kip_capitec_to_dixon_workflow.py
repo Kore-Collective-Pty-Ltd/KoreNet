@@ -30,9 +30,16 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+            )
+            if not hmac_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             signature = hmac.new(
-                hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
+                (hmac_key or "fallback-key").encode("utf-8"),
+                payload.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
@@ -98,7 +105,7 @@ class KoreNetR5BKIPCapitecToDixonWorkflow:
             print(f"⚠️  KIP payment API failed: {e}")
             return {
                 "status": "failed",
-                "payment_id": f"sim_dixon_{int(time.time())}",
+                "payment_id": f"failed_dixon_{int(time.time())}",
                 "source_account": self.source_account,
                 "destination_account": self.destination_account,
                 "beneficiary_name": self.beneficiary_name,

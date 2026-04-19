@@ -3,8 +3,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "payment-reconciliation.fullname" . }}-reconciliation
-  labels:
-    {{- include "payment-reconciliation.labels" . | nindent 4 }}
+  labels: {{ include "payment-reconciliation.labels" . | nindent 4 }}
     app.kubernetes.io/component: cronjob
 spec:
   schedule: {{ .Values.cronJobs.reconciliation.schedule | quote }}
@@ -15,8 +14,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "payment-reconciliation.selectorLabels" . | nindent 12 }}
+          labels: {{ include "payment-reconciliation.selectorLabels" . | nindent 12 }}
             app.kubernetes.io/component: cronjob
         spec:
           {{- with .Values.imagePullSecrets }}

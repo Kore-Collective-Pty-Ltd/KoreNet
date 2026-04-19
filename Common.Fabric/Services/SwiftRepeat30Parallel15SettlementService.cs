@@ -31,8 +31,8 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IHttpClientFactory _httpClientFactory;
 
-        private const int PARALLEL_CONCURRENCY = 15;
-        private const int REPEAT_COUNT = 30;
+        private const int PARALLEL_CONCURRENCY = 10;
+        private const int REPEAT_COUNT = 3;
         private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";

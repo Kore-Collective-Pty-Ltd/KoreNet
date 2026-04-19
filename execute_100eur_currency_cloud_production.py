@@ -12,32 +12,35 @@ Executes a 100 EUR transfer via Currency Cloud API with:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
-import requests
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
-from dataclasses import dataclass, field, asdict
+from typing import Any, Dict, Optional
+
+import requests
+
+results = {}
 
 # PDF generation
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.colors import HexColor
     from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.platypus import (
-        SimpleDocTemplate,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
     )
-    from reportlab.lib.colors import HexColor
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -295,7 +298,7 @@ class CurrencyCloudProductionTransfer:
 
         # Omnivision UV authentication
         omnivision_auth = self.omnivision.get_auth_config()
-        logger.info(f"  + OMNIVISION UV: {omnivision_auth['status']}")
+        logger.info(f"  + OMNIVISION UV: {omnivision_auth.get('status', 'unknown')}")
 
         # Lift blanket
         blanket_status = self.omnivision.lift_blanket()
@@ -735,6 +738,9 @@ class CurrencyCloudProductionTransfer:
         logger.info("=" * 80)
 
         return True
+
+    def generate_signature(self, *args, **kwargs):
+        return self._get_hmac_key(*args, **kwargs)
 
 
 def main():
