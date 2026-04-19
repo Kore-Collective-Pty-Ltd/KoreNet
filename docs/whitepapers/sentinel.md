@@ -2,7 +2,7 @@
 
 **Modules:** `Sentinel.Module/` with `Sentinel.Core/`, `Sentinel.Escalation.Module/`, `Sentinel.Inbound.Module/`, `Sentinel.Persona.Module/`, `Sentinel.LedgerFinality/`, `Sentinel.ForceClear.*`, `SentinelLiveMonitor.Module/`
 **Publisher:** Kore Collective (Pty) Ltd (Reg. 2020/118214/07)
-**Framework:** ASP.NET Core on .NET 9
+**Framework:** ASP.NET Core on .NET 10
 **Status:** Production
 
 ## 1. Abstract
@@ -19,7 +19,7 @@ promise literal.
 
 Sentinel **is**:
 
-- The transaction state machine (12 canonical states).
+- The transaction state machine (13 canonical states).
 - The evidence ingestion and validation pipeline.
 - The SLA engine (per-rail timeout profiles).
 - The escalation engine (when to page humans, freeze, or force-clear).
