@@ -11,7 +11,6 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: sentinel
       kip.module: sentinel
   template:
     metadata:
@@ -59,7 +58,6 @@ metadata:
     app: sentinel
 spec:
   selector:
-    app: sentinel
     kip.module: sentinel
   ports:
   - port: 8080
