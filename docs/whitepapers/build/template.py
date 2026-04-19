@@ -37,12 +37,12 @@ def markdown_to_html(text: str) -> str:
         while lines and not lines[0].strip():
             lines.pop(0)
     body_md = "\n".join(lines)
-    html = md.markdown(
+    # Local name avoids shadowing the module-level `html` import (used by
+    # build_html() below for html.escape()) within this function's scope.
+    rendered = md.markdown(
         body_md, extensions=["tables", "fenced_code", "toc", "attr_list", "sane_lists"]
     )
-    # Promote top-level ## to .section wrapper so each section avoids page breaks.
-    # Simpler: add CSS class via regex on <h2>.
-    return html
+    return rendered
 
 
 def extract_title_and_abstract(text: str, fallback_name: str) -> tuple[str, str]:
@@ -548,27 +548,32 @@ def build_html(
     )
 
     name, sub = _split_title(title, module_name)
-    subtitle_block = f'<div class="title-sub">{sub.upper()}</div>' if sub else ""
+    # html.escape() every caller-supplied string that lands in an HTML context.
+    subtitle_block = (
+        f'<div class="title-sub">{html.escape(sub.upper())}</div>' if sub else ""
+    )
     cover = COVER_TEMPLATE.format(
         wordmark=_asset_uri("wordmark.png"),
         crest=_asset_uri("crest.png"),
         seal=_asset_uri("seal.png"),
-        title_name=name.upper(),
+        title_name=html.escape(name.upper()),
         subtitle_block=subtitle_block,
-        tagline=tagline,
-        reference=reference,
-        classification=classification.upper(),
-        date=today,
+        tagline=html.escape(tagline),
+        reference=html.escape(reference),
+        classification=html.escape(classification.upper()),
+        date=html.escape(today),
     )
 
     watermark_uri = _asset_uri("watermark.png")
-    safe_title_html = title
+    title_escaped = html.escape(title)
+    tagline_escaped = html.escape(tagline)
+    reference_escaped = html.escape(reference)
 
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>{title} — KoreNation White Paper</title>
+<title>{title_escaped} — KoreNation White Paper</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>{CSS}</style>
 </head>
@@ -579,9 +584,9 @@ def build_html(
   <img class="watermark" src="{watermark_uri}" alt=""/>
   <div class="content">
     <section class="abstract-hero">
-      <div class="eyebrow">ABSTRACT · {reference}</div>
-      <h1>{safe_title_html}</h1>
-      <div class="tagline">{tagline}</div>
+      <div class="eyebrow">ABSTRACT · {reference_escaped}</div>
+      <h1>{title_escaped}</h1>
+      <div class="tagline">{tagline_escaped}</div>
       {abstract_html}
     </section>
 
