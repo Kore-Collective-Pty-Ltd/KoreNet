@@ -1,5 +1,6 @@
 using Common.Fabric;
 using KorePaymentMirror.Module.Config;
+using KorePaymentMirror.Module.Events;
 using KorePaymentMirror.Module.Integration;
 using KorePaymentMirror.Module.Services;
 
@@ -21,7 +22,10 @@ builder.Services.AddHttpClient();
 builder.Services.AddSingleton<ITrancheRepository, InMemoryTrancheRepository>();
 builder.Services.AddSingleton<IStandardCharteredCollateralMirrorReporter, StandardCharteredCollateralMirrorReporter>();
 
-builder.Services.AddHttpClient<IKmaResolverClient, KmaResolverClient>();
+builder.Services.AddSingleton<IKmaCredentialProvider, KmaCredentialProvider>();
+builder.Services.AddTransient<KmaSigningHandler>();
+builder.Services.AddHttpClient<IKmaResolverClient, KmaResolverClient>()
+    .AddHttpMessageHandler<KmaSigningHandler>();
 builder.Services.AddHttpClient<IKorePaymentMirrorChainClient, KorePaymentMirrorChainClient>();
 builder.Services.AddHttpClient<ICryptoHostVenueRouter, CryptoHostVenueRouter>();
 builder.Services.AddHttpClient<IBenjiipProceedsSweeper, BenjiipProceedsSweeper>();
@@ -30,10 +34,13 @@ builder.Services.AddHttpClient<IFlashMintClient, FlashMintClient>();
 builder.Services.AddHttpClient<ICitibankInfinityCreditClient, CitibankInfinityCreditClient>();
 builder.Services.AddHttpClient<IMasterWalletReceiptClient, MasterWalletReceiptClient>();
 
+builder.Services.AddSingleton<IPaymentMirrorEventPublisher, PaymentMirrorEventPublisher>();
 builder.Services.AddScoped<IKorePaymentMirrorService, KorePaymentMirrorService>();
 builder.Services.AddScoped<RailSyncEgressListener>();
 builder.Services.AddScoped<ApoSpendableTransitionListener>();
 builder.Services.AddScoped<BlockchainBurnListener>();
+builder.Services.AddScoped<KorePulseCreditBurnListener>();
+builder.Services.AddScoped<SaRailEgressBridge>();
 
 var app = builder.Build();
 
