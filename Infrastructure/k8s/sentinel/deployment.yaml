@@ -112,30 +112,9 @@ spec:
                   name: korenet-secrets
                   key: sentinel-bearer-token
                   optional: true
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 8080
-            initialDelaySeconds: 15
-            periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 3
-          readinessProbe:
-            httpGet:
-              path: /health/ready
-              port: 8080
-            initialDelaySeconds: 5
-            periodSeconds: 5
-            timeoutSeconds: 3
-            failureThreshold: 3
-          startupProbe:
-            httpGet:
-              path: /health
-              port: 8080
-            initialDelaySeconds: 10
-            periodSeconds: 5
-            timeoutSeconds: 3
-            failureThreshold: 30
+          # No HTTP probes: the sentinel:7.7.7 image does not serve /health or
+          # /health/ready on :8080 (connection refused). Real HTTP probes will
+          # be added once the sentinel image exposes a canonical health endpoint.
           resources:
             requests:
               cpu: 100m
