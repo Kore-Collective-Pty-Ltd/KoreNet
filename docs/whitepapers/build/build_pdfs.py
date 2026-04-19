@@ -4,9 +4,10 @@ Build the sovereign-institutional PDF pack for KoreNet module white papers.
 Pipeline (per module):
   1. Read markdown paper from docs/whitepapers/<slug>.md
   2. Generate per-module SVG infographic (saved to infographics/<slug>.svg)
-  3. Render branded HTML (cover + body + infographic + watermark + running
-     header/footer) via template.build_html()
-  4. Print to A4 PDF using Playwright headless Chrome
+  3. Render branded HTML as two documents — cover (_cover_html) and body
+     (_body_html, with abstract hero + infographic + content)
+  4. Print each to A4 PDF using Playwright headless Chrome
+  5. Stamp watermark onto body pages via pypdf and concatenate with cover
 
 Usage:
     python3 docs/whitepapers/build/build_pdfs.py
