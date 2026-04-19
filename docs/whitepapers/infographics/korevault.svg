@@ -81,7 +81,7 @@
 <rect x="694.0" y="158.0" width="240" height="70" rx="8" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.2" filter="url(#softShadow)"/>
 <rect x="694.0" y="158.0" width="240" height="4" rx="2" fill="url(#goldFill)"/>
 <text x="708.0" y="184.0" text-anchor="start" font-family="'Cinzel','Playfair Display',serif" font-weight="700" font-size="14" fill="#eccb6c" letter-spacing="1.4">APO PIPELINE</text>
-<text x="708.0" y="204.0" text-anchor="start" font-family="'Source Serif Pro',Georgia,serif" font-size="11.5" fill="#f7f0d8">Visible → Accepted → Posted →</text>
+<text x="708.0" y="204.0" text-anchor="start" font-family="'Source Serif Pro',Georgia,serif" font-size="11.5" fill="#f7f0d8">Visible → Dependable → Available →</text>
 <text x="708.0" y="218.0" text-anchor="start" font-family="'Source Serif Pro',Georgia,serif" font-size="11.5" fill="#f7f0d8">Spendable</text>
 <line x1="868.9" y1="302.5" x2="879.3" y2="296.5" stroke="#c8a24c" stroke-width="1.1"/>
 <circle cx="868.9" cy="302.5" r="5" fill="#c8a24c" stroke="#0a2250" stroke-width="1"/>
@@ -118,10 +118,10 @@
 <text x="112.4" y="28" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="14" fill="#eccb6c" letter-spacing="2">VISIBLE</text>
 <text x="112.4" y="-8" text-anchor="middle" font-family="'Cinzel',serif" font-size="11" fill="#0a2250" letter-spacing="2">STAGE 01</text>
 <polygon points="238.8,0 449.6,0 463.6,22 449.6,44 238.8,44 252.8,22" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.2"/>
-<text x="351.2" y="28" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="14" fill="#eccb6c" letter-spacing="2">ACCEPTED</text>
+<text x="351.2" y="28" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="14" fill="#eccb6c" letter-spacing="2">DEPENDABLE</text>
 <text x="351.2" y="-8" text-anchor="middle" font-family="'Cinzel',serif" font-size="11" fill="#0a2250" letter-spacing="2">STAGE 02</text>
 <polygon points="477.6,0 688.4000000000001,0 702.4000000000001,22 688.4000000000001,44 477.6,44 491.6,22" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.2"/>
-<text x="590.0" y="28" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="14" fill="#eccb6c" letter-spacing="2">POSTED</text>
+<text x="590.0" y="28" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="14" fill="#eccb6c" letter-spacing="2">AVAILABLE</text>
 <text x="590.0" y="-8" text-anchor="middle" font-family="'Cinzel',serif" font-size="11" fill="#0a2250" letter-spacing="2">STAGE 03</text>
 <polygon points="716.4000000000001,0 927.2,0 941.2,22 927.2,44 716.4000000000001,44 730.4000000000001,22" fill="url(#navyFill)" stroke="#c8a24c" stroke-width="1.2"/>
 <text x="828.8" y="28" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="14" fill="#eccb6c" letter-spacing="2">SPENDABLE</text>
