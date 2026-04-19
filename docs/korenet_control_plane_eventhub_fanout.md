@@ -30,19 +30,41 @@ map) unless overridden by `KoreNet:EventHub:TopicToEventHub`.
 
 ## 2. Partition key extraction
 
-The decorator inspects the envelope type once per type (cached) and picks
-the first populated field from:
+**Per envelope type** (not per message), the decorator scans the candidate
+list below in order and caches the *first candidate property that exists
+on the CLR type* (see `ResolvePartitionKeyProperty` in
+`Common.Fabric/Messaging/EventHubMirroringMessageBus.cs:151-158`).
 
-1. `Uetr` — SWIFT / ISO 20022 end-to-end tracking.
-2. `CustomerKoreId` — KoreID of the customer on payment events.
-3. `UniqueTransactionIdentifier` — payment-mirror UTI.
-4. `TransactionHash` — blockchain-anchored bridge events.
-5. `TrancheId` — tranche-scoped settlement events.
+Candidate priority (matches the array at
+`EventHubMirroringMessageBus.cs:119-123`):
+
+1. `Uetr` (or `UETR` casing alias) — SWIFT / ISO 20022 end-to-end tracking.
+2. `UniqueTransactionIdentifier` — payment-mirror UTI.
+3. `TransactionHash` — blockchain-anchored bridge events.
+4. `TrancheId` — tranche-scoped settlement events.
+5. `CustomerKoreId` — KoreID of the customer on payment events.
 6. `KoreId` — any identity-keyed event.
 7. `AgentId` — agent-fleet / training events.
 
-If none are present the decorator falls back to the topic name (safe
-default, concentrates load but never throws).
+**Important semantic (per `ExtractPartitionKey` at `EventHubMirroringMessageBus.cs:139-149`):**
+once the cached property is resolved for a given envelope type, the
+decorator only reads *that one property* off every message of that type.
+If the property value is null or whitespace on a specific message, the
+partition key falls back to the topic name for that message — the
+decorator does **not** probe the next candidate in the list per-message.
+
+Practical implication: envelope types should carry **exactly one**
+partition-identifying field from the list above (the highest-priority
+one they can populate), or the per-entity partition guarantee for that
+type becomes an all-or-nothing proposition. Envelopes that can have a
+high-priority field sometimes null (e.g. `Uetr` unset on a failure
+event that still has `TrancheId`) should move the stable field higher
+or define a dedicated envelope type without the null-prone property.
+
+If no candidate property exists on the CLR type, or its value is
+null/whitespace on a given message, the decorator falls back to the
+topic name for that publish (safe default, concentrates load on one
+partition for that type but never throws).
 
 This keeps ordering guarantees on a per-entity basis: all events for one
 UETR or one KoreID land on the same Event Hub partition, which is what
@@ -64,11 +86,34 @@ Event Hub is namespace-secured:
 ## 4. Fail-open contract
 
 The decorator publishes to the inner `IMessageBus` first, then to Event
-Hub. A Event Hub publish failure is:
+Hub. A Event Hub publish failure is handled in two layers:
 
-1. Logged to `ILogger<EventHubMirroringMessageBus>`.
-2. Audited (scoped resolution of `IAuditTrail` via `IServiceScopeFactory`).
-3. **Swallowed** — never re-thrown into the caller.
+**Layer 1 — `KoreEventHubPublisher` (singleton producer).** On any
+`EventHubProducerClient.SendAsync` throw the publisher:
+
+1. Logs to `ILogger<KoreEventHubPublisher>`.
+2. Audits via `IAuditTrail`, resolved inside a short-lived scope obtained
+   from `IServiceScopeFactory` (captive-dependency-safe, fixed in
+   PR #4430). See `Common.Fabric/Messaging/KoreEventHubPublisher.cs`.
+3. Swallows the exception when `KoreNet:EventHub:SwallowPublishFailures`
+   is `true` (default) — `SendAsync` completes normally (it returns
+   `Task`, so there is no boolean signal; callers only observe whether
+   the task faulted). When the flag is `false`, the exception is
+   rethrown and the caller sees a faulted task.
+
+**Layer 2 — `EventHubMirroringMessageBus` (scoped decorator).** As
+defence-in-depth, the decorator's `catch` block at
+`EventHubMirroringMessageBus.cs:59-68` also catches any unexpected
+exception that escapes layer 1 and:
+
+1. Logs to `ILogger<EventHubMirroringMessageBus>`.
+2. **Swallows** — never re-thrown into the caller.
+
+The decorator itself does **not** inject `IAuditTrail` or
+`IServiceScopeFactory` — its role is purely to shield the caller's
+business path from stream-sink errors; the audit write is the
+publisher's responsibility (layer 1) so the audit record captures the
+original Azure SDK exception with full partition/hub context.
 
 Rationale: the authoritative Service Bus publish has already completed by
 the time the Event Hub publish is attempted, so the caller's business
