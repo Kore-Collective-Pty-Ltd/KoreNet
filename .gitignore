@@ -173,4 +173,12 @@ wwwroot/mobile/*.apk
 !docs/whitepapers/build/
 !docs/whitepapers/build/*.py
 docs/whitepapers/build/_staging/
+docs/whitepapers/build/_atlas_staging/
 docs/whitepapers/build/__pycache__/
+docs/whitepapers/build/content/__pycache__/
+!docs/whitepapers/atlas/
+!docs/whitepapers/atlas/*.pdf
+!docs/whitepapers/assets/heroes/
+!docs/whitepapers/assets/heroes/*.png
+!docs/whitepapers/build/content/
+!docs/whitepapers/build/content/*.py
