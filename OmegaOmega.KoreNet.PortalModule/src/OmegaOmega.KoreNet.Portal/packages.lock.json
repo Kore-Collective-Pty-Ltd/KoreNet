@@ -4,9 +4,9 @@
     "net10.0": {
       "Microsoft.AspNetCore.App.Internal.Assets": {
         "type": "Direct",
-        "requested": "[10.0.5, )",
-        "resolved": "10.0.5",
-        "contentHash": "Oxw9Ps1/nd6c/EMCAI13AeJFEqXezAvCEOshMjUWmL7LeGirHJNzytR2e/3jINYg0j2TmPvNUowGHf+gp8zDSQ=="
+        "requested": "[10.0.0, )",
+        "resolved": "10.0.0",
+        "contentHash": "0gZrESKwnlmbE8Br8XIy3kk7Pj0++9T2Ly+A8BFYYgo5EgfqWEln26cho+l92KOaHUzclhvz314RiwE910s24g=="
       },
       "Azure.Core": {
         "type": "Transitive",
@@ -35,6 +35,19 @@
           "Azure.Core": "1.46.1",
           "Microsoft.Identity.Client": "4.71.1",
           "Microsoft.Identity.Client.Extensions.Msal": "4.71.1"
+        }
+      },
+      "Azure.Messaging.EventHubs": {
+        "type": "Transitive",
+        "resolved": "5.11.5",
+        "contentHash": "y/jccDQmdBYMSyovJj6rgCVefKEpsnmepISKfD6FoR3oUbGdAwaHyvKcHnMpZQRvYcF7F2EFq6v9MrYQGtfLIw==",
+        "dependencies": {
+          "Azure.Core": "1.41.0",
+          "Azure.Core.Amqp": "1.3.1",
+          "Microsoft.Azure.Amqp": "2.6.7",
+          "Microsoft.Bcl.AsyncInterfaces": "1.1.1",
+          "System.Memory.Data": "1.0.2",
+          "System.Reflection.TypeExtensions": "4.7.0"
         }
       },
       "Azure.Messaging.ServiceBus": {
@@ -214,6 +227,14 @@
         "type": "Transitive",
         "resolved": "10.0.3",
         "contentHash": "lVABgJTyTUNE7Bi0bSu4dWHiCHIXEGzTh/kLh0N07IgU/tIKwTeBPp8tgV4x2iKj4h7iPLo8oXzyHmLDGtAE1g=="
+      },
+      "Microsoft.EntityFrameworkCore.Relational": {
+        "type": "Transitive",
+        "resolved": "10.0.3",
+        "contentHash": "Pmh60OK9neVr/M0FJwm9hlzm2bD4Kd65SID8E6SP5c90tExNgXwORrlEWl0oGU/ig9ifpNN4PSpIrnHNozlT5w==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "10.0.3"
+        }
       },
       "Microsoft.Graph": {
         "type": "Transitive",
@@ -544,6 +565,11 @@
         "resolved": "6.0.1",
         "contentHash": "yliDgLh9S9Mcy5hBIdZmX6yphYIW3NH+3HN1kV1m7V1e0s7LNTw/tHNjJP4U9nSMEgl3w1TzYv/KA1Tg9NYy6w=="
       },
+      "System.Reflection.TypeExtensions": {
+        "type": "Transitive",
+        "resolved": "4.7.0",
+        "contentHash": "VybpaOQQhqE6siHppMktjfGBw1GCwvCqiufqmP8F1nj7fTUNtW35LOEt3UZTEsECfo+ELAl/9o9nJx3U91i7vA=="
+      },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
         "resolved": "6.0.0",
@@ -574,6 +600,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
+          "Azure.Messaging.EventHubs": "[5.11.5, )",
           "Azure.Messaging.ServiceBus": "[7.18.1, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
@@ -584,10 +611,11 @@
           "Grpc.Net.ClientFactory": "[2.71.0, )",
           "HashiCorp.Vault": "[0.*, )",
           "JsonSchema.Net": "[5.*, )",
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.Graph": "[5.78.0, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "Npgsql": "[10.0.0, )",
@@ -608,8 +636,8 @@
       "korenet.auth": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Config": "[10.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
+          "KoreNet.Config": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.15.0, )",
           "System.IdentityModel.Tokens.Jwt": "[8.3.0, )"
@@ -623,20 +651,20 @@
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "YamlDotNet": "[16.2.1, )"
         }
       },
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[10.7.7, )"
+          "KoreNet.Common": "[7.7.7, )"
         }
       },
       "omegaomega.korenet.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[10.7.7, )"
+          "KoreNet.Common": "[7.7.7, )"
         }
       },
       "omegaomega.korenet.infrastructure": {
@@ -645,10 +673,10 @@
           "Common.Fabric": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.76.0, )",
-          "KoreNet.Auth": "[10.7.7, )",
-          "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Config": "[10.7.7, )",
-          "KoreNet.Shared": "[10.7.7, )",
+          "KoreNet.Auth": "[7.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
+          "KoreNet.Config": "[7.7.7, )",
+          "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.AspNetCore.SignalR.Client": "[10.0.3, )",
           "OmegaOmega.KoreNet.Core": "[1.0.0, )"
         }
