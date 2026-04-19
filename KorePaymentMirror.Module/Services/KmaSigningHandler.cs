@@ -60,6 +60,14 @@ public sealed class KmaSigningHandler : DelegatingHandler
         {
             creds = await _credentials.GetAsync(cancellationToken);
         }
+        catch (OperationCanceledException)
+        {
+            // Cooperative cancellation is not a credential-provider failure and
+            // must propagate as-is so upstream (e.g. HttpClient, middleware,
+            // observability) can classify it correctly. Wrapping it as a
+            // KmaResolutionException would misreport the error category.
+            throw;
+        }
         catch (KmaResolutionException)
         {
             throw;
