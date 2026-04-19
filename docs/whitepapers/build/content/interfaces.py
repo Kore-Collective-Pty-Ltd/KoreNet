@@ -60,7 +60,7 @@ Content-Type: application/json
 {
   "uetr": "4dd0a0a4-5c2b-4f88-bfee-fd09be1e5b93",
   "status": "ACCEPTED_AT_EDGE",
-  "sentinel_state": "INGRESS_ACCEPTED",
+  "sentinel_state": "SUBMITTED",
   "entitlement_decision": {
     "persona": "bw-maiden",
     "corridor": "gbcc-swift-eu",
@@ -202,8 +202,8 @@ certStatus:       good | revoked(reason=keyCompromise) | unknown
   "pool": "KORE-KCSA-EUR500B",
   "amount": { "value": "250000.00", "currency": "EUR" },
   "transition": {
-    "from": "ACCEPTED",
-    "to":   "POSTED",
+    "from": "DEPENDABLE",
+    "to":   "AVAILABLE",
     "evidence": {
       "korechain_epoch": 1812488,
       "korechain_leaf_hash": "a1b2c3..."
@@ -303,22 +303,22 @@ certStatus:       good | revoked(reason=keyCompromise) | unknown
             "csharp",
             """\
 // Sentinel.Module/Enums/SentinelEnums.cs
-public enum SentinelState
+// LOCKED - DO NOT MODIFY VALUES.
+public enum TransactionState
 {
     CREATED = 0,
-    PROPOSED = 1,
-    AUTHORISED = 2,
-    INGRESS_ACCEPTED = 3,
-    VALIDATED = 4,
-    LOCKED = 5,
-    IN_FLIGHT = 6,
-    ACKNOWLEDGED = 7,
-    ANCHORED = 8,
-    SETTLED = 9,
-    RECONCILED = 10,
-    DECLARED_FINAL = 11,
-    FROZEN = 12,
-    LEGAL_HOLD = 13
+    SUBMITTED = 1,
+    BANK_ACCEPTED = 2,
+    IN_CLEARING = 3,
+    CREDITED = 4,
+    FINAL = 5,
+    REJECTED = 6,
+    RETURNED = 7,
+    FAILED = 8,
+    CANCELLED = 9,
+    PENDING_REVIEW = 10,
+    ESCALATED = 11,
+    FROZEN = 12
 }
 """,
         ),
@@ -328,8 +328,8 @@ public enum SentinelState
             """\
 {
   "uetr": "4dd0a0a4-5c2b-4f88-bfee-fd09be1e5b93",
-  "from": "LOCKED",
-  "to":   "IN_FLIGHT",
+  "from": "SUBMITTED",
+  "to":   "BANK_ACCEPTED",
   "krpt_outcomes": [
     { "krpt_id": "KRPT-LC-003", "outcome": "observe" },
     { "krpt_id": "KRPT-FR-011", "outcome": "observe" }
@@ -440,7 +440,7 @@ public enum SentinelState
     { "for_step": 1, "action": "release_capacity" },
     { "for_step": 2, "action": "recall_swift" }
   ],
-  "policy_decision": { "korenation_allowed": true, "sentinel_state": "LOCKED",
+  "policy_decision": { "korenation_allowed": true, "sentinel_state": "BANK_ACCEPTED",
                         "treasury_envelope_pass": true },
   "ai_advisory": { "rail_recommendation": "swift-mt", "confidence": 0.92 },
   "composed_at": "2026-04-19T18:12:44.027Z",
@@ -686,9 +686,9 @@ HDR Clearing File Date 2026-04-19
   "uetr": "4dd0a0a4-5c2b-4f88-bfee-fd09be1e5b93",
   "persona": "bw-maiden",
   "scoring": [
-    { "at_state": "INGRESS_ACCEPTED", "score": 0.08,
+    { "at_state": "SUBMITTED", "score": 0.08,
       "top_features": ["velocity_30s", "geo_home", "counterparty_history"] },
-    { "at_state": "LOCKED", "score": 0.09,
+    { "at_state": "BANK_ACCEPTED", "score": 0.09,
       "top_features": ["amount_band", "velocity_300s", "geo_home"] }
   ],
   "pep_match": false,
