@@ -369,6 +369,10 @@ class JPMorganComprehensivePaymentProcessor:
             "reconciliation": reconciliation,
         }
 
+    def main(self):
+
+        return self.execute()
+
 
 def submit_to_production_rail(self, payload):
     """Submit payment to KoreNet production rail via real API call"""
@@ -402,7 +406,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

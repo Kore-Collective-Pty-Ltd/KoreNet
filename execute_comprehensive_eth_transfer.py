@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Comprehensive 10 ETH transfer execution using all available KoreNet ETH services
 Tests multiple endpoints to find working real blockchain implementation

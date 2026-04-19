@@ -1040,7 +1040,7 @@ namespace Common.Fabric.Services
                         OperationName = "FORCED_FINALIZE",
                         Success = true,
                         ExecutedAt = DateTime.UtcNow,
-                        ResultHash = ComputeSha256Hash($"GFO-16-{result.GFOId}")
+                        ResultHash = ComputeSha256Hash($"GFO-777-{result.GFOId}")
                     };
                 }
 

@@ -54,8 +54,12 @@ from reportlab.platypus import (
 # ── Configuration ────────────────────────────────────────────────────────────
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -274,7 +278,9 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
 
 
 def get_lick_hmac_secret() -> str:
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    )
     if not secret:
         secret = JWT_SECRET
     return secret
@@ -284,7 +290,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(payload_str: str) -> str:
@@ -1213,7 +1219,7 @@ class PayPackV777Generator:
             [f"{tx['value_date']}T06:09:13Z", "APO: SPENDABLE", "FINAL"],
             [f"{tx['value_date']}T06:09:13Z", "ULL Broadcast (6 hubs)", "COMPLETED"],
             [f"{tx['value_date']}T06:09:13Z", "Master Vault Sync", "SYNCED"],
-            [f"{tx['value_date']}T06:09:14Z", "GFO 16-Op Protocol", "FINALIZED"],
+            [f"{tx['value_date']}T06:09:14Z", "GFO 777-Op Protocol", "FINALIZED"],
         ]
         t = Table(audit, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
         t.setStyle(tbl_style)

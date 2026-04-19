@@ -791,7 +791,7 @@ class SummitliasePaymentOrchestrator:
             ["Amount:", f"{payment_result['amount']:,.2f}"],
             ["T+0 Status:", "COMPLETED"],
             ["Payment Reference:", payment_result["payment_ref"]],
-            ["UETR:", payment_result["uetr"]],
+            ["UETR:", payment_result.get("uetr", "")],
             ["GPI Tracker ID:", payment_result["gpi_tracker_id"]],
         ]
         story.append(create_table(summary_data))
@@ -1015,7 +1015,9 @@ class SummitliasePaymentOrchestrator:
             ["PID Secondary:", payment_result["pid_secondary"]],
             [
                 "Verification Hash:",
-                hashlib.sha256(payment_result["uetr"].encode()).hexdigest()[:32],
+                hashlib.sha256(payment_result.get("uetr", "").encode()).hexdigest()[
+                    :32
+                ],
             ],
         ]
         story.append(create_table(release_codes_data))
@@ -1086,7 +1088,7 @@ class SummitliasePaymentOrchestrator:
             target_data = [
                 [
                     f"{target}:",
-                    f"Message ID: {result['message_id']} | Status: {result['status']}",
+                    f"Message ID: {result['message_id']} | Status: {result.get('status', 'unknown')}",
                 ],
             ]
             story.append(create_table(target_data, [1.5 * inch, 5 * inch]))
@@ -1122,7 +1124,7 @@ class SummitliasePaymentOrchestrator:
             ack_table_data = [
                 ["ACK ID:", ack_data["ack_id"]],
                 ["Status Code:", ack_data.get("status", None)],
-                ["Message:", ack_data["message"]],
+                ["Message:", ack_data.get("message", "")],
                 ["Timestamp:", ack_data["timestamp"]],
             ]
             story.append(create_table(ack_table_data))
@@ -1165,8 +1167,11 @@ HONG KONG
         story.append(Paragraph("GPI Tracker Information", subheading_style))
         gpi_data = [
             ["GPI Tracker ID:", payment_result["gpi_tracker_id"]],
-            ["UETR:", payment_result["uetr"]],
-            ["Tracker URL:", f"https://tracker.swiftgpi.com/{payment_result['uetr']}"],
+            ["UETR:", payment_result.get("uetr", "")],
+            [
+                "Tracker URL:",
+                f"https://tracker.swiftgpi.com/{payment_result.get('uetr', '')}",
+            ],
             ["Status:", "ACSC (Accepted Settlement Completed)"],
             ["Last Update:", datetime.datetime.now(datetime.timezone.utc).isoformat()],
         ]
@@ -1204,7 +1209,7 @@ HONG KONG
         identifiers_data = [
             ["Payment ID:", payment_result.get("payment_id", None)],
             ["KoreID:", payment_result["kore_id"]],
-            ["UETR:", payment_result["uetr"]],
+            ["UETR:", payment_result.get("uetr", "")],
             ["Payment Reference:", payment_result["payment_ref"]],
             ["Escrow ID:", payment_result["escrow_id"]],
             ["Settlement ID:", payment_result.get("settlement_id", None)],
@@ -1241,7 +1246,7 @@ HONG KONG
 
         for signer in AUTHORIZED_SIGNERS:
             sig_hash = hashlib.sha256(
-                f"{signer['name']}:{payment_result['uetr']}:{self.timestamp.isoformat()}".encode()
+                f"{signer['name']}:{payment_result.get('uetr', '')}:{self.timestamp.isoformat()}".encode()
             ).hexdigest()[:32]
             signer_data = [
                 ["Signatory:", signer["name"]],
@@ -1310,7 +1315,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1425,7 +1440,7 @@ def main():
         if status == "COMPLETED":
             print(f"[SUCCESS] {payment_id}")
             print(f"  - Amount: {result['currency']} {result['amount']:,.2f}")
-            print(f"  - UETR: {result['uetr']}")
+            print(f"  - UETR: {result.get('uetr', '')}")
             print(f"  - GPI Tracker: {result['gpi_tracker_id']}")
             print(f"  - PDF Report: {result.get('pdf_report', 'N/A')}")
         else:

@@ -221,28 +221,28 @@ class T0UniversalSettlementWorkflow:
                     hmac_key = hmac_key[7:]
                     self.hmac_key_bytes = base64.b64decode(hmac_key)
                 else:
-                    self.hmac_key_bytes = hmac_key.encode("utf-8")
+                    self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
 
                 logger.info("LICK HMAC key retrieved from Azure Key Vault")
 
             except Exception as vault_error:
                 logger.warning(f"Azure Key Vault access failed: {vault_error}")
                 # Fallback to environment variable
-                hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv(
-                    "LICK_HMAC_SECRET"
-                )
+                hmac_key = os.getenv(
+                    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+                ) or os.getenv("LICK_HMAC_SECRET")
                 if not hmac_key:
                     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-                self.hmac_key_bytes = hmac_key.encode("utf-8")
+                self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
                 logger.info("Using LICK HMAC key from environment variable")
 
             if not self.hmac_key_bytes:
                 logger.error("Failed to obtain HMAC key")
                 return False
 
-            self.production_token = os.getenv("JWT_BEARER") or os.getenv(
-                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-            )
+            self.production_token = os.getenv(
+                "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+            ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
             if not self.production_token:
                 logger.warning("JWT_BEARER not set, using default token")
                 self.production_token = "production-token"

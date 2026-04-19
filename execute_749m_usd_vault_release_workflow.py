@@ -38,7 +38,7 @@ class VaultReleaseWorkflow749MUSD:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET")
+        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"

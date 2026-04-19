@@ -34,7 +34,9 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PACS_WEBHOOK_ENDPOINT = f"{API_BASE_URL}/api/pacs/webhook"
 SWIFT_ENDPOINT = f"{API_BASE_URL}/api/swift/mt103"
-HMAC_SECRET = os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key").encode("utf-8")
+HMAC_SECRET = (os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key") or "").encode(
+    "utf-8"
+)
 
 TRANSFER_AMOUNT = 1700000000000.00  # 1.7 Trillion EUR
 CURRENCY = "EUR"

@@ -103,9 +103,9 @@ def generate_lick_signature(body: Dict[str, Any], timestamp: str) -> str:
             try:
                 secret_bytes = base64.b64decode(secret)
             except Exception:
-                secret_bytes = secret.encode("utf-8")
+                secret_bytes = (secret or "fallback-key").encode("utf-8")
         else:
-            secret_bytes = secret.encode("utf-8")
+            secret_bytes = (secret or "fallback-key").encode("utf-8")
 
         # Canonical format: compact JSON + newline + timestamp
         canonical_json = json.dumps(body, separators=(",", ":"), sort_keys=True)

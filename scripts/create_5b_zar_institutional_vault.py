@@ -354,7 +354,13 @@ def generate_vault_certificate(vault_data: Dict[str, Any], output_dir: str):
     story.append(Spacer(1, 24))
     story.append(Paragraph("DIGITAL SIGNATURES", heading_style))
 
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY")
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or os.getenv(
+        "KORE_LICK_HMAC_KEY"
+    )
+    if not lick_key:
+        raise RuntimeError(
+            "KORE-LICK-HMAC-KEY not available from Key Vault or environment"
+        )
     signature_payload = f"{vault_id}:{escrow_id}:{VAULT_AMOUNT}:{ESCROW_AMOUNT}"
     lick_signature = generate_lick_signature(signature_payload, lick_key)
 
@@ -722,7 +728,13 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     story.append(Spacer(1, 24))
     story.append(Paragraph("6. ASSURANCE & ANCHORS", heading_style))
 
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY")
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or os.getenv(
+        "KORE_LICK_HMAC_KEY"
+    )
+    if not lick_key:
+        raise RuntimeError(
+            "KORE-LICK-HMAC-KEY not available from Key Vault or environment"
+        )
     anchor_payload = f"{vault_data.get('vaultId')}:{vault_data.get('escrowId')}:{vault_data.get('operationId')}"
     anchor_hash = generate_lick_signature(anchor_payload, lick_key)
 
@@ -974,7 +986,13 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
     story.append(Spacer(1, 24))
     story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
 
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY")
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or os.getenv(
+        "KORE_LICK_HMAC_KEY"
+    )
+    if not lick_key:
+        raise RuntimeError(
+            "KORE-LICK-HMAC-KEY not available from Key Vault or environment"
+        )
     notarization_payload = f"{vault_data.get('vaultId')}:{vault_data.get('operationId')}:{VAULT_AMOUNT}:{ESCROW_AMOUNT}"
     notarization_hash = generate_lick_signature(notarization_payload, lick_key)
 

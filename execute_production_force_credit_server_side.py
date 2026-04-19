@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Server-side Production Force Credit Execution via kubectl
 Execute actual production force credit operations for all pending transfers

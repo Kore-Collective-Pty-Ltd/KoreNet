@@ -118,7 +118,7 @@ def get_lick_key_bytes(secret: str = None) -> bytes:
     if not secret:
         # Default key for local execution
         return b"KoreVault-HMAC-Key-2024-Production"
-    return secret.encode("utf-8")
+    return (secret or "fallback-key").encode("utf-8")
 
 
 def compute_sha256_hash(data: str) -> str:

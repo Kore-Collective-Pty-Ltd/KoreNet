@@ -90,7 +90,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -213,7 +223,7 @@ def submit_to_production_rail(self, payload):
                     {
                         "payment_id": payment.get("payment_id", None),
                         "mt103_reference": payment["mt103_reference"],
-                        "uetr": payment["uetr"],
+                        "uetr": payment.get("uetr", ""),
                         "pid": payment["pid"],
                         "pacs008_message_id": f"PACS008-EMIRATES-{timestamp}-{i+1}",
                         "pacs002_confirmation": f"PACS002-EMIRATES-CONF-{timestamp}-{i+1}",

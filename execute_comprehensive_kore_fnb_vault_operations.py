@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Comprehensive Kore_FNB Sovereign Vault Operations
 Implements: 20K ZAR transfer â†’ 15B ZAR vault creation â†’ Bank pairing â†’ Card integration â†’ T+0 drawdowns â†’ Test transactions

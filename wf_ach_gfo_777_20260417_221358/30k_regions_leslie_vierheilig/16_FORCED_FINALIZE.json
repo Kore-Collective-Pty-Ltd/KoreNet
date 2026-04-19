@@ -1,0 +1,67 @@
+{
+  "request_url": "https://api.korenet.cloud/api/v1/finalize/force-commit",
+  "status_code": 200,
+  "response_headers": {
+    "Date": "Fri, 17 Apr 2026 22:14:02 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  },
+  "response_body": {
+    "success": true,
+    "operationId": "FORCED_FINALIZE-20260417-AABF6472",
+    "operation": "FORCED_FINALIZE",
+    "opNumber": 16,
+    "totalOps": 19,
+    "transactionId": "TXN-ACH-30K-REG-20260417004755",
+    "koreId": "KOREID-BRYAN-MAIDEN",
+    "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+    "amount": 30000.0,
+    "currency": "USD",
+    "sessionId": "GFO-777-20260417221358-369BD26D",
+    "lick": {
+      "authenticated": true,
+      "signature": "e50444d97bb1c46d579761e95f7d11745a8a798df9611edb4dea82482a6b3ba7",
+      "timestamp": "1776464042",
+      "nonce": "NONCE-202604172214025764",
+      "algorithm": "HMAC-SHA256"
+    },
+    "ull": {
+      "broadcast": true,
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC"
+      ],
+      "delivered": 7
+    },
+    "isTailOperation": true,
+    "clsl": "FINALIZED",
+    "lcr": "COMMITTED",
+    "shade": "CLEARED",
+    "operationResult": {
+      "finalizeType": "LOCK_IN_COMMIT",
+      "clslFinalized": true,
+      "lcrFinalized": true,
+      "shadeTagsCleared": true,
+      "correspondentBankSynced": true,
+      "tamperLockAnchored": true,
+      "blockchainAnchored": true,
+      "finalCommitHash": "465138cd39a26880f5e2dfab7b8b5e6e29d0462dc155f77b01367759ba2aec3e",
+      "isTailOperation": true,
+      "isLockInCommit": true
+    },
+    "status": "EXECUTED",
+    "executedAt": "2026-04-17T22:14:02.5764125Z"
+  },
+  "elapsed_ms": 232,
+  "timestamp_utc": "2026-04-17T22:14:02Z",
+  "mtls_used": false,
+  "operation_number": 16,
+  "operation_name": "FORCED_FINALIZE"
+}

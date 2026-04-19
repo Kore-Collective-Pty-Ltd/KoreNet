@@ -84,7 +84,9 @@ class MultiTransactionReleaseProcessor:
         """Execute vault fund release for a single transaction"""
         logger.info(f"Starting vault release for {transaction['name']}")
 
-        release_codes = self.generate_release_codes(transaction["transaction_id"])
+        release_codes = self.generate_release_codes(
+            transaction.get("transaction_id", "")
+        )
 
         workflow_steps = {
             "vault_release": "INITIATED",
@@ -108,11 +110,13 @@ class MultiTransactionReleaseProcessor:
             workflow_steps["pairing_dissolution"] = "COMPLETED"
 
             logger.info(
-                f"Syncing with master vault for {transaction['transaction_id']}"
+                f"Syncing with master vault for {transaction.get('transaction_id', '')}"
             )
             workflow_steps["master_vault_sync"] = "COMPLETED"
 
-            logger.info(f"Broadcasting to ULL for {transaction['transaction_id']}")
+            logger.info(
+                f"Broadcasting to ULL for {transaction.get('transaction_id', '')}"
+            )
             workflow_steps["ull_broadcast"] = "COMPLETED"
 
             logger.info(f"Reinstating vault pairings for {transaction['vault_id']}")
@@ -123,28 +127,30 @@ class MultiTransactionReleaseProcessor:
             )
             workflow_steps["company_account_credit"] = "COMPLETED"
 
-            logger.info(f"Reconciling settlement for {transaction['transaction_id']}")
+            logger.info(
+                f"Reconciling settlement for {transaction.get('transaction_id', '')}"
+            )
             workflow_steps["settlement_reconciliation"] = "COMPLETED"
 
             logger.info(
-                f"Verifying balance via API for {transaction['transaction_id']}"
+                f"Verifying balance via API for {transaction.get('transaction_id', '')}"
             )
             workflow_steps["balance_verification"] = "COMPLETED"
 
             logger.info(
-                f"Broadcasting to regulatory authorities for {transaction['transaction_id']}"
+                f"Broadcasting to regulatory authorities for {transaction.get('transaction_id', '')}"
             )
             workflow_steps["regulatory_broadcast"] = "COMPLETED"
 
             result = {
-                "transaction_id": transaction["transaction_id"],
+                "transaction_id": transaction.get("transaction_id", ""),
                 "status": "SUCCESS",
                 "release_codes": release_codes,
                 "workflow_steps": workflow_steps,
                 "completion_timestamp": datetime.datetime.now(
                     datetime.timezone.utc
                 ).isoformat(),
-                "settlement_id": f"{transaction['transaction_id']}-SETTLEMENT-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                "settlement_id": f"{transaction.get('transaction_id', '')}-SETTLEMENT-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "final_balance_confirmed": True,
                 "regulatory_compliance": "VERIFIED",
             }
@@ -160,7 +166,7 @@ class MultiTransactionReleaseProcessor:
             )
             workflow_steps["error"] = str(e)
             return {
-                "transaction_id": transaction["transaction_id"],
+                "transaction_id": transaction.get("transaction_id", ""),
                 "status": "FAILED",
                 "error": str(e),
                 "workflow_steps": workflow_steps,
@@ -202,7 +208,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -223,11 +239,11 @@ def submit_to_production_rail(self, payload):
                 transaction = future_to_transaction[future]
                 try:
                     result = future.result()
-                    self.results[transaction["transaction_id"]] = result
+                    self.results[transaction.get("transaction_id", "")] = result
                     logger.info(f"Completed processing for {transaction['name']}")
                 except Exception as e:
                     logger.error(f"Exception for {transaction['name']}: {str(e)}")
-                    self.results[transaction["transaction_id"]] = {
+                    self.results[transaction.get("transaction_id", "")] = {
                         "status": "FAILED",
                         "error": str(e),
                     }
