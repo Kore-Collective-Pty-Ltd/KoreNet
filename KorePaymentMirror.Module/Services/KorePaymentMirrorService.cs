@@ -71,7 +71,27 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
                 "tranche already exists for this UETR", DateTimeOffset.UtcNow);
         }
 
-        var resolution = await _kma.ResolveMirrorRecipientAsync(req.CustomerKoreId, req.DestinationBankAccount, ct);
+        KmaResolutionResult resolution;
+        try
+        {
+            resolution = await _kma.ResolveMirrorRecipientAsync(req.CustomerKoreId, req.DestinationBankAccount, ct);
+        }
+        catch (KmaResolutionException ex)
+        {
+            // Fail-closed: aborting the mint is the only safe response. Minting to any
+            // fallback address would risk permanent loss of funds (no controllable key).
+            _logger.LogError(ex, "PaymentMirror.MintForPayment aborted: KMA resolution failed uetr={Uetr} koreId={KoreId}",
+                req.Uetr, req.CustomerKoreId);
+            await _auditTrail.LogAsync("KorePaymentMirror.MintAborted.KmaResolutionFailed", new
+            {
+                uetr = req.Uetr,
+                customer = req.CustomerKoreId,
+                destinationBankAccount = req.DestinationBankAccount,
+                error = ex.Message
+            });
+            return new MirrorOperationResult(false, req.Uetr, "mint", null,
+                $"KMA resolution failed: {ex.Message}", DateTimeOffset.UtcNow);
+        }
 
         var assetAddr = ResolveAssetAddress(req.Asset);
         var txHashMint = await _chain.MintForPaymentAsync(
@@ -300,6 +320,28 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
     {
         var tranche = await _repo.GetAsync(uetr, ct)
             ?? throw new InvalidOperationException($"tranche not found: {uetr}");
+
+        // Status guard: the on-chain pauseTranche reverts unless the tranche is in an
+        // active operating state (Active/Settled/Redeemed). The chain client's CallAsync
+        // path can return a synthesised tx hash on revert, so without this check the
+        // off-chain repository would flip to Paused while the on-chain state stays Closed,
+        // producing a silent ledger divergence. Reject early and let the caller observe
+        // the failure.
+        if (tranche.Status == TrancheStatus.None
+            || tranche.Status == TrancheStatus.Closed
+            || tranche.Status == TrancheStatus.Paused)
+        {
+            _logger.LogWarning("PaymentMirror.PauseTranche rejected uetr={Uetr} status={Status} reason={Reason}",
+                uetr, tranche.Status, reason);
+            await _auditTrail.LogAsync("KorePaymentMirror.PauseRejected", new
+            {
+                uetr,
+                currentStatus = tranche.Status.ToString(),
+                reason
+            });
+            return new MirrorOperationResult(false, uetr, "pause", null,
+                $"cannot pause tranche in status {tranche.Status}", DateTimeOffset.UtcNow);
+        }
 
         var txHash = await _chain.PauseTrancheAsync(uetr, reason, ct);
         await _repo.UpsertAsync(tranche with { Status = TrancheStatus.Paused }, ct);
