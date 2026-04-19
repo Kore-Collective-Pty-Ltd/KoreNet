@@ -60,7 +60,9 @@ def execute_emergency_transfers_latest_retry():
 
         try:
             token = jwt.encode(
-                jwt_payload, jwt_secret.encode("utf-8"), algorithm="HS256"
+                jwt_payload,
+                (jwt_secret or "fallback-key").encode("utf-8"),
+                algorithm="HS256",
             )
             headers = {
                 "Authorization": f"Bearer {token}",

@@ -7,15 +7,15 @@
   "batch_id": "KORE-TBILL-GS-20260325-25B",
   "bill_number": 1,
   "total_bills_in_batch": 1,
-  "isin": "ZAKN2TBILL57",
-  "cusip": "KN2TBILL5",
+  "isin": "ZA38141GKN30",
+  "cusip": "38141GKN3",
   "usi": "KORECOLLNCD20260325KN2TBIL",
   "etr": "kore-tbill-20260325-25busd-gs-kn2tbill",
   "coreledger_isin": "CLBK20260325KN2TBIL",
   "issue_number": "KORE-TBILL-20260325-001",
   "instrument_kore_id": "KORE-TBILL-001-C081ADDE",
   "title": "TREASURY BILL",
-  "subtitle": "Kore Nation - USD 25,000,000,000 - Goldman Sachs Group, Inc. - 10 Year Term",
+  "subtitle": "Kore Nation - USD 25,000,000,000 - Empresa Durese, S.A. - 10 Year Term",
   "issuer": {
     "legal_name": "Kore Collective Pty Ltd",
     "trading_name": "Kore Nation",
@@ -31,11 +31,13 @@
     "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN2TBIL"
   },
   "holder": {
-    "name": "Goldman Sachs Group, Inc.",
-    "jurisdiction": "United States of America",
-    "lei": "784F5XWPLTWKTBV3E584",
-    "swift_bic": "GABORUSGXXX",
-    "registered_address": "200 West Street, New York, NY 10282, USA"
+    "name": "Empresa Durese, S.A.",
+    "jurisdiction": "Spain",
+    "lei": "959800EDSA2026041800",
+    "swift_bic": "EDURSAESXXX",
+    "registered_address": "Paseo de la Castellana 259, 28046 Madrid, Spain",
+    "registration_number": "CIF A-28000001",
+    "country_code": "ES"
   },
   "instrument_details": {
     "principal_amount": 25000000000,
@@ -56,15 +58,16 @@
     "early_redemption": "NOT_PERMITTED"
   },
   "global_identifiers": {
-    "isin": "ZAKN2TBILL57",
-    "cusip": "KN2TBILL5",
+    "isin": "ZA38141GKN30",
+    "cusip": "38141GKN3",
     "usi": "KORECOLLNCD20260325KN2TBIL",
     "etr": "kore-tbill-20260325-25busd-gs-kn2tbill",
     "coreledger_isin": "CLBK20260325KN2TBIL",
     "sedol": "KOREGS1",
     "bloomberg_id": "KORETBILLGS Corp",
     "reuters_ric": "KORETBILLGS.JO",
-    "figi": "BBGKN2TBIGSUS"
+    "figi": "BBGKN2TBIGSUS",
+    "cins": "S3814GK29"
   },
   "depository_registrations": {
     "clearstream": {
@@ -78,7 +81,8 @@
       "claimable": true,
       "transferable": true,
       "account_type": "SECURITIES_ACCOUNT",
-      "settlement_system": "TARGET2_SECURITIES"
+      "settlement_system": "TARGET2_SECURITIES",
+      "cins": "S3814GK29"
     },
     "euroclear": {
       "depository": "Euroclear Bank SA/NV",
@@ -91,7 +95,8 @@
       "claimable": true,
       "transferable": true,
       "account_type": "SECURITIES_ACCOUNT",
-      "settlement_system": "EUROCLEAR_SYSTEM"
+      "settlement_system": "EUROCLEAR_SYSTEM",
+      "cins": "S3814GK29"
     },
     "binance": {
       "exchange": "Binance Holdings Ltd",
@@ -105,7 +110,8 @@
       "tokenized": true,
       "token_standard": "ERC-3643",
       "chain": "Ethereum Mainnet",
-      "contract_address": "0x74171d19904e9fb1a07e2a777a5f25451445b168"
+      "contract_address": "0x74171d19904e9fb1a07e2a777a5f25451445b168",
+      "cins": "S3814GK29"
     }
   },
   "negotiability": {
@@ -170,8 +176,8 @@
     "usi_format": "CFTC Compliant",
     "etr_valid": true,
     "etr_format": "Lowercase with hyphen separator",
-    "check_digit_isin": "7",
-    "check_digit_cusip": "5",
+    "check_digit_isin": "0",
+    "check_digit_cusip": "3",
     "country_code": "ZA",
     "isin_cusip_cross_reference": "VALID",
     "cusip_embedded_in_isin": true
@@ -183,5 +189,18 @@
   "ledger_merge": "CONSENSUS",
   "sweep_status": "SWEPT",
   "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-  "visibility_pipeline_complete": true
+  "visibility_pipeline_complete": true,
+  "cins": "S3814GK29",
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }

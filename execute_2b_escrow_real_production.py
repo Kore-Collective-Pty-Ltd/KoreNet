@@ -52,7 +52,7 @@ TRANSACTION_CONFIG = {
 
 def get_jwt_token() -> str:
     """Get production JWT token from environment"""
-    token = os.getenv("JWT_BEARER") or os.getenv(
+    token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")) or os.getenv(
         "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
     )
     if not token:
@@ -263,14 +263,14 @@ def main():
             print(f"KoreID: {result['kore_id']}")
         if "response" in result and isinstance(result.get("response", None), dict):
             if "uetr" in result.get("response", None):
-                print(f"UETR: {result['response']['uetr']}")
+                print(f"UETR: {result.get('response', '')['uetr']}")
             if "settlement_id" in result.get("response", None):
-                print(f"Settlement ID: {result['response']['settlement_id']}")
+                print(f"Settlement ID: {result.get('response', '')['settlement_id']}")
     else:
         print("❌ ESCROW SETTLEMENT FAILED")
         print("=" * 80)
         if "error" in result:
-            print(f"Error: {result['error']}")
+            print(f"Error: {result.get('error', '')}")
 
     print(f"\nFull result: {result_file}")
     print("=" * 80)

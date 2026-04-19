@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 250k GBP transfer to Blackstone UK Investments via Wise Payments
 Using KoreNet REST API endpoints for Wise business transfers

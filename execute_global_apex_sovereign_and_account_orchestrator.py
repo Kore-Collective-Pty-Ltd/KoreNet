@@ -98,7 +98,7 @@ logger = logging.getLogger(__name__)
 
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -960,7 +960,9 @@ class GlobalApexSovereignAccountOrchestrator:
                             hmac_key = hmac_key[7:]
                             self.hmac_key_bytes = base64.b64decode(hmac_key)
                         else:
-                            self.hmac_key_bytes = hmac_key.encode("utf-8")
+                            self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                                "utf-8"
+                            )
 
                         logger.info(
                             "Retrieved HMAC key from Azure Key Vault (koreconfigsa)"
@@ -969,25 +971,25 @@ class GlobalApexSovereignAccountOrchestrator:
                         logger.warning(
                             "Azure Service Principal not available, using fallback"
                         )
-                        self.hmac_key_bytes = os.getenv(
-                            "JWT_SECRET", "korenet-production-secret"
+                        self.hmac_key_bytes = (
+                            os.getenv("JWT_SECRET", "korenet-production-secret") or ""
                         ).encode("utf-8")
 
                 except Exception as vault_error:
                     logger.warning(
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
-                    self.hmac_key_bytes = os.getenv(
-                        "JWT_SECRET", "korenet-production-secret"
+                    self.hmac_key_bytes = (
+                        os.getenv("JWT_SECRET", "korenet-production-secret") or ""
                     ).encode("utf-8")
             else:
-                self.hmac_key_bytes = os.getenv(
-                    "JWT_SECRET", "korenet-production-secret"
+                self.hmac_key_bytes = (
+                    os.getenv("JWT_SECRET", "korenet-production-secret") or ""
                 ).encode("utf-8")
 
-            self.production_token = os.getenv("JWT_BEARER") or os.getenv(
-                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-            )
+            self.production_token = os.getenv(
+                "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+            ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
             if not self.production_token:
                 logger.warning("Production token not set, some operations may fail")
 

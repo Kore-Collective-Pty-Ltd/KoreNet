@@ -213,24 +213,10 @@ ULL_BROADCAST_TARGETS = [
     "CoreLedger",
 ]
 
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SCRIPT_DIR / f"stdbank_golive_3x_us_pacs008_{TIMESTAMP_STR}"
@@ -926,7 +912,7 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
 
         # GFO 16-operation protocol
         gfo_results = []
-        for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+        for op_num, op_code, op_desc in GFO_777_OPERATIONS:
             op_hash = hashlib.sha256(
                 f"GFO-{op_code}-{kore_id}-{uetr}".encode()
             ).hexdigest()[:16]
@@ -939,7 +925,7 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
                     "hash": op_hash,
                 }
             )
-        print(f"  [GFO] 16/16 operations executed")
+        print(f"  [GFO] 777/777 operations executed")
 
         # ULL broadcast
         ull_results = {}

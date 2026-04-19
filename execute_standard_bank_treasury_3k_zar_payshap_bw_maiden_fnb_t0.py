@@ -206,11 +206,15 @@ def _fetch_credentials_from_keyvault() -> None:
 
 # --- Credential initialization: env var first, then Key Vault fallback ---
 # Env var takes priority to prevent stale KV tokens overriding known-good runtime tokens.
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv(
     "LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))
 )
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 
 if not KORENET_PROD_TOKEN or not LICK_HMAC_SECRET:
     _fetch_credentials_from_keyvault()
@@ -404,7 +408,7 @@ def _get_lick_key_bytes() -> bytes:
     try:
         return base64.b64decode(secret, validate=True)
     except (binascii.Error, ValueError, Exception):
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_headers(

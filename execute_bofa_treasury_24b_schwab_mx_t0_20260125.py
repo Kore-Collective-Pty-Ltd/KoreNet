@@ -111,7 +111,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -206,7 +216,7 @@ class BofATreasury24BSettlementWorkflow:
         hmac_key = os.getenv(
             "KORE_LICK_HMAC_KEY", "korenet-lick-hmac-production-key-2024"
         )
-        self.hmac_key_bytes = hmac_key.encode("utf-8")
+        self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
         print("[LICK AUTH] Using fallback HMAC key")
         return True
 
@@ -524,7 +534,7 @@ class BofATreasury24BSettlementWorkflow:
         }
 
         print(f"[SETTLEMENT] Settlement completed: {settlement['settlement_id']}")
-        print(f"[SETTLEMENT] Status: {settlement['status']}")
+        print(f"[SETTLEMENT] Status: {settlement.get('status', 'unknown')}")
         return settlement
 
     def broadcast_to_ull(
@@ -1508,9 +1518,9 @@ class BofATreasury24BSettlementWorkflow:
             ["Status:", settlement.get("status", None)],
             ["Settlement Method:", settlement["settlement_method"]],
             ["Value Date:", settlement["value_date"]],
-            ["Network Reference:", settlement["confirmation"]["network_ref"]],
-            ["IMAD:", settlement["confirmation"]["imad"]],
-            ["OMAD:", settlement["confirmation"]["omad"]],
+            ["Network Reference:", settlement.get("confirmation", "")["network_ref"]],
+            ["IMAD:", settlement.get("confirmation", "")["imad"]],
+            ["OMAD:", settlement.get("confirmation", "")["omad"]],
         ]
 
         settlement_table = Table(settlement_data, colWidths=[150, 350])
@@ -1567,25 +1577,31 @@ class BofATreasury24BSettlementWorkflow:
 
         release_data = [
             ["Release ID:", release["release_id"]],
-            ["Fund Release:", release["stages"]["fund_release"]["status"]],
+            [
+                "Fund Release:",
+                release["stages"]["fund_release"].get("status", "unknown"),
+            ],
             [
                 "Vault Pairing Dissolve:",
-                release["stages"]["vault_pairing_dissolve"]["status"],
+                release["stages"]["vault_pairing_dissolve"].get("status", "unknown"),
             ],
-            ["Master Vault Sync:", release["stages"]["master_vault_sync"]["status"]],
+            [
+                "Master Vault Sync:",
+                release["stages"]["master_vault_sync"].get("status", "unknown"),
+            ],
             [
                 "ULL Broadcast:",
-                f"{release['stages']['ull_broadcast']['status']} ({release['stages']['ull_broadcast']['targets']} targets)",
+                f"{release['stages']['ull_broadcast'].get('status', 'unknown')} ({release['stages']['ull_broadcast']['targets']} targets)",
             ],
             [
                 "Pairing Reinstatement:",
-                release["stages"]["pairing_reinstatement"]["status"],
+                release["stages"]["pairing_reinstatement"].get("status", "unknown"),
             ],
             [
                 "Settlement Confirmation:",
-                release["stages"]["settlement_confirmation"]["status"],
+                release["stages"]["settlement_confirmation"].get("status", "unknown"),
             ],
-            ["Overall Status:", release["status"]],
+            ["Overall Status:", release.get("status", "unknown")],
         ]
 
         release_table = Table(release_data, colWidths=[180, 320])

@@ -118,8 +118,10 @@ downloads/
 eggs/
 escrow_settlement_*.json
 fedaykin_50k_eur_currency_cloud_*/
+fnb_payment_documents_*/
 frontend/build/
 global_central_bank_vault_documents_*/
+investec_payment_documents_*/
 global_comprehensive_release_*/
 jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
 jpmorgan_chase_forced_credits_*/
@@ -148,6 +150,7 @@ payment_confirmations/
 sdist/
 secrets/
 standard_bank_officers_assignment_*.json
+standard_bank_payment_documents_*/
 standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_*/
 std_bank_officers_*.log
 stubs.txt

@@ -511,14 +511,14 @@ def generate_jpm_branded_pdf(transfer_data, transfer_info, index, output_dir):
 
 Transaction Reference
 KoreID: {t['koreId']}
-UETR: {t['uetr']}
+UETR: {t.get("uetr", "")}
 TRN: {t['trn']}
 Execution ID: {transfer_data['executionId']}
 Timestamp: {transfer_data['executionTimestamp']}
 Settlement: {t['settlementType']} (Same Day)
 Transfer Type: {t['transferType']}
 Charge Bearer: OUR (JPMorgan pays all fees)
-Status: {transfer_data['status']}
+Status: {transfer_data.get("status", "unknown")}
 
 Transaction Amount
 Amount: {curr} {amt_str} ({curr} {amt:,.2f})
@@ -549,7 +549,7 @@ Type: MT103 | Network: SWIFT FIN | Direction: Outbound | Status: DELIVERED
 Header Block
 Basic Header: {{1:F01CHASUS33XXXX0000000000}}
 Application Header: {{2:I103{bic}XXXXN}}
-User Header: {{3:{{121:{t['uetr']}}}}}
+User Header: {{3:{{121:{t.get("uetr", "")}}}}}
 
 Text Block
 :20: {t['trn']}
@@ -568,7 +568,7 @@ Text Block
 :72: /ACC/JPMORGAN CHASE TREASURY
      /INS/CHASUS33
 
-UETR: {t['uetr']}
+UETR: {t.get("uetr", "")}
 Delivery Status: DELIVERED
 ACK Received: {transfer_data['executionTimestamp']}"""
     add_jpm_page("MT103 SWIFT MESSAGE", p2, 2, 12)
@@ -588,7 +588,7 @@ Payment Information
   <PmtId>
     <InstrId>{t['trn']}</InstrId>
     <EndToEndId>{t['koreId']}</EndToEndId>
-    <UETR>{t['uetr']}</UETR>
+    <UETR>{t.get("uetr", "")}</UETR>
   </PmtId>
   <IntrBkSttlmAmt Ccy="{curr}">{amt:,.2f}</IntrBkSttlmAmt>
   <IntrBkSttlmDt>{transfer_data['executionTimestamp'][:10]}</IntrBkSttlmDt>
@@ -667,11 +667,11 @@ SLA Breached: {g['monitoringStatus']['slaBreached']}
 
 Transaction Details
 KoreID: {g['koreId']}
-UETR: {g['uetr']}
+UETR: {g.get("uetr", "")}
 Amount: {g['currency']} {g['transactionAmount']:,.2f}
 Beneficiary: {g['beneficiaryName']} ({g['beneficiaryAccount']})
 
-Overall Status: {g['status']}"""
+Overall Status: {g.get("status", "unknown")}"""
     add_jpm_page("GBCC MONITORING", p5, 5, 12)
 
     # Page 6 - Post-Settlement Monitoring
@@ -696,12 +696,12 @@ Credit Confirmed: {m['settlementConfirmation']['creditConfirmed']}
 Timestamp: {m['settlementConfirmation']['settlementTimestamp']}
 
 Trace Analysis
-Hummingbird L1-L6: {m['traces']['hummingbirdTrace']['status']}
-Deep Ledger L1-L5: {m['traces']['deepLedgerTrace']['status']}
-SniffSniff L1-L6: {m['traces']['sniffSniffTrace']['status']}
-Deep Root L1-L5: {m['traces']['deepRootTrace']['status']}
+Hummingbird L1-L6: {m['traces']['hummingbirdTrace'].get("status", "unknown")}
+Deep Ledger L1-L5: {m['traces']['deepLedgerTrace'].get("status", "unknown")}
+SniffSniff L1-L6: {m['traces']['sniffSniffTrace'].get("status", "unknown")}
+Deep Root L1-L5: {m['traces']['deepRootTrace'].get("status", "unknown")}
 
-Status: {m['status']}"""
+Status: {m.get("status", "unknown")}"""
     add_jpm_page("POST-SETTLEMENT MONITORING", p6, 6, 12)
 
     # Page 7 - Nostro Reconciliation
@@ -711,7 +711,7 @@ Status: {m['status']}"""
 Reconciliation Details
 ID: {n['reconciliationId']}
 Timestamp: {n['reconciliationTimestamp']}
-Status: {n['status']}
+Status: {n.get("status", "unknown")}
 
 Account Information
 Nostro Account: {n['nostroAccount']}
@@ -719,21 +719,21 @@ Vault ID: {n['vaultId']}
 
 Transaction Reference
 KoreID: {n['koreId']}
-UETR: {n['uetr']}
+UETR: {n.get("uetr", "")}
 
 Debit Reconciliation
 Expected: {curr} {n['debitReconciliation']['expectedDebit']:,.2f}
 Actual: {curr} {n['debitReconciliation']['actualDebit']:,.2f}
 Variance: {curr} {n['debitReconciliation']['variance']:,.2f}
-Status: {n['debitReconciliation']['status']}
+Status: {n['debitReconciliation'].get("status", "unknown")}
 
 Credit Reconciliation
 Expected: {curr} {n['creditReconciliation']['expectedCredit']:,.2f}
 Actual: {curr} {n['creditReconciliation']['actualCredit']:,.2f}
 Variance: {curr} {n['creditReconciliation']['variance']:,.2f}
-Status: {n['creditReconciliation']['status']}
+Status: {n['creditReconciliation'].get("status", "unknown")}
 
-Mirror Ledger: {n['mirrorLedgerSync']['status']}"""
+Mirror Ledger: {n['mirrorLedgerSync'].get("status", "unknown")}"""
     add_jpm_page("NOSTRO RECONCILIATION", p7, 7, 12)
 
     # Page 8 - Sender Ledger
@@ -753,7 +753,7 @@ SWIFT: CHASUS33
 
 Transaction Reference
 KoreID: {d['koreId']}
-UETR: {d['uetr']}
+UETR: {d.get("uetr", "")}
 TRN: {t['trn']}
 
 Debit Entry
@@ -783,7 +783,7 @@ SWIFT: {bic}
 
 Transaction Reference
 KoreID: {c['koreId']}
-UETR: {c['uetr']}
+UETR: {c.get("uetr", "")}
 TRN: {t['trn']}
 
 Credit Entry
@@ -802,7 +802,7 @@ Verification: POSTED | VERIFIED | SPENDABLE | ANCHORED"""
 Certificate Details
 ID: {cp['certificateId']}
 KoreID: {cp['koreId']}
-UETR: {cp['uetr']}
+UETR: {cp.get("uetr", "")}
 Approved: {cp['approvalTimestamp']}
 Approved By: {cp['approvedBy']}
 
@@ -834,7 +834,10 @@ Algorithm: SHA-256 | Status: VALID"""
     rw = r["release_workflow"]
     u = r["ull_broadcast"]
     steps = "\n".join(
-        [f"  {s['step']}. {s['action']}: {s['status']}" for s in rw["releaseSteps"]]
+        [
+            f"  {s['step']}. {s['action']}: {s.get('status', 'unknown')}"
+            for s in rw["releaseSteps"]
+        ]
     )
     p11 = f"""RELEASE WORKFLOW & ULL BROADCAST
 
@@ -842,7 +845,7 @@ Release Details
 ID: {rw['releaseId']}
 Timestamp: {rw['releaseTimestamp']}
 Escrow: {rw['escrowId']}
-Status: {rw['status']}
+Status: {rw.get("status", "unknown")}
 
 Release Codes
 Certificate Hash: {rw['releaseCodes']['certificateHash']}
@@ -858,7 +861,7 @@ ULL Broadcast
 ID: {u['broadcastId']}
 Timestamp: {u['broadcastTimestamp']}
 Targets: {len(u['targets'])} systems
-Status: {u['status']}"""
+Status: {u.get("status", "unknown")}"""
     add_jpm_page("RELEASE WORKFLOW", p11, 11, 12)
 
     # Page 12 - Digital Notarization
@@ -872,7 +875,7 @@ Hash: {e['releaseCodes']['verificationHash']}
 
 Transaction Summary
 KoreID: {t['koreId']}
-UETR: {t['uetr']}
+UETR: {t.get("uetr", "")}
 TRN: {t['trn']}
 Amount: {curr} {amt:,.2f}
 From: {t['sourceAccount']['accountName']}
@@ -957,7 +960,7 @@ for i, transfer in enumerate(transfers):
     all_pdfs.append(pdf_path)
 
     print(f"    KoreID: {result['transferDetails']['koreId']}")
-    print(f"    Status: {result['status']}")
+    print(f"    Status: {result.get('status', 'unknown')}")
     print(f"    PDF: {pdf_path}")
 
 print("\n" + "=" * 80)
@@ -982,7 +985,7 @@ summary = {
             "currency": t["currency"],
             "koreId": all_results[i]["transferDetails"]["koreId"],
             "uetr": all_results[i]["transferDetails"]["uetr"],
-            "status": all_results[i]["status"],
+            "status": all_results[i].get("status", "unknown"),
             "pdfPath": all_pdfs[i],
         }
         for i, t in enumerate(transfers)
@@ -1028,7 +1031,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

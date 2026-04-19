@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>KORE-TXN-A19DB534-23D7</MsgId>
+      <CreDtTm>2026-04-17T23:30:38.831571+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>WIRE-20260417-0D4D</InstrId>
+        <EndToEndId>KORE-TXN-A19DB534-23D7</EndToEndId>
+        <UETR>7B7A98A9D6434673AE367D96E5753B4E715B</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-04-17</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id><Othr><Id>4881349780280985</Id></Othr></Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId><BICFI>BOFAUS3NXXX</BICFI></FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId><BICFI>BOFAUS3NXXX</BICFI></FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>MEDIA LAW GROUP IOLTA</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id><Othr><Id>334072819650</Id></Othr></Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>KORENET TREASURY TRANSFER - WIRE-20260417-0D4D - KoreID: KORE-TXN-A19DB534-23D7</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

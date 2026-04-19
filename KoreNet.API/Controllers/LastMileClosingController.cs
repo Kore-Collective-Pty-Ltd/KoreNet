@@ -298,7 +298,7 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Execute GFO closing protocol (16 LICK operations)
+        /// Execute GFO closing protocol (25 LICK operations)
         /// </summary>
         /// <param name="closingId">Closing ID</param>
         /// <param name="ct">Cancellation token</param>

@@ -1,0 +1,38 @@
+==============================================================================
+DEPOSIT SLIP / CREDIT ADVICE - BANK ISSUED
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+BRANCH: Standard Bank Midrand
+DATE: 17/04/2026  TIME: 22:02:31 UTC
+RAIL: INTRABANK
+
+CREDIT ADVICE
+------------------------------------------------------------------------------
+We confirm that the following amount has been credited to the account below:
+
+Beneficiary Name     : HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA
+Account Number       : 10030352507
+Branch Code          : 3669
+Account Type         : Corporate
+
+Amount Credited      : ZAR 10,000,000.00
+Value Date           : 2026-04-17
+Credit Status        : POSTED AND AVAILABLE
+Transfer Method      : INTRABANK BOOK TRANSFER
+
+ORIGINATOR
+------------------------------------------------------------------------------
+Originator Name      : Kore Collective Pty Ltd
+Originator Account   : 05100727463
+Originator Bank      : Standard Bank of South Africa Limited
+Originator SWIFT     : SBZAZAJJXXX
+
+REFERENCES
+------------------------------------------------------------------------------
+Transaction Ref      : KC-STDBANK-ZAR-INTRA-2026-04-17-47C445
+UETR                 : fa38eaf898a04270b11975fd1afc6a63
+KoreID               : KORE-TXN-17042601/A7608D0C-A822
+Purpose              : Intrabank treasury transfer to HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA
+
+==============================================================================

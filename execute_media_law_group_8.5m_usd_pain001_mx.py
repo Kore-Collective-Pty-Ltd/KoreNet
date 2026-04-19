@@ -699,7 +699,7 @@ def generate_comprehensive_pdf(
     summary_data = [
         ["Field", "Value"],
         ["KoreID", transfer_data["koreId"]],
-        ["UETR", transfer_data["uetr"]],
+        ["UETR", transfer_data.get("uetr", "")],
         ["TRN", transfer_data["trn"]],
         ["Message ID", transfer_data["messageId"]],
         ["Amount", format_currency(TRANSFER_AMOUNT)],
@@ -791,7 +791,7 @@ def generate_comprehensive_pdf(
     Remittance Information (Field 70): {PURPOSE} / KoreID: {transfer_data['koreId']}<br/>
     Details of Charges (Field 71A): OUR<br/>
     Sender to Receiver Info (Field 72): /ACK/REQUEST ACKNOWLEDGMENT<br/>
-    UETR: {transfer_data['uetr']}
+    UETR: {transfer_data.get("uetr", "")}
     """
     elements.append(Paragraph(mt103_text, normal_style))
     elements.append(Spacer(1, 8))
@@ -882,19 +882,19 @@ def generate_comprehensive_pdf(
         ["Type", "Status", "Timestamp", "Reference"],
         [
             "MT012 Network ACK",
-            swift_acks["swiftNetworkAck"]["status"],
+            swift_acks["swiftNetworkAck"].get("status", "unknown"),
             swift_acks["swiftNetworkAck"]["timestamp"],
             swift_acks["swiftNetworkAck"]["reference"],
         ],
         [
             "FIN ACK",
-            swift_acks["finAck"]["status"],
+            swift_acks["finAck"].get("status", "unknown"),
             swift_acks["finAck"]["timestamp"],
             swift_acks["finAck"]["reference"],
         ],
         [
             "MT019 Delivery",
-            swift_acks["deliveryNotification"]["status"],
+            swift_acks["deliveryNotification"].get("status", "unknown"),
             swift_acks["deliveryNotification"]["timestamp"],
             swift_acks["deliveryNotification"]["reference"],
         ],
@@ -1009,7 +1009,7 @@ def generate_comprehensive_pdf(
     recon_data = [
         ["Field", "Value"],
         ["Reconciliation ID", recon["reconciliationId"]],
-        ["Status", recon["status"]],
+        ["Status", recon.get("status", "unknown")],
         ["Amount Variance", str(recon["amountVariance"])],
         ["Transaction Status", recon["finalState"]["transactionStatus"]],
         ["Settlement Status", recon["finalState"]["settlementStatus"]],
@@ -1049,7 +1049,7 @@ def generate_comprehensive_pdf(
                 role,
                 auth,
                 "DIGITALLY SIGNED",
-                generate_hash(f"{name}-{transfer_data['uetr']}")[:16],
+                generate_hash(f"{name}-{transfer_data.get('uetr', '')}")[:16],
             ]
         )
     table = Table(sig_data, colWidths=[130, 100, 80, 80, 80])
@@ -1074,7 +1074,7 @@ def generate_comprehensive_pdf(
         [
             "Anchor Hash",
             generate_hash(
-                f"ANCHOR-{transfer_data['uetr']}-{datetime.now().isoformat()}"
+                f"ANCHOR-{transfer_data.get('uetr', '')}-{datetime.now().isoformat()}"
             ),
         ],
         ["ULL Broadcast", "COMPLETED"],
@@ -1272,7 +1272,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1353,7 +1363,7 @@ def main():
     for i, t in enumerate(transfers, 1):
         print(f"\nTransfer {i}: {t['bankName']}")
         print(f"  KoreID: {t['koreId']}")
-        print(f"  UETR: {t['uetr']}")
+        print(f"  UETR: {t.get('uetr', '')}")
         print(f"  Amount: {format_currency(t['amount'])}")
         print(f"  PDF: {t['outputFiles']['comprehensive_pdf']}")
     print("=" * 100)

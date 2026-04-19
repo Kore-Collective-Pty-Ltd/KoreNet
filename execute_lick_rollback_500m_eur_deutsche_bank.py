@@ -163,7 +163,9 @@ def generate_jwt_token() -> str:
 
     secret = JWT_SECRET if JWT_SECRET else "korenet-rollback-key"
     signature = hmac.new(
-        secret.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256
+        (secret or "fallback-key").encode(),
+        f"{header_b64}.{payload_b64}".encode(),
+        hashlib.sha256,
     ).digest()
     signature_b64 = base64.urlsafe_b64encode(signature).decode().rstrip("=")
 
@@ -203,7 +205,7 @@ def generate_rollback_authorization_certificate(
         "originalTransaction": {
             "transferId": original_tx["transferId"],
             "koreId": original_tx["koreId"],
-            "uetr": original_tx["uetr"],
+            "uetr": original_tx.get("uetr", ""),
             "amount": original_tx["amount"],
             "currency": original_tx["currency"],
         },
@@ -414,7 +416,7 @@ def execute_lick_rollback() -> Dict[str, Any]:
     print(f"\nRollback ID: {rollback_id}")
     print(f"Original Transfer ID: {ORIGINAL_TRANSACTION['transferId']}")
     print(f"Original KoreID: {ORIGINAL_TRANSACTION['koreId']}")
-    print(f"Original UETR: {ORIGINAL_TRANSACTION['uetr']}")
+    print(f"Original UETR: {ORIGINAL_TRANSACTION.get('uetr', '')}")
     print(
         f"Amount: {ORIGINAL_TRANSACTION['currency']} {ORIGINAL_TRANSACTION['amount']:,.2f}"
     )
@@ -434,7 +436,7 @@ def execute_lick_rollback() -> Dict[str, Any]:
         "rollbackId": rollback_id,
         "originalTransferId": ORIGINAL_TRANSACTION["transferId"],
         "originalKoreId": ORIGINAL_TRANSACTION["koreId"],
-        "originalUetr": ORIGINAL_TRANSACTION["uetr"],
+        "originalUetr": ORIGINAL_TRANSACTION.get("uetr", ""),
         "amount": ORIGINAL_TRANSACTION["amount"],
         "currency": ORIGINAL_TRANSACTION["currency"],
         "rollbackType": "LICK_DISSOLUTION",
@@ -701,7 +703,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

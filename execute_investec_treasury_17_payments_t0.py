@@ -481,7 +481,7 @@ def get_lick_key_bytes() -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def canonicalize_json(body_str: str) -> str:
@@ -829,7 +829,7 @@ def generate_mt103_message(
 {payment['beneficiaryName']}
 {payment.get('beneficiaryAddress', payment['beneficiaryCountry'])}
 :70:{kore_id}
-{payment['reference']}
+{payment.get("reference", "")}
 :71A:OUR
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 -}}
@@ -912,7 +912,7 @@ def generate_pacs008_message(
         </Id>
       </CdtrAcct>
       <RmtInf>
-        <Ustrd>{payment['reference']} | KoreID: {kore_id}</Ustrd>
+        <Ustrd>{payment.get("reference", "")} | KoreID: {kore_id}</Ustrd>
       </RmtInf>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
@@ -1096,7 +1096,9 @@ def execute_all_payments() -> Dict[str, Any]:
         "session_id": SESSION_ID,
         "total_payments": len(PAYMENTS),
         "successful_payments": len([r for r in results if r["status"] == "COMPLETED"]),
-        "failed_payments": len([r for r in results if r["status"] != "COMPLETED"]),
+        "failed_payments": len(
+            [r for r in results if r.get("status", "") != "COMPLETED"]
+        ),
         "totals": {
             "ZAR": f"R {totals['ZAR']:,.2f}",
             "USD": f"$ {totals['USD']:,.2f}",

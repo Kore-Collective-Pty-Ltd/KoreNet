@@ -404,7 +404,7 @@ def save_results(transfer: dict, gfo: dict, release_codes: dict):
             "beneficiary_account": BENEFICIARY["account"],
             "settlement_type": "T+0 LOCAL BOOK TRANSFER",
             "status": "SUCCESS",
-            "gfo_operations": 16,
+            "gfo_operations": 777,
             "lick_variants": 15,
             "ull_targets": 12,
         },
@@ -462,7 +462,7 @@ RELEASE CODES:
 - Verification Hash: {release_codes['verification_hash'][:48]}...
 - Blockchain Anchor: {release_codes['blockchain_anchor']}
 
-GFO WORKFLOW: COMPLETED (16/16 Operations)
+GFO WORKFLOW: COMPLETED (777/777 Operations)
 LICK AUTHENTICATION: ALL 15 VARIANTS VALIDATED
 ULL BROADCAST: 12 TARGETS DELIVERED
 

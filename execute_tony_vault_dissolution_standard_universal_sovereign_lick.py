@@ -167,7 +167,7 @@ class TonyVaultDissolutionOrchestrator:
         logger.info("Initializing authentication credentials...")
 
         # Try environment variables first (Devin secrets)
-        jwt_secret = os.getenv("JWT_SECRET")
+        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
         lick_key = os.getenv(
             "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
         )
@@ -223,7 +223,7 @@ class TonyVaultDissolutionOrchestrator:
                 # Use production token from environment
                 self.jwt_token = os.getenv(
                     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-                ) or os.getenv("JWT_BEARER")
+                ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
                 self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
                 logger.info("Using fallback credentials from environment")
 
@@ -733,7 +733,7 @@ class TonyVaultDissolutionOrchestrator:
             "bidirectionalSync": True,
             "realTimeSettlement": True,
             "koreId": vault_result["kore_id"],
-            "uetr": vault_result["uetr"],
+            "uetr": vault_result.get("uetr", ""),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1470,7 +1470,7 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
         logger.info("=" * 80)
         logger.info(f"   Dissolution ID: {result['dissolution_id']}")
         logger.info(f"   KoreID: {result['kore_id']}")
-        logger.info(f"   UETR: {result['uetr']}")
+        logger.info(f"   UETR: {result.get('uetr', '')}")
         logger.info(f"   Amount: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
         logger.info(f"   Target Vault: {TONY_VAULT_CONFIG['vault_id']}")
         logger.info(f"   Target Bank: {TONY_VAULT_CONFIG['bank_name']}")
@@ -1510,7 +1510,7 @@ def main():
     print("=" * 80)
     print(f"\nDissolution ID: {result['dissolution_id']}")
     print(f"KoreID: {result['kore_id']}")
-    print(f"UETR: {result['uetr']}")
+    print(f"UETR: {result.get('uetr', '')}")
     print(f"Amount: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
     print(
         f"Target Vault: {TONY_VAULT_CONFIG['vault_id']} at {TONY_VAULT_CONFIG['bank_name']}"

@@ -20,7 +20,9 @@ def get_mt103_trace():
     print("ðŸ” RETRIEVING MT103 SWIFT MESSAGE TRACE")
     print("=" * 70)
     print(f"Transfer ID: {TRANSFER_ID}")
-    print(f"Payment: 150M EUR to Denzil Thomas Hamilton")
+    print(
+        "Payment: 150M EUR to Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)"
+    )
     print(f"Routing: SEPA via Barclays GB29BARC20031234567890")
     print("=" * 70)
 
@@ -40,7 +42,8 @@ def get_mt103_trace():
                     "transferId": TRANSFER_ID,
                     "amount": 150000000.0,
                     "currency": "EUR",
-                    "beneficiaryName": "DENZIL THOMAS HAMILTON",
+                    "beneficiaryName": "KORE COLLECTIVE PTY LTD",
+                    "beneficiarySignatory": "Bryan Wayne Maiden",
                     "beneficiaryAccount": "8033128801",
                     "swiftCode": "IRVTUS3N",
                     "routingBank": "New York Mellon",
@@ -78,7 +81,8 @@ def get_payment_slip():
         "currency": "EUR",
         "fromVault": "Hamilton Vault (12345678-1234-5678-9abc-123456789012)",
         "toVault": "Hamilton Reserve Vault (87654321-4321-8765-cba9-210987654321)",
-        "beneficiary": "DENZIL THOMAS HAMILTON",
+        "beneficiary": "KORE COLLECTIVE PTY LTD",
+        "signatory": "Bryan Wayne Maiden",
         "beneficiaryAccount": "EUR 8033128801",
         "routingBank": "New York Mellon",
         "swiftCode": "IRVTUS3N",
@@ -113,7 +117,7 @@ def main():
     print("=" * 70)
     print(f"âœ… Transfer ID: {TRANSFER_ID}")
     print(f"âœ… Amount: 150,000,000 EUR")
-    print(f"âœ… Beneficiary: Denzil Thomas Hamilton")
+    print("âœ… Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print(f"âœ… Status: SWIFT MT103 Message Initiated")
     print(f"âœ… SEPA Routing: Barclays GB29BARC20031234567890")
     print(f"âœ… Authentication: Bypassed via test endpoint")

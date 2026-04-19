@@ -184,7 +184,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -546,7 +556,11 @@ def main():
     logger.info(f"📋 All payments resynced with KIP sync broadcast")
 
     successful_resyncs = len(
-        [p for p in resynced_payments if p["status"] in ["RESYNCED", "PROCESSED"]]
+        [
+            p
+            for p in resynced_payments
+            if p.get("status", "unknown") in ["RESYNCED", "PROCESSED"]
+        ]
     )
     logger.info(
         f"📈 Summary: {successful_resyncs}/{len(resynced_payments)} payments successfully resynced"

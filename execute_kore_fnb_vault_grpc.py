@@ -23,14 +23,19 @@ SERVICE = "fabric.vault.v1.VaultService"
 
 def get_korenet_prod_token():
     """Get KoreNet production token"""
-    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+    return os.getenv(
+        "KORENET_PROD_TOKEN",
+        os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    )
 
 
 def generate_lick_signature(body, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).digest()
     return base64.b64encode(signature).decode("utf-8")
 
@@ -124,7 +129,7 @@ def execute_grpc_vault_operation(payload, method_name, description):
                     if "kore_id" in response_data:
                         print(f"🔗 Kore ID: {response_data['kore_id']}")
                     if "status" in response_data:
-                        print(f"📊 Status: {response_data['status']}")
+                        print(f"📊 Status: {response_data.get('status', 'unknown')}")
             except Exception as e:
                 print(f"⚠️  Could not parse response JSON: {e}")
         else:
@@ -500,7 +505,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

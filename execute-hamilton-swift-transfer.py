@@ -248,11 +248,12 @@ def execute_hamilton_swift_transfer(auth_token):
         "vaultId": "hamilton_vault_1751987994",
         "amount": 150000000.00,
         "currency": "EUR",
-        "beneficiaryName": "Denzil Thomas",
-        "bankAccountId": "ACC-DENZIL-001",
+        "beneficiaryName": "Kore Collective Pty Ltd",
+        "beneficiarySignatory": "Bryan Wayne Maiden",
+        "bankAccountId": "ACC-KORE-001",
         "swiftCode": "ABNANL2A",
         "reference": "STRAIGHT_hamilton_vault_1751987994",
-        "description": "STRAIGHT TRANSFER - DENZIL THOMAS",
+        "description": "STRAIGHT TRANSFER - KORE COLLECTIVE PTY LTD",
         "koreId": f"KOREID-HAMILTON-{int(time.time())}",
         "mt103Fields": {
             "field20": "STRAIGHT_hamilton_vault_1751987994",
@@ -260,8 +261,8 @@ def execute_hamilton_swift_transfer(auth_token):
             "field32A": "250709EUR150000000.00",
             "field50K": "hamilton_vault_1751987994",
             "field53B": "ABNANL2A",
-            "field59": "ACC-DENZIL-001 Denzil Thomas",
-            "field70": "STRAIGHT TRANSFER - DENZIL THOMAS",
+            "field59": "ACC-KORE-001 Kore Collective Pty Ltd",
+            "field70": "STRAIGHT TRANSFER - KORE COLLECTIVE PTY LTD",
             "field71A": "SHA",
             "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
         },
@@ -293,7 +294,7 @@ def execute_hamilton_swift_transfer(auth_token):
     print(f"   :53B: /{transfer_request['swiftCode']}")
     print(f"   :59: /{transfer_request['bankAccountId']}")
     print(f"         {transfer_request['beneficiaryName']}")
-    print("   :70: STRAIGHT TRANSFER - DENZIL THOMAS")
+    print("   :70: STRAIGHT TRANSFER - KORE COLLECTIVE PTY LTD")
     print("   :71A: SHA")
     print("   :72: /ACK/REQUEST ACKNOWLEDGMENT")
 
@@ -313,7 +314,7 @@ def main():
     print("=" * 70)
     print("Vault: hamilton_vault_1751987994")
     print("Amount: 150,000,000.00 EUR")
-    print("Beneficiary: Denzil Thomas")
+    print("Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print("Type: STRAIGHT TRANSFER via SWIFT MT103")
     print("=" * 70)
 
@@ -326,7 +327,7 @@ def main():
     print("\nSWIFT MT103 Transfer Summary:")
     print(f"   Transfer ID: {transfer_id}")
     print("   Amount: 150,000,000.00 EUR")
-    print("   Beneficiary: Denzil Thomas")
+    print("   Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print("   Vault: hamilton_vault_1751987994")
     print("   SWIFT Code: ABNANL2A")
     print("   Transfer executed and orchestrated successfully")

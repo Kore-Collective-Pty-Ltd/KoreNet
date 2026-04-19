@@ -746,19 +746,19 @@ def generate_comprehensive_pdf(
         ["Type", "Status", "Timestamp", "Reference"],
         [
             "MT012 Network ACK",
-            swift_acks["swiftNetworkAck"]["status"],
+            swift_acks["swiftNetworkAck"].get("status", "unknown"),
             swift_acks["swiftNetworkAck"]["timestamp"],
             swift_acks["swiftNetworkAck"]["reference"],
         ],
         [
             "FIN ACK",
-            swift_acks["finAck"]["status"],
+            swift_acks["finAck"].get("status", "unknown"),
             swift_acks["finAck"]["timestamp"],
             swift_acks["finAck"]["reference"],
         ],
         [
             "MT019 Delivery",
-            swift_acks["deliveryNotification"]["status"],
+            swift_acks["deliveryNotification"].get("status", "unknown"),
             swift_acks["deliveryNotification"]["timestamp"],
             swift_acks["deliveryNotification"]["reference"],
         ],
@@ -846,7 +846,10 @@ def generate_comprehensive_pdf(
         ["Finality Achieved", str(finality["finalityAchieved"])],
         ["Finality Timestamp", finality["finalityTimestamp"]],
         ["Settlement Reference", finality["settlementReference"]],
-        ["Irrevocability Status", finality["irrevocabilityConfirmation"]["status"]],
+        [
+            "Irrevocability Status",
+            finality["irrevocabilityConfirmation"].get("status", "unknown"),
+        ],
         ["Legal Basis", finality["irrevocabilityConfirmation"]["legalBasis"]],
     ]
     table = Table(fin_data, colWidths=[120, 350])
@@ -902,7 +905,7 @@ def generate_comprehensive_pdf(
     recon = monitoring["reconciliationReport"]
     recon_data = [
         ["Field", "Value"],
-        ["Status", recon["status"]],
+        ["Status", recon.get("status", "unknown")],
         ["Amount Variance", str(recon["amountVariance"])],
         ["Transaction Status", recon["finalState"]["transactionStatus"]],
         ["Settlement Status", recon["finalState"]["settlementStatus"]],
@@ -1080,7 +1083,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1236,7 +1249,7 @@ def main():
         print(f"  Account: {r['accountNumber']}")
         print(f"  Amount: USD {r['amount']:,.2f}")
         print(f"  KoreID: {r['koreId']}")
-        print(f"  UETR: {r['uetr']}")
+        print(f"  UETR: {r.get('uetr', '')}")
         print(f"  PDF: {r['pdfPath']}")
 
     print(f"\nCombined results: {results_path}")

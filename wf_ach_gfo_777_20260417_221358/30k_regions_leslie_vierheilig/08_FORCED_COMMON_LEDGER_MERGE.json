@@ -1,0 +1,66 @@
+{
+  "request_url": "https://api.korenet.cloud/api/v1/ledger/force-merge",
+  "status_code": 200,
+  "response_headers": {
+    "Date": "Fri, 17 Apr 2026 22:14:00 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  },
+  "response_body": {
+    "success": true,
+    "operationId": "FORCED_COMMON_LEDGER_MERGE-20260417-CB230463",
+    "operation": "FORCED_COMMON_LEDGER_MERGE",
+    "opNumber": 8,
+    "totalOps": 19,
+    "transactionId": "TXN-ACH-30K-REG-20260417004755",
+    "koreId": "KOREID-BRYAN-MAIDEN",
+    "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+    "amount": 30000.0,
+    "currency": "USD",
+    "sessionId": "GFO-777-20260417221358-369BD26D",
+    "lick": {
+      "authenticated": true,
+      "signature": "92eae490aad124749d564530fd3a6a79ba74f8eafc7ff3617360b21811e67958",
+      "timestamp": "1776464040",
+      "nonce": "NONCE-202604172214005812",
+      "algorithm": "HMAC-SHA256"
+    },
+    "ull": {
+      "broadcast": true,
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC"
+      ],
+      "delivered": 7
+    },
+    "isTailOperation": false,
+    "clsl": "ACTIVE",
+    "lcr": "ACTIVE",
+    "shade": "ACTIVE",
+    "operationResult": {
+      "sourceLedgers": [
+        "KORE_PRIMARY",
+        "VAULT_LEDGER",
+        "BANK_NOSTRO"
+      ],
+      "targetLedger": "COMMON_LEDGER",
+      "mergeType": "FULL_SYNC",
+      "merged": true,
+      "entriesReconciled": true
+    },
+    "status": "EXECUTED",
+    "executedAt": "2026-04-17T22:14:00.5811939Z"
+  },
+  "elapsed_ms": 238,
+  "timestamp_utc": "2026-04-17T22:14:00Z",
+  "mtls_used": false,
+  "operation_number": 8,
+  "operation_name": "FORCED_COMMON_LEDGER_MERGE"
+}
