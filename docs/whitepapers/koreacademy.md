@@ -498,7 +498,7 @@ shape:
   },
   "issued_at": "2026-04-19T13:14:00Z",
   "valid_until": "2027-10-19T13:14:00Z",
-  "reattest_at": "2026-10-19T13:14:00Z",
+  "reattest_at": "2027-01-19T13:14:00Z",
   "exam_envelope_hash": "sha256:…",
   "board_quorum": {
     "signatures": ["kid_SA1:…", "kid_SA2:…", "kid_SA3:…"],
