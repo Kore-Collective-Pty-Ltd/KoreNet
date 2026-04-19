@@ -145,17 +145,16 @@ segregated Investec (ZAR/USD) and Bank ABC Zimbabwe (USD/ZAR) nostro
 pools referenced directly in the PayLockX companion codebase.
 
 Doctrinally, KoreVault enforces the *APO spendability pipeline*:
-`INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE`, with
-the extended UV pipeline adding `LOCKED` and `SETTLED` terminal states
-for capital that has been encumbered or finally released. Nothing
-transitions forward without the full evidence required by the subsequent
-state — an invisible credit becomes visible only on compliance and AML
-clearance; visible becomes dependable only on settlement-rail
-confirmation; dependable becomes available only on GL and sub-ledger
-posting; available becomes spendable only on reconciliation, entitlement
-confirmation, risk clearance (Sentinel), behavioural match (Hummingbird)
-and treasury sign-off (KoreTreasury). Every state transition is signed
-by LICK and witnessed by OmniView.
+`VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE`, with the optional
+terminal state `EXTRACTED` representing capital that has been lawfully
+released beyond the vault's envelope. Nothing transitions forward
+without the full evidence required by the subsequent state — a visible
+credit becomes dependable only on settlement-rail and KoreChain
+confirmation; dependable becomes available only on double-anchor
+inclusion and PASA-rail node-desk crossing; available becomes spendable
+only on entitlement confirmation, risk clearance (Sentinel),
+behavioural match (Hummingbird) and treasury sign-off (KoreTreasury).
+Every state transition is signed by LICK and witnessed by OmniView.
 
 KoreVault is *not* a rail. It does not move money into or out of the
 outside world on its own. Movement is always executed through the
