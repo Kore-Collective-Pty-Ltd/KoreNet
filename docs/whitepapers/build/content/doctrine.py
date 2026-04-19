@@ -145,12 +145,14 @@ segregated Investec (ZAR/USD) and Bank ABC Zimbabwe (USD/ZAR) nostro
 pools referenced directly in the PayLockX companion codebase.
 
 Doctrinally, KoreVault enforces the *APO spendability pipeline*:
-`VISIBLE → ACCEPTED → POSTED → SPENDABLE`, with the optional terminal
-state `EXTRACTED` representing capital that has been lawfully released
-beyond the vault's envelope. Nothing transitions forward without the
-full evidence required by the subsequent state — a visible credit becomes
-accepted only on KoreChain confirmation; accepted becomes posted only on
-double-anchor inclusion; posted becomes spendable only on entitlement
+`INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE`, with
+the extended UV pipeline adding `LOCKED` and `SETTLED` terminal states
+for capital that has been encumbered or finally released. Nothing
+transitions forward without the full evidence required by the subsequent
+state — an invisible credit becomes visible only on compliance and AML
+clearance; visible becomes dependable only on settlement-rail
+confirmation; dependable becomes available only on GL and sub-ledger
+posting; available becomes spendable only on reconciliation, entitlement
 confirmation, risk clearance (Sentinel), behavioural match (Hummingbird)
 and treasury sign-off (KoreTreasury). Every state transition is signed
 by LICK and witnessed by OmniView.
@@ -223,11 +225,12 @@ the cryptographic evidence that the action is safe, authorised, and
 consistent with the sovereign policy. Sentinel is the enforcement layer
 whose refusal must be honoured by every other module.
 
-The module implements the canonical thirteen-state monitoring machine
-defined in `Sentinel.Module/Enums/SentinelEnums.cs`:
-`CREATED (0) → QUEUED → EVIDENCE_PENDING → EVIDENCE_COMPLETE → RISK_EVALUATION → APPROVED → DISPATCHED → RAIL_ACK → SETTLEMENT_PENDING → SETTLED → FINAL`,
-plus the two off-path states `FROZEN (12)` for risk halts and
-`LEGAL_HOLD` for externally imposed freezes. Every transition is
+The module implements the canonical thirteen-state transaction machine
+defined in `Sentinel.Module/Enums/SentinelEnums.cs` (`TransactionState`):
+`CREATED (0) → SUBMITTED (1) → BANK_ACCEPTED (2) → IN_CLEARING (3) → CREDITED (4) → FINAL (5)`,
+with off-path states `REJECTED (6)`, `RETURNED (7)`, `FAILED (8)`,
+`CANCELLED (9)`, `PENDING_REVIEW (10)`, `ESCALATED (11)` and
+`FROZEN (12)` for compliance holds. Every transition is
 guarded by a Kore Risk Prevention Tripwire (KRPT) rule. A tripwire
 that fires blocks the transition, emits a `sentinel.blocked` KorePulse
 signal, opens a supervisor incident, and writes a forward-chained audit

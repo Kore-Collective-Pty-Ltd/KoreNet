@@ -40,13 +40,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERO_DIR = ROOT / "assets" / "heroes"
 HERO_DIR.mkdir(parents=True, exist_ok=True)
 
-AZURE_RG = "AI"
-AZURE_ACCOUNT = "soraproject333-resource"
-ENDPOINT = f"https://{AZURE_ACCOUNT}.cognitiveservices.azure.com"
-DEPLOYMENT = "gpt-image-1"
-API_VERSION = "2025-04-01-preview"
+AZURE_RG = os.environ.get("AZURE_IMAGEGEN_RG", "AI")
+AZURE_ACCOUNT = os.environ.get("AZURE_IMAGEGEN_ACCOUNT", "soraproject333-resource")
+ENDPOINT = os.environ.get(
+    "AZURE_IMAGEGEN_ENDPOINT",
+    f"https://{AZURE_ACCOUNT}.cognitiveservices.azure.com",
+)
+DEPLOYMENT = os.environ.get("AZURE_IMAGEGEN_DEPLOYMENT", "gpt-image-1")
+API_VERSION = os.environ.get("AZURE_IMAGEGEN_API_VERSION", "2025-04-01-preview")
 # quality: high | medium | low (Azure variant)
-QUALITY = "high"
+QUALITY = os.environ.get("AZURE_IMAGEGEN_QUALITY", "high")
 
 
 def _get_key() -> str:
