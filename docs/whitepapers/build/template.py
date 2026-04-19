@@ -14,7 +14,6 @@ Chrome. The template embeds:
 
 from __future__ import annotations
 
-import datetime
 import html
 import re
 from pathlib import Path
