@@ -45,18 +45,12 @@ spec:
         - secretRef:
             name: korenet-secrets
             optional: true
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /health/ready
-            port: 8080
-          initialDelaySeconds: 10
-          periodSeconds: 5
+        # No HTTP probes: the sentinel:7.7.7 image does not serve /health or
+        # /health/ready on :8080 (verified live — connection refused), so an
+        # httpGet probe kills the container on liveness failure. The reference
+        # default/sentinel Deployment uses a no-op exec probe (`/bin/sh -c true`)
+        # for the same reason. Real probes will be added once the image exposes
+        # a canonical health endpoint.
         resources:
           requests:
             memory: "128Mi"
