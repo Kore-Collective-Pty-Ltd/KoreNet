@@ -4,7 +4,10 @@ namespace KoreBridge.Module.Services;
 
 /// <summary>
 /// UETR Search extension for KoreBridge - SearchByUetr is a compulsory function
-/// Wired to EventBus, Graph API, and Transaction Store
+/// Wired to EventBus, Graph API, and Transaction Store.
+/// Result/status record types are sourced from <c>KoreNet.Messaging.Models</c>
+/// so that every module implementing <see cref="KoreNet.Messaging.Abstractions.IUetrSearchService"/>-style
+/// contracts returns a single canonical shape across the platform.
 /// </summary>
 public interface IKoreBridgeUetrSearchService
 {
@@ -48,67 +51,3 @@ public interface IKoreBridgeUetrSearchService
     /// </summary>
     Task<TopologySyncValidation> ValidateTopologySyncAsync(CancellationToken cancellationToken = default);
 }
-
-public record UetrSearchResult(
-    bool Success,
-    string Uetr,
-    string? KoreId,
-    string? CoreStatus,
-    string? KoreStatus,
-    decimal? Amount,
-    string? Currency,
-    string? BeneficiaryName,
-    string? BeneficiaryAccount,
-    string? SenderBic,
-    string? BeneficiaryBic,
-    string Source,
-    DateTime Timestamp,
-    Dictionary<string, object> AdditionalData
-);
-
-public record UetrSyncStatus(
-    string ServiceName,
-    bool IsSynced,
-    DateTime LastSyncTime,
-    int PendingSyncCount,
-    int SyncedCount,
-    int FailedCount,
-    string Status
-);
-
-public record UvSyncStatus(
-    string ServiceName,
-    bool IsSynced,
-    DateTime LastSyncTime,
-    string CurrentVisibilityState,
-    int PendingTransitions,
-    string Status
-);
-
-public record RailSyncStatus(
-    string ServiceName,
-    bool IsSynced,
-    DateTime LastSyncTime,
-    Dictionary<string, bool> RailStatuses,
-    string Status
-);
-
-public record LedgerSyncStatus(
-    string ServiceName,
-    bool IsSynced,
-    DateTime LastSyncTime,
-    decimal DriftScore,
-    int UnreconciledCount,
-    string Status
-);
-
-public record TopologySyncValidation(
-    string ServiceName,
-    bool TopologyValid,
-    bool UetrSyncValid,
-    bool UvSyncValid,
-    bool RailSyncValid,
-    bool LedgerSyncValid,
-    DateTime ValidationTime,
-    Dictionary<string, string> Details
-);
