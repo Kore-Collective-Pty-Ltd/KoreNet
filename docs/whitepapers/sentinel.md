@@ -20,11 +20,12 @@ the cryptographic evidence that the action is safe, authorised, and
 consistent with the sovereign policy. Sentinel is the enforcement layer
 whose refusal must be honoured by every other module.
 
-The module implements the canonical thirteen-state monitoring machine
-defined in `Sentinel.Module/Enums/SentinelEnums.cs`:
-`CREATED (0) → QUEUED → EVIDENCE_PENDING → EVIDENCE_COMPLETE → RISK_EVALUATION → APPROVED → DISPATCHED → RAIL_ACK → SETTLEMENT_PENDING → SETTLED → FINAL`,
-plus the two off-path states `FROZEN (12)` for risk halts and
-`LEGAL_HOLD` for externally imposed freezes. Every transition is
+The module implements the canonical thirteen-state transaction machine
+defined in `Sentinel.Module/Enums/SentinelEnums.cs` (`TransactionState`):
+`CREATED (0) → SUBMITTED (1) → BANK_ACCEPTED (2) → IN_CLEARING (3) → CREDITED (4) → FINAL (5)`,
+with off-path states `REJECTED (6)`, `RETURNED (7)`, `FAILED (8)`,
+`CANCELLED (9)`, `PENDING_REVIEW (10)`, `ESCALATED (11)` and
+`FROZEN (12)` for compliance holds. Every transition is
 guarded by a Kore Risk Prevention Tripwire (KRPT) rule. A tripwire
 that fires blocks the transition, emits a `sentinel.blocked` KorePulse
 signal, opens a supervisor incident, and writes a forward-chained audit
@@ -98,7 +99,7 @@ Sentinel is composed of the named subsystems below. Each is a real, production-d
 
 ### 4.1 CanonicalStateMachine
 
-**Role.** 13 states from CREATED to FINAL plus FROZEN / LEGAL_HOLD.
+**Role.** 13 `TransactionState` values — `CREATED` (0) through `FINAL` (5) on the happy path, plus `REJECTED`, `RETURNED`, `FAILED`, `CANCELLED`, `PENDING_REVIEW`, `ESCALATED`, and `FROZEN` (12) for exception and freeze paths.
 
 Implemented in `Sentinel.Module/Enums/SentinelEnums.cs` as a discriminated enum; transitions are guarded by KRPT tripwires defined in `Sentinel.Module/Policies`. Every transition emits a `sentinel.state.changed` signal carrying the before/after states, the triggering evidence, and the KRPT outcome.
 
@@ -130,7 +131,7 @@ When a transaction enters FROZEN, the coordinator (i) places a KoreVault hold on
 
 **Role.** Externally imposed holds (court order, regulator demand).
 
-Operates the LEGAL_HOLD state — a freeze that cannot be cleared by the operator quorum alone and requires the Governor signatory plus the presenting external authority's attestation to lift. Holds are governed by the KoreNation jurisdictional policy and the bilateral MLATs recorded there.
+Operates the `FROZEN`-with-external-authority lift pattern — a freeze that cannot be cleared by the operator quorum alone and requires the Governor signatory plus the presenting external authority's attestation to lift. Holds are governed by the KoreNation jurisdictional policy and the bilateral MLATs recorded there.
 
 ### 4.7 EscalationGraph
 
@@ -140,7 +141,7 @@ Every Sentinel exception type maps to a ladder position (review at the first run
 
 ### 4.8 EvidenceAnchorer
 
-**Role.** Writes the dossier to KoreChain at FINAL / FROZEN / LEGAL_HOLD.
+**Role.** Writes the dossier to KoreChain at `FINAL` or `FROZEN` terminal states.
 
 On every terminal state, the complete evidence dossier is serialised, hashed, signed by the sentinel-service key, and written to KoreChain as the canonical closure record for the transaction. This is the artefact delivered to regulators and auditors.
 
@@ -154,38 +155,60 @@ Every transition on this flow is individually evidenced, with inputs signed by t
 
 ## 5. Public Interfaces & Data Contracts
 
-Sentinel exposes the following canonical contracts. These are verbatim from the production codebase; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
+Sentinel exposes the following contracts. Enum blocks (§5.1, §5.2) are reproduced directly from the referenced production source files; JSON envelopes and event schemas (§5.3, §5.4) are representative canonical shapes authored against the production codebase and sovereign operating doctrine. All shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
 
-### 5.1 State machine enum
+### 5.1 TransactionState enum (transaction lifecycle)
 
 ```csharp
 // Sentinel.Module/Enums/SentinelEnums.cs
-public enum SentinelState
+// LOCKED - DO NOT MODIFY VALUES.
+public enum TransactionState
 {
     CREATED = 0,
-    PROPOSED = 1,
-    AUTHORISED = 2,
-    INGRESS_ACCEPTED = 3,
-    VALIDATED = 4,
-    LOCKED = 5,
-    IN_FLIGHT = 6,
-    ACKNOWLEDGED = 7,
-    ANCHORED = 8,
-    SETTLED = 9,
-    RECONCILED = 10,
-    DECLARED_FINAL = 11,
-    FROZEN = 12,
-    LEGAL_HOLD = 13
+    SUBMITTED = 1,
+    BANK_ACCEPTED = 2,
+    IN_CLEARING = 3,
+    CREDITED = 4,
+    FINAL = 5,
+    REJECTED = 6,
+    RETURNED = 7,
+    FAILED = 8,
+    CANCELLED = 9,
+    PENDING_REVIEW = 10,
+    ESCALATED = 11,
+    FROZEN = 12
 }
 ```
 
-### 5.2 State transition event
+### 5.2 SentinelState enum (supervisor case escalation)
+
+```csharp
+// KoreNet.Sentinel.Contracts/Enums/SentinelEnums.cs
+public enum SentinelState
+{
+    CASE_OPEN,
+    TIER_0_OBSERVATION,
+    TIER_1_TECH_NUDGE,
+    TIER_2_OPS_ESCALATION,
+    TIER_3_COMPLIANCE_NOTICE,
+    TIER_4_EXEC_NOTICE,
+    TIER_5_REGULATORY_READY_DRAFT,
+    READY_FOR_SUBMISSION,
+    CLOSED_ACK_RECEIVED,
+    CLOSED_WRITTEN_POSITION,
+    CLOSED_REMEDIATED,
+    ABORTED_ROLLBACK,
+    ERROR_REQUIRES_HUMAN
+}
+```
+
+### 5.3 State transition event
 
 ```json
 {
   "uetr": "4dd0a0a4-5c2b-4f88-bfee-fd09be1e5b93",
-  "from": "LOCKED",
-  "to":   "IN_FLIGHT",
+  "from": "SUBMITTED",
+  "to":   "BANK_ACCEPTED",
   "krpt_outcomes": [
     { "krpt_id": "KRPT-LC-003", "outcome": "observe" },
     { "krpt_id": "KRPT-FR-011", "outcome": "observe" }
@@ -199,7 +222,7 @@ public enum SentinelState
 }
 ```
 
-### 5.3 FROZEN state record
+### 5.4 FROZEN state record
 
 ```json
 {
@@ -223,7 +246,7 @@ Security in Sentinel is treated as a sovereign posture. The threat model is publ
 | Category | Scenario | Mitigation |
 |---|---|---|
 | Tampering | Rule-engine bypass to permit a blocked transition | KRPT rules are loaded from the signed governance registry and cryptographically versioned; every decision produces an audit leaf. |
-| Repudiation | Operator denies having lifted a freeze | FreezeCoordinator requires a signed lift envelope; LEGAL_HOLD requires the Governor + external authority attestation. |
+| Repudiation | Operator denies having lifted a freeze | FreezeCoordinator requires a signed lift envelope; `FROZEN`-with-external-authority lifts require the Governor + external authority attestation. |
 | Information Disclosure | Dossier leakage via debug channels | Evidence dossiers carry mandatory persona-scope masking; debug channels do not carry PII, amount, or counterparty details. |
 | Denial of Service | Rule-engine overload on high-volume corridors | KRPT rules are pre-compiled; rule evaluation is bounded and budgeted per corridor; engine back-pressure escalates to KoreDoctor. |
 | Elevation of Privilege | Shadow-mode promotion without sign-off | ShadowModeHarness blocks promotion without the signed operator-quorum attestation; attempts are logged as CRIT events. |
@@ -270,7 +293,7 @@ Sentinel is continuously operated on AKS cluster `akskoreneet` in resource group
 - **KRPT regression.** Halt rule, revert to prior signed version, engage governance quorum, open Sentinel CRIT.
 - **Shadow delta breach.** Block rule promotion, extend shadow-mode to ≥72h, engage operator review.
 - **FROZEN state overload.** Engage supervisor quorum, triage by corridor risk, escalate legal-hold candidates.
-- **LEGAL_HOLD external request.** Verify bilateral MLAT, engage Governor, preserve evidence, coordinate with external authority.
+- **External-authority freeze request.** Verify bilateral MLAT, engage Governor, preserve evidence, coordinate with external authority; record as `FROZEN` with external-authority witness.
 
 ### 7.3 Observability Surface
 
@@ -288,7 +311,7 @@ Sentinel is continuously operated on AKS cluster `akskoreneet` in resource group
 | Terminal dossier | Signed composite dossier committed to KoreChain |
 | Shadow-mode promotion | Signed promotion attestation |
 | FROZEN clearance | Signed supervisor-quorum envelope |
-| LEGAL_HOLD lift | Governor-signed + external-authority envelope |
+| External-authority `FROZEN` lift | Governor-signed + external-authority envelope |
 
 ## 8. Deployment Footprint
 
@@ -443,7 +466,7 @@ The following scenarios walk through concrete adversarial conditions faced by Se
 
 **Detection path.** KorePulse receives a divergence signal within the first 250ms window; Hummingbird raises a behavioural deviation score against the corridor baseline; Sentinel correlates the divergence against the active policy bundle and escalates the corridor to a degraded state if the confidence threshold is met. LICK refuses to re-sign any dependent envelope until the posture is cleared.
 
-**Enforced response.** FreezeCoordinator requires a signed lift envelope; LEGAL_HOLD requires the Governor + external authority attestation.
+**Enforced response.** FreezeCoordinator requires a signed lift envelope; `FROZEN`-with-external-authority lifts require the Governor + external authority attestation.
 
 **Evidence artefact.** A LICK-signed incident envelope is anchored on KoreChain (reference `incident.sentinel.002`) containing the adversary envelope hash, the divergence score, the policy binding consulted, and the enforcement state transition. The envelope is retained under the sovereign audit class and is exportable to regulators under entitlement.
 
@@ -505,7 +528,7 @@ Inherent and residual risk ratings for Sentinel are published below. Residual ra
 | RR-SENT-02 | FROZEN lift without quorum | High | Signed lift envelope + OCSP freshness; residual Low. |
 | RR-SENT-03 | Dossier fragmentation | Medium | Composite dossier Merkle-root invariant; residual Low. |
 | RR-SENT-04 | Shadow-live divergence unnoticed | High | Delta monitor + promotion-block threshold; residual Medium. |
-| RR-SENT-05 | LEGAL_HOLD overreach | High | Governor + external authority attestation; residual Low. |
+| RR-SENT-05 | External-authority freeze overreach | High | Governor + external authority attestation; residual Low. |
 
 ## 11. Headline Operating Metrics
 
