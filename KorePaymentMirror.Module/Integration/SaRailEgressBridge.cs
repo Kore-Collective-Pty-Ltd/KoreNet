@@ -130,7 +130,7 @@ public class SaRailEgressBridge
             Asset: asset,
             Amount: amount,
             Currency: currency,
-            RailRef: evidence.BankReference ?? evidence.WebhookCorrelationId ?? evidence.EvidenceId,
+            RailRef: FirstNonEmpty(evidence.BankReference, evidence.WebhookCorrelationId, evidence.EvidenceId),
             LickSignature: lickSignature,
             RailName: railName,
             Outcome: EgressOutcome.Dispatched);
@@ -171,6 +171,24 @@ public class SaRailEgressBridge
             "CANCELED" => EgressOutcome.Cancelled,
             _ => EgressOutcome.Unknown
         };
+    }
+
+    /// <summary>
+    /// Returns the first argument that is neither null nor empty/whitespace.
+    /// <para/>
+    /// <c>BankRailEvidence</c> initialises <c>BankReference</c>, <c>WebhookCorrelationId</c>,
+    /// and <c>EvidenceId</c> to <c>string.Empty</c> (not <c>null</c>), so the conventional
+    /// <c>??</c> chain is dead code — empty strings shadow downstream fallbacks. This helper
+    /// treats empty/whitespace as missing so the first populated identifier wins.
+    /// </summary>
+    public static string FirstNonEmpty(params string?[] values)
+    {
+        if (values is null) return string.Empty;
+        foreach (var v in values)
+        {
+            if (!string.IsNullOrWhiteSpace(v)) return v!;
+        }
+        return string.Empty;
     }
 }
 
