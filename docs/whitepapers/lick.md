@@ -152,7 +152,7 @@ Every transition on this flow is individually evidenced, with inputs signed by t
 
 ## 5. Public Interfaces & Data Contracts
 
-LICK exposes the following canonical contracts. These are verbatim from the production codebase; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
+LICK exposes the following representative contracts. These are illustrative of the production interfaces; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
 
 ### 5.1 Signing request (HMAC floor)
 
