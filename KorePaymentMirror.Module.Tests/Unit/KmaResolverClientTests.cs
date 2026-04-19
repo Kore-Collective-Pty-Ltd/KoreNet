@@ -1,0 +1,131 @@
+using System.Net;
+using System.Text;
+using FluentAssertions;
+using KorePaymentMirror.Module.Config;
+using KorePaymentMirror.Module.Models;
+using KorePaymentMirror.Module.Services;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Moq;
+using Moq.Protected;
+using Xunit;
+
+namespace KorePaymentMirror.Module.Tests.Unit;
+
+/// <summary>
+/// Regression tests for the fail-closed KMA resolver client.
+///
+/// The previous implementation silently fell back to a SHA256-derived address on any
+/// KMA failure. That would have minted mirror tokens to an EVM address whose private
+/// key no party holds — permanently irrecoverable funds. These tests pin the new
+/// behaviour: any KMA failure throws <see cref="KmaResolutionException"/> so the
+/// orchestrator aborts the mint instead of producing unrecoverable balances.
+/// </summary>
+public class KmaResolverClientTests
+{
+    private static KmaResolverClient BuildClient(HttpResponseMessage? response, Exception? throwOnSend = null)
+    {
+        var handler = new Mock<HttpMessageHandler>(MockBehavior.Strict);
+        var setup = handler.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync",
+                ItExpr.IsAny<HttpRequestMessage>(),
+                ItExpr.IsAny<CancellationToken>());
+
+        if (throwOnSend is not null)
+        {
+            setup.ThrowsAsync(throwOnSend);
+        }
+        else
+        {
+            setup.ReturnsAsync(response!);
+        }
+
+        var http = new HttpClient(handler.Object) { BaseAddress = new Uri("https://kma.test/") };
+        var opts = Options.Create(new KorePaymentMirrorOptions
+        {
+            Kma = new KmaOptions { BaseUrl = "https://kma.test/", DefaultWalletFallback = true }
+        });
+        return new KmaResolverClient(Mock.Of<ILogger<KmaResolverClient>>(), http, opts);
+    }
+
+    [Fact]
+    public async Task ResolveMirrorRecipientAsync_OnTransportFailure_ThrowsKmaResolutionException()
+    {
+        var client = BuildClient(null, throwOnSend: new HttpRequestException("connection refused"));
+
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1234567890");
+
+        var ex = await act.Should().ThrowAsync<KmaResolutionException>();
+        ex.Which.CustomerKoreId.Should().Be("kore-id-1");
+        ex.Which.DestinationBankAccount.Should().Be("ZA-FNB-1234567890");
+        ex.Which.Message.Should().Contain("unreachable");
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.BadGateway)]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    public async Task ResolveMirrorRecipientAsync_OnNonSuccessStatus_ThrowsKmaResolutionException(HttpStatusCode status)
+    {
+        var client = BuildClient(new HttpResponseMessage(status));
+
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1");
+
+        var ex = await act.Should().ThrowAsync<KmaResolutionException>();
+        ex.Which.Message.Should().Contain(((int)status).ToString());
+    }
+
+    [Fact]
+    public async Task ResolveMirrorRecipientAsync_OnMalformedJson_ThrowsKmaResolutionException()
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("{not-json", Encoding.UTF8, "application/json")
+        };
+        var client = BuildClient(response);
+
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1");
+
+        await act.Should().ThrowAsync<KmaResolutionException>();
+    }
+
+    [Fact]
+    public async Task ResolveMirrorRecipientAsync_OnEmptyRecipient_ThrowsKmaResolutionException()
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                "{\"OnChainRecipient\":\"\",\"VaultPairedWallet\":null,\"KmaDefaultWallet\":\"0x0\",\"VaultPaired\":false}",
+                Encoding.UTF8, "application/json")
+        };
+        var client = BuildClient(response);
+
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1");
+
+        var ex = await act.Should().ThrowAsync<KmaResolutionException>();
+        ex.Which.Message.Should().Contain("empty");
+    }
+
+    [Fact]
+    public async Task ResolveMirrorRecipientAsync_OnSuccessfulResponse_ReturnsResolvedRecipient()
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                "{\"OnChainRecipient\":\"0xabc0000000000000000000000000000000000001\","
+                + "\"VaultPairedWallet\":\"0xabc0000000000000000000000000000000000001\","
+                + "\"KmaDefaultWallet\":\"0xdef0000000000000000000000000000000000002\","
+                + "\"VaultPaired\":true}",
+                Encoding.UTF8, "application/json")
+        };
+        var client = BuildClient(response);
+
+        var result = await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1");
+
+        result.OnChainRecipient.Should().Be("0xabc0000000000000000000000000000000000001");
+        result.VaultPaired.Should().BeTrue();
+        result.VaultPairedWallet.Should().Be("0xabc0000000000000000000000000000000000001");
+        result.KmaDefaultWallet.Should().Be("0xdef0000000000000000000000000000000000002");
+    }
+}
