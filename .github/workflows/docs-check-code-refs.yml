@@ -43,9 +43,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
+        # Default shallow clone (fetch-depth: 1) is sufficient — the script
+        # only walks the working tree with os.walk and never inspects git
+        # history. Addresses Devin Review #3106805262 on #4436.
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
