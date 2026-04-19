@@ -43,10 +43,17 @@ namespace Common.Fabric.Messaging
         public Dictionary<string, string> TopicToEventHub { get; set; } = new();
 
         /// <summary>
-        /// Fail-closed semantics for the publisher itself. When true, an Event Hub
-        /// publish failure is logged + audited but never rethrown into the caller —
-        /// matches the existing <see cref="MessageBus"/> offline-mode behaviour.
-        /// Default: true. Only set false in tests to assert failure paths.
+        /// Fail-open semantics for the Event Hub mirror sink. When true (default),
+        /// an Event Hub publish failure is logged + audited but never rethrown into
+        /// the caller — the authoritative Service Bus publish has already completed,
+        /// so the caller's business outcome is preserved and only the secondary
+        /// stream-analytics mirror is lost. This matches the existing offline-mode
+        /// tolerance of <see cref="MessageBus"/>.
+        ///
+        /// Set to <c>false</c> only in tests that want to assert failure paths; in
+        /// production this would cause Event Hub outages to bubble up and affect
+        /// the mint / burn / settle / escalate hot paths, which violates the
+        /// fail-open contract the decorator is designed around.
         /// </summary>
         public bool SwallowPublishFailures { get; set; } = true;
     }
