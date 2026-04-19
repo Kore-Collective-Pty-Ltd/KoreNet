@@ -1,3 +1,5 @@
+import os
+
 #!/usr/bin/env python3
 """
 Sarah Thompson Emergency Payments - Fabric gRPC Execution
@@ -357,7 +359,7 @@ def main():
         print(
             f"\n❌ {payment['payment_id']}: {payment['amount']} {payment['currency']} to {payment['destination']}"
         )
-        print(f"   Status: {payment['status']}")
+        print(f"   Status: {payment.get('status', 'unknown')}")
         print(f"   Address: {payment['address']}")
         results.append(
             {

@@ -383,7 +383,8 @@ AFRICA_PAYMENTS = [
 RESERVE_PAYMENTS = [
     {
         "name": "Hamilton Reserve 150M EUR",
-        "beneficiary_name": "Denzil Thomas Hamilton",
+        "beneficiary_name": "Kore Collective Pty Ltd",
+        "beneficiary_signatory": "Bryan Wayne Maiden",
         "account_number": "8033128801",
         "iban": "GB29BARC20031234567890",
         "bank_name": "Hamilton Reserve Bank",
@@ -434,7 +435,7 @@ class GlobalBanksForcedCredit:
         logger.info("Initializing authentication credentials...")
 
         # Priority 1: Use JWT_BEARER token directly from Devin secrets (production token)
-        jwt_bearer = os.getenv("JWT_BEARER")
+        jwt_bearer = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         if jwt_bearer and jwt_bearer.startswith("eyJ"):
             logger.info(
                 "Using JWT_BEARER token directly from Devin secrets (production token)"
@@ -516,7 +517,7 @@ class GlobalBanksForcedCredit:
             logger.warning(f"Azure Key Vault access failed: {e}")
             self.jwt_token = os.getenv(
                 "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-            ) or os.getenv("JWT_BEARER")
+            ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
             self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
             logger.info("Using fallback credentials from environment")
 

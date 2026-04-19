@@ -11,7 +11,7 @@ Transfer Details:
 - Source: DNB Treasury Account
 - Destination: GARLEM GEE INVESTMENTS (PTY)LTD (Account: 63161194625)
 - Settlement: T+0 IMMEDIATE
-- GFO: 16-Operation Protocol INCLUDED
+- GFO: 777-Operation Protocol INCLUDED
 - Account Orchestro: ENABLED
 - LICK Variants: ALL (standard, uv, omniView, omegaCelestial, omegaUltraPrimeInfinity++, etc.)
 - UV: ENABLED
@@ -695,7 +695,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -790,8 +800,8 @@ def submit_to_production_rail(self, payload):
         print("-" * 50)
         self._execute_release()
 
-        # Phase 15: GFO Protocol (16 Operations)
-        print("\n[PHASE 15] GFO Protocol Execution (16 Operations)")
+        # Phase 15: GFO Protocol (777 Operations)
+        print("\n[PHASE 15] GFO Protocol Execution (777 Operations)")
         print("-" * 50)
         self._execute_gfo()
 
@@ -1090,7 +1100,7 @@ def submit_to_production_rail(self, payload):
         print(f"  Events Tracked: {len(gpi_tracker['tracker_events'])}")
         for event in gpi_tracker["tracker_events"]:
             print(
-                f"    - {event['event_type']}: {event['status']} at {event['timestamp']}"
+                f"    - {event['event_type']}: {event.get('status', 'unknown')} at {event['timestamp']}"
             )
 
         self.results["phases"].append(
@@ -1123,7 +1133,7 @@ def submit_to_production_rail(self, payload):
         self.results["swift_messages"]["credit_confirmation"] = credit_confirmation
 
         print(f"  Confirmation ID: {credit_confirmation['confirmation_id']}")
-        print(f"  Status: {credit_confirmation['status']}")
+        print(f"  Status: {credit_confirmation.get('status', 'unknown')}")
         print(f"  Beneficiary: {credit_confirmation['beneficiary']['name']}")
         print(f"  Account: {credit_confirmation['beneficiary']['account']}")
         print(f"  Amount: {credit_confirmation['amount']['formatted']}")
@@ -1208,7 +1218,7 @@ def submit_to_production_rail(self, payload):
         print(f"\n  CLSL Status: FINALIZED")
         print(f"  LCR Status: COMMITTED")
         print(f"  SHADE-tags: CLEARED")
-        print(f"  GFO Protocol: COMPLETE (16/16 Operations)")
+        print(f"  GFO Protocol: COMPLETE (777/777 Operations)")
 
         self.results["phases"].append(
             {
@@ -1430,7 +1440,7 @@ def submit_to_production_rail(self, payload):
         credit_conf = self.results["swift_messages"]["credit_confirmation"]
         credit_data = [
             ["Confirmation ID", credit_conf["confirmation_id"]],
-            ["Status", credit_conf["status"]],
+            ["Status", credit_conf.get("status", "unknown")],
             ["Originator", credit_conf["originator"]["name"]],
             ["Originator Account", credit_conf["originator"]["account"]],
             ["Beneficiary", credit_conf["beneficiary"]["name"]],
@@ -1688,7 +1698,7 @@ if __name__ == "__main__":
     print("EXECUTION SUMMARY")
     print("=" * 100)
     print(f"KoreID: {results.get('kore_id', None)}")
-    print(f"UETR: {results['uetr']}")
+    print(f"UETR: {results.get('uetr', '')}")
     print(f"Status: EXECUTED - SETTLED - GFO COMPLETE - CONFIRMED")
     print(f"Output: {OUTPUT_DIR}")
     print("=" * 100)

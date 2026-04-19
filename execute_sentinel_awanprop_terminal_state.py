@@ -333,7 +333,7 @@ class SentinelTerminalStateProtocol:
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "evidence": {
                 "bank_reference": bank_reference,
                 "ops_channel": ops_channel,
@@ -375,7 +375,7 @@ class SentinelTerminalStateProtocol:
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "evidence": {
                 "beneficiary_account": txn["beneficiary_account"],
                 "beneficiary_name": txn["beneficiary_name"],
@@ -429,7 +429,7 @@ class SentinelTerminalStateProtocol:
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "evidence": {
                 "flags_before": cleared_flags,
                 "flags_after": [],
@@ -479,7 +479,7 @@ class SentinelTerminalStateProtocol:
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "evidence": {
                 "blankets_before": blankets_lifted,
                 "blankets_after": [],
@@ -520,7 +520,7 @@ class SentinelTerminalStateProtocol:
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "evidence": {
                 "terminal_state_id": terminal_state_id,
                 "final_status": "IRREVOCABLY COMPLETE - NO RECALL POSSIBLE",
@@ -557,7 +557,7 @@ class SentinelTerminalStateProtocol:
             # FNB_950M_MSHINDI_BINGWA structure
             "internalTxId": f"{txn['bank']}-INT-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "koreId": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "trn": txn["trn"],
             "escrowId": txn.get("escrow_id"),
             "amount": txn["amount"],
@@ -611,7 +611,7 @@ class SentinelTerminalStateProtocol:
                 "primaryPidCode": f"PID-P-{uuid.uuid4().hex[:8].upper()}",
                 "secondaryPidCode": f"PID-S-{uuid.uuid4().hex[:8].upper()}",
                 "verificationHash": hashlib.md5(
-                    f"{txn['uetr']}:{now.isoformat()}".encode()
+                    f"{txn.get('uetr', '')}:{now.isoformat()}".encode()
                 ).hexdigest(),
             },
             "status": "SETTLED",
@@ -623,7 +623,7 @@ class SentinelTerminalStateProtocol:
             },
             "transaction_core": {
                 "pid": f"PID-{txn['bank']}-{txn['kore_id'].split('/')[1] if '/' in txn['kore_id'] else uuid.uuid4().hex[:8].upper()}",
-                "uetr": txn["uetr"],
+                "uetr": txn.get("uetr", ""),
                 "trn": txn["trn"],
                 "amount": f"ZAR {txn['amount']:,.2f}",
                 "beneficiary": txn["beneficiary_name"],
@@ -654,7 +654,7 @@ class SentinelTerminalStateProtocol:
                     "release_id", f"REL-{now.strftime('%Y%m%d%H%M%S')}"
                 ),
                 "verification_hash": hashlib.sha256(
-                    f"{txn['kore_id']}:{txn['uetr']}".encode()
+                    f"{txn['kore_id']}:{txn.get('uetr', '')}".encode()
                 ).hexdigest()[:32],
             },
             "signatures": [sig["name"] for sig in SIGNATORIES],
@@ -677,7 +677,7 @@ class SentinelTerminalStateProtocol:
             "timestamp_utc": now.isoformat(),
             "actor": "SYSTEM",
             "kore_id": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "evidence": {
                 "benchmark_precedents_matched": list(BENCHMARK_PRECEDENTS.keys()),
                 "audit_structure_normalized": True,
@@ -705,7 +705,7 @@ class SentinelTerminalStateProtocol:
         return {
             "terminal_state_id": f"TERM-STATE-{uuid.uuid4().hex[:8].upper()}",
             "kore_id": txn["kore_id"],
-            "uetr": txn["uetr"],
+            "uetr": txn.get("uetr", ""),
             "trn": txn["trn"],
             "timestamp": now.isoformat(),
             # Settlement flags (Barclays-style)
@@ -762,7 +762,7 @@ class SentinelTerminalStateProtocol:
         result = {
             "transaction": {
                 "kore_id": txn["kore_id"],
-                "uetr": txn["uetr"],
+                "uetr": txn.get("uetr", ""),
                 "trn": txn["trn"],
                 "bank": txn["bank"],
                 "amount": txn["amount"],
@@ -816,7 +816,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -1052,7 +1062,7 @@ def submit_to_production_rail(self, payload):
 
             txn_data = [
                 ["KoreID:", txn["kore_id"]],
-                ["UETR:", txn["uetr"]],
+                ["UETR:", txn.get("uetr", "")],
                 ["TRN:", txn["trn"]],
                 ["Bank:", txn["bank"]],
                 ["Amount:", f"{txn['currency']} {txn['amount']:,.2f}"],

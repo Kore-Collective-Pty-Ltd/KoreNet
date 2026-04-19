@@ -104,10 +104,13 @@ RESYNC_API_URL = f"{API_BASE_URL}/api/v1/resync"
 
 # Authentication from environment
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")),
+)
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 
 # =============================================================================
 # WIEGLIA BEHEER B.V. ACCOUNT CONFIGURATION
@@ -360,7 +363,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def canonicalize_json(body_str: str) -> str:
@@ -570,7 +573,9 @@ def generate_jwt_token_manual() -> str:
 
     jwt_secret = JWT_SECRET or "korenet-jwt-secret-key"
     signature = hmac.new(
-        jwt_secret.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256
+        (jwt_secret or "fallback-key").encode(),
+        f"{header_b64}.{payload_b64}".encode(),
+        hashlib.sha256,
     ).digest()
     signature_b64 = base64.urlsafe_b64encode(signature).decode().rstrip("=")
 

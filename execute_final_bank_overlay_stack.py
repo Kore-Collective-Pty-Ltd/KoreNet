@@ -533,7 +533,7 @@ class FinalBankOverlayExecutor:
         timestamp = int(self.timestamp.timestamp())
         message = f"{payload}|{timestamp}"
         signature = hmac.new(
-            secret.encode(), message.encode(), hashlib.sha256
+            (secret or "fallback-key").encode(), message.encode(), hashlib.sha256
         ).hexdigest()
         return f"LICK-{signature[:32].upper()}"
 

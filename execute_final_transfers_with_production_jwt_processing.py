@@ -4,14 +4,15 @@ Execute Final Transfers with Production JWT Processing Logic
 Replicates exact Program.cs JWT secret processing for authentication compatibility
 """
 
-import jwt
-import time
-import requests
-import json
-import hashlib
 import base64
-from datetime import datetime, timezone
+import hashlib
+import json
 import os
+import time
+from datetime import datetime, timezone
+
+import jwt
+import requests
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
@@ -40,7 +41,7 @@ def process_jwt_secret_production_style(jwt_secret):
         except:
             pass
 
-        key_bytes = jwt_secret.encode("utf-8")
+        key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
         print("✅ JWT secret processed with UTF8 encoding")
 
         if len(key_bytes) not in [16, 24, 32]:
@@ -48,14 +49,14 @@ def process_jwt_secret_production_style(jwt_secret):
             sha256.update(key_bytes)
             key_bytes = sha256.digest()
             print(
-                f"✅ JWT secret hashed with SHA256 (original length: {len(jwt_secret.encode('utf-8'))}, final length: {len(key_bytes)})"
+                f"✅ JWT secret hashed with SHA256 (original length: {len((jwt_secret or 'fallback-key').encode('utf-8'))}, final length: {len(key_bytes)})"
             )
 
         return key_bytes
 
     except Exception as e:
         print(f"❌ JWT secret processing failed: {e}")
-        return jwt_secret.encode("utf-8")
+        return (jwt_secret or "fallback-key").encode("utf-8")
 
 
 def generate_production_compatible_jwt_token():

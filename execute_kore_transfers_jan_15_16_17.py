@@ -65,7 +65,7 @@ def generate_lick_signature(body: str, timestamp: str, encoding: str = "hex") ->
     try:
         key = fetch_azure_secret(LICK_SECRET_NAME)
     except Exception as e:
-        key = os.getenv("JWT_SECRET", "korenet-production-secret").encode()
+        key = (os.getenv("JWT_SECRET", "korenet-production-secret") or "").encode()
         print(f"Using fallback secret: {e}")
 
     signing_string = body + timestamp
@@ -315,7 +315,7 @@ def execute_transfer(payment: Dict, index: int, total: int) -> Dict:
             result["error"] = str(e)
             print(f"ERROR ({encoding}): {e}")
 
-    if result["status"] != "SUCCESS":
+    if result.get("status", "") != "SUCCESS":
         result["status"] = "FAILED"
 
     return result
@@ -362,7 +362,7 @@ def generate_summary_report(results: List[Dict]) -> str:
                 f"      Amount: {format_amount(p['amount'])} {p.get('currency', 'USD')}"
             )
             report.append(f"      KoreID: {r['kore_id']}")
-            report.append(f"      UETR: {r['uetr']}")
+            report.append(f"      UETR: {r.get('uetr', '')}")
             report.append("")
 
     if failed:
@@ -412,7 +412,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

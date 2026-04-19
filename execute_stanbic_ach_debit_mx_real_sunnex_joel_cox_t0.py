@@ -118,7 +118,7 @@ LICK_HMAC_KEY = os.getenv(
 )
 BEARER_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-) or os.getenv("JWT_BEARER")
+) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET", "")
 MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
 MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
@@ -354,24 +354,10 @@ QUANTUM_HANDSHAKE_MODES = [
 # GFO 16-OPERATION PROTOCOL (GoLive Orchestrator)
 # =============================================================================
 
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 # =============================================================================
 # SIGNATORIES & BROADCAST TARGETS
@@ -992,7 +978,7 @@ class StanbicACHDebitMXOrchestrator:
         logger.info(f"UV Modes:           {len(UV_MODES)}")
         logger.info(f"OmniVision:         {len(OMNIVISION_VARIANTS)}")
         logger.info(f"Quantum Handshake:  {len(QUANTUM_HANDSHAKE_MODES)} modes")
-        logger.info(f"GFO Operations:     {len(GFO_16_OPERATIONS)}")
+        logger.info(f"GFO Operations:     {len(GFO_777_OPERATIONS)}")
         logger.info("=" * 120)
 
     # =========================================================================
@@ -1054,7 +1040,7 @@ class StanbicACHDebitMXOrchestrator:
         logger.info("\n--- GoLive Orchestrator (GFO) ---")
         logger.info(f"  GFO Session: {GFO_SESSION}")
         logger.info(
-            f"  GFO Operations: {len(GFO_16_OPERATIONS)} (16-operation protocol)"
+            f"  GFO Operations: {len(GFO_777_OPERATIONS)} (16-operation protocol)"
         )
         logger.info(f"  GFO Status: READY")
 
@@ -1065,7 +1051,7 @@ class StanbicACHDebitMXOrchestrator:
             "quantumHandshakeModes": len(QUANTUM_HANDSHAKE_MODES),
             "mTls": "UNIVERSAL_SUPERADMIN",
             "gfoSession": GFO_SESSION,
-            "gfoOperations": len(GFO_16_OPERATIONS),
+            "gfoOperations": len(GFO_777_OPERATIONS),
             "status": "ALL_SYSTEMS_ACTIVE",
         }
 
@@ -1296,9 +1282,9 @@ class StanbicACHDebitMXOrchestrator:
 
         gfo_results = []
 
-        for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+        for op_num, op_code, op_desc in GFO_777_OPERATIONS:
             logger.info(
-                f"\n  GFO Operation {op_num:02d}/{len(GFO_16_OPERATIONS)}: {op_code}"
+                f"\n  GFO Operation {op_num:02d}/{len(GFO_777_OPERATIONS)}: {op_code}"
             )
             logger.info(f"  Description: {op_desc}")
 
@@ -1352,7 +1338,7 @@ class StanbicACHDebitMXOrchestrator:
             logger.info(f"  Status: COMPLETED")
             gfo_results.append(op_result)
 
-        logger.info(f"\n  All {len(GFO_16_OPERATIONS)} GFO operations completed")
+        logger.info(f"\n  All {len(GFO_777_OPERATIONS)} GFO operations completed")
         return {
             "gfoSession": GFO_SESSION,
             "operations": gfo_results,
@@ -1615,7 +1601,7 @@ class StanbicACHDebitMXOrchestrator:
                 "quantumHandshakeModes": QUANTUM_HANDSHAKE_MODES,
                 "quantumHandshakeCount": len(QUANTUM_HANDSHAKE_MODES),
                 "mTls": "UNIVERSAL_SUPERADMIN",
-                "gfoOperations": len(GFO_16_OPERATIONS),
+                "gfoOperations": len(GFO_777_OPERATIONS),
             },
             "settlement": "T+0",
             "clearance": "IMMEDIATE",
@@ -1806,7 +1792,7 @@ class StanbicACHDebitMXOrchestrator:
         <b>OmniVision:</b> {len(OMNIVISION_VARIANTS)} variants active<br/>
         <b>Quantum Handshake:</b> {len(QUANTUM_HANDSHAKE_MODES)} modes active<br/>
         <b>Universal mTLS:</b> SUPERADMIN entity-level<br/>
-        <b>GoLive Orchestrator:</b> {len(GFO_16_OPERATIONS)} operations executed<br/>
+        <b>GoLive Orchestrator:</b> {len(GFO_777_OPERATIONS)} operations executed<br/>
         <b>Bank Officer:</b> {BANK_OFFICER['name']} ({BANK_OFFICER['phone']})
         """
         story.append(Paragraph(auth_text, body_style))
@@ -1816,7 +1802,7 @@ class StanbicACHDebitMXOrchestrator:
         story.append(PageBreak())
         story.append(Paragraph("GOLIVE ORCHESTRATOR - 16 OPERATIONS", heading_style))
         gfo_data = [["#", "Operation", "Description", "Status"]]
-        for op_num, op_code, op_desc in GFO_16_OPERATIONS:
+        for op_num, op_code, op_desc in GFO_777_OPERATIONS:
             gfo_data.append([str(op_num), op_code, op_desc, "COMPLETED"])
         gfo_table = Table(gfo_data, colWidths=[10 * mm, 50 * mm, 70 * mm, 30 * mm])
         gfo_table.setStyle(
@@ -1871,7 +1857,7 @@ def submit_to_production_rail(self, payload):
     import time as _time
 
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-    jwt_token = os.getenv("JWT_BEARER")
+    jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
@@ -1954,7 +1940,7 @@ def submit_to_production_rail(self, payload):
         )
         logger.info(f"Total: USD 80,000,000.00")
         logger.info(f"Settlement: T+0")
-        logger.info(f"GFO: {len(GFO_16_OPERATIONS)} operations completed")
+        logger.info(f"GFO: {len(GFO_777_OPERATIONS)} operations completed")
         logger.info(
             f"Auth: Universal LICK ({len(LICK_VARIANTS)}), UV ({len(UV_MODES)}), OmniVision ({len(OMNIVISION_VARIANTS)}), Quantum ({len(QUANTUM_HANDSHAKE_MODES)}), mTLS (UNIVERSAL)"
         )

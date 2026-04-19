@@ -282,7 +282,7 @@ ULL_BROADCAST_HUBS = [
     },
 ]
 
-# GFO 16 Operations
+# GFO 777 Operations
 GFO_OPERATIONS = [
     {"op": 1, "name": "FORCED_INIT", "desc": "Initialize GFO session"},
     {"op": 2, "name": "FORCED_VAULT_SYNC", "desc": "Sync all vaults"},
@@ -2632,7 +2632,7 @@ class ForceGlobalOrchestrator:
             "stages_per_payment": 35,
             "lick_variants_applied": len(LICK_VARIANTS),
             "uv_variants_applied": len(UV_VARIANTS),
-            "gfo_operations": 16,
+            "gfo_operations": 777,
             "ull_hubs_broadcast": len(ULL_BROADCAST_HUBS),
         }
 

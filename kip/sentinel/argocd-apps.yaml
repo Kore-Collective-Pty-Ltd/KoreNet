@@ -185,6 +185,8 @@ spec:
     kind: ClusterRoleBinding
   - group: 'apiextensions.k8s.io'
     kind: CustomResourceDefinition
+  - group: 'cert-manager.io'
+    kind: ClusterIssuer
   namespaceResourceWhitelist:
   - group: ''
     kind: Secret
@@ -194,6 +196,8 @@ spec:
     kind: Service
   - group: ''
     kind: ServiceAccount
+  - group: ''
+    kind: PersistentVolumeClaim
   - group: 'apps'
     kind: Deployment
   - group: 'apps'
@@ -208,6 +212,18 @@ spec:
     kind: NetworkPolicy
   - group: 'networking.k8s.io'
     kind: Ingress
+  - group: 'policy'
+    kind: PodDisruptionBudget
+  - group: 'autoscaling'
+    kind: HorizontalPodAutoscaler
+  - group: 'monitoring.coreos.com'
+    kind: ServiceMonitor
+  - group: 'monitoring.coreos.com'
+    kind: PrometheusRule
+  - group: 'cert-manager.io'
+    kind: Certificate
+  - group: 'cert-manager.io'
+    kind: Issuer
   roles:
   - name: admin
     description: "Admin access to KIP project"

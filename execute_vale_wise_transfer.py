@@ -551,7 +551,7 @@ class ComprehensiveDocumentGenerator:
         mt103 = {
             "message_type": "MT103",
             "transaction_reference": transfer.get("transfer_id", None),
-            "uetr": transfer["uetr"],
+            "uetr": transfer.get("uetr", ""),
             "value_date": datetime.now(timezone.utc).strftime("%y%m%d"),
             "currency": details["currency"],
             "amount": f"{details['amount']},00",
@@ -734,13 +734,13 @@ def execute_vale_wise_transfer() -> Dict:
     logger.info(f"Workflow ID: {orchestrator.workflow_id}")
     logger.info(f"Vale Bridge ID: {vale_bridge.bridge_id}")
     logger.info(f"Transfer ID: {transfer['transfer_id']}")
-    logger.info(f"UETR: {transfer['uetr']}")
+    logger.info(f"UETR: {transfer.get('uetr', '')}")
     logger.info(f"TRN: {transfer['trn']}")
     logger.info(f"Escrow ID: {escrow.escrow_id}")
     logger.info(f"Route ID: {router.route_id}")
     logger.info(f"Documentation Pack: {documentation_pack['document_pack_id']}")
     logger.info(f"Total Stages: {workflow_summary['total_stages']}")
-    logger.info(f"Status: {workflow_summary['status']}")
+    logger.info(f"Status: {workflow_summary.get('status', 'unknown')}")
     logger.info("=" * 80)
 
     return {

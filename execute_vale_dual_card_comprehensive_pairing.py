@@ -41,7 +41,7 @@ class ValeVaultDualCardComprehensive:
         print(f"   Production Mode: ENABLED ✅")
         print("=" * 80)
 
-    def fetch_lick_hmac_key(self):
+    def fetch_lick_hmac_key(self, **kwargs):
         """Fetch LICK HMAC key from environment"""
         lick_hmac = os.getenv("JWT_BEARER", "")
         if not lick_hmac:

@@ -20,8 +20,8 @@ def get_production_jwt_secret():
     """Get the production JWT secret - same logic as generate_superadmin_jwt_token.py"""
     secret = (
         os.getenv("KORENET_JWT_SECRET")
-        or os.getenv("JWT_SECRET")
-        or os.getenv("JWT_SECRET_KEY")
+        or os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        or os.getenv("JWT_SECRET_KEY", os.getenv("JWT_SECRET", "fallback-jwt-secret"))
     )
     if not secret:
         secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"

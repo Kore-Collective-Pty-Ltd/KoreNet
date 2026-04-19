@@ -26,7 +26,7 @@ def generate_lick_signature(payload_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
         print("⚠️  Warning: LICK_HMAC_KEY not found, using JWT_SECRET as fallback")
-        key = os.getenv("JWT_SECRET").encode()
+        key = (os.getenv("JWT_SECRET") or "").encode()
     else:
         key = LICK_HMAC_KEY.encode()
 

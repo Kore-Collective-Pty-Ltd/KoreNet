@@ -165,7 +165,7 @@ def generate_transfer_confirmation(result, request):
             "payment_details": {
                 "method": "LEGACY_CRYPTO_TRANSFER_TO_BANK",
                 "swift_message_type": "MT103",
-                "reference": request["reference"],
+                "reference": request.get("reference", ""),
                 "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
                 "blockchain_tx_id": result.get("blockchainTxId", "N/A"),
