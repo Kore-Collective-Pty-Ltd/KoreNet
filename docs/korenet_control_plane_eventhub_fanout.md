@@ -86,11 +86,31 @@ Event Hub is namespace-secured:
 ## 4. Fail-open contract
 
 The decorator publishes to the inner `IMessageBus` first, then to Event
-Hub. A Event Hub publish failure is:
+Hub. A Event Hub publish failure is handled in two layers:
 
-1. Logged to `ILogger<EventHubMirroringMessageBus>`.
-2. Audited (scoped resolution of `IAuditTrail` via `IServiceScopeFactory`).
-3. **Swallowed** — never re-thrown into the caller.
+**Layer 1 — `KoreEventHubPublisher` (singleton producer).** On any
+`EventHubProducerClient.SendAsync` throw the publisher:
+
+1. Logs to `ILogger<KoreEventHubPublisher>`.
+2. Audits via `IAuditTrail`, resolved inside a short-lived scope obtained
+   from `IServiceScopeFactory` (captive-dependency-safe, fixed in
+   PR #4430). See `Common.Fabric/Messaging/KoreEventHubPublisher.cs`.
+3. Swallows the exception when `KoreNet:EventHub:SwallowPublishFailures`
+   is `true` (default). Returns `false` to the caller.
+
+**Layer 2 — `EventHubMirroringMessageBus` (scoped decorator).** As
+defence-in-depth, the decorator's `catch` block at
+`EventHubMirroringMessageBus.cs:59-68` also catches any unexpected
+exception that escapes layer 1 and:
+
+1. Logs to `ILogger<EventHubMirroringMessageBus>`.
+2. **Swallows** — never re-thrown into the caller.
+
+The decorator itself does **not** inject `IAuditTrail` or
+`IServiceScopeFactory` — its role is purely to shield the caller's
+business path from stream-sink errors; the audit write is the
+publisher's responsibility (layer 1) so the audit record captures the
+original Azure SDK exception with full partition/hub context.
 
 Rationale: the authoritative Service Bus publish has already completed by
 the time the Event Hub publish is attempted, so the caller's business
