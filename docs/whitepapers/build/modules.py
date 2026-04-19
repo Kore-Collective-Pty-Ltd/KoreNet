@@ -519,6 +519,64 @@ MODULES: dict[str, dict] = {
             ("S2S IBAN", "Sovereign rail", "inter-state"),
         ],
     },
+    "koreacademy": {
+        "name": "Kore Academy",
+        "tagline": "Sovereign certification programme for the Kore Nation",
+        "classification": "Certification · Sovereign Academy",
+        "reference": "KN-WP-022",
+        "pillars": [
+            ("Evidence-Driven Curriculum", "Syllabi drawn from production code"),
+            ("Fail-Closed Examination", "No pass without lab evidence"),
+            ("LICK-Signed Credentials", "Every credential Academy-signed"),
+            ("KoreID-Bound Identity", "Credentials inseparable from persona"),
+            ("Sovereign Board Quorum", "Multi-party Board of Examiners"),
+            ("Continuous Re-Attestation", "Short-lived · rolling cadence"),
+        ],
+        "flow": ["Enrol", "Instruct", "Examine", "Attest", "Issue"],
+        "integrations": [
+            "KoreID",
+            "LICK",
+            "Sentinel",
+            "KoreNation",
+            "KoreChain",
+            "KoreNet.API",
+            "KORS.GoLive",
+        ],
+        "metrics": [
+            ("Levels", "5 sovereign tiers", "Associate → Sovereign Auditor"),
+            ("Tracks", "7 production tracks", "every KoreNet module"),
+            ("Re-attestation", "3 – 12 months", "cadence by level"),
+        ],
+    },
+    "korechain-certification": {
+        "name": "KoreChain-DLT Certification",
+        "tagline": "Sovereign DLT certification for validators, engineers & auditors",
+        "classification": "Certification · Distributed Ledger",
+        "reference": "KN-WP-023",
+        "pillars": [
+            ("Double-Anchor Literacy", "Reproduce anchor from first principles"),
+            ("BFT Quorum Competence", "Thresholds · slashing · view changes"),
+            ("External Anchor Practice", "BTC · ETH · re-org handling"),
+            ("Proof-Service Fluency", "Merkle inclusion / exclusion / range"),
+            ("Bridge Custodianship", "Atomic swap invariants"),
+            ("Mesh Transport Rigour", "Quantum-resistant channels"),
+        ],
+        "flow": ["Enrol", "Instruct", "Lab-Prove", "Attest", "Charter"],
+        "integrations": [
+            "Kore Academy",
+            "KoreChain",
+            "KoreBridge",
+            "KoreMesh",
+            "Sentinel",
+            "LICK",
+            "KoreID",
+        ],
+        "metrics": [
+            ("Tracks", "5 DLT tracks", "VO · DAP · EA · BAS · MT"),
+            ("Capstone", "Sovereign Validator Charter", "unanimous Board quorum"),
+            ("Re-attestation", "3 – 9 months", "ledger cadence"),
+        ],
+    },
     "escrow": {
         "name": "Escrow",
         "tagline": "Smart-contract escrow with sovereign release authority",
@@ -570,6 +628,8 @@ ORDER = [
     "korenation",
     "koresettlement",
     "escrow",
+    "koreacademy",
+    "korechain-certification",
 ]
 
 assert set(ORDER) == set(MODULES), "ORDER and MODULES keys must match"
