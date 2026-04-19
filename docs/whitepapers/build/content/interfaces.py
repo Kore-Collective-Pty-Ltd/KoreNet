@@ -299,7 +299,7 @@ certStatus:       good | revoked(reason=keyCompromise) | unknown
     ],
     "sentinel": [
         (
-            "State machine enum",
+            "TransactionState enum (transaction lifecycle)",
             "csharp",
             """\
 // Sentinel.Module/Enums/SentinelEnums.cs
@@ -319,6 +319,29 @@ public enum TransactionState
     PENDING_REVIEW = 10,
     ESCALATED = 11,
     FROZEN = 12
+}
+""",
+        ),
+        (
+            "SentinelState enum (supervisor case escalation)",
+            "csharp",
+            """\
+// KoreNet.Sentinel.Contracts/Enums/SentinelEnums.cs
+public enum SentinelState
+{
+    CASE_OPEN,
+    TIER_0_OBSERVATION,
+    TIER_1_TECH_NUDGE,
+    TIER_2_OPS_ESCALATION,
+    TIER_3_COMPLIANCE_NOTICE,
+    TIER_4_EXEC_NOTICE,
+    TIER_5_REGULATORY_READY_DRAFT,
+    READY_FOR_SUBMISSION,
+    CLOSED_ACK_RECEIVED,
+    CLOSED_WRITTEN_POSITION,
+    CLOSED_REMEDIATED,
+    ABORTED_ROLLBACK,
+    ERROR_REQUIRES_HUMAN
 }
 """,
         ),

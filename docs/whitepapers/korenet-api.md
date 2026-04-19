@@ -163,7 +163,7 @@ Every transition on this flow is individually evidenced, with inputs signed by t
 
 ## 5. Public Interfaces & Data Contracts
 
-KoreNet.API exposes the following canonical contracts. These are verbatim from the production codebase; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
+KoreNet.API exposes the following representative contracts. These are illustrative of the production interfaces; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
 
 ### 5.1 Ingress envelope headers (all accepted requests)
 
@@ -212,7 +212,7 @@ Content-Type: application/json
 {
   "uetr": "4dd0a0a4-5c2b-4f88-bfee-fd09be1e5b93",
   "status": "ACCEPTED_AT_EDGE",
-  "sentinel_state": "INGRESS_ACCEPTED",
+  "sentinel_state": "SUBMITTED",
   "entitlement_decision": {
     "persona": "bw-maiden",
     "corridor": "gbcc-swift-eu",

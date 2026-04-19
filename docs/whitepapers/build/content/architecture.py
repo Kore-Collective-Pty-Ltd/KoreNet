@@ -246,12 +246,12 @@ ARCHITECTURE: dict[str, list[tuple[str, str, str]]] = {
         ),
         (
             "ApoStateMachine",
-            "VISIBLE → ACCEPTED → POSTED → SPENDABLE (→ EXTRACTED).",
+            "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE (→ EXTRACTED).",
             "Each pool entry advances through the sovereign spendability pipeline. Each "
-            "transition carries the evidence required for that transition: VISIBLE → ACCEPTED "
-            "requires KoreChain confirmation; ACCEPTED → POSTED requires double-anchor "
-            "inclusion; POSTED → SPENDABLE requires entitlement, Sentinel clearance, "
-            "Hummingbird match, KoreTreasury sign-off.",
+            "transition carries the evidence required for that transition: VISIBLE → DEPENDABLE "
+            "requires KoreChain confirmation; DEPENDABLE → AVAILABLE requires double-anchor "
+            "inclusion and PASA-rail node-desk crossing; AVAILABLE → SPENDABLE requires "
+            "entitlement, Sentinel clearance, Hummingbird match, KoreTreasury sign-off.",
         ),
         (
             "PayLockXLock",
@@ -367,7 +367,7 @@ ARCHITECTURE: dict[str, list[tuple[str, str, str]]] = {
     "sentinel": [
         (
             "CanonicalStateMachine",
-            "13 states from CREATED to FINAL plus FROZEN / LEGAL_HOLD.",
+            "13 `TransactionState` values — `CREATED` (0) through `FINAL` (5) on the happy path, plus `REJECTED`, `RETURNED`, `FAILED`, `CANCELLED`, `PENDING_REVIEW`, `ESCALATED`, and `FROZEN` (12) for exception and freeze paths.",
             "Implemented in `Sentinel.Module/Enums/SentinelEnums.cs` as a discriminated enum; "
             "transitions are guarded by KRPT tripwires defined in `Sentinel.Module/Policies`. "
             "Every transition emits a `sentinel.state.changed` signal carrying the before/after "
@@ -410,9 +410,9 @@ ARCHITECTURE: dict[str, list[tuple[str, str, str]]] = {
         (
             "LegalHoldCoordinator",
             "Externally imposed holds (court order, regulator demand).",
-            "Operates the LEGAL_HOLD state — a freeze that cannot be cleared by the "
-            "operator quorum alone and requires the Governor signatory plus the presenting "
-            "external authority's attestation to lift. Holds are governed by the "
+            "Operates the `FROZEN`-with-external-authority lift pattern — a freeze that cannot "
+            "be cleared by the operator quorum alone and requires the Governor signatory plus "
+            "the presenting external authority's attestation to lift. Holds are governed by the "
             "KoreNation jurisdictional policy and the bilateral MLATs recorded there.",
         ),
         (
@@ -425,7 +425,7 @@ ARCHITECTURE: dict[str, list[tuple[str, str, str]]] = {
         ),
         (
             "EvidenceAnchorer",
-            "Writes the dossier to KoreChain at FINAL / FROZEN / LEGAL_HOLD.",
+            "Writes the dossier to KoreChain at `FINAL` or `FROZEN` terminal states.",
             "On every terminal state, the complete evidence dossier is serialised, hashed, "
             "signed by the sentinel-service key, and written to KoreChain as the canonical "
             "closure record for the transaction. This is the artefact delivered to "
