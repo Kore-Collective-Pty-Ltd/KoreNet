@@ -200,16 +200,18 @@ env:
   # Azure Cache for Redis connection — required by PaymentFinality / UV persistent store.
   # .NET IConfiguration.GetConnectionString("Redis") binds to ConnectionStrings__Redis;
   # legacy Redis__ConnectionString is mirrored for older call sites.
+  # All three env var names source the same value from koreconfigsa/REDIS_CONNECTION_STRING,
+  # matching the pattern already used by kores2siban and blockchain-monitor charts.
   - name: ConnectionStrings__Redis
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
-        key: ConnectionStrings__Redis
+        key: REDIS_CONNECTION_STRING
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:
         name: koreconfigsa
-        key: ConnectionStrings__Redis
+        key: REDIS_CONNECTION_STRING
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
