@@ -15,6 +15,7 @@ Chrome. The template embeds:
 from __future__ import annotations
 
 import datetime
+import html
 import re
 from pathlib import Path
 
@@ -51,7 +52,9 @@ def extract_title_and_abstract(text: str, fallback_name: str) -> tuple[str, str]
     lines = text.splitlines()
     title = fallback_name
     if lines and lines[0].startswith("# "):
-        title = lines[0].lstrip("# ").strip()
+        # strict prefix strip — lstrip("# ") would treat "# " as a char set and
+        # accidentally eat additional leading "#" / space characters.
+        title = lines[0].removeprefix("# ").strip()
     abstract = ""
     m = re.search(r"^##\s+(?:\d+\.\s+)?Abstract\s*$", text, flags=re.MULTILINE)
     if m:
@@ -541,7 +544,7 @@ def build_html(
     if not abstract_paragraphs:
         abstract_paragraphs = [abstract_text]
     abstract_html = "\n".join(
-        f'<p class="abstract-text">{p}</p>' for p in abstract_paragraphs
+        f'<p class="abstract-text">{html.escape(p)}</p>' for p in abstract_paragraphs
     )
 
     name, sub = _split_title(title, module_name)
