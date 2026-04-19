@@ -48,9 +48,17 @@ public class KmaResolverClient : IKmaResolverClient
         {
             res = await _http.PostAsJsonAsync("api/v1/kma/resolve-mirror-recipient", payload, ct);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            // Pass through cooperative cancellation — never wrap as KmaResolutionException.
+            // Only pass through *caller-initiated* cooperative cancellation. Without the
+            // `when` guard, this catch also swallows HttpClient's internal-timeout
+            // TaskCanceledException (a subclass of OperationCanceledException) — that
+            // would bypass the KmaResolutionException wrap on line below, skip the
+            // KorePaymentMirror.MintAborted.KmaResolutionFailed audit entry + event,
+            // and surface as an unhandled 500 from the mint endpoint. With the guard,
+            // HTTP-timeout TaskCanceledException falls through to the generic Exception
+            // catch and is still fail-closed via KmaResolutionException (Devin Review
+            // #4428 BUG-0001).
             throw;
         }
         catch (Exception ex)
@@ -77,8 +85,11 @@ public class KmaResolverClient : IKmaResolverClient
             {
                 body = await res.Content.ReadFromJsonAsync<KmaResolveResponse>(cancellationToken: ct);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
+                // Same precision as the outer catch: only caller-initiated cancellation
+                // propagates; any internal-timeout TaskCanceledException from
+                // ReadFromJsonAsync still fails-closed through the generic catch below.
                 throw;
             }
             catch (Exception ex)
