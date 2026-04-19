@@ -4,29 +4,48 @@ This directory contains technical white papers for each major module of the Kore
 sovereign-grade financial orchestration platform. Each paper is a reference document
 intended for architects, compliance officers, operators, and integrators.
 
-| # | Module | Role | Paper |
-|---|--------|------|-------|
-| 1 | KoreNet.API | Core platform gateway and transfer orchestration | [korenet-api.md](./korenet-api.md) |
-| 2 | KoreChain | Ledger anchoring and validator network | [korechain.md](./korechain.md) |
-| 3 | KoreID | Identity, passport, and entitlement | [koreid.md](./koreid.md) |
-| 4 | KoreVault | Sovereign vault and institutional custody | [korevault.md](./korevault.md) |
-| 5 | KorePulse | Real-time monitoring and universal orchestration signals | [korepulse.md](./korepulse.md) |
-| 6 | Sentinel | Evidence-driven transaction monitoring and state machine | [sentinel.md](./sentinel.md) |
-| 7 | GBCC | Global Banking Correspondence and Clearing | [gbcc.md](./gbcc.md) |
-| 8 | KoreOrchestrator | Multi-level orchestration across modules and rails | [koreorchestrator.md](./koreorchestrator.md) |
-| 9 | LICK | Liquidity Instrument Control Kernel and signing layer | [lick.md](./lick.md) |
-| 10 | KoreMesh | Quantum-resistant satellite mesh transport | [koremesh.md](./koremesh.md) |
-| 11 | KoreBridge | Cross-chain and Bitcoin–Fiat bridge | [korebridge.md](./korebridge.md) |
-| 12 | KoreCard | Card issuance and processing (PCI-DSS) | [korecard.md](./korecard.md) |
-| 13 | KORS.GoLive | Genesis activation pipeline | [kors-golive.md](./kors-golive.md) |
-| 14 | Hummingbird | AI behavioural monitoring and sniff-trace | [hummingbird.md](./hummingbird.md) |
-| 15 | OmniView | Multi-tier ledger visibility (UV / Omnivision) | [omniview.md](./omniview.md) |
-| 16 | QU.E.S.T. | General Benjii strategic operations system | [quest.md](./quest.md) |
-| 17 | KoreTreasury | Institutional treasury and liquidity planning | [koretreasury.md](./koretreasury.md) |
-| 18 | PayLockX | Ultra-high-value payment orchestration and multi-sig | [paylockx.md](./paylockx.md) |
-| 19 | KoreNation | Sovereign jurisdiction policy and rail entitlement | [korenation.md](./korenation.md) |
-| 20 | KoreSettlement | SWIFT and ISO 20022 settlement engine | [koresettlement.md](./koresettlement.md) |
-| 21 | Escrow | Smart-contract escrow and atomic release | [escrow.md](./escrow.md) |
+Each paper ships in two forms: the editable markdown source (`*.md`) and the
+sovereign institutional-grade PDF (`pdf/*.pdf`) with Kore Nation crest, seal,
+watermark, heraldic architecture infographic, and formal cover.
+
+| # | Module | Role | Markdown | Branded PDF |
+|---|--------|------|----------|-------------|
+| 1 | KoreNet.API | Core platform gateway and transfer orchestration | [korenet-api.md](./korenet-api.md) | [pdf/korenet-api.pdf](./pdf/korenet-api.pdf) |
+| 2 | KoreChain | Ledger anchoring and validator network | [korechain.md](./korechain.md) | [pdf/korechain.pdf](./pdf/korechain.pdf) |
+| 3 | KoreID | Identity, passport, and entitlement | [koreid.md](./koreid.md) | [pdf/koreid.pdf](./pdf/koreid.pdf) |
+| 4 | KoreVault | Sovereign vault and institutional custody | [korevault.md](./korevault.md) | [pdf/korevault.pdf](./pdf/korevault.pdf) |
+| 5 | KorePulse | Real-time monitoring and universal orchestration signals | [korepulse.md](./korepulse.md) | [pdf/korepulse.pdf](./pdf/korepulse.pdf) |
+| 6 | Sentinel | Evidence-driven transaction monitoring and state machine | [sentinel.md](./sentinel.md) | [pdf/sentinel.pdf](./pdf/sentinel.pdf) |
+| 7 | GBCC | Global Banking Correspondence and Clearing | [gbcc.md](./gbcc.md) | [pdf/gbcc.pdf](./pdf/gbcc.pdf) |
+| 8 | KoreOrchestrator | Multi-level orchestration across modules and rails | [koreorchestrator.md](./koreorchestrator.md) | [pdf/koreorchestrator.pdf](./pdf/koreorchestrator.pdf) |
+| 9 | LICK | Liquidity Instrument Control Kernel and signing layer | [lick.md](./lick.md) | [pdf/lick.pdf](./pdf/lick.pdf) |
+| 10 | KoreMesh | Quantum-resistant satellite mesh transport | [koremesh.md](./koremesh.md) | [pdf/koremesh.pdf](./pdf/koremesh.pdf) |
+| 11 | KoreBridge | Cross-chain and Bitcoin–Fiat bridge | [korebridge.md](./korebridge.md) | [pdf/korebridge.pdf](./pdf/korebridge.pdf) |
+| 12 | KoreCard | Card issuance and processing (PCI-DSS) | [korecard.md](./korecard.md) | [pdf/korecard.pdf](./pdf/korecard.pdf) |
+| 13 | KORS.GoLive | Genesis activation pipeline | [kors-golive.md](./kors-golive.md) | [pdf/kors-golive.pdf](./pdf/kors-golive.pdf) |
+| 14 | Hummingbird | AI behavioural monitoring and sniff-trace | [hummingbird.md](./hummingbird.md) | [pdf/hummingbird.pdf](./pdf/hummingbird.pdf) |
+| 15 | OmniView | Multi-tier ledger visibility (UV / Omnivision) | [omniview.md](./omniview.md) | [pdf/omniview.pdf](./pdf/omniview.pdf) |
+| 16 | QU.E.S.T. | General Benjii strategic operations system | [quest.md](./quest.md) | [pdf/quest.pdf](./pdf/quest.pdf) |
+| 17 | KoreTreasury | Institutional treasury and liquidity planning | [koretreasury.md](./koretreasury.md) | [pdf/koretreasury.pdf](./pdf/koretreasury.pdf) |
+| 18 | PayLockX | Ultra-high-value payment orchestration and multi-sig | [paylockx.md](./paylockx.md) | [pdf/paylockx.pdf](./pdf/paylockx.pdf) |
+| 19 | KoreNation | Sovereign jurisdiction policy and rail entitlement | [korenation.md](./korenation.md) | [pdf/korenation.pdf](./pdf/korenation.pdf) |
+| 20 | KoreSettlement | SWIFT and ISO 20022 settlement engine | [koresettlement.md](./koresettlement.md) | [pdf/koresettlement.pdf](./pdf/koresettlement.pdf) |
+| 21 | Escrow | Smart-contract escrow and atomic release | [escrow.md](./escrow.md) | [pdf/escrow.pdf](./pdf/escrow.pdf) |
+
+## Rebuilding the PDFs
+
+The full pack is regenerated from the markdown sources with:
+
+```bash
+pip install playwright pypdf markdown Pillow
+playwright install chromium
+python3 docs/whitepapers/build/build_pdfs.py
+```
+
+Outputs land in `docs/whitepapers/pdf/` (final branded PDFs) and
+`docs/whitepapers/infographics/` (standalone SVG architecture diagrams).
+Brand assets live in `docs/whitepapers/assets/`; build scripts and the
+metadata manifest live in `docs/whitepapers/build/`.
 
 ## Cross-Cutting Principles
 
