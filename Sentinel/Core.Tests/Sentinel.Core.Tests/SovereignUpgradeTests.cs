@@ -213,7 +213,7 @@ public class SovereignUpgradeTests
                     new PostDeployScript
                     {
                         Name = "attach-compliance",
-                        Cmd = "curl -X POST https://compliance.kore.network/attach"
+                        Cmd = "curl -X POST https://compliance.kore.korenet.cloud/attach"
                     }
                 }
             },

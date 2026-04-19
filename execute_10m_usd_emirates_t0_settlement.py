@@ -4,20 +4,21 @@ Execute 10M USD Emirates Transaction with T+0 Settlement and KIP Documentation
 Account: 3708501517102 (Emirates Islamic Bank)
 """
 
-import os
-import sys
-import requests
-import json
-import logging
-import jwt
-import time
 import hashlib
 import hmac
-from datetime import datetime, timezone
+import json
+import logging
+import os
+import sys
+import time
 import uuid
+from datetime import datetime, timezone
+
+import jwt
+import requests
 from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -325,6 +326,46 @@ def generate_emirates_kip_documentation(transfer_result):
     return filename, kip_documentation
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Execute Emirates 10M USD T+0 settlement and generate KIP documentation"""
 
@@ -373,6 +414,23 @@ def main():
     except Exception as e:
         logger.error(f"❌ Critical error in Emirates settlement: {e}")
         return {"success": False, "error": str(e)}
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

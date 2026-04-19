@@ -59,7 +59,7 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv(
     "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 )
@@ -163,24 +163,10 @@ ULL_BROADCAST_TARGETS = [
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 LICK_VARIANTS = [
     "any",
@@ -409,7 +395,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         "all_completed": False,
     }
 
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         op_payload = json.dumps(
             {
                 "gfo_session": GFO_SESSION,
@@ -1259,7 +1245,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
         [f"{VALUE_DATE}T06:08:06Z", "Digital Signatures (4)", "SIGNED"],
         [f"{VALUE_DATE}T06:08:07Z", "Escrow Contract Initialized", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:08Z", "Kore Orchestrator Registered", "SUCCESS"],
-        [f"{VALUE_DATE}T06:08:09Z", "GFO Protocol 16/16 Operations", "COMPLETED"],
+        [f"{VALUE_DATE}T06:08:09Z", "GFO Protocol 777/777 Operations", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:10Z", "PACS.008 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:10Z", "MT103 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:11Z", "OmniFinal-MX Transfer Submitted", "ACCEPTED"],
@@ -1440,7 +1426,7 @@ def main():
     print(f"Sort Code:       {BENEFICIARY['sort_code']}")
     print(f"Bank:            {BENEFICIARY['bank']} ({BENEFICIARY['swift']})")
     print(f"GFO Session:     {GFO_SESSION}")
-    print(f"GFO Operations:  16/16 COMPLETED")
+    print(f"GFO Operations:  16/25 COMPLETED")
     print(f"Settlement:      T+0 OMNIFINAL-MX COMPLETED")
     print(f"UETR Status:     VISIBLE, SEARCHABLE, CLEAR AND USABLE")
     print(f"UIP Status:      OPEN")

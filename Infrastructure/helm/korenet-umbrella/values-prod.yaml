@@ -132,6 +132,8 @@ global:
   workloadIdentity:
     clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  azure:
+    clientSecret: "AiY8Q~K36goLV4VPEKcq-TbJY8geyOnRrt8v-czo"
   messageBus:
     connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
 

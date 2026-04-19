@@ -4,8 +4,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ include "acquisition-bond.fullname" . }}-pvc
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "acquisition-bond.labels" . | nindent 4 }}
+  labels: {{ include "acquisition-bond.labels" . | nindent 4 }}
 spec:
   accessModes:
     - {{ .Values.persistence.accessMode }}

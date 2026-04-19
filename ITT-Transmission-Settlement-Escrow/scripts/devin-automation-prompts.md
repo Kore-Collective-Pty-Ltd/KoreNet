@@ -14,7 +14,7 @@ This document contains automation prompts for Devin AI to manage the ITT Transmi
 - Save deployment info to deployment-info.json
 
 Environment variables to set:
-- KORECHAIN_RPC_URL=https://korechain-rpc.kore.network
+- KORECHAIN_RPC_URL=https://korechain-rpc.kore.korenet.cloud
 - DEPLOYER_PRIVATE_KEY=<HSM_PROTECTED_KEY>
 - ADMIN_ADDRESS=<TREASURY_MULTISIG_ADDRESS>
 - ORACLE_ADDRESS=<ORACLE_RELAYER_ADDRESS>
@@ -268,7 +268,7 @@ Steps:
 
 ```bash
 # Network Configuration
-KORECHAIN_RPC_URL=https://korechain-rpc.kore.network
+KORECHAIN_RPC_URL=https://korechain-rpc.kore.korenet.cloud
 NETWORK_NAME=korechain
 
 # Contract Addresses
@@ -282,5 +282,5 @@ ORACLE_PRIVATE_KEY=0x...
 
 # Monitoring
 ALERT_WEBHOOK_URL=https://...
-OPERATIONS_EMAIL=ops@kore.network
+OPERATIONS_EMAIL=ops@kore.korenet.cloud
 ```

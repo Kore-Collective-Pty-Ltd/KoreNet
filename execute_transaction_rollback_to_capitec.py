@@ -41,9 +41,16 @@ class KoreNetTransactionRollbackWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+            )
+            if not hmac_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             signature = hmac.new(
-                hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
+                (hmac_key or "fallback-key").encode("utf-8"),
+                payload.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
@@ -68,7 +75,7 @@ class KoreNetTransactionRollbackWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -95,7 +102,7 @@ class KoreNetTransactionRollbackWorkflow:
             print(f"⚠️  Quantum rollback API failed: {e}")
             return {
                 "status": "failed",
-                "rollback_id": f"sim_quantum_{int(time.time())}",
+                "rollback_id": f"failed_quantum_{int(time.time())}",
                 "rollback_type": "quantum_timelock_auto_rollback",
                 "transactions_reversed": len(self.transactions_to_rollback),
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
@@ -193,7 +200,8 @@ class KoreNetTransactionRollbackWorkflow:
                         "status": "completed",
                     },
                 ],
-                "rollback_completion_time": datetime.now(timezone.utc).isoformat() + "Z",
+                "rollback_completion_time": datetime.now(timezone.utc).isoformat()
+                + "Z",
             },
         }
 

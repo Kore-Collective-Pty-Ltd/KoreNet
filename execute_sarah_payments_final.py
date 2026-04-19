@@ -25,10 +25,12 @@ WISE_API_BASE = "https://api.transferwise.com"
 
 WISE_API_TOKEN = os.getenv("WISE_API", os.getenv("WISE_API_TOKEN"))
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "Infinitepowersystemsllc")
-JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
 BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME")
 BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY_B64 = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
 
 BITCOIN_POD = "bitcoin-core-0"
 BITCOIN_NAMESPACE = "bitcoin-core"
@@ -146,7 +148,7 @@ def execute_btc_transfer(payment):
     balance_result = exec_bitcoin_cli(["getbalance"])
     if balance_result["success"]:
         try:
-            balance = float(balance_result["data"])
+            balance = float(balance_result.get("data", None))
             print(f"💰 Wallet Balance: {balance} BTC")
             if balance < payment["amount"]:
                 print(
@@ -157,7 +159,7 @@ def execute_btc_transfer(payment):
                     "error": f"Insufficient balance: {balance} BTC",
                 }
         except:
-            print(f"⚠️  Could not parse balance: {balance_result['data']}")
+            print(f"⚠️  Could not parse balance: {balance_result.get('data', '')}")
 
     print(f"\n📡 Broadcasting transaction to Bitcoin network...")
     cmd_args = [
@@ -171,7 +173,7 @@ def execute_btc_transfer(payment):
     result = exec_bitcoin_cli(cmd_args)
 
     if result["success"]:
-        txid = result["data"]
+        txid = result.get("data", None)
         print(f"✅ BITCOIN TRANSACTION BROADCASTED!")
         print(f"   TXID: {txid}")
         print(f"   Explorer: https://mempool.space/tx/{txid}")
@@ -181,8 +183,8 @@ def execute_btc_transfer(payment):
             "explorer": f"https://mempool.space/tx/{txid}",
         }
     else:
-        print(f"❌ Bitcoin transfer failed: {result['error']}")
-        return {"success": False, "error": result["error"]}
+        print(f"❌ Bitcoin transfer failed: {result.get('error', '')}")
+        return {"success": False, "error": result.get("error", "")}
 
 
 def execute_wise_transfer(payment):

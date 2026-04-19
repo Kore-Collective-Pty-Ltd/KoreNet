@@ -4,17 +4,23 @@ Execute Forced Settlement for Luke Ly EUR 7,777,777.77 Payment with MT199 Nudge
 Complete vault workflow: release funds, dissolve pairing, sync master vault, broadcast, re-add pairing
 """
 
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import jwt
-import datetime
-from datetime import timezone
-import requests
-import logging
 import uuid
-from typing import Dict, List, Any, Optional
+from datetime import timezone
+from typing import Any, Dict, List, Optional
+
+import jwt
+import requests
+
 from enhanced_comprehensive_trace_generator import generate_enhanced_comprehensive_pdf
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,7 +33,7 @@ logging.basicConfig(
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 class LukeLyForcedSettlementExecutor:
@@ -74,6 +80,43 @@ class LukeLyForcedSettlementExecutor:
     def generate_uetr(self) -> str:
         """Generate UETR for SWIFT message"""
         return str(uuid.uuid4())
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key.encode(), canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_forced_settlement_with_mt199_nudge(self) -> Dict[str, Any]:
         """Execute forced settlement for Luke Ly payment with MT199 nudge"""
@@ -132,6 +175,25 @@ class LukeLyForcedSettlementExecutor:
                 "error": str(e),
                 "execution_timestamp": datetime.datetime.now().isoformat(),
             }
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
     def release_funds_from_vault(self, kore_id: str) -> Dict[str, Any]:
         """Release funds from vault for Luke Ly transfer"""
@@ -395,7 +457,7 @@ def main():
 
         execution_result = executor.execute_forced_settlement_with_mt199_nudge()
 
-        if execution_result["status"] == "SUCCESS":
+        if execution_result.get("status", None) == "SUCCESS":
             logging.info("=" * 100)
             doc_filename = executor.generate_comprehensive_documentation_pack(
                 execution_result

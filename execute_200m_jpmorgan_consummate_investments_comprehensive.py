@@ -20,34 +20,36 @@ Features:
 - Final settlement reconciliation and balance verification
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
-import subprocess
-import uuid
 import datetime
+import hashlib
+import hmac
+import json
+import logging
+import os
+import subprocess
+import sys
+import time
+import uuid
 from datetime import timezone
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import logging
 
 logging.basicConfig(
     level=logging.INFO,
@@ -226,7 +228,8 @@ class JPMorganComprehensivePaymentProcessor:
                 "currency": PAYMENT_CURRENCY,
                 "settlement_type": "T+0_FLASH",
                 "timestamp": timestamp,
-            }
+            },
+            default=str,
         )
 
         lick_signature = self.generate_lick_signature(payload, timestamp)
@@ -366,6 +369,60 @@ class JPMorganComprehensivePaymentProcessor:
             "reconciliation": reconciliation,
         }
 
+    def main(self):
+
+        return self.execute()
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute_vault_release_workflow(self) -> Dict[str, Any]:
         """Execute complete vault release workflow"""
         logger.info("Executing vault release workflow...")
@@ -390,6 +447,25 @@ class JPMorganComprehensivePaymentProcessor:
         logger.info("  Step 6: Settlement confirmation")
         logger.info("    ✓ Settlement confirmed")
 
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
         return {
             "release_completed": True,
             "release_code": f"REL-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
@@ -404,7 +480,9 @@ class JPMorganComprehensivePaymentProcessor:
         lick_approval_code = f"LICK-APPR-{uuid.uuid4().hex[:12].upper()}"
 
         logger.info("  ✓ Settlement posted to core banking system")
-        settlement_ref = f"SETTLE-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        settlement_ref = (
+            f"SETTLE-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
 
         return {
             "settlement_posted": True,
@@ -418,10 +496,14 @@ class JPMorganComprehensivePaymentProcessor:
         logger.info("Performing dual GL and customer-facing posting...")
 
         logger.info("  ✓ General Ledger posting completed")
-        gl_entry_id = f"GL-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        gl_entry_id = (
+            f"GL-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
 
         logger.info("  ✓ Customer-facing posting completed")
-        customer_ref = f"CUST-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        customer_ref = (
+            f"CUST-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
 
         timestamp = str(int(time.time()))
         posting_data = f"{gl_entry_id}:{customer_ref}:{timestamp}"

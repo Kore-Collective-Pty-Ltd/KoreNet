@@ -16,7 +16,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 {
     public class KorePulseServiceAdapter : IKorePulseService
     {
-    private const int PARALLEL_CONCURRENCY = 40;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly ILogger<KorePulseServiceAdapter> _logger;
         private readonly IAuditTrail _auditTrail;

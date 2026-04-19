@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import jwt
-import time
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import subprocess
+import time
 from datetime import datetime, timezone
+
+import jwt
+import requests
 
 
 def generate_superadmin_jwt_token():
@@ -16,7 +17,7 @@ def generate_superadmin_jwt_token():
 
     jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
 
     payload = {
         "iss": "korenet.cloud",

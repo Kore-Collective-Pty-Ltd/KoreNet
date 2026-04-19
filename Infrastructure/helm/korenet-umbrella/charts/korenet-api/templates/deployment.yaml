@@ -2,15 +2,15 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korenet-api.fullname" . }}
-  labels:
-    {{- include "korenet-api.labels" . | nindent 4 }}
+  labels: {{ include "korenet-api.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "korenet-api.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korenet-api.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
@@ -22,8 +22,7 @@ spec:
         prometheus.io/port: "{{ .Values.metrics.port }}"
         prometheus.io/path: {{ .Values.metrics.path | quote }}
         {{- end }}
-      labels:
-        {{- include "korenet-api.selectorLabels" . | nindent 8 }}
+      labels: {{ include "korenet-api.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -83,6 +82,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -150,6 +159,8 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: FABRIC_DATA_API_ENDPOINT
+              value: "http://localhost:8080/api/v1"
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:

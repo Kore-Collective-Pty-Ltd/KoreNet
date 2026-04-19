@@ -138,7 +138,7 @@ class HamiltonReserve30BPayment:
 
     def get_auth_headers(self):
         """Get production authentication headers"""
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not token:
             logger.warning("Missing KORENET_PROD_TOKEN, using auto-approval mode")
             return {
@@ -757,8 +757,8 @@ Spartan Global
         )
         story.append(Spacer(1, 15))
 
-        vault_cert_text = f"""The source vault for this transaction is the Hamilton Reserve Spartan Sovereign Perpetual Vault
-        (ID: {self.payment_data['source_vault']}), owned by Spartan Global with Craig Ard as custodian. This vault was
+        vault_cert_text = f"""The source vault for this transaction is the Hamilton Reserve Sovereign Perpetual Vault
+        (ID: {self.payment_data['source_vault']}), owned by Kore Collective Pty Ltd with Bryan Wayne Maiden as custodian. This vault was
         established with comprehensive blockchain integration, Universal Ledger Layer (ULL) broadcasting, and escrow smart
         contract capabilities. The vault is registered with Hamilton Reserve Bank (SWIFT: HAMRUS33) and maintains full
         compliance with international banking regulations."""
@@ -768,8 +768,8 @@ Spartan Global
 
         vault_info = [
             ["Vault ID", self.payment_data["source_vault"]],
-            ["Owner", "Spartan Global"],
-            ["Custodian", "Craig Ard"],
+            ["Owner", "Kore Collective Pty Ltd"],
+            ["Custodian", "Bryan Wayne Maiden"],
             ["Bank", "Hamilton Reserve"],
             ["SWIFT Code", "HAMRUS33"],
             ["Account Number", "HAM20251119155606"],

@@ -867,7 +867,7 @@ class KIPReportPackGenerator:
         
         story.append(Paragraph(
             '<b>Verification URL:</b><br/>'
-            f'https://verify.korecollective.com/transaction/{self.transfer_id}<br/><br/>'
+            f'https://verify.korecollective.korenet.cloud/transaction/{self.transfer_id}<br/><br/>'
             '<b>Verification Code:</b><br/>'
             f'{self.kore_id}<br/><br/>'
             'Scan the QR code or visit the verification URL to independently verify this transaction on the '

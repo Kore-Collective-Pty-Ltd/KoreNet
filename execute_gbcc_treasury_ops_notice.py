@@ -12,19 +12,20 @@ Version: 1.0.0
 Author: KoreNet Operations
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import base64
-import requests
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, field, asdict
-from pathlib import Path
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # =============================================================================
 # CONFIGURATION
@@ -33,7 +34,9 @@ from enum import Enum
 GBCC_CONTROLLER = "GBCC"
 GBCC_OPS_MAILBOX = "ops@korenet.cloud"
 GBCC_AUTHORITY = "Global Banking Command Centre"
-NOTICE_SUBJECT = "NOTICE: Treasury Operations Control, ACK Requirements & Authorized Domains – GBCC"
+NOTICE_SUBJECT = (
+    "NOTICE: Treasury Operations Control, ACK Requirements & Authorized Domains – GBCC"
+)
 TEMPLATE_VERSION_PRIMARY = "PRIMARY"
 TEMPLATE_VERSION_SHORT = "SHORT"
 IDEMPOTENCY_WINDOW_DAYS = 30
@@ -43,12 +46,13 @@ GLOBAL_DEFAULT_WHITELISTED_DOMAINS = [
     "korenet.cloud",
     "korenet.vip",
     "korechain.cloud",
-    "sentinel.korenet.cloud"
+    "sentinel.korenet.cloud",
 ]
 
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
+
 
 class DeliveryStatus(Enum):
     SENT = "SENT"
@@ -117,6 +121,7 @@ class ExecutionSummary:
 # BANK DIRECTORY
 # =============================================================================
 
+
 def load_bank_directory() -> List[BankContact]:
     """
     Load bank registry from KoreNet Config/Directory.
@@ -126,7 +131,7 @@ def load_bank_directory() -> List[BankContact]:
     c) Fallback: ./config/banks.json
     """
     banks = []
-    
+
     # Primary source: Built-in bank directory (mirrors TreasuryOpsContactService)
     known_institutions = {
         "SOUTH AFRICAN RESERVE BANK": BankContact(
@@ -138,7 +143,7 @@ def load_bank_directory() -> List[BankContact]:
             treasury_ops_emails=["treasury@resbank.co.za"],
             escalation_emails=["settlement@resbank.co.za", "info@resbank.co.za"],
             whitelisted_domains=["resbank.co.za"],
-            institution_type="Central Bank"
+            institution_type="Central Bank",
         ),
         "ABSA BANK": BankContact(
             bank_name="ABSA Bank",
@@ -148,7 +153,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="ZA",
             treasury_ops_emails=["treasury.operations@absa.co.za"],
             escalation_emails=["settlements@absa.co.za", "customercare@absa.co.za"],
-            whitelisted_domains=["absa.co.za", "absa.africa"]
+            whitelisted_domains=["absa.co.za", "absa.africa"],
         ),
         "FIRST NATIONAL BANK": BankContact(
             bank_name="First National Bank",
@@ -158,7 +163,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="ZA",
             treasury_ops_emails=["treasury@fnb.co.za"],
             escalation_emails=["settlements@fnb.co.za", "info@fnb.co.za"],
-            whitelisted_domains=["fnb.co.za", "firstrand.co.za"]
+            whitelisted_domains=["fnb.co.za", "firstrand.co.za"],
         ),
         "STANDARD BANK": BankContact(
             bank_name="Standard Bank",
@@ -167,8 +172,11 @@ def load_bank_directory() -> List[BankContact]:
             country="South Africa",
             country_code="ZA",
             treasury_ops_emails=["treasury.ops@standardbank.co.za"],
-            escalation_emails=["settlements@standardbank.co.za", "customercare@standardbank.co.za"],
-            whitelisted_domains=["standardbank.co.za", "standardbank.com"]
+            escalation_emails=[
+                "settlements@standardbank.co.za",
+                "customercare@standardbank.co.za",
+            ],
+            whitelisted_domains=["standardbank.co.za", "standardbank.com"],
         ),
         "NEDBANK": BankContact(
             bank_name="Nedbank",
@@ -177,8 +185,11 @@ def load_bank_directory() -> List[BankContact]:
             country="South Africa",
             country_code="ZA",
             treasury_ops_emails=["treasury@nedbank.co.za"],
-            escalation_emails=["settlements@nedbank.co.za", "contactcentre@nedbank.co.za"],
-            whitelisted_domains=["nedbank.co.za"]
+            escalation_emails=[
+                "settlements@nedbank.co.za",
+                "contactcentre@nedbank.co.za",
+            ],
+            whitelisted_domains=["nedbank.co.za"],
         ),
         "INVESTEC BANK": BankContact(
             bank_name="Investec Bank",
@@ -188,7 +199,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="ZA",
             treasury_ops_emails=["treasury@investec.co.za"],
             escalation_emails=["settlements@investec.co.za", "info@investec.co.za"],
-            whitelisted_domains=["investec.co.za", "investec.com"]
+            whitelisted_domains=["investec.co.za", "investec.com"],
         ),
         "CAPITEC BANK": BankContact(
             bank_name="Capitec Bank",
@@ -197,8 +208,11 @@ def load_bank_directory() -> List[BankContact]:
             country="South Africa",
             country_code="ZA",
             treasury_ops_emails=["treasury@capitecbank.co.za"],
-            escalation_emails=["settlements@capitecbank.co.za", "info@capitecbank.co.za"],
-            whitelisted_domains=["capitecbank.co.za"]
+            escalation_emails=[
+                "settlements@capitecbank.co.za",
+                "info@capitecbank.co.za",
+            ],
+            whitelisted_domains=["capitecbank.co.za"],
         ),
         "JPMORGAN CHASE": BankContact(
             bank_name="JPMorgan Chase",
@@ -207,8 +221,11 @@ def load_bank_directory() -> List[BankContact]:
             country="United States",
             country_code="US",
             treasury_ops_emails=["treasury.services@jpmorgan.com"],
-            escalation_emails=["settlements@jpmorgan.com", "correspondent.banking@jpmorgan.com"],
-            whitelisted_domains=["jpmorgan.com", "chase.com", "jpmorganchase.com"]
+            escalation_emails=[
+                "settlements@jpmorgan.com",
+                "correspondent.banking@jpmorgan.com",
+            ],
+            whitelisted_domains=["jpmorgan.com", "chase.com", "jpmorganchase.com"],
         ),
         "BANK OF AMERICA": BankContact(
             bank_name="Bank of America",
@@ -217,8 +234,11 @@ def load_bank_directory() -> List[BankContact]:
             country="United States",
             country_code="US",
             treasury_ops_emails=["treasury@bankofamerica.com"],
-            escalation_emails=["settlements@bankofamerica.com", "info@bankofamerica.com"],
-            whitelisted_domains=["bankofamerica.com", "bofa.com"]
+            escalation_emails=[
+                "settlements@bankofamerica.com",
+                "info@bankofamerica.com",
+            ],
+            whitelisted_domains=["bankofamerica.com", "bofa.com"],
         ),
         "CITIBANK": BankContact(
             bank_name="Citibank",
@@ -228,7 +248,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="US",
             treasury_ops_emails=["treasury.operations@citi.com"],
             escalation_emails=["settlements@citi.com", "info@citi.com"],
-            whitelisted_domains=["citi.com", "citibank.com", "citigroup.com"]
+            whitelisted_domains=["citi.com", "citibank.com", "citigroup.com"],
         ),
         "WELLS FARGO": BankContact(
             bank_name="Wells Fargo",
@@ -238,7 +258,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="US",
             treasury_ops_emails=["treasury@wellsfargo.com"],
             escalation_emails=["settlements@wellsfargo.com"],
-            whitelisted_domains=["wellsfargo.com"]
+            whitelisted_domains=["wellsfargo.com"],
         ),
         "HSBC": BankContact(
             bank_name="HSBC",
@@ -248,7 +268,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="GB",
             treasury_ops_emails=["treasury@hsbc.com"],
             escalation_emails=["settlements@hsbc.com", "info@hsbc.com"],
-            whitelisted_domains=["hsbc.com", "hsbc.co.uk", "hsbcnet.com"]
+            whitelisted_domains=["hsbc.com", "hsbc.co.uk", "hsbcnet.com"],
         ),
         "HSBC HONG KONG": BankContact(
             bank_name="HSBC Hong Kong",
@@ -258,7 +278,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="HK",
             treasury_ops_emails=["corporatebanking@hsbc.com.hk"],
             escalation_emails=["treasury@hsbc.com.hk"],
-            whitelisted_domains=["hsbc.com.hk"]
+            whitelisted_domains=["hsbc.com.hk"],
         ),
         "BARCLAYS": BankContact(
             bank_name="Barclays",
@@ -268,7 +288,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="GB",
             treasury_ops_emails=["treasury@barclays.com"],
             escalation_emails=["settlements@barclays.com", "info@barclays.com"],
-            whitelisted_domains=["barclays.com", "barclays.co.uk"]
+            whitelisted_domains=["barclays.com", "barclays.co.uk"],
         ),
         "DEUTSCHE BANK": BankContact(
             bank_name="Deutsche Bank",
@@ -278,7 +298,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="DE",
             treasury_ops_emails=["treasury@db.com"],
             escalation_emails=["settlements@db.com"],
-            whitelisted_domains=["db.com", "deutsche-bank.de"]
+            whitelisted_domains=["db.com", "deutsche-bank.de"],
         ),
         "UBS": BankContact(
             bank_name="UBS",
@@ -288,7 +308,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="CH",
             treasury_ops_emails=["treasury@ubs.com"],
             escalation_emails=["settlements@ubs.com"],
-            whitelisted_domains=["ubs.com"]
+            whitelisted_domains=["ubs.com"],
         ),
         "EMIRATES NBD": BankContact(
             bank_name="Emirates NBD",
@@ -298,7 +318,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="AE",
             treasury_ops_emails=["treasury@emiratesnbd.com"],
             escalation_emails=["settlements@emiratesnbd.com", "info@emiratesnbd.com"],
-            whitelisted_domains=["emiratesnbd.com"]
+            whitelisted_domains=["emiratesnbd.com"],
         ),
         "STANBIC BANK UGANDA": BankContact(
             bank_name="Stanbic Bank Uganda",
@@ -308,7 +328,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="UG",
             treasury_ops_emails=["treasury@stanbic.co.ug"],
             escalation_emails=["settlements@stanbic.co.ug", "info@stanbic.co.ug"],
-            whitelisted_domains=["stanbic.co.ug"]
+            whitelisted_domains=["stanbic.co.ug"],
         ),
         "EQUITY BANK UGANDA": BankContact(
             bank_name="Equity Bank Uganda",
@@ -318,7 +338,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="UG",
             treasury_ops_emails=["treasury@equitybank.co.ug"],
             escalation_emails=["settlements@equitybank.co.ug", "info@equitybank.co.ug"],
-            whitelisted_domains=["equitybank.co.ug"]
+            whitelisted_domains=["equitybank.co.ug"],
         ),
         "BANK OF CHINA": BankContact(
             bank_name="Bank of China",
@@ -328,7 +348,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="CN",
             treasury_ops_emails=["treasury@boc.cn"],
             escalation_emails=["settlements@boc.cn", "info@boc.cn"],
-            whitelisted_domains=["boc.cn", "bankofchina.com"]
+            whitelisted_domains=["boc.cn", "bankofchina.com"],
         ),
         "WISE": BankContact(
             bank_name="Wise",
@@ -338,7 +358,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="BE",
             treasury_ops_emails=["treasury@wise.com"],
             escalation_emails=["business@wise.com"],
-            whitelisted_domains=["wise.com", "transferwise.com"]
+            whitelisted_domains=["wise.com", "transferwise.com"],
         ),
         "GOLDMAN SACHS": BankContact(
             bank_name="Goldman Sachs",
@@ -348,7 +368,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="US",
             treasury_ops_emails=["treasury@goldmansachs.com"],
             escalation_emails=["settlements@goldmansachs.com"],
-            whitelisted_domains=["goldmansachs.com", "gs.com"]
+            whitelisted_domains=["goldmansachs.com", "gs.com"],
         ),
         "MORGAN STANLEY": BankContact(
             bank_name="Morgan Stanley",
@@ -358,7 +378,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="US",
             treasury_ops_emails=["treasury@morganstanley.com"],
             escalation_emails=["settlements@morganstanley.com"],
-            whitelisted_domains=["morganstanley.com"]
+            whitelisted_domains=["morganstanley.com"],
         ),
         "TRUIST BANK": BankContact(
             bank_name="Truist Bank",
@@ -368,7 +388,7 @@ def load_bank_directory() -> List[BankContact]:
             country_code="US",
             treasury_ops_emails=["treasury@truist.com"],
             escalation_emails=["settlements@truist.com"],
-            whitelisted_domains=["truist.com"]
+            whitelisted_domains=["truist.com"],
         ),
         "TD BANK": BankContact(
             bank_name="TD Bank",
@@ -378,18 +398,18 @@ def load_bank_directory() -> List[BankContact]:
             country_code="CA",
             treasury_ops_emails=["treasury@td.com"],
             escalation_emails=["settlements@td.com"],
-            whitelisted_domains=["td.com", "tdbank.com"]
+            whitelisted_domains=["td.com", "tdbank.com"],
         ),
     }
-    
+
     banks = list(known_institutions.values())
-    
+
     # Try to load additional banks from config file
     config_paths = [
         Path("/home/ubuntu/repos/KoreNet/config/banks.json"),
         Path("./config/banks.json"),
     ]
-    
+
     for config_path in config_paths:
         if config_path.exists():
             try:
@@ -405,7 +425,9 @@ def load_bank_directory() -> List[BankContact]:
                             treasury_ops_emails=bank_data.get("treasuryOpsEmails", []),
                             escalation_emails=bank_data.get("escalationEmails", []),
                             whitelisted_domains=bank_data.get("whitelistedDomains", []),
-                            institution_type=bank_data.get("institutionType", "Commercial Bank")
+                            institution_type=bank_data.get(
+                                "institutionType", "Commercial Bank"
+                            ),
                         )
                         # Only add if not already in list
                         if not any(b.bank_code == bank.bank_code for b in banks):
@@ -413,7 +435,7 @@ def load_bank_directory() -> List[BankContact]:
                 print(f"[INFO] Loaded additional banks from {config_path}")
             except Exception as e:
                 print(f"[WARN] Failed to load banks from {config_path}: {e}")
-    
+
     return banks
 
 
@@ -421,11 +443,16 @@ def load_bank_directory() -> List[BankContact]:
 # NOTICE TEMPLATES
 # =============================================================================
 
+
 def generate_primary_notice_html(bank: BankContact) -> str:
     """Generate the primary formal notice (full) in HTML format."""
-    domains_list = bank.whitelisted_domains if bank.whitelisted_domains else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    domains_list = (
+        bank.whitelisted_domains
+        if bank.whitelisted_domains
+        else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    )
     domains_html = "\n".join([f"        <li>{domain}</li>" for domain in domains_list])
-    
+
     return f"""<!DOCTYPE html>
 <html>
 <head>
@@ -556,9 +583,13 @@ def generate_primary_notice_html(bank: BankContact) -> str:
 
 def generate_primary_notice_plaintext(bank: BankContact) -> str:
     """Generate the primary formal notice (full) in plaintext format."""
-    domains_list = bank.whitelisted_domains if bank.whitelisted_domains else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    domains_list = (
+        bank.whitelisted_domains
+        if bank.whitelisted_domains
+        else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    )
     domains_text = "\n".join([f"    - {domain}" for domain in domains_list])
-    
+
     return f"""================================================================================
 GBCC - Global Banking Command Centre
 Treasury Operations Control Notice
@@ -664,9 +695,13 @@ KoreNet Settlement Infrastructure | Sovereign Operations
 
 def generate_short_notice_html(bank: BankContact) -> str:
     """Generate the short ops-only notice in HTML format."""
-    domains_list = bank.whitelisted_domains if bank.whitelisted_domains else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    domains_list = (
+        bank.whitelisted_domains
+        if bank.whitelisted_domains
+        else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    )
     domains_html = ", ".join(domains_list)
-    
+
     return f"""<!DOCTYPE html>
 <html>
 <head>
@@ -705,9 +740,13 @@ def generate_short_notice_html(bank: BankContact) -> str:
 
 def generate_short_notice_plaintext(bank: BankContact) -> str:
     """Generate the short ops-only notice in plaintext format."""
-    domains_list = bank.whitelisted_domains if bank.whitelisted_domains else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    domains_list = (
+        bank.whitelisted_domains
+        if bank.whitelisted_domains
+        else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+    )
     domains_text = ", ".join(domains_list)
-    
+
     return f"""GBCC Treasury Ops Notice
 ------------------------
 To: {bank.bank_name} Treasury Operations
@@ -728,6 +767,7 @@ GBCC Operations – Global Banking Command Centre – {GBCC_OPS_MAILBOX}
 # LICK SIGNING
 # =============================================================================
 
+
 def get_lick_hmac_key() -> Tuple[str, str]:
     """
     Get LICK HMAC key from available sources.
@@ -737,12 +777,12 @@ def get_lick_hmac_key() -> Tuple[str, str]:
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if lick_key:
         return lick_key, "DEVIN_SECRET_LICK_KEY"
-    
+
     # Try JWT_SECRET as fallback (commonly used in KoreNet scripts)
-    jwt_secret = os.environ.get("JWT_SECRET")
+    jwt_secret = os.environ.get("JWT_SECRET", "")
     if jwt_secret:
         return jwt_secret, "JWT_SECRET_FALLBACK"
-    
+
     # Default key for development/testing (from existing scripts)
     return "GENERAL_BENJII_LICK_AUTH_2025", "GENERAL_BENJII_LICK_AUTH_2025"
 
@@ -753,16 +793,14 @@ def generate_lick_signature(payload: str, timestamp: int) -> Tuple[str, str, str
     Returns tuple of (signature, key_id, signed_at_utc)
     """
     lick_key, key_id = get_lick_hmac_key()
-    
+
     canonical = f"{payload}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(),
-        canonical.encode(),
-        hashlib.sha256
+        lick_key.encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
-    
+
     signed_at = datetime.now(timezone.utc).isoformat() + "Z"
-    
+
     return signature, key_id, signed_at
 
 
@@ -773,20 +811,21 @@ def sign_audit_record(audit_record: NoticeAuditRecord) -> NoticeAuditRecord:
     """
     recipients_str = ",".join(audit_record.recipients_to + audit_record.recipients_cc)
     sign_payload = f"Notice {audit_record.notice_id} issued to {audit_record.bank_name} recipients {recipients_str} at {audit_record.timestamp_utc} with contentHash {audit_record.content_hash}"
-    
+
     timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
     signature, key_id, signed_at = generate_lick_signature(sign_payload, timestamp)
-    
+
     audit_record.lick_signature = signature
     audit_record.lick_key_id = key_id
     audit_record.lick_signed_at_utc = signed_at
-    
+
     return audit_record
 
 
 # =============================================================================
 # EMAIL DELIVERY
 # =============================================================================
+
 
 def compute_content_hash(content: str) -> str:
     """Compute SHA-256 hash of the canonical plaintext content."""
@@ -798,7 +837,7 @@ def send_via_microsoft_graph(
     cc_emails: List[str],
     subject: str,
     html_body: str,
-    plaintext_body: str
+    plaintext_body: str,
 ) -> Tuple[bool, str, Optional[str]]:
     """
     Send email via Microsoft Graph API.
@@ -808,75 +847,77 @@ def send_via_microsoft_graph(
     azure_creds = os.environ.get("Azure_Service_Principal")
     if not azure_creds:
         return False, "Microsoft Graph credentials not configured", "microsoft_graph"
-    
+
     try:
         # Parse Azure credentials
         creds = json.loads(azure_creds)
         tenant_id = creds.get("tenantId") or os.getenv("AZURE_TENANT_ID")
         client_id = creds.get("clientId") or os.getenv("AZURE_CLIENT_ID")
         client_secret = creds.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
-        
+
         if not all([tenant_id, client_id, client_secret]):
             return False, "Incomplete Azure credentials", "microsoft_graph"
-        
+
         # Get access token
         token_url = f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token"
         token_data = {
             "grant_type": "client_credentials",
             "client_id": client_id,
             "client_secret": client_secret,
-            "scope": "https://graph.microsoft.com/.default"
+            "scope": "https://graph.microsoft.com/.default",
         }
-        
+
         token_response = requests.post(token_url, data=token_data, timeout=30)
         if token_response.status_code != 200:
-            return False, f"Failed to get access token: {token_response.text}", "microsoft_graph"
-        
+            return (
+                False,
+                f"Failed to get access token: {token_response.text}",
+                "microsoft_graph",
+            )
+
         access_token = token_response.json().get("access_token")
-        
+
         # Prepare email message
         message = {
             "message": {
                 "subject": subject,
-                "body": {
-                    "contentType": "HTML",
-                    "content": html_body
-                },
-                "toRecipients": [{"emailAddress": {"address": email}} for email in to_emails],
-                "ccRecipients": [{"emailAddress": {"address": email}} for email in cc_emails] if cc_emails else [],
-                "from": {
-                    "emailAddress": {
-                        "address": GBCC_OPS_MAILBOX
-                    }
-                }
+                "body": {"contentType": "HTML", "content": html_body},
+                "toRecipients": [
+                    {"emailAddress": {"address": email}} for email in to_emails
+                ],
+                "ccRecipients": (
+                    [{"emailAddress": {"address": email}} for email in cc_emails]
+                    if cc_emails
+                    else []
+                ),
+                "from": {"emailAddress": {"address": GBCC_OPS_MAILBOX}},
             },
-            "saveToSentItems": True
+            "saveToSentItems": True,
         }
-        
+
         # Send email
         send_url = f"https://graph.microsoft.com/v1.0/users/{GBCC_OPS_MAILBOX}/sendMail"
         headers = {
             "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
-        
-        send_response = requests.post(send_url, json=message, headers=headers, timeout=30)
-        
+
+        send_response = requests.post(
+            send_url, json=message, headers=headers, timeout=30
+        )
+
         if send_response.status_code in [200, 202]:
             message_id = f"GRAPH-{uuid.uuid4()}"
             return True, message_id, "microsoft_graph"
         else:
             return False, f"Send failed: {send_response.text}", "microsoft_graph"
-            
+
     except Exception as e:
         return False, f"Microsoft Graph error: {str(e)}", "microsoft_graph"
 
 
-
-
 def send_notice_email(
-    bank: BankContact,
-    template_version: str = TEMPLATE_VERSION_PRIMARY
+    bank: BankContact, template_version: str = TEMPLATE_VERSION_PRIMARY
 ) -> Tuple[bool, str, str, str]:
     """
     Send notice email via Microsoft Graph API.
@@ -884,7 +925,7 @@ def send_notice_email(
     """
     to_emails = bank.treasury_ops_emails
     cc_emails = bank.escalation_emails if bank.escalation_emails else []
-    
+
     # Generate content based on template version
     if template_version == TEMPLATE_VERSION_PRIMARY:
         html_body = generate_primary_notice_html(bank)
@@ -892,9 +933,9 @@ def send_notice_email(
     else:
         html_body = generate_short_notice_html(bank)
         plaintext_body = generate_short_notice_plaintext(bank)
-    
+
     content_hash = compute_content_hash(plaintext_body)
-    
+
     # Send via Microsoft Graph API
     success, result, provider = send_via_microsoft_graph(
         to_emails, cc_emails, NOTICE_SUBJECT, html_body, plaintext_body
@@ -909,16 +950,20 @@ def send_notice_email(
 # AUDIT LOGGING
 # =============================================================================
 
+
 class AuditLogger:
     """Immutable audit logger for GBCC notice delivery."""
-    
+
     def __init__(self, audit_dir: str = "/home/ubuntu/repos/KoreNet/gbcc_audit"):
         self.audit_dir = Path(audit_dir)
         self.audit_dir.mkdir(parents=True, exist_ok=True)
-        self.audit_file = self.audit_dir / f"gbcc_notice_audit_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+        self.audit_file = (
+            self.audit_dir
+            / f"gbcc_notice_audit_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+        )
         self.sent_notices_file = self.audit_dir / "sent_notices_registry.json"
         self.records: List[Dict] = []
-    
+
     def load_sent_notices(self) -> Dict[str, Dict]:
         """Load registry of previously sent notices for idempotency check."""
         if self.sent_notices_file.exists():
@@ -928,12 +973,12 @@ class AuditLogger:
             except Exception:
                 return {}
         return {}
-    
+
     def save_sent_notices(self, registry: Dict[str, Dict]):
         """Save registry of sent notices."""
         with open(self.sent_notices_file, "w") as f:
-            json.dump(registry, f, indent=2)
-    
+            json.dump(registry, f, indent=2, default=str)
+
     def check_already_sent(self, bank_code: str, recipients: List[str]) -> bool:
         """
         Check if notice was already sent to same recipients in last 30 days.
@@ -941,13 +986,17 @@ class AuditLogger:
         """
         registry = self.load_sent_notices()
         key = f"{bank_code}:{','.join(sorted(recipients))}"
-        
+
         if key in registry:
-            last_sent = datetime.fromisoformat(registry[key]["timestamp"].replace("Z", ""))
-            if datetime.now(timezone.utc) - last_sent < timedelta(days=IDEMPOTENCY_WINDOW_DAYS):
+            last_sent = datetime.fromisoformat(
+                registry[key]["timestamp"].replace("Z", "")
+            )
+            if datetime.now(timezone.utc) - last_sent < timedelta(
+                days=IDEMPOTENCY_WINDOW_DAYS
+            ):
                 return True
         return False
-    
+
     def record_sent(self, bank_code: str, recipients: List[str], notice_id: str):
         """Record that notice was sent for idempotency tracking."""
         registry = self.load_sent_notices()
@@ -955,28 +1004,33 @@ class AuditLogger:
         registry[key] = {
             "notice_id": notice_id,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "recipients": recipients
+            "recipients": recipients,
         }
         self.save_sent_notices(registry)
-    
+
     def log_audit_record(self, record: NoticeAuditRecord):
         """Log an immutable audit record."""
         # Sign the record with LICK
         signed_record = sign_audit_record(record)
-        
+
         # Add to in-memory records
         self.records.append(asdict(signed_record))
-        
+
         # Append to audit file (immutable append-only)
         with open(self.audit_file, "w") as f:
-            json.dump({
-                "audit_type": "GBCC_TREASURY_OPS_NOTICE",
-                "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
-                "records": self.records
-            }, f, indent=2)
-        
+            json.dump(
+                {
+                    "audit_type": "GBCC_TREASURY_OPS_NOTICE",
+                    "generated_at": datetime.now(timezone.utc, default=str).isoformat()
+                    + "Z",
+                    "records": self.records,
+                },
+                f,
+                indent=2,
+            )
+
         print(f"[AUDIT] Logged notice {record.notice_id} for {record.bank_name}")
-    
+
     def get_audit_file_path(self) -> str:
         """Get the path to the audit file."""
         return str(self.audit_file)
@@ -986,30 +1040,34 @@ class AuditLogger:
 # OUTBOX QUEUE
 # =============================================================================
 
+
 class OutboxQueue:
     """Queue for notices pending contact information."""
-    
+
     def __init__(self, queue_dir: str = "/home/ubuntu/repos/KoreNet/gbcc_outbox"):
         self.queue_dir = Path(queue_dir)
         self.queue_dir.mkdir(parents=True, exist_ok=True)
         self.queue_file = self.queue_dir / "pending_contacts_queue.json"
-    
+
     def add_to_queue(self, bank: BankContact, notice_id: str):
         """Add a notice to the outbox queue with PENDING_CONTACTS status."""
         queue = self.load_queue()
-        queue.append({
-            "notice_id": notice_id,
-            "bank_name": bank.bank_name,
-            "bank_code": bank.bank_code,
-            "swift_code": bank.swift_code,
-            "country": bank.country,
-            "status": "PENDING_CONTACTS",
-            "queued_at": datetime.now(timezone.utc).isoformat() + "Z",
-            "whitelisted_domains": bank.whitelisted_domains or GLOBAL_DEFAULT_WHITELISTED_DOMAINS
-        })
+        queue.append(
+            {
+                "notice_id": notice_id,
+                "bank_name": bank.bank_name,
+                "bank_code": bank.bank_code,
+                "swift_code": bank.swift_code,
+                "country": bank.country,
+                "status": "PENDING_CONTACTS",
+                "queued_at": datetime.now(timezone.utc).isoformat() + "Z",
+                "whitelisted_domains": bank.whitelisted_domains
+                or GLOBAL_DEFAULT_WHITELISTED_DOMAINS,
+            }
+        )
         self.save_queue(queue)
         print(f"[QUEUE] Added {bank.bank_name} to outbox queue (PENDING_CONTACTS)")
-    
+
     def load_queue(self) -> List[Dict]:
         """Load the outbox queue."""
         if self.queue_file.exists():
@@ -1019,16 +1077,17 @@ class OutboxQueue:
             except Exception:
                 return []
         return []
-    
+
     def save_queue(self, queue: List[Dict]):
         """Save the outbox queue."""
         with open(self.queue_file, "w") as f:
-            json.dump(queue, f, indent=2)
+            json.dump(queue, f, indent=2, default=str)
 
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def check_dkim_spf_status():
     """Log current DKIM/SPF alignment status for ops@korenet.cloud."""
@@ -1047,7 +1106,7 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
     Main execution function for GBCC Treasury Operations Notice.
     """
     execution_id = f"GBCC-EXEC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     print("\n" + "=" * 80)
     print("GBCC TREASURY OPERATIONS CONTROL NOTICE EXECUTION")
     print("=" * 80)
@@ -1056,71 +1115,79 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
     print(f"Ops Mailbox: {GBCC_OPS_MAILBOX}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80 + "\n")
-    
+
     # Initialize components
     audit_logger = AuditLogger()
     outbox_queue = OutboxQueue()
     summary = ExecutionSummary(
         execution_timestamp=datetime.now(timezone.utc).isoformat() + "Z",
-        execution_id=execution_id
+        execution_id=execution_id,
     )
-    
+
     # Check DKIM/SPF status
     check_dkim_spf_status()
-    
+
     # Load bank directory
     print("[STEP 1] Loading bank directory...")
     banks = load_bank_directory()
     print(f"[INFO] Loaded {len(banks)} banks from directory\n")
-    
+
     # Process each bank
     print("[STEP 2] Processing banks and sending notices...")
     print("-" * 80)
-    
+
     for bank in banks:
         summary.total_banks_processed += 1
         notice_id = f"GBCC-NOTICE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{bank.bank_code}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         print(f"\n[BANK] {bank.bank_name} ({bank.bank_code})")
         print(f"       SWIFT: {bank.swift_code} | Country: {bank.country}")
-        
+
         # Record whitelisted domains for summary
-        domains = bank.whitelisted_domains if bank.whitelisted_domains else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
-        summary.bank_domains_embedded.append({
-            "bank_name": bank.bank_name,
-            "bank_code": bank.bank_code,
-            "whitelisted_domains": domains
-        })
-        
+        domains = (
+            bank.whitelisted_domains
+            if bank.whitelisted_domains
+            else GLOBAL_DEFAULT_WHITELISTED_DOMAINS
+        )
+        summary.bank_domains_embedded.append(
+            {
+                "bank_name": bank.bank_name,
+                "bank_code": bank.bank_code,
+                "whitelisted_domains": domains,
+            }
+        )
+
         # Check if bank has treasury ops contacts
         if not bank.treasury_ops_emails:
             print(f"       [WARN] No treasury ops contacts - queuing for later")
             outbox_queue.add_to_queue(bank, notice_id)
             summary.notices_queued += 1
             continue
-        
+
         # Check idempotency (skip if already sent in last 30 days)
         all_recipients = bank.treasury_ops_emails + bank.escalation_emails
         if audit_logger.check_already_sent(bank.bank_code, all_recipients):
-            print(f"       [SKIP] Already sent to same recipients in last {IDEMPOTENCY_WINDOW_DAYS} days")
+            print(
+                f"       [SKIP] Already sent to same recipients in last {IDEMPOTENCY_WINDOW_DAYS} days"
+            )
             summary.notices_skipped += 1
             continue
-        
+
         # Send notice
         print(f"       Treasury Ops: {', '.join(bank.treasury_ops_emails)}")
         if bank.escalation_emails:
             print(f"       Escalation CC: {', '.join(bank.escalation_emails)}")
         print(f"       Whitelisted Domains: {', '.join(domains)}")
-        
+
         success, message_id_or_error, provider, content_hash = send_notice_email(bank)
-        
+
         if success:
             print(f"       [SENT] via {provider} - Message ID: {message_id_or_error}")
             summary.notices_sent += 1
-            
+
             # Record for idempotency
             audit_logger.record_sent(bank.bank_code, all_recipients, notice_id)
-            
+
             # Create audit record
             audit_record = NoticeAuditRecord(
                 notice_id=notice_id,
@@ -1132,21 +1199,23 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
                 mail_provider_used=provider,
                 delivery_response={
                     "message_id": message_id_or_error,
-                    "status": "accepted"
+                    "status": "accepted",
                 },
                 whitelisted_domains_included=domains,
-                content_hash=content_hash
+                content_hash=content_hash,
             )
             audit_logger.log_audit_record(audit_record)
         else:
             print(f"       [FAILED] {message_id_or_error}")
             summary.notices_failed += 1
-            summary.failures.append({
-                "bank_name": bank.bank_name,
-                "bank_code": bank.bank_code,
-                "reason": message_id_or_error
-            })
-            
+            summary.failures.append(
+                {
+                    "bank_name": bank.bank_name,
+                    "bank_code": bank.bank_code,
+                    "reason": message_id_or_error,
+                }
+            )
+
             # Still create audit record for failed attempt
             audit_record = NoticeAuditRecord(
                 notice_id=notice_id,
@@ -1156,15 +1225,12 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
                 template_version=TEMPLATE_VERSION_PRIMARY,
                 timestamp_utc=datetime.now(timezone.utc).isoformat() + "Z",
                 mail_provider_used=provider or "none",
-                delivery_response={
-                    "status": "rejected",
-                    "error": message_id_or_error
-                },
+                delivery_response={"status": "rejected", "error": message_id_or_error},
                 whitelisted_domains_included=domains,
-                content_hash=content_hash
+                content_hash=content_hash,
             )
             audit_logger.log_audit_record(audit_record)
-    
+
     # Print summary
     print("\n" + "=" * 80)
     print("EXECUTION SUMMARY")
@@ -1175,32 +1241,37 @@ def execute_gbcc_treasury_ops_notice() -> ExecutionSummary:
     print(f"Notices Queued (Missing Contacts): {summary.notices_queued}")
     print(f"Notices Failed: {summary.notices_failed}")
     print(f"Notices Skipped (Already Sent): {summary.notices_skipped}")
-    
+
     if summary.failures:
         print("\nFailed Banks:")
         for failure in summary.failures:
             print(f"  - {failure['bank_name']}: {failure['reason']}")
-    
+
     print("\nWhitelisted Domains Embedded per Bank:")
     for bank_domains in summary.bank_domains_embedded:
-        print(f"  - {bank_domains['bank_name']}: {', '.join(bank_domains['whitelisted_domains'])}")
-    
+        print(
+            f"  - {bank_domains['bank_name']}: {', '.join(bank_domains['whitelisted_domains'])}"
+        )
+
     print(f"\nAudit File: {audit_logger.get_audit_file_path()}")
     print("=" * 80)
-    
+
     # Save summary to file
-    summary_file = Path("/home/ubuntu/repos/KoreNet/gbcc_audit") / f"execution_summary_{execution_id}.json"
+    summary_file = (
+        Path("/home/ubuntu/repos/KoreNet/gbcc_audit")
+        / f"execution_summary_{execution_id}.json"
+    )
     with open(summary_file, "w") as f:
-        json.dump(asdict(summary), f, indent=2)
+        json.dump(asdict(summary, default=str), f, indent=2)
     print(f"Summary saved to: {summary_file}")
-    
+
     return summary
 
 
 if __name__ == "__main__":
     try:
         summary = execute_gbcc_treasury_ops_notice()
-        
+
         # Exit with appropriate code
         if summary.notices_failed > 0:
             print("\n[WARN] Some notices failed to send")
@@ -1208,9 +1279,10 @@ if __name__ == "__main__":
         else:
             print("\n[SUCCESS] All notices processed successfully")
             sys.exit(0)
-            
+
     except Exception as e:
         print(f"\n[CRITICAL ERROR] {str(e)}")
         import traceback
+
         traceback.print_exc()
         sys.exit(2)

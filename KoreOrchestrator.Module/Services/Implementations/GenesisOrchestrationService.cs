@@ -87,8 +87,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _omegaOrchestrator = omegaOrchestrator;
-        _httpClient = httpClientFactory.CreateClient("KoreNet");
-        _httpClient.BaseAddress = new Uri(Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud");
+        _httpClient = httpClientFactory.CreateClient("KoreNetService");
         _httpClient.Timeout = TimeSpan.FromMinutes(5);
     }
 
@@ -844,11 +843,38 @@ CorrelationId = correlationId,
             LastSynced = DateTime.UtcNow
         };
 
-        // Mark all blockchains as connected for genesis
-        status.IsConnected = true;
-        status.BridgeActive = true;
-        status.Status = "Connected";
-        status.LatestBlock = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        // REAL CONNECTOR: Call the blockchain module's actual health endpoint + gateway fallback
+        var endpoint = $"{chainName.ToLower()}.korenet.cloud";
+        bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", perRequestCts.Token);
+            reachable = resp.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException) { }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { }
+
+        if (!reachable)
+        {
+            // Gateway fallback
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                using var gwResp = await _httpClient.GetAsync(
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(chainName)}", gwCts.Token);
+                reachable = gwResp.IsSuccessStatusCode;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch { }
+        }
+
+        status.IsConnected = reachable;
+        status.BridgeActive = reachable;
+        status.Status = reachable ? "Connected" : "Unreachable";
+        status.LatestBlock = reachable ? DateTimeOffset.UtcNow.ToUnixTimeSeconds() : 0;
 
         return status;
     }
@@ -863,9 +889,34 @@ CorrelationId = correlationId,
             LastHealthCheck = DateTime.UtcNow
         };
 
-        // Mark all services as healthy for genesis
-        status.IsHealthy = true;
-        status.Status = "Healthy";
+        // REAL CONNECTOR: Call the portal's actual health endpoint + gateway fallback
+        bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var resp = await _httpClient.GetAsync($"https://{portal}/health", perRequestCts.Token);
+            reachable = resp.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException) { }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { }
+
+        if (!reachable)
+        {
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                using var gwResp = await _httpClient.GetAsync(
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(status.ServiceName)}", gwCts.Token);
+                reachable = gwResp.IsSuccessStatusCode;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch { }
+        }
+
+        status.IsHealthy = reachable;
+        status.Status = reachable ? "Healthy" : "Unreachable";
 
         return status;
     }
@@ -880,9 +931,32 @@ CorrelationId = correlationId,
             EstablishedAt = DateTime.UtcNow
         };
 
-        // Mark all integrations as active for genesis
-        link.IsActive = true;
-        link.Status = "Active";
+        // REAL CONNECTOR: Verify both source and target modules are reachable via gateway
+        bool sourceReachable = false, targetReachable = false;
+        using var srcCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        srcCts.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var srcResp = await _httpClient.GetAsync(
+                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(source)}", srcCts.Token);
+            sourceReachable = srcResp.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch { }
+
+        using var tgtCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        tgtCts.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var tgtResp = await _httpClient.GetAsync(
+                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(target)}", tgtCts.Token);
+            targetReachable = tgtResp.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch { }
+
+        link.IsActive = sourceReachable && targetReachable;
+        link.Status = link.IsActive ? "Active" : "Degraded";
 
         return link;
     }
@@ -896,46 +970,110 @@ CorrelationId = correlationId,
             DeployedAt = DateTime.UtcNow
         };
 
-        // Mark all services as deployed for genesis
-        status.IsDeployed = true;
-        status.Status = "Running";
-        status.Replicas = 2;
-        status.ReadyReplicas = 2;
+        // REAL CONNECTOR: Verify the service is actually deployed and reachable via gateway
+        bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var resp = await _httpClient.GetAsync(
+                $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(serviceName)}", perRequestCts.Token);
+            reachable = resp.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch { }
+
+        status.IsDeployed = reachable;
+        status.Status = reachable ? "Running" : "NotReachable";
+        status.Replicas = reachable ? 2 : 0;
+        status.ReadyReplicas = reachable ? 2 : 0;
 
         return status;
     }
 
     private async Task<MonitoringSystemStatus> ActivateMonitoringSystemAsync(string systemName, string correlationId, CancellationToken cancellationToken)
     {
+        var endpoint = $"{systemName.ToLower()}.korenet.cloud";
         var status = new MonitoringSystemStatus
         {
             SystemName = systemName,
             SystemType = "Monitoring",
-            Endpoint = $"{systemName.ToLower()}.korenet.cloud",
+            Endpoint = endpoint,
             LastHeartbeat = DateTime.UtcNow
         };
 
-        // Mark all monitoring systems as active for genesis
-        status.IsActive = true;
-        status.Status = "Active";
+        // REAL CONNECTOR: Call the monitoring system's actual health endpoint + gateway fallback
+        bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", perRequestCts.Token);
+            reachable = resp.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException) { }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { }
+
+        if (!reachable)
+        {
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                using var gwResp = await _httpClient.GetAsync(
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(systemName)}", gwCts.Token);
+                reachable = gwResp.IsSuccessStatusCode;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch { }
+        }
+
+        status.IsActive = reachable;
+        status.Status = reachable ? "Active" : "Unreachable";
 
         return status;
     }
 
     private async Task<BroadcastTarget> BroadcastToTargetAsync(string targetName, string correlationId, CancellationToken cancellationToken)
     {
+        var endpoint = $"{targetName.ToLower()}.korenet.cloud";
         var target = new BroadcastTarget
         {
             TargetName = targetName,
             TargetType = "ULL",
-            Endpoint = $"{targetName.ToLower()}.korenet.cloud",
+            Endpoint = endpoint,
             DeliveredAt = DateTime.UtcNow
         };
 
-        // Mark all broadcasts as delivered for genesis
-        target.Delivered = true;
-        target.Status = "Delivered";
-        target.AcknowledgmentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        // REAL CONNECTOR: Verify the broadcast target is reachable via gateway fallback
+        bool reachable = false;
+        using var perRequestCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        perRequestCts.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var resp = await _httpClient.GetAsync($"https://{endpoint}/health", perRequestCts.Token);
+            reachable = resp.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException) { }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { }
+
+        if (!reachable)
+        {
+            using var gwCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            gwCts.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                using var gwResp = await _httpClient.GetAsync(
+                    $"api/v1/integration/cross-module/health/{Uri.EscapeDataString(targetName)}", gwCts.Token);
+                reachable = gwResp.IsSuccessStatusCode;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+            catch { }
+        }
+
+        target.Delivered = reachable;
+        target.Status = reachable ? "Delivered" : "Failed";
+        target.AcknowledgmentId = reachable ? $"ACK-{correlationId}-{DateTime.UtcNow:yyyyMMddHHmmss}" : string.Empty;
 
         return target;
     }
@@ -1807,16 +1945,15 @@ CorrelationId = request.CorrelationId,
                     var chainStatus = new ChainConnectivityStatus
                     {
                         ChainName = chain,
-                        ChainId = GetChainId(chain),
+                        ChainId = int.TryParse(GetChainId(chain), out var cid) ? cid : 0,
                         Connected = false,
                         BridgeActive = false
                     };
 
                     try
                     {
-                        var client = _httpClientFactory.CreateClient("KoreNetService");
-                        using var response = await client.GetAsync(
-                            $"https://api.korenet.cloud/api/v1/blockchain/{Uri.EscapeDataString(chain)}/status", cancellationToken);
+                        using var response = await _httpClient.GetAsync(
+                            $"/api/v1/blockchain/{Uri.EscapeDataString(chain)}/status", cancellationToken);
                         chainStatus.Connected = response.IsSuccessStatusCode;
                         chainStatus.BridgeActive = request.SyncBridges && response.IsSuccessStatusCode;
                         _logger.LogInformation("Chain {Chain} connectivity: {Connected}", chain, chainStatus.Connected);

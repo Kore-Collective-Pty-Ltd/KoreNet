@@ -68,20 +68,13 @@ function CardPairingTab() {
     try {
       // Step 1: Create institutional vault
       steps = doUpdateStep(steps, 0, 'running'); setWorkflowSteps([...steps])
-      const vaultRes = await fetch(`${API_BASE}/api/Vault/create-institutional`, {
+      const vaultRes = await fetch(`${API_BASE}/api/bff/vaults`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ownerId: cardholderName,
-          initialBalance: loadAmount / 100,
-          currency,
           vaultName: effectiveVaultName,
+          currency,
           vaultType: 'institutional',
-          jurisdiction: 'SARB',
-          weeklyLimit: 0,
-          authorizedSigners: [cardholderName],
-          multiSigThreshold: 1,
-          regulatoryComplianceLevel: 'INSTITUTIONAL_GRADE',
         }),
       })
       if (!vaultRes.ok) {
@@ -105,18 +98,21 @@ function CardPairingTab() {
       // enables all card features (3DS, online, international, contactless, ATM),
       // loads funds to card, and broadcasts to all systems.
       steps = doUpdateStep(steps, 1, 'running', 'Executing 9-step production workflow...'); setWorkflowSteps([...steps])
-      const prodRes = await fetch(`${API_BASE}/api/v1/paired-card/production/execute`, {
+      const prodRes = await fetch(`${API_BASE}/api/bff/cardportal-orchestration/execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          vaultId,
-          cardLast4: cardLast4,
-          cardNetwork,
-          holderKoreId: cardholderName,
-          currency,
-          loadAmount: loadAmount / 100,
-          noLimitTopUp: true,
-          autoTopUpEnabled: true,
+          orchestrationType: 'paired-card-production',
+          parameters: {
+            vaultId,
+            cardLast4,
+            cardNetwork,
+            holderKoreId: cardholderName,
+            currency,
+            loadAmount: loadAmount / 100,
+            noLimitTopUp: true,
+            autoTopUpEnabled: true,
+          },
         }),
       })
       const prodData = await prodRes.json().catch(() => ({}))
@@ -136,7 +132,7 @@ function CardPairingTab() {
       // Step 3: Verify card production status
       steps = doUpdateStep(steps, 2, 'running'); setWorkflowSteps([...steps])
       try {
-        const statusRes = await fetch(`${API_BASE}/api/v1/paired-card/status/${encodeURIComponent(cardId)}`)
+        const statusRes = await fetch(`${API_BASE}/api/bff/cards/${encodeURIComponent(cardId)}/production/status`)
         const statusData = await statusRes.json().catch(() => ({}))
         if (statusRes.ok) {
           const features = statusData.featuresEnabled || {}
@@ -303,17 +299,14 @@ function CardIssuanceTab() {
       steps = doUpdateStep(steps, 0, 'done', `Identity verified for KoreID ${koreId}`); setWorkflowSteps([...steps])
 
       steps = doUpdateStep(steps, 1, 'running'); setWorkflowSteps([...steps])
-      const res = await fetch(`${API_BASE}/api/v1/cards/issue`, {
+      const res = await fetch(`${API_BASE}/api/bff/cards`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          cardholderKoreId: koreId,
+          cardholderName,
           cardType,
-          scheme,
-          productTier,
-          cardholderNameEncrypted: cardholderName,
-          lickSignature: '',
-          lickTimestamp: Date.now(),
+          currency: scheme === 'VISA' ? 'USD' : 'ZAR',
+          productId: `PRODUCT-${scheme}`,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -322,7 +315,8 @@ function CardIssuanceTab() {
         setWorkflowSteps([...steps])
         throw new Error(data.error || `Issue failed (${res.status})`)
       }
-      const cardId = data.externalCardId || data.ExternalCardId || data.cardId || 'N/A'
+      const cardObj = data.card || data
+      const cardId = cardObj.externalCardId || cardObj.ExternalCardId || cardObj.cardId || data.cardId || 'N/A'
       steps = doUpdateStep(steps, 1, 'done', `Card ${cardId} issued (${scheme} ${productTier})`)
       setWorkflowSteps([...steps])
 
@@ -330,7 +324,7 @@ function CardIssuanceTab() {
       steps = doUpdateStep(steps, 2, 'done', `${cardType} ${scheme} ${productTier} card ready for activation`)
       setWorkflowSteps([...steps])
 
-      setResult({ cardId, cardType, scheme, productTier, koreId, cardholderName, status: data.status || 'ISSUED', issuedAt: new Date().toISOString() })
+      setResult({ cardId, cardType, scheme, productTier, koreId, cardholderName, status: cardObj.status || data.status || 'ISSUED', issuedAt: new Date().toISOString() })
       setStep('success')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
@@ -451,15 +445,15 @@ function VirtualCardsTab() {
       steps = doUpdateStep(steps, 0, 'done', `Physical card ${physicalCardId} validated`); setWorkflowSteps([...steps])
 
       steps = doUpdateStep(steps, 1, 'running'); setWorkflowSteps([...steps])
-      const res = await fetch(`${API_BASE}/api/v1/cards/${encodeURIComponent(physicalCardId)}/virtual/create`, {
+      const res = await fetch(`${API_BASE}/api/bff/cards`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          walletProvider,
-          deviceName: deviceName || 'Portal Device',
-          deviceType: 'PHONE',
-          lickSignature: '',
-          lickTimestamp: Date.now(),
+          cardType: 'VIRTUAL',
+          currency: 'ZAR',
+          productId: `PRODUCT-VIRTUAL-${walletProvider}`,
+          cardholderName: deviceName || 'Portal Device',
+          physicalCardId,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -468,13 +462,14 @@ function VirtualCardsTab() {
         setWorkflowSteps([...steps])
         throw new Error(data.error || `Virtual card creation failed (${res.status})`)
       }
-      const virtualId = data.virtualMirrorId || data.VirtualMirrorId || data.id || 'N/A'
+      const cardObj = data.card || data
+      const virtualId = cardObj.virtualMirrorId || cardObj.VirtualMirrorId || cardObj.id || cardObj.cardId || 'N/A'
       steps = doUpdateStep(steps, 1, 'done', `Virtual mirror ${virtualId} created`); setWorkflowSteps([...steps])
 
       steps = doUpdateStep(steps, 2, 'running'); setWorkflowSteps([...steps])
       steps = doUpdateStep(steps, 2, 'done', `Ready for ${walletProvider.replace('_', ' ')} provisioning`); setWorkflowSteps([...steps])
 
-      setResult({ physicalCardId, virtualId, walletProvider, deviceName: deviceName || 'Portal Device', status: 'CREATED', tokenStatus: data.tokenStatus || 'ACTIVE' })
+      setResult({ physicalCardId, virtualId, walletProvider, deviceName: deviceName || 'Portal Device', status: 'CREATED', tokenStatus: cardObj.tokenStatus || data.tokenStatus || 'ACTIVE' })
       setStep('success')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
@@ -564,10 +559,15 @@ function CardManagementTab() {
     if (!cardId) { setError('Card ID is required.'); return }
     setLoading(true); setError(''); setStatusResult(null); setActionResult(null)
     try {
-      const res = await fetch(`${API_BASE}/api/v1/cards/${encodeURIComponent(cardId)}/status`)
+      const res = await fetch(`${API_BASE}/api/bff/cards/${encodeURIComponent(cardId)}`)
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || `Status lookup failed (${res.status})`)
-      setStatusResult(data)
+      // BFF wraps response as { card, vaultBalance, transactions, fraudScore }
+      const cardData = data.card || data
+      const flat: Record<string, unknown> = typeof cardData === 'object' && cardData !== null ? { ...cardData } : {}
+      if (data.vaultBalance) flat.vaultBalance = data.vaultBalance
+      if (data.fraudScore) flat.fraudScore = data.fraudScore
+      setStatusResult(flat)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
     } finally {
@@ -579,15 +579,27 @@ function CardManagementTab() {
     if (!cardId) { setError('Card ID is required.'); return }
     setLoading(true); setError(''); setActionResult(null)
     try {
-      const res = await fetch(`${API_BASE}/api/v1/cards/${encodeURIComponent(cardId)}/${action}`, {
+      // Map portal actions to BFF endpoint conventions
+      let bffAction = action
+      let body: Record<string, unknown> = { reason: `Portal action: ${action}` }
+      if (action === 'freeze' || action === 'suspend') {
+        bffAction = 'freeze'
+        body = { freeze: true, reason: `Portal action: ${action}` }
+      } else if (action === 'unsuspend') {
+        bffAction = 'freeze'
+        body = { freeze: false, reason: `Portal action: unsuspend` }
+      }
+      const res = await fetch(`${API_BASE}/api/bff/cards/${encodeURIComponent(cardId)}/${bffAction}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: `Portal action: ${action}`, lickSignature: '', lickTimestamp: Date.now() }),
+        body: JSON.stringify(body),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || `Action failed (${res.status})`)
       setActionResult(`${action.charAt(0).toUpperCase() + action.slice(1)} executed successfully`)
-      setStatusResult(data)
+      // BFF may wrap response as { success, message, card } or return flat card data
+      const cardData = data.card || data
+      setStatusResult(typeof cardData === 'object' && cardData !== null ? { ...cardData } : data)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error')
     } finally {

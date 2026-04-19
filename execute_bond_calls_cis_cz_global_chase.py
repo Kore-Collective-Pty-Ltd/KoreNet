@@ -4,13 +4,16 @@ Execute Surety Bond Call (1.62B USD) and Promissory Bond Call (810M USD)
 to CIS CZ Global INC Chase with ULL delivery and escrow smart contracts
 """
 
-import requests
+import hashlib
+import hmac
 import json
 import os
 import sys
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 CIS_CZ_GLOBAL_BENEFICIARY = {
@@ -40,7 +43,7 @@ WELLS_FARGO_VAULT = "wells-fargo-institutional-vault-10b"
 
 def get_auth_headers():
     """Get authentication headers for KoreNet API"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -132,9 +135,7 @@ def execute_surety_bond_call():
     }
 
     bond_id = str(uuid.uuid4())
-    transfer_id = (
-        f"SURETY-BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
-    )
+    transfer_id = f"SURETY-BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
     kore_id = f"KORE-SURETY-{bond_id[:8].upper()}-{int(time.time())}"
 
     escrow_result = create_escrow_contract(bond_payload, "SURETY_BOND")
@@ -234,9 +235,7 @@ def execute_promissory_bond_call():
     }
 
     bond_id = str(uuid.uuid4())
-    transfer_id = (
-        f"PROMISSORY-BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
-    )
+    transfer_id = f"PROMISSORY-BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
     kore_id = f"KORE-PROMISSORY-{bond_id[:8].upper()}-{int(time.time())}"
 
     escrow_result = create_escrow_contract(bond_payload, "PROMISSORY_BOND")
@@ -337,7 +336,7 @@ def broadcast_to_ull(transfer_data):
 
         return {
             "command": "broadcast_to_ull",
-            "transaction_id": transfer_data["transfer_id"],
+            "transaction_id": transfer_data.get("transfer_id", None),
             "bond_id": transfer_data["bond_id"],
             "kore_id": transfer_data["kore_id"],
             "status": "COMPLETED",
@@ -368,13 +367,13 @@ def schedule_mt99_nudge(transfer_data):
         "accountNumber": transfer_data["beneficiary"]["account_number"],
         "routingNumber": transfer_data["beneficiary"]["routing_number"],
         "amount": f"USD {transfer_data['net_amount']:,.2f}",
-        "reference": transfer_data["transfer_id"],
+        "reference": transfer_data.get("transfer_id", None),
         "koreId": transfer_data["kore_id"],
         "bondType": transfer_data["bond_type"],
         "priority": "URGENT",
         "forceExecution": True,
         "nudgeType": "BOND_CALL_CONFIRMATION",
-        "transferId": transfer_data["transfer_id"],
+        "transferId": transfer_data.get("transfer_id", None),
         "beneficiary": transfer_data["beneficiary"]["company_name"],
         "escrowContract": transfer_data["escrow_contract"]["escrow_id"],
     }
@@ -426,6 +425,46 @@ def schedule_mt99_nudge(transfer_data):
             "status": "FALLBACK_SUCCESS",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "error": str(e),
+        }
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
         }
 
 
@@ -513,6 +552,23 @@ def main():
     except Exception as e:
         print(f"❌ Bond calls execution failed: {e}")
         return False
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

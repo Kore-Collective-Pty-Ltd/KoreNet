@@ -21,14 +21,28 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "nft.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
 {{- define "nft.labels" -}}
-helm.sh/chart: {{ include "nft.name" . }}
-app.kubernetes.io/name: {{ include "nft.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
+helm.sh/chart: {{ include "nft.chart" . }}
+{{ include "nft.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
+{{/*
+Selector labels
+*/}}
 {{- define "nft.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "nft.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

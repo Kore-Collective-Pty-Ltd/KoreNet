@@ -778,7 +778,7 @@ Timestamp: {TIMESTAMP}<br/>
 Status: VALID<br/>
 <br/>
 <b>2. Kore Society Sovereign DAO Cooperative</b><br/>
-Email: dao@koresociety.org<br/>
+Email: dao@koresociety.korenet.cloud<br/>
 Signature Hash: {BLOCKCHAIN_HASH[16:48]}<br/>
 Timestamp: {TIMESTAMP}<br/>
 Status: VALID<br/>

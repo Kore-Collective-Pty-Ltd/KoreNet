@@ -5,11 +5,11 @@ Production-grade ETH blockchain transfer using liquidity bridge system with T+0 
 """
 
 import datetime
-from datetime import timezone
 import json
 import os
 import sys
 import time
+from datetime import timezone
 from urllib.parse import urlparse
 
 import jwt
@@ -177,7 +177,7 @@ def execute_liquidity_bridge_eth_transfer():
     print(f"  Priority: {transfer_payload['priority']}")
     print(f"  Settlement: {transfer_payload['settlement_mode']}")
     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
-    print(f"  Reference: {transfer_payload['reference']}")
+    print(f"  Reference: {transfer_payload.get('reference', '')}")
     print(f"  Operations: {', '.join(transfer_payload['sync_operations'])}")
 
     try:
@@ -267,7 +267,9 @@ def main():
     print("=" * 70)
     print("⚡ KoreNet 4 ETH Liquidity Bridge Transfer")
     print("=" * 70)
-    print(f"📅 Date: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(
+        f"📅 Date: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC"
+    )
     print(f"💰 Amount: {TRANSFER_AMOUNT} ETH")
     print(f"🎯 Destination: {DESTINATION_ADDRESS}")
     print(f"🌉 Source: Liquidity Bridge")
@@ -328,7 +330,7 @@ def main():
 
                 filename = f"liquidity_bridge_eth_transfer_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(transaction_record, f, indent=2)
+                    json.dump(transaction_record, f, indent=2, default=str)
 
                 print(f"   💾 Transaction record saved: {filename}")
 

@@ -18,7 +18,7 @@ namespace Common.Fabric.Services
 {
     public class ReconciliationService : IReconciliationService
     {
-    private const int PARALLEL_CONCURRENCY = 40;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<ReconciliationService> _logger;

@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -41,7 +42,8 @@ public class MasterOrchestrator : IMasterOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<MasterOrchestrator> _logger;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private readonly IRailsService _railsService;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     private static readonly string[] FourSignatories = ["Bryan Wayne Maiden", "Governor", "Kore Society", "General Benjii"];
@@ -63,13 +65,15 @@ public class MasterOrchestrator : IMasterOrchestrator
     private readonly HttpClient _httpClient;
     public MasterOrchestrator(IHttpClientFactory httpClientFactory, ILogger<MasterOrchestrator> logger,
         ILickSigner lickSigner,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
         _httpClient = httpClientFactory.CreateClient("MasterOrchestrator");
         _logger = logger;
+        _railsService = railsService;
         _logger.LogInformation("[MasterOrchestrator] v{Version} initialized — {PhaseCount} standard phases, {Signatories} signatories",
             VERSION, StandardPhases.Length, FourSignatories.Length);
     }
