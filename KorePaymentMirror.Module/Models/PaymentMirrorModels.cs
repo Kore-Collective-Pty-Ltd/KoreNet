@@ -98,3 +98,22 @@ public record KmaResolutionResult(
     string KmaDefaultWallet,
     bool VaultPaired
 );
+
+/// <summary>
+/// Thrown when the KMA.Module cannot resolve a destination bank account to an on-chain
+/// recipient. Fail-closed: callers MUST abort the mint, never derive a fallback address.
+/// Minting to a deterministic-but-unowned address (e.g. SHA256-derived) would permanently
+/// lock funds, since no party holds the private key for an EVM address derived from a hash.
+/// </summary>
+public class KmaResolutionException : Exception
+{
+    public string CustomerKoreId { get; }
+    public string DestinationBankAccount { get; }
+
+    public KmaResolutionException(string customerKoreId, string destinationBankAccount, string message, Exception? inner = null)
+        : base(message, inner)
+    {
+        CustomerKoreId = customerKoreId;
+        DestinationBankAccount = destinationBankAccount;
+    }
+}

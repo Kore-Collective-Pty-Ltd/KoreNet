@@ -10,6 +10,12 @@ namespace KorePaymentMirror.Module.Services;
 /// Resolution order (per spec):
 ///   1. vault-paired wallet (from KMAAddressRegistryService)
 ///   2. customer's KMA default wallet (auto-provisioned on first resolve)
+///
+/// Fail-closed semantics: any KMA failure (network error, non-success status, malformed
+/// payload) raises <see cref="KmaResolutionException"/>. The previous implementation
+/// returned a SHA256-derived fallback address on failure, which would have minted mirror
+/// tokens to an EVM address whose private key no party holds — permanently irrecoverable
+/// funds. Aborting the mint is the only safe behaviour.
 /// </summary>
 public class KmaResolverClient : IKmaResolverClient
 {
@@ -36,37 +42,50 @@ public class KmaResolverClient : IKmaResolverClient
             destinationBankAccount,
             defaultWalletFallback = _options.DefaultWalletFallback
         };
+
+        HttpResponseMessage res;
         try
         {
-            var res = await _http.PostAsJsonAsync("api/v1/kma/resolve-mirror-recipient", payload, ct);
-            if (res.IsSuccessStatusCode)
-            {
-                var body = await res.Content.ReadFromJsonAsync<KmaResolveResponse>(cancellationToken: ct);
-                if (body is not null)
-                {
-                    return new KmaResolutionResult(
-                        customerKoreId,
-                        body.OnChainRecipient,
-                        body.VaultPairedWallet,
-                        body.KmaDefaultWallet,
-                        body.VaultPaired);
-                }
-            }
-            _logger.LogWarning("KMA resolve-mirror-recipient non-success status={Status}; falling back to deterministic wallet", res.StatusCode);
+            res = await _http.PostAsJsonAsync("api/v1/kma/resolve-mirror-recipient", payload, ct);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "KMA resolve-mirror-recipient failed; falling back to deterministic wallet");
+            _logger.LogError(ex, "KMA resolve-mirror-recipient transport failure for koreId={KoreId}", customerKoreId);
+            throw new KmaResolutionException(customerKoreId, destinationBankAccount,
+                $"KMA resolver unreachable: {ex.Message}", ex);
         }
 
-        var fallback = DeriveDeterministicWallet(customerKoreId);
-        return new KmaResolutionResult(customerKoreId, fallback, null, fallback, false);
-    }
+        if (!res.IsSuccessStatusCode)
+        {
+            _logger.LogError("KMA resolve-mirror-recipient non-success status={Status} for koreId={KoreId}", res.StatusCode, customerKoreId);
+            throw new KmaResolutionException(customerKoreId, destinationBankAccount,
+                $"KMA resolver returned non-success status {(int)res.StatusCode} ({res.StatusCode})");
+        }
 
-    private static string DeriveDeterministicWallet(string koreId)
-    {
-        var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"kma-default:{koreId}"));
-        return "0x" + Convert.ToHexString(bytes, 0, 20).ToLowerInvariant();
+        KmaResolveResponse? body;
+        try
+        {
+            body = await res.Content.ReadFromJsonAsync<KmaResolveResponse>(cancellationToken: ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "KMA resolve-mirror-recipient malformed payload for koreId={KoreId}", customerKoreId);
+            throw new KmaResolutionException(customerKoreId, destinationBankAccount,
+                $"KMA resolver returned malformed payload: {ex.Message}", ex);
+        }
+
+        if (body is null || string.IsNullOrWhiteSpace(body.OnChainRecipient))
+        {
+            throw new KmaResolutionException(customerKoreId, destinationBankAccount,
+                "KMA resolver returned empty or null on-chain recipient");
+        }
+
+        return new KmaResolutionResult(
+            customerKoreId,
+            body.OnChainRecipient,
+            body.VaultPairedWallet,
+            body.KmaDefaultWallet,
+            body.VaultPaired);
     }
 
     private record KmaResolveResponse(string OnChainRecipient, string? VaultPairedWallet, string KmaDefaultWallet, bool VaultPaired);
