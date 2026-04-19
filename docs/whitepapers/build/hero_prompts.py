@@ -170,13 +170,33 @@ HERO_PROMPTS: dict[str, str] = {
         "arbiter's gavel) orbit the lock on fine chains. Deep navy "
         "chancery chamber."
     ),
+    "koreacademy": (
+        "A sovereign academy chamber: a grand antique-gold laurel-wreath "
+        "surrounding a five-tier stepped dais at the centre, each tier "
+        "marked by a distinct heraldic sigil (shield, quill, compass, "
+        "scales, crown) representing ascending levels of mastery. A "
+        "ceremonial open book of golden filigree floats above the dais, "
+        "emitting radiant beams to a ring of five ornate credential "
+        "medallions orbiting on invisible axes. Deep navy vaulted library "
+        "hall in the background with faint classical pillars."
+    ),
+    "korechain-certification": (
+        "A ceremonial sovereign ledger tribunal: a massive antique-gold "
+        "double-linked chain forms a laurel wreath around a central "
+        "attestation seal inlaid with a five-pointed sovereign star; "
+        "three smaller heraldic validator sigils orbit the seal, each "
+        "suspended by fine gold tethers. A ceremonial scroll of proofs "
+        "unfurls beneath the seal, carrying abstract Merkle-glyph "
+        "filigree (no lettering). Deep navy council chamber backdrop "
+        "with faint honeycomb validator mesh pattern."
+    ),
 }
 
 # Atlas cover image prompt — separate composition, most ornate of all
 ATLAS_COVER_PROMPT = (
     "The grand sovereign KoreNation heraldic atlas cover illustration: "
     "a magnificent antique-gold globe at the centre, encircled by three "
-    "concentric orbital rings of interconnected module sigils (twenty-one "
+    "concentric orbital rings of interconnected module sigils (twenty-three "
     "distinct heraldic crests arrayed around the rings — vault doors, "
     "signet shields, scales, satellites, bridges, keys, etc., no text). "
     "Crowned at the apex by a five-pointed sovereign star. Flanked left "
@@ -190,7 +210,7 @@ ATLAS_COVER_PROMPT = (
 ATLAS_INTERIOR_PROMPTS: dict[str, str] = {
     "atlas-constellation": (
         "A full-spread heraldic constellation map of the KoreNation "
-        "ecosystem: twenty-one distinct gold sigils arrayed as stars in a "
+        "ecosystem: twenty-three distinct gold sigils arrayed as stars in a "
         "night sky, connected by gossamer gold lines showing integration "
         "pathways; central bright sovereign sun-sigil anchors the map. "
         "Deep navy celestial backdrop with faint nebula dust."
