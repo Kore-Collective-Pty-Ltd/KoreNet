@@ -10,6 +10,24 @@ public enum TrancheStatus
     Paused = 5
 }
 
+/// <summary>
+/// Outcome reported by the rail (or rail adapter) at the egress event. Mirror tokens
+/// MUST only be minted when the outcome is <see cref="Dispatched"/> — any other value
+/// indicates the bank has not accepted the payment and minting would create unbacked
+/// supply. Banks are known to withhold credit even after positive ACK, but a positive
+/// ACK is the earliest moment at which we can be confident the payment will not be
+/// silently rejected.
+/// </summary>
+public enum EgressOutcome
+{
+    Unknown = 0,
+    Dispatched = 1,
+    Nacked = 2,
+    TimedOut = 3,
+    Rejected = 4,
+    Cancelled = 5
+}
+
 public record MirrorMintRequest(
     string Uetr,
     string CustomerKoreId,
@@ -18,7 +36,9 @@ public record MirrorMintRequest(
     decimal Amount,
     string Currency,
     string RailRef,
-    string LickSignature
+    string LickSignature,
+    string RailName = "unspecified",
+    EgressOutcome EgressOutcome = EgressOutcome.Dispatched
 );
 
 public record MirrorSettleRequest(
