@@ -34,7 +34,13 @@ builder.Services.AddHttpClient<IFlashMintClient, FlashMintClient>();
 builder.Services.AddHttpClient<ICitibankInfinityCreditClient, CitibankInfinityCreditClient>();
 builder.Services.AddHttpClient<IMasterWalletReceiptClient, MasterWalletReceiptClient>();
 
-builder.Services.AddSingleton<IPaymentMirrorEventPublisher, PaymentMirrorEventPublisher>();
+// Scoped (not Singleton) because PaymentMirrorEventPublisher captures IMessageBus
+// and IAuditTrail, both of which are registered as Scoped by Common.Fabric. Holding
+// them in a root-lifetime captive would (a) throw "Cannot resolve scoped service
+// from root provider" under ValidateScopes=true in dev, and (b) silently pin stale
+// scoped dependency instances across unrelated requests in prod — the exact
+// captive-dependency anti-pattern the Devin Review flagged.
+builder.Services.AddScoped<IPaymentMirrorEventPublisher, PaymentMirrorEventPublisher>();
 builder.Services.AddScoped<IKorePaymentMirrorService, KorePaymentMirrorService>();
 builder.Services.AddScoped<RailSyncEgressListener>();
 builder.Services.AddScoped<ApoSpendableTransitionListener>();
