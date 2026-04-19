@@ -604,6 +604,36 @@ MODULES: dict[str, dict] = {
             ("Re-attestation", "3 – 9 months", "ledger cadence"),
         ],
     },
+    "korenet-certification-roles": {
+        "name": "KoreNet Certification — Role Families",
+        "tagline": "Sovereign role doctrine: Technical · Administrative · Governance · Operative",
+        "classification": "Certification · Role Families",
+        "reference": "KN-WP-024",
+        "pillars": [
+            ("Role-Bound Authority", "Every act bound to a named family"),
+            ("Separation of Duties", "No TEC + GOV on the same module"),
+            ("KoreID Role Claims", "Family stamped into the persona"),
+            ("LICK-Signed Role Envelope", "Board-signed · chain-anchored"),
+            ("Fail-Closed Composition", "Missing family → policy denial"),
+            ("Recusal by Design", "Governance recuses from conflict"),
+            ("Family Bond of Honour", "Per-family written commitment"),
+        ],
+        "flow": ["Persona", "Role-Claim", "Compose", "Decide", "Re-attest"],
+        "integrations": [
+            "Kore Academy",
+            "KoreChain-DLT Cert.",
+            "KoreID",
+            "LICK",
+            "Sentinel",
+            "KoreNation",
+            "KoreNet.API",
+        ],
+        "metrics": [
+            ("Families", "4 sovereign families", "TEC · ADM · GOV · OPS"),
+            ("SoD matrix", "7 concurrent rules", "fail-closed at edge"),
+            ("Re-attestation", "3 – 9 months", "family-specific cadence"),
+        ],
+    },
 }
 
 ORDER = [
@@ -630,6 +660,7 @@ ORDER = [
     "escrow",
     "koreacademy",
     "korechain-certification",
+    "korenet-certification-roles",
 ]
 
 assert set(ORDER) == set(MODULES), "ORDER and MODULES keys must match"
