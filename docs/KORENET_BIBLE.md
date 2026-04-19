@@ -237,7 +237,7 @@ KoreNet supports the following production rails:
 - **Endpoint:** `vale.korenet.cloud`.
 - **Brand / registered entity:** `#NotOnMyContinent (#NOMFC)` / The 4one7 Movement NPO.
 - **Initialisation lifecycle:** `enabled → initialized → synced → goLive`.
-- **Schemas:** `docs/global_mesh.schema.json`, example `docs/global_mesh.example.json`, pairings `docs/GlobalMesh_Pairings.md`.
+- **Schemas:** see `scripts/initialize_global_mesh.py` for the example data and the GlobalMesh Dashboard for the rendering surface.
 
 ---
 
@@ -463,14 +463,11 @@ This Bible is versioned alongside the platform. Update this document **in the sa
 ## 19. Companion Documents
 
 - `docs/KORENATION_BIBLE.md` — sovereign nation, governance & citizenship canon.
-- `docs/fabric-first-architecture.md` — Fabric-first implementation deep-dive.
 - `docs/GOVERNANCE_PIPELINE.md` — 12B + 3Ω evaluator reference.
 - `docs/ULL.md` — Universal Liquidity Ledger settings & operators.
-- `docs/GlobalInfinityMesh.md` — hub topology & Vale liquidity bridge.
-- `docs/MT103_RUNBOOK.md` — SWIFT MT103 dispatch procedure.
-- `docs/UETR_GENERATION.md` — UETR creation & anchoring rules.
 - `docs/SentinelOpsPlaybook.md` — Sentinel operator procedures.
 - `docs/SentinelOpsQuickRef.md` — Sentinel quick reference.
+- `docs/Genesis_Block_07_Architecture.md` — Genesis Block 07 activation pipeline.
 
 ---
 
