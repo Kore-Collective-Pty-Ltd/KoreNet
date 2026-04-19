@@ -679,7 +679,7 @@ All inter-module communication is routed through Hyperledger Fabric channels man
 | `settlement-channel` | Settlement + escrow state transitions. | `AtomicSettlement`, `Escrow`, `PaymentFinality` | `KoreVault`, `Treasury`, `Sentinel` |
 | `compliance-channel` | Compliance decisions + regulator filings. | `Validation`, `Compliance/*`, `RegulatoryGateway` | `Sentinel`, `KoreAudit`, `GBCC` |
 | `notification-channel` | Sovereign broadcasts + operator alerts. | `KoreNation`, `Sentinel`, `KoreOps` | All 272 services |
-| `krpt` | KoreNet Reporting + Proof-of-Truth feed. | `KoreAudit`, `KoreLedger`, `KoreChain` | `OmniView`, `Monitoring`, regulators |
+| `krpt-channel` | KoreNet Reporting + Proof-of-Truth feed (short name: `krpt`). | `KoreAudit`, `KoreLedger`, `KoreChain` | `OmniView`, `Monitoring`, regulators |
 
 Channels are **append-only**, **double-anchored** (Fabric log + KoreChain), and **LICK-envelope-gated**. Replay is possible via `Common.Fabric/Services/ChannelReplayService`.
 
@@ -861,7 +861,7 @@ Where `S_j` is the j-th signer's signature validity bit, `K_j` is their key weig
 
 ## Appendix J — KIP (KoreNet Integration Protocol)
 
-KIP is the cross-institution reconciliation + reporting protocol used for ledger resync, bank-side reporting, and audit feeds. KIP operates on the `krpt` Fabric channel.
+KIP is the cross-institution reconciliation + reporting protocol used for ledger resync, bank-side reporting, and audit feeds. KIP operates on the `krpt-channel` Fabric channel.
 
 Stages:
 ```
@@ -874,7 +874,7 @@ Stages:
 07 PROOF_OF_TRUTH    — KoreChain anchor is emitted; bank signs + mirrors.
 08 SETTLEMENT_POST   — outstanding items are settled via escrow L1–L6.
 09 REPORTING         — signed reconciliation report + audit PDF generated.
-10 CLOSE             — KIP session closed; session anchored to `krpt` channel.
+10 CLOSE             — KIP session closed; session anchored to `krpt-channel`.
 ```
 
 KIP is **not** a real-time rail — it is the governance + reconciliation protocol that **unblocks** real-time rails when edges drift.
@@ -888,7 +888,7 @@ Master Prompt REV 7.7.7 is the authority-configuration doctrine that establishes
 1. **Legacy-system supersedure.** Any legacy core-banking / messaging / ledger that conflicts with KoreNet is superseded. The canonical ledger is KoreNet's (Appendix F).
 2. **Go-Live notice.** Every participant bank receives a signed Go-Live notice after Phase 22 (`KORE_NATION_BROADCAST`). The notice revokes legacy authority and re-points the bank at KoreNet.
 3. **Sentinel enforcement.** Sentinel policies are reconfigured post-REV to **fail-closed** on any bank edge still asserting legacy authority.
-4. **Authority revocation.** `LICK-DISSOLUTION` is used to revoke authority from legacy systems; the revocation is anchored on KoreChain and mirrored to the `krpt` channel.
+4. **Authority revocation.** `LICK-DISSOLUTION` is used to revoke authority from legacy systems; the revocation is anchored on KoreChain and mirrored to `krpt-channel`.
 5. **Irreversible after Phase 23.** Once the eternal seal is committed, REV 7.7.7 cannot be rolled back by any subsystem.
 
 ---
