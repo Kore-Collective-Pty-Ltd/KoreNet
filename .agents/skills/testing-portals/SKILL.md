@@ -1,63 +1,56 @@
-# Testing KoreNet Portals
+# Testing KoreNet Portals (Card Pairing & Cards Portal)
 
-## Portals
-- **Card Pairing Portal**: https://cardpairing.korenet.cloud (standalone vault creation + card pairing)
-- **Cards Portal**: https://cards.korenet.cloud (4 tabs: Card Pairing, Issue Card, Virtual Cards, Management)
+## Overview
+KoreNet has two frontend portals deployed to AKS:
+- **card-pairing-portal** at `cardpairing.korenet.cloud` — standalone vault creation + card pairing
+- **cards-portal** at `cards.korenet.cloud` — full portal with Card Pairing, Issue Card, Virtual Cards, Management tabs
 
-## Build & Deploy
+Both are React/Vite apps served by nginx with an API proxy to `api.korenet.cloud`.
 
-### Cards Portal
-```bash
-# Build
-cd portals/cards-portal && npm install && npm run build
+## Devin Secrets Needed
+- Azure credentials: Use `az login --use-device-code` (user authenticates with their Azure account)
+- No separate API keys needed — portals are public self-service
 
-# Docker image
-docker build -t korenetsacr.azurecr.io/cards-portal:<version> .
-docker push korenetsacr.azurecr.io/cards-portal:<version>
-
-# Deploy to AKS
-kubectl apply -f k8s/cards-portal/
-```
-
-### Card Pairing Portal
-```bash
-cd portals/card-pairing-portal && npm install && npm run build
-docker build -t korenetsacr.azurecr.io/card-pairing-portal:<version> .
-docker push korenetsacr.azurecr.io/card-pairing-portal:<version>
-kubectl apply -f k8s/card-pairing-portal/
-```
+## Build & Deploy Workflow
+1. Portal source is in `portals/card-pairing-portal/` and `portals/cards-portal/` in the repo
+2. Build directories are at `/home/ubuntu/card-pairing-portal/` and `/home/ubuntu/cards-portal/` (have node_modules)
+3. Copy updated source files from repo to build directory
+4. Build: `npx vite build` in each portal directory
+5. Docker build: `docker build -t korenetsacr.azurecr.io/<portal-name>:<version> .`
+6. Push: `docker push korenetsacr.azurecr.io/<portal-name>:<version>`
+7. Deploy: `kubectl set image deployment/<portal-name> <portal-name>=korenetsacr.azurecr.io/<portal-name>:<version> -n korenet`
+8. Verify: `kubectl rollout status deployment/<portal-name> -n korenet`
 
 ## Azure Authentication
-- Use `az login --use-device-code` (SP secrets may expire)
+- SP secrets may expire frequently — prefer device code login
+- Preferred method: `az login --use-device-code` — generates a code, user authenticates at https://login.microsoft.com/device
+- Device codes expire in ~15 minutes — act quickly after generating
 - ACR: `az acr login --name korenetsacr`
 - AKS: `az aks get-credentials --resource-group korenetprod --name akskoreneet`
 
-## DNS & Ingress
-- DNS zone `korenet.cloud` in `korenetprod` resource group (may be locked)
-- Wildcard `*.korenet.cloud` points to `4.157.37.241` (old static IP)
-- Working ingress controller: `ingress-nginx` namespace, external IP `172.191.98.135`
-- There is also a newer controller in `korenet` namespace on `52.226.139.55` — not all DNS records point here
-- **Important**: Ingress manifests should use BOTH `kubernetes.io/ingress.class: "nginx"` annotation AND `spec.ingressClassName: nginx` for dual controller compatibility
-- If DNS round-robins to a dead IP, add `/etc/hosts` entry: `172.191.98.135 cards.korenet.cloud cardpairing.korenet.cloud`
+## Testing the Portals
 
-## TLS
-- Use `wildcardcloudcert` secret (from Azure Key Vault) for all `*.korenet.cloud` ingresses
-- Covers `*.korenet.cloud`, `*.korenet.com`, `*.korenet.vip`
+### Key Distinguishing Signal for Production Orchestrator
+- **OLD code (broken)**: 4 workflow steps — "Creating vault", "Executing card pairing workflow", "Configuring funding source", "Verifying card status"
+- **NEW code (fixed)**: 3 workflow steps — "Creating vault", "Executing production card pairing workflow", "Verifying card status"
+- The word "production" in step 2 and having exactly 3 steps confirms the fix is deployed
 
-## Testing Approach
-1. Verify portal loads (HTTP 200 with correct HTML)
-2. Test form validation (empty fields should be blocked by HTML5 required or custom validation)
-3. Test card pairing workflow: fill name + last 4 digits + submit → 4 workflow steps should execute
-4. Test tab navigation on cards portal (all 4 tabs should render distinct forms)
-5. Regression test cardpairing.korenet.cloud still works
+### Backend Dependencies
+- The portals proxy API calls through nginx to `api.korenet.cloud`
+- The korenet-api backend pod may have issues:
+  - Missing Microsoft Graph credentials can cause CrashLoopBackOff
+  - gRPC subchannel errors ("Name or service not known") indicate downstream service DNS issues
+  - These are infrastructure issues, not portal code issues
+- Vault creation calls `POST /api/Vault/create-institutional`
+- Production orchestrator calls `POST /api/v1/paired-card/production/execute`
 
-## API Proxy
-Both portals use nginx reverse proxy for `/api/` → `https://api.korenet.cloud`. The proxy config is in `nginx.conf` in each portal directory. If API calls fail with "Failed to fetch", check:
-- nginx proxy_pass configuration (avoid URI doubling)
-- api.korenet.cloud ingress and pod health
-- CORS headers (should not be needed with server-side proxy)
+### Common Issues
+- **CORS**: Portals use nginx server-side proxy (`/api/` to `api.korenet.cloud`) to avoid CORS issues
+- **nginx health endpoint**: Must use `default_type application/json;` before `return`, not `add_header` after `return`
+- **Image pull**: AKS needs `imagePullSecrets` — check deployment manifests for correct secret name
 
-## Devin Secrets Needed
-- Azure credentials: Use `az login --use-device-code` with `bryan@korenet.cloud`
-- ACR access: Provided via Azure login
-- AKS kubeconfig: Provided via `az aks get-credentials`
+## Cluster Details
+- AKS cluster: `akskoreneet` in `korenetprod` resource group (East US)
+- Namespace: `korenet`
+- ACR: `korenetsacr.azurecr.io`
+- TLS: `wildcardcloudcert` (*.korenet.cloud) from Azure Key Vault

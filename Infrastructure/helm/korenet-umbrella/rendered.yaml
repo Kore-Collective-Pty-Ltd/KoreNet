@@ -2656,8 +2656,8 @@ data:
         },
         "korenow_integration": {
           "enabled": true,
-          "analytics_endpoint": "https://api.korenow.com/v1/analytics/stripe",
-          "settlement_endpoint": "https://api.korenow.com/v1/settlement/instant"
+          "analytics_endpoint": "https://api.korenow.korenet.cloud/v1/analytics/stripe",
+          "settlement_endpoint": "https://api.korenow.korenet.cloud/v1/settlement/instant"
         },
         "vault_funding": {
           "enabled": true,
@@ -53864,7 +53864,7 @@ spec:
             - name: ASPNETCORE_URLS
               value: http://+:8008;http://+:5008
             - name: KoreChain__Endpoint
-              value: https://api.korechain.io
+              value: https://api.korechain.korenet.cloud
             - name: KoreChain__Network
               value: KoreChain
             - name: KoreChain__Transport

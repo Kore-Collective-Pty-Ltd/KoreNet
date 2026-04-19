@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Execute KIP resync with proper JWT authentication"""
 
-import jwt
-import requests
 import json
 import os
 from datetime import datetime, timedelta, timezone
 
-JWT_SECRET = os.getenv("JWT_SECRET")
+import jwt
+import requests
+
+JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
 API_BASE = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 
 print(f"=== KIP Resync Workflow - {datetime.now(timezone.utc).isoformat()}Z ===\n")

@@ -3,19 +3,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "genesis-reconcile.fullname" . }}
-  labels:
-    {{- include "genesis-reconcile.labels" . | nindent 4 }}
+  labels: {{ include "genesis-reconcile.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "genesis-reconcile.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "genesis-reconcile.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "genesis-reconcile.selectorLabels" . | nindent 8 }}
+      labels: {{ include "genesis-reconcile.selectorLabels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
       {{- with .Values.global.imagePullSecrets }}
@@ -113,6 +110,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-servicebus-connection-string
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration

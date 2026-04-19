@@ -46,7 +46,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     private readonly IGenesisCelestialPortalIntegrationService _portalIntegration;
     private readonly IPriorityServiceOrchestrator _priorityOrchestrator;
 
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     // Blockchain Bridge Definitions - 7 supported chains with cross-chain bridges

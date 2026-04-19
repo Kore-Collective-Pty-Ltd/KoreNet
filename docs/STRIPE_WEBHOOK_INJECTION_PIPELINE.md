@@ -232,8 +232,8 @@ Gradual rollout with monitoring:
 ### KoreNow Analytics Integration
 
 The pipeline integrates with KoreNow for real-time analytics:
-- **Analytics Endpoint**: `https://api.korenow.com/v1/analytics/stripe`
-- **Settlement Endpoint**: `https://api.korenow.com/v1/settlement/instant`
+- **Analytics Endpoint**: `https://api.korenow.korenet.cloud/v1/analytics/stripe`
+- **Settlement Endpoint**: `https://api.korenow.korenet.cloud/v1/settlement/instant`
 
 ### Teams Notifications
 
@@ -308,7 +308,7 @@ az keyvault secret show --name STRIPE-SECRET-KEY --vault-name koreconfigsa
 **Investigation**:
 ```bash
 # Check KoreNow analytics for error rates
-curl https://api.korenow.com/v1/analytics/stripe \
+curl https://api.korenow.korenet.cloud/v1/analytics/stripe \
   -H "Authorization: Bearer <TOKEN>"
 
 # View deployment logs

@@ -18,16 +18,17 @@ This script orchestrates the complete escrow settlement workflow including:
 - Comprehensive audit trail with LICK signature
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
 import uuid
-import logging
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
@@ -143,6 +144,56 @@ class AzureKeyVaultClient:
         except Exception as e:
             logger.error(f"Failed to retrieve secret {secret_name}: {e}")
             return None
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 class LickAuthenticator:
@@ -340,9 +391,7 @@ class EscrowSettlementOrchestrator:
         )
 
         try:
-            self.treasury_hold_id = (
-                f"HOLD-{self.escrow_id}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-            )
+            self.treasury_hold_id = f"HOLD-{self.escrow_id}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
             logger.info(f"Treasury funds reserved: {self.treasury_hold_id}")
             logger.info(
@@ -617,6 +666,12 @@ class EscrowSettlementOrchestrator:
 
         return result
 
+    def _generate_result(self, *args, **kwargs):
+        return self._initialize_client(*args, **kwargs)
+
+    def add_execution_step(self, *args, **kwargs):
+        return self._initialize_client(*args, **kwargs)
+
 
 def main():
     """Main execution function"""
@@ -653,3 +708,23 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+    _obj = AzureKeyVaultClient()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

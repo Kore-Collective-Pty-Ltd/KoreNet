@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
 {
     public class NvidiaAIFoundryService : INvidiaAIFoundryService
     {
-    private const int PARALLEL_CONCURRENCY = 40;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const int REPEAT_COUNT = 3;
         private readonly ILogger<NvidiaAIFoundryService> _logger;
         private readonly IAuditTrail _auditTrail;

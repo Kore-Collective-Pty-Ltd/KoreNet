@@ -4,15 +4,20 @@ Capitec 0 ZAR Test Payment to Nkeza Trading - PRODUCTION MODE
 Validation payment before main transfer
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import requests
-import logging
 from datetime import datetime, timezone
+
+import requests
+
+execution_results = []
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -32,8 +37,8 @@ class Capitec0ZARTestProductionTransfer:
         self.kore_id = f"KORE-TXN-TEST-NKEZA-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
 
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 0.00

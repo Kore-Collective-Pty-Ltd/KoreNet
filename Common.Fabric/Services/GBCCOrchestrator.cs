@@ -66,7 +66,7 @@ namespace Common.Fabric.Services
 
     public class GBCCOrchestrator : IGBCCOrchestrator
     {
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 10;
 
         private static readonly string[] GlobalBankingZones = new[]
         {

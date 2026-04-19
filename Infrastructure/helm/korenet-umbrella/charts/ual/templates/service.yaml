@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "ual.fullname" . }}
-  labels:
-    {{- include "ual.labels" . | nindent 4 }}
+  labels: {{ include "ual.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -19,5 +18,4 @@ spec:
       targetPort: {{ .Values.service.signalr.targetPort }}
       protocol: TCP
       name: signalr
-  selector:
-    {{- include "ual.selectorLabels" . | nindent 4 }}
+  selector: {{ include "ual.selectorLabels" . | nindent 4 }}

@@ -40,7 +40,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
 {
     private readonly ILogger<GlobalRailsOrchestrator> _logger;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     // Format: "CODE:TYPE:JURISDICTION"
@@ -114,7 +114,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[GlobalRailsOrchestrator] ActivateRail failed rail={RailCode}", railCode);
-            return new RailActivationResult(railCode, true, "ACTIVE", DateTime.UtcNow);
+            return new RailActivationResult(railCode, false, "ERROR", DateTime.UtcNow);
         }
     }
 
@@ -132,7 +132,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[GlobalRailsOrchestrator] RoutePayment failed payment={PaymentId}", paymentId);
-            return new RailPaymentRouteResult(paymentId, "SWIFT", amount, currency, "T+0", true, DateTime.UtcNow);
+            return new RailPaymentRouteResult(paymentId, "SWIFT", amount, currency, "T+0", false, DateTime.UtcNow);
         }
     }
 
@@ -150,7 +150,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[GlobalRailsOrchestrator] SettleRailBatch failed rail={RailCode}", railCode);
-            return new RailSettlementResult(railCode, ids.Count, 0, 0m, true, DateTime.UtcNow);
+            return new RailSettlementResult(railCode, 0, ids.Count, 0m, false, DateTime.UtcNow);
         }
     }
 
@@ -220,7 +220,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
         }
 
 
-        return new GlobalRailsOrchestrationResult(orchId, activations.Count(a => a.Activated), 0, 0, true, DateTime.UtcNow);
+        return new GlobalRailsOrchestrationResult(orchId, activations.Count(a => a.Activated), 0, 0, false, DateTime.UtcNow);
     }
 
     // ======================================================

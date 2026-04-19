@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -53,8 +54,9 @@ public interface IApexSovereignOrchestrator
 public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 {
     private readonly ILogger<ApexSovereignOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 10;
     
     // Service endpoint mappings for real cluster services
     private static readonly Dictionary<string, string> TreasuryServiceEndpoints = new()
@@ -239,11 +241,13 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         ILogger<ApexSovereignOrchestrator> logger,
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
+        IRailsService railsService,
         IHttpClientFactory? httpClientFactory = null)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _logger = logger;
+        _railsService = railsService;
         _httpClient = httpClientFactory?.CreateClient("ApexSovereign") ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
     }
 

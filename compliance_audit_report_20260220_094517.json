@@ -5674,7 +5674,7 @@
     {
       "file": "DUAL_VALIDATION_SYSTEM_README.md",
       "keyword": "production",
-      "snippet": "S certificates for mutual TLS  ### Configuration  Set environment variables for production endpoints:  ```bash export KORE_LEDGER_ENDPOINT=\"https://api.korenet.io/ledger\""
+      "snippet": "S certificates for mutual TLS  ### Configuration  Set environment variables for production endpoints:  ```bash export KORE_LEDGER_ENDPOINT=\"https://api.korenet.cloud/ledger\""
     },
     {
       "file": "KoreNet_Settlement_Report_2500M_USD_Manuel_Portes_Medina_Dominican_Republic.md",
@@ -49614,7 +49614,7 @@
     {
       "file": "api/openapi/korepay-api.yaml",
       "keyword": "production",
-      "snippet": "port@korepay.com  servers:   - url: https://api.korepay.com/v8     description: Production KorePay server   - url: https://sandbox.korepay.com/v8     description: Sandbox"
+      "snippet": "port@korepay.korenet.cloud  servers:   - url: https://api.korepay.korenet.cloud/v8     description: Production KorePay server   - url: https://sandbox.korepay.korenet.cloud/v8     description: Sandbox"
     },
     {
       "file": "api/openapi/sentinel-api.yaml",
@@ -49634,7 +49634,7 @@
     {
       "file": "api/openapi/korepayx-api.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "api/openapi/treasury-api.yaml",
@@ -49649,7 +49649,7 @@
     {
       "file": "api/openapi/korenow-api.yaml",
       "keyword": "production",
-      "snippet": "port@korenow.com  servers:   - url: https://api.korenow.com/v1     description: Production server   - url: https://staging.korenow.com/v1     description: Staging server "
+      "snippet": "port@korenow.korenet.cloud  servers:   - url: https://api.korenow.korenet.cloud/v1     description: Production server   - url: https://staging.korenow.korenet.cloud/v1     description: Staging server "
     },
     {
       "file": "api/openapi/openbanking-quantum-api.yaml",
@@ -49679,7 +49679,7 @@
     {
       "file": "api/openapi/korepayx/01-main-spec.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "api/korenow/main.py",
@@ -52584,7 +52584,7 @@
     {
       "file": "manifests/modules/workflow-orchestrator/configmap.yaml",
       "keyword": "production",
-      "snippet": "ig   namespace: default   labels:     app: workflow-orchestrator     component: production-workflow data:   # API Configuration   api.base_url: \"https://api.kore.network\""
+      "snippet": "ig   namespace: default   labels:     app: workflow-orchestrator     component: production-workflow data:   # API Configuration   api.base_url: \"https://api.kore.korenet.cloud\""
     },
     {
       "file": "manifests/modules/koretunnel-module/deployment.yaml",
@@ -60674,7 +60674,7 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/korepay-api.yaml",
       "keyword": "production",
-      "snippet": "port@korepay.com  servers:   - url: https://api.korepay.com/v8     description: Production KorePay server   - url: https://sandbox.korepay.com/v8     description: Sandbox"
+      "snippet": "port@korepay.korenet.cloud  servers:   - url: https://api.korepay.korenet.cloud/v8     description: Production KorePay server   - url: https://sandbox.korepay.korenet.cloud/v8     description: Sandbox"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/sentinel-api.yaml",
@@ -60699,7 +60699,7 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/korepayx-api.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/treasury-api.yaml",
@@ -60714,7 +60714,7 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/korenow-api.yaml",
       "keyword": "production",
-      "snippet": "port@korenow.com  servers:   - url: https://api.korenow.com/v1     description: Production server   - url: https://staging.korenow.com/v1     description: Staging server "
+      "snippet": "port@korenow.korenet.cloud  servers:   - url: https://api.korenow.korenet.cloud/v1     description: Production server   - url: https://staging.korenow.korenet.cloud/v1     description: Staging server "
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/openbanking-quantum-api.yaml",

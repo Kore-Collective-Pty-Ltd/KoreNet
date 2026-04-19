@@ -17,6 +17,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using System.Net.Http.Json;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -41,13 +42,14 @@ public interface IOmniversalSettlementOrchestrator
 public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrator
 {
     private readonly ILogger<OmniversalSettlementOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IAuditTrail _auditTrail;
     private readonly ICelestialQuantumOrchestrator _celestialOrchestrator;
     private readonly IMilitarySovereignOrchestrator _militaryOrchestrator;
     private readonly IPriorityServiceOrchestrator _priorityOrchestrator;
 
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
 
     // 6-Layer Settlement Architecture
@@ -110,11 +112,13 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         ICelestialQuantumOrchestrator celestialOrchestrator,
         IMilitarySovereignOrchestrator militaryOrchestrator,
         IPriorityServiceOrchestrator priorityOrchestrator,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _httpClient = httpClientFactory.CreateClient("OmniversalSettlementOrchestrator");
         _logger = logger;
+        _railsService = railsService;
         _httpClientFactory = httpClientFactory;
         _auditTrail = auditTrail;
         _celestialOrchestrator = celestialOrchestrator;

@@ -101,10 +101,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - webhooks.korenet.io
+    - webhooks.korenet.cloud
     secretName: webhook-handler-tls
   rules:
-  - host: webhooks.korenet.io
+  - host: webhooks.korenet.cloud
     http:
       paths:
       - path: /

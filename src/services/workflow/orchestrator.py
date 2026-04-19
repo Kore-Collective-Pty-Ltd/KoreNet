@@ -36,7 +36,7 @@ class WorkflowStatus(Enum):
 class WorkflowConfig:
     """Production workflow configuration"""
 
-    api_base_url: str = os.getenv("KORENET_API_BASE_URL", "https://api.kore.network")
+    api_base_url: str = os.getenv("KORENET_API_BASE_URL", "https://api.kore.korenet.cloud")
     api_version: str = os.getenv("KORENET_API_VERSION", "v7.7.7")
     max_concurrent_workflows: int = int(os.getenv("MAX_CONCURRENT_WORKFLOWS", "10"))
     workflow_timeout: int = int(os.getenv("WORKFLOW_TIMEOUT_SECONDS", "300"))

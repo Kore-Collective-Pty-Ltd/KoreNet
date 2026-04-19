@@ -354,6 +354,8 @@ def get_comprehensive_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, 
     """Get authentication headers with JWT and ALL LICK variants, UV modes, OmniVision, Genesis"""
     jwt_token = os.getenv("KORENET_PROD_TOKEN") or get_azure_secret("JWT-API-KEY")
     lick_key = os.getenv("KORE_LICK_HMAC_KEY") or get_azure_secret("KORE-LICK-HMAC-KEY")
+    if not lick_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     headers = {
         "Content-Type": "application/json",

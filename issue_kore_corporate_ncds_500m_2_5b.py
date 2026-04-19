@@ -91,7 +91,7 @@ CORPORATE_NCDS = [
         "principal": 500_000_000,  # 500M USD
         "currency": "USD",
         "term_days": 30,
-        "website": "https://koreconx.com"
+        "website": "https://koreconx.korenet.cloud"
     },
     {
         "company_name": "KoreLynx",
@@ -105,7 +105,7 @@ CORPORATE_NCDS = [
         "principal": 500_000_000,  # 500M USD
         "currency": "USD",
         "term_days": 30,
-        "website": "https://korelynx.com"
+        "website": "https://korelynx.korenet.cloud"
     },
     {
         "company_name": "Kore.ai",

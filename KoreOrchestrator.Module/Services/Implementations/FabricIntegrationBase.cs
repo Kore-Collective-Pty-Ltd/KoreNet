@@ -48,7 +48,21 @@ public abstract class FabricIntegrationBase
             }
         }
 
-        _redis = ConnectionMultiplexer.Connect(redisConnectionString);
+        // Add abortConnect=false so Redis connection failure doesn't throw during DI activation
+        var redisConfig = redisConnectionString;
+        if (!redisConfig.Contains("abortConnect"))
+        {
+            redisConfig = redisConfig.TrimEnd(',', ';') + ",abortConnect=false";
+        }
+        try
+        {
+            _redis = ConnectionMultiplexer.Connect(redisConfig);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Redis connection failed for {ServiceName} — operating without Redis cache", serviceName);
+            _redis = ConnectionMultiplexer.Connect(ConfigurationOptions.Parse("localhost:6379,abortConnect=false,connectTimeout=1000,syncTimeout=1000"));
+        }
     }
 
     /// <summary>

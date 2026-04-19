@@ -1,0 +1,62 @@
+{
+  "request_url": "https://api.korenet.cloud/api/v1/vault/force-release",
+  "status_code": 200,
+  "response_headers": {
+    "Date": "Fri, 17 Apr 2026 22:14:01 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "keep-alive",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+  },
+  "response_body": {
+    "success": true,
+    "operationId": "FORCED_RELEASE-20260417-B146B4F4",
+    "operation": "FORCED_RELEASE",
+    "opNumber": 10,
+    "totalOps": 19,
+    "transactionId": "TXN-ACH-30K-REG-20260417004755",
+    "koreId": "KOREID-BRYAN-MAIDEN",
+    "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+    "amount": 30000.0,
+    "currency": "USD",
+    "sessionId": "GFO-777-20260417221358-369BD26D",
+    "lick": {
+      "authenticated": true,
+      "signature": "f6dda910a411a4e32aecba9a103ed9c7b377db1fc17dc8f2eb8b6f240180f78c",
+      "timestamp": "1776464041",
+      "nonce": "NONCE-202604172214010855",
+      "algorithm": "HMAC-SHA256"
+    },
+    "ull": {
+      "broadcast": true,
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC"
+      ],
+      "delivered": 7
+    },
+    "isTailOperation": false,
+    "clsl": "ACTIVE",
+    "lcr": "ACTIVE",
+    "shade": "ACTIVE",
+    "operationResult": {
+      "releaseType": "FULL",
+      "vaultRelease": true,
+      "released": true,
+      "releasedAt": "2026-04-17T22:14:01.0854963Z",
+      "vaultStatus": "RELEASED"
+    },
+    "status": "EXECUTED",
+    "executedAt": "2026-04-17T22:14:01.0855264Z"
+  },
+  "elapsed_ms": 249,
+  "timestamp_utc": "2026-04-17T22:14:00Z",
+  "mtls_used": false,
+  "operation_number": 10,
+  "operation_name": "FORCED_RELEASE"
+}
