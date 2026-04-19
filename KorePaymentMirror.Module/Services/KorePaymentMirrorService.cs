@@ -199,7 +199,20 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
 
         if (bridgeId is not null)
         {
-            _ = _flashLoan.CloseBridgeAsync(bridgeId, ct);
+            // Intentional fire-and-forget with CancellationToken.None so an HTTP
+            // client disconnect (which cancels `ct`) does not leave the bridge
+            // open waiting for TTL; failures are captured via ContinueWith rather
+            // than silently swallowed.
+            _ = _flashLoan.CloseBridgeAsync(bridgeId, CancellationToken.None)
+                .ContinueWith(tsk =>
+                {
+                    if (tsk.IsFaulted && tsk.Exception is not null)
+                    {
+                        _logger.LogError(tsk.Exception.Flatten(),
+                            "PaymentMirror.RedeemForFiat flashLoan.CloseBridgeAsync failed uetr={Uetr} bridgeId={BridgeId}",
+                            req.Uetr, bridgeId);
+                    }
+                }, TaskScheduler.Default);
         }
 
         await _auditTrail.LogAsync("KorePaymentMirror.Redeemed", new
