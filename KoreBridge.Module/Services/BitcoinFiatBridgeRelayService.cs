@@ -35,11 +35,23 @@ namespace KoreBridge.Module.Services
     public class BitcoinFiatBridgeRelayService : BackgroundService, IBitcoinFiatBridgeRelayService
     {
         /// <summary>
-        /// Max consecutive <see cref="BridgeStatus.ReconciliationFailed"/> attempts
+        /// Max cumulative reconciliation-failure observations (graceful
+        /// <c>Success=false</c> responses <i>or</i> exceptions thrown by
+        /// <c>IUtxoAccountReconciliationService.ReconcileUtxoToAccountAsync</c>)
         /// before a transfer is escalated to terminal <see cref="BridgeStatus.Failed"/>.
-        /// Prevents the reconciliation loop from re-dispatching the same failed
+        /// Prevents the reconciliation loop from re-dispatching the same failing
         /// transfer every <see cref="_reconciliationInterval"/> indefinitely.
-        /// Flagged by Devin Review #3106810949 on merged #4437.
+        /// <para>
+        /// Note: the counter is <b>cumulative</b>, not strictly consecutive — it
+        /// is never reset once incremented. A transfer that cycles
+        /// <c>ReconciliationFailed</c> → <c>PendingBitcoinConfirmations</c> →
+        /// <c>Validated</c> → <c>ReconciliationFailed</c> again still ticks one
+        /// step closer to escalation, which is the intended behaviour for
+        /// intermittent-failure patterns.
+        /// </para>
+        /// Originally flagged in Devin Review #3106810949 on merged #4437;
+        /// exception-path coverage and cumulative-vs-consecutive clarification
+        /// added for Devin Review #3106823951 + #3106823935 on #4439.
         /// </summary>
         internal const int MaxReconciliationRetries = 3;
 
@@ -275,6 +287,22 @@ namespace KoreBridge.Module.Services
 
         private async Task ProcessTransferReconciliationCoreAsync(string transferId, BridgeTransferStatus transfer)
         {
+            // Defence-in-depth: GetPendingTransfersAsync already filters
+            // terminal statuses, but the fire-and-forget Task.Run in
+            // InitiateBridgeTransferAsync calls this method directly without
+            // going through the pending filter. If thread-pool starvation or
+            // an unusually long reconciliation lets the periodic loop finish
+            // the transfer before the fire-and-forget runs, we'd otherwise
+            // re-validate and re-reconcile a Completed/Failed transfer.
+            // Flagged by Devin Review #3106824024 on #4439.
+            if (transfer.Status == BridgeStatus.Completed || transfer.Status == BridgeStatus.Failed)
+            {
+                _logger.LogDebug(
+                    "Skipping reconciliation for transfer {TransferId} already in terminal state {Status}",
+                    transferId, transfer.Status);
+                return;
+            }
+
             _logger.LogDebug("Processing reconciliation for transfer {TransferId}", transferId);
 
             await using var scope = _scopeFactory.CreateAsyncScope();
@@ -317,9 +345,29 @@ namespace KoreBridge.Module.Services
                     Uetr = transfer.Uetr
                 };
 
-                var reconciliationResult = await utxoReconciliation.ReconcileUtxoToAccountAsync(reconciliationRequest);
+                // Route both graceful-failure responses (Success=false) and
+                // thrown exceptions through the same retry-increment-and-escalate
+                // path. Without this, a throw from ReconcileUtxoToAccountAsync
+                // would leave transfer.Status at Validated (set above), the
+                // counter wouldn't tick, and the periodic loop would re-dispatch
+                // forever — defeating MaxReconciliationRetries.
+                // Flagged by Devin Review #3106823951 on #4439.
+                UtxoReconciliationResult? reconciliationResult = null;
+                Exception? reconciliationException = null;
 
-                if (reconciliationResult.Success)
+                try
+                {
+                    reconciliationResult = await utxoReconciliation.ReconcileUtxoToAccountAsync(reconciliationRequest);
+                }
+                catch (Exception ex)
+                {
+                    reconciliationException = ex;
+                    _logger.LogError(ex,
+                        "Transfer {TransferId} reconciliation threw {ExceptionType}; routing through retry/escalate path",
+                        transferId, ex.GetType().Name);
+                }
+
+                if (reconciliationResult is not null && reconciliationResult.Success)
                 {
                     transfer.Status = BridgeStatus.Completed;
                     transfer.CompletedAt = DateTime.UtcNow;
@@ -339,8 +387,12 @@ namespace KoreBridge.Module.Services
                 }
                 else
                 {
+                    var failureMessage = reconciliationException is not null
+                        ? $"ReconcileUtxoToAccountAsync threw {reconciliationException.GetType().Name}: {reconciliationException.Message}"
+                        : reconciliationResult?.Message ?? "Unknown reconciliation failure (null result)";
+
                     transfer.Status = BridgeStatus.ReconciliationFailed;
-                    transfer.ErrorMessage = reconciliationResult.Message;
+                    transfer.ErrorMessage = failureMessage;
                     transfer.ReconciliationRetryCount++;
 
                     if (transfer.ReconciliationRetryCount >= MaxReconciliationRetries)
@@ -353,18 +405,19 @@ namespace KoreBridge.Module.Services
                             bitcoinTxId = transfer.BitcoinTxId,
                             uetr = transfer.Uetr,
                             retries = transfer.ReconciliationRetryCount,
-                            lastError = reconciliationResult.Message
+                            lastError = failureMessage,
+                            failureKind = reconciliationException is not null ? "Exception" : "GracefulFailure"
                         });
 
                         _logger.LogError(
                             "Transfer {TransferId} exceeded max reconciliation retries ({Retries}) and was escalated to Failed. Last error: {Message}",
-                            transferId, transfer.ReconciliationRetryCount, reconciliationResult.Message);
+                            transferId, transfer.ReconciliationRetryCount, failureMessage);
                     }
                     else
                     {
                         _logger.LogWarning(
                             "Transfer {TransferId} reconciliation failed (attempt {Retry}/{Max}): {Message}",
-                            transferId, transfer.ReconciliationRetryCount, MaxReconciliationRetries, reconciliationResult.Message);
+                            transferId, transfer.ReconciliationRetryCount, MaxReconciliationRetries, failureMessage);
                     }
                 }
             }
@@ -430,12 +483,15 @@ namespace KoreBridge.Module.Services
         public string ReceiverAccount { get; set; } = string.Empty;
 
         /// <summary>
-        /// Consecutive reconciliation attempts that have returned failure. Incremented
-        /// each time <see cref="BitcoinFiatBridgeRelayService"/> observes a failed
-        /// <c>IUtxoAccountReconciliationService.ReconcileUtxoToAccountAsync</c>
-        /// response. When it reaches
-        /// <see cref="BitcoinFiatBridgeRelayService.MaxReconciliationRetries"/> the
-        /// transfer is escalated to terminal <see cref="BridgeStatus.Failed"/>.
+        /// Cumulative count of reconciliation-failure observations — incremented
+        /// each time <see cref="BitcoinFiatBridgeRelayService"/> observes either
+        /// a failed <c>IUtxoAccountReconciliationService.ReconcileUtxoToAccountAsync</c>
+        /// response (graceful <c>Success=false</c>) or an exception thrown by
+        /// that same call. The counter is <b>never reset</b>, so a transfer that
+        /// recovers intermittently (e.g. back to <c>Validated</c>) and then fails
+        /// again still ticks one step closer to escalation. When the counter
+        /// reaches <see cref="BitcoinFiatBridgeRelayService.MaxReconciliationRetries"/>
+        /// the transfer is escalated to terminal <see cref="BridgeStatus.Failed"/>.
         /// </summary>
         public int ReconciliationRetryCount { get; set; }
     }
