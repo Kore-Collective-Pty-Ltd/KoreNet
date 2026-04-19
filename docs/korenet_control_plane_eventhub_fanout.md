@@ -33,11 +33,11 @@ map) unless overridden by `KoreNet:EventHub:TopicToEventHub`.
 The decorator caches, *per envelope CLR type*, the ordered list of
 candidate partition-key properties that exist on the type (see
 `ResolvePartitionKeyProperties` in
-`Common.Fabric/Messaging/EventHubMirroringMessageBus.cs:177-188`). The
+`Common.Fabric/Messaging/EventHubMirroringMessageBus.cs:178-189`). The
 reflection scan runs exactly once per type the process ever publishes.
 
 Per **message** (see `ExtractPartitionKey` at
-`EventHubMirroringMessageBus.cs:157-175`), the decorator then iterates
+`EventHubMirroringMessageBus.cs:158-176`), the decorator then iterates
 that cached list and returns the first value that is not null / not
 whitespace.
 
