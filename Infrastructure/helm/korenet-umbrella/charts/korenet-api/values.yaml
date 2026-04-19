@@ -197,6 +197,25 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 
+  # Azure Cache for Redis connection — required by PaymentFinality / UV persistent store.
+  # .NET IConfiguration.GetConnectionString("Redis") binds to ConnectionStrings__Redis;
+  # legacy Redis__ConnectionString is mirrored for older call sites.
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: ConnectionStrings__Redis
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: ConnectionStrings__Redis
+  - name: REDIS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
+
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience
