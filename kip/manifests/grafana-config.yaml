@@ -10,30 +10,30 @@ data:
   grafana.ini: |
     [analytics]
     check_for_updates = true
-    
+
     [grafana_net]
     url = https://grafana.net
-    
+
     [log]
     mode = console
-    
+
     [paths]
     data = /var/lib/grafana/data
     logs = /var/log/grafana
     plugins = /var/lib/grafana/plugins
     provisioning = /etc/grafana/provisioning
-    
+
     [security]
     admin_user = admin
     admin_password = kipAdmin2025!
-    
+
     [server]
     http_port = 3000
     root_url = http://localhost:3000/
-    
+
     [users]
     allow_sign_up = false
-    
+
     [auth.anonymous]
     enabled = false
 ---
