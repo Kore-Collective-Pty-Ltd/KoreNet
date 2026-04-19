@@ -14,16 +14,20 @@ namespace KorePaymentMirror.Module.Controllers;
 /// commands land here via Teams Outgoing Webhook / Action.Submit / chat.postMessage
 /// callbacks.
 ///
-/// Supported commands:
+/// Supported commands (ALL verbs require a LICK signature — status exposes
+/// customer KoreID, rail references, and minted/outstanding balances, which is
+/// privileged payment-mirror state):
 /// <list type="bullet">
-///   <item><description><c>/mirror status &lt;uetr&gt;</c> — read-only tranche lookup, no LICK required</description></item>
-///   <item><description><c>/mirror pause &lt;uetr&gt; &lt;reason&gt;</c> — privileged, REQUIRES LICK signature</description></item>
-///   <item><description><c>/mirror close &lt;uetr&gt;</c> — privileged, REQUIRES LICK signature</description></item>
+///   <item><description><c>/mirror status &lt;uetr&gt;</c> — REQUIRES LICK signature</description></item>
+///   <item><description><c>/mirror pause &lt;uetr&gt; &lt;reason&gt;</c> — REQUIRES LICK signature</description></item>
+///   <item><description><c>/mirror close &lt;uetr&gt;</c> — REQUIRES LICK signature</description></item>
 /// </list>
 ///
 /// LICK enforcement is delegated to <see cref="IKorePaymentMirrorService"/>, which
 /// passes the signature to the on-chain pause/close path. This controller is a
-/// thin adapter: parse → dispatch → format response.
+/// thin adapter: parse → auth-guard → dispatch → format response. The unauthenticated
+/// status path previously exposed tranche-level PII/financial state to any caller
+/// that could reach the Teams webhook endpoint and was flagged by Devin Review.
 /// </summary>
 [ApiController]
 [Route("api/payment-mirror/teams")]
@@ -59,11 +63,21 @@ public sealed class PaymentMirrorTeamsCommandsController : ControllerBase
         }
 
         var verb = parts[1].ToLowerInvariant();
+
+        // Auth guard applied uniformly to every verb. Status exposes customer KoreID,
+        // rail refs, and minted/outstanding amounts — unauthenticated read access to
+        // that state is a privacy + operational-security hole (Devin Review 🚩).
+        if (string.IsNullOrWhiteSpace(req.LickSignature))
+        {
+            return Unauthorized(BuildResponse(
+                $"LICK signature required for `/mirror {verb}`. All payment-mirror commands are privileged."));
+        }
+
         try
         {
             return verb switch
             {
-                "status" => await HandleStatusAsync(parts, ct),
+                "status" => await HandleStatusAsync(parts, req, ct),
                 "pause"  => await HandlePauseAsync(parts, req, ct),
                 "close"  => await HandleCloseAsync(parts, req, ct),
                 _        => BadRequest(BuildResponse(
@@ -79,10 +93,15 @@ public sealed class PaymentMirrorTeamsCommandsController : ControllerBase
         }
     }
 
-    private async Task<IActionResult> HandleStatusAsync(string[] parts, CancellationToken ct)
+    private async Task<IActionResult> HandleStatusAsync(
+        string[] parts, PaymentMirrorTeamsCommandRequest req, CancellationToken ct)
     {
+        // LICK signature presence is already enforced by the dispatcher above;
+        // accepting it here keeps the signature consistent with pause/close
+        // and leaves the door open for per-verb LICK-scope validation in v1.2.
+        _ = req;
         if (parts.Length < 3)
-            return BadRequest(BuildResponse("Usage: `/mirror status <uetr>`"));
+            return BadRequest(BuildResponse("Usage: `/mirror status <uetr>` (LICK signature required)"));
 
         var tranche = await _mirror.GetTrancheAsync(parts[2], ct);
         if (tranche is null)
