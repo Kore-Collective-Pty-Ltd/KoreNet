@@ -60,12 +60,13 @@ public sealed class KmaSigningHandler : DelegatingHandler
         {
             creds = await _credentials.GetAsync(cancellationToken);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            // Cooperative cancellation is not a credential-provider failure and
-            // must propagate as-is so upstream (e.g. HttpClient, middleware,
-            // observability) can classify it correctly. Wrapping it as a
-            // KmaResolutionException would misreport the error category.
+            // Only caller-initiated cooperative cancellation propagates. Without the
+            // `when` guard, an internal Key-Vault or credential-provider timeout
+            // (TaskCanceledException : OperationCanceledException) would bypass the
+            // KmaResolutionException wrap below, defeating fail-closed classification
+            // upstream (Devin Review #4428 BUG-0002).
             throw;
         }
         catch (KmaResolutionException)

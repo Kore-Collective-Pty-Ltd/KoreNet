@@ -62,16 +62,41 @@ public class KmaResolverClientTests
     }
 
     [Fact]
-    public async Task ResolveMirrorRecipientAsync_OnCancellation_PropagatesOperationCanceledWithoutWrapping()
+    public async Task ResolveMirrorRecipientAsync_OnCallerInitiatedCancellation_PropagatesOperationCanceledWithoutWrapping()
     {
-        // Devin Review 📝 regression guard: cooperative cancellation must flow through
-        // as OperationCanceledException rather than being reclassified as a KMA outage
-        // (which would poison retry/alerting policies).
+        // Devin Review 📝 regression guard: *caller-initiated* cooperative cancellation
+        // must flow through as OperationCanceledException rather than being reclassified
+        // as a KMA outage (which would poison retry/alerting policies).
         var client = BuildClient(null, throwOnSend: new OperationCanceledException("ct fired"));
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
 
-        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1");
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1", cts.Token);
 
         await act.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
+    public async Task ResolveMirrorRecipientAsync_OnHttpClientInternalTimeout_StillWrapsAsKmaResolutionException()
+    {
+        // Devin Review 🔴 BUG-0001 regression guard: HttpClient's internal timeout
+        // throws TaskCanceledException (a subclass of OperationCanceledException)
+        // even though the *caller* never requested cancellation. Without the
+        // `when (ct.IsCancellationRequested)` guard, this would be passed through as
+        // a generic OperationCanceledException — bypassing the fail-closed
+        // KmaResolutionException wrap, skipping the MintAborted.KmaResolutionFailed
+        // audit + event, and surfacing as an unhandled 500 on the mint endpoint.
+        // With the guard, an HTTP-timeout cancellation whose caller-ct is NOT
+        // cancelled must still fail closed as a KmaResolutionException.
+        var client = BuildClient(null, throwOnSend: new TaskCanceledException(
+            "The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.",
+            new TimeoutException("request timed out")));
+
+        var act = async () => await client.ResolveMirrorRecipientAsync("kore-id-1", "ZA-FNB-1", CancellationToken.None);
+
+        var ex = await act.Should().ThrowAsync<KmaResolutionException>();
+        ex.Which.CustomerKoreId.Should().Be("kore-id-1");
+        ex.Which.Message.Should().Contain("unreachable");
     }
 
     [Fact]
