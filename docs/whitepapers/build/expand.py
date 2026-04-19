@@ -240,11 +240,11 @@ def architecture_block(slug: str, meta: dict) -> list[str]:
 def interfaces_block(slug: str, meta: dict) -> list[str]:
     lines = ["## 5. Public Interfaces & Data Contracts", ""]
     lines.append(
-        f"{meta['name']} exposes the following canonical contracts. These "
-        f"are verbatim from the production codebase; shapes that cross the "
-        f"trust boundary are schema-validated, LICK-signed where the caller "
-        f"is a service identity, and KoreID-entitled where the caller is a "
-        f"persona."
+        f"{meta['name']} exposes the following representative contracts. "
+        f"These are illustrative of the production interfaces; shapes that "
+        f"cross the trust boundary are schema-validated, LICK-signed where "
+        f"the caller is a service identity, and KoreID-entitled where the "
+        f"caller is a persona."
     )
     lines.append("")
     items = INTERFACES.get(slug, [])
