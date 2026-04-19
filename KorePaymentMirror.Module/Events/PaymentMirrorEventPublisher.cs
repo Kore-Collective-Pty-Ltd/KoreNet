@@ -63,13 +63,25 @@ public sealed class PaymentMirrorEventPublisher : IPaymentMirrorEventPublisher
                 _logger.LogError(ex,
                     "PaymentMirrorEventPublisher: failed to publish {EventType} to {Topic} for uetr={Uetr}",
                     evt.EventType, topic, evt.Uetr);
-                await _audit.LogAsync("KorePaymentMirror.EventPublishFailed", new
+                try
                 {
-                    eventType = evt.EventType,
-                    uetr = evt.Uetr,
-                    topic,
-                    error = ex.Message
-                });
+                    await _audit.LogAsync("KorePaymentMirror.EventPublishFailed", new
+                    {
+                        eventType = evt.EventType,
+                        uetr = evt.Uetr,
+                        topic,
+                        error = ex.Message
+                    });
+                }
+                catch (Exception auditEx)
+                {
+                    // Audit failure must NOT propagate — the never-block contract requires
+                    // PublishAsync to swallow all infrastructure failures so on-chain authoritative
+                    // state writes remain decoupled from messaging/audit availability.
+                    _logger.LogError(auditEx,
+                        "PaymentMirrorEventPublisher: audit trail also failed for {EventType} on {Topic} uetr={Uetr}",
+                        evt.EventType, topic, evt.Uetr);
+                }
             }
         }
     }

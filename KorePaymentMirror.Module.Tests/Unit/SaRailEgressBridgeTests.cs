@@ -165,4 +165,22 @@ public class SaRailEgressBridgeTests
     {
         SaRailEgressBridge.MapSettlementStatusToOutcome(status).Should().Be(expected);
     }
+
+    [Theory]
+    [InlineData("BANKREF", "WEBHOOK", "EVID", "BANKREF")]
+    [InlineData("",        "WEBHOOK", "EVID", "WEBHOOK")]
+    [InlineData(null,      "WEBHOOK", "EVID", "WEBHOOK")]
+    [InlineData("",        "",        "EVID", "EVID")]
+    [InlineData("   ",     "WEBHOOK", "EVID", "WEBHOOK")]
+    [InlineData("",        "",        "",     "")]
+    [InlineData(null,      null,      null,   "")]
+    public void FirstNonEmpty_PrefersFirstNonEmptyOrWhitespaceValue(
+        string? bankRef, string? webhook, string? evid, string expected)
+    {
+        // Regression: BankRailEvidence initialises these fields to string.Empty rather than null,
+        // so the previous `BankReference ?? WebhookCorrelationId ?? EvidenceId` chain was dead
+        // code (empty strings shadowed downstream fallbacks). FirstNonEmpty treats empty / whitespace
+        // as missing so the first populated identifier wins.
+        SaRailEgressBridge.FirstNonEmpty(bankRef, webhook, evid).Should().Be(expected);
+    }
 }
