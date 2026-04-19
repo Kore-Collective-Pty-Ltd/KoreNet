@@ -38,7 +38,6 @@ from infographic import render_infographic  # type: ignore  # noqa: E402
 from modules import MODULES, ORDER  # type: ignore  # noqa: E402
 from template import (  # type: ignore  # noqa: E402
     build_header_footer,
-    build_html,
     extract_title_and_abstract,
     markdown_to_html,
     strip_abstract,
@@ -51,17 +50,22 @@ def _cover_html(meta: dict, title: str) -> str:
     import datetime as _dt
 
     name, sub = _split_title(title, meta["name"])
-    subtitle_block = f'<div class="title-sub">{sub.upper()}</div>' if sub else ""
+    # html.escape() every field that lands in an HTML context so the template
+    # stays well-formed even if a future paper ever contains <, >, or & in its
+    # title, subtitle, tagline, reference, or classification.
+    subtitle_block = (
+        f'<div class="title-sub">{html.escape(sub.upper())}</div>' if sub else ""
+    )
     cover = COVER_TEMPLATE.format(
         wordmark=_asset_uri("wordmark.png"),
         crest=_asset_uri("crest.png"),
         seal=_asset_uri("seal.png"),
-        title_name=name.upper(),
+        title_name=html.escape(name.upper()),
         subtitle_block=subtitle_block,
-        tagline=meta["tagline"],
-        reference=meta["reference"],
-        classification=meta["classification"].upper(),
-        date=_dt.date.today().strftime("%B %Y").upper(),
+        tagline=html.escape(meta["tagline"]),
+        reference=html.escape(meta["reference"]),
+        classification=html.escape(meta["classification"].upper()),
+        date=html.escape(_dt.date.today().strftime("%B %Y").upper()),
     )
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"/>
@@ -83,9 +87,10 @@ def _body_html(
     abstract_html = "\n".join(
         f'<p class="abstract-text">{html.escape(p)}</p>' for p in abstract_paragraphs
     )
-    # Watermark is composited onto each body page by pypdf in _merge_watermark()
-    # below — Chrome ignores `background-image` inside an @page rule, so we don't
-    # set one here. The running header/footer are injected by Chrome's print API.
+    # Watermark is composited onto each body page by pypdf inside render_one()
+    # (see the PdfReader/PdfWriter + merge_page(over=False) block below) — Chrome
+    # ignores `background-image` inside an @page rule, so we don't set one here.
+    # The running header/footer are injected by Chrome's print API.
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"/>
 <title>{html.escape(title)}</title>
