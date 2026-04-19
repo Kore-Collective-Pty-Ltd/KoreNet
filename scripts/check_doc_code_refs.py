@@ -134,8 +134,12 @@ def _check_doc(
         end_str = m.group("end")
         end = int(end_str) if end_str else start
 
-        # Skip obvious URLs / non-file refs — the regex is permissive.
-        if path_ref.startswith(("http:", "https:")):
+        # Skip obvious URLs / non-file refs — the regex is permissive and
+        # the `:` is not in the capturing character class, so `path_ref`
+        # from `https://example.com/foo.cs:10` looks like
+        # `//example.com/foo.cs`. Detect that via the leading `//` rather
+        # than a `http:` / `https:` prefix that can never appear here.
+        if path_ref.startswith("//") or "://" in path_ref:
             continue
 
         resolved, status = _resolve(path_ref, index)
