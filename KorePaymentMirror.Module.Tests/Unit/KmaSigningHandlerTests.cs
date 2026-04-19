@@ -141,19 +141,45 @@ public class KmaSigningHandlerTests
     }
 
     [Fact]
-    public async Task SendAsync_WhenCredentialProviderThrowsOperationCanceled_PropagatesWithoutWrapping()
+    public async Task SendAsync_WhenCredentialProviderThrowsOperationCanceledAndCallerCtCancelled_PropagatesWithoutWrapping()
     {
-        // Devin Review 📝 regression guard: cooperative cancellation must never be
-        // reclassified as a KMA resolution failure, otherwise downstream observability
-        // (error budgets, alerting, retry policies) will treat cancellations as KMA
-        // outages and page operators incorrectly.
+        // Devin Review 📝 regression guard: *caller-initiated* cooperative cancellation
+        // must never be reclassified as a KMA resolution failure, otherwise downstream
+        // observability (error budgets, alerting, retry policies) will treat cancellations
+        // as KMA outages and page operators incorrectly.
         var creds = new StubCredentialProvider(new OperationCanceledException("ct fired"));
         var (http, inner) = BuildPipeline(creds);
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
 
-        var act = async () => await http.PostAsJsonAsync("api/v1/kma/resolve-mirror-recipient", new { x = 1 });
+        var act = async () => await http.PostAsJsonAsync("api/v1/kma/resolve-mirror-recipient", new { x = 1 }, cts.Token);
 
         await act.Should().ThrowAsync<OperationCanceledException>();
         inner.LastRequest.Should().BeNull("request must NOT be sent unsigned when cancellation is requested");
+    }
+
+    [Fact]
+    public async Task SendAsync_WhenCredentialProviderInternalTimeoutAndCallerCtNotCancelled_WrapsAsKmaResolutionException()
+    {
+        // Devin Review 🔴 BUG-0002 regression guard: when a Key Vault / credential
+        // provider times out internally it throws TaskCanceledException (subclass of
+        // OperationCanceledException) even though the caller ct is NOT cancelled.
+        // Without the `when (cancellationToken.IsCancellationRequested)` guard, the
+        // OCE catch would pass it through unwrapped, bypassing the fail-closed
+        // KmaResolutionException and causing the unsigned request to surface as a
+        // generic OperationCanceledException upstream. With the guard, internal
+        // timeouts still fail closed.
+        var creds = new StubCredentialProvider(new TaskCanceledException(
+            "Key Vault client timed out fetching KMA-API-SECRET",
+            new TimeoutException("kv timeout")));
+        var (http, inner) = BuildPipeline(creds);
+
+        var act = async () => await http.PostAsJsonAsync(
+            "api/v1/kma/resolve-mirror-recipient", new { x = 1 }, CancellationToken.None);
+
+        var ex = await act.Should().ThrowAsync<KmaResolutionException>();
+        ex.Which.InnerException.Should().BeOfType<TaskCanceledException>();
+        inner.LastRequest.Should().BeNull("request must NOT be sent unsigned when the credential provider fails closed");
     }
 
     [Theory]
