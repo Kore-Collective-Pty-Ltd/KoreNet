@@ -582,7 +582,7 @@ GET  /api/korenation/omega/status         ← GetOmegaStatus
 ```json
 {
   "passport_id": "<36-char alnum, no hyphens>",
-  "koreid":     "<36-char alnum, no hyphens>",
+  "koreid":     "<26-char alnum>",
   "entity_type": "PERSON | BANK | SOVEREIGN | UNION | TREATY_ORG",
   "issuer":     "KORENATION-SOVEREIGN-AUTHORITY",
   "issued_at":  "ISO-8601",
@@ -616,7 +616,7 @@ GET  /api/korenation/omega/status         ← GetOmegaStatus
 }
 ```
 
-- Passport IDs are **36-char** alphanumeric (no hyphens), immutable — the same character-length convention as UETRs but with a distinct generation path.
+- Passport IDs are **36-char alphanumeric, no hyphens, immutable** (as declared in §5). The 36-char form is shared with UETRs — passports and UETRs are disambiguated by their entity tag / transaction tag, not by length.
 - Sovereign passports never expire.
 - Every passport is minted as an NFT on KoreChain (`NFT.Module`), anchored via `KoreChain.Module`, and indexed in `KorePassport.Module`.
 
@@ -687,7 +687,7 @@ Escalation triggers (`persona_interactions.escalation_paths`):
 
 ## Appendix F — Universal Bridge Catalogue
 
-Source: `Infrastructure/k8s/korenation/bridges/`. Nine universal bridges operate the sovereign inter-network transfer layer:
+Source: `Infrastructure/k8s/korenation/bridges/`. Nine universal bridges operate the sovereign inter-network transfer layer (matches §8.3):
 
 | Bridge | Manifest | Purpose |
 |---|---|---|
@@ -763,7 +763,7 @@ Every region runs: KoreNet.API, KoreNation.Module, KoreChain validator (1-of-7),
 | 10 | `NOSTRO_GOLIVE` | Nostro / Vostro positions funded. | Every nostro `FUNDED`. |
 | 11 | `CORRIDOR_GOLIVE` | Production corridors enabled. | SLAs declared. |
 | 12 | `LEDGER_GOLIVE` | Seal canonical ledger + ULL. | Ledger read-write, anchored. |
-| 13 | `BLOCKCHAIN_GOLIVE` | Boot KoreChain BFT + 9 universal bridges. | 7/7 validators + 9/9 bridges green. |
+| 13 | `BLOCKCHAIN_GOLIVE` | Boot KoreChain BFT + 7 universal bridges. | 7/7 validators + 7/7 bridges green. |
 | 14 | `COMPLIANCE_GOLIVE` | Load 12 frameworks. | All `ENFORCED`. |
 | 15 | `OMNIVISION_GOLIVE` | OmniView / UV visibility online. | Dashboards live. |
 | 16 | `AIML_GOLIVE` | Bring up 8-persona AI cadre. | All `OPERATIONAL`. |
@@ -794,7 +794,7 @@ Every region runs: KoreNet.API, KoreNation.Module, KoreChain validator (1-of-7),
 | 10 | `PAYMENTS_BOOT` | Payment factory online. | Factory green. |
 | 11 | `GODMODE_BOOT` | GodMode autonomous control. | `GodMode=TRUE`. |
 | 12 | `AIML_BOOT` | Persona cadre online. | All 8 OK. |
-| 13 | `BLOCKCHAIN_BOOT` | KoreChain + 9 bridges online. | 7/7 + 9/9. |
+| 13 | `BLOCKCHAIN_BOOT` | KoreChain + 7 bridges online. | 7/7 + 7/7. |
 | 14 | `COMPLIANCE_BOOT` | 12 frameworks enforced. | All `ENFORCED`. |
 | 15 | `OMNIVISION_BOOT` | OmniView online. | Dashboards live. |
 | 16 | `ORCHESTRATOR_CASCADE` | Cascade 60+ orchestrators. | Cascade complete. |
