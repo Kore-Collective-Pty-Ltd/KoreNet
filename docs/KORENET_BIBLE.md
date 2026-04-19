@@ -909,7 +909,7 @@ Master Prompt REV 7.7.7 is the authority-configuration doctrine that establishes
 | 10 | `NOSTRO_GOLIVE` | Activates Nostro / Vostro positions. | Every nostro `status=FUNDED`. |
 | 11 | `CORRIDOR_GOLIVE` | Enables all production corridors (Appendix E). | Every corridor SLA declared. |
 | 12 | `LEDGER_GOLIVE` | Seals the canonical ledger + ULL. | Ledger is `read-write`, anchored. |
-| 13 | `BLOCKCHAIN_GOLIVE` | Boots KoreChain BFT + universal bridges. | 7 validators, 6 bridges green. |
+| 13 | `BLOCKCHAIN_GOLIVE` | Boots KoreChain BFT + universal bridges. | 7 validators, 9 bridges green. |
 | 14 | `COMPLIANCE_GOLIVE` | Loads the 12 frameworks (FATF_2025 … BIS_IOSCO). | All 12 `ENFORCED`. |
 | 15 | `OMNIVISION_GOLIVE` | Brings up OmniView / UV visibility. | UV dashboards live. |
 | 16 | `AIML_GOLIVE` | Activates Livinci + Invisible Hand + Hummingbird + Sentinel AI. | All 8 personas `OPERATIONAL`. |
