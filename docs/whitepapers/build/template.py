@@ -31,11 +31,10 @@ def markdown_to_html(text: str) -> str:
     # Strip the H1 (it becomes the cover) and render the rest.
     lines = text.splitlines()
     if lines and lines[0].startswith("# "):
-        # drop first heading and any leading blank lines
         lines = lines[1:]
+        # drop any leading blank lines that remain after the H1
         while lines and not lines[0].strip():
-            lines.append(lines.pop(0))  # no-op, just guard
-            break
+            lines.pop(0)
     body_md = "\n".join(lines)
     html = md.markdown(
         body_md, extensions=["tables", "fenced_code", "toc", "attr_list", "sane_lists"]
@@ -545,11 +544,14 @@ def build_html(
         f'<p class="abstract-text">{p}</p>' for p in abstract_paragraphs
     )
 
+    name, sub = _split_title(title, module_name)
+    subtitle_block = f'<div class="title-sub">{sub.upper()}</div>' if sub else ""
     cover = COVER_TEMPLATE.format(
         wordmark=_asset_uri("wordmark.png"),
         crest=_asset_uri("crest.png"),
         seal=_asset_uri("seal.png"),
-        title=title.upper(),
+        title_name=name.upper(),
+        subtitle_block=subtitle_block,
         tagline=tagline,
         reference=reference,
         classification=classification.upper(),
