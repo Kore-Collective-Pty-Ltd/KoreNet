@@ -155,7 +155,7 @@ Every transition on this flow is individually evidenced, with inputs signed by t
 
 ## 5. Public Interfaces & Data Contracts
 
-Sentinel exposes the following representative contracts. These are illustrative of the production interfaces; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
+Sentinel exposes the following contracts. Enum blocks (§5.1, §5.2) are reproduced directly from the referenced production source files; JSON envelopes and event schemas (§5.3, §5.4) are representative canonical shapes authored against the production codebase and sovereign operating doctrine. All shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
 
 ### 5.1 TransactionState enum (transaction lifecycle)
 
