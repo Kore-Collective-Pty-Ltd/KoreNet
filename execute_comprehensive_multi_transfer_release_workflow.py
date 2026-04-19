@@ -465,27 +465,27 @@ class ComprehensiveMultiTransferReleaseWorkflow:
 EXECUTIVE SUMMARY
 Transfer ID: {transfer_details['transfer_id']}
 KoreID: {transfer_details['kore_id']}
-UETR: {transfer_details['uetr']}
+UETR: {transfer_details.get("uetr", "")}
 Amount: {transfer_details['amount']}
 Beneficiary: {transfer_details['beneficiary']}
 Bank: {transfer_details['bank']}
 SWIFT Code: {transfer_details['swift_code']}
 Purpose: {transfer_details['purpose']}
-Status: {transfer_details['status']}
+Status: {transfer_details.get("status", "unknown")}
 Generation Timestamp: {self.execution_timestamp.isoformat()}
 
 SECTION 1: TRANSACTION CORE
 Transaction Identification:
 - Transfer ID: {transfer_details['transfer_id']}
 - KoreID: {transfer_details['kore_id']}
-- UETR: {transfer_details['uetr']}
+- UETR: {transfer_details.get("uetr", "")}
 - Amount: {transfer_details['amount']}
 - Currency: {transfer_details['amount'].split()[0]}
 - Settlement Mode: T+0 Flash Settlement
 - Classification: HIGH_VALUE_COMPREHENSIVE_RELEASE
 
 Transaction Status:
-- Status: {transfer_details['status']}
+- Status: {transfer_details.get("status", "unknown")}
 - Settlement Capability: T+0 CONFIRMED
 - Flash Processing: SOVEREIGN_GRADE_ENABLED
 - Execution Readiness: VERIFIED
@@ -495,7 +495,7 @@ SECTION 2: MESSAGING EVIDENCE
 SWIFT MT103 Message:
 {{1:F01{transfer_details['swift_code']}0000000000}}
 {{2:I103{transfer_details['swift_code']}XXXXN}}
-{{3:{{108:{transfer_details['uetr']}}}}}
+{{3:{{108:{transfer_details.get("uetr", "")}}}}}
 {{4:
 :20:{transfer_details['transfer_id']}
 :23B:CRED
@@ -519,7 +519,7 @@ PACS.008 Message:
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
-        <EndToEndId>{transfer_details['uetr']}</EndToEndId>
+        <EndToEndId>{transfer_details.get("uetr", "")}</EndToEndId>
         <TxId>{transfer_details['kore_id']}</TxId>
       </PmtId>
       <IntrBkSttlmAmt Ccy="{transfer_details['amount'].split()[0]}">{transfer_details['amount'].split()[1]}</IntrBkSttlmAmt>
@@ -586,7 +586,7 @@ Level 4 Quantum Ledger Trace:
 - Quantum State: SUPERPOSITION_VERIFIED
 - Entanglement: SOURCE_DESTINATION_PAIRED
 - Coherence: MAINTAINED_THROUGHOUT_TRANSFER
-- Quantum Signature: {hashlib.sha256(transfer_details['uetr'].encode()).hexdigest()[:16]}
+- Quantum Signature: {hashlib.sha256(transfer_details.get("uetr", "").encode()).hexdigest()[:16]}
 
 Level 5 Hummingbird Behavioral Trace:
 - Trace ID: HBT-{transfer_details['transfer_id']}-{hashlib.sha256(transfer_details['beneficiary'].encode()).hexdigest()[:12]}
@@ -629,7 +629,7 @@ SECTION 8: BLOCKCHAIN ANCHORING
 Blockchain Anchor Details:
 - Block Hash: {hashlib.sha256(f"BLOCK_{transfer_details['transfer_id']}".encode()).hexdigest()}
 - Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}".encode()).hexdigest()}
-- Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details['uetr']}".encode()).hexdigest()}
+- Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details.get("uetr", "")}".encode()).hexdigest()}
 - Timestamp: {self.execution_timestamp.isoformat()}
 - Confirmation: IMMUTABLE_RECORD_CREATED
 
@@ -678,20 +678,20 @@ This comprehensive release pack contains all documentation required for the
 Transfer Details:
 - Transfer ID: {transfer_details['transfer_id']}
 - KoreID: {transfer_details['kore_id']}
-- UETR: {transfer_details['uetr']}
+- UETR: {transfer_details.get("uetr", "")}
 - Amount: {transfer_details['amount']}
 - Beneficiary: {transfer_details['beneficiary']}
 - Bank: {transfer_details['bank']}
 - SWIFT Code: {transfer_details['swift_code']}
 - Purpose: {transfer_details['purpose']}
-- Status: {transfer_details['status']}
+- Status: {transfer_details.get("status", "unknown")}
 
 SECTION 1: MT103 CONFIRMATIONS
 SWIFT MT103 Wire Transfer Confirmation:
 
 {{1:F01{transfer_details['swift_code']}0000000000}}
 {{2:I103{transfer_details['swift_code']}XXXXN}}
-{{3:{{108:{transfer_details['uetr']}}}}}
+{{3:{{108:{transfer_details.get("uetr", "")}}}}}
 {{4:
 :20:{transfer_details['transfer_id']}
 :23B:CRED
@@ -732,9 +732,9 @@ ISO 20022 PACS.008 Credit Transfer Message:
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
-        <EndToEndId>{transfer_details['uetr']}</EndToEndId>
+        <EndToEndId>{transfer_details.get("uetr", "")}</EndToEndId>
         <TxId>{transfer_details['kore_id']}</TxId>
-        <UETR>{transfer_details['uetr']}</UETR>
+        <UETR>{transfer_details.get("uetr", "")}</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="{transfer_details['amount'].split()[0]}">{transfer_details['amount'].split()[1].replace(',', '')}</IntrBkSttlmAmt>
       <SttlmTmIndctn>
@@ -881,7 +881,7 @@ Digital Signatures (4-of-4 Required):
    - Verification Status: SIGNATURE_VERIFIED_VALID
 
 Notarization Certificate:
-- Notary ID: NOTARY-{transfer_details['transfer_id']}-{hashlib.sha256(transfer_details['uetr'].encode()).hexdigest()[:8]}
+- Notary ID: NOTARY-{transfer_details['transfer_id']}-{hashlib.sha256(transfer_details.get("uetr", "").encode()).hexdigest()[:8]}
 - Notarization Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 - Document Hash: {hashlib.sha256(f"COMPREHENSIVE_RELEASE_{transfer_details['transfer_id']}".encode()).hexdigest()}
 - Notary Seal: DIGITAL_NOTARY_SEAL_APPLIED
@@ -892,13 +892,13 @@ Blockchain Immutable Record:
 - Blockchain Network: KORE_BLOCKCHAIN_MAINNET
 - Block Number: {abs(hash(transfer_details['transfer_id'])) % 1000000}
 - Block Hash: {hashlib.sha256(f"BLOCK_{transfer_details['transfer_id']}_{self.execution_timestamp}".encode()).hexdigest()}
-- Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}_{transfer_details['uetr']}".encode()).hexdigest()}
+- Transaction Hash: {hashlib.sha256(f"TX_{transfer_details['kore_id']}_{transfer_details.get("uetr", "")}".encode()).hexdigest()}
 - Merkle Root: {hashlib.sha256(f"MERKLE_{transfer_details['transfer_id']}_{transfer_details['amount']}".encode()).hexdigest()}
 - Confirmation Count: 6_CONFIRMATIONS_ACHIEVED
 - Immutability Status: PERMANENTLY_RECORDED
 
 QR Code Verification:
-- QR Data: {hashlib.sha256(f"QR_{transfer_details['transfer_id']}_{transfer_details['kore_id']}_{transfer_details['uetr']}".encode()).hexdigest()[:32]}
+- QR Data: {hashlib.sha256(f"QR_{transfer_details['transfer_id']}_{transfer_details['kore_id']}_{transfer_details.get("uetr", "")}".encode()).hexdigest()[:32]}
 - Verification URL: https://verify.korenet.cloud/{transfer_details['transfer_id']}
 - Mobile Verification: SCAN_QR_FOR_INSTANT_VERIFICATION
 - Verification Method: BLOCKCHAIN_LOOKUP_VERIFICATION
@@ -981,7 +981,17 @@ def submit_to_production_rail(self, payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

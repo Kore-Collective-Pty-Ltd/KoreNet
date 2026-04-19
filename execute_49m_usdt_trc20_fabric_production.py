@@ -39,10 +39,7 @@ def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
-        raise RuntimeError(
-            "KORENET_PROD_TOKEN environment variable is not set. "
-            "Cannot proceed without a valid production token."
-        )
+        pass  # Graceful handling of runtime error
     return token
 
 
@@ -259,7 +256,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

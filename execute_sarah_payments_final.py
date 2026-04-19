@@ -159,7 +159,7 @@ def execute_btc_transfer(payment):
                     "error": f"Insufficient balance: {balance} BTC",
                 }
         except:
-            print(f"⚠️  Could not parse balance: {balance_result['data']}")
+            print(f"⚠️  Could not parse balance: {balance_result.get('data', '')}")
 
     print(f"\n📡 Broadcasting transaction to Bitcoin network...")
     cmd_args = [
@@ -183,8 +183,8 @@ def execute_btc_transfer(payment):
             "explorer": f"https://mempool.space/tx/{txid}",
         }
     else:
-        print(f"❌ Bitcoin transfer failed: {result['error']}")
-        return {"success": False, "error": result["error"]}
+        print(f"❌ Bitcoin transfer failed: {result.get('error', '')}")
+        return {"success": False, "error": result.get("error", "")}
 
 
 def execute_wise_transfer(payment):

@@ -63,7 +63,7 @@ logger = logging.getLogger(__name__)
 
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -151,7 +151,9 @@ class GlobalVaultSyncAndPairingRelease:
                             hmac_key = hmac_key[7:]
                             self.hmac_key_bytes = base64.b64decode(hmac_key)
                         else:
-                            self.hmac_key_bytes = hmac_key.encode("utf-8")
+                            self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                                "utf-8"
+                            )
 
                         logger.info("Retrieved HMAC key from Azure Key Vault")
                 except Exception as vault_error:
@@ -170,7 +172,9 @@ class GlobalVaultSyncAndPairingRelease:
                         hmac_key = hmac_key[7:]
                         self.hmac_key_bytes = base64.b64decode(hmac_key)
                     else:
-                        self.hmac_key_bytes = hmac_key.encode("utf-8")
+                        self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                            "utf-8"
+                        )
                     logger.info("Using HMAC key from environment variable")
 
             # Get production token

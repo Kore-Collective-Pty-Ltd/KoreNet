@@ -86,9 +86,9 @@ class CorneKotzeFNBForceCredit:
             self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
         # JWT Token
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv(
-            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-        )
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not jwt_token:
             logger.warning("No JWT token found in environment, using default")
             jwt_token = "default_token"
@@ -1154,9 +1154,9 @@ def main():
     logger.info("=" * 80)
 
     # Check for JWT token
-    jwt_token = os.getenv("JWT_BEARER") or os.getenv(
-        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-    )
+    jwt_token = os.getenv(
+        "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+    ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not jwt_token:
         logger.warning(
             "JWT_BEARER or KORENET_PROD_TOKEN not set, proceeding with default"

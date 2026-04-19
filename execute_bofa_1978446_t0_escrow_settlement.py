@@ -121,7 +121,7 @@ class EscrowContract:
 
 def get_jwt_token() -> str:
     """Get production JWT token from environment"""
-    token = os.getenv("JWT_BEARER") or os.getenv(
+    token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")) or os.getenv(
         "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
     )
     if not token:
@@ -303,7 +303,7 @@ def get_production_jwt_token() -> str:
     # Check for existing production token first
     prod_token = os.getenv(
         "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-    ) or os.getenv("JWT_BEARER")
+    ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if prod_token:
         return prod_token
 

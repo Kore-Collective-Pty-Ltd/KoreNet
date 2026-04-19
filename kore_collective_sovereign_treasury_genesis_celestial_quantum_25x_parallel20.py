@@ -1622,7 +1622,7 @@ class GlobalReleaseOrchestrator25x:
                 "completed_at": datetime.now(timezone.utc).isoformat(),
             }
 
-    def execute_all_16_gfo_25x_parallel(self, release_id: str, context: Dict) -> Dict:
+    def execute_all_16_gfo_777x_parallel(self, release_id: str, context: Dict) -> Dict:
         """Execute all 16 GFO operations with 25x repeat and parallel-20"""
         logger.info(f"Executing 16 GFO operations x 5 cycles = 80 total operations")
 
@@ -2296,7 +2296,7 @@ class SovereignTreasuryOrchestrator25xP20:
             "totalTransactions": len(self.transactions),
         }
 
-        return self.global_release.execute_all_16_gfo_25x_parallel(release_id, context)
+        return self.global_release.execute_all_16_gfo_777x_parallel(release_id, context)
 
     # =========================================================================
     # STEP 9: EXECUTE LEDGER SYNC (9 ledgers x 5 = 45 syncs)

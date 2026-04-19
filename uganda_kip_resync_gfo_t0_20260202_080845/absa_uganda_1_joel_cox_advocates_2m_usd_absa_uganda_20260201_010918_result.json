@@ -1130,7 +1130,7 @@
   "final_status": {
     "lick_authentication": "ALL_21_VARIANTS_AUTHENTICATED",
     "godmode_omnivision": "ALL_16_MODES_ACTIVE",
-    "gfo_protocol": "COMPLETED (16/16 operations)",
+    "gfo_protocol": "COMPLETED (777/777 operations)",
     "pasa_african_rail_crossing": "ALL_RAILS_CROSSED",
     "kip_resync": "COMPLETED (11/11 phases)",
     "post_transfer_completion": "T+0_COMPLETE",

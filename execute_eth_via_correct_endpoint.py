@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using ValidatorController.ExecuteEthereumTransfer
 Direct API call to the correct endpoint for real blockchain operations

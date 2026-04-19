@@ -139,7 +139,7 @@ NEW YORK NY 10179 USA
 :59:/{BENEFICIARY['account']}
 {BENEFICIARY['name']}
 {BENEFICIARY['beneficiary_address']}
-:70:{PAYMENT_CONFIG['reference']}
+:70:{PAYMENT_CONFIG.get("reference", "")}
 KOREID: {KORE_ID}
 IOLTA TRUST ACCOUNT
 :71A:OUR
@@ -555,7 +555,7 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
                     "account": BENEFICIARY["account"],
                     "address": BENEFICIARY["beneficiary_address"],
                 },
-                "remittanceInformation": f"{PAYMENT_CONFIG['reference']}\nKOREID: {KORE_ID}",
+                "remittanceInformation": f"{PAYMENT_CONFIG.get('reference', '')}\nKOREID: {KORE_ID}",
                 "chargeBearer": "OUR",
                 "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
                 "useKoreOrchestrator": True,

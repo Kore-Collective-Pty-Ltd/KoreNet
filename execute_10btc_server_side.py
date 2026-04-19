@@ -65,7 +65,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,
@@ -125,7 +135,7 @@ def main():
             print(f"\nTransfer Result: {json.dumps(result, indent=2, default=str)}")
 
             if "error" in result:
-                print(f"\n❌ Transfer FAILED: {result['error']}")
+                print(f"\n❌ Transfer FAILED: {result.get('error', '')}")
                 print(
                     "\nThis indicates the API is still not reading the PostgreSQL vault balance correctly."
                 )

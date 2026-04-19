@@ -1,3 +1,5 @@
+import requests
+
 #!/usr/bin/env python3
 """
 Execute Comprehensive Release Workflow with Blackscreen Capture

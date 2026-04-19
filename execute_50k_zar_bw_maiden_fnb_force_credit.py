@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 50,000 ZAR Payment to BW Maiden at FNB Account 63143136273
 Includes T+0 force credit, MT199 nudge, and complete release workflow

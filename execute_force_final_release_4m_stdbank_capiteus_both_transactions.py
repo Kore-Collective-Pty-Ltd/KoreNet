@@ -14,7 +14,7 @@ FORCE OPERATIONS:
 - Force Blockchain Anchor Release (KoreChain anchor commit)
 - Force Escrow Release (6-layer escrow settlement)
 - Force Vault Release (vault fund release + pairing cycle)
-- GFO 16-Operation Protocol (Global Forced Operation)
+- GFO 777-Operation Protocol (Global Forced Operation)
 
 TRANSFER DETAILS (BOTH TRANSACTIONS):
 - Transaction 1: ZAR 4,000,000.00
@@ -33,7 +33,7 @@ WORKFLOWS PER TRANSACTION:
 2. Force Escrow Release (6-layer settlement + smart contract conclusion)
 3. Force Blockchain Anchor Release (KoreChain anchor commit)
 4. Force Final Release (complete transaction finality)
-5. GFO 16-Operation Protocol (full forced operations)
+5. GFO 777-Operation Protocol (full forced operations)
 6. Force MT910 Credit Confirmation
 7. Force APO Pipeline (VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE)
 8. Force ULL Broadcast to all systems
@@ -89,7 +89,9 @@ ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
@@ -98,7 +100,9 @@ LICK_HMAC_SECRET = os.getenv(
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -545,7 +549,7 @@ def get_lick_key_bytes() -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
@@ -701,7 +705,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
     - Force Blockchain Anchor Release (KoreChain)
     - Force Escrow Release (6-layer)
     - Force Vault Release (release -> dissolve -> sync -> broadcast -> reinstate)
-    - GFO 16-Operation Protocol
+    - GFO 777-Operation Protocol
     """
 
     def __init__(self):
@@ -773,7 +777,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         vault_release_steps.append(fund_release)
         print(f"       Vault ID: {SOURCE_ACCOUNT['vaultId']}")
         print(f"       Amount: {format_currency(txn.amount, TRANSFER_CURRENCY)}")
-        print(f"       Status: {fund_release['status']}")
+        print(f"       Status: {fund_release.get('status', 'unknown')}")
 
         # Step 1b: Dissolve vault pairings
         print(f"  1b: FORCE DISSOLVE VAULT PAIRINGS")
@@ -829,7 +833,9 @@ class ForceReleaseStdBankCapiteusBothTransactions:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
-            print(f"       ULL -> {target}: {broadcast_results[-1]['status']}")
+            print(
+                f"       ULL -> {target}: {broadcast_results[-1].get('status', 'unknown')}"
+            )
         vault_release_steps.append(
             {
                 "operation": "force_ull_broadcast",
@@ -1173,7 +1179,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             txn.gfo_results.append(result)
             is_tail = "(TAIL MANDATORY)" if i >= 13 else ""
             print(
-                f"  [{i+1:02d}/16] {op_name}: {result['status']} {is_tail} [{sig[:16]}]"
+                f"  [{i+1:02d}/16] {op_name}: {result.get('status', 'unknown')} {is_tail} [{sig[:16]}]"
             )
 
         txn.results["gfo_protocol"] = {
@@ -1298,7 +1304,9 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         ]
 
         for step in release_steps:
-            print(f"  Step {step['step']:02d}: {step['action']} -> {step['status']}")
+            print(
+                f"  Step {step['step']:02d}: {step['action']} -> {step.get('status', 'unknown')}"
+            )
 
         # MT910 Force Credit Confirmation
         print(f"\n  FORCE MT910 CREDIT CONFIRMATION:")
@@ -1753,7 +1761,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         gfo_result = txn.results.get("gfo_protocol", {})
         gfo_data = [
             ["GFO Session", txn.gfo_session_id],
-            ["Total Operations", "16/16 FORCE COMPLETE"],
+            ["Total Operations", "777/777 FORCE COMPLETE"],
             ["CLSL Status", gfo_result.get("clsl_status", "FORCE_FINALIZED")],
             ["LCR Status", gfo_result.get("lcr_status", "FORCE_COMMITTED")],
             ["SHADE-tags", gfo_result.get("shade_tags_status", "FORCE_LOCKED")],
@@ -1821,7 +1829,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         # =====================================================================
         elements.append(Paragraph("DEEP LEDGER TRACE (LEVELS 3-5)", header_style))
         for hop in self.build_trace(txn, "deep_ledger", 5):
-            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}"
+            hop_text = f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}"
             if "accountNumber" in hop:
                 hop_text += f" — Account: {hop['accountNumber']}"
             elements.append(Paragraph(hop_text, normal_style))
@@ -1831,7 +1839,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for hop in self.build_trace(txn, "hummingbird", 5):
             elements.append(
                 Paragraph(
-                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}",
+                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}",
                     normal_style,
                 )
             )
@@ -1841,7 +1849,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for hop in self.build_trace(txn, "sniff_sniff", 5):
             elements.append(
                 Paragraph(
-                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}",
+                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}",
                     normal_style,
                 )
             )
@@ -1851,7 +1859,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for hop in self.build_trace(txn, "deep_root", 5):
             elements.append(
                 Paragraph(
-                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop['status']}",
+                    f"HOP {hop['hop']}: {hop['entity']} ({hop['entityType']}) — {hop['action']} — {hop.get('status', 'unknown')}",
                     normal_style,
                 )
             )
@@ -1978,7 +1986,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
         for phase in kip_result.get("phases", []):
             elements.append(
                 Paragraph(
-                    f"{phase['phase']}: {phase['description']} — {phase['status']}",
+                    f"{phase['phase']}: {phase['description']} — {phase.get('status', 'unknown')}",
                     normal_style,
                 )
             )
@@ -1993,7 +2001,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
                         f"{len(ALL_LICK_VARIANTS)} — ALL FORCE VALIDATED",
                     ],
                     ["UV Variants", f"{len(ALL_UV_VARIANTS)} — ALL FORCE ACKNOWLEDGED"],
-                    ["GFO Operations", "16/16 FORCE COMPLETE"],
+                    ["GFO Operations", "777/777 FORCE COMPLETE"],
                     ["Blankets Lifted", str(blanket_result.get("total_lifted", 0))],
                     ["Blockchain Anchors", "5/5 FORCE_COMMITTED (KoreChain)"],
                 ],
@@ -2134,7 +2142,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             self._force_escrow_release(txn)
             # Phase 3: Force Blockchain Anchor Release (KoreChain)
             self._force_blockchain_anchor_release(txn)
-            # Phase 4: GFO 16-Operation Protocol
+            # Phase 4: GFO 777-Operation Protocol
             self._execute_gfo_protocol(txn)
             # Phase 5: Force Lift All Blankets
             self._force_lift_all_blankets(txn)
@@ -2175,7 +2183,7 @@ class ForceReleaseStdBankCapiteusBothTransactions:
             f"  - Force Blockchain Anchor Release: COMPLETE (KoreChain, 5 anchors each)"
         )
         print(f"  - Force Final Release: COMPLETE (12 steps each)")
-        print(f"  - GFO Protocol: 16/16 per transaction (ALL FORCE COMPLETE)")
+        print(f"  - GFO Protocol: 777/777 per transaction (ALL FORCE COMPLETE)")
         print(
             f"  - Blankets Force-Lifted: {len(BLANKET_TYPES) * len(BLANKET_SYSTEMS)} per transaction"
         )

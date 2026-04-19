@@ -73,7 +73,7 @@ def release_escrow():
     logger.info(f"   Bank: NCBA Bank Uganda ({payload['destination']['bank_code']})")
     logger.info(f"   Account: {payload['destination']['account']}")
     logger.info(f"   Amount: ${payload['amount']:,.2f} {payload['currency']}")
-    logger.info(f"   Reference: {payload['reference']}")
+    logger.info(f"   Reference: {payload.get('reference', '')}")
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
@@ -295,7 +295,17 @@ def submit_to_production_rail(payload):
     if response.status_code >= 400:
         print(f"Production rail response: {response.status_code}")
     try:
-        return response.json()
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
     except Exception:
         return {
             "status": response.status_code,

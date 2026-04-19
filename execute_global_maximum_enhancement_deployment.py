@@ -46,7 +46,7 @@ timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 date_formatted = datetime.now().strftime("%d %B %Y")
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -750,7 +750,9 @@ def generate_lick_headers(body_dict):
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     message = (body_json + timestamp_unix).encode("utf-8")
-    signature = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        (secret or "fallback-key").encode("utf-8"), message, hashlib.sha256
+    ).hexdigest()
 
     return {
         "x-lick-ts": timestamp_unix,

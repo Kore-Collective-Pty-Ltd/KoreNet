@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Hamilton Reserve Sovereign Perpetual Vault Creation for Spartan Global
-Owner: Blackstone UK Investments Limited | Signatory: Zaheer Sheikh
+Hamilton Reserve Sovereign Perpetual Vault Creation for Kore Collective Pty Ltd
+Owner: Kore Collective Pty Ltd | Signatory: Bryan Wayne Maiden
 Comprehensive blockchain integration with ULL, escrow smart contracts, STP, and all functionality
 Includes 50B USD transfer from Spartan JP Morgan vault
 """
@@ -23,8 +23,8 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.platypus import Image as RLImage
 from reportlab.platypus import (
-    Image as RLImage,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -50,8 +50,8 @@ class HamiltonReserveSpartanVaultCreator:
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
         self.vault_data = {
-            "owner": "Blackstone UK Investments Limited",
-            "custodian": "Zaheer Sheikh",
+            "owner": "Kore Collective Pty Ltd",
+            "custodian": "Bryan Wayne Maiden",
             "vault_type": "Sovereign Perpetual Vault",
             "bank": "Hamilton Reserve",
             "swift_code": "HAMRUS33",  # Hamilton Reserve SWIFT code
@@ -167,10 +167,10 @@ class HamiltonReserveSpartanVaultCreator:
         escrow_address = f"0x{contract_hash[:40]}"
         return {
             "contract_address": escrow_address,
-            "contract_type": "Multisig Escrow with on-chain anchor",
+            "contract_type": "Single-Signer Escrow with on-chain anchor",
             "platform": "KoreNet Escrow Framework",
             "settlement_policy": "T+0 subject to bank confirmation",
-            "required_signers": ["BW Maiden Governor", "Zaheer Sheikh"],
+            "required_signers": ["Bryan Wayne Maiden"],
             "release_conditions": [
                 "bank_credit_confirmation_received",
                 "treasury_release_approved",
@@ -368,7 +368,7 @@ class HamiltonReserveSpartanVaultCreator:
 
         account_data = {
             "account_number": self.vault_data["account_number"],
-            "account_name": f"Blackstone UK Investments Limited Sovereign Perpetual Vault - {self.vault_data['vault_id']}",
+            "account_name": f"Kore Collective Pty Ltd Sovereign Perpetual Vault - {self.vault_data['vault_id']}",
             "bank_name": "Hamilton Reserve",
             "swift_code": self.vault_data["swift_code"],
             "local_bank_id": self.vault_data["local_bank_id"],
@@ -415,7 +415,7 @@ class HamiltonReserveSpartanVaultCreator:
         lines = [
             ("HAMILTON RESERVE SOVEREIGN PERPETUAL VAULT", font_large, green_color),
             (
-                "BLACKSTONE UK INVESTMENTS LIMITED - 50B USD TRANSFER",
+                "KORE COLLECTIVE PTY LTD - 50B USD TRANSFER",
                 font_large,
                 green_color,
             ),
@@ -526,7 +526,9 @@ class HamiltonReserveSpartanVaultCreator:
 
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
         story.append(
-            Paragraph("PROOF OF FUNDS (POF) - ENHANCED HIRES", self.styles["KoreSubtitle"])
+            Paragraph(
+                "PROOF OF FUNDS (POF) - ENHANCED HIRES", self.styles["KoreSubtitle"]
+            )
         )
         story.append(Paragraph("Print Format: A4", self.styles["KoreBody"]))
         story.append(Spacer(1, 12))
@@ -573,7 +575,7 @@ class HamiltonReserveSpartanVaultCreator:
         )
         story.append(
             Paragraph(
-                "Blackstone UK Investments Limited - Hamilton Reserve",
+                "Kore Collective Pty Ltd - Hamilton Reserve",
                 self.styles["KoreSubtitle"],
             )
         )
@@ -583,7 +585,7 @@ class HamiltonReserveSpartanVaultCreator:
             Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", self.styles["KoreHeader"])
         )
 
-        cert_text = f"""This is to certify that Blackstone UK Investments Limited has successfully established and registered
+        cert_text = f"""This is to certify that Kore Collective Pty Ltd has successfully established and registered
         a Sovereign Perpetual Vault with Hamilton Reserve, with comprehensive holdings of
         Fifty Billion United States Dollars (USD 50,000,000,000.00) transferred from the Spartan JP Morgan vault.
 
@@ -748,8 +750,8 @@ class HamiltonReserveSpartanVaultCreator:
                 "DIGITALLY SIGNED",
             ],
             [
-                "Zaheer Sheikh",
-                "Signatory",
+                "Bryan Wayne Maiden",
+                "Primary Signatory",
                 datetime.now().strftime("%Y-%m-%d"),
                 "AUTHORIZED",
             ],
@@ -806,7 +808,7 @@ class HamiltonReserveSpartanVaultCreator:
         """Execute complete vault creation, transfer, and documentation workflow"""
         logger.info("=" * 80)
         logger.info("HAMILTON RESERVE SOVEREIGN PERPETUAL VAULT CREATION")
-        logger.info("Blackstone UK Investments Limited - Signatory: Zaheer Sheikh")
+        logger.info("Kore Collective Pty Ltd - Signatory: Bryan Wayne Maiden")
         logger.info("=" * 80)
 
         logger.info("\n📦 STEP 1: Creating Hamilton Reserve Vault...")
@@ -831,7 +833,9 @@ class HamiltonReserveSpartanVaultCreator:
         logger.info(
             "\n📄 STEP 6: Generating Blackscreen POF Enhanced Hires PDF (Print Format)..."
         )
-        pof_pdf_file = self.generate_blackscreen_pof_enhanced_hires_pdf(blackscreen_file)
+        pof_pdf_file = self.generate_blackscreen_pof_enhanced_hires_pdf(
+            blackscreen_file
+        )
 
         logger.info("\n📜 STEP 7: Generating Comprehensive Vault Certificate...")
         vault_cert_file = self.generate_vault_certificate_pdf()
