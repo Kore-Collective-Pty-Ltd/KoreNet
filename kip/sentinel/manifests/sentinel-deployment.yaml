@@ -45,18 +45,11 @@ spec:
         - secretRef:
             name: korenet-secrets
             optional: true
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /health/ready
-            port: 8080
-          initialDelaySeconds: 10
-          periodSeconds: 5
+        # No HTTP probes: the sentinel:7.7.7 image does not serve /health or
+        # /health/ready on :8080 (verified live — connection refused), so an
+        # httpGet probe kills the container on liveness failure.
+        # Real HTTP probes will be added once the sentinel image exposes a
+        # canonical health endpoint.
         resources:
           requests:
             memory: "128Mi"
