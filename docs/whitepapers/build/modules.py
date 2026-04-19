@@ -91,14 +91,14 @@ MODULES: dict[str, dict] = {
         "classification": "Core Platform · Sovereign Custody",
         "reference": "KN-WP-004",
         "pillars": [
-            ("APO Pipeline", "Visible → Accepted → Posted → Spendable"),
+            ("APO Pipeline", "Visible → Dependable → Available → Spendable"),
             ("Balance Ledger", "Double-anchored · multi-currency"),
             ("Encumbrance", "Legal hold · escrow · margin lock"),
             ("PayLockX Bridge", "Threading-aware vault locks"),
             ("Audit Envelope", "Cryptographic provenance"),
             ("Multi-Party Release", "Quorum-signed extractions"),
         ],
-        "flow": ["Visible", "Accepted", "Posted", "Spendable", "Extract"],
+        "flow": ["Visible", "Dependable", "Available", "Spendable", "Extract"],
         "integrations": [
             "KoreNet.API",
             "KoreChain",
