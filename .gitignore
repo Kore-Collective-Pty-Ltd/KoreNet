@@ -162,3 +162,15 @@ unified_global_release_resync_*/
 var/
 wheels/
 wwwroot/mobile/*.apk
+
+# --- Whitepaper branded PDF assets (tracked) ---
+!docs/whitepapers/pdf/
+!docs/whitepapers/pdf/*.pdf
+!docs/whitepapers/infographics/
+!docs/whitepapers/infographics/*.svg
+!docs/whitepapers/assets/
+!docs/whitepapers/assets/*.png
+!docs/whitepapers/build/
+!docs/whitepapers/build/*.py
+docs/whitepapers/build/_staging/
+docs/whitepapers/build/__pycache__/
