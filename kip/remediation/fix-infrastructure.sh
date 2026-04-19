@@ -1192,7 +1192,9 @@ generate_recovery_report() {
 # Infrastructure Recovery Report
 
 **Date**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+
 **Operator**: ${USER:-unknown}
+
 **Namespace**: $NAMESPACE
 
 ## Recovery Summary
