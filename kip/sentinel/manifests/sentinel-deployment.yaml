@@ -47,10 +47,16 @@ spec:
             optional: true
         # No HTTP probes: the sentinel:7.7.7 image does not serve /health or
         # /health/ready on :8080 (verified live — connection refused), so an
-        # httpGet probe kills the container on liveness failure. The reference
-        # default/sentinel Deployment uses a no-op exec probe (`/bin/sh -c true`)
-        # for the same reason. Real probes will be added once the image exposes
-        # a canonical health endpoint.
+        # httpGet probe kills the container on liveness failure.
+        #
+        # NOTE: the repo's other sentinel manifests (Infrastructure/k8s/sentinel/
+        # deployment.yaml and Infrastructure/helm/korenet-umbrella/charts/sentinel/
+        # values.yaml) both carry the same broken httpGet probe config — the only
+        # working reference is the live default/sentinel Deployment in-cluster,
+        # which has been hand-patched to a no-op exec probe (`/bin/sh -c true`).
+        # Those other manifests need the same fix in a follow-up. Real HTTP
+        # probes will only be viable once the sentinel image exposes a canonical
+        # health endpoint.
         resources:
           requests:
             memory: "128Mi"
