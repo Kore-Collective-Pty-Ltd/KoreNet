@@ -31,13 +31,14 @@ map) unless overridden by `KoreNet:EventHub:TopicToEventHub`.
 ## 2. Partition key extraction
 
 The decorator inspects the envelope type once per type (cached) and picks
-the first populated field from:
+the first populated field from (order matches
+`Common.Fabric/Messaging/EventHubMirroringMessageBus.cs:119-123`):
 
-1. `Uetr` — SWIFT / ISO 20022 end-to-end tracking.
-2. `CustomerKoreId` — KoreID of the customer on payment events.
-3. `UniqueTransactionIdentifier` — payment-mirror UTI.
-4. `TransactionHash` — blockchain-anchored bridge events.
-5. `TrancheId` — tranche-scoped settlement events.
+1. `Uetr` (or `UETR` casing alias) — SWIFT / ISO 20022 end-to-end tracking.
+2. `UniqueTransactionIdentifier` — payment-mirror UTI.
+3. `TransactionHash` — blockchain-anchored bridge events.
+4. `TrancheId` — tranche-scoped settlement events.
+5. `CustomerKoreId` — KoreID of the customer on payment events.
 6. `KoreId` — any identity-keyed event.
 7. `AgentId` — agent-fleet / training events.
 
