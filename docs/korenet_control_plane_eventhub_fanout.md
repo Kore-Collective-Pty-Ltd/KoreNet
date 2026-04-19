@@ -42,7 +42,7 @@ that cached list and returns the first value that is not null / not
 whitespace.
 
 Candidate priority (matches the array at
-`EventHubMirroringMessageBus.cs:119-123`):
+`EventHubMirroringMessageBus.cs:120-124`):
 
 1. `Uetr` (or `UETR` casing alias) — SWIFT / ISO 20022 end-to-end tracking.
 2. `UniqueTransactionIdentifier` — payment-mirror UTI.
