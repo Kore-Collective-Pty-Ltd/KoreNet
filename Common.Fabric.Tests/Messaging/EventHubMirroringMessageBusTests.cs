@@ -90,6 +90,12 @@ namespace Common.Fabric.Tests.Messaging
 
             await sut.PublishSecurityEventAsync("TAMPER_DETECTED", new { severity = "HIGH" });
 
+            // Inner Service Bus publish is authoritative — must be called even when
+            // the EventHub mirror is active so compliance envelopes continue to land
+            // on the canonical 'security.events' Service Bus topic.
+            Assert.Single(inner.SecurityEventTypes);
+            Assert.Equal("TAMPER_DETECTED", inner.SecurityEventTypes[0]);
+
             Assert.Single(eventHub.Sends);
             Assert.Equal("security-events", eventHub.Sends[0].EventHubName);
             Assert.Equal("TAMPER_DETECTED", eventHub.Sends[0].PartitionKey);
@@ -107,6 +113,13 @@ namespace Common.Fabric.Tests.Messaging
 
             await sut.PublishVaultOperationAsync("vault-abc", "unlock", new { who = "ops" });
 
+            // Inner Service Bus publish is authoritative — must be called even when
+            // the EventHub mirror is active so regulatory-compliance envelopes
+            // continue to land on the canonical 'vault.operations' Service Bus topic.
+            Assert.Single(inner.VaultOperations);
+            Assert.Equal("vault-abc", inner.VaultOperations[0].VaultId);
+            Assert.Equal("unlock", inner.VaultOperations[0].Operation);
+
             Assert.Single(eventHub.Sends);
             Assert.Equal("vault-operations", eventHub.Sends[0].EventHubName);
             Assert.Equal("vault-abc", eventHub.Sends[0].PartitionKey);
@@ -121,11 +134,21 @@ namespace Common.Fabric.Tests.Messaging
         private sealed class RecordingMessageBus : IMessageBus
         {
             public List<string> PublishedTopics { get; } = new();
+            public List<(string VaultId, string Operation)> VaultOperations { get; } = new();
+            public List<string> SecurityEventTypes { get; } = new();
             public Task PublishAsync<T>(string topic, T message) { PublishedTopics.Add(topic); return Task.CompletedTask; }
             public Task<T?> RequestAsync<T>(string topic, object request) where T : class => Task.FromResult<T?>(null);
             public Task SubscribeAsync<T>(string topic, Func<T, Task> handler) => Task.CompletedTask;
-            public Task PublishVaultOperationAsync(string vaultId, string operation, object data) => Task.CompletedTask;
-            public Task PublishSecurityEventAsync(string eventType, object data) => Task.CompletedTask;
+            public Task PublishVaultOperationAsync(string vaultId, string operation, object data)
+            {
+                VaultOperations.Add((vaultId, operation));
+                return Task.CompletedTask;
+            }
+            public Task PublishSecurityEventAsync(string eventType, object data)
+            {
+                SecurityEventTypes.Add(eventType);
+                return Task.CompletedTask;
+            }
         }
 
         private sealed class RecordingEventHub : IKoreEventHubPublisher
