@@ -30,9 +30,13 @@ map) unless overridden by `KoreNet:EventHub:TopicToEventHub`.
 
 ## 2. Partition key extraction
 
-The decorator inspects the envelope type once per type (cached) and picks
-the first populated field from (order matches
-`Common.Fabric/Messaging/EventHubMirroringMessageBus.cs:119-123`):
+**Per envelope type** (not per message), the decorator scans the candidate
+list below in order and caches the *first candidate property that exists
+on the CLR type* (see `ResolvePartitionKeyProperty` in
+`Common.Fabric/Messaging/EventHubMirroringMessageBus.cs:151-158`).
+
+Candidate priority (matches the array at
+`EventHubMirroringMessageBus.cs:119-123`):
 
 1. `Uetr` (or `UETR` casing alias) — SWIFT / ISO 20022 end-to-end tracking.
 2. `UniqueTransactionIdentifier` — payment-mirror UTI.
@@ -42,8 +46,25 @@ the first populated field from (order matches
 6. `KoreId` — any identity-keyed event.
 7. `AgentId` — agent-fleet / training events.
 
-If none are present the decorator falls back to the topic name (safe
-default, concentrates load but never throws).
+**Important semantic (per `ExtractPartitionKey` at `EventHubMirroringMessageBus.cs:139-149`):**
+once the cached property is resolved for a given envelope type, the
+decorator only reads *that one property* off every message of that type.
+If the property value is null or whitespace on a specific message, the
+partition key falls back to the topic name for that message — the
+decorator does **not** probe the next candidate in the list per-message.
+
+Practical implication: envelope types should carry **exactly one**
+partition-identifying field from the list above (the highest-priority
+one they can populate), or the per-entity partition guarantee for that
+type becomes an all-or-nothing proposition. Envelopes that can have a
+high-priority field sometimes null (e.g. `Uetr` unset on a failure
+event that still has `TrancheId`) should move the stable field higher
+or define a dedicated envelope type without the null-prone property.
+
+If no candidate property exists on the CLR type, or its value is
+null/whitespace on a given message, the decorator falls back to the
+topic name for that publish (safe default, concentrates load on one
+partition for that type but never throws).
 
 This keeps ordering guarantees on a per-entity basis: all events for one
 UETR or one KoreID land on the same Event Hub partition, which is what
