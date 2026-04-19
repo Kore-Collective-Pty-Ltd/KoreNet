@@ -22,12 +22,14 @@ segregated Investec (ZAR/USD) and Bank ABC Zimbabwe (USD/ZAR) nostro
 pools referenced directly in the PayLockX companion codebase.
 
 Doctrinally, KoreVault enforces the *APO spendability pipeline*:
-`VISIBLE → ACCEPTED → POSTED → SPENDABLE`, with the optional terminal
-state `EXTRACTED` representing capital that has been lawfully released
-beyond the vault's envelope. Nothing transitions forward without the
-full evidence required by the subsequent state — a visible credit becomes
-accepted only on KoreChain confirmation; accepted becomes posted only on
-double-anchor inclusion; posted becomes spendable only on entitlement
+`INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE`, with
+the extended UV pipeline adding `LOCKED` and `SETTLED` terminal states
+for capital that has been encumbered or finally released. Nothing
+transitions forward without the full evidence required by the subsequent
+state — an invisible credit becomes visible only on compliance and AML
+clearance; visible becomes dependable only on settlement-rail
+confirmation; dependable becomes available only on GL and sub-ledger
+posting; available becomes spendable only on reconciliation, entitlement
 confirmation, risk clearance (Sentinel), behavioural match (Hummingbird)
 and treasury sign-off (KoreTreasury). Every state transition is signed
 by LICK and witnessed by OmniView.
@@ -67,7 +69,7 @@ KoreVault carries the weight of the platform along the following doctrinal pilla
 
 | Pillar | Doctrine |
 |---|---|
-| APO Pipeline | Visible → Accepted → Posted → Spendable |
+| APO Pipeline | Visible → Dependable → Available → Spendable |
 | Balance Ledger | Double-anchored · multi-currency |
 | Encumbrance | Legal hold · escrow · margin lock |
 | PayLockX Bridge | Threading-aware vault locks |
@@ -81,7 +83,7 @@ KoreVault carries the weight of the platform along the following doctrinal pilla
 | Dimension | Statement |
 |---|---|
 | Owned surface | APO Pipeline, Balance Ledger, Encumbrance, PayLockX Bridge, Audit Envelope, Multi-Party Release |
-| Primary flow | Visible → Accepted → Posted → Spendable → Extract |
+| Primary flow | Visible → Dependable → Available → Spendable → Extract |
 | Upstream dependencies (authoritative sources) | LICK, KoreChain, KoreOrchestrator, PayLockX, Escrow, KoreTreasury |
 | Downstream consumers (authoritative sinks) | KoreNet.API, OmniView, KoreSettlement, KoreBridge, KoreCard |
 | Regulatory classification | Basel III Liquidity Coverage Ratio, IFRS 9, SARB / PRA / OCC |
@@ -104,9 +106,9 @@ Partitioned by pool (KCSA-EUR500B sovereign, Investec-ZAR, Investec-USD, Bank AB
 
 ### 4.2 ApoStateMachine
 
-**Role.** VISIBLE → ACCEPTED → POSTED → SPENDABLE (→ EXTRACTED).
+**Role.** VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE (→ EXTRACTED).
 
-Each pool entry advances through the sovereign spendability pipeline. Each transition carries the evidence required for that transition: VISIBLE → ACCEPTED requires KoreChain confirmation; ACCEPTED → POSTED requires double-anchor inclusion; POSTED → SPENDABLE requires entitlement, Sentinel clearance, Hummingbird match, KoreTreasury sign-off.
+Each pool entry advances through the sovereign spendability pipeline. Each transition carries the evidence required for that transition: VISIBLE → DEPENDABLE requires KoreChain confirmation; DEPENDABLE → AVAILABLE requires double-anchor inclusion and PASA-rail node-desk crossing; AVAILABLE → SPENDABLE requires entitlement, Sentinel clearance, Hummingbird match, KoreTreasury sign-off.
 
 ### 4.3 PayLockXLock
 
@@ -148,13 +150,13 @@ Every vault event (posting, transition, hold, release, reconciliation) is append
 
 The canonical operational flow of KoreVault is:
 
-**Visible → Accepted → Posted → Spendable → Extract**.
+**Visible → Dependable → Available → Spendable → Extract**.
 
 Every transition on this flow is individually evidenced, with inputs signed by the upstream surface, outputs signed by this module, and the resulting envelope anchored on KoreChain within the declared cadence. At no point is a transition allowed to proceed on unsigned, unverified, or policy-silent input.
 
 ## 5. Public Interfaces & Data Contracts
 
-KoreVault exposes the following canonical contracts. These are verbatim from the production codebase; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
+KoreVault exposes the following representative contracts. These are illustrative of the production interfaces; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
 
 ### 5.1 APO transition event
 
@@ -164,8 +166,8 @@ KoreVault exposes the following canonical contracts. These are verbatim from the
   "pool": "KORE-KCSA-EUR500B",
   "amount": { "value": "250000.00", "currency": "EUR" },
   "transition": {
-    "from": "ACCEPTED",
-    "to":   "POSTED",
+    "from": "DEPENDABLE",
+    "to":   "AVAILABLE",
     "evidence": {
       "korechain_epoch": 1812488,
       "korechain_leaf_hash": "a1b2c3..."
@@ -252,7 +254,7 @@ KoreVault is continuously operated on AKS cluster `akskoreneet` in resource grou
 | Metric | Target | Scope |
 |---|---|---|
 | Posting latency p95 | ≤ 50 ms | double-entry write |
-| APO transition latency p95 | ≤ 220 ms | VISIBLE → ACCEPTED |
+| APO transition latency p95 | ≤ 220 ms | VISIBLE → DEPENDABLE |
 | PayLockXLock acquire p95 | ≤ 90 ms | uncontended |
 | Reconciliation cadence | Daily 23:00 UTC | per nostro |
 | Drift score | 0 | per corridor continuous |
@@ -328,15 +330,15 @@ The concepts below are the canonical vocabulary of KoreVault. They are published
 
 | Concept | Definition |
 |---|---|
-| APO Pipeline | A standing sovereign commitment of KoreVault — visible → accepted → posted → spendable. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
+| APO Pipeline | A standing sovereign commitment of KoreVault — visible → dependable → available → spendable. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
 | Balance Ledger | A standing sovereign commitment of KoreVault — double-anchored · multi-currency. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
 | Encumbrance | A standing sovereign commitment of KoreVault — legal hold · escrow · margin lock. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
 | PayLockX Bridge | A standing sovereign commitment of KoreVault — threading-aware vault locks. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
 | Audit Envelope | A standing sovereign commitment of KoreVault — cryptographic provenance. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
 | Multi-Party Release | A standing sovereign commitment of KoreVault — quorum-signed extractions. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
 | Flow stage: Visible | A declared step in the canonical operational flow of KoreVault. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
-| Flow stage: Accepted | A declared step in the canonical operational flow of KoreVault. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
-| Flow stage: Posted | A declared step in the canonical operational flow of KoreVault. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
+| Flow stage: Dependable | A declared step in the canonical operational flow of KoreVault. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
+| Flow stage: Available | A declared step in the canonical operational flow of KoreVault. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
 | Flow stage: Spendable | A declared step in the canonical operational flow of KoreVault. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
 | Flow stage: Extract | A declared step in the canonical operational flow of KoreVault. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
 | UETR-keyed evidence envelope | The canonical object emitted by this module at every externally-observable transition. Keyed by UETR (Unique End-to-End Transaction Reference), signed by LICK, bound to a KoreID signer certificate, and anchored on KoreChain within the declared quorum-finality window. Retention is statutory-minimum plus the Kore Nation sovereign retention delta; deletion is governance-gated. |
@@ -465,13 +467,13 @@ A regulated counterparty, attested by KoreID persona `inst:counterparty-a`, init
 
 KoreVault performs the `visible` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
 
-**2. Accepted.**
+**2. Dependable.**
 
-KoreVault performs the `accepted` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
+KoreVault performs the `dependable` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
 
-**3. Posted.**
+**3. Available.**
 
-KoreVault performs the `posted` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
+KoreVault performs the `available` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
 
 **4. Spendable.**
 

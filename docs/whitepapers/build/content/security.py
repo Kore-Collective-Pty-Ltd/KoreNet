@@ -296,8 +296,8 @@ SECURITY: dict[str, dict] = {
             (
                 "Repudiation",
                 "Operator denies having lifted a freeze",
-                "FreezeCoordinator requires a signed lift envelope; LEGAL_HOLD "
-                "requires the Governor + external authority attestation.",
+                "FreezeCoordinator requires a signed lift envelope; `FROZEN`-with-external-authority "
+                "lifts require the Governor + external authority attestation.",
             ),
             (
                 "Information Disclosure",
