@@ -1,18 +1,41 @@
 name: Docs — check code refs
 
 on:
+  # Run on docs changes AND on source-file changes — a .cs edit that shifts
+  # method line numbers can regress citations in docs/**/*.md even when the
+  # PR never touches markdown. Addresses Devin Review #3106796763 on #4436.
   push:
     branches: [main, master]
     paths:
       - 'docs/**/*.md'
       - 'scripts/check_doc_code_refs.py'
       - '.github/workflows/docs-check-code-refs.yml'
+      - '**/*.cs'
+      - '**/*.csproj'
+      - '**/*.py'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '**/*.json'
+      - '**/*.sh'
   pull_request:
     branches: [main, master]
     paths:
       - 'docs/**/*.md'
       - 'scripts/check_doc_code_refs.py'
       - '.github/workflows/docs-check-code-refs.yml'
+      - '**/*.cs'
+      - '**/*.csproj'
+      - '**/*.py'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '**/*.json'
+      - '**/*.sh'
 
 jobs:
   check-code-refs:
