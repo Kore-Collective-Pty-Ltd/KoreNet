@@ -30,23 +30,45 @@ map) unless overridden by `KoreNet:EventHub:TopicToEventHub`.
 
 ## 2. Partition key extraction
 
-The decorator inspects the envelope type once per type (cached) and picks
-the first populated field from:
+The decorator caches, *per envelope CLR type*, the ordered list of
+candidate partition-key properties that exist on the type (see
+`ResolvePartitionKeyProperties` in
+`Common.Fabric/Messaging/EventHubMirroringMessageBus.cs:177-188`). The
+reflection scan runs exactly once per type the process ever publishes.
 
-1. `Uetr` — SWIFT / ISO 20022 end-to-end tracking.
-2. `CustomerKoreId` — KoreID of the customer on payment events.
-3. `UniqueTransactionIdentifier` — payment-mirror UTI.
-4. `TransactionHash` — blockchain-anchored bridge events.
-5. `TrancheId` — tranche-scoped settlement events.
+Per **message** (see `ExtractPartitionKey` at
+`EventHubMirroringMessageBus.cs:157-175`), the decorator then iterates
+that cached list and returns the first value that is not null / not
+whitespace.
+
+Candidate priority (matches the array at
+`EventHubMirroringMessageBus.cs:119-123`):
+
+1. `Uetr` (or `UETR` casing alias) — SWIFT / ISO 20022 end-to-end tracking.
+2. `UniqueTransactionIdentifier` — payment-mirror UTI.
+3. `TransactionHash` — blockchain-anchored bridge events.
+4. `TrancheId` — tranche-scoped settlement events.
+5. `CustomerKoreId` — KoreID of the customer on payment events.
 6. `KoreId` — any identity-keyed event.
 7. `AgentId` — agent-fleet / training events.
 
-If none are present the decorator falls back to the topic name (safe
-default, concentrates load but never throws).
+**Semantic:** a multi-candidate envelope (e.g. a settlement event with
+an optional `Uetr` and a stable `TrancheId`) is safe — instances with
+`Uetr == null` automatically fall through to `TrancheId` for partition
+assignment and retain per-tranche ordering on the hub, rather than
+collapsing onto a single hash of the topic name.
 
-This keeps ordering guarantees on a per-entity basis: all events for one
-UETR or one KoreID land on the same Event Hub partition, which is what
-downstream replay / analytics expects.
+**Fallback:** if every candidate that exists on the type is null or
+whitespace on a given message (or if no candidate property exists at
+all), the decorator returns null → caller uses the topic name as
+partition key. This concentrates same-topic events on one partition but
+never throws.
+
+**Hot-path cost:** the reflection scan per-type is amortised to one-off;
+per-message cost is a short loop over already-resolved
+`PropertyInfo[]` plus a null/whitespace check on each value until one is
+populated. For single-candidate envelopes (the common case) that is one
+`GetValue` call plus one string check.
 
 ## 3. Sink asymmetry (plaintext vs encrypted)
 
