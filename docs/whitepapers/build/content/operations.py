@@ -168,7 +168,7 @@ OPERATIONS: dict[str, dict] = {
     "korevault": {
         "slo": [
             ("Posting latency p95", "≤ 50 ms", "double-entry write"),
-            ("APO transition latency p95", "≤ 220 ms", "VISIBLE → ACCEPTED"),
+            ("APO transition latency p95", "≤ 220 ms", "VISIBLE → DEPENDABLE"),
             ("PayLockXLock acquire p95", "≤ 90 ms", "uncontended"),
             ("Reconciliation cadence", "Daily 23:00 UTC", "per nostro"),
             ("Drift score", "0", "per corridor continuous"),
@@ -283,9 +283,10 @@ OPERATIONS: dict[str, dict] = {
                 "corridor risk, escalate legal-hold candidates.",
             ),
             (
-                "LEGAL_HOLD external request",
+                "External-authority freeze request",
                 "Verify bilateral MLAT, engage "
-                "Governor, preserve evidence, coordinate with external authority.",
+                "Governor, preserve evidence, coordinate with external authority; record "
+                "as `FROZEN` with external-authority witness.",
             ),
         ],
         "observability": [
@@ -301,7 +302,10 @@ OPERATIONS: dict[str, dict] = {
             ("Terminal dossier", "Signed composite dossier committed to KoreChain"),
             ("Shadow-mode promotion", "Signed promotion attestation"),
             ("FROZEN clearance", "Signed supervisor-quorum envelope"),
-            ("LEGAL_HOLD lift", "Governor-signed + external-authority envelope"),
+            (
+                "External-authority `FROZEN` lift",
+                "Governor-signed + external-authority envelope",
+            ),
         ],
     },
     "gbcc": {
