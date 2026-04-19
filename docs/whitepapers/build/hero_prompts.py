@@ -196,7 +196,7 @@ HERO_PROMPTS: dict[str, str] = {
 ATLAS_COVER_PROMPT = (
     "The grand sovereign KoreNation heraldic atlas cover illustration: "
     "a magnificent antique-gold globe at the centre, encircled by three "
-    "concentric orbital rings of interconnected module sigils (twenty-one "
+    "concentric orbital rings of interconnected module sigils (twenty-three "
     "distinct heraldic crests arrayed around the rings — vault doors, "
     "signet shields, scales, satellites, bridges, keys, etc., no text). "
     "Crowned at the apex by a five-pointed sovereign star. Flanked left "
@@ -210,7 +210,7 @@ ATLAS_COVER_PROMPT = (
 ATLAS_INTERIOR_PROMPTS: dict[str, str] = {
     "atlas-constellation": (
         "A full-spread heraldic constellation map of the KoreNation "
-        "ecosystem: twenty-one distinct gold sigils arrayed as stars in a "
+        "ecosystem: twenty-three distinct gold sigils arrayed as stars in a "
         "night sky, connected by gossamer gold lines showing integration "
         "pathways; central bright sovereign sun-sigil anchors the map. "
         "Deep navy celestial backdrop with faint nebula dust."
