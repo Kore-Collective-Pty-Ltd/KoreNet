@@ -35,7 +35,7 @@ namespace Common.Fabric.Services
         private readonly ICelestialQuantumOrchestrator _celestialOrchestrator;
         private readonly IGenesisCelestialPortalIntegrationService _portalIntegration;
 
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 10;
 
         /// <summary>
         /// Priority services that must be live in production per user requirements

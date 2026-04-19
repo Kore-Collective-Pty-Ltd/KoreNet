@@ -46,7 +46,7 @@ def create_kore_header_footer(canvas_obj, doc, vault):
     canvas_obj.line(0.75*inch, 9.65*inch, 7.75*inch, 9.65*inch)
     
     canvas_obj.setFont('Helvetica', 7)
-    canvas_obj.drawCentredString(4.25*inch, 0.5*inch, "www.korecollective.com | info@korecollective.com")
+    canvas_obj.drawCentredString(4.25*inch, 0.5*inch, "www.korecollective.korenet.cloud | info@korecollective.korenet.cloud")
     canvas_obj.drawCentredString(4.25*inch, 0.35*inch, "Confidential - For Authorized Use Only")
     
     canvas_obj.restoreState()

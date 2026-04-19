@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "flashloan-service.fullname" . }}
-  labels:
-    {{- include "flashloan-service.labels" . | nindent 4 }}
+  labels: {{ include "flashloan-service.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

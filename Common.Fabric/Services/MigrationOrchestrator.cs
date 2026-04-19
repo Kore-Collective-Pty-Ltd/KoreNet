@@ -77,7 +77,7 @@ namespace Common.Fabric.Services
 
     public sealed class MigrationOrchestrator : IMigrationOrchestrator
     {
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 10;
 
         private static readonly string[] LegacyEndpoints = new[]
         {

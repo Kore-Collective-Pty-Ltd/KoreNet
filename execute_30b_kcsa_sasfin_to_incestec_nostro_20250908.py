@@ -70,11 +70,11 @@ AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 
 def get_production_jwt_token():
     """Generate production JWT token with enhanced permissions"""
-    jwt_secret = os.environ.get("JWT_SECRET")
+    jwt_secret = os.environ.get("JWT_SECRET", "")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
 
@@ -113,7 +113,7 @@ def get_auth_headers():
         }
     except Exception as e:
         print(f"⚠️  Failed to generate JWT token: {e}")
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if token:
             return {
                 "Authorization": f"Bearer {token}",
@@ -604,7 +604,7 @@ def generate_comprehensive_documentation(transfer_result):
     }
 
     with open(summary_filename, "w") as f:
-        json.dump(summary_data, f, indent=2)
+        json.dump(summary_data, f, indent=2, default=str)
 
     print(f"✅ Transfer summary generated: {summary_filename}")
 

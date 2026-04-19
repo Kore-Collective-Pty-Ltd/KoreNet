@@ -4,13 +4,15 @@ Execute 1B USDT Liquidity Bridge Transfer - Working JWT Secret Implementation
 This script uses the proven working JWT secret from successful transfers
 """
 
-import jwt
-import time
-import requests
-import json
-import hashlib
 import base64
+import hashlib
+import json
+import os
+import time
 from datetime import datetime, timezone
+
+import jwt
+import requests
 
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 JWT_ISSUER = "korenet.cloud"
@@ -81,7 +83,7 @@ def generate_korenet_jwt_token():
     return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 
-def check_api_health():
+def check_api_health(*args, **kwargs):
     """Check if the API is accessible"""
     try:
         response = requests.get(f"{API_BASE_URL}/health", timeout=10)

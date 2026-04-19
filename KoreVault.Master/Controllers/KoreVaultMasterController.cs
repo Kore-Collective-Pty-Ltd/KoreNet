@@ -406,8 +406,8 @@ namespace KoreVault.Master.Controllers
                         },
                         verification_endpoints = new
                         {
-                            system_health = "https://health.korevault.com/api/v3",
-                            compliance_status = "https://compliance.korevault.com/active-checks"
+                            system_health = "https://health.korevault.korenet.cloud/api/v3",
+                            compliance_status = "https://compliance.korevault.korenet.cloud/active-checks"
                         }
                     }
                 }

@@ -155,7 +155,7 @@ korenet-korevault-api        nginx                                vault.korenet.
 korenet-korevault-master     nginx                                korevault.korenet.cloud                                                                                                                                     10.224.0.179
 korenet-onekore              nginx                                one.korenet.cloud                                                                                                                                           10.224.0.179
 korenet-treasury             nginx                                koretreasury.korenet.cloud                                                                                                                                  10.224.0.179
-korepay-server-ingress       <none>                               blockchain.korenet.io                                                                                                                                       10.224.0.179
+korepay-server-ingress       <none>                               blockchain.korenet.cloud                                                                                                                                       10.224.0.179
 sahara-sands-ingress         webapprouting.kubernetes.azure.com   sahara.korenet.cloud,rrr.korenet.cloud                                                                                                                      4.246.237.205
 
 ## Access Information

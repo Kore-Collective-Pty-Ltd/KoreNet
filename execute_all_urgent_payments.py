@@ -4,12 +4,13 @@ Execute all urgent payments: Williams Hunt 8.5M ZAR, ABSA 2M ZAR, and generate B
 Comprehensive execution script for urgent financial operations
 """
 
+import json
+import os
 import subprocess
 import sys
-import os
-import requests
-import json
 from datetime import datetime
+
+import requests
 
 
 def execute_williams_hunt_payment():
@@ -18,7 +19,7 @@ def execute_williams_hunt_payment():
     print("=" * 60)
 
     api_url = "https://api.korenet.cloud/api/transfer/pay-williams-hunt-8500000-zar"
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     if not token:
         print("❌ KORENET_PROD_TOKEN not found in environment variables")

@@ -2,8 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "stripe-webhook-injector.fullname" . }}-config
-  labels:
-    {{- include "stripe-webhook-injector.labels" . | nindent 4 }}
+  labels: {{ include "stripe-webhook-injector.labels" . | nindent 4 }}
 data:
   stripe_korevault_integration.json: |
     {
@@ -117,8 +116,8 @@ data:
         },
         "korenow_integration": {
           "enabled": true,
-          "analytics_endpoint": "https://api.korenow.com/v1/analytics/stripe",
-          "settlement_endpoint": "https://api.korenow.com/v1/settlement/instant"
+          "analytics_endpoint": "https://api.korenow.korenet.cloud/v1/analytics/stripe",
+          "settlement_endpoint": "https://api.korenow.korenet.cloud/v1/settlement/instant"
         },
         "vault_funding": {
           "enabled": true,

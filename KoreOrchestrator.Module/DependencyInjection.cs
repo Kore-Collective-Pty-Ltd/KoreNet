@@ -1,5 +1,6 @@
 using KoreOrchestrator.Module.Services;
 using KoreOrchestrator.Module.Services.Implementations;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreOrchestrator.Module;
@@ -9,6 +10,7 @@ public static class DependencyInjection
     public static IServiceCollection AddKoreOrchestratorServices(this IServiceCollection services)
     {
         services.AddHttpClient("MetricsClient");
+        services.AddHttpClient("KoreNetService");
         services.AddSingleton<IMonitoringService, MonitoringService>();
         services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
         
@@ -55,6 +57,26 @@ public static class DependencyInjection
         services.AddSingleton<IOmegaCelestialPortalService, OmegaCelestialPortalService>();
 
         services.AddSingleton<IULLIntegrationService, ULLIntegrationService>();
+
+        services.AddHttpClient("EscrowSmartContract", client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<IEscrowSmartContractService, EscrowSmartContractService>();
+
+        services.AddHttpClient("KoreIntegration", client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<ISniffSniffService, SniffSniffService>();
+        services.AddSingleton<IHummingbirdService, HummingbirdService>();
+        services.AddSingleton<IKoreAIService, KoreAIService>();
+        services.AddSingleton<IDevinAIService, DevinAIService>();
+        services.AddSingleton<INvidiaAIFoundryService, NvidiaAIFoundryService>();
+        services.AddSingleton<ISentinelPersonaService, SentinelPersonaService>();
+        services.AddSingleton<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestratorService>();
+
+        services.AddHttpClient("NostroReconSettlementOrchestrator");
+        services.AddSingleton<INostroReconSettlementOrchestrator, NostroReconSettlementOrchestrator>();
+
+        // Register services needed by KIPWorkflowService → FinalPackPdfService dependency chain
+        services.AddScoped<IFinalPackPdfService, FinalPackPdfService>();
+        services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
+        services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
 
         return services;
     }

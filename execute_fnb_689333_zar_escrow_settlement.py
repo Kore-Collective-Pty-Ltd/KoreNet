@@ -19,18 +19,19 @@ Workflow:
 5. Execute KIP resync workflow
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import sys
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -96,7 +97,7 @@ def generate_uetr():
 
 def get_production_jwt_token():
     """Get production JWT token from environment or generate"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if token:
         logger.info("✅ Using KORENET_PROD_TOKEN from environment")
         return token

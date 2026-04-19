@@ -46,7 +46,7 @@ CORPORATE_ACCOUNT = {
     "trading_as": "Kore Collective",
     "registration_number": "2020/118214/07",
     "tax_id": "US-TAX-KC-2019",
-    "email": "corporate@korecollective.com",
+    "email": "corporate@korecollective.korenet.cloud",
     "phone": "+1-212-555-0199",
     "address": {
         "street": "550 Hunts Point Ave.",
@@ -74,7 +74,7 @@ AUTHORIZED_SIGNATORIES = [
     {
         "name": "Kore Society Sovereign DAO Cooperative",
         "role": "DAO Authority",
-        "email": "dao@koresociety.org",
+        "email": "dao@koresociety.korenet.cloud",
         "signature_id": "SIG-DAO-003",
     },
     {

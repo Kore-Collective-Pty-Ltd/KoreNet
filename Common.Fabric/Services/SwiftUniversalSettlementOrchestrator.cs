@@ -18,6 +18,7 @@ using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using Common.Fabric.Security;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services;
 
@@ -64,6 +65,7 @@ public interface ISwiftUniversalSettlementOrchestrator
 public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrchestrator
 {
     private readonly ILogger<SwiftUniversalSettlementOrchestrator> _logger;
+    private readonly IRailsService _railsService;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IAuditTrail _auditTrail;
     private readonly IOmegaCelestialOrchestrator _omegaCelestialOrchestrator;
@@ -74,7 +76,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
     private readonly ISwiftMessageGenerationService _swiftMessageService;
     private readonly IAdvancedSwiftOrchestrationService _advancedSwiftService;
 
-    private const int PARALLEL_CONCURRENCY = 15;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
     private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
@@ -203,11 +205,13 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         IUniversalSettlementService universalSettlementService,
         ISwiftMessageGenerationService swiftMessageService,
         IAdvancedSwiftOrchestrationService advancedSwiftService,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IRailsService railsService)
     {
         _lickSigner = lickSigner;
         _httpClient = httpClientFactory.CreateClient("SwiftUniversalSettlementOrchestrator");
         _logger = logger;
+        _railsService = railsService;
         _httpClientFactory = httpClientFactory;
         _auditTrail = auditTrail;
         _omegaCelestialOrchestrator = omegaCelestialOrchestrator;

@@ -1,0 +1,39 @@
+{
+  "topic": "korenet.ops.account-closure.investec",
+  "masterReference": "ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418",
+  "publishedAt": "2026-04-18T12:06:12.775596+00:00",
+  "entities": [
+    {
+      "entityName": "Marjorie Bingham",
+      "entityType": "INDIVIDUAL",
+      "koreId": "ACCT-CLOSE-MARJORIE-20260418120553-43137D86",
+      "accountId": "INVESTEC-INDIVIDUAL-43137D86",
+      "accountNumber": "",
+      "branchCode": "580105",
+      "currency": "ZAR",
+      "apoState": "UNKNOWN",
+      "residualBalance": 0.0,
+      "sweepUetr": "",
+      "sweepStatus": "NOT_REQUIRED",
+      "closureStatus": "API_FAILED",
+      "closureHash": "b43abf44c6eb6b06b2b5a7c77cf37e527fe66eb1bef159af28b706f0f315f602",
+      "closeTimestamp": ""
+    },
+    {
+      "entityName": "Attorneys Trust Account",
+      "entityType": "TRUST",
+      "koreId": "ACCT-CLOSE-ATTORNEYS-TRUST-20260418120553-1A7F7845",
+      "accountId": "INVESTEC-TRUST-1A7F7845",
+      "accountNumber": "",
+      "branchCode": "580105",
+      "currency": "ZAR",
+      "apoState": "UNKNOWN",
+      "residualBalance": 0.0,
+      "sweepUetr": "",
+      "sweepStatus": "NOT_REQUIRED",
+      "closureStatus": "API_FAILED",
+      "closureHash": "4bf9d3a1ad82b12f79d6f47e018b07d5b2fd88772e9ea1b98ead0a83e75bdbba",
+      "closeTimestamp": ""
+    }
+  ]
+}

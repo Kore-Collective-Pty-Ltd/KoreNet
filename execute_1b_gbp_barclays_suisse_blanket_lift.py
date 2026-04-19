@@ -4,15 +4,17 @@ Lift Invisibility Blanket for 1B GBP in Barclays Suisse
 Implements fund visibility restoration, KIP resync, release workflow, balance verification, and ULL broadcasting
 """
 
-import json
-import time
-import os
-import requests
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import os
+import time
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
+
 
 class BarclaysSuisseBlanketLiftWorkflow:
     def __init__(self):
@@ -33,19 +35,25 @@ class BarclaysSuisseBlanketLiftWorkflow:
             ).hexdigest()
             return signature
         except Exception as e:
-            # PRODUCTION: Fail explicitly instead of using simulated signature
-            is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT").lower() == "production"
-            
+            # PRODUCTION: Fail explicitly — live HSM signing required
+            is_production = (
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            )
+
             if is_production:
                 raise RuntimeError(
                     f"LICK signature generation failed: {e}. "
                     "Simulated signatures are not allowed in production. "
                     "Ensure JWT_SECRET is properly configured."
                 )
-            
-            print(f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)")
-            raise RuntimeError("LICK signature generation failed - no simulation in production")
+
+            print(
+                f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)"
+            )
+            raise RuntimeError(
+                "LICK signature generation failed - no simulation in production"
+            )
 
     def execute_blanket_lift_operation(self) -> Dict[str, Any]:
         """Execute invisibility blanket lifting operation"""
@@ -241,6 +249,7 @@ class BarclaysSuisseBlanketLiftWorkflow:
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
+
 def main():
     print("🚀 EXECUTING 1B GBP BARCLAYS SUISSE INVISIBILITY BLANKET LIFT WORKFLOW")
     print("=" * 80)
@@ -295,6 +304,7 @@ def main():
     print("🎉 1B GBP BARCLAYS SUISSE INVISIBILITY BLANKET LIFT COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

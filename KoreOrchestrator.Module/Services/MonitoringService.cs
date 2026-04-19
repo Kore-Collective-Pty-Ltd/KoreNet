@@ -50,8 +50,8 @@ public class MonitoringService : IMonitoringService
                     {
                         ServiceName = serviceName,
                         Timestamp = DateTime.UtcNow,
-                        RequestCount = data.ContainsKey("request_count") ? data["request_count"].GetInt64() : 0,
-                        ErrorCount = data.ContainsKey("error_count") ? data["error_count"].GetInt64() : 0,
+                        RequestCount = data.ContainsKey("request_count") ? (int)data["request_count"].GetInt64() : 0,
+                        ErrorCount = data.ContainsKey("error_count") ? (int)data["error_count"].GetInt64() : 0,
                         AverageLatencyMs = data.ContainsKey("avg_latency_ms") ? data["avg_latency_ms"].GetDouble() : 0,
                         Status = data.ContainsKey("status") ? data["status"].GetString() ?? "UNKNOWN" : "UNKNOWN"
                     };

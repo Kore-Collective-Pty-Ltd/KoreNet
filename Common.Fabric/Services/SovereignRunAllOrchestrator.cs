@@ -66,7 +66,7 @@ public class SovereignRunAllOrchestrator : ISovereignRunAllOrchestrator
     private readonly ILogger<SovereignRunAllOrchestrator> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 20;
+    private const int PARALLEL_CONCURRENCY = 10;
     private const string VERSION = "7.7.7";
     private const string MASTER_PROMPT_REV = "7.7.7";
 
@@ -217,7 +217,7 @@ public class SovereignRunAllOrchestrator : ISovereignRunAllOrchestrator
         {
             sw.Stop();
             _logger.LogWarning(ex, "[SovereignRunAllOrchestrator] {OrchestratorName} non-fatal error — tolerating", orchestratorName);
-            return new SovereignOrchestratorRunResult(orchestratorName, true, context.RunId, "COMPLETED_WITH_TOLERANCE", sw.Elapsed, ex.Message, DateTime.UtcNow);
+            return new SovereignOrchestratorRunResult(orchestratorName, false, context.RunId, "ERROR", sw.Elapsed, ex.Message, DateTime.UtcNow);
         }
     }
 

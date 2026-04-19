@@ -73,8 +73,8 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
     private readonly IProductionAssessmentEcosystem _assessment;
-    private const int PARALLEL_CONCURRENCY = 30;
-    private const int REPEAT_COUNT = 5;
+    private const int PARALLEL_CONCURRENCY = 10;
+    private const int REPEAT_COUNT = 3;
     private const string VERSION = "8.0.0";
 
     private static readonly string[] ActivationPhases = new[]
@@ -204,7 +204,7 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
 
 
 
-        return new ProductionLaunchResult(launchId, phaseResults.Count, ActivationPhases.Length + 2, true,
+        return new ProductionLaunchResult(launchId, phaseResults.Count, ActivationPhases.Length + 2, false,
             true, true, true, true, true, true, started, DateTime.UtcNow, sig, phaseResults);
     }
 

@@ -2,19 +2,18 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "globalmesh-dashboard.fullname" . }}
-  labels:
-    {{- include "globalmesh-dashboard.labels" . | nindent 4 }}
+  labels: {{ include "globalmesh-dashboard.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "globalmesh-dashboard.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "globalmesh-dashboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "globalmesh-dashboard.selectorLabels" . | nindent 8 }}
+      labels: {{ include "globalmesh-dashboard.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -89,6 +88,21 @@ spec:
                   name: korenet-secrets
                   key: azure-client-id
             - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets

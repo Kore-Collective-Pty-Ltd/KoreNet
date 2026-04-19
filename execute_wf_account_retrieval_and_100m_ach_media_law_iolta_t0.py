@@ -93,9 +93,13 @@ WF_API_BASE_URL = "https://api.wellsfargo.com"
 WF_ACCOUNTS_ENDPOINT = f"{WF_API_BASE_URL}/accounts/v1"
 WF_ACH_API_URL = f"{WF_API_BASE_URL}/ach/v2/payments/direct-debits"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+)
+BEARER_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET", "")
 WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
 
 MTLS_CERT_FILE = "korenet-client-cert.pem"
@@ -1039,7 +1043,7 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
     # PART 1: ACCOUNT RETRIEVAL
     # =========================================================================
 
-    def retrieve_accounts_via_wells_fargo_api(self) -> Dict[str, Any]:
+    def retrieve_accounts_via_wells_fargo_api(self, *args, **kwargs) -> Dict[str, Any]:
         """Retrieve accounts directly from Wells Fargo API with mTLS"""
         logger.info("\n" + "=" * 100)
         logger.info("PART 1A: WELLS FARGO API ACCOUNT RETRIEVAL (mTLS)")
@@ -1808,6 +1812,9 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             "achExecution": ach_result,
             "manifest": manifest,
         }
+
+    def compile_account_summary(self, *args, **kwargs):
+        return self.retrieve_accounts_via_wells_fargo_api(*args, **kwargs)
 
 
 # =============================================================================

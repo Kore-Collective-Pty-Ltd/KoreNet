@@ -150,7 +150,7 @@ ASSISTANCE_CONTACTS = {
         "name": "Kore Collective Legal Department",
         "department": "Corporate Securities",
         "phone": "+27 11 123 4568",
-        "email": "legal@korecollective.com",
+        "email": "legal@korecollective.korenet.cloud",
         "hours": "Monday-Friday 08:00-17:00 SAST"
     }
 }

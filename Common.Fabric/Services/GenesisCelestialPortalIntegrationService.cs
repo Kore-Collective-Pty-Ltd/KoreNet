@@ -52,7 +52,7 @@ namespace Common.Fabric.Services
         private readonly ICelestialQuantumOrchestrator _celestialOrchestrator;
         private readonly IHttpClientFactory _httpClientFactory;
 
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int PARALLEL_CONCURRENCY = 10;
 
         // All KoreNet Portals
         private static readonly List<PortalDefinition> AllKoreNetPortals = new()
@@ -179,7 +179,7 @@ namespace Common.Fabric.Services
         {
             new("korenet.cloud", "https://korenet.cloud", WebsiteType.Primary, true),
             new("korenet.vip", "https://korenet.vip", WebsiteType.VIP, true),
-            new("korenet.io", "https://korenet.io", WebsiteType.Developer, true),
+            new("dev.korenet.cloud", "https://dev.korenet.cloud", WebsiteType.Developer, true),
             new("api.korenet.cloud", "https://api.korenet.cloud", WebsiteType.API, true),
             new("docs.korenet.cloud", "https://docs.korenet.cloud", WebsiteType.Documentation, true),
             new("status.korenet.cloud", "https://status.korenet.cloud", WebsiteType.Status, true)

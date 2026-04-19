@@ -216,7 +216,7 @@ if __name__ == "__main__":
 
     result = execute_26m_zar_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL R26M ZAR SETTLEMENT TO ANDREA RAHME AT FIRST NATIONAL BANK COMPLETE"
@@ -470,7 +470,7 @@ if __name__ == "__main__":
 
     result = execute_26m_zar_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print(
             "\n🎯 REAL R26M ZAR SETTLEMENT TO ANDREA RAHME AT FIRST NATIONAL BANK COMPLETE"

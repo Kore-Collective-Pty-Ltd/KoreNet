@@ -3,13 +3,14 @@
 Execute 5 Million USDT transfer to SpectroCoin via Vale liquidity bridge
 """
 
-import requests
-import json
-import jwt
 import datetime
-from datetime import timezone
+import json
 import os
 import sys
+from datetime import timezone
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
@@ -50,7 +51,7 @@ def execute_spectrocoin_transfer():
     print(f"   Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("-" * 80)
 
-    fresh_token = os.getenv("KORENET_PROD_TOKEN")
+    fresh_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     print(f"🔑 Using JWT token provided by user")
 
     headers = {
@@ -279,7 +280,7 @@ def log_transfer_audit(result, config):
     }
 
     with open("spectrocoin_transfer_audit.json", "a") as f:
-        f.write(json.dumps(audit_entry) + "\n")
+        f.write(json.dumps(audit_entry, default=str) + "\n")
 
     print(f"📝 Audit entry logged to spectrocoin_transfer_audit.json")
 
