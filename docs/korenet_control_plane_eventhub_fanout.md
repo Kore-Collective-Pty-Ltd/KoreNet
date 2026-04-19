@@ -96,7 +96,10 @@ Hub. A Event Hub publish failure is handled in two layers:
    from `IServiceScopeFactory` (captive-dependency-safe, fixed in
    PR #4430). See `Common.Fabric/Messaging/KoreEventHubPublisher.cs`.
 3. Swallows the exception when `KoreNet:EventHub:SwallowPublishFailures`
-   is `true` (default). Returns `false` to the caller.
+   is `true` (default) — `SendAsync` completes normally (it returns
+   `Task`, so there is no boolean signal; callers only observe whether
+   the task faulted). When the flag is `false`, the exception is
+   rethrown and the caller sees a faulted task.
 
 **Layer 2 — `EventHubMirroringMessageBus` (scoped decorator).** As
 defence-in-depth, the decorator's `catch` block at
