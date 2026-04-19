@@ -10,6 +10,24 @@ public enum TrancheStatus
     Paused = 5
 }
 
+/// <summary>
+/// Outcome reported by the rail (or rail adapter) at the egress event. Mirror tokens
+/// MUST only be minted when the outcome is <see cref="Dispatched"/> — any other value
+/// indicates the bank has not accepted the payment and minting would create unbacked
+/// supply. Banks are known to withhold credit even after positive ACK, but a positive
+/// ACK is the earliest moment at which we can be confident the payment will not be
+/// silently rejected.
+/// </summary>
+public enum EgressOutcome
+{
+    Unknown = 0,
+    Dispatched = 1,
+    Nacked = 2,
+    TimedOut = 3,
+    Rejected = 4,
+    Cancelled = 5
+}
+
 public record MirrorMintRequest(
     string Uetr,
     string CustomerKoreId,
@@ -18,7 +36,9 @@ public record MirrorMintRequest(
     decimal Amount,
     string Currency,
     string RailRef,
-    string LickSignature
+    string LickSignature,
+    string RailName = "unspecified",
+    EgressOutcome EgressOutcome = EgressOutcome.Dispatched
 );
 
 public record MirrorSettleRequest(
@@ -98,3 +118,22 @@ public record KmaResolutionResult(
     string KmaDefaultWallet,
     bool VaultPaired
 );
+
+/// <summary>
+/// Thrown when the KMA.Module cannot resolve a destination bank account to an on-chain
+/// recipient. Fail-closed: callers MUST abort the mint, never derive a fallback address.
+/// Minting to a deterministic-but-unowned address (e.g. SHA256-derived) would permanently
+/// lock funds, since no party holds the private key for an EVM address derived from a hash.
+/// </summary>
+public class KmaResolutionException : Exception
+{
+    public string CustomerKoreId { get; }
+    public string DestinationBankAccount { get; }
+
+    public KmaResolutionException(string customerKoreId, string destinationBankAccount, string message, Exception? inner = null)
+        : base(message, inner)
+    {
+        CustomerKoreId = customerKoreId;
+        DestinationBankAccount = destinationBankAccount;
+    }
+}
