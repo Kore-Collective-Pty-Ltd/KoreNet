@@ -747,7 +747,7 @@ _rr(
         ),
         (
             "RR-SENT-05",
-            "LEGAL_HOLD overreach",
+            "External-authority freeze overreach",
             "High",
             "Governor + external authority attestation; residual Low.",
         ),
