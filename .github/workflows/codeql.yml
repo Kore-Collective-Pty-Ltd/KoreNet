@@ -17,18 +17,22 @@ on:
     branches: [ "main" ]
     paths-ignore:
       - '**/*.md'
+      - '**/*.txt'
       - 'docs/**'
       - '.github/ISSUE_TEMPLATE/**'
+      # Both capitalisations of the Helm infra dir exist in the tree; GH glob is
+      # case-sensitive on Linux runners so list them separately.
       - 'Infrastructure/helm/**/templates/**'
-      - '*.txt'
+      - 'infrastructure/helm/**/templates/**'
   pull_request:
     branches: [ "main" ]
     paths-ignore:
       - '**/*.md'
+      - '**/*.txt'
       - 'docs/**'
       - '.github/ISSUE_TEMPLATE/**'
       - 'Infrastructure/helm/**/templates/**'
-      - '*.txt'
+      - 'infrastructure/helm/**/templates/**'
   schedule:
     - cron: '20 23 * * 0'
 
