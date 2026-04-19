@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Concurrent;
+using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -111,25 +113,47 @@ namespace Common.Fabric.Messaging
         }
 
         /// <summary>
+        /// Canonical KoreNet envelope fields, in priority order, that identify a
+        /// single partitionable stream (Uetr / transaction hash / tranche / KoreId / agent).
+        /// </summary>
+        private static readonly string[] _partitionKeyCandidates =
+        {
+            "Uetr", "UETR", "UniqueTransactionIdentifier", "TransactionHash",
+            "TrancheId", "CustomerKoreId", "KoreId", "AgentId",
+        };
+
+        /// <summary>
+        /// Per-type cache of the first matching partition-key <see cref="PropertyInfo"/>
+        /// so the reflection lookup happens exactly once per <typeparamref name="T"/> the
+        /// process ever publishes (settlement / mint / burn hot paths run millions of
+        /// times with the same handful of envelope types).
+        /// </summary>
+        private static readonly ConcurrentDictionary<Type, PropertyInfo?> _partitionKeyPropertyCache = new();
+
+        /// <summary>
         /// Attempts to extract a partition key from a message. Recognises the
-        /// common KoreNet envelope fields (Uetr, CustomerKoreId, UniqueTransactionIdentifier,
-        /// TransactionHash, TrancheId, KoreId). Falls back to null → caller uses the
-        /// topic name (gives all same-topic events the same partition, preserving
-        /// per-topic ordering for consumers).
+        /// common KoreNet envelope fields (<see cref="_partitionKeyCandidates"/>).
+        /// Falls back to null → caller uses the topic name (gives all same-topic
+        /// events the same partition, preserving per-topic ordering).
         /// </summary>
         private static string? ExtractPartitionKey<T>(T message)
         {
             if (message is null) return null;
 
-            var t = message.GetType();
-            foreach (var propName in new[]
-                { "Uetr", "UETR", "UniqueTransactionIdentifier", "TransactionHash",
-                  "TrancheId", "CustomerKoreId", "KoreId", "AgentId" })
+            var type = message.GetType();
+            var prop = _partitionKeyPropertyCache.GetOrAdd(type, ResolvePartitionKeyProperty);
+            if (prop is null) return null;
+
+            var val = prop.GetValue(message)?.ToString();
+            return string.IsNullOrWhiteSpace(val) ? null : val;
+        }
+
+        private static PropertyInfo? ResolvePartitionKeyProperty(Type type)
+        {
+            foreach (var propName in _partitionKeyCandidates)
             {
-                var prop = t.GetProperty(propName);
-                if (prop is null) continue;
-                var val = prop.GetValue(message)?.ToString();
-                if (!string.IsNullOrWhiteSpace(val)) return val;
+                var prop = type.GetProperty(propName);
+                if (prop is not null) return prop;
             }
             return null;
         }
