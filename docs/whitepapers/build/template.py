@@ -38,7 +38,8 @@ def markdown_to_html(text: str) -> str:
             lines.pop(0)
     body_md = "\n".join(lines)
     # Local name avoids shadowing the module-level `html` import (used by
-    # build_html() below for html.escape()) within this function's scope.
+    # build_header_footer() below for html.escape()) within this function's
+    # scope.
     rendered = md.markdown(
         body_md, extensions=["tables", "fenced_code", "toc", "attr_list", "sane_lists"]
     )
@@ -527,100 +528,27 @@ COVER_TEMPLATE = """
 """
 
 
-def build_html(
-    *,
-    module_name: str,
-    title: str,
-    tagline: str,
-    reference: str,
-    classification: str,
-    abstract_text: str,
-    body_html: str,
-    infographic_svg: str,
-) -> str:
-    today = datetime.date.today().strftime("%B %Y").upper()
-    # Render multi-paragraph abstract as <p> blocks.
-    abstract_paragraphs = [p.strip() for p in abstract_text.split("\n\n") if p.strip()]
-    if not abstract_paragraphs:
-        abstract_paragraphs = [abstract_text]
-    abstract_html = "\n".join(
-        f'<p class="abstract-text">{html.escape(p)}</p>' for p in abstract_paragraphs
-    )
-
-    name, sub = _split_title(title, module_name)
-    # html.escape() every caller-supplied string that lands in an HTML context.
-    subtitle_block = (
-        f'<div class="title-sub">{html.escape(sub.upper())}</div>' if sub else ""
-    )
-    cover = COVER_TEMPLATE.format(
-        wordmark=_asset_uri("wordmark.png"),
-        crest=_asset_uri("crest.png"),
-        seal=_asset_uri("seal.png"),
-        title_name=html.escape(name.upper()),
-        subtitle_block=subtitle_block,
-        tagline=html.escape(tagline),
-        reference=html.escape(reference),
-        classification=html.escape(classification.upper()),
-        date=html.escape(today),
-    )
-
-    watermark_uri = _asset_uri("watermark.png")
-    title_escaped = html.escape(title)
-    tagline_escaped = html.escape(tagline)
-    reference_escaped = html.escape(reference)
-
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<title>{title_escaped} — KoreNation White Paper</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<style>{CSS}</style>
-</head>
-<body>
-{cover}
-
-<div class="body">
-  <img class="watermark" src="{watermark_uri}" alt=""/>
-  <div class="content">
-    <section class="abstract-hero">
-      <div class="eyebrow">ABSTRACT · {reference_escaped}</div>
-      <h1>{title_escaped}</h1>
-      <div class="tagline">{tagline_escaped}</div>
-      {abstract_html}
-    </section>
-
-    <section class="infographic-section">
-      {infographic_svg}
-      <div class="caption">FIGURE 1 — {module_name.upper()} SOVEREIGN ARCHITECTURE</div>
-    </section>
-
-    {body_html}
-  </div>
-</div>
-</body>
-</html>
-"""
-
-
 def build_header_footer(module_name: str, reference: str) -> tuple[str, str]:
     """Return (header_html, footer_html) strings for Playwright's
-    displayHeaderFooter print feature. These render on EVERY page including
-    the cover, so we suppress them on page 1 via @page-index CSS + a
-    display:none on .first-page class which Chrome injects."""
+    displayHeaderFooter print feature.
+
+    Suppression of the header/footer on the cover page is NOT done via CSS
+    here — Chrome's displayHeaderFooter renders the same header/footer HTML
+    on every page and largely ignores CSS inside the header/footer template.
+    Instead, the cover is rendered as an entirely separate PDF (in
+    build_pdfs.render_one() via a distinct `page.pdf()` call with
+    displayHeaderFooter=False) and then concatenated ahead of the body PDF.
+    That's why the cover page in the final PDF has no running header/footer.
+    """
     # Escape both fields so the running header stays well-formed even if a
     # future module name or reference ever contains <, >, or &. Consistent
-    # with _cover_html() / _body_html() / build_html() escaping policy.
+    # with the _cover_html() / _body_html() escaping policy in build_pdfs.py.
     module_name_escaped = html.escape(module_name.upper())
     reference_escaped = html.escape(reference)
     header = f"""
     <div style="font-family: 'Cinzel', 'EB Garamond', Georgia, serif; width:100%; padding: 0 18mm; margin:0;
                 font-size: 8pt; color:#061633; letter-spacing: 0.28em;
                 border-bottom: 0.6pt solid #c8a24c;">
-      <style>
-        /* Hide header on first (cover) page */
-        @page :first {{ /* no-op placeholder */ }}
-      </style>
       <div style="display:flex; justify-content:space-between; align-items:center; height: 16mm; padding-top: 6mm;">
         <span style="font-weight:700;">{module_name_escaped}</span>
         <span style="letter-spacing: 0.32em; color:#8c6a1d;">{reference_escaped}</span>
