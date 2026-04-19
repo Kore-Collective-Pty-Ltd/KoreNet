@@ -31,7 +31,13 @@ namespace Common.Fabric.Messaging
         private readonly KoreEventHubOptions _options;
         private readonly ILogger<KoreEventHubPublisher> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
-        private readonly ConcurrentDictionary<string, EventHubProducerClient> _producers = new();
+        // Lazy<T> with default LazyThreadSafetyMode.ExecutionAndPublication guarantees
+        // CreateProducer runs exactly once per EventHub name even under concurrent
+        // first-publish races — without this, ConcurrentDictionary.GetOrAdd can invoke
+        // the factory multiple times and silently discard the loser's
+        // EventHubProducerClient, leaking its AMQP connection (Devin Review BUG-0001
+        // on 2aa1391ba0).
+        private readonly ConcurrentDictionary<string, Lazy<EventHubProducerClient>> _producers = new();
         private readonly string? _connectionString;
         private readonly string? _fqdn;
         private int _disposed;
@@ -109,7 +115,9 @@ namespace Common.Fabric.Messaging
 
             try
             {
-                var producer = _producers.GetOrAdd(eventHubName, CreateProducer);
+                var producer = _producers
+                    .GetOrAdd(eventHubName, key => new Lazy<EventHubProducerClient>(() => CreateProducer(key)))
+                    .Value;
                 var options = string.IsNullOrWhiteSpace(partitionKey)
                     ? new SendEventOptions()
                     : new SendEventOptions { PartitionKey = partitionKey };
@@ -208,9 +216,16 @@ namespace Common.Fabric.Messaging
 
             foreach (var kv in _producers)
             {
+                // Only dispose Lazy entries that were actually materialised; an
+                // unmaterialised Lazy holds no AMQP connection.
+                if (!kv.Value.IsValueCreated)
+                {
+                    continue;
+                }
+
                 try
                 {
-                    await kv.Value.DisposeAsync().ConfigureAwait(false);
+                    await kv.Value.Value.DisposeAsync().ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
