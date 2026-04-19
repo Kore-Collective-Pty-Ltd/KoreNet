@@ -1,0 +1,108 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
+using FluentAssertions;
+using KorePaymentMirror.Module.Events;
+using Microsoft.Extensions.Logging;
+using Moq;
+using Xunit;
+
+namespace KorePaymentMirror.Module.Tests.Unit;
+
+/// <summary>
+/// Verifies <see cref="PaymentMirrorEventPublisher"/> fans every lifecycle event out
+/// to every fan-out topic (canonical, realtime-broadcast, teams-notifications,
+/// fleet-events) on the real <see cref="IMessageBus"/>, and degrades safely when a
+/// topic publish fails (audit + log, never throw).
+/// </summary>
+public class PaymentMirrorEventPublisherTests
+{
+    private readonly Mock<IMessageBus> _bus = new();
+    private readonly Mock<IAuditTrail> _audit = new();
+    private readonly Mock<ILogger<PaymentMirrorEventPublisher>> _logger = new();
+
+    private PaymentMirrorEventPublisher Build() =>
+        new(_bus.Object, _audit.Object, _logger.Object);
+
+    private static PaymentMirrorMintedEvent SampleMint() => new(
+        Uetr: "uetr-1",
+        CustomerKoreId: "kore-id-1",
+        Recipient: "0xrecipient",
+        Asset: "KORESTABLE",
+        Amount: 100m,
+        Currency: "USD",
+        RailName: "SAMOS",
+        RailRef: "rail-ref-1",
+        TxHashMint: "0xmint",
+        ReceiptTokenId: null,
+        VaultPaired: true,
+        OccurredAt: DateTimeOffset.UtcNow);
+
+    [Fact]
+    public async Task PublishAsync_FansOutToAllFourTopics()
+    {
+        var publisher = Build();
+        var evt = SampleMint();
+
+        await publisher.PublishAsync(evt);
+
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.CanonicalTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.RealtimeBroadcastTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsNotificationsTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.FleetEventsTopic, evt), Times.Once);
+    }
+
+    [Fact]
+    public async Task PublishAsync_WhenTopicPublishFails_AuditsAndContinues()
+    {
+        _bus.Setup(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.RealtimeBroadcastTopic, It.IsAny<PaymentMirrorMintedEvent>()))
+            .ThrowsAsync(new InvalidOperationException("service bus offline"));
+
+        var publisher = Build();
+        var evt = SampleMint();
+
+        var act = async () => await publisher.PublishAsync(evt);
+        await act.Should().NotThrowAsync(
+            "publication is best-effort and must never block the on-chain authoritative path");
+
+        _audit.Verify(a => a.LogAsync(
+            "KorePaymentMirror.EventPublishFailed",
+            It.IsAny<object>()), Times.Once);
+
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.CanonicalTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsNotificationsTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.FleetEventsTopic, evt), Times.Once);
+    }
+
+    [Fact]
+    public async Task PublishAsync_AcceptsEveryEventVariant()
+    {
+        var publisher = Build();
+        var now = DateTimeOffset.UtcNow;
+
+        await publisher.PublishAsync(new PaymentMirrorMintAbortedEvent(
+            "uetr-1", "EgressFailed", "TEST", "kore-id-1", "Nacked", now));
+        await publisher.PublishAsync(new PaymentMirrorSettledEvent(
+            "uetr-1", now, "0xsettle", now));
+        await publisher.PublishAsync(new PaymentMirrorRedeemedEvent(
+            "uetr-1", 50m, 50m, "ZA-FNB-1", null, "0xredeem", now));
+        await publisher.PublishAsync(new PaymentMirrorProceedsCapturedEvent(
+            "uetr-1", 50m, "OKX", "0xpool", "USDC", 50m, "benji-ref", "stanchart-ref", "0xproc", now));
+        await publisher.PublishAsync(new PaymentMirrorClosedEvent(
+            "uetr-1", "0xclose", now));
+        await publisher.PublishAsync(new PaymentMirrorPausedEvent(
+            "uetr-1", "sentinel-flag", "0xpause", now));
+
+        // 6 events × 4 topics each = 24 publish calls.
+        _bus.Verify(b => b.PublishAsync(
+            It.IsAny<string>(), It.IsAny<It.IsAnyType>()),
+            Times.Exactly(24));
+    }
+}
