@@ -17,8 +17,11 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  *         The contract owns `MINTER` / `BURNER` authorization on the underlying
  *         asset token (KoreStable ERC-20 in v1; KGOLD in v2). A single
  *         off-chain orchestrator, LICK-signed, is the sole caller of mutating
- *         functions. All invariant breaches pause the affected tranche and emit
- *         `InvariantBreach`.
+ *         functions. Supply invariant is checked after every mutating call; any
+ *         breach reverts the transaction (fail-closed). Tranches may additionally
+ *         be explicitly paused by the orchestrator via `pauseTranche` on Sentinel
+ *         escalation, and subsequently unpaused by the owner via `unpauseTranche`
+ *         once remediation is complete.
  */
 interface IMintableBurnable {
     function mint(address to, uint256 amount, string calldata reason) external;
@@ -67,6 +70,7 @@ contract KorePaymentMirror is Ownable, Pausable, ReentrancyGuard {
     );
     event TrancheClosed(bytes32 indexed uetr);
     event TranchePaused(bytes32 indexed uetr, string reason);
+    event TrancheUnpaused(bytes32 indexed uetr, Status newStatus);
     event InvariantBreach(bytes32 indexed uetr, string reason);
 
     modifier onlyOrchestrator() {
@@ -238,12 +242,42 @@ contract KorePaymentMirror is Ownable, Pausable, ReentrancyGuard {
 
     /**
      * @notice Pause a specific tranche after an off-chain anomaly or Sentinel escalation.
+     *         Blocks all subsequent orchestrator mutations on this tranche until
+     *         `unpauseTranche` is called by the owner.
      */
     function pauseTranche(bytes32 uetr, string calldata reason) external onlyOrchestrator {
         Tranche storage t = tranches[uetr];
         require(t.status != Status.None && t.status != Status.Closed, "KorePaymentMirror: bad status");
         t.status = Status.Paused;
         emit TranchePaused(uetr, reason);
+    }
+
+    /**
+     * @notice Owner-only recovery path for a Paused tranche once the underlying
+     *         anomaly has been remediated off-chain (Sentinel Tier-5 resolution,
+     *         evidence pack signed, etc.). Restores the tranche to `newStatus`
+     *         which must be `Active`, `Settled`, or `Redeemed` and must remain
+     *         consistent with the on-chain accounting:
+     *           - Active:   outstanding > 0 && settledAt == 0
+     *           - Settled:  outstanding > 0 && settledAt > 0
+     *           - Redeemed: outstanding == 0
+     */
+    function unpauseTranche(bytes32 uetr, Status newStatus) external onlyOwner {
+        Tranche storage t = tranches[uetr];
+        require(t.status == Status.Paused, "KorePaymentMirror: tranche not paused");
+        if (newStatus == Status.Active) {
+            require(t.outstanding > 0 && t.settledAt == 0, "KorePaymentMirror: active requires outstanding>0 and !settled");
+        } else if (newStatus == Status.Settled) {
+            require(t.outstanding > 0 && t.settledAt > 0, "KorePaymentMirror: settled requires outstanding>0 and settledAt>0");
+        } else if (newStatus == Status.Redeemed) {
+            require(t.outstanding == 0, "KorePaymentMirror: redeemed requires outstanding==0");
+        } else {
+            revert("KorePaymentMirror: invalid unpause target");
+        }
+        uint256 lhs = t.outstanding + t.fiatRedeemed + t.proceedsCaptured;
+        require(lhs == t.mintedAmount, "KorePaymentMirror: invariant would break");
+        t.status = newStatus;
+        emit TrancheUnpaused(uetr, newStatus);
     }
 
     function getTranche(bytes32 uetr) external view returns (Tranche memory) {
@@ -254,14 +288,21 @@ contract KorePaymentMirror is Ownable, Pausable, ReentrancyGuard {
         return trancheKeys.length;
     }
 
-    function _assertInvariant(bytes32 uetr) internal {
+    /**
+     * @dev Asserts the per-tranche supply invariant and reverts (fail-closed) on
+     *      any breach. The invariant holds by construction in every mutating
+     *      function (mintForPayment / redeemForFiat / recordProceedsCaptured),
+     *      so this is a defensive guard. Because `revert` rolls back all state
+     *      changes and events in the transaction, we do NOT attempt to write
+     *      `Status.Paused` or emit `InvariantBreach` here (such writes would be
+     *      undone by the revert and become dead code). The `InvariantBreach`
+     *      event is reserved for off-chain emission of the revert reason by the
+     *      orchestrator, which reacts by calling `pauseTranche` in a follow-up tx.
+     */
+    function _assertInvariant(bytes32 uetr) internal view {
         Tranche storage t = tranches[uetr];
         uint256 lhs = t.outstanding + t.fiatRedeemed + t.proceedsCaptured;
-        if (lhs != t.mintedAmount) {
-            t.status = Status.Paused;
-            emit InvariantBreach(uetr, "supply invariant violated");
-            revert("KorePaymentMirror: supply invariant violated");
-        }
+        require(lhs == t.mintedAmount, "KorePaymentMirror: supply invariant violated");
     }
 
     function _reasonFor(string memory tag, bytes32 uetr) internal pure returns (string memory) {

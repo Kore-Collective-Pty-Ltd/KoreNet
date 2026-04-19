@@ -276,5 +276,25 @@ describe("KorePaymentMirror", function () {
     await expect(
       mirror.connect(orchestrator).redeemForFiat(uetr, 1n, sig("s"))
     ).to.be.revertedWith("KorePaymentMirror: bad status");
+
+    // Non-owner cannot unpause.
+    await expect(
+      mirror.connect(orchestrator).unpauseTranche(uetr, 1) // Active
+    ).to.be.revertedWithCustomError(mirror, "OwnableUnauthorizedAccount");
+
+    // Owner restores to Active and tranche becomes usable again.
+    await expect(mirror.connect(owner).unpauseTranche(uetr, 1))
+      .to.emit(mirror, "TrancheUnpaused")
+      .withArgs(uetr, 1);
+
+    const t = await mirror.getTranche(uetr);
+    expect(t.status).to.equal(1); // Active
+
+    await stable.connect(vaultWallet).approve(await mirror.getAddress(), amount);
+    await expect(
+      mirror.connect(orchestrator).redeemForFiat(uetr, amount, sig("s2"))
+    )
+      .to.emit(mirror, "TrancheRedeemed")
+      .withArgs(uetr, amount, 0n);
   });
 });
