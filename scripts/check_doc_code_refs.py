@@ -64,12 +64,34 @@ def _repo_root(start: Path) -> Path:
     return start.resolve()
 
 
+_INDEXED_EXTS = frozenset(
+    "." + ext
+    for ext in (
+        "cs",
+        "csproj",
+        "py",
+        "ts",
+        "tsx",
+        "js",
+        "yaml",
+        "yml",
+        "json",
+        "md",
+        "sh",
+    )
+)
+
+
 def _index_repo_files(root: Path) -> Dict[str, List[Path]]:
-    """Index every tracked file by basename and by each trailing path suffix.
+    """Index every file whose extension is in ``_INDEXED_EXTS`` by each trailing path suffix.
 
     This lets a doc cite either ``EventHubMirroringMessageBus.cs`` (basename)
     or ``Common.Fabric/Messaging/EventHubMirroringMessageBus.cs`` (relative
     path) and still resolve to the same file.
+
+    Restricts the index to the same extensions the regex recognises so the
+    index size stays linear in the number of *citable* files rather than the
+    full repo file count. Addresses Devin Review #3106805321 on #4436.
     """
     skip_dirs = {".git", "node_modules", "bin", "obj", "dist", "build", ".venv", "venv"}
     index: Dict[str, List[Path]] = {}
@@ -77,6 +99,9 @@ def _index_repo_files(root: Path) -> Dict[str, List[Path]]:
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip_dirs]
         for name in filenames:
+            # Only index files whose extension can actually be cited.
+            if Path(name).suffix.lower() not in _INDEXED_EXTS:
+                continue
             full = Path(dirpath) / name
             rel = full.relative_to(root)
             parts = rel.parts
