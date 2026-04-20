@@ -255,7 +255,7 @@ GET /api/EmergencyOverride/uncredited-transactions?limit=100
 ## Support
 
 For issues or questions:
-- Email: ops@korenet.cloud
+- Email: acbops@korenet.cloud
 - Documentation: https://docs.korenet.cloud
 - Teams: #korevault-support
 

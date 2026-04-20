@@ -378,7 +378,7 @@ namespace Common.Fabric
             // Version 7.7.7 - Formal handover of KoreNet operational control to GBCC
             // Features: System control configuration (opsController, opsAuthority, opsMailbox, controlMode),
             // Sentinel rule binding (AUTO_OPS_LATCH_ON_RELEASE_V1), fallback enablement (AUTO_MANUAL_CREDIT_FALLBACK_V1),
-            // Ops mailbox configuration (ops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
+            // Ops mailbox configuration (acbops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
             // LICK integration for signing custody acceptance, execution demands, ACK receipts, and SLA breach artifacts,
             // Daily reporting (GBCC Treasury Operations – SLA Breach Extract), internal/external notifications,
             // Verification summary output, reversible via explicit revoke command
@@ -977,7 +977,7 @@ namespace Common.Fabric
                         services.AddScoped<ISovereignLayerService, SovereignLayerService>();
 
                         // Microsoft Graph Email Service - Shared email functionality for all KoreNet modules
-                        // Version 7.7.7 - Microsoft 365 integration for ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
+                        // Version 7.7.7 - Microsoft 365 integration for acbops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
                         // Used by: GBCC, Sentinel, Treasury Ops Contact Service, and all modules requiring email notifications
                         // Requires: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables
                         services.AddScoped<IEmailService, MicrosoftGraphEmailService>();

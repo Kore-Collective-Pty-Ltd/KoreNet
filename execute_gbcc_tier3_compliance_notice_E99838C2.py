@@ -3,7 +3,7 @@
 GBCC TIER 3 COMPLIANCE NOTICE
 Reference: GBCC-TIER3-COMPLIANCE-20260120220600-E99838C2
 
-This script executes the GBCC Tier 3 Compliance Notice for Investec Internet 
+This script executes the GBCC Tier 3 Compliance Notice for Investec Internet
 Banking activation following continued non-response after Tier 2 Operations Escalation.
 
 Escalation Context:
@@ -192,7 +192,7 @@ DATE OF ISSUE: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC
 
 TO: Investec Bank Limited
     SWIFT BIC: {SWIFT_BIC}
-    
+
 RE: Service Level Agreement Breach - Internet Banking Activation
     Reference: {REFERENCE}
     UETR: {UETR}
@@ -200,7 +200,7 @@ RE: Service Level Agreement Breach - Internet Banking Activation
 --------------------------------------------------------------------------------
 NOTICE OF FORMAL RECORD
 --------------------------------------------------------------------------------
-This Formal Compliance Notice is issued pursuant to GBCC Sentinel Tier 3 
+This Formal Compliance Notice is issued pursuant to GBCC Sentinel Tier 3
 escalation protocols following:
 
 1. Non-response to Tier 1 Technical Nudge (issued 2026-01-20 14:56:34 UTC)
@@ -240,10 +240,10 @@ FORMAL RECORD STATEMENT
 This notice serves as a formal record that:
 
 1. Investec Bank Limited has failed to respond to multiple escalation attempts
-   regarding the activation of Internet Banking services for Kore Collective 
+   regarding the activation of Internet Banking services for Kore Collective
    Pty Ltd accounts.
 
-2. The bank has not provided any block classification, explanation, or 
+2. The bank has not provided any block classification, explanation, or
    acknowledgment despite repeated requests through MT199 SWIFT messages,
    email communications, and event bus notifications.
 
@@ -254,7 +254,7 @@ This notice serves as a formal record that:
 --------------------------------------------------------------------------------
 REQUIRED ACTION
 --------------------------------------------------------------------------------
-Investec Bank Limited is hereby formally requested to provide a written 
+Investec Bank Limited is hereby formally requested to provide a written
 position within 120 hours (5 days) addressing:
 
 1. The reason for non-response to previous escalation attempts
@@ -276,7 +276,7 @@ Failure to provide a written position within 120 hours will result in:
 RESPONSE INSTRUCTIONS
 --------------------------------------------------------------------------------
 Please respond to this notice by:
-1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
+1. Email: compliance@korenet.cloud, gbcc-acbops@korenet.cloud
 2. SWIFT MT199 to: KORENETVXXX (Reference: {notice_id})
 
 All responses will be logged and form part of the formal record.
@@ -448,7 +448,7 @@ Failure to provide a written position within 120 hours will result in:
 RESPONSE INSTRUCTIONS
 --------------------------------------------------------------------------------
 Please respond to this notice by:
-1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
+1. Email: compliance@korenet.cloud, gbcc-acbops@korenet.cloud
 2. SWIFT MT199 to: KORENETVXXX (Reference: {TIER3_ESCALATION_ID})
 
 All responses will be logged and form part of the formal record.
@@ -457,8 +457,8 @@ All responses will be logged and form part of the formal record.
 CONTACT
 --------------------------------------------------------------------------------
 GBCC Compliance: compliance@korenet.cloud
-GBCC Operations: gbcc-ops@korenet.cloud
-Treasury Operations: treasury-ops@korenet.cloud
+GBCC Operations: gbcc-acbops@korenet.cloud
+Treasury Operations: treasury-acbops@korenet.cloud
 
 --------------------------------------------------------------------------------
 This is a Formal Compliance Notice from the KoreNet GBCC System.
@@ -478,8 +478,8 @@ Notice Hash: {hashlib.sha256(TIER3_ESCALATION_ID.encode()).hexdigest()[:32]}
         ],
         "cc": [
             "compliance@korenet.cloud",
-            "gbcc-ops@korenet.cloud",
-            "treasury-ops@korenet.cloud",
+            "gbcc-acbops@korenet.cloud",
+            "treasury-acbops@korenet.cloud",
         ],
         "priority": "URGENT",
         "classification": "FORMAL_COMPLIANCE_NOTICE",
