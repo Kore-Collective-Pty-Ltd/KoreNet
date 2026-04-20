@@ -47,8 +47,8 @@ SENTINEL_CONFIG_DIR = Path("/home/ubuntu/repos/KoreNet/Sentinel.Core/Config")
 
 # Broadcast targets
 BROADCAST_TARGETS = [
-    "sentinel-acbops@korenet.cloud",
-    "gbcc-acbops@korenet.cloud",
+    "sentinel-ops@korenet.cloud",
+    "gbcc-ops@korenet.cloud",
     "treasury-oversight@korenet.cloud",
     "global-treasury@korenet.cloud",
 ]
@@ -137,8 +137,8 @@ class SentinelKRPTPosture:
     effective_from: str = ""
     broadcast_targets: List[str] = field(
         default_factory=lambda: [
-            "sentinel-acbops@korenet.cloud",
-            "gbcc-acbops@korenet.cloud",
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
             "treasury-oversight@korenet.cloud",
         ]
     )
@@ -215,8 +215,8 @@ class GBCCHandoverCompletionNotice:
     sentinel_posture: str = "EXECUTE_WITH_HUMAN_ACK"
     recipients: List[str] = field(
         default_factory=lambda: [
-            "sentinel-acbops@korenet.cloud",
-            "gbcc-acbops@korenet.cloud",
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
             "treasury-oversight@korenet.cloud",
             "global-treasury@korenet.cloud",
         ]
@@ -358,8 +358,8 @@ def declare_sentinel_krpt_posture() -> SentinelKRPTPosture:
         blocked_actions=["funds_force_post", "manual_credit_without_treasury_ack"],
         effective_from=now,
         broadcast_targets=[
-            "sentinel-acbops@korenet.cloud",
-            "gbcc-acbops@korenet.cloud",
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
             "treasury-oversight@korenet.cloud",
         ],
         created_at=now,
@@ -528,8 +528,8 @@ def broadcast_completion_notice(issued_by: str) -> GBCCHandoverCompletionNotice:
         ownership_transferred_to="TREASURY_OPS",
         sentinel_posture="EXECUTE_WITH_HUMAN_ACK",
         recipients=[
-            "sentinel-acbops@korenet.cloud",
-            "gbcc-acbops@korenet.cloud",
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
             "treasury-oversight@korenet.cloud",
             "global-treasury@korenet.cloud",
         ],

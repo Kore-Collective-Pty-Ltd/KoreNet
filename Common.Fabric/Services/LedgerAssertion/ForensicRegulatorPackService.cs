@@ -434,7 +434,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     EscalationWarning = GenerateEscalationWarning(request),
                     ContactDetails = new ContactDetails
                     {
-                        PrimaryContact = "treasury.acbops@korenet.cloud",
+                        PrimaryContact = "treasury.ops@korenet.cloud",
                         EscalationContact = "bryan@korenet.cloud",
                         Phone = "+27 (0) 11 000 0000"
                     },

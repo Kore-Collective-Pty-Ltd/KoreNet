@@ -66,7 +66,7 @@
       {
         "id": "contact",
         "title": "Contact Information",
-        "content": "Please direct all responses to:\nKoreNet Treasury Operations\nEmail: treasury-acbops@korenet.cloud\nReference: {{koreId}}"
+        "content": "Please direct all responses to:\nKoreNet Treasury Operations\nEmail: treasury-ops@korenet.cloud\nReference: {{koreId}}"
       }
     ]
   },
