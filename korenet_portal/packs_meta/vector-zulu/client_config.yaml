@@ -1,0 +1,51 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: Vector Zulu
+# Subdomain: vector.korenet.cloud
+# Generated: April 20, 2026
+
+tenant:
+  id: vector-zulu
+  name: "Vector Zulu"
+  subdomain: vector.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+
+endpoints:
+  rails: https://vector.korenet.cloud
+  api: https://api.korenet.cloud
+  oauth: https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "vz_6cd7b8d0c8a74feee1c64e3774d3f664"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://vector.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read vault:write ledger:read sentinel:read kip:submit"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/vector-zulu-client.crt
+  client_key:         certificates/vector-zulu-client.key
+  client_bundle_pem:  certificates/vector-zulu-client.pem
+  client_bundle_pfx:  certificates/vector-zulu-client.pfx
+  client_fullchain:   certificates/vector-zulu-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "48:3C:2E:16:3A:D5:D7:93:6D:F0:F7:16:39:19:09:75:F6:57:2C:94:0B:76:1D:04:DD:5A:78:54:82:AB:74:49"
+  sha1_fingerprint:   "A0:FC:D6:DF:B1:92:BA:2A:6C:B4:CE:5B:F0:3A:41:C0:38:01:99:E9"
+  subject_dn:         "ZA, ST = Gauteng, L = Johannesburg, O = KoreNet Rails, OU = Vector Zulu, CN = vector.korenet.cloud, emailAddress = ops@vector.korenet.cloud"
+  valid_from:         "April 20, 2026"
+  valid_until:        "April 20, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: VECTOR_ZULU_JWT_SECRET
+  bearer_token_env: VECTOR_ZULU_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
