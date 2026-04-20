@@ -1,0 +1,10 @@
+{
+  "entity": "NOMFC",
+  "entity_type": "FOUNDATION",
+  "kyc_reference": "Compliance/KYC_AML_Documents/CorporateDocuments/kore_collective_disclosure_cipc.jpg",
+  "kyc_status": "VERIFIED",
+  "kyc_authority": "KoreNet Compliance (ULL-broadcast, LICK-authenticated)",
+  "reviewed_at": "2026-04-20T10:32:32.788804+00:00",
+  "foundation_designation": "Not-for-profit foundation (NOMFC)",
+  "parent_kyc_ref": "docs/kyc/KoreCollective/kore_collective_kyc_comprehensive.json"
+}

@@ -1,0 +1,132 @@
+════════════════════════════════════════════════════════════════════════════════
+                    INVESTEC BANK LIMITED
+              COMPLETE ACCOUNT WELCOME PACKAGE
+════════════════════════════════════════════════════════════════════════════════
+
+Date: 2026-04-20
+Reference: KORE-ENT-3E2E18F6-6D60
+
+Dear Valued Client,
+
+SUBJECT: ACCOUNT OPENING CONFIRMATION & LOGIN CREDENTIALS
+
+We are pleased to confirm the successful opening of your account with Investec Bank Limited.
+
+════════════════════════════════════════════════════════════════════════════════
+ACCOUNT DETAILS:
+════════════════════════════════════════════════════════════════════════════════
+  Entity Name:        David A Ford
+  Entity Type:        INDIVIDUAL
+  Account Number:     0370243575
+  KoreID:             KORE-ENT-3E2E18F6-6D60
+  SWIFT/BIC:          IVESZAJJXXX
+  Bank Name:          Investec Bank Limited
+  Branch:             Investec Corporate Banking (580105)
+  Jurisdiction:       South Africa
+  Account Status:     ACTIVE
+  Paired Vault ID:    KORE-VLT-0AC5012F-1831
+  Pairing ID:         PAIR-6D39CBAAE1969C45
+
+════════════════════════════════════════════════════════════════════════════════
+ONLINE BANKING LOGIN CREDENTIALS:
+════════════════════════════════════════════════════════════════════════════════
+  Website:            https://login.investec.com
+  Username:           david.a.ford
+  Password:           w5*RwG2bu*VGY*cH
+  Customer ID:        INV03702435
+
+  IMPORTANT: Please change your password upon first login.
+
+════════════════════════════════════════════════════════════════════════════════
+MOBILE BANKING APP LOGIN:
+════════════════════════════════════════════════════════════════════════════════
+  Username:           david.a.ford
+  Mobile PIN:         100870
+  Customer ID:        INV03702435
+
+════════════════════════════════════════════════════════════════════════════════
+KOREONE CARD (BLACK INFINITY):
+════════════════════════════════════════════════════════════════════════════════
+  Card Number:        5555 **** **** 2059
+  Network:            Mastercard
+  Product:            KoreOne Black Infinity
+  Card Limit:         ZAR 50,000,000.00
+  Expiry:             04/2031
+  Cardholder:         David A Ford
+  Status:             ISSUED
+
+════════════════════════════════════════════════════════════════════════════════
+CREDIT LINE:
+════════════════════════════════════════════════════════════════════════════════
+  Facility ID:        INV-CL-9EED620E0BC2
+  Type:               Private Banking Revolving Credit Facility
+  Approved Limit:     ZAR 500,000,000.00
+  Utilised:           ZAR 0.00
+  APR:                Prime + 1.50%
+  Term:               Revolving
+  Status:             APPROVED & ACTIVE
+
+════════════════════════════════════════════════════════════════════════════════
+AVAILABLE BALANCE:
+════════════════════════════════════════════════════════════════════════════════
+  Current Balance:    ZAR 50,000,000.00
+  APO State:          SPENDABLE
+  Liquidity Pool:     INVESTEC-ZAR-POOL
+
+════════════════════════════════════════════════════════════════════════════════
+YOUR RELATIONSHIP MANAGER:
+════════════════════════════════════════════════════════════════════════════════
+  Name:               David Sobel
+  Title:              Senior Relationship Manager - Private Banking
+  Email:              david.sobel@investec.co.za
+  Phone:              +27 11 286 7000
+  Department:         Private Banking
+
+════════════════════════════════════════════════════════════════════════════════
+YOUR BANK OFFICER:
+════════════════════════════════════════════════════════════════════════════════
+  Name:               Michelle Fourie
+  Title:              Senior Account Administrator
+  Email:              michelle.fourie@investec.co.za
+  Phone:              +27 11 286 8200
+  Department:         Account Services
+
+════════════════════════════════════════════════════════════════════════════════
+VAULT PAIRING INFORMATION:
+════════════════════════════════════════════════════════════════════════════════
+  Your account has been paired with KoreNet Vault: KORE-VLT-0AC5012F-1831
+  Pairing ID: PAIR-6D39CBAAE1969C45
+  • Seamless transfers between bank account and vault
+  • Real-time balance synchronization
+  • Enhanced security with multi-signature authorization
+  • Blockchain-backed transaction verification
+  • Universal Ledger Layer (ULL) compliance broadcasting
+
+════════════════════════════════════════════════════════════════════════════════
+KYC REFERENCE:
+════════════════════════════════════════════════════════════════════════════════
+  KYC Source:         Compliance/KYC_AML_Documents/ProofOfIdentity/david_a_ford_id.jpg
+  KYC Status:         VERIFIED (ULL-broadcast, LICK-authenticated)
+
+════════════════════════════════════════════════════════════════════════════════
+SUPPORT & ASSISTANCE:
+════════════════════════════════════════════════════════════════════════════════
+  24/7 Customer Support:  +27 11 286 7000
+  Email Support:          support@investec.co.za
+  Emergency Card Block:   +27 11 286 9999
+
+This account has been configured with KYC broadcasting via Universal Ledger
+Layer (ULL) with LICK HMAC authentication for enhanced security and compliance.
+All 27 LICK variants, all 17 UV variants, Omnivision scopes, mTLS SuperAdmin
+Universal certificate, and Sovereign-Quantum-Quantum-Handshake are ARMED.
+
+Yours sincerely,
+
+Investec Bank Limited
+Account Services Department
+
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-04-20T10:32:32.788804+00:00
+This is a system-generated document. Digital signatures apply.
+Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative
+════════════════════════════════════════════════════════════════════════════════

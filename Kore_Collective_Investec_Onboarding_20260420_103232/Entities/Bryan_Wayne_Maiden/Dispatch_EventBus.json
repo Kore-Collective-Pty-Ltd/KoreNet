@@ -1,0 +1,40 @@
+{
+  "event_id": "0AF88EC9E97E1C37FA04A85DD0DCF83E",
+  "event_type": "InvestecOnboarding.NormalOnboardingRequest.v1",
+  "source": "korenet.onboarding",
+  "subject": "investec.onboarding/KORE-ENT-6AB48E78-5C9E",
+  "time": "2026-04-20T10:32:32.788804+00:00",
+  "data_content_type": "application/json",
+  "data": {
+    "entity_name": "Bryan Wayne Maiden",
+    "entity_type": "INDIVIDUAL",
+    "kore_id": "KORE-ENT-6AB48E78-5C9E",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJXXX",
+    "account_number": "9967320417",
+    "vault_id": "KORE-VLT-41075EAA-4BBC",
+    "pairing_id": "PAIR-F4A3217FA7894EE7",
+    "credit_line": "500000000.00",
+    "available_balance": "50000000.00",
+    "card_limit": "50000000.00",
+    "quantum_handshake_id": "SQQH-96A4CF6DF15D706D",
+    "sovereign_seal_id": "SOV-AUTH-FCC73AB7D277",
+    "dispatch_channels": [
+      "email",
+      "mt199",
+      "event_bus"
+    ]
+  },
+  "routing": {
+    "topic": "korenet.onboarding.investec",
+    "partition_key": "KORE-ENT-6AB48E78-5C9E",
+    "subscribers": [
+      "Sentinel.ComplianceMonitor",
+      "KRPT.OnboardingRouter",
+      "KORS.GoLive.OnboardingExecutor",
+      "CardManagementPortal.CardIssuer",
+      "KoreNet.AccountsOrchestrator"
+    ]
+  },
+  "status": "PUBLISHED"
+}

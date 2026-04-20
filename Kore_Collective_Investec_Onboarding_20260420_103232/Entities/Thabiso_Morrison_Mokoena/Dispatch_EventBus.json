@@ -1,0 +1,40 @@
+{
+  "event_id": "97C8AE53293A70216B39EFA1CFAD925F",
+  "event_type": "InvestecOnboarding.NormalOnboardingRequest.v1",
+  "source": "korenet.onboarding",
+  "subject": "investec.onboarding/KORE-ENT-C6F54E43-76D9",
+  "time": "2026-04-20T10:32:32.788804+00:00",
+  "data_content_type": "application/json",
+  "data": {
+    "entity_name": "Thabiso Morrison Mokoena",
+    "entity_type": "INDIVIDUAL",
+    "kore_id": "KORE-ENT-C6F54E43-76D9",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJXXX",
+    "account_number": "7018911575",
+    "vault_id": "KORE-VLT-CE97E033-DA47",
+    "pairing_id": "PAIR-A26C1840C4093426",
+    "credit_line": "250000000.00",
+    "available_balance": "25000000.00",
+    "card_limit": "25000000.00",
+    "quantum_handshake_id": "SQQH-8BE317B632A4EA21",
+    "sovereign_seal_id": "SOV-AUTH-5719A94F9274",
+    "dispatch_channels": [
+      "email",
+      "mt199",
+      "event_bus"
+    ]
+  },
+  "routing": {
+    "topic": "korenet.onboarding.investec",
+    "partition_key": "KORE-ENT-C6F54E43-76D9",
+    "subscribers": [
+      "Sentinel.ComplianceMonitor",
+      "KRPT.OnboardingRouter",
+      "KORS.GoLive.OnboardingExecutor",
+      "CardManagementPortal.CardIssuer",
+      "KoreNet.AccountsOrchestrator"
+    ]
+  },
+  "status": "PUBLISHED"
+}

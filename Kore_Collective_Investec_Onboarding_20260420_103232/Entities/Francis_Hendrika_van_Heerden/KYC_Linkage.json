@@ -1,0 +1,14 @@
+{
+  "entity": "Francis Hendrika van Heerden",
+  "entity_type": "INDIVIDUAL",
+  "kyc_reference": "Compliance/KYC_AML_Documents/ProofOfIdentity/francis_van_heerden_photo.jpg",
+  "kyc_status": "VERIFIED",
+  "kyc_authority": "KoreNet Compliance (ULL-broadcast, LICK-authenticated)",
+  "reviewed_at": "2026-04-20T10:32:32.788804+00:00",
+  "director_record": {
+    "name": "Francis Hendrika van Heerden",
+    "title": "Chief Operating Officer",
+    "citizenship": "South Africa"
+  },
+  "controlling_entity": "Kore Collective Pty Ltd"
+}

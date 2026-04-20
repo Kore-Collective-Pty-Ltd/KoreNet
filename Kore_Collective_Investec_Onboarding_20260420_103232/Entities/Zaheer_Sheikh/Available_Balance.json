@@ -1,0 +1,21 @@
+{
+  "entity": "Zaheer Sheikh",
+  "account_number": "8546482380",
+  "kore_id": "KORE-ENT-11B7D41A-7E1A",
+  "vault_id": "KORE-VLT-051C1E54-A13F",
+  "currency": "GBP",
+  "opening_balance": "50000000.00",
+  "available_balance": "50000000.00",
+  "apo_pipeline": {
+    "VISIBLE": "50000000.00",
+    "VIEWABLE": "50000000.00",
+    "ALLOCATABLE": "50000000.00",
+    "PLEDGED": "50000000.00",
+    "COMMITTED": "50000000.00",
+    "SPENDABLE": "50000000.00"
+  },
+  "apo_state": "SPENDABLE",
+  "liquidity_pool": "INVESTEC-GBP-POOL",
+  "liquidity_pool_capacity": "500000000.00",
+  "timestamp": "2026-04-20T10:32:32.788804+00:00"
+}
