@@ -166,7 +166,7 @@ namespace JPM.Module.Services
                 content.AppendLine("  POST /api/jpm/diagnostic/force-release - Force release");
                 content.AppendLine();
                 content.AppendLine("Emergency Contacts:");
-                content.AppendLine("  Operations: ops@korenet.cloud (24/7)");
+                content.AppendLine("  Operations: acbops@korenet.cloud (24/7)");
                 content.AppendLine("  Engineering: eng@korenet.cloud");
                 content.AppendLine("  Security: security@korenet.cloud (24/7)");
                 content.AppendLine();

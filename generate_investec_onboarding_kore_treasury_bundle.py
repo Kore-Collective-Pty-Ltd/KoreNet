@@ -571,7 +571,9 @@ def generate_quantum_handshake(
         f"SEAL:{sov_sig}:{q1_sig}:{q2_sig}:{handshake_id}".encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
-    nonce = sha256(f"NONCE|{entity_name}|{account_number}|{vault_id}|{TIMESTAMP.isoformat()}")
+    nonce = sha256(
+        f"NONCE|{entity_name}|{account_number}|{vault_id}|{TIMESTAMP.isoformat()}"
+    )
     return {
         "handshake_id": handshake_id,
         "protocol": "SOVEREIGN_QUANTUM_QUANTUM_HANDSHAKE",
@@ -860,7 +862,7 @@ def render_email_envelope(ent: Entity, core: Dict[str, Any]) -> Dict[str, Any]:
             bank["relationship_manager"]["email"],
             bank["bank_officer"]["email"],
         ],
-        "cc": ["ops@korenet.cloud", "compliance@korenet.cloud"],
+        "cc": ["acbops@korenet.cloud", "compliance@korenet.cloud"],
         "subject": f"[KoreNet Onboarding] {ent.entity_name} — Normal Investec Onboarding — {core['kore_id']}",
         "body": (
             f"Dear {bank['relationship_manager']['name']},\n\n"
@@ -1010,9 +1012,7 @@ def build_available_balance(ent: Entity, core: Dict[str, Any]) -> Dict[str, Any]
 
 
 def build_kyc_linkage(ent: Entity, kyc_json: Dict[str, Any]) -> Dict[str, Any]:
-    kyc_status = (
-        "PENDING_DOCUMENTS" if ent.kyc_ref.endswith(".pending") else "VERIFIED"
-    )
+    kyc_status = "PENDING_DOCUMENTS" if ent.kyc_ref.endswith(".pending") else "VERIFIED"
     base = {
         "entity": ent.entity_name,
         "entity_type": ent.entity_type,

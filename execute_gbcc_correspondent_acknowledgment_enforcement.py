@@ -90,7 +90,7 @@ VALID_ACK_RESPONSES = [
 SLA_CONFIG = {
     "initial_acknowledgment_hours": 2,
     "escalation_threshold_hours": 2,
-    "senior_ops_desk": "senior.ops@korenet.cloud",
+    "senior_ops_desk": "senior.acbops@korenet.cloud",
     "compliance_desk": "compliance@korenet.cloud",
 }
 

@@ -11,5 +11,5 @@ metadata:
     region: southeastasia
   annotations:
     description: "KoreID Transaction Portal — Southeast Asia cluster"
-    contact: "ops@korenet.cloud"
+    contact: "acbops@korenet.cloud"
     environment: "production"
