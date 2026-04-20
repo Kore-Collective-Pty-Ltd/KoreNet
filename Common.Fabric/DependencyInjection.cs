@@ -114,6 +114,13 @@ namespace Common.Fabric
             // last-registration-wins class of bug this protects against).
             // Post-AddCommonFabric overrides are detected by
             // ValidateCommonFabricMessaging below.
+            // Sentinel marker records what AddCommonFabric intended to wire so
+            // ValidateCommonFabricMessaging can detect three failure modes:
+            //   (1) AddCommonFabric was never called at all
+            //   (2) a late AddSingleton/AddScoped<IMessageBus> shadowed the decorator (count > 1)
+            //   (3) a PRE-AddCommonFabric IMessageBus registration caused TryAddScoped
+            //       to silently no-op, skipping the EventHub mirroring decorator
+            services.AddSingleton(new CommonFabricMessagingMarker(eventHubEnabled));
             if (eventHubEnabled)
             {
                 services.TryAddSingleton<IKoreEventHubPublisher, KoreEventHubPublisher>();
@@ -1451,12 +1458,24 @@ namespace Common.Fabric
         {
             if (services is null) throw new ArgumentNullException(nameof(services));
 
+            // Failure mode (1): AddCommonFabric was never called at all.
+            var markerDescriptor = services.LastOrDefault(sd => sd.ServiceType == typeof(CommonFabricMessagingMarker));
+            if (markerDescriptor is null)
+            {
+                throw new InvalidOperationException(
+                    "Common.Fabric marker not found. AddCommonFabric must be called before ValidateCommonFabricMessaging. " +
+                    "If AddCommonFabric was called and this still throws, the call site is wrong or AddCommonFabric returned " +
+                    "early before the marker was installed.");
+            }
+            var eventHubEnabled = (markerDescriptor.ImplementationInstance as CommonFabricMessagingMarker)?.EventHubEnabled
+                ?? throw new InvalidOperationException("CommonFabricMessagingMarker present but instance is null — internal state corruption.");
+
+            // Failure mode (2): a late AddSingleton/AddScoped<IMessageBus> shadowed the decorator.
             var messageBusCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
             if (messageBusCount > 1)
             {
                 var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
-                var lastName = last.ImplementationType?.FullName
-                    ?? (last.ImplementationFactory is not null ? "<factory>" : last.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+                var lastName = DescribeImplementation(last);
                 throw new InvalidOperationException(
                     $"Common.Fabric detected {messageBusCount} registrations of IMessageBus. " +
                     "AddCommonFabric must register IMessageBus exactly once (the EventHub mirroring decorator when " +
@@ -1467,12 +1486,33 @@ namespace Common.Fabric
                     "honour pre-existing registrations).");
             }
 
+            // Failure mode (3): a PRE-AddCommonFabric registration caused TryAddScoped to silently no-op,
+            // so the EventHub mirroring decorator was never installed even though it was configured.
+            // Detect via descriptor shape: the decorator is registered as a factory (ImplementationFactory != null
+            // with ImplementationType == null); the plain MessageBus is registered as a concrete type
+            // (ImplementationType == typeof(MessageBus)). If eventHubEnabled=true and the final descriptor
+            // is not a factory, the decorator was shadowed by an earlier registration.
+            if (eventHubEnabled && messageBusCount == 1)
+            {
+                var only = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+                if (only.ImplementationFactory is null)
+                {
+                    var name = DescribeImplementation(only);
+                    throw new InvalidOperationException(
+                        "KoreNet:EventHub:Enabled=true but the registered IMessageBus is not the EventHubMirroringMessageBus " +
+                        $"decorator factory (current impl: {name}). A pre-AddCommonFabric registration of IMessageBus caused " +
+                        "AddCommonFabric's TryAddScoped to silently no-op, bypassing the canonical EventHub wiring. " +
+                        "Remove the pre-AddCommonFabric IMessageBus registration. The ONLY supported pre-registration is a " +
+                        "custom bus used by tests — and that must only happen when KoreNet:EventHub:Enabled=false.");
+                }
+            }
+
+            // Same fail-safes for IKoreEventHubPublisher.
             var publisherCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
             if (publisherCount > 1)
             {
                 var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
-                var lastName = last.ImplementationType?.FullName
-                    ?? (last.ImplementationFactory is not null ? "<factory>" : last.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+                var lastName = DescribeImplementation(last);
                 throw new InvalidOperationException(
                     $"Common.Fabric detected {publisherCount} registrations of IKoreEventHubPublisher (last impl: {lastName}). " +
                     "Expected exactly one. Register a custom publisher BEFORE AddCommonFabric — AddCommonFabric uses " +
@@ -1480,6 +1520,21 @@ namespace Common.Fabric
             }
 
             return services;
+        }
+
+        private static string DescribeImplementation(ServiceDescriptor descriptor) =>
+            descriptor.ImplementationType?.FullName
+            ?? (descriptor.ImplementationFactory is not null ? "<factory>" : descriptor.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+
+        /// <summary>
+        /// Internal sentinel recording what <see cref="AddCommonFabric"/> intended
+        /// to wire for messaging. Used by <see cref="ValidateCommonFabricMessaging"/>
+        /// to detect silent <c>TryAdd</c> no-ops that bypass the EventHub decorator.
+        /// </summary>
+        internal sealed class CommonFabricMessagingMarker
+        {
+            public bool EventHubEnabled { get; }
+            public CommonFabricMessagingMarker(bool eventHubEnabled) => EventHubEnabled = eventHubEnabled;
         }
     }
 }
