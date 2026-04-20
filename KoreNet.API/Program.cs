@@ -1855,85 +1855,83 @@ else
     builder.WebHost.UseUrls("http://0.0.0.0:8080");
 }
 
-// YARP reverse-proxy: transparently mounts FastAPI (korenet_infrastructure)
-// routes on the .NET gateway so /api/v1/uetr/search/*, /api/v1/swift/trackers,
-// /api/v1/rails/*, /api/v1/vault/*, /api/v1/settlement/*, /api/v1/topology/*,
-// /api/v1/onboarding, /api/v1/ull/*, /api/v1/docs/*, /api/v1/diagrams/*
-// reflect through natively instead of returning 404.
+// YARP reverse-proxy: transparently mounts the FastAPI service
+// (korenet_infrastructure/api/app.py, ~9,029 routes across ~521 prefixes) on
+// the .NET gateway. Any request under /api/*, /dashboard*, /docs*, /redoc*
+// or /openapi.json that is NOT matched by a more-specific .NET controller
+// endpoint falls through to the FastAPI upstream.
+//
+// Why a universal catch-all instead of an explicit prefix allowlist:
+// ASP.NET endpoint routing always prefers the most-specific literal match,
+// so a controller route like `api/sentinel/event` or
+// `api/v1/swift/internal/mt199` still wins over the YARP `/api/{**catch-all}`
+// pattern. This means every existing .NET endpoint keeps its behavior and
+// every FastAPI route becomes reachable on api.korenet.cloud without having
+// to enumerate 521 prefixes (and without needing an ingress change each
+// time a new FastAPI router is added).
 //
 // Cluster destination is resolved in priority order:
 //   1. appsettings.json  →  ReverseProxy:Clusters:fastapi:Destinations:*:Address
 //   2. env var           →  KORENET_FASTAPI_UPSTREAM
 //   3. default           →  in-cluster k8s DNS for the FastAPI service
+//                          (see Infrastructure/k8s/korenet-infrastructure-fastapi.yaml)
 //
 // Config-based routes (if present in appsettings / env overrides) take
 // precedence over the in-code defaults via AddReverseProxy().LoadFrom… order.
 var fastApiUpstream =
     builder.Configuration["ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address"]
     ?? Environment.GetEnvironmentVariable("KORENET_FASTAPI_UPSTREAM")
-    ?? "http://korenet-infrastructure-fastapi.korenet-prod.svc.cluster.local:8000";
+    ?? "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000";
 
 var yarpRoutes = new[]
 {
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-uetr",
+        RouteId = "fastapi-api-catchall",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/uetr/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-swift-trackers",
+        RouteId = "fastapi-dashboard",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/swift/trackers/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard/{**catch-all}" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-rails",
+        RouteId = "fastapi-dashboard-root",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/rails/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-vault",
+        RouteId = "fastapi-openapi-docs",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/vault/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/docs/{**catch-all}" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-settlement",
+        RouteId = "fastapi-openapi-docs-root",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/settlement/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/docs" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-topology",
+        RouteId = "fastapi-redoc",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/topology/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/redoc/{**catch-all}" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-onboarding",
+        RouteId = "fastapi-redoc-root",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/onboarding/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/redoc" }
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
-        RouteId = "fastapi-ull",
+        RouteId = "fastapi-openapi-schema",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/ull/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-docs",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/docs/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-diagrams",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/v1/diagrams/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/openapi.json" }
     }
 };
 
@@ -2282,10 +2280,13 @@ app.MapControllers().RequireRateLimiting("ApiPolicy");
 app.MapHub<KoreNet.API.Hubs.UnifiedChatHub>("/chatHub");
 app.MapMetrics("/metrics");
 
-// Mount FastAPI upstream via YARP. Registered AFTER MapControllers so any
-// .NET controller that matches the same path (none exist today for
-// /api/v1/uetr/search/*, /api/v1/swift/trackers, etc.) still wins. Routes
-// that don't match a controller fall through to the reverse-proxy.
+// Mount FastAPI upstream via YARP. Registered AFTER MapControllers so that
+// every existing .NET controller keeps its path: ASP.NET endpoint routing
+// prefers the most-specific literal match, so a controller action like
+// `api/sentinel/event` or `api/v1/swift/internal/mt199` still wins over the
+// YARP catch-all at `/api/{**catch-all}`. Any /api/*, /dashboard*, /docs*,
+// /redoc* or /openapi.json path with no .NET controller match falls through
+// to the FastAPI service in korenet_infrastructure/api/app.py.
 //
 // .RequireRateLimiting("ApiPolicy") matches the policy already applied to
 // MapControllers above — without this, all YARP-proxied paths would bypass
