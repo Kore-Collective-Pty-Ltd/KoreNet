@@ -205,6 +205,32 @@ HERO_PROMPTS: dict[str, str] = {
         "corner cartouches. Deep midnight-navy vaulted council chamber "
         "with faint guilloch\u00e9 moir\u00e9 pattern behind."
     ),
+    "agent-fleet-command-and-control": (
+        "A ceremonial sovereign command bridge rendered in antique gold "
+        "over deep midnight navy: a raised central dais bearing a circular "
+        "heraldic medallion, flanked by six ornate golden persona standards "
+        "arrayed in a crescent arc — each standard carrying a unique "
+        "sigil (triage cross, tiger-claw shield, satellite constellation, "
+        "field marshal's baton, guardian eye, sovereign compass). Fine "
+        "gold filigree command-routing lines radiate from the dais to "
+        "each standard; a single five-pointed sovereign star sits above "
+        "the dais attesting authority. Orbital ring of gossamer gold "
+        "lines suggesting inter-persona event-bus traffic. Deep navy "
+        "vaulted war-room chamber with subtle guilloch\u00e9 pattern."
+    ),
+    "quest-training-harness": (
+        "A sovereign training theatre rendered in antique gold and deep "
+        "midnight navy: a semi-circular tiered coliseum of seven ornate "
+        "golden rostra, each rostrum bearing a distinct campaign-phase "
+        "sigil (plan scroll, quorum ring, rehearsal flame, arming key, "
+        "observation eye, attestation seal, sovereign star). At the "
+        "centre of the theatre a ceremonial dais holds a single "
+        "attestation medallion glowing with pure gold light. Fine gold "
+        "filigree arcs trace the path of a candidate operator from "
+        "rostrum to rostrum, culminating in the central medallion. "
+        "Deep navy marble coliseum floor; faint gold laurel wreath "
+        "framing the composition."
+    ),
 }
 
 # Atlas cover image prompt — separate composition, most ornate of all
