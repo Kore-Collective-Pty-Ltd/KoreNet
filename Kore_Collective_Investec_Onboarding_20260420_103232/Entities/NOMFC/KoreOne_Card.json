@@ -1,0 +1,27 @@
+{
+  "card_id": "KORE-CARD-E70C4835F79D",
+  "cardholder": "NOMFC",
+  "entity_kore_id": "KORE-ENT-8E063C39-3D27",
+  "network": "Mastercard",
+  "product": "KoreOne Black Infinity",
+  "bin": "555555",
+  "card_number": "5555557817465825",
+  "cvv": "020",
+  "expiry": "04/2031",
+  "pin": "388318",
+  "currency": "ZAR",
+  "limit": "100000000.00",
+  "status": "ISSUED",
+  "issued_at": "2026-04-20T10:32:32.788804+00:00",
+  "issuer": "KoreOne Universal Banking Card Services",
+  "issuer_ica": "000777",
+  "features": [
+    "Worldwide acceptance",
+    "Contactless & chip-and-PIN",
+    "3D Secure 2.0",
+    "EMV certified",
+    "24/7 concierge",
+    "Airport lounge access",
+    "Priority customer support"
+  ]
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "entity": "Kore Collective Pty Ltd",
+    "account_number": "6057701523",
+    "kore_id": "KORE-ENT-1F99BB87-C5F3",
+    "vault_id": "KORE-VLT-DBA196EA-BA4E",
+    "pairing_id": "PAIR-31EE0CA8E35FA511",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "NOMFC",
+    "account_number": "8913235088",
+    "kore_id": "KORE-ENT-8E063C39-3D27",
+    "vault_id": "KORE-VLT-FEA9B9E6-711C",
+    "pairing_id": "PAIR-875E5D24CAC206FC",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "Bryan Wayne Maiden",
+    "account_number": "9967320417",
+    "kore_id": "KORE-ENT-6AB48E78-5C9E",
+    "vault_id": "KORE-VLT-41075EAA-4BBC",
+    "pairing_id": "PAIR-F4A3217FA7894EE7",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "Francis Hendrika van Heerden",
+    "account_number": "6746668903",
+    "kore_id": "KORE-ENT-5A3DFA54-7EDA",
+    "vault_id": "KORE-VLT-9C0C5B4F-8F00",
+    "pairing_id": "PAIR-14461C402B449B25",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "Andile Nhyonyha",
+    "account_number": "4176814016",
+    "kore_id": "KORE-ENT-22360529-AC25",
+    "vault_id": "KORE-VLT-E9E1A70A-83CD",
+    "pairing_id": "PAIR-F45BDE04F723FEDE",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "David A Ford",
+    "account_number": "0370243575",
+    "kore_id": "KORE-ENT-3E2E18F6-6D60",
+    "vault_id": "KORE-VLT-0AC5012F-1831",
+    "pairing_id": "PAIR-6D39CBAAE1969C45",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "Jonathan Gumbi",
+    "account_number": "9477585219",
+    "kore_id": "KORE-ENT-6FAB273D-628A",
+    "vault_id": "KORE-VLT-136156B0-FBFB",
+    "pairing_id": "PAIR-CC4D3B19D8F0BAFD",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "Thabiso Morrison Mokoena",
+    "account_number": "7018911575",
+    "kore_id": "KORE-ENT-C6F54E43-76D9",
+    "vault_id": "KORE-VLT-CE97E033-DA47",
+    "pairing_id": "PAIR-A26C1840C4093426",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "King Sikhoma",
+    "account_number": "4249790456",
+    "kore_id": "KORE-ENT-2B2817F1-0989",
+    "vault_id": "KORE-VLT-BFBEC5BF-E41B",
+    "pairing_id": "PAIR-0F3C3962A6014844",
+    "bank_swift": "IVESZAJJXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  },
+  {
+    "entity": "Zaheer Sheikh",
+    "account_number": "8546482380",
+    "kore_id": "KORE-ENT-11B7D41A-7E1A",
+    "vault_id": "KORE-VLT-051C1E54-A13F",
+    "pairing_id": "PAIR-AA6996A61D8336F9",
+    "bank_swift": "IVESGB2XXXX",
+    "status": "ACTIVE",
+    "paired_at": "2026-04-20T10:32:32.788804+00:00"
+  }
+]
