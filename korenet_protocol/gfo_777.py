@@ -3894,7 +3894,8 @@ def execute_gfo_777_protocol(
     import json as _json
     import os as _os
     import time as _time
-    from datetime import datetime as _dt, timezone as _tz
+    from datetime import datetime as _dt
+    from datetime import timezone as _tz
     from pathlib import Path as _Path
 
     total_ops = len(GFO_777_OPERATIONS)
@@ -3919,9 +3920,10 @@ def execute_gfo_777_protocol(
             import requests as _requests  # noqa: F401
 
             session = _requests.Session()
-            base = (api_base or _os.environ.get(
-                "KORENET_API_URL", "https://api.korenet.cloud"
-            )).rstrip("/")
+            base = (
+                api_base
+                or _os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
+            ).rstrip("/")
             api_url = f"{base}/api/v1/gfo/execute-operation"
         except Exception:
             session = None
@@ -3973,9 +3975,7 @@ def execute_gfo_777_protocol(
         )
 
     finished_at = _dt.now(_tz.utc).isoformat()
-    print(
-        f"\n  GFO Protocol Complete: {len(results)}/{total_ops} operations executed"
-    )
+    print(f"\n  GFO Protocol Complete: {len(results)}/{total_ops} operations executed")
     print(
         f"  Slot: {slot_label}  UETR: {uetr or '(none)'}  KoreID: {kore_id or '(none)'}"
     )
