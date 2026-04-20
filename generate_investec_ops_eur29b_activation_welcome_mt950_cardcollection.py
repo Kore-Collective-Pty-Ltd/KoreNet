@@ -1181,7 +1181,7 @@ def build_welcome_emails_section(
             "from_display_name": ent.bank["bank_name"],
             "from_email": ent.bank["ops_email"],
             "reply_to": ent.bank["relationship_manager"]["email"],
-            "to": [f"ops@korenet.cloud"],  # KoreNet ops relay -> account holder
+            "to": [f"acbops@korenet.cloud"],  # KoreNet ops relay -> account holder
             "bcc": ["compliance@korenet.cloud"],
             "subject": f"Welcome to {ent.bank['bank_name']} - {ent.name} - Account {ent.account_number}",
             "body_text_file": f"Welcome_{e_slug}.txt",
@@ -1463,7 +1463,7 @@ def build_email_envelope(
         "from_display_name": "Bryan Wayne Maiden (Governor, Kore Collective)",
         "to": to_list,
         "cc": [
-            "ops@korenet.cloud",
+            "acbops@korenet.cloud",
             "compliance@korenet.cloud",
             "treasury@korenet.cloud",
         ],

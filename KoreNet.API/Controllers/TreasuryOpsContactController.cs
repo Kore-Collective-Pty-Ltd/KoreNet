@@ -746,7 +746,7 @@ namespace KoreNet.API.Controllers
                     RequestType = requestType,
                     PriorityLevel = priorityLevel,
                     RequestorIdentity = User.Identity?.Name ?? "Treasury Operations",
-                    RequestorEmail = "treasury.ops@korenet.cloud"
+                    RequestorEmail = "treasury.acbops@korenet.cloud"
                 };
 
                 var emailBody = _treasuryOpsContactService.GenerateFormalRequestEmail(request);
@@ -836,7 +836,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-    
+
 
         /// <summary>
         /// Lick Authenticate.

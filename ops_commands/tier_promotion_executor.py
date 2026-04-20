@@ -20,7 +20,7 @@ import logging
 import os
 import sys
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
@@ -330,9 +330,9 @@ class GBCCNotifier:
     """GBCC Ops notification service"""
 
     GBCC_RECIPIENTS = [
-        "gbcc-ops@korenet.cloud",
+        "gbcc-acbops@korenet.cloud",
         "treasury-oversight@korenet.cloud",
-        "sentinel-ops@korenet.cloud",
+        "sentinel-acbops@korenet.cloud",
     ]
 
     def __init__(self):

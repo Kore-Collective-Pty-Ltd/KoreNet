@@ -253,7 +253,7 @@ Every compliance decision is logged:
   ],
   "resolution": {
     "resolvedAt": "2026-01-26T14:00:00Z",
-    "resolvedBy": "ops@korenet.cloud",
+    "resolvedBy": "acbops@korenet.cloud",
     "resolutionType": "MANUAL_RESOLUTION",
     "notes": "Settlement confirmed via manual inquiry"
   }

@@ -246,7 +246,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IFraudScoringService, 
 builder.Services.AddScoped<global::Common.Fabric.Services.IAnomalyDetectionService, global::Common.Fabric.Services.AnomalyDetectionService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IAIInsightsService, global::Common.Fabric.Services.AIInsightsService>();
 
-// Email Service - Microsoft Graph API for M365 mailboxes (ops@korenet.cloud, bryan@korenet.cloud)
+// Email Service - Microsoft Graph API for M365 mailboxes (acbops@korenet.cloud, bryan@korenet.cloud)
 // Requires: MicrosoftGraph:TenantId, MicrosoftGraph:ClientId, MicrosoftGraph:ClientSecret (or AZURE_* env vars)
 builder.Services.AddScoped<global::Common.Fabric.Services.IEmailService, KoreNet.API.Services.MicrosoftGraphEmailService>();
 

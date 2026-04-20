@@ -226,7 +226,7 @@ public class EmailEscalationService : IEmailEscalationService
                 return false;
             }
 
-            var fromEmail = _options.FromEmail ?? "ops@korenet.cloud";
+            var fromEmail = _options.FromEmail ?? "acbops@korenet.cloud";
             var toRecipients = recipients.Select(r => new
             {
                 emailAddress = new { address = r }
