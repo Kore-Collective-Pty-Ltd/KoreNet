@@ -634,6 +634,63 @@ MODULES: dict[str, dict] = {
             ("Re-attestation", "3 – 9 months", "family-specific cadence"),
         ],
     },
+    "agent-fleet-command-and-control": {
+        "name": "Agent Fleet — Command & Control",
+        "tagline": "Sovereign Teams and Copilot persona fleet under QU.E.S.T.",
+        "classification": "Adjacent · Command & Control",
+        "reference": "KN-WP-025",
+        "pillars": [
+            ("Named Personas", "Signed Azure AD app · KoreID-bound"),
+            ("Bounded Authority", "Per-persona command set"),
+            ("Canonical EventBus", "agent-fleet-events · broadcast-events"),
+            ("Intent-Anchored Action", "Every act binds to QUEST intent"),
+            ("Decision-Log Attestation", "Quorum-signed on KoreChain"),
+            ("Failure-Isolated", "One persona never escalates the fleet"),
+        ],
+        "flow": ["Invite", "Authenticate", "Route", "Act", "Attest"],
+        "integrations": [
+            "QU.E.S.T.",
+            "KoreID",
+            "Sentinel",
+            "KORS.GoLive",
+            "KoreOrchestrator",
+            "Common.Fabric",
+            "KoreChain",
+        ],
+        "metrics": [
+            ("Personas", "6+ named", "signed AAD identities"),
+            ("Topics", "7 canonical", "fleet + persona-scoped"),
+            ("Authority", "Non-delegable", "arming gated by quorum"),
+        ],
+    },
+    "quest-training-harness": {
+        "name": "QU.E.S.T. Training Harness",
+        "tagline": "Sovereign operator readiness programme and 100% coverage gate",
+        "classification": "Adjacent · Command & Control",
+        "reference": "KN-WP-026",
+        "pillars": [
+            ("Canonical Scenarios", "7 covering full campaign lifecycle"),
+            ("Shadow-Mode Drives", "Never run against live"),
+            ("Signed Attestations", "LICK-signed · KoreChain-anchored"),
+            ("100% Coverage Gate", "Live-fire arming precondition"),
+            ("Attestation Expiry", "Time-decay · re-certification"),
+            ("Audit-Anchored Reporting", "Quorum sees live coverage"),
+        ],
+        "flow": ["Run-Scenario", "Exercise", "Record", "Sign", "Anchor"],
+        "integrations": [
+            "QU.E.S.T.",
+            "KoreID",
+            "LICK",
+            "KoreChain",
+            "KORS.GoLive",
+            "Sentinel",
+        ],
+        "metrics": [
+            ("Scenarios", "7 canonical", "5 phases + 2 cross-cutting"),
+            ("Coverage", "100% required", "for live-fire arming"),
+            ("Validity", "90 days default", "time-decayed attestations"),
+        ],
+    },
 }
 
 ORDER = [
@@ -661,6 +718,8 @@ ORDER = [
     "koreacademy",
     "korechain-certification",
     "korenet-certification-roles",
+    "agent-fleet-command-and-control",
+    "quest-training-harness",
 ]
 
 assert set(ORDER) == set(MODULES), "ORDER and MODULES keys must match"
