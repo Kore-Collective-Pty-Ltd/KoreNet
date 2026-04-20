@@ -59,10 +59,14 @@ OUTPUT_DIR = REPO_ROOT / f"Kore_Collective_Investec_Onboarding_{TS_STR}"
 KYC_PATH = REPO_ROOT / "docs/kyc/KoreCollective/kore_collective_kyc_comprehensive.json"
 CORRESPONDENT_INDEX_PATH = REPO_ROOT / "config/accounts/correspondent-index.json"
 
-LICK_HMAC_SECRET = os.getenv(
-    "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", "kore-sovereign-hmac-default-key"),
-)
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_SECRET:
+    # Fail closed per KoreNet policy — signing secret must be explicitly provided
+    # via environment, never defaulted. Addresses Devin Review BUG_...0004.
+    raise RuntimeError(
+        "LICK_HMAC_SECRET (or KORE_LICK_HMAC_KEY) environment variable must be set "
+        "before running the onboarding bundle generator."
+    )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
