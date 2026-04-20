@@ -31,7 +31,7 @@ Fresh, per-execution identifiers:
 
 Authentication (mandatory on every op):
     * KoreNet superadmin JWT (Bearer) minted against prod
-      JWT__SecretKey = "KoreNet-JWT-Secret-Key-2025-Production"
+      JWT__SecretKey = <loaded from /tmp/session_jwt.txt or Key Vault>
     * LICK HMAC-SHA256 (x-lick-sig + x-lick-ts + x-lick-signer)
     * mTLS is ATTEMPTED — if the pinned client cert is not trusted by
       the prod ingress we fall through to JWT+LICK-only (nginx returns
