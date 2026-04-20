@@ -229,7 +229,10 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IEliteKycProfileServic
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceService, global::Common.Fabric.Compliance.RegulatoryComplianceService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryPidRegistrationService, global::Common.Fabric.Services.TreasuryPidRegistrationService>();
 builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, global::Common.Fabric.Logging.StructuredLogger>();
-builder.Services.AddScoped<global::Common.Fabric.Messaging.IMessageBus, global::Common.Fabric.Messaging.MessageBus>();
+// IMessageBus registration is owned by AddCommonFabric below — it installs either
+// the plain Service Bus MessageBus or the EventHubMirroringMessageBus decorator
+// depending on KoreNet:EventHub:Enabled. Pre-registering IMessageBus here caused
+// AddCommonFabric's TryAddScoped to silently no-op and skip the decorator (PR #4462).
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
