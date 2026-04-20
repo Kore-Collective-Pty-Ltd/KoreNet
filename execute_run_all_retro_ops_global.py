@@ -1136,7 +1136,7 @@ def generate_bank_notice_email(
 
     # Create EML format
     msg = MIMEMultipart()
-    msg["From"] = "treasury.acbops@korenet.cloud"
+    msg["From"] = "treasury.ops@korenet.cloud"
     msg["To"] = "treasury.operations@bank.com"
     msg["Subject"] = subject
     msg["Date"] = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
@@ -1160,7 +1160,7 @@ def generate_bank_notice_email(
     txt_path = os.path.join(output_dir, "email", "bank_notice.txt")
     with open(txt_path, "w") as f:
         f.write(f"Subject: {subject}\n")
-        f.write(f"From: treasury.acbops@korenet.cloud\n")
+        f.write(f"From: treasury.ops@korenet.cloud\n")
         f.write(f"To: treasury.operations@bank.com\n")
         f.write(f"Date: {datetime.now(timezone.utc).isoformat()}\n")
         f.write(f"X-Retro-Ops-Run-ID: {summary.run_id}\n")
