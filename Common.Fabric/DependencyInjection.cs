@@ -120,7 +120,14 @@ namespace Common.Fabric
             //   (2) a late AddSingleton/AddScoped<IMessageBus> shadowed the decorator (count > 1)
             //   (3) a PRE-AddCommonFabric IMessageBus registration caused TryAddScoped
             //       to silently no-op, skipping the EventHub mirroring decorator
-            services.AddSingleton(new CommonFabricMessagingMarker(eventHubEnabled));
+            // TryAdd(ServiceDescriptor.Singleton(instance)) so a second AddCommonFabric
+            // call keeps the first call's marker state — otherwise the validator's
+            // Last(marker) would read a marker that disagrees with the actual
+            // IMessageBus/IKoreEventHubPublisher registrations (which TryAdd* no-ops
+            // leave on the first call's values). Instance-based descriptor keeps
+            // ImplementationInstance non-null so the validator can read EventHubEnabled
+            // without building a scoped provider.
+            services.TryAdd(ServiceDescriptor.Singleton<CommonFabricMessagingMarker>(new CommonFabricMessagingMarker(eventHubEnabled)));
             if (eventHubEnabled)
             {
                 services.TryAddSingleton<IKoreEventHubPublisher, KoreEventHubPublisher>();
