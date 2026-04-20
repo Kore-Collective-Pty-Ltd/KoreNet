@@ -4016,8 +4016,13 @@ def execute_gfo_777_protocol(
                 f"Started={started_at}\nFinished={finished_at}\n"
                 f"Completed={len(results)}/{total_ops}\n"
             )
-        except Exception:
-            pass
+        except Exception as _exc:
+            import sys as _sys
+
+            print(
+                f"  [gfo-777] artifact-write failed: {_exc}",
+                file=_sys.stderr,
+            )
 
     return results
 
