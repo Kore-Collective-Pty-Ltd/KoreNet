@@ -41,7 +41,6 @@ import hashlib
 import hmac
 import json
 import os
-import secrets
 import sys
 import uuid
 from dataclasses import dataclass
@@ -430,10 +429,10 @@ def generate_customer_id(account_number: str) -> str:
     return f"INV{account_number[:8]}"
 
 
-def generate_uk_iban(account_number: str) -> str:
-    # Synthetic IBAN: GB<cc>IVES<sort6><acct8>, with cc computed per ISO 13616 mod-97.
+def generate_uk_iban(account_number: str, sort_code: str = "305098") -> str:
+    # IBAN: GB<cc>IVES<sort6><acct8>, with cc computed per ISO 13616 mod-97.
     acct8 = account_number[-8:]
-    bban = f"IVES123456{acct8}"
+    bban = f"IVES{sort_code}{acct8}"
     rearranged = bban + "GB" + "00"
     numeric = "".join(str(ord(ch) - 55) if ch.isalpha() else ch for ch in rearranged)
     check = str(98 - (int(numeric) % 97)).zfill(2)
@@ -494,16 +493,19 @@ def lick_sign(payload: str, variant: str) -> Tuple[str, str]:
 
 
 def generate_all_lick(payload: str) -> List[Dict[str, str]]:
-    return [
-        {
-            "variant": v,
-            "signature": lick_sign(payload, v)[0],
-            "timestamp": lick_sign(payload, v)[1],
-            "algorithm": "HMAC-SHA256",
-            "authority": "KoreNet Sovereign Authority",
-        }
-        for v in LICK_VARIANTS
-    ]
+    out = []
+    for v in LICK_VARIANTS:
+        sig, ts = lick_sign(payload, v)
+        out.append(
+            {
+                "variant": v,
+                "signature": sig,
+                "timestamp": ts,
+                "algorithm": "HMAC-SHA256",
+                "authority": "KoreNet Sovereign Authority",
+            }
+        )
+    return out
 
 
 def generate_all_uv(payload: str) -> List[Dict[str, Any]]:
@@ -569,7 +571,7 @@ def generate_quantum_handshake(
         f"SEAL:{sov_sig}:{q1_sig}:{q2_sig}:{handshake_id}".encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
-    nonce = secrets.token_hex(32)
+    nonce = sha256(f"NONCE|{entity_name}|{account_number}|{vault_id}|{TIMESTAMP.isoformat()}")
     return {
         "handshake_id": handshake_id,
         "protocol": "SOVEREIGN_QUANTUM_QUANTUM_HANDSHAKE",
@@ -1008,11 +1010,14 @@ def build_available_balance(ent: Entity, core: Dict[str, Any]) -> Dict[str, Any]
 
 
 def build_kyc_linkage(ent: Entity, kyc_json: Dict[str, Any]) -> Dict[str, Any]:
+    kyc_status = (
+        "PENDING_DOCUMENTS" if ent.kyc_ref.endswith(".pending") else "VERIFIED"
+    )
     base = {
         "entity": ent.entity_name,
         "entity_type": ent.entity_type,
         "kyc_reference": ent.kyc_ref,
-        "kyc_status": "VERIFIED",
+        "kyc_status": kyc_status,
         "kyc_authority": "KoreNet Compliance (ULL-broadcast, LICK-authenticated)",
         "reviewed_at": TIMESTAMP.isoformat(),
     }
@@ -1145,7 +1150,7 @@ def build_entity_bundle(
         "mobile_pin": mobile_pin,
     }
     if ent.bank is INVESTEC_UK:
-        core["iban"] = generate_uk_iban(account_number)
+        core["iban"] = generate_uk_iban(account_number, ent.bank["branch_code"])
 
     # Card / Credit / Balance
     core["card"] = build_card(ent, kore_id)
@@ -1324,18 +1329,33 @@ def write_master_manifest(bundles: List[Dict[str, Any]], outdir: Path) -> None:
         json.dumps(correspondent_rows, indent=2, default=str)
     )
 
+    def _sql_escape(value: str) -> str:
+        """Escape a string for inclusion in a SQL single-quoted literal."""
+        return value.replace("\\", "\\\\").replace("'", "''")
+
     sql_lines = [
         "-- Vault pairings for Investec Kore Collective Treasury Onboarding Bundle",
         f"-- Generated: {TIMESTAMP.isoformat()}",
         "",
     ]
     for row in vault_pairings:
+        vals = ", ".join(
+            f"'{_sql_escape(str(row[col]))}'"
+            for col in [
+                "entity",
+                "account_number",
+                "kore_id",
+                "vault_id",
+                "pairing_id",
+                "bank_swift",
+                "status",
+                "paired_at",
+            ]
+        )
         sql_lines.append(
             "INSERT INTO vault_bank_pairings "
             "(entity, account_number, kore_id, vault_id, pairing_id, bank_swift, status, paired_at) "
-            f"VALUES ('{row['entity'].replace(chr(39), chr(39)*2)}', '{row['account_number']}', "
-            f"'{row['kore_id']}', '{row['vault_id']}', '{row['pairing_id']}', "
-            f"'{row['bank_swift']}', '{row['status']}', '{row['paired_at']}');"
+            f"VALUES ({vals});"
         )
     (outdir / "vault_pairings_insert.sql").write_text("\n".join(sql_lines) + "\n")
 
