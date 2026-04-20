@@ -22,8 +22,8 @@
           "DefaultRecipient": "acbops@korenet.cloud",
           "Channels": {
             "Ops": "acbops@korenet.cloud",
-            "GBCC": "gbcc-acbops@korenet.cloud",
-            "Alerts": "sentinel-acbops@korenet.cloud",
+            "GBCC": "gbcc-ops@korenet.cloud",
+            "Alerts": "sentinel-ops@korenet.cloud",
             "Payments": "acbops@korenet.cloud",
             "Settlement": "treasury-oversight@korenet.cloud",
             "Compliance": "compliance@korenet.cloud"

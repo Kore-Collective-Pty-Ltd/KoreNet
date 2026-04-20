@@ -142,7 +142,7 @@ namespace Common.Fabric.GBCC
     {
         public string TreasuryOps { get; set; } = "acbliquidityops@korenet.cloud";
         public string GBCCOps { get; set; } = "acbops@korenet.cloud";
-        public string SentinelOps { get; set; } = "sentinel-acbops@korenet.cloud";
+        public string SentinelOps { get; set; } = "sentinel-ops@korenet.cloud";
         public string GlobalTreasury { get; set; } = "global-treasury@korenet.cloud";
         public string SupportHotline { get; set; } = "+1-800-KORENET";
     }
@@ -228,7 +228,7 @@ namespace Common.Fabric.GBCC
         public KRPTEscalationSLAConfig SLAConfig { get; set; } = new();
         public List<string> DefaultNotificationTargets { get; set; } = new()
         {
-            "sentinel-acbops@korenet.cloud",
+            "sentinel-ops@korenet.cloud",
             "acbops@korenet.cloud",
             "acbliquidityops@korenet.cloud"
         };
@@ -321,7 +321,7 @@ namespace Common.Fabric.GBCC
                         DefaultSeverity = KRPTEscalationSeverity.CRITICAL,
                         NotificationTargets = new List<string>
                         {
-                            "sentinel-acbops@korenet.cloud",
+                            "sentinel-ops@korenet.cloud",
                             "acbops@korenet.cloud",
                             "acbliquidityops@korenet.cloud"
                         }
@@ -336,7 +336,7 @@ namespace Common.Fabric.GBCC
                         DefaultSeverity = KRPTEscalationSeverity.WARNING,
                         NotificationTargets = new List<string>
                         {
-                            "sentinel-acbops@korenet.cloud",
+                            "sentinel-ops@korenet.cloud",
                             "acbops@korenet.cloud"
                         }
                     },
@@ -350,7 +350,7 @@ namespace Common.Fabric.GBCC
                         DefaultSeverity = KRPTEscalationSeverity.CRITICAL,
                         NotificationTargets = new List<string>
                         {
-                            "sentinel-acbops@korenet.cloud",
+                            "sentinel-ops@korenet.cloud",
                             "acbops@korenet.cloud",
                             "acbliquidityops@korenet.cloud",
                             "compliance@korenet.cloud"
@@ -475,7 +475,7 @@ namespace Common.Fabric.GBCC
                 {
                     TreasuryOps = "acbliquidityops@korenet.cloud",
                     GBCCOps = "acbops@korenet.cloud",
-                    SentinelOps = "sentinel-acbops@korenet.cloud",
+                    SentinelOps = "sentinel-ops@korenet.cloud",
                     GlobalTreasury = "global-treasury@korenet.cloud",
                     SupportHotline = "+1-800-KORENET"
                 },
