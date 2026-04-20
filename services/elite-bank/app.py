@@ -65,7 +65,7 @@ AUTHORIZED_EMAILS = [
     "elite@korenet.cloud",
     "bryan@korenet.cloud",
     "superadmin@korenet.cloud",
-    "ops@korenet.cloud",
+    "acbops@korenet.cloud",
     "fnb@korenet.vip",
 ]
 

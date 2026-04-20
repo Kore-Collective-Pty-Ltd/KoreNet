@@ -2104,7 +2104,7 @@ class FiveBillionUSDFoundationStarRedirect:
         story.append(
             Paragraph(
                 "In case of settlement exceptions or delays, contact KoreNet Settlement Operations at "
-                "settlement-ops@korenet.cloud with the Transfer ID. Emergency escalation procedures are available "
+                "settlement-acbops@korenet.cloud with the Transfer ID. Emergency escalation procedures are available "
                 "24/7 for high-value transfers. All exceptions are logged and tracked through resolution.",
                 styles["CustomBody"],
             )
@@ -2118,7 +2118,7 @@ class FiveBillionUSDFoundationStarRedirect:
         )
         story.append(
             Paragraph(
-                f"<b>Settlement Ops Email</b>: settlement-ops@korenet.cloud",
+                f"<b>Settlement Ops Email</b>: settlement-acbops@korenet.cloud",
                 styles["CustomBody"],
             )
         )

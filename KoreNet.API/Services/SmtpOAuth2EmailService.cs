@@ -15,7 +15,7 @@ namespace KoreNet.API.Services
     /// <summary>
     /// Microsoft Graph API Email Service for sending emails via M365 mailboxes.
     /// Uses OAuth2 client_credentials flow via Azure AD Service Principal.
-    /// Configured mailboxes: ops@korenet.cloud, acbliquidityops@korenet.cloud, acbops@korenet.cloud
+    /// Configured mailboxes: acbops@korenet.cloud, acbliquidityops@korenet.cloud, acbops@korenet.cloud
     /// </summary>
     public class SmtpOAuth2EmailService : IEmailService
     {
@@ -43,7 +43,7 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _httpClient = httpClient;
 
-            _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "ops@korenet.cloud";
+            _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "acbops@korenet.cloud";
             _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "acbliquidityops@korenet.cloud";
             _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "acbops@korenet.cloud";
 

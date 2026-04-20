@@ -1,9 +1,9 @@
 # JPM TOTALITY CODEX
 ## Volume III: Totality Sandbox Universe
 
-**Version:** 7.7.7  
-**Classification:** SOVEREIGN CONFIDENTIAL  
-**Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
+**Version:** 7.7.7
+**Classification:** SOVEREIGN CONFIDENTIAL
+**Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)
 **Effective Date:** December 2025
 
 ---
@@ -453,8 +453,8 @@ POST /api/v1/sandbox/{sandbox_id}/loadtest/{test_id}/start
 {
   "scheduled_start": "2025-12-03T02:00:00Z",
   "notifications": {
-    "on_start": ["ops@korenet.cloud"],
-    "on_complete": ["ops@korenet.cloud", "dev@korenet.cloud"],
+    "on_start": ["acbops@korenet.cloud"],
+    "on_complete": ["acbops@korenet.cloud", "dev@korenet.cloud"],
     "on_failure": ["oncall@korenet.cloud"]
   }
 }
