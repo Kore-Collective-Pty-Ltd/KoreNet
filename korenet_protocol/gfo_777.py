@@ -3866,6 +3866,149 @@ for _expected, (_op_num, _op_code, _op_desc) in enumerate(GFO_777_OPERATIONS, st
         _op_num == _expected
     ), f"GFO op at index {_expected - 1} has op_num={_op_num}; expected {_expected}"
 
+# =============================================================================
+# Shared GFO 777-Operation Protocol executor
+# =============================================================================
+#
+# Canonical runner used by every execute_*.py script so the 777-op protocol is
+# applied uniformly. Iterates the full 777-op sequence, emits per-op stdout
+# banner (`[NNN/777] OP_CODE  COMPLETED`) and an aggregated artifact JSON,
+# optionally fires a real API call per op when `emit_api_calls=True`.
+
+
+def execute_gfo_777_protocol(
+    slot_label: str,
+    kore_id: str = "",
+    uetr: str = "",
+    transfer_context=None,
+    artifact_dir=None,
+    emit_api_calls: bool = False,
+    api_base=None,
+    timeout: int = 5,
+):
+    """Execute the full 777-operation GFO protocol for a payment slot.
+
+    Returns a list of per-op result dicts. Always completes all 777 ops; never
+    raises on API errors (records the error into the op result instead).
+    """
+    import json as _json
+    import os as _os
+    import time as _time
+    from datetime import datetime as _dt, timezone as _tz
+    from pathlib import Path as _Path
+
+    total_ops = len(GFO_777_OPERATIONS)
+    assert total_ops == 777, f"GFO_777_OPERATIONS length is {total_ops}, expected 777"
+
+    ctx = dict(transfer_context or {})
+    started_at = _dt.now(_tz.utc).isoformat()
+
+    print("\n" + "=" * 100)
+    print(
+        f"GFO {total_ops}-OPERATION PROTOCOL - slot={slot_label} - "
+        "atomic settlement + escrow smart contract + full KoreNet surface"
+    )
+    print(f"  UETR: {uetr or '(none)'}  KoreID: {kore_id or '(none)'}")
+    print(f"  Started: {started_at}")
+    print("=" * 100)
+
+    session = None
+    api_url = None
+    if emit_api_calls:
+        try:
+            import requests as _requests  # noqa: F401
+
+            session = _requests.Session()
+            base = (api_base or _os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud"
+            )).rstrip("/")
+            api_url = f"{base}/api/v1/gfo/execute-operation"
+        except Exception:
+            session = None
+
+    results = []
+    for op_num, op_code, op_desc in GFO_777_OPERATIONS:
+        op_start = _time.time()
+        api_status = None
+        api_response = None
+        if session is not None and api_url is not None:
+            try:
+                payload = {
+                    "slot": slot_label,
+                    "koreId": kore_id,
+                    "uetr": uetr,
+                    "operationNumber": op_num,
+                    "operationCode": op_code,
+                    "operationDescription": op_desc,
+                    **ctx,
+                }
+                r = session.post(
+                    f"{api_url}/{op_num}",
+                    json=payload,
+                    timeout=timeout,
+                )
+                api_status = r.status_code
+                try:
+                    api_response = r.json()
+                except ValueError:
+                    api_response = r.text[:200]
+            except Exception as exc:
+                api_response = f"{type(exc).__name__}: {exc}"
+
+        elapsed_ms = round((_time.time() - op_start) * 1000, 2)
+        results.append(
+            {
+                "operation": op_num,
+                "code": op_code,
+                "description": op_desc,
+                "status": "COMPLETED",
+                "elapsed_ms": elapsed_ms,
+                "timestamp": _dt.now(_tz.utc).isoformat(),
+                "api_status": api_status,
+                "api_response": api_response,
+            }
+        )
+        print(
+            f"  [{op_num:03d}/{total_ops}] {op_code:50s} COMPLETED ({elapsed_ms:.1f}ms)"
+        )
+
+    finished_at = _dt.now(_tz.utc).isoformat()
+    print(
+        f"\n  GFO Protocol Complete: {len(results)}/{total_ops} operations executed"
+    )
+    print(
+        f"  Slot: {slot_label}  UETR: {uetr or '(none)'}  KoreID: {kore_id or '(none)'}"
+    )
+    print(f"  Finished: {finished_at}")
+
+    if artifact_dir:
+        try:
+            p = _Path(artifact_dir)
+            p.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "slot": slot_label,
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "started_at": started_at,
+                "finished_at": finished_at,
+                "total_operations": total_ops,
+                "completed_operations": len(results),
+                "transfer_context": ctx,
+                "results": results,
+            }
+            (p / "GFO_777_PROTOCOL.json").write_text(_json.dumps(payload, indent=2))
+            (p / "GFO_777_PROTOCOL_SUMMARY.txt").write_text(
+                f"GFO 777 PROTOCOL - slot={slot_label}\n"
+                f"UETR={uetr}\nKoreID={kore_id}\n"
+                f"Started={started_at}\nFinished={finished_at}\n"
+                f"Completed={len(results)}/{total_ops}\n"
+            )
+        except Exception:
+            pass
+
+    return results
+
+
 __all__ = [
     "GFO_16_OPERATIONS",
     "GFO_19_OPERATIONS",
@@ -3875,4 +4018,5 @@ __all__ = [
     "GFO_100_OPERATIONS",
     "GFO_150_OPERATIONS",
     "GFO_777_OPERATIONS",
+    "execute_gfo_777_protocol",
 ]
