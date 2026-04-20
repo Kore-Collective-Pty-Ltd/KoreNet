@@ -319,7 +319,7 @@ def build_mt199_trace(validation: Dict[str, Any]) -> Dict[str, Any]:
             "field21": TRN,
             "field25": f"/{CURRENCY}{amount_str}",
             "field32A": f"{value_date_ymd}{CURRENCY}{amount_str}",
-            "field32B": f"{trace_date_ymd}{CURRENCY}{amount_str}",  # trace-request date (MT199)
+            "field32B": f"{CURRENCY}{amount_str}",  # instructed amount (no date per SWIFT 32B format)
             "field50K": "\n".join([DEBTOR["name"], DEBTOR["bank"], DEBTOR["address"]]),
             "field52A": DEBTOR["bic"],
             "field57A": CREDITOR["bic"],
