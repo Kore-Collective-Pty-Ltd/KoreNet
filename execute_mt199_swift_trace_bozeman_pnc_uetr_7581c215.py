@@ -272,7 +272,6 @@ def phase1_state_validation() -> Dict[str, Any]:
 def build_mt199_trace(validation: Dict[str, Any]) -> Dict[str, Any]:
     logger.info("PHASE 2 - build MT199 SWIFT TRACE REQUEST")
     now = datetime.now(timezone.utc)
-    trace_date_ymd = now.strftime("%y%m%d")
     value_date_ymd = datetime.strptime(VALUE_DATE, "%Y-%m-%d").strftime("%y%m%d")
     whole, frac = f"{AMOUNT_USD:.2f}".split(".")
     amount_str = f"{whole},{frac}"
@@ -319,7 +318,6 @@ def build_mt199_trace(validation: Dict[str, Any]) -> Dict[str, Any]:
             "field21": TRN,
             "field25": f"/{CURRENCY}{amount_str}",
             "field32A": f"{value_date_ymd}{CURRENCY}{amount_str}",
-            "field32B": f"{CURRENCY}{amount_str}",  # instructed amount (no date per SWIFT 32B format)
             "field50K": "\n".join([DEBTOR["name"], DEBTOR["bank"], DEBTOR["address"]]),
             "field52A": DEBTOR["bic"],
             "field57A": CREDITOR["bic"],
@@ -421,7 +419,6 @@ def render_mt199_swift_text(msg: Dict[str, Any]) -> str:
         "field21",
         "field25",
         "field32A",
-        "field32B",
         "field50K",
         "field52A",
         "field57A",
@@ -660,6 +657,13 @@ def main() -> int:
     )
     for ln in lines:
         logger.info(ln)
+
+    # Non-zero exit on server-side dispatch rejection so CI/orchestrators do
+    # not treat a REJECTED MT199 as a successful run. Network-level failures
+    # (QUEUED_OFFLINE) remain a zero exit because the offline-queue retry
+    # pattern will re-dispatch the message.
+    if dispatch["dispatch_status"] == "REJECTED":
+        return 2
     return 0
 
 
