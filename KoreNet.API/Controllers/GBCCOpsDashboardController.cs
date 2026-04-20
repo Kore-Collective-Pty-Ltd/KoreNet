@@ -190,9 +190,9 @@ namespace KoreNet.API.Controllers
                     },
                     contacts = new
                     {
-                        treasuryOps = "treasury-ops@korenet.cloud",
-                        gbccOps = "gbcc-ops@korenet.cloud",
-                        sentinelOps = "sentinel-ops@korenet.cloud",
+                        treasuryOps = "acbliquidityops@korenet.cloud",
+                        gbccOps = "acbops@korenet.cloud",
+                        sentinelOps = "acbops@korenet.cloud",
                         globalTreasury = "global-treasury@korenet.cloud"
                     },
                     signatories = new[]
