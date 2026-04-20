@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.*" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageReference Include="xunit" Version="2.6.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.*">
@@ -23,15 +24,27 @@
   </ItemGroup>
 
   <!--
-    Direct <Compile Include> of the harness and its interface instead of a
+    Direct <Compile Include> of the harness, its interface, the attestation
+    store abstraction, and the two stock implementations instead of a
     ProjectReference to Quest.Module. Quest.Module carries 77 pre-existing
     IQuestService implementation-gap errors on main that are orthogonal to
     the training harness; referencing the full project here would block
     these tests on an unrelated follow-up. Scope this test project to the
-    two files that matter, and build + run in isolation.
+    files that matter, and build + run in isolation.
+
+    The chain-backed store needs the AnchorRequest/AnchorResult contract
+    from Common.Fabric — reference the Common.Fabric project for that, the
+    same way production does.
   -->
   <ItemGroup>
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="..\Quest.Module\Services\IQuestTrainingHarness.cs" Link="Services\IQuestTrainingHarness.cs" />
+    <Compile Include="..\Quest.Module\Services\IQuestTrainingAttestationStore.cs" Link="Services\IQuestTrainingAttestationStore.cs" />
+    <Compile Include="..\Quest.Module\Services\InMemoryQuestTrainingAttestationStore.cs" Link="Services\InMemoryQuestTrainingAttestationStore.cs" />
+    <Compile Include="..\Quest.Module\Services\KoreChainQuestTrainingAttestationStore.cs" Link="Services\KoreChainQuestTrainingAttestationStore.cs" />
     <Compile Include="..\Quest.Module\Services\QuestTrainingHarness.cs" Link="Services\QuestTrainingHarness.cs" />
   </ItemGroup>
 

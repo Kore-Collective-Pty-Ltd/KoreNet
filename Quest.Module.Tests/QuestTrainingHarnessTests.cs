@@ -22,7 +22,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public void Scenarios_cover_all_five_phases_plus_two_cross_cutting_guards()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
 
         Assert.Equal(7, harness.Scenarios.Count);
         Assert.Contains(harness.Scenarios, s => s.Phase == CampaignPhase.Plan);
@@ -48,7 +48,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunScenarioAsync_returns_passed_attestation_with_open_validity_window()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         var ctx = NewContext();
         var scenarioId = harness.Scenarios[0].ScenarioId;
 
@@ -74,7 +74,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunScenarioAsync_unknown_id_throws()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(
             () => harness.RunScenarioAsync("definitely-not-a-real-scenario", NewContext()));
@@ -87,7 +87,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunScenarioAsync_honours_cancellation()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
@@ -98,7 +98,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunAllAsync_happy_path_exercises_every_scenario()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         var ctx = NewContext();
 
         var report = await harness.RunAllAsync(ctx);
@@ -115,7 +115,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunAllAsync_honours_cancellation_and_reports_incomplete()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
@@ -130,7 +130,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task GetCoverageAsync_starts_at_zero_for_new_candidate()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
 
         var coverage = await harness.GetCoverageAsync("fresh-candidate");
 
@@ -143,7 +143,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task GetCoverageAsync_reports_100_percent_after_RunAllAsync()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         var ctx = NewContext();
 
         await harness.RunAllAsync(ctx);
@@ -157,7 +157,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task GetCoverageAsync_reports_missing_scenarios_by_id()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         var ctx = NewContext();
 
         // Exercise only 2 of the 7 canonical scenarios.
@@ -176,7 +176,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task GetCoverageAsync_isolates_candidates_by_operator_id()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         var alice = NewContext("alice");
         var bob = NewContext("bob");
 
@@ -192,7 +192,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunScenarioAsync_rejects_null_scenarioId_and_null_context()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
 
         await Assert.ThrowsAsync<ArgumentNullException>(
             () => harness.RunScenarioAsync(null!, NewContext()));
@@ -203,7 +203,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task GetCoverageAsync_rejects_null_candidateOperatorId()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
 
         await Assert.ThrowsAsync<ArgumentNullException>(
             () => harness.GetCoverageAsync(null!));
@@ -212,7 +212,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunAllAsync_rejects_null_context()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
 
         await Assert.ThrowsAsync<ArgumentNullException>(
             () => harness.RunAllAsync(null!));
@@ -221,7 +221,7 @@ public sealed class QuestTrainingHarnessTests
     [Fact]
     public async Task RunScenarioAsync_last_attestation_wins_for_same_candidate_and_scenario()
     {
-        var harness = new QuestTrainingHarness();
+        var harness = new QuestTrainingHarness(new InMemoryQuestTrainingAttestationStore());
         var ctx = NewContext();
         var scenarioId = harness.Scenarios[2].ScenarioId;
 
