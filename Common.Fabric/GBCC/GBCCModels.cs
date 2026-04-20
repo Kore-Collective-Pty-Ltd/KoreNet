@@ -403,8 +403,8 @@ namespace Common.Fabric.GBCC
         public DateTime EffectiveFrom { get; set; } = DateTime.UtcNow;
         public List<string> BroadcastTargets { get; set; } = new()
         {
-            "sentinel-acbops@korenet.cloud",
-            "gbcc-acbops@korenet.cloud",
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
             "treasury-oversight@korenet.cloud"
         };
         public string LickSignature { get; set; } = string.Empty;
@@ -474,8 +474,8 @@ namespace Common.Fabric.GBCC
         public SentinelMode SentinelPosture { get; set; } = SentinelMode.EXECUTE_WITH_HUMAN_ACK;
         public List<string> Recipients { get; set; } = new()
         {
-            "sentinel-acbops@korenet.cloud",
-            "gbcc-acbops@korenet.cloud",
+            "sentinel-ops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
             "treasury-oversight@korenet.cloud",
             "global-treasury@korenet.cloud"
         };

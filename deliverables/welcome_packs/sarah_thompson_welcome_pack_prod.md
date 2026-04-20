@@ -165,7 +165,7 @@ cd frontend && npx eslint src/
 - Technical Lead & System Architect
 
 **Support Channels:**
-- Integration Support: kore-acbops@korenet.cloud
+- Integration Support: kore-ops@korenet.cloud
 - Infrastructure Support: infra@korenet.cloud
 - Security Issues: security@korenet.cloud
 - General Inquiries: support@korenet.cloud

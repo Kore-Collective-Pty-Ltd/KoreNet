@@ -30,7 +30,7 @@ Important Security Notes:
 Support Contacts:
 -----------------
 - Technical Lead: Bryan Maiden (bryan@korechain.cloud)
-- Integration Support: kore-acbops@korenet.cloud
+- Integration Support: kore-ops@korenet.cloud
 - Infrastructure Support: infra@korenet.cloud
 - Security Issues: security@korenet.cloud
 - Onboarding: onboarding@korenet.cloud
