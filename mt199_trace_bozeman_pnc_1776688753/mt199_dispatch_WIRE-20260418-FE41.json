@@ -1,0 +1,38 @@
+{
+  "dispatched_at": "2026-04-20T12:39:13.713606+00:00",
+  "endpoint": "https://api.korenet.cloud/api/v1/swift/mt199/dispatch",
+  "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+  "destination": "PNCCUS33XXX",
+  "cc": {
+    "internal": [
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud",
+      "ops@korenet.cloud",
+      "bryan@korenet.cloud"
+    ],
+    "mandatory_external": [
+      "swift.trace@pnc.com",
+      "wire.investigations@pnc.com",
+      "wire.investigations@bankofamerica.com",
+      "treasury.operations@bankofamerica.com"
+    ],
+    "cc_enforcement": "HARD_FAIL_ON_MISSING_MANDATORY"
+  },
+  "http_status": 202,
+  "response": {
+    "status": "DISPATCHED",
+    "handOff": "swift_mt199",
+    "path": "/api/v1/swift/mt199/dispatch",
+    "requestId": "7ee6d73b-953a-4a96-9279-f9afe73529f3",
+    "receivedAt": "2026-04-20T12:39:14.4535714+00:00",
+    "uetr": null,
+    "koreId": null,
+    "reference": null,
+    "http_ok": true,
+    "messageType": "MT199"
+  },
+  "dispatch_status": "SENT",
+  "lifecycle_state": "AWAITING_BANK_CONFIRMATION"
+}

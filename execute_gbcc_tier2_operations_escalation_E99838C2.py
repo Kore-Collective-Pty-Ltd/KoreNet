@@ -3,7 +3,7 @@
 GBCC TIER 2 OPERATIONS ESCALATION
 Reference: GBCC-TIER2-OPS-20260120161500-E99838C2
 
-This script executes the GBCC Tier 2 Operations Escalation for Investec Internet 
+This script executes the GBCC Tier 2 Operations Escalation for Investec Internet
 Banking activation following continued non-response after Tier 1 Technical Nudge.
 
 Escalation Context:
@@ -301,7 +301,7 @@ ELAPSED TIME: 34+ hours since original request
 AUTHORITY: GBCC Tier 2 Operations Escalation
 AUTHORIZED BY: Bryan Wayne Maiden, Governor
 
-WARNING: Non-response within 72 hours will trigger Tier 3 
+WARNING: Non-response within 72 hours will trigger Tier 3
 (COMPLIANCE_NOTICE) escalation.
 
 /ACK/BLOCK CLASSIFICATION REQUIRED

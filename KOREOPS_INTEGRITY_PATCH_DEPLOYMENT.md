@@ -505,7 +505,7 @@ python3 -c "import hashlib; print(hashlib.sha256(open('/tmp/swift_display_patch_
 ## Support
 
 For issues or questions:
-- **Email:** ops@korenet.cloud
+- **Email:** acbops@korenet.cloud
 - **Documentation:** https://docs.korenet.cloud
 - **Teams:** #koreops-support
 

@@ -3,7 +3,7 @@
 GBCC Escalation for BW Maiden R35,000 Treasury Transfer
 ========================================================
 Controller: GBCC (Global Banking Command Centre)
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script escalates the R35,000 BW Maiden treasury transfer to GBCC
 for treasury operations control and confirmation.
@@ -40,7 +40,7 @@ import requests
 
 # Configuration
 GBCC_CONTROLLER = "GBCC"
-GBCC_OPS_MAILBOX = "ops@korenet.cloud"
+GBCC_OPS_MAILBOX = "acbops@korenet.cloud"
 GBCC_AUTHORITY = "Global Banking Command Centre"
 GBCC_AUTHORIZATION_LIMIT_USD = 5000000
 

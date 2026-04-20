@@ -5,12 +5,12 @@ Dispatch Investec account-closure ops packet via Microsoft Graph.
 Sends the account-closure ops email (body from
 ``00_INVESTEC_OPS_ACCOUNT_CLOSURE_EMAIL_BODY.txt``) to the three Investec ops
 contacts (David Sobel / Michelle Fourie / Jonathan Gillespie), CCing
-``bryan@korenet.cloud`` + ``ops@korenet.cloud``, with both MT199 closure
+``bryan@korenet.cloud`` + ``acbops@korenet.cloud``, with both MT199 closure
 instructions and both Investec-letterhead closure letters attached.
 
 Matches the existing ``send_investec_ops_email_and_run_triggers.py`` pattern:
 Azure SP → AAD client-credentials token → Microsoft Graph ``/users/{mailbox}/
-sendMail``. Uses the M365 mailbox (``ops@korenet.cloud``) per the KoreNet ops
+sendMail``. Uses the M365 mailbox (``acbops@korenet.cloud``) per the KoreNet ops
 messaging note — NOT SMTP / SendGrid.
 """
 
@@ -311,7 +311,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--mailboxes",
         nargs="+",
-        default=["ops@korenet.cloud", "bryan@korenet.cloud"],
+        default=["acbops@korenet.cloud", "bryan@korenet.cloud"],
         help="M365 mailbox(es) to dispatch the email from (one send per mailbox).",
     )
     parser.add_argument("--dry-run", action="store_true")

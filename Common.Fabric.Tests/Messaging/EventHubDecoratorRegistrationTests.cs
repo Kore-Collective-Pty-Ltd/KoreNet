@@ -120,5 +120,138 @@ namespace Common.Fabric.Tests.Messaging
             Assert.NotNull(descriptor);
             return descriptor!;
         }
+
+        // --- TryAdd* + ValidateCommonFabricMessaging regression guard ---
+
+        [Fact]
+        public void AddCommonFabric_WithPriorIMessageBusRegistration_HonoursExistingRegistrationViaTryAdd()
+        {
+            // AddCommonFabric now uses TryAddScoped<IMessageBus>, so a module
+            // that pre-registers a custom bus (e.g. an in-memory test bus)
+            // keeps its registration and AddCommonFabric no-ops. This test
+            // asserts the raw TryAdd behaviour only — it does NOT call the
+            // validator because with eventHubEnabled=true a pre-registration
+            // would legitimately be flagged by failure-mode (3) below.
+            var services = new ServiceCollection();
+            services.AddSingleton<IMessageBus, FakeMessageBus>();
+
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+
+            var messageBusDescriptors = services.Where(sd => sd.ServiceType == typeof(IMessageBus)).ToList();
+            Assert.Single(messageBusDescriptors);
+            Assert.Equal(typeof(FakeMessageBus), messageBusDescriptors[0].ImplementationType);
+            Assert.Equal(ServiceLifetime.Singleton, messageBusDescriptors[0].Lifetime);
+        }
+
+        [Fact]
+        public void AddCommonFabric_WithPriorIKoreEventHubPublisherRegistration_HonoursExistingRegistrationViaTryAdd()
+        {
+            var services = new ServiceCollection();
+            services.AddSingleton<IKoreEventHubPublisher, FakeKoreEventHubPublisher>();
+
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+
+            var publisherDescriptors = services.Where(sd => sd.ServiceType == typeof(IKoreEventHubPublisher)).ToList();
+            Assert.Single(publisherDescriptors);
+            Assert.Equal(typeof(FakeKoreEventHubPublisher), publisherDescriptors[0].ImplementationType);
+        }
+
+        [Fact]
+        public void ValidateCommonFabricMessaging_WithCleanRegistration_DoesNotThrow()
+        {
+            var services = new ServiceCollection();
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+
+            var ex = Record.Exception(() => services.ValidateCommonFabricMessaging());
+            Assert.Null(ex);
+        }
+
+        [Fact]
+        public void ValidateCommonFabricMessaging_WithoutAddCommonFabric_Throws()
+        {
+            // Failure mode (1): validator called without AddCommonFabric.
+            var services = new ServiceCollection();
+
+            var ex = Assert.Throws<InvalidOperationException>(() => services.ValidateCommonFabricMessaging());
+            Assert.Contains("Common.Fabric marker", ex.Message);
+            Assert.Contains("AddCommonFabric", ex.Message);
+        }
+
+        [Fact]
+        public void ValidateCommonFabricMessaging_WithLateIMessageBusOverride_Throws()
+        {
+            // Failure mode (2): reproduces the KoreBridge #4431 class of bug —
+            // module registered IMessageBus as a singleton AFTER AddCommonFabric,
+            // silently shadowing the decorator. Validate() catches it at startup.
+            var services = new ServiceCollection();
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+            services.AddSingleton<IMessageBus, FakeMessageBus>();
+
+            var ex = Assert.Throws<InvalidOperationException>(() => services.ValidateCommonFabricMessaging());
+            Assert.Contains("IMessageBus", ex.Message);
+            Assert.Contains("FakeMessageBus", ex.Message);
+            Assert.Contains("shadow", ex.Message, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public void ValidateCommonFabricMessaging_WithLateIKoreEventHubPublisherOverride_Throws()
+        {
+            var services = new ServiceCollection();
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+            services.AddSingleton<IKoreEventHubPublisher, FakeKoreEventHubPublisher>();
+
+            var ex = Assert.Throws<InvalidOperationException>(() => services.ValidateCommonFabricMessaging());
+            Assert.Contains("IKoreEventHubPublisher", ex.Message);
+            Assert.Contains("FakeKoreEventHubPublisher", ex.Message);
+        }
+
+        [Fact]
+        public void ValidateCommonFabricMessaging_WithPreAddCommonFabricIMessageBusAndEventHubEnabled_Throws()
+        {
+            // Failure mode (3): KoreNet.API/Program.cs:232 class of bug (the regression
+            // this PR introduced and then caught). Pre-AddCommonFabric registration of
+            // IMessageBus caused TryAddScoped to silently no-op, so the EventHub
+            // mirroring decorator was never installed even though KoreNet:EventHub:Enabled=true.
+            var services = new ServiceCollection();
+            services.AddScoped<IMessageBus, MessageBus>();
+
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+
+            var ex = Assert.Throws<InvalidOperationException>(() => services.ValidateCommonFabricMessaging());
+            Assert.Contains("decorator factory", ex.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("pre-AddCommonFabric", ex.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("MessageBus", ex.Message);
+        }
+
+        [Fact]
+        public void ValidateCommonFabricMessaging_WithPreRegistrationOverrideAndEventHubDisabled_DoesNotThrow()
+        {
+            // Supported escape hatch: pre-register a custom bus for tests and
+            // disable EventHub. TryAdd* no-ops, validate sees exactly one
+            // descriptor, no decorator is expected, passes.
+            var services = new ServiceCollection();
+            services.AddSingleton<IMessageBus, FakeMessageBus>();
+            services.AddSingleton<IKoreEventHubPublisher, FakeKoreEventHubPublisher>();
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: false));
+
+            var ex = Record.Exception(() => services.ValidateCommonFabricMessaging());
+            Assert.Null(ex);
+        }
+
+        private sealed class FakeMessageBus : IMessageBus
+        {
+            public Task PublishAsync<T>(string topic, T message) => Task.CompletedTask;
+            public Task<T?> RequestAsync<T>(string topic, object request) where T : class => Task.FromResult<T?>(null);
+            public Task SubscribeAsync<T>(string topic, Func<T, Task> handler) => Task.CompletedTask;
+            public Task PublishVaultOperationAsync(string vaultId, string operation, object data) => Task.CompletedTask;
+            public Task PublishSecurityEventAsync(string eventType, object data) => Task.CompletedTask;
+        }
+
+        private sealed class FakeKoreEventHubPublisher : IKoreEventHubPublisher
+        {
+            public bool IsEnabled => false;
+            public Task SendAsync(string eventHubName, string partitionKey, string payload, System.Threading.CancellationToken cancellationToken = default)
+                => Task.CompletedTask;
+        }
     }
 }
