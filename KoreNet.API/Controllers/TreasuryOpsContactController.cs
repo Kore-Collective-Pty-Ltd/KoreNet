@@ -836,7 +836,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-    
+
 
         /// <summary>
         /// Lick Authenticate.

@@ -3,7 +3,7 @@
 UETR Cutoff Protection Lock-In
 ==============================
 Controller: KoreNet Treasury Operations
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script locks in the UETR cutoff protection with:
 - Blockchain anchoring on KoreChain
@@ -40,7 +40,7 @@ import requests
 
 # Configuration
 TREASURY_CONTROLLER = "KoreNet Treasury Operations"
-OPS_MAILBOX = "ops@korenet.cloud"
+OPS_MAILBOX = "acbops@korenet.cloud"
 
 # Audit directory
 AUDIT_DIRECTORY = Path("/home/ubuntu/repos/KoreNet/uetr_protection_lockin")
