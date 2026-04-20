@@ -330,9 +330,9 @@ class GBCCNotifier:
     """GBCC Ops notification service"""
 
     GBCC_RECIPIENTS = [
-        "gbcc-acbops@korenet.cloud",
+        "gbcc-ops@korenet.cloud",
         "treasury-oversight@korenet.cloud",
-        "sentinel-acbops@korenet.cloud",
+        "sentinel-ops@korenet.cloud",
     ]
 
     def __init__(self):

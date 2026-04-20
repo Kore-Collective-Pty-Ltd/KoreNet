@@ -35,7 +35,7 @@
         "github": "@Bryankore"
       },
       "support": {
-        "integration": "kore-acbops@korenet.cloud",
+        "integration": "kore-ops@korenet.cloud",
         "infrastructure": "infra@korenet.cloud",
         "security": "security@korenet.cloud",
         "general": "support@korenet.cloud",
