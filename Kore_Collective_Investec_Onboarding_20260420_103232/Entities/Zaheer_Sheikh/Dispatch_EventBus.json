@@ -1,0 +1,40 @@
+{
+  "event_id": "2BDDF9ED9A8E4FEF637C984B1128D176",
+  "event_type": "InvestecOnboarding.NormalOnboardingRequest.v1",
+  "source": "korenet.onboarding",
+  "subject": "investec.onboarding/KORE-ENT-11B7D41A-7E1A",
+  "time": "2026-04-20T10:32:32.788804+00:00",
+  "data_content_type": "application/json",
+  "data": {
+    "entity_name": "Zaheer Sheikh",
+    "entity_type": "INDIVIDUAL",
+    "kore_id": "KORE-ENT-11B7D41A-7E1A",
+    "bank": "Investec Bank plc",
+    "swift": "IVESGB2XXXX",
+    "account_number": "8546482380",
+    "vault_id": "KORE-VLT-051C1E54-A13F",
+    "pairing_id": "PAIR-AA6996A61D8336F9",
+    "credit_line": "500000000.00",
+    "available_balance": "50000000.00",
+    "card_limit": "50000000.00",
+    "quantum_handshake_id": "SQQH-2EFFD3ED3B47FCCB",
+    "sovereign_seal_id": "SOV-AUTH-720C653CF3AD",
+    "dispatch_channels": [
+      "email",
+      "mt199",
+      "event_bus"
+    ]
+  },
+  "routing": {
+    "topic": "korenet.onboarding.investec",
+    "partition_key": "KORE-ENT-11B7D41A-7E1A",
+    "subscribers": [
+      "Sentinel.ComplianceMonitor",
+      "KRPT.OnboardingRouter",
+      "KORS.GoLive.OnboardingExecutor",
+      "CardManagementPortal.CardIssuer",
+      "KoreNet.AccountsOrchestrator"
+    ]
+  },
+  "status": "PUBLISHED"
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "sub_account_id": "6057701523-S01",
+    "sub_account_number": "7684001242",
+    "parent_account_number": "6057701523",
+    "parent_kore_id": "KORE-ENT-1F99BB87-C5F3",
+    "purpose_code": "OPERATING",
+    "title": "Operating Current Account",
+    "currency": "ZAR",
+    "opening_balance": "2000000000.00",
+    "apo_state": "SPENDABLE",
+    "vault_id": "KORE-VLT-206A98EF-9986",
+    "pairing_id": "PAIR-3C9DC34666216D34",
+    "status": "ACTIVE"
+  },
+  {
+    "sub_account_id": "6057701523-S02",
+    "sub_account_number": "6233682536",
+    "parent_account_number": "6057701523",
+    "parent_kore_id": "KORE-ENT-1F99BB87-C5F3",
+    "purpose_code": "RESERVE",
+    "title": "Reserve / Liquidity Account",
+    "currency": "ZAR",
+    "opening_balance": "3000000000.00",
+    "apo_state": "SPENDABLE",
+    "vault_id": "KORE-VLT-44271E99-49BC",
+    "pairing_id": "PAIR-A7C8B82F037CAF84",
+    "status": "ACTIVE"
+  },
+  {
+    "sub_account_id": "6057701523-S03",
+    "sub_account_number": "9454508523",
+    "parent_account_number": "6057701523",
+    "parent_kore_id": "KORE-ENT-1F99BB87-C5F3",
+    "purpose_code": "TREASURY",
+    "title": "Sovereign Treasury Account",
+    "currency": "ZAR",
+    "opening_balance": "4000000000.00",
+    "apo_state": "SPENDABLE",
+    "vault_id": "KORE-VLT-B6B78CDD-4551",
+    "pairing_id": "PAIR-940812AAC31ADE40",
+    "status": "ACTIVE"
+  },
+  {
+    "sub_account_id": "6057701523-S04",
+    "sub_account_number": "0735297400",
+    "parent_account_number": "6057701523",
+    "parent_kore_id": "KORE-ENT-1F99BB87-C5F3",
+    "purpose_code": "ESCROW",
+    "title": "Escrow / Trust Account",
+    "currency": "ZAR",
+    "opening_balance": "500000000.00",
+    "apo_state": "SPENDABLE",
+    "vault_id": "KORE-VLT-DABC181E-649A",
+    "pairing_id": "PAIR-BCB9DA9410C18A73",
+    "status": "ACTIVE"
+  },
+  {
+    "sub_account_id": "6057701523-S05",
+    "sub_account_number": "4956819806",
+    "parent_account_number": "6057701523",
+    "parent_kore_id": "KORE-ENT-1F99BB87-C5F3",
+    "purpose_code": "TRUST",
+    "title": "Beneficiary Trust Account",
+    "currency": "ZAR",
+    "opening_balance": "500000000.00",
+    "apo_state": "SPENDABLE",
+    "vault_id": "KORE-VLT-AF3295D2-1780",
+    "pairing_id": "PAIR-5BA70B3B2C9BDE35",
+    "status": "ACTIVE"
+  }
+]
