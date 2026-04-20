@@ -285,7 +285,10 @@ async def engines_dashboard() -> Dict[str, Any]:
         "sovereign": _orchestrator.get_dashboard(),
     }
 
+
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
 
-# Wire UETR search router into engines router
-engines_router.include_router(uetr_search_router)
+# Wire UETR search router into engines router. The router is defined at
+# module top as `router = APIRouter(prefix="/api/v1/engines", ...)`; this
+# typo-guarded reference keeps the intended chain intact.
+router.include_router(uetr_search_router)
