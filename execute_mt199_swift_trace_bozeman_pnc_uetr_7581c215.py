@@ -421,6 +421,7 @@ def render_mt199_swift_text(msg: Dict[str, Any]) -> str:
         "field21",
         "field25",
         "field32A",
+        "field32B",
         "field50K",
         "field52A",
         "field57A",
@@ -540,6 +541,22 @@ def emit_event_bus_mirror(
     return mirror
 
 
+def _audit_phases_completed(dispatch: Dict[str, Any]) -> List[str]:
+    phases = ["PHASE_1_STATE_VALIDATION"]
+    # Phase 2 is only 'completed' when the MT199 actually left the system
+    # (SENT on 2xx, or deferred-sent via the offline-queue pattern on network
+    # failure). A server-side 4xx/5xx rejection means Phase 2 was attempted but
+    # not completed, so it is recorded separately as PHASE_2_MT199_TRACE_ATTEMPTED.
+    status = dispatch.get("dispatch_status")
+    if status == "SENT":
+        phases.append("PHASE_2_MT199_TRACE")
+    elif status == "QUEUED_OFFLINE":
+        phases.append("PHASE_2_MT199_TRACE_QUEUED")
+    else:
+        phases.append("PHASE_2_MT199_TRACE_ATTEMPTED")
+    return phases
+
+
 def emit_audit_log_entry(
     validation: Dict[str, Any],
     msg: Dict[str, Any],
@@ -551,10 +568,7 @@ def emit_audit_log_entry(
         "hash_algorithm": "SHA256",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "case_id": f"TRACE-{TRN}-{SESSION_ID}",
-        "lifecycle_phases_completed": [
-            "PHASE_1_STATE_VALIDATION",
-            "PHASE_2_MT199_TRACE",
-        ],
+        "lifecycle_phases_completed": _audit_phases_completed(dispatch),
         "locked_state": validation["locked_state"],
         "dispatch_status": dispatch["dispatch_status"],
         "lifecycle_state": dispatch["lifecycle_state"],
