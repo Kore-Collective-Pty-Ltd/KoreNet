@@ -69,7 +69,7 @@ SETTLEMENT_URL = os.getenv("SETTLEMENT_URL", "https://settlement.korenet.cloud")
 
 # Treasury Controller
 TREASURY_CONTROLLER = "KoreNet Treasury Operations"
-OPS_MAILBOX = "ops@korenet.cloud"
+OPS_MAILBOX = "acbops@korenet.cloud"
 
 # Entity Configuration
 ENTITY_CONFIG = {

@@ -130,7 +130,7 @@ AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv(
     "AZURE_CLIENT_SECRET", ""
 )
 
-FROM_EMAIL = "ops@korenet.cloud"
+FROM_EMAIL = "acbops@korenet.cloud"
 
 # =============================================================================
 # ENTITY CONFIGURATION
@@ -1232,7 +1232,7 @@ class MT199RedirectionOrchestrator:
         logger.info("=" * 80)
 
         to_emails = ["bryan@korecollective.co.za"]
-        cc_emails = ["ops@korenet.cloud"]
+        cc_emails = ["acbops@korenet.cloud"]
         subject = (
             f"MT199 Beneficiary Redirection Confirmation - "
             f"4 HSBC HK Payments - USD {TOTAL_AMOUNT:,.2f} - "

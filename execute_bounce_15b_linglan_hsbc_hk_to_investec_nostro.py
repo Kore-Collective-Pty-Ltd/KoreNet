@@ -145,7 +145,7 @@ AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv(
     "AZURE_CLIENT_SECRET", ""
 )
 
-FROM_EMAIL = "ops@korenet.cloud"
+FROM_EMAIL = "acbops@korenet.cloud"
 
 # =============================================================================
 # ENTITY CONFIGURATION

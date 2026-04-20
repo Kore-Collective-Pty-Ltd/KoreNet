@@ -624,7 +624,7 @@ namespace Common.Fabric.GBCC
             {
                 OpsController = "GBCC",
                 OpsAuthority = "GLOBAL_BANKING_COMMAND_CENTRE",
-                OpsMailbox = "ops@korenet.cloud",
+                OpsMailbox = "acbops@korenet.cloud",
                 ControlMode = OpsControlMode.EXCLUSIVE,
                 DisableHumanOpsOverrides = true,
                 EffectiveFrom = DateTime.UtcNow,
@@ -730,7 +730,7 @@ namespace Common.Fabric.GBCC
         {
             var mailbox = new OpsMailboxConfig
             {
-                MailboxAddress = "ops@korenet.cloud",
+                MailboxAddress = "acbops@korenet.cloud",
                 IsAuthoritative = true,
                 AutoReceiptEnabled = true,
                 AutoReceiptTemplate = "Received by GBCC Ops – Reference {GBCC_REF}",
@@ -840,7 +840,7 @@ namespace Common.Fabric.GBCC
                 NotificationType = "INTERNAL_HANDOVER",
                 Recipient = "internal_stakeholders",
                 Subject = "KoreNet Operational Control Transfer to GBCC",
-                Body = "Operational control transferred to GBCC. All execution now routed via ops@korenet.cloud.",
+                Body = "Operational control transferred to GBCC. All execution now routed via acbops@korenet.cloud.",
                 IsInternal = true,
                 AutoSend = true,
                 CreatedAt = DateTime.UtcNow,
@@ -861,7 +861,7 @@ This notice confirms that KoreNet operational control has been transferred to th
 
 Effective immediately:
 - All execution demands will be issued under GBCC authority
-- Operations correspondence should be directed to: ops@korenet.cloud
+- Operations correspondence should be directed to: acbops@korenet.cloud
 - Bank acknowledgments must conform to the specified ACK format
 - SLA monitoring is active with automated fallback procedures
 
@@ -945,8 +945,8 @@ KoreNet Treasury Operations",
             var timestamp = DateTime.UtcNow.ToString("O");
             var payload = $"{json}|{timestamp}|GBCC_SOVEREIGN_LICK";
 
-            var hmacKey = _configuration["KORE_LICK_HMAC_KEY"] 
-                ?? _configuration["LICK:HmacKey"] 
+            var hmacKey = _configuration["KORE_LICK_HMAC_KEY"]
+                ?? _configuration["LICK:HmacKey"]
                 ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY not configured. Set via configuration or environment variable."); // Production: operation guard
 

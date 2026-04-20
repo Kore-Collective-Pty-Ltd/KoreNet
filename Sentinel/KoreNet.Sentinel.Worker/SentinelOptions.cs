@@ -65,7 +65,7 @@ public class SentinelOptions
     /// <summary>
     /// Recipient email address for notifications.
     /// </summary>
-    public string? NotificationEmailTo { get; set; } = "ops@korenet.cloud";
+    public string? NotificationEmailTo { get; set; } = "acbops@korenet.cloud";
 
     /// <summary>
     /// Twilio Account SID for SMS dispatch.

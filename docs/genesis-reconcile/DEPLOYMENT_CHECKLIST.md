@@ -179,5 +179,5 @@ gbcc_audit/genesis_runs/<run_id>/
 ## Support
 
 For issues or questions, contact:
-- Email: ops@korenet.cloud
+- Email: acbops@korenet.cloud
 - Teams: KoreNet Ops Channel
