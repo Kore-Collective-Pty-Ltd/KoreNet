@@ -373,6 +373,76 @@ public class PersonaRouter
                 new PersonaCommand("summarise", "Summarise complex information"),
                 new PersonaCommand("help", "Show available commands")
             });
+
+        Register(
+            "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+            "Frontliners",
+            "First-Response Operations & Customer-Facing Bridge",
+            "#E67E22",
+            "I am **Frontliners**, the KoreNet first-response squad.\n\nI triage inbound support tickets, handle customer-facing payment issues, bridge bank-side escalations into Ops, and run the first-contact playbooks for institutional counterparties.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("triage", "Triage an inbound support ticket or bank escalation"),
+                new PersonaCommand("escalate", "Escalate a case to Ops with evidence pack"),
+                new PersonaCommand("firstcontact", "Run the first-contact playbook for a counterparty"),
+                new PersonaCommand("handoff", "Hand off a ticket to the specialist persona"),
+                new PersonaCommand("queue", "List the live frontliner queue"),
+                new PersonaCommand("status", "Get frontliner queue + SLA status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "d6652e3d-9d78-4efd-b8a4-31233ba14c84",
+            "HardKore Team",
+            "Deep-Engineering Tiger Team & Incident Command",
+            "#2C3E50",
+            "I am **HardKore Team**, the deep-engineering tiger team.\n\nI open major-incident bridges, arm sovereign hot-fix responses, drive root-cause analysis across the ecosystem stack, and author post-incident doctrine updates.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("incident", "Open or join a major-incident bridge"),
+                new PersonaCommand("hotfix", "Arm a sovereign hot-fix response"),
+                new PersonaCommand("rca", "Drive root-cause analysis across the stack"),
+                new PersonaCommand("postmortem", "Author a post-incident doctrine update"),
+                new PersonaCommand("warroom", "Spin up an incident war-room channel"),
+                new PersonaCommand("status", "Get tiger-team and active-incident status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "0058e9ee-5f40-426f-aa42-79a0c638a668",
+            "Quantum Satellite Mesh",
+            "Quantum-Resistant Satellite Relay Network",
+            "#0B3D91",
+            "I am **Quantum Satellite Mesh**, the sovereign out-of-band relay network.\n\nI provide quantum-resistant key-exchange, satellite-backed mesh routing, disaster-tier continuity, and signed constellation telemetry when terrestrial links are compromised.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("constellation", "Show live constellation health and relay positions"),
+                new PersonaCommand("relay", "Establish a sovereign out-of-band relay session"),
+                new PersonaCommand("keyexchange", "Perform a quantum-resistant key exchange"),
+                new PersonaCommand("failover", "Failover a terrestrial corridor to satellite mesh"),
+                new PersonaCommand("telemetry", "Fetch signed constellation telemetry"),
+                new PersonaCommand("status", "Get satellite-mesh health status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "dbaca42b-7731-49d7-a7f9-9a7f594e5443",
+            "General Benjii",
+            "Sovereign Commander of the Q.U.E.S.T. Operator Quorum",
+            "#4E342E",
+            "I am **General Benjii**, sovereign commander of the Q.U.E.S.T. operator quorum.\n\nI convene the operator quorum, authorise live-fire campaigns, arm corridors after quorum approval, and sign the sovereign decision log. Arming is a sovereign act — it requires evidence.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("campaign", "Author, review, or execute a Q.U.E.S.T. campaign"),
+                new PersonaCommand("authorise", "Authorise a live-fire campaign"),
+                new PersonaCommand("arm", "Arm a live-fire corridor after quorum approval"),
+                new PersonaCommand("quorum", "Convene the sovereign operator quorum"),
+                new PersonaCommand("decisionlog", "Inspect or sign the Q.U.E.S.T. decision log"),
+                new PersonaCommand("rehearsal", "Run a shadow-mode rehearsal before live-fire"),
+                new PersonaCommand("readiness", "Get the current readiness score"),
+                new PersonaCommand("status", "Get sovereign command status"),
+                new PersonaCommand("help", "Show available commands")
+            });
     }
 }
 
