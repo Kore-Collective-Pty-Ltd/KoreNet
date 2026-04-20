@@ -15,8 +15,8 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { 
-        Title = "KoreSwiftNet Gateway API", 
+    c.SwaggerDoc("v1", new() {
+        Title = "KoreSwiftNet Gateway API",
         Version = "7.7.7",
         Description = "SwiftNet Gateway for ISO20022 payment processing with comprehensive KoreNet integration"
     });
@@ -95,12 +95,20 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
@@ -147,27 +155,27 @@ app.MapGet("/", () => new
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "KoreSwiftNet", 
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "KoreSwiftNet",
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "KoreSwiftNet", 
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "KoreSwiftNet",
     version = "7.7.7",
     quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "KoreSwiftNet", 
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "KoreSwiftNet",
     version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "KoreSwiftNet", 
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "KoreSwiftNet",
     version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
@@ -211,12 +219,12 @@ app.MapGet("/health/lick", (HttpContext context, ILickSigner? lickSigner) => {
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -230,7 +238,7 @@ app.MapGet("/health/lick", (HttpContext context, ILickSigner? lickSigner) => {
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
