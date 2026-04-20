@@ -1,0 +1,697 @@
+{
+  "lick": {
+    "algorithm": "HMAC-SHA256",
+    "variant_count": 27,
+    "variants": [
+      {
+        "variant": "any",
+        "signature": "e7ff5969d5511d8a20e199c6bf659a6d3b2f8964a5867c932685ac9538fe03f9",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "uv",
+        "signature": "23994daff358735d255321523c6258106b21f29eca677753a559ab26f8ed1579",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omni_view",
+        "signature": "80c01c558672f25427e68c159c0e41ed5bc3d36333536dd2fd399a806361a942",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_celestial",
+        "signature": "a63d99973e07a66f56bb333e9e5d022327a4507e91aa4f0034d1b62e327c0d3a",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_quantum",
+        "signature": "dbcee446ee950b4e39bb2a7ac907084fbbd6e6c7b1044cb294b194322f7c0f14",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_ultra",
+        "signature": "4acde5850fdd3dcc01a2c2e2ce155c33102fa4b42ce5d5591df5c4b1468c736e",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_omega",
+        "signature": "0c2dcbe803d9ce2f27eb1870bd1b8a338e40cdb4b5187f0cef4fe5553636b44f",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_celestial_sovereign",
+        "signature": "cf68182db8b8443d96ee115a17c1f6c65b27bcd1d7f62fc7f2f9ca2203affe83",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_celestial_sovereign_quantum",
+        "signature": "e95a7ba0d54920289667bcfd6970e937ffaba36ffb9d93b00c00ee060df38523",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega777",
+        "signature": "1b77d93623a498b75f46ba9a967461afd4019a46aca5117a0f76d6603551a2fa",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "infinity_prime",
+        "signature": "1b09e70e9eb5ed160c63913580708598481acbe0bad5725c578a6d0ccc48ace0",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_ultra_prime_infinity",
+        "signature": "fe5b79628f7d0175e67c626839f4d3bd9f6b3a89feb89dd8cd30da89923246a6",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_ultra_prime_infinity_plus",
+        "signature": "d0a1da94705a1881b88fe34f3366ab333793f716a8cdff437540f5ba4aab6150",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "universal",
+        "signature": "4732a1615cd30ba96c38b44d470f97ebc13987d40de915f5c4d79befaf88637d",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "sovereign",
+        "signature": "d5c1eeffe387d7e6bc766372c0faab37d628e13cd21a07fa8f836e1b393bc468",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omega_ultra_sovereign_universal",
+        "signature": "fbddbd43bc2677d2906b63e91a641c4bbc46a9b6863b7f115fb9480ae4c4cb0d",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "primeval_grandmaster",
+        "signature": "e074a13f7e09cab1ee3e2f25f3a6b954aa81e99160e22f62152ad6cc94c40801",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "global_world_expert",
+        "signature": "3b534151f64a7267b8c29e6b2d879b48db80147b117621e0674fbf5678730504",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "passport_symbolic",
+        "signature": "d43863437a9bdbefca71ef9f638529cd1043358c2853419d9a71fd1b8c2a33bf",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "omniversal_multiversal",
+        "signature": "496a3fe2373fc3d530c91abeae0057c9428b11bdf2340177d144dd771edfb1c2",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "genesis",
+        "signature": "ea87718bf14e905779be710a47ebf810f885287b2c37bd6588d531d5858a7d40",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "celestial_sovereign_quantum",
+        "signature": "88da2d65e422ab5359e15deab24374ddd82a14b27be1ff3751b10f1bb7f4ae12",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "celestial_ultra",
+        "signature": "ff1ca231ce3d7586e38d0a200de6b5186db42a665f60e2311246e9c01269375a",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "transcendental",
+        "signature": "9f39eb043568fbc29f2dcf3e5e095fd0597592de2255c8ed4ea72ed8b92f5612",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "apex_sovereign",
+        "signature": "d3b4ebfc4f1177ed6283dcd6a0caf7da49a3dc3cffa832304d1187065f7542a4",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "totality_imax_global_audit",
+        "signature": "517b4f7508e6639739863e51e9913236e2fa61fa00481cb10d9ec069b7f3b15e",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      },
+      {
+        "variant": "korenation_koreiso",
+        "signature": "932cd3ed2b5c89572d8aa22c9f13997cdddaec9a4fcdfc1833141b43022a66d9",
+        "timestamp": "1776681152",
+        "algorithm": "HMAC-SHA256",
+        "authority": "KoreNet Sovereign Authority"
+      }
+    ]
+  },
+  "uv": {
+    "variant_count": 17,
+    "variants": [
+      {
+        "uv_variant": "UV_STANDARD",
+        "uv_reference": "UV_STANDARD-20260420_103232-0169EFD3",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "47fdf896cb88cd1d5e3e83875fafb7054edad06359f00e19b99d0af1bfee5d8f",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_FORCE_VISIBLE",
+        "uv_reference": "UV_FORCE_VISIBLE-20260420_103232-40373ED5",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "142097512b8d9d318517db3d71f15b5bcc5a146e7ed1afde27245957fa4a5456",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_OMEGA",
+        "uv_reference": "UV_OMEGA-20260420_103232-18430D46",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "9baa0d3baebf0df77378c2fc37cc4577526e4c3c459f4f7412f25dd6d1e915ac",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_CELESTIAL",
+        "uv_reference": "UV_CELESTIAL-20260420_103232-693BCF97",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "3a8028aa5b77dfd68a2e035e21392b8574add73b9fe23bebedbe1f871a44783b",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_SOVEREIGN",
+        "uv_reference": "UV_SOVEREIGN-20260420_103232-2997C799",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "784ff2b445035428d77f59cbd74477361d172a3db623b0c567f0fd370c4c50cc",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_UNIVERSAL",
+        "uv_reference": "UV_UNIVERSAL-20260420_103232-155A46EF",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "5c4f49dbd59877395f18575eddd38ead3b1ca2b43e99dc34554ab0630fb14166",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_QUANTUM",
+        "uv_reference": "UV_QUANTUM-20260420_103232-25599FEF",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "b9c898631a9caf11d9b33034b7aad460995b0acec8df566343955bba284f04ac",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_INFINITY",
+        "uv_reference": "UV_INFINITY-20260420_103232-9F4543F7",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "5654d94f6e68256256975fdafc0ba400c0b3b27e62a6fd450da9b15c05655b62",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_OMNIVISION",
+        "uv_reference": "UV_OMNIVISION-20260420_103232-19433381",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "d68e15a6dc9607009c791bc5306127517f36208a8531db67ed1d9ccd1a0e6d35",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_DEEP_TRACE",
+        "uv_reference": "UV_DEEP_TRACE-20260420_103232-669BCC4C",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "0a9106c6dea48f85198e24a116603768dc920952e43fa796354b919c28159880",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_HUMMINGBIRD",
+        "uv_reference": "UV_HUMMINGBIRD-20260420_103232-FB3BE268",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "46579d5cb98fd5cc10e7a15b45c3934b05cf7760be71e99b6f315701ed9de85b",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_SNIFFSNIFF",
+        "uv_reference": "UV_SNIFFSNIFF-20260420_103232-6F800FA2",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "80eca3180152d37d133e4db512e5dab20a387f23aa8fde836fb4038d42b59a7a",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_LEDGER_SYNC",
+        "uv_reference": "UV_LEDGER_SYNC-20260420_103232-80990F6C",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "87e621f6ec6b758dcfeb1abe3e6d2760e46c5769326497032d54a93d4d559e3a",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_APEX",
+        "uv_reference": "UV_APEX-20260420_103232-F700889D",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "8686886552e148dceb2478cad13526db461de0d2cff1e791d9c38ff6cfc61884",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_TRANSCENDENTAL",
+        "uv_reference": "UV_TRANSCENDENTAL-20260420_103232-A2967A66",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "59e3ef1bb9a51223d183f70f89ac9c827fd926f0494ad9bd7c7256db8bc31849",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_GENESIS",
+        "uv_reference": "UV_GENESIS-20260420_103232-63161E1A",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "b23de5e21e6ebdd962154b6da80b4808023613845a92416585f78d2a8553922c",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      },
+      {
+        "uv_variant": "UV_PRIMEVAL",
+        "uv_reference": "UV_PRIMEVAL-20260420_103232-021D7D7D",
+        "uv_authority": "KoreNet Universal Visibility Service",
+        "uv_broadcast_status": "BROADCAST_COMPLETE",
+        "uv_verification": "VERIFIED",
+        "uv_integrity_hash": "2b3f0ff5fd82a9bace8c202e2552d1bdbfce38051c7ed9c9afd86ff279a520e5",
+        "uv_scope": [
+          "OMEGA_CELESTIAL_SOVEREIGN",
+          "FULL_VISIBILITY",
+          "DEEP_TRACE",
+          "HUMMINGBIRD_LEVEL_6",
+          "SNIFFSNIFF_LEVEL_6",
+          "TREASURY_VISIBILITY",
+          "VAULT_MONITORING",
+          "COMPLIANCE_TRACKING",
+          "LEDGER_DEEP_TRACE_L3_L4",
+          "CROSS_SYSTEM_MONITORING",
+          "REAL_TIME_TRANSACTION_VISIBILITY"
+        ],
+        "uv_timestamp": "2026-04-20T10:32:32.788804+00:00"
+      }
+    ],
+    "omnivision_scopes": [
+      "OMEGA_CELESTIAL_SOVEREIGN",
+      "FULL_VISIBILITY",
+      "DEEP_TRACE",
+      "HUMMINGBIRD_LEVEL_6",
+      "SNIFFSNIFF_LEVEL_6",
+      "TREASURY_VISIBILITY",
+      "VAULT_MONITORING",
+      "COMPLIANCE_TRACKING",
+      "LEDGER_DEEP_TRACE_L3_L4",
+      "CROSS_SYSTEM_MONITORING",
+      "REAL_TIME_TRANSACTION_VISIBILITY"
+    ]
+  },
+  "mtls_superadmin_universal": {
+    "certificate_id": "MTLS-SA-9A82A195E6FA",
+    "type": "mTLS_SUPERADMIN_UNIVERSAL",
+    "subject": "CN=superadmin.korenet.cloud,OU=Andile Nhyonyha,O=Kore Collective Pty Ltd,C=ZA",
+    "issuer": "CN=KoreNet Root CA,O=Kore Collective Pty Ltd,C=ZA",
+    "serial_number": "A3AAFD23E81121C54094",
+    "not_before": "2026-03-21T10:32:32.788804+00:00",
+    "not_after": "2028-04-19T10:32:32.788804+00:00",
+    "fingerprint_sha256": "6901026a3f3bae7271c4641f0e23097df1f4df9ea4f438d91948b977b0fd2244",
+    "key_usage": "digitalSignature, keyEncipherment, clientAuth, serverAuth",
+    "extended_key_usage": "TLS Web Client Authentication, SuperAdmin Override, Universal Override",
+    "san": [
+      "DNS:superadmin.korenet.cloud",
+      "DNS:api.korenet.cloud",
+      "DNS:coreledger.korenet.cloud",
+      "DNS:4176814016.onboarding.korenet.cloud"
+    ],
+    "status": "VALID",
+    "verified": true
+  },
+  "sovereign_quantum_quantum_handshake": {
+    "handshake_id": "SQQH-0E8FD849CF1F2292",
+    "protocol": "SOVEREIGN_QUANTUM_QUANTUM_HANDSHAKE",
+    "qkd_protocol": "QKD-BB84",
+    "quantum_key_length": 256,
+    "nonce": "fad4c7379ae07afe9ab7b69c26b26912cd89bdeba1c0add6c1341b512856b947",
+    "initiator": "KoreNet.Superadmin",
+    "responder": "Investec.AndileNhyonyha.OnboardingGateway",
+    "phases": {
+      "phase_1_sovereign": {
+        "signature": "46d0c804d42954d513cbaa363a6b328eccf424fb061281ded86155b58671ffe5",
+        "timestamp": "1776681152",
+        "variant": "sovereign"
+      },
+      "phase_2_quantum": {
+        "signature": "1a540ac8b59e906b9abfd3452e8094d5be34946a1f215a1a9c85c9b6957c2b54",
+        "timestamp": "1776681152",
+        "variant": "omega_quantum"
+      },
+      "phase_3_quantum_handshake": {
+        "signature": "15369baba081d7c3ec72fb91a9c1086aa9b5b91f0023c2f42c321d9339f0aea1",
+        "timestamp": "1776681152",
+        "variant": "omega_celestial_sovereign_quantum"
+      },
+      "phase_4_seal": {
+        "handshake_seal": "d3a41047577d1d0a776df8ef2cfad857f664eb3e287bf6e3b795627fcea568a9",
+        "handshake_id": "SQQH-0E8FD849CF1F2292"
+      }
+    },
+    "status": "COMPLETE",
+    "verified": true,
+    "timestamp_utc": "2026-04-20T10:32:32.788804+00:00"
+  },
+  "jwt_superadmin": {
+    "jti": "8206fa2e-289a-b1d9-d904-a650113f5ab0",
+    "sub": "bryan@korechain.cloud",
+    "name": "Bryan Wayne Maiden",
+    "onboarding_subject": "Andile Nhyonyha",
+    "roles": "superadmin,admin,onboarding.write,onboarding.read,kyc.read,vault.write,vault.read,cards.issue,credit.approve",
+    "iss": "korenet.cloud",
+    "aud": "api.korenet.cloud",
+    "iat": 1776681152,
+    "exp": 1776684752,
+    "permissions": [
+      "onboarding:execute",
+      "onboarding:approve",
+      "kyc:verify",
+      "vault:create",
+      "cards:issue",
+      "credit:approve",
+      "superadmin:override"
+    ],
+    "token_fingerprint": "f5e13bc26116e26ced1bd43dc6a5d5cb",
+    "status": "ACTIVE"
+  },
+  "sovereign_authority_seal": {
+    "seal_id": "SOV-AUTH-E2BD7CF89D5B",
+    "authority": "SOVEREIGN",
+    "entity": "Andile Nhyonyha",
+    "authorized_by": "BW Maiden / General Benjii",
+    "multi_signature": true,
+    "threshold": "2-of-2",
+    "signers": [
+      "Bryan Wayne Maiden (Governor)",
+      "General Benjii (Security Authority)"
+    ],
+    "seal_hash": "0c63ea8f1b48482513a8356e373f200754797c7af1610002c29860cae0fc8300432b522bd6fab638f9041f5b06d3b0481e476a75d287bac53592cad7eb0b4a42",
+    "timestamp": "2026-04-20T10:32:32.788804+00:00",
+    "status": "SEALED"
+  },
+  "all_modifiers": [
+    "SOVEREIGN_QUANTUM_HANDSHAKE",
+    "QUANTUM_QUANTUM_HANDSHAKE",
+    "SOVEREIGN_QUANTUM_QUANTUM_HANDSHAKE",
+    "FORCE_VISIBLE_ALL_LEDGERS",
+    "FORCE_VISIBLE_ALL_NODES",
+    "APO_SPENDABLE",
+    "INFINITY_PLUS_PLUS_PLUS",
+    "OMEGA777_DIVINE",
+    "GENESIS_PRIMEVAL",
+    "TRANSCENDENTAL_APEX",
+    "KORENATION_FULL_AUDIT",
+    "OMNIVERSAL_MULTIVERSAL_SYNC",
+    "MTLS_SUPERADMIN_UNIVERSAL",
+    "SUPERADMIN_OVERRIDE",
+    "JWT_SUPERADMIN",
+    "SOVEREIGN_AUTHORITY"
+  ]
+}

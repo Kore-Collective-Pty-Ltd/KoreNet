@@ -1,0 +1,40 @@
+{
+  "event_id": "3BFDFB952D1343B76F1E34E634E06D72",
+  "event_type": "InvestecOnboarding.NormalOnboardingRequest.v1",
+  "source": "korenet.onboarding",
+  "subject": "investec.onboarding/KORE-ENT-3E2E18F6-6D60",
+  "time": "2026-04-20T10:32:32.788804+00:00",
+  "data_content_type": "application/json",
+  "data": {
+    "entity_name": "David A Ford",
+    "entity_type": "INDIVIDUAL",
+    "kore_id": "KORE-ENT-3E2E18F6-6D60",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJXXX",
+    "account_number": "0370243575",
+    "vault_id": "KORE-VLT-0AC5012F-1831",
+    "pairing_id": "PAIR-6D39CBAAE1969C45",
+    "credit_line": "500000000.00",
+    "available_balance": "50000000.00",
+    "card_limit": "50000000.00",
+    "quantum_handshake_id": "SQQH-EF5C57050D10786C",
+    "sovereign_seal_id": "SOV-AUTH-F4343DB1B0B2",
+    "dispatch_channels": [
+      "email",
+      "mt199",
+      "event_bus"
+    ]
+  },
+  "routing": {
+    "topic": "korenet.onboarding.investec",
+    "partition_key": "KORE-ENT-3E2E18F6-6D60",
+    "subscribers": [
+      "Sentinel.ComplianceMonitor",
+      "KRPT.OnboardingRouter",
+      "KORS.GoLive.OnboardingExecutor",
+      "CardManagementPortal.CardIssuer",
+      "KoreNet.AccountsOrchestrator"
+    ]
+  },
+  "status": "PUBLISHED"
+}
