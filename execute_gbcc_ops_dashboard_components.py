@@ -34,8 +34,8 @@ GBCC_TOTALS = {"USD": 97622364864.90, "ZAR": 295801740000.00, "EUR": 61640000000
 BANK_LEVEL_TOTALS = {"JPMORGAN_CHASE": 159262364864.90, "ABSA_GROUP": 295801740000.00}
 
 NOTIFICATION_TARGETS = [
-    "sentinel-acbops@korenet.cloud",
-    "gbcc-acbops@korenet.cloud",
+    "sentinel-ops@korenet.cloud",
+    "gbcc-ops@korenet.cloud",
     "treasury-oversight@korenet.cloud",
 ]
 
@@ -214,9 +214,9 @@ def generate_bank_one_pager(bank_code: str = "GENERAL") -> dict:
             ],
         },
         "contacts": {
-            "treasury_ops": "treasury-acbops@korenet.cloud",
-            "gbcc_ops": "gbcc-acbops@korenet.cloud",
-            "sentinel_ops": "sentinel-acbops@korenet.cloud",
+            "treasury_ops": "treasury-ops@korenet.cloud",
+            "gbcc_ops": "gbcc-ops@korenet.cloud",
+            "sentinel_ops": "sentinel-ops@korenet.cloud",
             "global_treasury": "global-treasury@korenet.cloud",
             "support_hotline": "+1-800-KORENET",
         },
@@ -324,8 +324,8 @@ def create_escalation_config() -> dict:
                 "default_severity": "WARNING",
                 "description": "Triggers when settlement takes longer than configured SLA threshold",
                 "notification_targets": [
-                    "sentinel-acbops@korenet.cloud",
-                    "gbcc-acbops@korenet.cloud",
+                    "sentinel-ops@korenet.cloud",
+                    "gbcc-ops@korenet.cloud",
                 ],
                 "recommended_action": {
                     "action_type": "SETTLEMENT_EXPEDITE",

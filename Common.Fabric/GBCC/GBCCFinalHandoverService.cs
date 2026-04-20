@@ -228,7 +228,7 @@ namespace Common.Fabric.GBCC
                 EffectiveFrom = DateTime.UtcNow,
                 BroadcastTargets = new List<string>
                 {
-                    "sentinel-acbops@korenet.cloud",
+                    "sentinel-ops@korenet.cloud",
                     "acbops@korenet.cloud",
                     "acbliquidityops@korenet.cloud"
                 },
@@ -314,7 +314,7 @@ namespace Common.Fabric.GBCC
                 SentinelPosture = SentinelMode.EXECUTE_WITH_HUMAN_ACK,
                 Recipients = new List<string>
                 {
-                    "sentinel-acbops@korenet.cloud",
+                    "sentinel-ops@korenet.cloud",
                     "acbops@korenet.cloud",
                     "acbliquidityops@korenet.cloud",
                     "global-treasury@korenet.cloud"

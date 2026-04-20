@@ -193,7 +193,7 @@ namespace Common.Fabric.Services
                     break;
                 case 2: // OPERATIONS_ESCALATION
                     notifications.Add("acbops@korenet.cloud");
-                    notifications.Add("treasury-acbops@korenet.cloud");
+                    notifications.Add("treasury-ops@korenet.cloud");
                     break;
                 case 3: // COMPLIANCE_NOTICE
                     notifications.Add("compliance@korenet.cloud");

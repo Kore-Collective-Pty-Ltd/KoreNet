@@ -746,7 +746,7 @@ namespace KoreNet.API.Controllers
                     RequestType = requestType,
                     PriorityLevel = priorityLevel,
                     RequestorIdentity = User.Identity?.Name ?? "Treasury Operations",
-                    RequestorEmail = "treasury.acbops@korenet.cloud"
+                    RequestorEmail = "treasury.ops@korenet.cloud"
                 };
 
                 var emailBody = _treasuryOpsContactService.GenerateFormalRequestEmail(request);
