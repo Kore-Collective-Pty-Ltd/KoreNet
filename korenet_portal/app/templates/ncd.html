@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t.display }} · NCD Workbench{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Negotiable Certificate of Deposit Workbench · SARB-only</h2>
+  <p style="font-size: 13px;">
+    Issue NCDs against the Sovereign Treasury. Each issue is LICK-signed,
+    KoreChain-anchored, and booked against the five-layer ledger.
+  </p>
+</div>
+
+<div class="card">
+  <h3>Issue NCD</h3>
+  <form method="post" action="/ncd/issue">
+    <div class="grid-4">
+      <label>Counterparty<input name="counterparty" placeholder="E.g. ABSA-INSTITUTIONAL-VAULT" required></label>
+      <label>Principal (ZAR)<input name="principal" type="number" step="0.01" value="10000000"></label>
+      <label>Rate (bp)<input name="rate_bp" type="number" value="875"></label>
+      <label>Tenor (days)<input name="tenor_days" type="number" value="90"></label>
+    </div>
+    <div style="margin-top: 14px;"><button type="submit">Issue NCD</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Issued NCDs ({{ ncds | length }})</h3>
+  {% if ncds %}
+  <table>
+    <thead><tr><th>NCD ID</th><th>Counterparty</th><th>Principal</th><th>Rate</th><th>Tenor</th><th>State</th><th>LICK</th></tr></thead>
+    <tbody>
+      {% for n in ncds %}
+      <tr>
+        <td class="mono" style="font-size: 11px;">{{ n.id }}</td>
+        <td>{{ n.counterparty }}</td>
+        <td class="mono">ZAR {{ '%.2f'|format(n.principal_zar) }}</td>
+        <td class="mono">{{ n.rate_bp }} bp</td>
+        <td>{{ n.tenor_days }}d ({{ n.maturity }})</td>
+        <td><span class="pill ok">{{ n.state }}</span></td>
+        <td class="mono" style="font-size: 10px;">{{ n.lick }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p style="font-size: 13px;">No NCDs issued yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
