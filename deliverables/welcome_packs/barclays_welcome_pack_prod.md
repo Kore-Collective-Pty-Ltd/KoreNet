@@ -67,7 +67,7 @@ Security and rotation
 - Rotate production API keys on schedule and update the Key Vault secret. Update the secret value; clients will pick up the new value.
 
 Contact
-- Integration owner: kore-ops@korenet.cloud
+- Integration owner: kore-acbops@korenet.cloud
 - Support: infra@korenet.cloud
 
 ---

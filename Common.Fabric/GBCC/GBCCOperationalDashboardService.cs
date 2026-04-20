@@ -142,7 +142,7 @@ namespace Common.Fabric.GBCC
     {
         public string TreasuryOps { get; set; } = "acbliquidityops@korenet.cloud";
         public string GBCCOps { get; set; } = "acbops@korenet.cloud";
-        public string SentinelOps { get; set; } = "sentinel-ops@korenet.cloud";
+        public string SentinelOps { get; set; } = "sentinel-acbops@korenet.cloud";
         public string GlobalTreasury { get; set; } = "global-treasury@korenet.cloud";
         public string SupportHotline { get; set; } = "+1-800-KORENET";
     }
@@ -228,7 +228,7 @@ namespace Common.Fabric.GBCC
         public KRPTEscalationSLAConfig SLAConfig { get; set; } = new();
         public List<string> DefaultNotificationTargets { get; set; } = new()
         {
-            "sentinel-ops@korenet.cloud",
+            "sentinel-acbops@korenet.cloud",
             "acbops@korenet.cloud",
             "acbliquidityops@korenet.cloud"
         };
@@ -285,13 +285,13 @@ namespace Common.Fabric.GBCC
         private readonly ILogger<GBCCOperationalDashboardService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly object _stateLock = new();
-        
+
         private GBCCOpsDashboardTile _currentTile = new();
         private KRPTEscalationConfig _escalationConfig = new();
         private readonly List<KRPTTierAEscalationTrigger> _activeEscalations = new();
 
         // PRODUCTION ENFORCEMENT: GBCC LICK HMAC key must be configured - no default key allowed
-        private static readonly string LICK_HMAC_KEY = Environment.GetEnvironmentVariable("GBCC_LICK_HMAC_KEY") 
+        private static readonly string LICK_HMAC_KEY = Environment.GetEnvironmentVariable("GBCC_LICK_HMAC_KEY")
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GBCC_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
 
         public GBCCOperationalDashboardService(
@@ -321,7 +321,7 @@ namespace Common.Fabric.GBCC
                         DefaultSeverity = KRPTEscalationSeverity.CRITICAL,
                         NotificationTargets = new List<string>
                         {
-                            "sentinel-ops@korenet.cloud",
+                            "sentinel-acbops@korenet.cloud",
                             "acbops@korenet.cloud",
                             "acbliquidityops@korenet.cloud"
                         }
@@ -336,7 +336,7 @@ namespace Common.Fabric.GBCC
                         DefaultSeverity = KRPTEscalationSeverity.WARNING,
                         NotificationTargets = new List<string>
                         {
-                            "sentinel-ops@korenet.cloud",
+                            "sentinel-acbops@korenet.cloud",
                             "acbops@korenet.cloud"
                         }
                     },
@@ -350,7 +350,7 @@ namespace Common.Fabric.GBCC
                         DefaultSeverity = KRPTEscalationSeverity.CRITICAL,
                         NotificationTargets = new List<string>
                         {
-                            "sentinel-ops@korenet.cloud",
+                            "sentinel-acbops@korenet.cloud",
                             "acbops@korenet.cloud",
                             "acbliquidityops@korenet.cloud",
                             "compliance@korenet.cloud"
@@ -475,7 +475,7 @@ namespace Common.Fabric.GBCC
                 {
                     TreasuryOps = "acbliquidityops@korenet.cloud",
                     GBCCOps = "acbops@korenet.cloud",
-                    SentinelOps = "sentinel-ops@korenet.cloud",
+                    SentinelOps = "sentinel-acbops@korenet.cloud",
                     GlobalTreasury = "global-treasury@korenet.cloud",
                     SupportHotline = "+1-800-KORENET"
                 },

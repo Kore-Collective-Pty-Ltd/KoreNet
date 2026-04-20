@@ -103,15 +103,15 @@ public class OutboxDispatcherWorker : BackgroundService
             // Dispatch based on channel type
             var success = notification.Channel.ToLowerInvariant() switch
             {
-                "teams" or "ops-escalations" or "ops-critical" or "ops-resolved" => 
+                "teams" or "ops-escalations" or "ops-critical" or "ops-resolved" =>
                     await DispatchToTeamsAsync(notification),
-                "email" => 
+                "email" =>
                     await DispatchToEmailAsync(notification),
-                "sms" => 
+                "sms" =>
                     await DispatchToSmsAsync(notification),
-                "crm-automation" or "evidence-builder" or "approval-orchestrator" => 
+                "crm-automation" or "evidence-builder" or "approval-orchestrator" =>
                     await DispatchToLogicAppAsync(notification),
-                _ => 
+                _ =>
                     await DispatchToDefaultAsync(notification)
             };
 
@@ -234,7 +234,7 @@ public class OutboxDispatcherWorker : BackgroundService
                     },
                     toRecipients = new[]
                     {
-                        new { emailAddress = new { address = _options.NotificationEmailTo ?? "ops@korenet.cloud" } }
+                        new { emailAddress = new { address = _options.NotificationEmailTo ?? "acbops@korenet.cloud" } }
                     }
                 },
                 saveToSentItems = true

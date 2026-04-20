@@ -146,7 +146,7 @@ INVESTEC_OPS_TO = [
     "michelle.fourie@investec.co.za",
     "jonathan.gillespie@investec.co.za",
 ]
-INVESTEC_OPS_CC = ["bryan@korenet.cloud", "ops@korenet.cloud"]
+INVESTEC_OPS_CC = ["bryan@korenet.cloud", "acbops@korenet.cloud"]
 SETTLEMENT_IDENTITY = "bryan@korenet.cloud"
 
 INVESTEC_LETTERHEAD = [
@@ -950,7 +950,7 @@ def write_closure_instruction(out_dir: Path, ctx: ClosureContext) -> Path:
     lines.append("Bryan Wayne Maiden")
     lines.append("Principal / Sovereign Architect")
     lines.append("Kore Collective Pty Ltd (Reg 2020/118214/07)")
-    lines.append("bryan@korenet.cloud | ops@korenet.cloud")
+    lines.append("bryan@korenet.cloud | acbops@korenet.cloud")
     path.write_text("\n".join(lines) + "\n")
     return path
 
@@ -1088,7 +1088,7 @@ def write_email_body(out_dir: Path, contexts: List[ClosureContext]) -> Path:
     lines.append("Regards,")
     lines.append("Bryan Maiden")
     lines.append("Principal — Kore Collective Pty Ltd")
-    lines.append("bryan@korenet.cloud | ops@korenet.cloud")
+    lines.append("bryan@korenet.cloud | acbops@korenet.cloud")
     path.write_text("\n".join(lines) + "\n")
     return path
 
