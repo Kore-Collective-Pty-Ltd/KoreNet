@@ -319,14 +319,14 @@ namespace KoreReconcile.Core.Models
         public string Category { get; set; } = string.Empty;
         public IncidentSeverity Severity { get; set; }
         public EscalationTarget Target { get; set; }
-        
+
         public string? CanonicalUetr { get; set; }
         public List<string>? ObservedUetrVariants { get; set; }
         public decimal Amount { get; set; }
         public string? Currency { get; set; }
         public DateTime ValueDate { get; set; }
         public string? BeneficiaryKey { get; set; }
-        
+
         public string? SenderBankCode { get; set; }
         public string? SenderBankName { get; set; }
         public string? CorrespondentBankCode { get; set; }
@@ -337,7 +337,7 @@ namespace KoreReconcile.Core.Models
         public string? BeneficiaryName { get; set; }
         public string? OriginatorReference { get; set; }
         public string? TransactionReference { get; set; }
-        
+
         public string? CurrentState { get; set; }
         public DateTime? IncidentCreatedAt { get; set; }
         public bool SlaBreached { get; set; }
@@ -353,21 +353,21 @@ namespace KoreReconcile.Core.Models
         public bool InboundVisible { get; set; }
         public DateTime? InboundTimestamp { get; set; }
         public bool CreditPosted { get; set; }
-        
+
         public LegType MissingLegType { get; set; }
         public string? LastKnownState { get; set; }
         public DateTime? LastKnownStateTimestamp { get; set; }
         public string? ExpectedNextState { get; set; }
         public DateTime? SlaDeadline { get; set; }
         public TimeSpan? SlaBreachDuration { get; set; }
-        
+
         public bool DebitObserved { get; set; }
         public string? DebitReference { get; set; }
         public DateTime? DebitTimestamp { get; set; }
         public bool CreditObserved { get; set; }
         public string? CreditReference { get; set; }
         public DateTime? CreditTimestamp { get; set; }
-        
+
         public List<EvidenceItem>? EvidenceItems { get; set; }
     }
 
@@ -382,7 +382,7 @@ namespace KoreReconcile.Core.Models
         public string Category { get; set; } = string.Empty;
         public IncidentSeverity Severity { get; set; }
         public EscalationTarget Target { get; set; }
-        
+
         public TransactionDetailsSection? TransactionDetails { get; set; }
         public MissingLegSection? MissingLegDetails { get; set; }
         public List<RequestedAction> RequestedActions { get; set; } = new();

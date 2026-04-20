@@ -11,7 +11,7 @@ This runbook provides step-by-step procedures for secure settlement processing w
 
 # Option 1: Cloud KMS (Recommended)
 export SETTLEMENT_INITIATOR_KEY="gcpkms://projects/korenet/locations/eu/keyRings/settlement/cryptoKeys/initiator"
-export SETTLEMENT_APPROVER_KEY="gcpkms://projects/korenet/locations/eu/keyRings/settlement/cryptoKeys/approver"  
+export SETTLEMENT_APPROVER_KEY="gcpkms://projects/korenet/locations/eu/keyRings/settlement/cryptoKeys/approver"
 export SETTLEMENT_OPERATOR_KEY="gcpkms://projects/korenet/locations/eu/keyRings/settlement/cryptoKeys/operator"
 
 # Option 2: HashiCorp Vault
@@ -45,7 +45,7 @@ python3 scripts/validate_settlement.py --file settlement_instruction.json --stri
 export SETTLEMENT_INITIATOR_KEY="your_secure_key_reference"
 python3 scripts/settlement_process.py
 
-# 2.2 Verify digital signature  
+# 2.2 Verify digital signature
 node scripts/verify_signature.js settlement_signed.json
 
 # 2.3 High-value approval (if amount > €5M)
@@ -66,7 +66,7 @@ node scripts/verify_anchor.js --tx <transaction_hash>
 ### Phase 4: Settlement Execution
 ```bash
 # 4.1 Execute ETH transfer
-export SETTLEMENT_OPERATOR_KEY="your_operator_key" 
+export SETTLEMENT_OPERATOR_KEY="your_operator_key"
 node scripts/send_eth.js settlement_signed.json
 
 # 4.2 Verify settlement transaction
@@ -95,7 +95,7 @@ node scripts/check_transaction.js --tx <transaction_hash>
 # 2. Execute contingency settlement
 python3 scripts/contingency_settlement.py --original settlement_signed.json --retry
 
-# 3. Update ledger status  
+# 3. Update ledger status
 psql -h korenet-db -d settlements -c "UPDATE ledger_entries SET status='FAILED' WHERE settlement_id='SETT-KCSA-20251001-0001'"
 ```
 
@@ -147,7 +147,7 @@ python3 scripts/archive_compliance.py --settlement SETT-KCSA-20251001-0001 --buc
 
 | Role | Contact | Escalation Path |
 |------|---------|-----------------|
-| Settlement Operator | ops@korenet.cloud | Primary |
+| Settlement Operator | acbops@korenet.cloud | Primary |
 | Compliance Officer | compliance@korenet.cloud | Regulatory Issues |
 | Technical Lead | tech@korenet.cloud | System Failures |
 | Security Incident | soc@korenet.cloud | Security Breaches |

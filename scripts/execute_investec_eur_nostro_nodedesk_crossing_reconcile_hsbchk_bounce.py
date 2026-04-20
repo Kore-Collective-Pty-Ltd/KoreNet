@@ -128,7 +128,7 @@ INVESTEC_OPS_TO = [
     "michelle.fourie@investec.co.za",
     "jonathan.gillespie@investec.co.za",
 ]
-INVESTEC_OPS_CC = ["bryan@korenet.cloud", "ops@korenet.cloud"]
+INVESTEC_OPS_CC = ["bryan@korenet.cloud", "acbops@korenet.cloud"]
 SETTLEMENT_IDENTITY = "bryan@korenet.cloud"
 
 # LICK / UV / auth stack (matches scripts/execute_investec_700k_zar_tymebank_*.py).
@@ -792,7 +792,7 @@ def write_email_body(out_dir: Path, legs: List[LegContext]) -> Path:
     lines.append("Regards,")
     lines.append("Bryan Maiden")
     lines.append("Principal — Kore Collective Pty Ltd")
-    lines.append("bryan@korenet.cloud | ops@korenet.cloud")
+    lines.append("bryan@korenet.cloud | acbops@korenet.cloud")
     path.write_text("\n".join(lines) + "\n")
     return path
 

@@ -13,9 +13,9 @@ namespace KORS.GoLive.Module.Services;
 
 /// <summary>
 /// Go-Live Graph API Integration Service.
-/// Sends email notifications via Microsoft Graph API (ops@korenet.cloud, acbliquidityops@korenet.cloud,
+/// Sends email notifications via Microsoft Graph API (acbops@korenet.cloud, acbliquidityops@korenet.cloud,
 /// acbops@korenet.cloud) at key Go-Live pipeline milestones.
-/// 
+///
 /// Notification triggers:
 ///   - Go-Live execution start (ops)
 ///   - Critical section failures (ops + treasuryops)
@@ -95,7 +95,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         _logger = logger;
 
         // Load notification recipients from config with sensible defaults
-        _opsRecipients = (_config["GoLive:Notifications:OpsRecipients"] ?? "ops@korenet.cloud")
+        _opsRecipients = (_config["GoLive:Notifications:OpsRecipients"] ?? "acbops@korenet.cloud")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         _treasuryOpsRecipients = (_config["GoLive:Notifications:TreasuryOpsRecipients"] ?? "acbliquidityops@korenet.cloud")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -113,7 +113,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         var result = new GraphEmailNotificationResult
         {
             NotificationType = "GOLIVE_START",
-            Mailbox = "ops@korenet.cloud",
+            Mailbox = "acbops@korenet.cloud",
             Recipients = _opsRecipients.ToList(),
             Subject = subject,
             SentAt = DateTime.UtcNow
@@ -166,7 +166,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         var result = new GraphEmailNotificationResult
         {
             NotificationType = "SECTION_FAILURE",
-            Mailbox = "ops@korenet.cloud",
+            Mailbox = "acbops@korenet.cloud",
             Recipients = allRecipients.ToList(),
             Subject = subject,
             SentAt = DateTime.UtcNow
@@ -276,7 +276,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         var result = new GraphEmailNotificationResult
         {
             NotificationType = "GOLIVE_REPORT",
-            Mailbox = "ops@korenet.cloud",
+            Mailbox = "acbops@korenet.cloud",
             Recipients = allRecipients.ToList(),
             Subject = subject,
             SentAt = DateTime.UtcNow
@@ -325,7 +325,7 @@ public class GoLiveGraphApiIntegrationService : IGoLiveGraphApiIntegrationServic
         var result = new GraphEmailNotificationResult
         {
             NotificationType = "SECURITY_EVENT",
-            Mailbox = "ops@korenet.cloud",
+            Mailbox = "acbops@korenet.cloud",
             Recipients = _opsRecipients.ToList(),
             Subject = subject,
             SentAt = DateTime.UtcNow

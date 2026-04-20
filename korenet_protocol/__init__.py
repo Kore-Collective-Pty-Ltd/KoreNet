@@ -15,6 +15,7 @@ from korenet_protocol.gfo_777 import (
     GFO_100_OPERATIONS,
     GFO_150_OPERATIONS,
     GFO_777_OPERATIONS,
+    execute_gfo_777_protocol,
 )
 
 __all__ = [
@@ -26,4 +27,5 @@ __all__ = [
     "GFO_100_OPERATIONS",
     "GFO_150_OPERATIONS",
     "GFO_777_OPERATIONS",
+    "execute_gfo_777_protocol",
 ]

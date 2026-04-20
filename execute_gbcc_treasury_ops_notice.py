@@ -3,7 +3,7 @@
 GBCC Treasury Operations Control, ACK Requirements & Authorized Domains Notice
 -------------------------------------------------------------------------------
 Controller: GBCC (Global Banking Command Centre)
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script issues formal Treasury Operations Control notices to all configured
 bank treasury ops contacts and creates immutable audit records for delivery.
@@ -32,7 +32,7 @@ import requests
 # =============================================================================
 
 GBCC_CONTROLLER = "GBCC"
-GBCC_OPS_MAILBOX = "ops@korenet.cloud"
+GBCC_OPS_MAILBOX = "acbops@korenet.cloud"
 GBCC_AUTHORITY = "Global Banking Command Centre"
 NOTICE_SUBJECT = (
     "NOTICE: Treasury Operations Control, ACK Requirements & Authorized Domains – GBCC"
@@ -480,7 +480,7 @@ def generate_primary_notice_html(bank: BankContact) -> str:
         <h1>GBCC - Global Banking Command Centre</h1>
         <p>Treasury Operations Control Notice</p>
     </div>
-    
+
     <div class="section">
         <h2>NOTICE: Treasury Operations Control, ACK Requirements & Authorized Domains</h2>
         <p><strong>Date:</strong> {datetime.now(timezone.utc).strftime("%B %d, %Y")}</p>
@@ -488,12 +488,12 @@ def generate_primary_notice_html(bank: BankContact) -> str:
         <p><strong>From:</strong> GBCC Operations ({GBCC_OPS_MAILBOX})</p>
         <p><strong>Reference:</strong> GBCC-NOTICE-{datetime.now(timezone.utc).strftime("%Y%m%d")}-{bank.bank_code}</p>
     </div>
-    
+
     <div class="section">
         <h2>1. Purpose</h2>
         <p>This notice formally establishes the Treasury Operations Control framework between GBCC (Global Banking Command Centre) and {bank.bank_name}. It defines the ACK (Acknowledgment) requirements for execution demands and specifies the authorized domains for secure communication.</p>
     </div>
-    
+
     <div class="section">
         <h2>2. GBCC Authority</h2>
         <p>GBCC operates as the centralized Treasury Operations Controller for KoreNet settlement infrastructure. All execution demands issued under GBCC authority require formal acknowledgment from receiving institutions.</p>
@@ -505,21 +505,21 @@ def generate_primary_notice_html(bank: BankContact) -> str:
             <tr><td>Control Mode</td><td>EXCLUSIVE</td></tr>
         </table>
     </div>
-    
+
     <div class="section">
         <h2>3. ACK Requirements</h2>
         <p>Upon receipt of an execution demand from GBCC, {bank.bank_name} must respond with a formal ACK message using one of the following formats:</p>
-        
+
         <h3>3.1 Queued for Posting (Accepted)</h3>
         <div class="ack-format">
             ACK|&lt;DEMAND_ID&gt;|&lt;TRANSACTION_REF&gt;|QUEUED_FOR_POSTING|&lt;POSTING_METHOD&gt;|&lt;BANK_TICKET_REF&gt;
         </div>
-        
+
         <h3>3.2 Rejected</h3>
         <div class="ack-format">
             ACK|&lt;DEMAND_ID&gt;|&lt;TRANSACTION_REF&gt;|REJECTED|&lt;REASON_CODE&gt;|&lt;BANK_TICKET_REF&gt;
         </div>
-        
+
         <h3>3.3 Field Definitions</h3>
         <table>
             <tr><th>Field</th><th>Description</th><th>Example</th></tr>
@@ -530,7 +530,7 @@ def generate_primary_notice_html(bank: BankContact) -> str:
             <tr><td>BANK_TICKET_REF</td><td>Internal bank reference number</td><td>TKT-2025-123456</td></tr>
         </table>
     </div>
-    
+
     <div class="section">
         <h2>4. Authorized Domains</h2>
         <p>ACK messages must originate from the following authorized domains for {bank.bank_name}:</p>
@@ -544,7 +544,7 @@ def generate_primary_notice_html(bank: BankContact) -> str:
             <strong>Important:</strong> ACK messages from non-whitelisted domains will be rejected. SPF, DKIM, and DMARC validation is enforced for all inbound communications.
         </div>
     </div>
-    
+
     <div class="section">
         <h2>5. SLA Requirements</h2>
         <table>
@@ -556,7 +556,7 @@ def generate_primary_notice_html(bank: BankContact) -> str:
         </table>
         <p>If no ACK is received within the SLA threshold, GBCC reserves the right to execute fallback procedures under Sentinel authority.</p>
     </div>
-    
+
     <div class="section">
         <h2>6. Contact Information</h2>
         <table>
@@ -566,12 +566,12 @@ def generate_primary_notice_html(bank: BankContact) -> str:
             <tr><td>Compliance</td><td>compliance@korenet.cloud</td></tr>
         </table>
     </div>
-    
+
     <div class="section">
         <h2>7. Acknowledgment Required</h2>
         <p>Please acknowledge receipt of this notice by responding to {GBCC_OPS_MAILBOX} within 48 hours. Include your designated treasury operations contact details for future communications.</p>
     </div>
-    
+
     <div class="footer">
         <p><strong>GBCC Operations – Global Banking Command Centre – {GBCC_OPS_MAILBOX}</strong></p>
         <p>This notice is issued under GBCC authority and is LICK-signed for authenticity.</p>
@@ -605,17 +605,17 @@ Reference: GBCC-NOTICE-{datetime.now(timezone.utc).strftime("%Y%m%d")}-{bank.ban
 1. PURPOSE
 --------------------------------------------------------------------------------
 
-This notice formally establishes the Treasury Operations Control framework 
-between GBCC (Global Banking Command Centre) and {bank.bank_name}. It defines 
-the ACK (Acknowledgment) requirements for execution demands and specifies the 
+This notice formally establishes the Treasury Operations Control framework
+between GBCC (Global Banking Command Centre) and {bank.bank_name}. It defines
+the ACK (Acknowledgment) requirements for execution demands and specifies the
 authorized domains for secure communication.
 
 --------------------------------------------------------------------------------
 2. GBCC AUTHORITY
 --------------------------------------------------------------------------------
 
-GBCC operates as the centralized Treasury Operations Controller for KoreNet 
-settlement infrastructure. All execution demands issued under GBCC authority 
+GBCC operates as the centralized Treasury Operations Controller for KoreNet
+settlement infrastructure. All execution demands issued under GBCC authority
 require formal acknowledgment from receiving institutions.
 
     Controller:     GBCC
@@ -627,7 +627,7 @@ require formal acknowledgment from receiving institutions.
 3. ACK REQUIREMENTS
 --------------------------------------------------------------------------------
 
-Upon receipt of an execution demand from GBCC, {bank.bank_name} must respond 
+Upon receipt of an execution demand from GBCC, {bank.bank_name} must respond
 with a formal ACK message using one of the following formats:
 
 3.1 Queued for Posting (Accepted):
@@ -647,13 +647,13 @@ Field Definitions:
 4. AUTHORIZED DOMAINS
 --------------------------------------------------------------------------------
 
-ACK messages must originate from the following authorized domains for 
+ACK messages must originate from the following authorized domains for
 {bank.bank_name}:
 
 Whitelisted Domains:
 {domains_text}
 
-IMPORTANT: ACK messages from non-whitelisted domains will be rejected. 
+IMPORTANT: ACK messages from non-whitelisted domains will be rejected.
 SPF, DKIM, and DMARC validation is enforced for all inbound communications.
 
 --------------------------------------------------------------------------------
@@ -665,7 +665,7 @@ SPF, DKIM, and DMARC validation is enforced for all inbound communications.
     Fallback Authority:     SENTINEL_EXECUTION_RIGHT
     Fallback Method:        MANUAL_CREDIT
 
-If no ACK is received within the SLA threshold, GBCC reserves the right to 
+If no ACK is received within the SLA threshold, GBCC reserves the right to
 execute fallback procedures under Sentinel authority.
 
 --------------------------------------------------------------------------------
@@ -680,8 +680,8 @@ execute fallback procedures under Sentinel authority.
 7. ACKNOWLEDGMENT REQUIRED
 --------------------------------------------------------------------------------
 
-Please acknowledge receipt of this notice by responding to {GBCC_OPS_MAILBOX} 
-within 48 hours. Include your designated treasury operations contact details 
+Please acknowledge receipt of this notice by responding to {GBCC_OPS_MAILBOX}
+within 48 hours. Include your designated treasury operations contact details
 for future communications.
 
 --------------------------------------------------------------------------------
@@ -721,13 +721,13 @@ def generate_short_notice_html(bank: BankContact) -> str:
     <div class="content">
         <p><strong>To:</strong> {bank.bank_name} Treasury Operations</p>
         <p><strong>Reference:</strong> GBCC-SHORT-{datetime.now(timezone.utc).strftime("%Y%m%d")}-{bank.bank_code}</p>
-        
+
         <p>ACK Format Required:</p>
         <div class="ack-format">
             ACK|&lt;DEMAND_ID&gt;|&lt;TRANSACTION_REF&gt;|QUEUED_FOR_POSTING|&lt;POSTING_METHOD&gt;|&lt;BANK_TICKET_REF&gt;<br>
             ACK|&lt;DEMAND_ID&gt;|&lt;TRANSACTION_REF&gt;|REJECTED|&lt;REASON_CODE&gt;|&lt;BANK_TICKET_REF&gt;
         </div>
-        
+
         <p><strong>Authorized Domains:</strong> {domains_html}</p>
         <p><strong>SLA:</strong> 120 minutes | <strong>Reply to:</strong> {GBCC_OPS_MAILBOX}</p>
     </div>
@@ -1090,7 +1090,7 @@ class OutboxQueue:
 
 
 def check_dkim_spf_status():
-    """Log current DKIM/SPF alignment status for ops@korenet.cloud."""
+    """Log current DKIM/SPF alignment status for acbops@korenet.cloud."""
     print("\n" + "=" * 80)
     print("DKIM/SPF ALIGNMENT STATUS CHECK")
     print("=" * 80)

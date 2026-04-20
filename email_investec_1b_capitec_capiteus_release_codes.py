@@ -11,7 +11,7 @@ Production script to:
 
 INTEGRATIONS:
 - Microsoft Graph API: OAuth2 client_credentials via Azure Service Principal
-  Sends email from ops@korenet.cloud M365 mailbox
+  Sends email from acbops@korenet.cloud M365 mailbox
 - Azure Service Bus: Publishes to korenet-events, bank.signals, korenet.txn.trace topics
   LICK-signed messages for ULL distributed commit log
 - KoreNet API (https://api.korenet.cloud): Fallback email proxy + auth endpoints
@@ -30,18 +30,19 @@ Author: Devin AI
 Date: 2026-03-24
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
-import base64
-import requests
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -121,7 +122,7 @@ TRANSFER_REFERENCE = "INVESTEC-1B-ZAR-CAPITEC-CAPITEUS-SAMOS-T0"
 
 # Email Configuration
 EMAIL_RECIPIENT = "bryan@korenet.cloud"
-EMAIL_FROM = "ops@korenet.cloud"
+EMAIL_FROM = "acbops@korenet.cloud"
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -1112,7 +1113,7 @@ Session: {self.session_id}
     def send_email(self, email_content: Dict[str, str]) -> Dict[str, Any]:
         """Step 5: Send the release codes email to bryan@korenet.cloud.
 
-        Delivery: Microsoft Graph API (ops@korenet.cloud M365 mailbox)
+        Delivery: Microsoft Graph API (acbops@korenet.cloud M365 mailbox)
         """
         print("\n" + "=" * 100)
         print("STEP 5: EMAIL RELEASE CODES TO bryan@korenet.cloud")

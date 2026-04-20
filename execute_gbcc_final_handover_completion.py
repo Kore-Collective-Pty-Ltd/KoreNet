@@ -3,7 +3,7 @@
 GBCC Final Handover Completion Executor
 ========================================
 Controller: GBCC (Global Banking Command Centre)
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script formally completes the GBCC operational handover for Tiers C -> B -> A,
 locks responsibility, declares Sentinel posture, and issues an immutable handover
@@ -39,7 +39,7 @@ import requests
 # =============================================================================
 
 GBCC_CONTROLLER = "GBCC"
-GBCC_OPS_MAILBOX = "ops@korenet.cloud"
+GBCC_OPS_MAILBOX = "acbops@korenet.cloud"
 GBCC_AUTHORITY = "Global Banking Command Centre"
 
 AUDIT_DIRECTORY = Path("/home/ubuntu/repos/KoreNet/gbcc_audit")
