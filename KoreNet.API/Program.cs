@@ -1957,6 +1957,14 @@ builder.Services
     .LoadFromMemory(yarpRoutes, yarpClusters)
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
+// Fail fast at container-build time if AddCommonFabric's canonical IMessageBus
+// or IKoreEventHubPublisher registrations have been shadowed by a later
+// AddSingleton/AddScoped, or if a pre-AddCommonFabric IMessageBus
+// pre-registration silently no-op'd the EventHub mirroring decorator
+// (the exact class of bug KoreBridge hit in PR #4431 and KoreNet.API hit in
+// PR #4462). Runs once at startup — zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
 
 app.UseSwagger(c =>
