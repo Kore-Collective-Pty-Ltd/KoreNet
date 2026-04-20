@@ -12,7 +12,7 @@ KOREORCH_URL="${KOREORCH_URL:-https://kore-orch.korenet.cloud}"
 OP_JWT="${OP_JWT:-}"
 POST_ID="${1:-}"
 REASON="${2:-rollback}"
-OPERATOR="${3:-acbops@korenet.cloud}"
+OPERATOR="${3:-ops@korenet.cloud}"
 
 # Colors for output
 RED='\033[0;31m'

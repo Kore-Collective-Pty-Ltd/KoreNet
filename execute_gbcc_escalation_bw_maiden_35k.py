@@ -61,8 +61,8 @@ BENEFICIARY_BRANCH = "250655"
 AUDIT_DIRECTORY = Path("/home/ubuntu/repos/KoreNet/gbcc_audit")
 
 BROADCAST_TARGETS = [
-    "sentinel-acbops@korenet.cloud",
-    "gbcc-acbops@korenet.cloud",
+    "sentinel-ops@korenet.cloud",
+    "gbcc-ops@korenet.cloud",
     "treasury-oversight@korenet.cloud",
     "global-treasury@korenet.cloud",
 ]
