@@ -1,23 +1,29 @@
-using System.Collections.Concurrent;
-
 namespace Quest.Module.Services;
 
 /// <summary>
-/// Default in-memory implementation of <see cref="IQuestTrainingHarness"/>.
+/// Default implementation of <see cref="IQuestTrainingHarness"/>.
 ///
 /// Scenario catalogue covers the five campaign-lifecycle phases plus two
 /// cross-cutting doctrinal guards (rehearsal-before-live-fire,
 /// quorum-signed-arming) for a full 100% coverage target of 7 scenarios.
 ///
-/// The harness stores attestations in a process-local dictionary. Production
-/// deployments should replace the store with the KoreChain-backed decision log
-/// via <see cref="IQuestTrainingAttestationStore"/>.
+/// Attestation persistence is delegated to <see cref="IQuestTrainingAttestationStore"/>.
+/// Production deployments bind <see cref="KoreChainQuestTrainingAttestationStore"/>
+/// so every attestation is anchored on the KoreChain decision log — if
+/// anchoring fails, <see cref="RunScenarioAsync"/> propagates the exception
+/// and the harness records no coverage for that scenario (fail-closed).
+/// Unit tests and local development bind <see cref="InMemoryQuestTrainingAttestationStore"/>.
 /// </summary>
 public sealed class QuestTrainingHarness : IQuestTrainingHarness
 {
     private static readonly TimeSpan DefaultAttestationValidity = TimeSpan.FromDays(90);
 
-    private readonly ConcurrentDictionary<(string Candidate, string Scenario), TrainingAttestation> _attestations = new();
+    private readonly IQuestTrainingAttestationStore _store;
+
+    public QuestTrainingHarness(IQuestTrainingAttestationStore store)
+    {
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+    }
 
     public IReadOnlyList<TrainingScenario> Scenarios { get; } = new[]
     {
@@ -100,7 +106,7 @@ public sealed class QuestTrainingHarness : IQuestTrainingHarness
             }),
     };
 
-    public Task<TrainingAttestation> RunScenarioAsync(
+    public async Task<TrainingAttestation> RunScenarioAsync(
         string scenarioId,
         TrainingContext context,
         CancellationToken cancellationToken = default)
@@ -124,8 +130,7 @@ public sealed class QuestTrainingHarness : IQuestTrainingHarness
             ValidUntil: DateTime.UtcNow.Add(DefaultAttestationValidity),
             Signature: null);
 
-        _attestations[(context.CandidateOperatorId, scenario.ScenarioId)] = attestation;
-        return Task.FromResult(attestation);
+        return await _store.SaveAsync(attestation, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<TrainingRunReport> RunAllAsync(
@@ -179,7 +184,7 @@ public sealed class QuestTrainingHarness : IQuestTrainingHarness
             Incomplete: incomplete);
     }
 
-    public Task<CoverageReport> GetCoverageAsync(
+    public async Task<CoverageReport> GetCoverageAsync(
         string candidateOperatorId,
         CancellationToken cancellationToken = default)
     {
@@ -192,9 +197,11 @@ public sealed class QuestTrainingHarness : IQuestTrainingHarness
 
         foreach (var scenario in Scenarios)
         {
-            if (_attestations.TryGetValue((candidateOperatorId, scenario.ScenarioId), out var att)
-                && att.Result == TrainingResult.Passed
-                && att.ValidUntil > now)
+            var attestation = await _store
+                .GetAsync(candidateOperatorId, scenario.ScenarioId, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (attestation is { Result: TrainingResult.Passed } && attestation.ValidUntil > now)
             {
                 covered++;
             }
@@ -205,11 +212,11 @@ public sealed class QuestTrainingHarness : IQuestTrainingHarness
         }
 
         var percent = Scenarios.Count == 0 ? 0.0 : (100.0 * covered / Scenarios.Count);
-        return Task.FromResult(new CoverageReport(
+        return new CoverageReport(
             CandidateOperatorId: candidateOperatorId,
             TotalScenarios: Scenarios.Count,
             CoveredScenarios: covered,
             CoveragePercent: percent,
-            MissingScenarioIds: missing));
+            MissingScenarioIds: missing);
     }
 }

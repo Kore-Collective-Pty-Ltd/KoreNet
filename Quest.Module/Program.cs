@@ -30,6 +30,12 @@ builder.Services.AddSwaggerGen(c =>
 
 // Add module services
 builder.Services.AddScoped<IQuestService, QuestService>();
+
+// QUEST training harness and its chain-backed attestation store.
+// Production binds KoreChainQuestTrainingAttestationStore so every
+// attestation is anchored on the KoreChain decision log; unit tests and
+// local development may override with InMemoryQuestTrainingAttestationStore.
+builder.Services.AddSingleton<IQuestTrainingAttestationStore, KoreChainQuestTrainingAttestationStore>();
 builder.Services.AddSingleton<IQuestTrainingHarness, QuestTrainingHarness>();
 
 
