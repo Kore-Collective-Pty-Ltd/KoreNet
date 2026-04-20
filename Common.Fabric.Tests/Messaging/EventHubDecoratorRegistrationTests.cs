@@ -128,7 +128,10 @@ namespace Common.Fabric.Tests.Messaging
         {
             // AddCommonFabric now uses TryAddScoped<IMessageBus>, so a module
             // that pre-registers a custom bus (e.g. an in-memory test bus)
-            // keeps its registration and AddCommonFabric no-ops.
+            // keeps its registration and AddCommonFabric no-ops. This test
+            // asserts the raw TryAdd behaviour only — it does NOT call the
+            // validator because with eventHubEnabled=true a pre-registration
+            // would legitimately be flagged by failure-mode (3) below.
             var services = new ServiceCollection();
             services.AddSingleton<IMessageBus, FakeMessageBus>();
 
@@ -164,11 +167,22 @@ namespace Common.Fabric.Tests.Messaging
         }
 
         [Fact]
+        public void ValidateCommonFabricMessaging_WithoutAddCommonFabric_Throws()
+        {
+            // Failure mode (1): validator called without AddCommonFabric.
+            var services = new ServiceCollection();
+
+            var ex = Assert.Throws<InvalidOperationException>(() => services.ValidateCommonFabricMessaging());
+            Assert.Contains("Common.Fabric marker", ex.Message);
+            Assert.Contains("AddCommonFabric", ex.Message);
+        }
+
+        [Fact]
         public void ValidateCommonFabricMessaging_WithLateIMessageBusOverride_Throws()
         {
-            // Reproduces the KoreBridge #4431 class of bug: module registered
-            // IMessageBus as a singleton AFTER AddCommonFabric, silently
-            // shadowing the decorator. Validate() now catches that at startup.
+            // Failure mode (2): reproduces the KoreBridge #4431 class of bug —
+            // module registered IMessageBus as a singleton AFTER AddCommonFabric,
+            // silently shadowing the decorator. Validate() catches it at startup.
             var services = new ServiceCollection();
             services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
             services.AddSingleton<IMessageBus, FakeMessageBus>();
@@ -192,14 +206,33 @@ namespace Common.Fabric.Tests.Messaging
         }
 
         [Fact]
-        public void ValidateCommonFabricMessaging_WithPreRegistrationOverrideAndAddCommonFabric_DoesNotThrow()
+        public void ValidateCommonFabricMessaging_WithPreAddCommonFabricIMessageBusAndEventHubEnabled_Throws()
         {
-            // Supported escape hatch: pre-register before AddCommonFabric.
-            // TryAdd* no-ops, validate sees exactly one descriptor, passes.
+            // Failure mode (3): KoreNet.API/Program.cs:232 class of bug (the regression
+            // this PR introduced and then caught). Pre-AddCommonFabric registration of
+            // IMessageBus caused TryAddScoped to silently no-op, so the EventHub
+            // mirroring decorator was never installed even though KoreNet:EventHub:Enabled=true.
+            var services = new ServiceCollection();
+            services.AddScoped<IMessageBus, MessageBus>();
+
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+
+            var ex = Assert.Throws<InvalidOperationException>(() => services.ValidateCommonFabricMessaging());
+            Assert.Contains("decorator factory", ex.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("pre-AddCommonFabric", ex.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("MessageBus", ex.Message);
+        }
+
+        [Fact]
+        public void ValidateCommonFabricMessaging_WithPreRegistrationOverrideAndEventHubDisabled_DoesNotThrow()
+        {
+            // Supported escape hatch: pre-register a custom bus for tests and
+            // disable EventHub. TryAdd* no-ops, validate sees exactly one
+            // descriptor, no decorator is expected, passes.
             var services = new ServiceCollection();
             services.AddSingleton<IMessageBus, FakeMessageBus>();
             services.AddSingleton<IKoreEventHubPublisher, FakeKoreEventHubPublisher>();
-            services.AddCommonFabric(BuildConfig(eventHubEnabled: true));
+            services.AddCommonFabric(BuildConfig(eventHubEnabled: false));
 
             var ex = Record.Exception(() => services.ValidateCommonFabricMessaging());
             Assert.Null(ex);
