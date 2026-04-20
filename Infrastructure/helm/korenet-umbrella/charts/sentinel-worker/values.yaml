@@ -99,7 +99,7 @@ env:
         key: storage-connection-string
 
   - name: MicrosoftGraph__OpsMailbox
-    value: ops@korenet.cloud
+    value: acbops@korenet.cloud
   - name: MicrosoftGraph__TreasuryOpsMailbox
     value: acbliquidityops@korenet.cloud
   - name: MicrosoftGraph__BankOpsMailbox
@@ -367,7 +367,7 @@ visibilityWatchdog:
       fromEmail: sentinel@korenet.cloud
       fromName: KoreNet Sentinel
       opsDistroEmail:
-      - ops@korenet.cloud
+      - acbops@korenet.cloud
       bankLiaisonDistroEmail:
       - banking@korenet.cloud
       managementDistroEmail:

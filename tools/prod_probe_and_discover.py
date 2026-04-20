@@ -25,7 +25,7 @@ def gen_token(secret: str, exp_seconds: int = 24 * 3600) -> str:
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "sub": "ops@korenet.cloud",
+        "sub": "acbops@korenet.cloud",
         "role": "superadmin",
         "permissions": [
             "admin:access",

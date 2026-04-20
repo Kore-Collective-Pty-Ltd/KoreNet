@@ -871,7 +871,7 @@ def generate_pdf_receipt_pack(
     This document confirms completion of a retroactive treasury operations reconciliation
     covering previously released and credited transactions where downstream visibility or
     settlement indexing was incomplete.
-    
+
     Run ID: {summary.run_id}
     Execution Timestamp: {summary.execution_timestamp}
     Environment: {summary.environment.upper()}
@@ -979,15 +979,15 @@ def generate_pdf_receipt_pack(
     elements.append(Paragraph("6. SIGNATURE BLOCK", h2_style))
     sig_text = f"""
     This reconciliation was executed under the authority of:
-    
+
     Signatory: {config.signatory_name}
     Title: {config.signatory_title}
-    
+
     Attestation:
     {summary.signed_ops_attestation}
-    
+
     Digital Signature Hash: {hashlib.sha256((config.signatory_name + summary.master_execution_hash).encode()).hexdigest()[:32]}
-    
+
     This action constituted an ops-level reconciliation and visibility rebroadcast only.
     No new payments were initiated and no duplicate credits were created.
     Idempotent controls and full audit validation were applied.
@@ -1039,8 +1039,8 @@ Run ID: {summary.run_id}
 Execution Timestamp: {summary.execution_timestamp}
 Environment: {summary.environment.upper()}
 
-This document confirms completion of a retroactive treasury operations 
-reconciliation covering previously released and credited transactions where 
+This document confirms completion of a retroactive treasury operations
+reconciliation covering previously released and credited transactions where
 downstream visibility or settlement indexing was incomplete.
 
 ================================================================================
@@ -1136,7 +1136,7 @@ def generate_bank_notice_email(
 
     # Create EML format
     msg = MIMEMultipart()
-    msg["From"] = "treasury.ops@korenet.cloud"
+    msg["From"] = "treasury.acbops@korenet.cloud"
     msg["To"] = "treasury.operations@bank.com"
     msg["Subject"] = subject
     msg["Date"] = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
@@ -1160,7 +1160,7 @@ def generate_bank_notice_email(
     txt_path = os.path.join(output_dir, "email", "bank_notice.txt")
     with open(txt_path, "w") as f:
         f.write(f"Subject: {subject}\n")
-        f.write(f"From: treasury.ops@korenet.cloud\n")
+        f.write(f"From: treasury.acbops@korenet.cloud\n")
         f.write(f"To: treasury.operations@bank.com\n")
         f.write(f"Date: {datetime.now(timezone.utc).isoformat()}\n")
         f.write(f"X-Retro-Ops-Run-ID: {summary.run_id}\n")

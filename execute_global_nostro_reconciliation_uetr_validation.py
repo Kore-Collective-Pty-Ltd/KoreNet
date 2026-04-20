@@ -3,7 +3,7 @@
 Global Nostro Reconciliation with UETR Integrity Validation
 ------------------------------------------------------------
 Controller: KoreNet Treasury Operations
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script performs global nostro reconciliation across all KoreNet correspondent
 banks and validates UETR (Unique End-to-End Transaction Reference) integrity
@@ -53,7 +53,7 @@ import requests
 
 # Configuration
 TREASURY_CONTROLLER = "KoreNet Treasury Operations"
-OPS_MAILBOX = "ops@korenet.cloud"
+OPS_MAILBOX = "acbops@korenet.cloud"
 
 # Audit directory
 AUDIT_DIRECTORY = Path("/home/ubuntu/repos/KoreNet/global_nostro_audit")

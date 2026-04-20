@@ -190,9 +190,9 @@ namespace KoreNet.API.Controllers
                     },
                     contacts = new
                     {
-                        treasuryOps = "treasury-ops@korenet.cloud",
-                        gbccOps = "gbcc-ops@korenet.cloud",
-                        sentinelOps = "sentinel-ops@korenet.cloud",
+                        treasuryOps = "treasury-acbops@korenet.cloud",
+                        gbccOps = "gbcc-acbops@korenet.cloud",
+                        sentinelOps = "sentinel-acbops@korenet.cloud",
                         globalTreasury = "global-treasury@korenet.cloud"
                     },
                     signatories = new[]
@@ -313,8 +313,8 @@ namespace KoreNet.API.Controllers
                         requiresHumanAck = true,
                         notificationTargets = new[]
                         {
-                            "sentinel-ops@korenet.cloud",
-                            "gbcc-ops@korenet.cloud",
+                            "sentinel-acbops@korenet.cloud",
+                            "gbcc-acbops@korenet.cloud",
                             "treasury-oversight@korenet.cloud"
                         }
                     },
@@ -487,7 +487,7 @@ namespace KoreNet.API.Controllers
                 return null;
             }
         }
-    
+
 
         /// <summary>
         /// Lick Authenticate.
