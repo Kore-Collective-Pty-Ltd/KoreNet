@@ -1,0 +1,30 @@
+{
+  "event_type": "sentinel.mt199_trace_request.phase2",
+  "emitted_at": "2026-04-20T12:39:14.005895+00:00",
+  "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+  "trn": "WIRE-20260418-FE41",
+  "kore_id": "KORE-TXN-2A58868E-9580",
+  "lifecycle_state": "AWAITING_BANK_CONFIRMATION",
+  "cc": {
+    "internal": [
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud",
+      "ops@korenet.cloud",
+      "bryan@korenet.cloud"
+    ],
+    "mandatory_external": [
+      "swift.trace@pnc.com",
+      "wire.investigations@pnc.com",
+      "wire.investigations@bankofamerica.com",
+      "treasury.operations@bankofamerica.com"
+    ],
+    "cc_enforcement": "HARD_FAIL_ON_MISSING_MANDATORY"
+  },
+  "destination_bic": "PNCCUS33XXX",
+  "swift_reference": "TRACE-WIRE-20260418-FE41",
+  "message_user_reference": "MUR260420123913",
+  "state_validation_locked_state": "SETTLED_BUT_NOT_VISIBLE",
+  "full_payload_ref": "mt199_trace_WIRE-20260418-FE41.json"
+}
