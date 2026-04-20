@@ -214,9 +214,16 @@ def generate_bank_one_pager(bank_code: str = "GENERAL") -> dict:
             ],
         },
         "contacts": {
-            "treasury_ops": "treasury-ops@korenet.cloud",
-            "gbcc_ops": "gbcc-ops@korenet.cloud",
-            "sentinel_ops": "sentinel-ops@korenet.cloud",
+            # Bank-facing one-pager contacts must match real sender mailboxes
+            # (MicrosoftGraphEmailService / SmtpOAuth2EmailService /
+            # appsettings.json:1584 TreasuryOpsMailbox). Compound addresses
+            # like treasury-ops@ / gbcc-ops@ / sentinel-ops@ remain as internal
+            # broadcast / notification targets (see BroadcastTargets and
+            # KRPTEscalationConfig.DefaultNotificationTargets) but are NOT
+            # displayed on the one-pager -- see PR #4465.
+            "treasury_ops": "acbliquidityops@korenet.cloud",
+            "gbcc_ops": "acbops@korenet.cloud",
+            "sentinel_ops": "acbops@korenet.cloud",
             "global_treasury": "global-treasury@korenet.cloud",
             "support_hotline": "+1-800-KORENET",
         },
