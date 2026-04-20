@@ -58,7 +58,12 @@ import requests
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = str(int(TIMESTAMP.timestamp()))
 
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/mt199_trace_bozeman_pnc_{SESSION_ID}")
+OUTPUT_DIR = Path(
+    os.getenv(
+        "MT199_OUTPUT_DIR",
+        str(Path(__file__).resolve().parent / f"mt199_trace_bozeman_pnc_{SESSION_ID}"),
+    )
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 logging.basicConfig(
@@ -73,12 +78,22 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 JWT_BEARER = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-LICK_HMAC_SECRET = (
+if not JWT_BEARER:
+    raise RuntimeError(
+        "JWT bearer token not set. Export JWT_BEARER or KORENET_PROD_TOKEN "
+        "before running this script."
+    )
+_lick_secret = (
     os.getenv("LICK_HMAC_SECRET")
     or os.getenv("KORE_LICK_HMAC_KEY")
     or os.getenv("JWT_SECRET")
-    or "korenet-production-hmac-key"
 )
+if not _lick_secret:
+    raise RuntimeError(
+        "LICK HMAC secret not set. Export one of LICK_HMAC_SECRET, "
+        "KORE_LICK_HMAC_KEY, or JWT_SECRET before running this script."
+    )
+LICK_HMAC_SECRET: str = _lick_secret
 TIMEOUT = 60
 
 # --- Original payment facts (from execution_summary_1776500373.json) ---------
@@ -113,7 +128,7 @@ CREDITOR = {
 }
 
 MT199_DESTINATION = (
-    CREDITOR["bic"] + "XXX" if len(CREDITOR["bic"]) == 8 else CREDITOR["bic"]
+    (CREDITOR["bic"] + "XXX") if len(CREDITOR["bic"]) == 8 else CREDITOR["bic"]
 )
 
 LICK_VARIANTS = [
@@ -258,7 +273,8 @@ def build_mt199_trace(validation: Dict[str, Any]) -> Dict[str, Any]:
     logger.info("PHASE 2 - build MT199 SWIFT TRACE REQUEST")
     now = datetime.now(timezone.utc)
     date_ymd = now.strftime("%y%m%d")
-    amount_str = f"{int(round(AMOUNT_USD)):,}".replace(",", "") + ",00"
+    whole, frac = f"{AMOUNT_USD:.2f}".split(".")
+    amount_str = f"{whole},{frac}"
     transaction_ref = f"TRACE-{TRN}"
     mur = f"MUR{now.strftime('%y%m%d%H%M%S')}"
 
