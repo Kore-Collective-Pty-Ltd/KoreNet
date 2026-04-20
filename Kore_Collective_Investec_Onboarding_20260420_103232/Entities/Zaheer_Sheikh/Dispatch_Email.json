@@ -1,0 +1,25 @@
+{
+  "from": "bryan@korecollective.co.za",
+  "to": [
+    "onboarding@investec.co.uk",
+    "charles.pemberton@investec.co.uk",
+    "elizabeth.whitfield@investec.co.uk"
+  ],
+  "cc": [
+    "ops@korenet.cloud",
+    "compliance@korenet.cloud"
+  ],
+  "subject": "[KoreNet Onboarding] Zaheer Sheikh \u2014 Normal Investec Onboarding \u2014 KORE-ENT-11B7D41A-7E1A",
+  "body": "Dear Charles Pemberton,\n\nPlease find attached the normal Investec onboarding request for Zaheer Sheikh (INDIVIDUAL), KoreID KORE-ENT-11B7D41A-7E1A, paired to KoreNet Vault KORE-VLT-051C1E54-A13F.\n\nAccount: 8546482380 at Investec Bank plc (IVESGB2XXXX).\nRequested facilities: KoreOne Card (Black Infinity), Credit Line GBP 500,000,000.00, Available Balance GBP 50,000,000.00.\n\nAuthentication stack ARMED: all 27 LICK variants, all 17 UV variants, Omnivision, mTLS SuperAdmin Universal, Sovereign-Quantum-Quantum-Handshake, JWT SuperAdmin, Sovereign Authority seal.\n\nKYC reference: Compliance/KYC_AML_Documents/ProofOfIdentity/zaheer_sheikh_passport.pending\nQuantum Handshake ID: SQQH-2EFFD3ED3B47FCCB\nSovereign Authority Seal: SOV-AUTH-720C653CF3AD\n\nKind regards,\nBryan Wayne Maiden\nGovernor, Kore Society Sovereign DAO Cooperative\nKore Collective Pty Ltd (2020/118214/07)\n",
+  "attachments": [
+    "Welcome_Pack.txt",
+    "KoreOne_Card.json",
+    "Credit_Line.json",
+    "Available_Balance.json",
+    "Authentication_Stack.json",
+    "KYC_Linkage.json",
+    "MT199.txt"
+  ],
+  "timestamp": "2026-04-20T10:32:32.788804+00:00",
+  "dispatch_status": "QUEUED"
+}

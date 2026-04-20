@@ -1,0 +1,27 @@
+{
+  "card_id": "KORE-CARD-9EED620E0BC2",
+  "cardholder": "David A Ford",
+  "entity_kore_id": "KORE-ENT-3E2E18F6-6D60",
+  "network": "Mastercard",
+  "product": "KoreOne Black Infinity",
+  "bin": "555555",
+  "card_number": "5555555986762059",
+  "cvv": "390",
+  "expiry": "04/2031",
+  "pin": "527426",
+  "currency": "ZAR",
+  "limit": "50000000.00",
+  "status": "ISSUED",
+  "issued_at": "2026-04-20T10:32:32.788804+00:00",
+  "issuer": "KoreOne Universal Banking Card Services",
+  "issuer_ica": "000777",
+  "features": [
+    "Worldwide acceptance",
+    "Contactless & chip-and-PIN",
+    "3D Secure 2.0",
+    "EMV certified",
+    "24/7 concierge",
+    "Airport lounge access",
+    "Priority customer support"
+  ]
+}

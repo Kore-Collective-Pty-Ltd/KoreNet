@@ -1,0 +1,25 @@
+{
+  "from": "bryan@korecollective.co.za",
+  "to": [
+    "onboarding@investec.co.za",
+    "david.sobel@investec.co.za",
+    "michelle.fourie@investec.co.za"
+  ],
+  "cc": [
+    "ops@korenet.cloud",
+    "compliance@korenet.cloud"
+  ],
+  "subject": "[KoreNet Onboarding] NOMFC \u2014 Normal Investec Onboarding \u2014 KORE-ENT-8E063C39-3D27",
+  "body": "Dear David Sobel,\n\nPlease find attached the normal Investec onboarding request for NOMFC (FOUNDATION), KoreID KORE-ENT-8E063C39-3D27, paired to KoreNet Vault KORE-VLT-FEA9B9E6-711C.\n\nAccount: 8913235088 at Investec Bank Limited (IVESZAJJXXX).\nRequested facilities: KoreOne Card (Black Infinity), Credit Line ZAR 2,000,000,000.00, Available Balance ZAR 1,000,000,000.00.\n\nAuthentication stack ARMED: all 27 LICK variants, all 17 UV variants, Omnivision, mTLS SuperAdmin Universal, Sovereign-Quantum-Quantum-Handshake, JWT SuperAdmin, Sovereign Authority seal.\n\nKYC reference: Compliance/KYC_AML_Documents/CorporateDocuments/kore_collective_disclosure_cipc.jpg\nQuantum Handshake ID: SQQH-D2258C8A8C7ACF3B\nSovereign Authority Seal: SOV-AUTH-449AEE522E8B\n\nKind regards,\nBryan Wayne Maiden\nGovernor, Kore Society Sovereign DAO Cooperative\nKore Collective Pty Ltd (2020/118214/07)\n",
+  "attachments": [
+    "Welcome_Pack.txt",
+    "KoreOne_Card.json",
+    "Credit_Line.json",
+    "Available_Balance.json",
+    "Authentication_Stack.json",
+    "KYC_Linkage.json",
+    "MT199.txt"
+  ],
+  "timestamp": "2026-04-20T10:32:32.788804+00:00",
+  "dispatch_status": "QUEUED"
+}
