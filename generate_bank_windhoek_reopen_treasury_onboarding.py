@@ -49,15 +49,28 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent
 TIMESTAMP = datetime.now(timezone.utc)
 TS_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
+TIMESTAMP_ISO = TIMESTAMP.isoformat()
 
 OUTPUT_DIR = REPO_ROOT / f"Kore_Collective_Bank_Windhoek_Reopen_Onboarding_{TS_STR}"
 
 KYC_PATH = REPO_ROOT / "docs/kyc/KoreCollective/kore_collective_kyc_comprehensive.json"
+# Latest Comprehensive KYC DOCX (per @Bryankore: use latest KYC).
+# Existing timestamped comprehensive KYCs in docs/kyc/KoreCollective/:
+#   Kore_Collective_Comprehensive_KYC_20251120_180754.docx
+#   Kore_Collective_Comprehensive_KYC_20251120_184249.docx
+#   Kore_Collective_Comprehensive_KYC_20251120_185441.docx  <- latest
+KYC_LATEST_DOCX_PATH = (
+    REPO_ROOT
+    / "docs/kyc/KoreCollective/Kore_Collective_Comprehensive_KYC_20251120_185441.docx"
+)
+KYC_COMPREHENSIVE_PDF_PATH = (
+    REPO_ROOT / "docs/kyc/KoreCollective/kore_collective_comprehensive_kyc_pack.pdf"
+)
 CIS_PATH = REPO_ROOT / "KORE_COLLECTIVE_CIS_BANK_WINDHOEK_TREASURY.json"
 
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
@@ -305,18 +318,33 @@ def sha256_hex(data: str) -> str:
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
-def lick_sign(variant: str, payload: Dict[str, Any]) -> str:
-    """HMAC-SHA256 over the canonical payload, keyed by LICK_HMAC_SECRET."""
+def lick_sign(variant: str, payload: Dict[str, Any]) -> Tuple[str, str]:
+    """HMAC-SHA256 over the canonical payload, keyed by LICK_HMAC_SECRET.
+
+    Returns (signature_hex, timestamp_iso). The timestamp used in the HMAC
+    input MUST be persisted alongside the signature so that a verifier can
+    recompute the HMAC. Uses the module-level ``TIMESTAMP`` constant so every
+    LICK variant within a single run shares one consistent temporal anchor
+    (matches the Investec generator's ``int(TIMESTAMP.timestamp())`` pattern).
+    """
     key = LICK_HMAC_SECRET.encode("utf-8")
-    timestamp = nowstr()
+    timestamp = TIMESTAMP_ISO
     payload_str = json.dumps(payload, sort_keys=True, default=str)
     combined = f"{variant}|{payload_str}|{timestamp}|KORE_BANK_WINDHOEK_REOPEN"
-    return hmac.new(key, combined.encode("utf-8"), hashlib.sha256).hexdigest()
+    sig = hmac.new(key, combined.encode("utf-8"), hashlib.sha256).hexdigest()
+    return (sig, timestamp)
 
 
 def generate_account_number(purpose: str, currency: str, idx: int) -> str:
-    """Deterministic (within a single run) account number format used by the
-    existing Bank Windhoek CIS: TREASURY-8008082568 -style."""
+    """Generate a unique, cryptographically-random 10-digit account-number body,
+    prefixed with a purpose tag (e.g. ``TREASURY-8008082568``-style).
+
+    NOT deterministic / NOT idempotent: each invocation produces fresh
+    account numbers via ``secrets.choice``. Re-running the generator will
+    produce different account numbers. Account numbers are consistent
+    within a single run because they are computed once at account
+    construction time.
+    """
     # 10-digit numeric body, prefixed with a purpose tag for human readability
     digits = "".join(secrets.choice(string.digits) for _ in range(10))
     tag = {
@@ -338,16 +366,17 @@ def generate_iban_na(account_number: str) -> str:
 
 def build_auth_stack(context: Dict[str, Any]) -> Dict[str, Any]:
     """Full per-artifact authentication stack."""
+    lick_signatures: Dict[str, Dict[str, str]] = {}
+    for variant in LICK_VARIANTS:
+        sig, ts = lick_sign(variant, {"context": context, "variant": variant})
+        lick_signatures[variant] = {"signature": sig, "timestamp": ts}
     stack = {
-        "lick_signatures": {
-            variant: lick_sign(variant, {"context": context, "variant": variant})
-            for variant in LICK_VARIANTS
-        },
+        "lick_signatures": lick_signatures,
         "uv_variants": {
             variant: {
                 "enabled": True,
                 "scope": "FULL",
-                "anchor_ts": nowstr(),
+                "anchor_ts": TIMESTAMP_ISO,
             }
             for variant in UV_VARIANTS
         },
@@ -413,6 +442,17 @@ def load_kore_kyc() -> Dict[str, Any]:
         return json.load(f)
 
 
+def _sha256_file(path: Path) -> Optional[str]:
+    """Return hex SHA-256 of a file on disk, or None if it does not exist."""
+    if not path.exists():
+        return None
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def load_bank_windhoek_cis() -> Dict[str, Any]:
     if not CIS_PATH.exists():
         raise RuntimeError(f"Bank Windhoek CIS not found at {CIS_PATH}")
@@ -437,10 +477,27 @@ def build_kyc_pack(kyc: Dict[str, Any], cis: Dict[str, Any]) -> Dict[str, Any]:
         },
         "kyc_source_documents": [
             {
-                "document_type": "Comprehensive KYC (CIPC + Directors + UBO + PoA)",
-                "path": "docs/kyc/KoreCollective/kore_collective_kyc_comprehensive.json",
+                "document_type": "Comprehensive KYC (DOCX, latest, Nov 2025)",
+                "path": str(KYC_LATEST_DOCX_PATH.relative_to(REPO_ROOT)),
+                "version": "2025-11-20_18:54:41 (comprehensive, latest)",
+                "sha256": _sha256_file(KYC_LATEST_DOCX_PATH),
+                "notes": (
+                    "Primary comprehensive KYC submission for Bank Windhoek "
+                    "onboarding and treasury reopening. Supersedes earlier "
+                    "comprehensive drafts (20251120_180754, 20251120_184249)."
+                ),
+            },
+            {
+                "document_type": "Comprehensive KYC (PDF, consolidated)",
+                "path": str(KYC_COMPREHENSIVE_PDF_PATH.relative_to(REPO_ROOT)),
+                "sha256": _sha256_file(KYC_COMPREHENSIVE_PDF_PATH),
+                "notes": "Consolidated PDF view of the comprehensive KYC pack.",
+            },
+            {
+                "document_type": "Structured KYC (JSON) -- machine-readable index",
+                "path": str(KYC_PATH.relative_to(REPO_ROOT)),
                 "version": kyc.get("version", "1.0.0"),
-                "sha256_ref_file": str(KYC_PATH.relative_to(REPO_ROOT)),
+                "sha256": _sha256_file(KYC_PATH),
             },
             {
                 "document_type": "Corporate Information Sheet (CIS) - Bank Windhoek Treasury",
@@ -448,7 +505,7 @@ def build_kyc_pack(kyc: Dict[str, Any], cis: Dict[str, Any]) -> Dict[str, Any]:
                 "version": cis["CORPORATE_INFORMATION_SHEET"]["document_metadata"][
                     "version"
                 ],
-                "sha256_ref_file": str(CIS_PATH.relative_to(REPO_ROOT)),
+                "sha256": _sha256_file(CIS_PATH),
             },
             {
                 "document_type": "Board Resolution - Authorization for Trade and Banking Operations",
@@ -697,6 +754,19 @@ def build_eventbus_envelope(event_type: str, data: Dict[str, Any]) -> Dict[str, 
 # =============================================================================
 
 
+def _board_resolution_doc(kyc_pack: Dict[str, Any]) -> Dict[str, Any]:
+    """Look up the Board Resolution entry in kyc_pack.kyc_source_documents by
+    document_type rather than by list index -- the list order changes as we
+    add/remove source documents (e.g. latest DOCX / PDF / JSON entries).
+    Fails closed with a clear error if the entry is missing."""
+    for doc in kyc_pack.get("kyc_source_documents", []):
+        if str(doc.get("document_type", "")).startswith("Board Resolution"):
+            return doc
+    raise RuntimeError(
+        "Board Resolution entry not found in kyc_pack.kyc_source_documents"
+    )
+
+
 def build_cover_letter_markdown(
     accounts: List[Dict[str, Any]], kyc_pack: Dict[str, Any]
 ) -> str:
@@ -732,8 +802,8 @@ formally requests:
 
 1. **Reopening of the Kore Collective Treasury Account** at Bank Windhoek
    (previously referenced as `TREASURY-8008082568`), restored to `ACTIVE` status
-   under the existing board resolution `{kyc_pack['kyc_source_documents'][2]['resolution_number']}`
-   (notarization ref `{kyc_pack['kyc_source_documents'][2]['notarization_reference']}`).
+   under the existing board resolution `{_board_resolution_doc(kyc_pack)['resolution_number']}`
+   (notarization ref `{_board_resolution_doc(kyc_pack)['notarization_reference']}`).
 
 2. **Opening of five (5) associated sub-accounts** under the same corporate
    umbrella: Operating, Reserve, Treasury Secondary, Escrow, Trust -- per the
@@ -815,7 +885,7 @@ Authorized signatory for queries: {KORE_CONTACTS['primary_signatory']['name']},
 ---
 
 *This request is dispatched by Kore Collective Treasury Operations under
-Board Resolution {kyc_pack['kyc_source_documents'][2]['resolution_number']} (notarized).
+Board Resolution {_board_resolution_doc(kyc_pack)['resolution_number']} (notarized).
 All enclosed artifacts are LICK-signed; signature verification against
 `KORE-LICK-HMAC-KEY` (Azure Key Vault `koreconfigsa`) is required before
 acceptance.*
@@ -838,6 +908,14 @@ def write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as f:
         f.write(text if text.endswith("\n") else text + "\n")
+
+
+def copy_binary(src: Path, dst: Path) -> None:
+    """Copy a binary file (DOCX/PDF) verbatim into the output package."""
+    if not src.exists():
+        raise FileNotFoundError(f"KYC source file not found: {src}")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(src.read_bytes())
 
 
 def main() -> int:
@@ -965,9 +1043,17 @@ def main() -> int:
     all_files: Dict[str, str] = {}
 
     def record(rel: str) -> str:
+        # Fail-closed: if a write_json / write_text / copy_binary call silently
+        # failed before record() is reached (permissions, disk full, race),
+        # let the missing file raise FileNotFoundError here rather than ship
+        # an incomplete SHA-256 manifest to Bank Windhoek ops. Reads bytes so
+        # DOCX / PDF binary artifacts hash correctly.
         abs_path = OUTPUT_DIR / rel
-        if abs_path.exists():
-            all_files[rel] = sha256_hex(abs_path.read_text())
+        h = hashlib.sha256()
+        with abs_path.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        all_files[rel] = h.hexdigest()
         return rel
 
     # -- Write section 01: cover + ops instructions
@@ -978,9 +1064,34 @@ def main() -> int:
     record("01_Ops_Instructions_Copy.txt")
     record("01_Ops_Instructions_Copy.json")
 
-    # -- Write section 02: KYC pack
+    # -- Write section 02: KYC pack + latest KYC source documents (DOCX + PDF)
     write_json(OUTPUT_DIR / "02_KYC_Pack/kyc_pack.json", kyc_pack)
     record("02_KYC_Pack/kyc_pack.json")
+    copy_binary(
+        KYC_LATEST_DOCX_PATH,
+        OUTPUT_DIR / "02_KYC_Pack/Kore_Collective_Comprehensive_KYC_LATEST.docx",
+    )
+    record("02_KYC_Pack/Kore_Collective_Comprehensive_KYC_LATEST.docx")
+    if KYC_COMPREHENSIVE_PDF_PATH.exists():
+        copy_binary(
+            KYC_COMPREHENSIVE_PDF_PATH,
+            OUTPUT_DIR / "02_KYC_Pack/kore_collective_comprehensive_kyc_pack.pdf",
+        )
+        record("02_KYC_Pack/kore_collective_comprehensive_kyc_pack.pdf")
+    if KYC_PATH.exists():
+        # Copy the structured JSON index alongside the DOCX/PDF so Bank Windhoek
+        # compliance can cross-reference machine-readable KYC fields.
+        copy_binary(
+            KYC_PATH,
+            OUTPUT_DIR / "02_KYC_Pack/kore_collective_kyc_comprehensive.json",
+        )
+        record("02_KYC_Pack/kore_collective_kyc_comprehensive.json")
+    if CIS_PATH.exists():
+        copy_binary(
+            CIS_PATH,
+            OUTPUT_DIR / "02_KYC_Pack/KORE_COLLECTIVE_CIS_BANK_WINDHOEK_TREASURY.json",
+        )
+        record("02_KYC_Pack/KORE_COLLECTIVE_CIS_BANK_WINDHOEK_TREASURY.json")
 
     # -- Write section 03: accounts
     for a in accounts:
