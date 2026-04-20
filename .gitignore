@@ -181,6 +181,7 @@ docs/whitepapers/build/_staging/
 docs/whitepapers/build/_courses_staging/
 docs/whitepapers/build/courses/_worker_prompts/
 docs/whitepapers/build/_atlas_staging/
+docs/whitepapers/build/_prospectus_staging/
 docs/whitepapers/build/__pycache__/
 docs/whitepapers/build/content/__pycache__/
 !docs/whitepapers/atlas/
