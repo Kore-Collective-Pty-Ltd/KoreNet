@@ -29,6 +29,8 @@
 # Script execution results (contain sensitive data)
 # Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection)
 # Standard Bank officer assignment script output
+# MT199 SWIFT trace output (contain PII and sensitive transaction data)
+mt199_trace_bozeman_pnc_*/
 # Wells Fargo Kore ops1 onboarding and ACH execution output (contain secrets/sensitive data)
 **/*.tgz
 **/Chart.lock
