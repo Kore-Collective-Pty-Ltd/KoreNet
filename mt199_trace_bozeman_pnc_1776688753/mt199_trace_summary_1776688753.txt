@@ -1,0 +1,20 @@
+MT199 SWIFT TRACE REQUEST - SUMMARY
+==========================================================================
+Case ID:          TRACE-WIRE-20260418-FE41-1776688753
+UETR:             7581c215-264f-4abf-b0be-3766fa0a02c1
+TRN:              WIRE-20260418-FE41
+KoreID:           KORE-TXN-2A58868E-9580
+Destination BIC:  PNCCUS33XXX
+Beneficiary:      MILLICENT BOZEMAN @ PNC Bank, National Association
+Beneficiary acct: 3061366608 (ABA 083000108)
+Amount:           USD 50,000.00
+Locked state:     SETTLED_BUT_NOT_VISIBLE
+Lifecycle state:  AWAITING_BANK_CONFIRMATION
+Dispatch status:  SENT (HTTP 202)
+CC internal:      6 - treasury@korenet.cloud, compliance@korenet.cloud, sentinel@korenet.cloud, audit@korenet.cloud, ops@korenet.cloud, bryan@korenet.cloud
+CC external:      4 - swift.trace@pnc.com, wire.investigations@pnc.com, wire.investigations@bankofamerica.com, treasury.operations@bankofamerica.com
+LICK variants:    12
+UV modes:         7
+Payload hash:     934450b6037bdb3bffea35c58251fe837335f37784fddcae6f0e49522a4119f5
+Audit entry hash: 996549d02203163ee52151ef2abdc3ea29a0dda70a01929ecdf4033b262ca6aa
+==========================================================================
