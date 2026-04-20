@@ -407,7 +407,7 @@ RESPONSE INSTRUCTIONS
 --------------------------------------------------------------------------------
 
 Please respond to this escalation by:
-1. Email: gbcc-acbops@korenet.cloud
+1. Email: gbcc-ops@korenet.cloud
 2. SWIFT MT199 to: KORENETVXXX (Reference: {TIER2_ESCALATION_ID})
 
 Include the block classification and all required information in your response.
@@ -416,9 +416,9 @@ Include the block classification and all required information in your response.
 CONTACT
 --------------------------------------------------------------------------------
 
-GBCC Operations: gbcc-acbops@korenet.cloud
-Treasury Operations: treasury-acbops@korenet.cloud
-Sentinel Monitoring: sentinel-acbops@korenet.cloud
+GBCC Operations: gbcc-ops@korenet.cloud
+Treasury Operations: treasury-ops@korenet.cloud
+Sentinel Monitoring: sentinel-ops@korenet.cloud
 
 --------------------------------------------------------------------------------
 This is an automated Tier 2 Operations Escalation from the KoreNet GBCC System.
@@ -437,7 +437,7 @@ Reference Hash: {hashlib.sha256(TIER2_ESCALATION_ID.encode()).hexdigest()[:16]}
             "ops@investec.co.za",
             "compliance@investec.co.za",
         ],
-        "cc": ["gbcc-acbops@korenet.cloud", "treasury-acbops@korenet.cloud"],
+        "cc": ["gbcc-ops@korenet.cloud", "treasury-ops@korenet.cloud"],
         "priority": "HIGH",
     }
 

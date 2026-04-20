@@ -394,7 +394,7 @@ namespace PaymentFinality.Module.Services
                         Severity = "WARNING",
                         Title = "Nostro Balance Retrieval Failed",
                         Message = $"Failed to retrieve nostro balance for account {payment.NostroAccountRef}: {result.ErrorMessage}",
-                        Recipients = new List<string> { "treasury-acbops@korenet.cloud" }
+                        Recipients = new List<string> { "treasury-ops@korenet.cloud" }
                     }, cancellationToken);
 
                     return null;
@@ -448,7 +448,7 @@ namespace PaymentFinality.Module.Services
                         Severity = "WARNING",
                         Title = "GL Balance Retrieval Failed",
                         Message = $"Failed to retrieve GL balance for account {payment.PostingGLAccount}: {result.ErrorMessage}",
-                        Recipients = new List<string> { "treasury-acbops@korenet.cloud" }
+                        Recipients = new List<string> { "treasury-ops@korenet.cloud" }
                     }, cancellationToken);
 
                     return null;
@@ -502,7 +502,7 @@ namespace PaymentFinality.Module.Services
                         Severity = "WARNING",
                         Title = "Sub-ledger Balance Retrieval Failed",
                         Message = $"Failed to retrieve sub-ledger balance for account {payment.SubledgerTarget}: {result.ErrorMessage}",
-                        Recipients = new List<string> { "treasury-acbops@korenet.cloud" }
+                        Recipients = new List<string> { "treasury-ops@korenet.cloud" }
                     }, cancellationToken);
 
                     return null;

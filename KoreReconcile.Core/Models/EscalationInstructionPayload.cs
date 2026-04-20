@@ -289,7 +289,7 @@ namespace KoreReconcile.Core.Models
             return new ContactInstructions
             {
                 PrimaryContact = "KoreNet Treasury Operations",
-                PrimaryEmail = "treasury.acbops@korenet.cloud",
+                PrimaryEmail = "treasury.ops@korenet.cloud",
                 PrimaryPhone = "+1-800-KORENET",
                 EscalationContact = "KoreNet Escalation Desk",
                 EscalationEmail = "escalation@korenet.cloud",
