@@ -1,5 +1,5 @@
 To: david.sobel@investec.co.za, michelle.fourie@investec.co.za, jonathan.gillespie@investec.co.za
-Cc: bryan@korenet.cloud, ops@korenet.cloud
+Cc: bryan@korenet.cloud, acbops@korenet.cloud
 From: bryan@korenet.cloud
 Subject: [URGENT — OPS] HSBC HK → Investec EUR Nostro Bounce Return — EUR 29,668,390,660.55 / 4 UETRs
 
@@ -55,5 +55,5 @@ Evidence-anchored, LICK-signed, UV-tracked, GFO-777 attested.
 Regards,
 Bryan Maiden
 Principal — Kore Collective Pty Ltd
-bryan@korenet.cloud | ops@korenet.cloud
+bryan@korenet.cloud | acbops@korenet.cloud
 https://api.korenet.cloud

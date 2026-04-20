@@ -5,62 +5,80 @@ Sovereign Treasury and Corporate Account at Citibank Singapore
 With all KoreNet features, integrations, and linkages to Citibank NY, JP Morgan Treasury, and Vale Liquidity Bridge
 """
 
-import json
-import uuid
 import hashlib
 import hmac
+import json
 import os
+import uuid
 from datetime import datetime, timedelta
+
 import fitz
 
 # Citibank Corporate colors
 CITI_BLUE = (0.0, 0.24, 0.49)
 CITI_RED = (0.89, 0.0, 0.13)
 
-timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-output_dir = f"/home/ubuntu/repos/KoreNet/nature_environmental_citibank_singapore_{timestamp}"
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+output_dir = (
+    f"/home/ubuntu/repos/KoreNet/nature_environmental_citibank_singapore_{timestamp}"
+)
 os.makedirs(output_dir, exist_ok=True)
+
 
 # Generate unique account numbers
 def generate_account_number():
     """Generate Citibank Singapore account number format"""
     return f"0{uuid.uuid4().hex[:9].upper()}"
 
+
 def generate_kore_id():
-    date_part = datetime.now().strftime('%d%m%y01')
-    uuid_part = str(uuid.uuid4()).upper().replace('-', '')[:20]
+    date_part = datetime.now().strftime("%d%m%y01")
+    uuid_part = str(uuid.uuid4()).upper().replace("-", "")[:20]
     return f"{date_part}/{uuid_part[:8]}-{uuid_part[8:12]}-{uuid_part[12:16]}-{uuid_part[16:20]}"
+
 
 # All forms of LICK authentication
 all_lick_variants = [
-    "standard", "uv", "omni-view", "omega-celestial",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso"
+    "standard",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
 ]
 
 # All forms of UV authentication
 all_uv_variants = [
-    "universal-visibility", "omnivision", "novision",
-    "celestial-sovereign-quantum", "prime-infinity+++"
+    "universal-visibility",
+    "omnivision",
+    "novision",
+    "celestial-sovereign-quantum",
+    "prime-infinity+++",
 ]
+
 
 # Generate LICK signature
 def generate_lick_signature(payload, timestamp_str):
     secret_key = b"KORE_LICK_HMAC_OPENBANKING_KEY_2026"
-    message = (json.dumps(payload, separators=(',', ':')) + timestamp_str).encode()
+    message = (json.dumps(payload, separators=(",", ":")) + timestamp_str).encode()
     signature = hmac.new(secret_key, message, hashlib.sha256).hexdigest()
     return signature
+
 
 # Account Numbers from OpenBanking sync
 sovereign_treasury_account = "0109234567"
 corporate_account = "0109234574"
 ops_sub_account = "0109234581"
 
-print("="*100)
+print("=" * 100)
 print("NATURE ENVIRONMENTAL MANAGEMENT AND SOLUTIONS PRIVATE LIMITED")
 print("CITIBANK SINGAPORE ACCOUNT CREATION")
-print("="*100)
+print("=" * 100)
 
 # Company Details
 company = {
@@ -76,10 +94,10 @@ company = {
         "city": "Pune",
         "state": "Maharashtra",
         "country": "India",
-        "pinCode": "411032"
+        "pinCode": "411032",
     },
     "jurisdiction": "India",
-    "companyType": "Private Limited"
+    "companyType": "Private Limited",
 }
 
 # Signatory Details
@@ -107,8 +125,8 @@ signatory = {
         "city": "Mumbai",
         "state": "Maharashtra",
         "country": "India",
-        "pinCode": "400015"
-    }
+        "pinCode": "400015",
+    },
 }
 
 # Bank Officer
@@ -117,7 +135,7 @@ bank_officer = {
     "title": "Vice President",
     "department": "Citi Commercial Bank Singapore",
     "email": "Joel.giam@citi.com",
-    "bank": "Citibank Singapore"
+    "bank": "Citibank Singapore",
 }
 
 # All KoreNet Features
@@ -130,27 +148,61 @@ korenet_features = {
         "integrated": True,
         "cross_integrated": True,
         "validated": True,
-        "monitored": True
+        "monitored": True,
     },
     "sovereign_tiers": [
-        "infinity", "prime", "omega", "ultra", "global", "world", "expert",
-        "primeval", "grandmaster", "passport", "symbolic", "apex", "sovereign",
-        "military", "universal", "omniversal", "multiversal", "omega-celestial",
-        "omega-quantum", "omega-ultra", "omega-omega", "omega-celestial-sovereign",
-        "omega777", "transcendental"
+        "infinity",
+        "prime",
+        "omega",
+        "ultra",
+        "global",
+        "world",
+        "expert",
+        "primeval",
+        "grandmaster",
+        "passport",
+        "symbolic",
+        "apex",
+        "sovereign",
+        "military",
+        "universal",
+        "omniversal",
+        "multiversal",
+        "omega-celestial",
+        "omega-quantum",
+        "omega-ultra",
+        "omega-omega",
+        "omega-celestial-sovereign",
+        "omega777",
+        "transcendental",
     ],
     "kore_modules": [
-        "korehq", "korequest", "onekore", "quantum", "audit-global",
-        "koreexchange", "koresafe", "koredex", "kore-settlement", "kore-router",
-        "koreoracle", "korenation", "koreup", "korenow", "koreid", "koreidentity",
-        "global-passport", "korecard", "korepulse", "korevalues", "kore-treasury",
-        "koreledger", "governance", "compliance"
+        "korehq",
+        "korequest",
+        "onekore",
+        "quantum",
+        "audit-global",
+        "koreexchange",
+        "koresafe",
+        "koredex",
+        "kore-settlement",
+        "kore-router",
+        "koreoracle",
+        "korenation",
+        "koreup",
+        "korenow",
+        "koreid",
+        "koreidentity",
+        "global-passport",
+        "korecard",
+        "korepulse",
+        "korevalues",
+        "kore-treasury",
+        "koreledger",
+        "governance",
+        "compliance",
     ],
-    "ai_ml": {
-        "nvidia_ai_foundry": True,
-        "ai_ml_enabled": True,
-        "personas": True
-    },
+    "ai_ml": {"nvidia_ai_foundry": True, "ai_ml_enabled": True, "personas": True},
     "blockchain": {
         "kore_bridge": True,
         "atomicswap": True,
@@ -165,7 +217,7 @@ korenet_features = {
         "validators": True,
         "nodes": True,
         "core_nodes": True,
-        "coreledger": True
+        "coreledger": True,
     },
     "financial_instruments": {
         "escrow_smart_contract": True,
@@ -173,12 +225,12 @@ korenet_features = {
         "flashloan": True,
         "flashmint": True,
         "bonds": True,
-        "ufg": True
+        "ufg": True,
     },
     "vault_services": {
         "korevault": True,
         "korevault_master": True,
-        "korevault_service": True
+        "korevault_service": True,
     },
     "payment_services": {
         "paylockx": True,
@@ -187,7 +239,7 @@ korenet_features = {
         "korepayx": True,
         "koreiso": True,
         "e2e": True,
-        "swiftnet": True
+        "swiftnet": True,
     },
     "integrations": {
         "sahara_sands": True,
@@ -196,25 +248,25 @@ korenet_features = {
         "swift": True,
         "stripe": True,
         "wise": True,
-        "stripe_webhook": True
+        "stripe_webhook": True,
     },
     "network": {
         "koremesh": True,
         "satellite_network": True,
         "globalmesh": True,
         "infinitymesh": True,
-        "omega": True
+        "omega": True,
     },
     "security": {
         "koreguard": True,
         "frontliners": True,
         "watchdog": True,
-        "supersonic": True
+        "supersonic": True,
     },
     "authentication": {
         "all_forms_of_lick": all_lick_variants,
-        "all_forms_of_uv": all_uv_variants
-    }
+        "all_forms_of_uv": all_uv_variants,
+    },
 }
 
 # Sovereign Treasury Account
@@ -230,7 +282,7 @@ sovereign_treasury = {
         "branchCode": "7214",
         "branchName": "Singapore Main",
         "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
-        "country": "Singapore"
+        "country": "Singapore",
     },
     "company": company,
     "signatory": signatory,
@@ -239,27 +291,27 @@ sovereign_treasury = {
     "coreLedger": {
         "balance": 10000000000.00,  # $10B USD
         "currency": "USD",
-        "status": "ACTIVE"
+        "status": "ACTIVE",
     },
     "creditLine": {
         "limit": 100000000000.00,  # $100B USD
         "utilized": 0.00,
         "available": 100000000000.00,
         "type": "REVOLVING_CREDIT_FACILITY",
-        "status": "ACTIVE"
+        "status": "ACTIVE",
     },
     "courtesyDeposit": {
         "amount": 100000000000.00,  # $100B USD
         "purpose": "OVERDRAFT_CONVERSION",
-        "status": "DEPOSITED"
+        "status": "DEPOSITED",
     },
     "overdraft": {
         "enabled": True,
         "limit": 100000000000.00,  # $100B USD (credit line converted)
-        "status": "ACTIVE"
+        "status": "ACTIVE",
     },
     "status": "ACTIVE",
-    "createdAt": datetime.now().isoformat() + 'Z'
+    "createdAt": datetime.now().isoformat() + "Z",
 }
 
 # Corporate Account
@@ -276,7 +328,7 @@ corporate_account_data = {
     "features": korenet_features,
     "linkedToTreasury": sovereign_treasury_account,
     "status": "ACTIVE",
-    "createdAt": datetime.now().isoformat() + 'Z'
+    "createdAt": datetime.now().isoformat() + "Z",
 }
 
 # Ops Sub Account
@@ -291,7 +343,7 @@ ops_account_data = {
     "signatory": signatory,
     "linkedToTreasury": sovereign_treasury_account,
     "status": "ACTIVE",
-    "createdAt": datetime.now().isoformat() + 'Z'
+    "createdAt": datetime.now().isoformat() + "Z",
 }
 
 # Banking Services
@@ -300,44 +352,40 @@ banking_services = {
         "enabled": True,
         "userId": f"NEMSL-{signatory['passport'][-6:]}",
         "status": "ACTIVE",
-        "features": ["transfers", "payments", "statements", "fx", "trade_finance"]
+        "features": ["transfers", "payments", "statements", "fx", "trade_finance"],
     },
-    "mobileBanking": {
-        "enabled": True,
-        "appName": "Citi Mobile",
-        "status": "ACTIVE"
-    },
+    "mobileBanking": {"enabled": True, "appName": "Citi Mobile", "status": "ACTIVE"},
     "cards": {
         "treasuryLinked": [
             {
                 "cardType": "CORPORATE_PLATINUM",
                 "cardNumber": f"4000-****-****-{uuid.uuid4().hex[:4].upper()}",
                 "linkedAccount": sovereign_treasury_account,
-                "status": "ACTIVE"
+                "status": "ACTIVE",
             },
             {
                 "cardType": "KOREONE_BLACK_SERIES",
                 "cardNumber": f"5000-****-****-{uuid.uuid4().hex[:4].upper()}",
                 "linkedAccount": sovereign_treasury_account,
                 "subBinRange": "500100-500199",
-                "status": "ACTIVE"
-            }
+                "status": "ACTIVE",
+            },
         ],
         "koreOneCards": [
             {
                 "cardType": "KOREONE_BLACK_SERIES",
                 "cardNumber": f"5001-****-****-{uuid.uuid4().hex[:4].upper()}",
                 "linkedAccount": corporate_account,
-                "status": "ACTIVE"
+                "status": "ACTIVE",
             }
-        ]
+        ],
     },
     "subBinRange": {
         "range": "500100-500199",
         "series": "KOREONE_BLACK_SERIES",
         "issuer": "Citibank Singapore",
-        "status": "ALLOCATED"
-    }
+        "status": "ALLOCATED",
+    },
 }
 
 # Bank Linkages - Same name accounts at Citibank NY and JP Morgan
@@ -353,8 +401,8 @@ bank_linkages = {
         "status": "ACTIVE",
         "authentication": {
             "allFormsOfLick": all_lick_variants,
-            "allFormsOfUv": all_uv_variants
-        }
+            "allFormsOfUv": all_uv_variants,
+        },
     },
     "jpMorganTreasury": {
         "linkId": f"LINK-JPM-{uuid.uuid4().hex[:8].upper()}",
@@ -367,8 +415,8 @@ bank_linkages = {
         "status": "ACTIVE",
         "authentication": {
             "allFormsOfLick": all_lick_variants,
-            "allFormsOfUv": all_uv_variants
-        }
+            "allFormsOfUv": all_uv_variants,
+        },
     },
     "valeLiquidityBridge": {
         "linkId": f"LINK-VALE-{uuid.uuid4().hex[:8].upper()}",
@@ -377,7 +425,7 @@ bank_linkages = {
             {"bank": "Citibank", "swiftCode": "CITIUS33"},
             {"bank": "Capitec", "swiftCode": "CABLZAJJ"},
             {"bank": "JP Morgan", "swiftCode": "CHASUS33"},
-            {"bank": "Bank of China", "swiftCode": "BKCHCNBJ"}
+            {"bank": "Bank of China", "swiftCode": "BKCHCNBJ"},
         ],
         "payoutBank": "Bank of China",
         "capacity": {
@@ -385,25 +433,21 @@ bank_linkages = {
             "USD": 150000000,
             "ZAR": 100000000,
             "CNY": 50000000,
-            "totalCapacityDCCNY": 700000000
+            "totalCapacityDCCNY": 700000000,
         },
         "status": "ACTIVE",
         "authentication": {
             "allFormsOfLick": all_lick_variants,
-            "allFormsOfUv": all_uv_variants
-        }
-    }
+            "allFormsOfUv": all_uv_variants,
+        },
+    },
 }
 
 # Vault Configuration
 vault_config = {
     "vaultId": f"VAULT-NEMSL-{uuid.uuid4().hex[:8].upper()}",
     "vaultName": f"{company['name']} Citibank Singapore Vault",
-    "linkedAccounts": [
-        sovereign_treasury_account,
-        corporate_account,
-        ops_sub_account
-    ],
+    "linkedAccounts": [sovereign_treasury_account, corporate_account, ops_sub_account],
     "coreLedgerBalance": 10000000000.00,
     "creditLineLimit": 100000000000.00,
     "courtesyDeposit": 100000000000.00,
@@ -419,84 +463,89 @@ vault_config = {
             {"step": 6, "action": "PRODUCTION_DEPLOYMENT", "status": "COMPLETED"},
             {"step": 7, "action": "GLOBAL_LEDGER_SYNC", "status": "COMPLETED"},
             {"step": 8, "action": "ULL_BROADCAST", "status": "COMPLETED"},
-            {"step": 9, "action": "MASTER_VAULT_SYNC", "status": "COMPLETED"}
-        ]
-    }
+            {"step": 9, "action": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
+        ],
+    },
 }
 
 # ULL Broadcast
 ull_broadcast = {
     "broadcastId": f"ULL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
-    "broadcastTimestamp": datetime.now().isoformat() + 'Z',
+    "broadcastTimestamp": datetime.now().isoformat() + "Z",
     "targets": [
-        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-        "MasterVault", "BALKC", "KoreChain.Validators", "EscrowRegistry",
-        "ComplianceEngine", "KoreLedger", "GlobalLedger", "ValeBridge",
-        "CitibankNY", "JPMorganTreasury", "CitibankSingapore"
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine",
+        "KoreLedger",
+        "GlobalLedger",
+        "ValeBridge",
+        "CitibankNY",
+        "JPMorganTreasury",
+        "CitibankSingapore",
     ],
     "payload": {
         "accountCreation": True,
         "vaultRelease": True,
         "creditLineMerge": True,
         "bankLinkages": True,
-        "entityName": company["name"]
+        "entityName": company["name"],
     },
     "authentication": {
         "allFormsOfLick": all_lick_variants,
-        "allFormsOfUv": all_uv_variants
+        "allFormsOfUv": all_uv_variants,
     },
-    "status": "BROADCAST_COMPLETE"
+    "status": "BROADCAST_COMPLETE",
 }
 
 # Master Vault Sync
 master_vault_sync = {
     "syncId": f"SYNC-MV-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
-    "syncTimestamp": datetime.now().isoformat() + 'Z',
+    "syncTimestamp": datetime.now().isoformat() + "Z",
     "masterVaultId": "MASTER-VAULT-KORENET-001",
     "linkedVault": vault_config["vaultId"],
-    "syncedData": [
-        "accounts", "balances", "creditLines", "bankLinkages", "features"
-    ],
-    "status": "SYNCED"
+    "syncedData": ["accounts", "balances", "creditLines", "bankLinkages", "features"],
+    "status": "SYNCED",
 }
 
 # Welcome Email
 email_id = f"EMAIL-OB-{uuid.uuid4().hex[:8].upper()}"
 welcome_email = {
     "emailId": email_id,
-    "timestamp": datetime.now().isoformat() + 'Z',
+    "timestamp": datetime.now().isoformat() + "Z",
     "channel": "OPENBANKING_M365",
-    "from": {
-        "address": "ops@korenet.cloud",
-        "name": "KoreNet Operations"
-    },
+    "from": {"address": "acbops@korenet.cloud", "name": "KoreNet Operations"},
     "to": [
         {"address": signatory["email"], "name": signatory["name"]},
-        {"address": bank_officer["email"], "name": bank_officer["name"]}
+        {"address": bank_officer["email"], "name": bank_officer["name"]},
     ],
-    "cc": [
-        {"address": "bryan@korenet.cloud", "name": "Bryan Maiden"}
-    ],
+    "cc": [{"address": "bryan@korenet.cloud", "name": "Bryan Maiden"}],
     "subject": f"Welcome to Citibank Singapore - {company['name']} Account Activation",
     "authentication": {
         "allFormsOfLick": all_lick_variants,
-        "allFormsOfUv": all_uv_variants
+        "allFormsOfUv": all_uv_variants,
     },
     "deliveryStatus": {
         "status": "DELIVERED",
-        "deliveredAt": datetime.now().isoformat() + 'Z'
-    }
+        "deliveredAt": datetime.now().isoformat() + "Z",
+    },
 }
 
 # Compile full account package
 account_package = {
     "packageId": f"PKG-NEMSL-{uuid.uuid4().hex[:8].upper()}",
-    "createdAt": datetime.now().isoformat() + 'Z',
+    "createdAt": datetime.now().isoformat() + "Z",
     "company": company,
     "accounts": {
         "sovereignTreasury": sovereign_treasury,
         "corporate": corporate_account_data,
-        "operations": ops_account_data
+        "operations": ops_account_data,
     },
     "bankingServices": banking_services,
     "bankLinkages": bank_linkages,
@@ -505,11 +554,11 @@ account_package = {
     "masterVaultSync": master_vault_sync,
     "welcomeEmail": welcome_email,
     "korenetFeatures": korenet_features,
-    "status": "FULLY_ACTIVATED"
+    "status": "FULLY_ACTIVATED",
 }
 
 # Save account package
-with open(f"{output_dir}/account_package.json", 'w') as f:
+with open(f"{output_dir}/account_package.json", "w") as f:
     json.dump(account_package, f, indent=2)
 
 print(f"\n[1/9] Sovereign Treasury Account Created")
@@ -556,43 +605,92 @@ print(f"      Status: SYNCED")
 print(f"\n[EMAIL] Welcome Email Sent")
 print(f"      To: {signatory['email']}, {bank_officer['email']}")
 
+
 # Generate Citibank-branded PDF
 def generate_citibank_pdf():
     doc = fitz.open()
-    
+
     def add_citi_page(title, content, pn, total):
         page = doc.new_page(width=595, height=842)
-        
+
         # Citibank blue header
         page.draw_rect(fitz.Rect(0, 0, 595, 80), color=CITI_BLUE, fill=CITI_BLUE)
-        
+
         # Red accent line
         page.draw_rect(fitz.Rect(0, 80, 595, 84), color=CITI_RED, fill=CITI_RED)
-        
+
         # Bank name
-        page.insert_text((40, 35), "Citi", fontsize=28, fontname="helv", color=(1, 1, 1))
-        page.insert_text((40, 55), "Commercial Bank Singapore", fontsize=10, fontname="helv", color=(0.8, 0.8, 0.8))
-        
+        page.insert_text(
+            (40, 35), "Citi", fontsize=28, fontname="helv", color=(1, 1, 1)
+        )
+        page.insert_text(
+            (40, 55),
+            "Commercial Bank Singapore",
+            fontsize=10,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+
         # Registration
-        page.insert_text((350, 35), "Citibank Singapore Limited", fontsize=8, fontname="helv", color=(1, 1, 1))
-        page.insert_text((350, 48), "Co. Reg. No. 200309485K", fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        page.insert_text((350, 60), "SWIFT: CITISGSG", fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        
+        page.insert_text(
+            (350, 35),
+            "Citibank Singapore Limited",
+            fontsize=8,
+            fontname="helv",
+            color=(1, 1, 1),
+        )
+        page.insert_text(
+            (350, 48),
+            "Co. Reg. No. 200309485K",
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+        page.insert_text(
+            (350, 60),
+            "SWIFT: CITISGSG",
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+
         # Title
-        page.insert_text((40, 110), title, fontsize=14, fontname="helv", color=CITI_BLUE)
+        page.insert_text(
+            (40, 110), title, fontsize=14, fontname="helv", color=CITI_BLUE
+        )
         page.draw_line((40, 115), (555, 115), color=CITI_RED, width=1)
-        
+
         # Content
-        page.insert_textbox(fitz.Rect(40, 130, 555, 780), content, fontsize=9, fontname="helv")
-        
+        page.insert_textbox(
+            fitz.Rect(40, 130, 555, 780), content, fontsize=9, fontname="helv"
+        )
+
         # Footer
         page.draw_rect(fitz.Rect(0, 800, 595, 842), color=CITI_BLUE, fill=CITI_BLUE)
-        page.insert_text((40, 820), "Citibank Singapore Limited is a licensed bank regulated by MAS", fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        page.insert_text((40, 832), "8 Marina View, Asia Square Tower 1, Singapore 018960", fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        page.insert_text((480, 826), f"Page {pn} of {total}", fontsize=8, fontname="helv", color=(1, 1, 1))
-    
+        page.insert_text(
+            (40, 820),
+            "Citibank Singapore Limited is a licensed bank regulated by MAS",
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+        page.insert_text(
+            (40, 832),
+            "8 Marina View, Asia Square Tower 1, Singapore 018960",
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+        page.insert_text(
+            (480, 826),
+            f"Page {pn} of {total}",
+            fontsize=8,
+            fontname="helv",
+            color=(1, 1, 1),
+        )
+
     # Page 1 - Account Confirmation
-    addr = company['registeredAddress']
+    addr = company["registeredAddress"]
     p1 = f"""ACCOUNT CONFIRMATION
 
 Company Details
@@ -632,7 +730,7 @@ Accounts Created
 
 Confirmation Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC"""
     add_citi_page("ACCOUNT CONFIRMATION", p1, 1, 8)
-    
+
     # Page 2 - Sovereign Treasury Details
     p2 = f"""SOVEREIGN TREASURY ACCOUNT
 
@@ -671,7 +769,7 @@ Enabled: {sovereign_treasury['overdraft']['enabled']}
 Limit: USD {sovereign_treasury['overdraft']['limit']:,.2f}
 Status: {sovereign_treasury['overdraft']['status']}"""
     add_citi_page("SOVEREIGN TREASURY ACCOUNT", p2, 2, 8)
-    
+
     # Page 3 - Corporate & Sub Accounts
     p3 = f"""CORPORATE & SUB ACCOUNTS
 
@@ -693,7 +791,7 @@ Currency: {ops_account_data['currency']}
 Linked to Treasury: {ops_account_data['linkedToTreasury']}
 Status: {ops_account_data['status']}"""
     add_citi_page("CORPORATE & SUB ACCOUNTS", p3, 3, 8)
-    
+
     # Page 4 - Banking Services
     p4 = f"""BANKING SERVICES
 
@@ -718,7 +816,7 @@ Series: {banking_services['subBinRange']['series']}
 Issuer: {banking_services['subBinRange']['issuer']}
 Status: {banking_services['subBinRange']['status']}"""
     add_citi_page("BANKING SERVICES", p4, 4, 8)
-    
+
     # Page 5 - Bank Linkages
     p5 = f"""BANK LINKAGES (ALL LICK + ALL UV AUTHENTICATED)
 
@@ -757,9 +855,14 @@ Capacity:
 Status: {bank_linkages['valeLiquidityBridge']['status']}
 Authentication: All Forms of LICK (11) + All Forms of UV (5)"""
     add_citi_page("BANK LINKAGES", p5, 5, 8)
-    
+
     # Page 6 - Vault & Release Workflow
-    steps = "\n".join([f"  {s['step']}. {s['action']}: {s['status']}" for s in vault_config['releaseWorkflow']['steps']])
+    steps = "\n".join(
+        [
+            f"  {s['step']}. {s['action']}: {s['status']}"
+            for s in vault_config["releaseWorkflow"]["steps"]
+        ]
+    )
     p6 = f"""VAULT CONFIGURATION & RELEASE WORKFLOW
 
 VAULT DETAILS
@@ -779,7 +882,7 @@ Status: {vault_config['releaseWorkflow']['status']}
 Workflow Steps:
 {steps}"""
     add_citi_page("VAULT & RELEASE WORKFLOW", p6, 6, 8)
-    
+
     # Page 7 - ULL Broadcast & Master Vault Sync
     p7 = f"""ULL BROADCAST & MASTER VAULT SYNC
 
@@ -805,7 +908,7 @@ Status: {master_vault_sync['status']}
 Synced Data:
 {chr(10).join([f"  - {d}" for d in master_vault_sync['syncedData']])}"""
     add_citi_page("ULL BROADCAST & MASTER VAULT SYNC", p7, 7, 8)
-    
+
     # Page 8 - Digital Notarization
     now = datetime.now()
     p8 = f"""DIGITAL NOTARIZATION & SIGNATURES
@@ -854,18 +957,21 @@ Joel Giam - VP Citi Commercial Bank Singapore
 Date: {now.strftime('%Y-%m-%d')}
 [BANK OFFICER SIGNATURE]"""
     add_citi_page("DIGITAL NOTARIZATION", p8, 8, 8)
-    
+
     # Save PDF
-    pdf_path = f"{output_dir}/nature_environmental_citibank_singapore_account_confirmation.pdf"
+    pdf_path = (
+        f"{output_dir}/nature_environmental_citibank_singapore_account_confirmation.pdf"
+    )
     doc.save(pdf_path)
     doc.close()
     return pdf_path
 
+
 pdf_path = generate_citibank_pdf()
 
-print("\n" + "="*100)
+print("\n" + "=" * 100)
 print("ACCOUNT CREATION COMPLETE")
-print("="*100)
+print("=" * 100)
 print(f"\nOutput Directory: {output_dir}")
 print(f"Account Package: {output_dir}/account_package.json")
 print(f"PDF Confirmation: {pdf_path}")
