@@ -276,7 +276,7 @@ Failure to provide a written position within 120 hours will result in:
 RESPONSE INSTRUCTIONS
 --------------------------------------------------------------------------------
 Please respond to this notice by:
-1. Email: compliance@korenet.cloud, gbcc-acbops@korenet.cloud
+1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
 2. SWIFT MT199 to: KORENETVXXX (Reference: {notice_id})
 
 All responses will be logged and form part of the formal record.
@@ -448,7 +448,7 @@ Failure to provide a written position within 120 hours will result in:
 RESPONSE INSTRUCTIONS
 --------------------------------------------------------------------------------
 Please respond to this notice by:
-1. Email: compliance@korenet.cloud, gbcc-acbops@korenet.cloud
+1. Email: compliance@korenet.cloud, gbcc-ops@korenet.cloud
 2. SWIFT MT199 to: KORENETVXXX (Reference: {TIER3_ESCALATION_ID})
 
 All responses will be logged and form part of the formal record.
@@ -457,8 +457,8 @@ All responses will be logged and form part of the formal record.
 CONTACT
 --------------------------------------------------------------------------------
 GBCC Compliance: compliance@korenet.cloud
-GBCC Operations: gbcc-acbops@korenet.cloud
-Treasury Operations: treasury-acbops@korenet.cloud
+GBCC Operations: gbcc-ops@korenet.cloud
+Treasury Operations: treasury-ops@korenet.cloud
 
 --------------------------------------------------------------------------------
 This is a Formal Compliance Notice from the KoreNet GBCC System.
@@ -478,8 +478,8 @@ Notice Hash: {hashlib.sha256(TIER3_ESCALATION_ID.encode()).hexdigest()[:32]}
         ],
         "cc": [
             "compliance@korenet.cloud",
-            "gbcc-acbops@korenet.cloud",
-            "treasury-acbops@korenet.cloud",
+            "gbcc-ops@korenet.cloud",
+            "treasury-ops@korenet.cloud",
         ],
         "priority": "URGENT",
         "classification": "FORMAL_COMPLIANCE_NOTICE",
