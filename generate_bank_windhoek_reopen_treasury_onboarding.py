@@ -314,10 +314,6 @@ def new_uetr() -> str:
     return str(uuid.uuid4())
 
 
-def sha256_hex(data: str) -> str:
-    return hashlib.sha256(data.encode("utf-8")).hexdigest()
-
-
 def lick_sign(variant: str, payload: Dict[str, Any]) -> Tuple[str, str]:
     """HMAC-SHA256 over the canonical payload, keyed by LICK_HMAC_SECRET.
 
@@ -984,25 +980,45 @@ def main() -> int:
         ],
     }
 
-    # -- Dispatch envelopes (one set at the master level)
+    # -- Dispatch envelopes (one set at the master level).
+    # Attachment list mirrors exactly what main() writes into OUTPUT_DIR so
+    # Bank Windhoek ops receives the full KYC source-document set (DOCX +
+    # consolidated PDF + structured JSON index + CIS) -- not just the
+    # machine-readable kyc_pack.json -- along with the dispatch manifests.
     email_body = cover_md
+    email_attachments: List[str] = [
+        "00_MASTER_MANIFEST.json",
+        "01_Cover_Letter.md",
+        "01_Ops_Instructions_Copy.txt",
+        "01_Ops_Instructions_Copy.json",
+        "02_KYC_Pack/kyc_pack.json",
+        "02_KYC_Pack/Kore_Collective_Comprehensive_KYC_LATEST.docx",
+    ]
+    if KYC_COMPREHENSIVE_PDF_PATH.exists():
+        email_attachments.append(
+            "02_KYC_Pack/kore_collective_comprehensive_kyc_pack.pdf"
+        )
+    if KYC_PATH.exists():
+        email_attachments.append("02_KYC_Pack/kore_collective_kyc_comprehensive.json")
+    if CIS_PATH.exists():
+        email_attachments.append(
+            "02_KYC_Pack/KORE_COLLECTIVE_CIS_BANK_WINDHOEK_TREASURY.json"
+        )
+    email_attachments.extend(
+        [
+            "03_Accounts/all_accounts.json",
+            "04_Authentication_Stack/master_auth_stack.json",
+            "05_Dispatch/mt199_envelopes.json",
+            "05_Dispatch/eventbus_envelopes.json",
+        ]
+    )
     email_env = build_email_envelope(
         subject=(
             "Kore Collective Pty Ltd -- Bank Windhoek Treasury Reopening + "
             "Sub-Account Onboarding (Normal Process) -- KYC Enclosed"
         ),
         body_md=email_body,
-        attachments=[
-            "00_MASTER_MANIFEST.json",
-            "01_Cover_Letter.md",
-            "01_Ops_Instructions_Copy.txt",
-            "01_Ops_Instructions_Copy.json",
-            "02_KYC_Pack/kyc_pack.json",
-            "03_Accounts/all_accounts.json",
-            "04_Authentication_Stack/master_auth_stack.json",
-            "05_Dispatch/mt199_envelopes.json",
-            "05_Dispatch/eventbus_envelopes.json",
-        ],
+        attachments=email_attachments,
     )
 
     mt199_envs = [
