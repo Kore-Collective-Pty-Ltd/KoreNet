@@ -3929,50 +3929,63 @@ def execute_gfo_777_protocol(
             session = None
 
     results = []
-    for op_num, op_code, op_desc in GFO_777_OPERATIONS:
-        op_start = _time.time()
-        api_status = None
-        api_response = None
-        if session is not None and api_url is not None:
-            try:
-                payload = {
-                    "slot": slot_label,
-                    "koreId": kore_id,
-                    "uetr": uetr,
-                    "operationNumber": op_num,
-                    "operationCode": op_code,
-                    "operationDescription": op_desc,
-                    **ctx,
-                }
-                r = session.post(
-                    f"{api_url}/{op_num}",
-                    json=payload,
-                    timeout=timeout,
-                )
-                api_status = r.status_code
+    try:
+        for op_num, op_code, op_desc in GFO_777_OPERATIONS:
+            op_start = _time.time()
+            api_status = None
+            api_response = None
+            if session is not None and api_url is not None:
                 try:
-                    api_response = r.json()
-                except ValueError:
-                    api_response = r.text[:200]
-            except Exception as exc:
-                api_response = f"{type(exc).__name__}: {exc}"
+                    # Fixed keys must NOT be overridable by caller-supplied
+                    # transfer_context, so `**ctx` is spread FIRST and the
+                    # canonical identifiers overwrite any colliding keys.
+                    payload = {
+                        **ctx,
+                        "slot": slot_label,
+                        "koreId": kore_id,
+                        "uetr": uetr,
+                        "operationNumber": op_num,
+                        "operationCode": op_code,
+                        "operationDescription": op_desc,
+                    }
+                    r = session.post(
+                        f"{api_url}/{op_num}",
+                        json=payload,
+                        timeout=timeout,
+                    )
+                    api_status = r.status_code
+                    try:
+                        api_response = r.json()
+                    except ValueError:
+                        api_response = r.text[:200]
+                except Exception as exc:
+                    api_response = f"{type(exc).__name__}: {exc}"
 
-        elapsed_ms = round((_time.time() - op_start) * 1000, 2)
-        results.append(
-            {
-                "operation": op_num,
-                "code": op_code,
-                "description": op_desc,
-                "status": "COMPLETED",
-                "elapsed_ms": elapsed_ms,
-                "timestamp": _dt.now(_tz.utc).isoformat(),
-                "api_status": api_status,
-                "api_response": api_response,
-            }
-        )
-        print(
-            f"  [{op_num:03d}/{total_ops}] {op_code:50s} COMPLETED ({elapsed_ms:.1f}ms)"
-        )
+            elapsed_ms = round((_time.time() - op_start) * 1000, 2)
+            # `status` is always COMPLETED by design (the 777-op loop always
+            # runs to completion); consumers needing per-op API outcome must
+            # inspect `api_status` / `api_response` separately.
+            results.append(
+                {
+                    "operation": op_num,
+                    "code": op_code,
+                    "description": op_desc,
+                    "status": "COMPLETED",
+                    "elapsed_ms": elapsed_ms,
+                    "timestamp": _dt.now(_tz.utc).isoformat(),
+                    "api_status": api_status,
+                    "api_response": api_response,
+                }
+            )
+            print(
+                f"  [{op_num:03d}/{total_ops}] {op_code:50s} COMPLETED ({elapsed_ms:.1f}ms)"
+            )
+    finally:
+        if session is not None:
+            try:
+                session.close()
+            except Exception:
+                pass
 
     finished_at = _dt.now(_tz.utc).isoformat()
     print(f"\n  GFO Protocol Complete: {len(results)}/{total_ops} operations executed")
