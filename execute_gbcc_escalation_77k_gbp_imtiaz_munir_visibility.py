@@ -4,7 +4,7 @@ GBCC Escalation for 77K GBP Mrs Imtiaz Munir - Visibility Enforcement
 ======================================================================
 Controller: GBCC (Global Banking Command Centre)
 Authority: GBCC Autonomous (<=USD 5,000,000)
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script escalates the £77,000 GBP Mrs Imtiaz Munir treasury transfer to GBCC
 for visibility enforcement and forced posting authority (FPA) execution.
@@ -56,7 +56,7 @@ import requests
 # =====================================================
 
 GBCC_CONTROLLER = "GBCC"
-GBCC_OPS_MAILBOX = "ops@korenet.cloud"
+GBCC_OPS_MAILBOX = "acbops@korenet.cloud"
 GBCC_AUTHORITY = "Global Banking Command Centre"
 GBCC_AUTHORIZATION_LIMIT_USD = 5000000
 

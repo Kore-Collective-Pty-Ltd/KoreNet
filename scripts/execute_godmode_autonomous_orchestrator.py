@@ -2616,7 +2616,7 @@ def generate_validator_authorization() -> Dict[str, Any]:
     email_payload = {
         "action": "SEND_VALIDATOR_EMAIL",
         "to": os.environ.get("VALIDATOR_EMAIL"),
-        "from": os.environ.get("OPS_EMAIL", "ops@korenet.cloud"),
+        "from": os.environ.get("OPS_EMAIL", "acbops@korenet.cloud"),
         "subject": "[KORS Go-Live] Release & Go-Live Validation Required — Lara",
         "body": f"""
         <html>

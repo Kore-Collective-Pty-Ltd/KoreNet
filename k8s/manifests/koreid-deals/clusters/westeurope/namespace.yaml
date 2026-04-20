@@ -11,5 +11,5 @@ metadata:
     region: westeurope
   annotations:
     description: "KoreID Transaction Portal — West Europe cluster"
-    contact: "ops@korenet.cloud"
+    contact: "acbops@korenet.cloud"
     environment: "production"

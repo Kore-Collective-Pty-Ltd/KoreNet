@@ -253,9 +253,9 @@ CONTACT
 --------------------------------------------------------------------------------
 
 For immediate response, contact:
-- GBCC Operations: gbcc-ops@korenet.cloud
-- Treasury Operations: treasury-ops@korenet.cloud
-- Sentinel Monitoring: sentinel-ops@korenet.cloud
+- GBCC Operations: gbcc-acbops@korenet.cloud
+- Treasury Operations: treasury-acbops@korenet.cloud
+- Sentinel Monitoring: sentinel-acbops@korenet.cloud
 
 --------------------------------------------------------------------------------
 This is an automated escalation notice from the KoreNet GBCC System.
