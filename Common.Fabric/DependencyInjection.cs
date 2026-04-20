@@ -1,6 +1,7 @@
 using Common.Fabric.Payments;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
 using Common.Fabric.Logging;
@@ -106,19 +107,26 @@ namespace Common.Fabric
             services.Configure<KoreEventHubOptions>(config.GetSection(KoreEventHubOptions.SectionName));
             var eventHubEnabled = config.GetSection(KoreEventHubOptions.SectionName)
                 .GetValue<bool>(nameof(KoreEventHubOptions.Enabled));
+            // TryAdd* semantics: a module that pre-registers IMessageBus or
+            // IKoreEventHubPublisher before calling AddCommonFabric keeps its
+            // registration. Modules that need the canonical wiring just call
+            // AddCommonFabric and do nothing else (see KoreBridge #4431 for the
+            // last-registration-wins class of bug this protects against).
+            // Post-AddCommonFabric overrides are detected by
+            // ValidateCommonFabricMessaging below.
             if (eventHubEnabled)
             {
-                services.AddSingleton<IKoreEventHubPublisher, KoreEventHubPublisher>();
-                services.AddScoped<MessageBus>();
-                services.AddScoped<IMessageBus>(sp => new EventHubMirroringMessageBus(
+                services.TryAddSingleton<IKoreEventHubPublisher, KoreEventHubPublisher>();
+                services.TryAddScoped<MessageBus>();
+                services.TryAddScoped<IMessageBus>(sp => new EventHubMirroringMessageBus(
                     sp.GetRequiredService<MessageBus>(),
                     sp.GetRequiredService<IKoreEventHubPublisher>(),
                     sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<EventHubMirroringMessageBus>>()));
             }
             else
             {
-                services.AddSingleton<IKoreEventHubPublisher, NoopKoreEventHubPublisher>();
-                services.AddScoped<IMessageBus, MessageBus>();
+                services.TryAddSingleton<IKoreEventHubPublisher, NoopKoreEventHubPublisher>();
+                services.TryAddScoped<IMessageBus, MessageBus>();
             }
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();
@@ -1420,6 +1428,58 @@ namespace Common.Fabric
             services.AddScoped<IComprehensiveGenesisRerunOrchestrator, ComprehensiveGenesisRerunOrchestrator>();
 
                                     return services;
+        }
+
+        /// <summary>
+        /// Fails fast at container-build time if the canonical
+        /// <see cref="Common.Fabric.Messaging.IMessageBus"/> or
+        /// <see cref="Common.Fabric.Messaging.IKoreEventHubPublisher"/>
+        /// registrations set up by <see cref="AddCommonFabric"/> have been
+        /// shadowed by a later <c>AddSingleton</c>/<c>AddScoped</c>. Call this
+        /// once in <c>Program.cs</c> after every module-specific
+        /// <c>services.Add*</c> call so the build blows up at startup rather
+        /// than silently excluding the module from the control-plane Event Hub
+        /// fan-out (the exact failure mode KoreBridge hit in PR #4431).
+        /// <para>
+        /// A module that intentionally needs a custom <c>IMessageBus</c> (e.g.
+        /// an in-memory bus for tests) should register it <b>before</b>
+        /// <see cref="AddCommonFabric"/> runs — <see cref="AddCommonFabric"/>
+        /// now uses <c>TryAdd*</c> so pre-existing registrations win.
+        /// </para>
+        /// </summary>
+        public static IServiceCollection ValidateCommonFabricMessaging(this IServiceCollection services)
+        {
+            if (services is null) throw new ArgumentNullException(nameof(services));
+
+            var messageBusCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+            if (messageBusCount > 1)
+            {
+                var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+                var lastName = last.ImplementationType?.FullName
+                    ?? (last.ImplementationFactory is not null ? "<factory>" : last.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+                throw new InvalidOperationException(
+                    $"Common.Fabric detected {messageBusCount} registrations of IMessageBus. " +
+                    "AddCommonFabric must register IMessageBus exactly once (the EventHub mirroring decorator when " +
+                    "KoreNet:EventHub:Enabled=true, otherwise the plain Service Bus MessageBus). A later " +
+                    $"AddSingleton/AddScoped<IMessageBus> (last impl: {lastName}) silently shadows the decorator and " +
+                    "excludes this module from the control-plane Event Hub fan-out. Either remove the override, or " +
+                    "register the custom bus BEFORE calling AddCommonFabric (AddCommonFabric uses TryAdd* and will " +
+                    "honour pre-existing registrations).");
+            }
+
+            var publisherCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
+            if (publisherCount > 1)
+            {
+                var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
+                var lastName = last.ImplementationType?.FullName
+                    ?? (last.ImplementationFactory is not null ? "<factory>" : last.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+                throw new InvalidOperationException(
+                    $"Common.Fabric detected {publisherCount} registrations of IKoreEventHubPublisher (last impl: {lastName}). " +
+                    "Expected exactly one. Register a custom publisher BEFORE AddCommonFabric — AddCommonFabric uses " +
+                    "TryAdd* and will honour pre-existing registrations.");
+            }
+
+            return services;
         }
     }
 }
