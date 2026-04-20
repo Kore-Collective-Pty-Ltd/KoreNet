@@ -187,6 +187,8 @@ docs/whitepapers/build/content/__pycache__/
 !docs/whitepapers/atlas/*.pdf
 !docs/whitepapers/courses_pdf/
 !docs/whitepapers/courses_pdf/**/*.pdf
+!docs/whitepapers/prospectus/
+!docs/whitepapers/prospectus/*.pdf
 !docs/whitepapers/assets/heroes/
 !docs/whitepapers/assets/heroes/*.png
 !docs/whitepapers/build/content/
