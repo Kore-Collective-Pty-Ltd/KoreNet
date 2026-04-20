@@ -291,7 +291,7 @@ env:
         key: azure-client-secret
         optional: true
   - name: MicrosoftGraph__OpsMailbox
-    value: ops@korenet.cloud
+    value: acbops@korenet.cloud
   - name: MicrosoftGraph__TreasuryOpsMailbox
     value: acbliquidityops@korenet.cloud
   - name: MicrosoftGraph__BankOpsMailbox

@@ -242,7 +242,7 @@ def _header_footer(canvas, doc):
     canvas.drawString(
         18 * mm,
         10 * mm,
-        "Kore Collective Pty Ltd | bryan@korenet.cloud | ops@korenet.cloud | api.korenet.cloud",
+        "Kore Collective Pty Ltd | bryan@korenet.cloud | acbops@korenet.cloud | api.korenet.cloud",
     )
     canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Page {doc.page}")
     canvas.restoreState()
@@ -292,7 +292,7 @@ def build_cover_letter(master: dict) -> Path:
     to_rows[3][1] = Paragraph(
         "Kore Collective Pty Ltd — Sovereign Treasury Operations<br/>"
         "Bryan Maiden, Principal — bryan@korenet.cloud<br/>"
-        "Ops Desk — ops@korenet.cloud<br/>"
+        "Ops Desk — acbops@korenet.cloud<br/>"
         "KoreNet Settlement Fabric — https://api.korenet.cloud",
         styles["KCBody"],
     )
@@ -454,7 +454,7 @@ def build_cover_letter(master: dict) -> Path:
         f"Post the aggregate credit of EUR {_fmt_amount(tot_eur)} (split per-leg) to {RETURN_ACCOUNT['accountName']} "
         f"({RETURN_ACCOUNT['accountNumber']} / {RETURN_ACCOUNT['swift']}).",
         "Return an MT910 credit advice (or ISO 20022 camt.054) per UETR to HSBCHKHHHKH / api.korenet.cloud ops desk.",
-        "Acknowledge receipt by replying to bryan@korenet.cloud and ops@korenet.cloud citing the master reference "
+        "Acknowledge receipt by replying to bryan@korenet.cloud and acbops@korenet.cloud citing the master reference "
         "BOUNCE-LINGLAN-HSBCHK-EUR-20260418.",
         "Flag any mismatch (amount, UETR, reason code, FX rate) before posting — do NOT auto-post if any field "
         "fails reconciliation against this notification.",
@@ -488,7 +488,7 @@ def build_cover_letter(master: dict) -> Path:
     c_rows = [
         ["Kore Collective", "", ""],
         ["", "Principal", "Bryan Maiden — bryan@korenet.cloud"],
-        ["", "Ops Desk", "ops@korenet.cloud"],
+        ["", "Ops Desk", "acbops@korenet.cloud"],
     ]
     ct = Table(c_rows, colWidths=[28 * mm, 42 * mm, None])
     ct.setStyle(
@@ -569,7 +569,7 @@ def build_master_mt199(master: dict) -> Path:
     lines.append(
         "PLEASE MATCH INBOUND PACS.004/MT103 RETN/MT202 COV RETN AGAINST UETR LIST."
     )
-    lines.append("ACKNOWLEDGE TO: bryan@korenet.cloud / ops@korenet.cloud")
+    lines.append("ACKNOWLEDGE TO: bryan@korenet.cloud / acbops@korenet.cloud")
     lines.append(f"MASTER REF: BOUNCE-LINGLAN-HSBCHK-EUR-20260418")
     lines.append("-}")
     out = OUT_DIR / "00_MASTER_MT199_bounce_return_consolidated.txt"
@@ -582,7 +582,7 @@ def build_email_body(master: dict) -> Path:
     fx = master.get("fx_usd_to_return_ccy") or master.get("fx") or {}
     tot_usd = _total_usd(master)
     tot_eur = _total_eur(master)
-    body = f"""To: ops@korenet.cloud
+    body = f"""To: acbops@korenet.cloud
 Cc: bryan@korenet.cloud
 From: bryan@korenet.cloud
 Subject: [URGENT — OPS] HSBC HK → EUR Nostro Bounce Return — EUR {_fmt_amount(tot_eur)} / 4 UETRs
@@ -644,7 +644,7 @@ Evidence-anchored, LICK-signed, UV-tracked, GFO-777 attested.
 Regards,
 Bryan Maiden
 Principal — Kore Collective Pty Ltd
-bryan@korenet.cloud | ops@korenet.cloud
+bryan@korenet.cloud | acbops@korenet.cloud
 https://api.korenet.cloud
 """
     out = OUT_DIR / "00_KORE_NATION_OPS_EMAIL_BODY.txt"
@@ -678,7 +678,7 @@ def build_manifest(master: dict, files: list[Path]) -> Path:
         ],
         "deliveryChannels": {
             "email": {
-                "to": ["ops@korenet.cloud"],
+                "to": ["acbops@korenet.cloud"],
                 "cc": ["bryan@korenet.cloud"],
                 "from": "bryan@korenet.cloud",
                 "transport": "Microsoft Graph (M365)",

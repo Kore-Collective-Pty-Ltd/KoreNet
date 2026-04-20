@@ -92,7 +92,7 @@ def create_genesis_reconcile_request() -> Dict[str, Any]:
             "requireHumanAck": True,
             "notifyOps": True,
             "opsDestinations": {
-                "emails": ["ops@korenet.cloud"],
+                "emails": ["acbops@korenet.cloud"],
                 "teamsChannel": "",
                 "webhookUrls": [],
             },

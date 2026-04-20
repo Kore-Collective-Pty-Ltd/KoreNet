@@ -1,6 +1,7 @@
 using Common.Fabric.Payments;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
 using Common.Fabric.Logging;
@@ -106,19 +107,40 @@ namespace Common.Fabric
             services.Configure<KoreEventHubOptions>(config.GetSection(KoreEventHubOptions.SectionName));
             var eventHubEnabled = config.GetSection(KoreEventHubOptions.SectionName)
                 .GetValue<bool>(nameof(KoreEventHubOptions.Enabled));
+            // TryAdd* semantics: a module that pre-registers IMessageBus or
+            // IKoreEventHubPublisher before calling AddCommonFabric keeps its
+            // registration. Modules that need the canonical wiring just call
+            // AddCommonFabric and do nothing else (see KoreBridge #4431 for the
+            // last-registration-wins class of bug this protects against).
+            // Post-AddCommonFabric overrides are detected by
+            // ValidateCommonFabricMessaging below.
+            // Sentinel marker records what AddCommonFabric intended to wire so
+            // ValidateCommonFabricMessaging can detect three failure modes:
+            //   (1) AddCommonFabric was never called at all
+            //   (2) a late AddSingleton/AddScoped<IMessageBus> shadowed the decorator (count > 1)
+            //   (3) a PRE-AddCommonFabric IMessageBus registration caused TryAddScoped
+            //       to silently no-op, skipping the EventHub mirroring decorator
+            // TryAdd(ServiceDescriptor.Singleton(instance)) so a second AddCommonFabric
+            // call keeps the first call's marker state — otherwise the validator's
+            // Last(marker) would read a marker that disagrees with the actual
+            // IMessageBus/IKoreEventHubPublisher registrations (which TryAdd* no-ops
+            // leave on the first call's values). Instance-based descriptor keeps
+            // ImplementationInstance non-null so the validator can read EventHubEnabled
+            // without building a scoped provider.
+            services.TryAdd(ServiceDescriptor.Singleton<CommonFabricMessagingMarker>(new CommonFabricMessagingMarker(eventHubEnabled)));
             if (eventHubEnabled)
             {
-                services.AddSingleton<IKoreEventHubPublisher, KoreEventHubPublisher>();
-                services.AddScoped<MessageBus>();
-                services.AddScoped<IMessageBus>(sp => new EventHubMirroringMessageBus(
+                services.TryAddSingleton<IKoreEventHubPublisher, KoreEventHubPublisher>();
+                services.TryAddScoped<MessageBus>();
+                services.TryAddScoped<IMessageBus>(sp => new EventHubMirroringMessageBus(
                     sp.GetRequiredService<MessageBus>(),
                     sp.GetRequiredService<IKoreEventHubPublisher>(),
                     sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<EventHubMirroringMessageBus>>()));
             }
             else
             {
-                services.AddSingleton<IKoreEventHubPublisher, NoopKoreEventHubPublisher>();
-                services.AddScoped<IMessageBus, MessageBus>();
+                services.TryAddSingleton<IKoreEventHubPublisher, NoopKoreEventHubPublisher>();
+                services.TryAddScoped<IMessageBus, MessageBus>();
             }
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();
@@ -378,7 +400,7 @@ namespace Common.Fabric
             // Version 7.7.7 - Formal handover of KoreNet operational control to GBCC
             // Features: System control configuration (opsController, opsAuthority, opsMailbox, controlMode),
             // Sentinel rule binding (AUTO_OPS_LATCH_ON_RELEASE_V1), fallback enablement (AUTO_MANUAL_CREDIT_FALLBACK_V1),
-            // Ops mailbox configuration (ops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
+            // Ops mailbox configuration (acbops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
             // LICK integration for signing custody acceptance, execution demands, ACK receipts, and SLA breach artifacts,
             // Daily reporting (GBCC Treasury Operations – SLA Breach Extract), internal/external notifications,
             // Verification summary output, reversible via explicit revoke command
@@ -977,7 +999,7 @@ namespace Common.Fabric
                         services.AddScoped<ISovereignLayerService, SovereignLayerService>();
 
                         // Microsoft Graph Email Service - Shared email functionality for all KoreNet modules
-                        // Version 7.7.7 - Microsoft 365 integration for ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
+                        // Version 7.7.7 - Microsoft 365 integration for acbops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
                         // Used by: GBCC, Sentinel, Treasury Ops Contact Service, and all modules requiring email notifications
                         // Requires: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables
                         services.AddScoped<IEmailService, MicrosoftGraphEmailService>();
@@ -1420,6 +1442,106 @@ namespace Common.Fabric
             services.AddScoped<IComprehensiveGenesisRerunOrchestrator, ComprehensiveGenesisRerunOrchestrator>();
 
                                     return services;
+        }
+
+        /// <summary>
+        /// Fails fast at container-build time if the canonical
+        /// <see cref="Common.Fabric.Messaging.IMessageBus"/> or
+        /// <see cref="Common.Fabric.Messaging.IKoreEventHubPublisher"/>
+        /// registrations set up by <see cref="AddCommonFabric"/> have been
+        /// shadowed by a later <c>AddSingleton</c>/<c>AddScoped</c>. Call this
+        /// once in <c>Program.cs</c> after every module-specific
+        /// <c>services.Add*</c> call so the build blows up at startup rather
+        /// than silently excluding the module from the control-plane Event Hub
+        /// fan-out (the exact failure mode KoreBridge hit in PR #4431).
+        /// <para>
+        /// A module that intentionally needs a custom <c>IMessageBus</c> (e.g.
+        /// an in-memory bus for tests) should register it <b>before</b>
+        /// <see cref="AddCommonFabric"/> runs — <see cref="AddCommonFabric"/>
+        /// now uses <c>TryAdd*</c> so pre-existing registrations win.
+        /// </para>
+        /// </summary>
+        public static IServiceCollection ValidateCommonFabricMessaging(this IServiceCollection services)
+        {
+            if (services is null) throw new ArgumentNullException(nameof(services));
+
+            // Failure mode (1): AddCommonFabric was never called at all.
+            var markerDescriptor = services.LastOrDefault(sd => sd.ServiceType == typeof(CommonFabricMessagingMarker));
+            if (markerDescriptor is null)
+            {
+                throw new InvalidOperationException(
+                    "Common.Fabric marker not found. AddCommonFabric must be called before ValidateCommonFabricMessaging. " +
+                    "If AddCommonFabric was called and this still throws, the call site is wrong or AddCommonFabric returned " +
+                    "early before the marker was installed.");
+            }
+            var eventHubEnabled = (markerDescriptor.ImplementationInstance as CommonFabricMessagingMarker)?.EventHubEnabled
+                ?? throw new InvalidOperationException("CommonFabricMessagingMarker present but instance is null — internal state corruption.");
+
+            // Failure mode (2): a late AddSingleton/AddScoped<IMessageBus> shadowed the decorator.
+            var messageBusCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+            if (messageBusCount > 1)
+            {
+                var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+                var lastName = DescribeImplementation(last);
+                throw new InvalidOperationException(
+                    $"Common.Fabric detected {messageBusCount} registrations of IMessageBus. " +
+                    "AddCommonFabric must register IMessageBus exactly once (the EventHub mirroring decorator when " +
+                    "KoreNet:EventHub:Enabled=true, otherwise the plain Service Bus MessageBus). A later " +
+                    $"AddSingleton/AddScoped<IMessageBus> (last impl: {lastName}) silently shadows the decorator and " +
+                    "excludes this module from the control-plane Event Hub fan-out. Either remove the override, or " +
+                    "register the custom bus BEFORE calling AddCommonFabric (AddCommonFabric uses TryAdd* and will " +
+                    "honour pre-existing registrations).");
+            }
+
+            // Failure mode (3): a PRE-AddCommonFabric registration caused TryAddScoped to silently no-op,
+            // so the EventHub mirroring decorator was never installed even though it was configured.
+            // Detect via descriptor shape: the decorator is registered as a factory (ImplementationFactory != null
+            // with ImplementationType == null); the plain MessageBus is registered as a concrete type
+            // (ImplementationType == typeof(MessageBus)). If eventHubEnabled=true and the final descriptor
+            // is not a factory, the decorator was shadowed by an earlier registration.
+            if (eventHubEnabled && messageBusCount == 1)
+            {
+                var only = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+                if (only.ImplementationFactory is null)
+                {
+                    var name = DescribeImplementation(only);
+                    throw new InvalidOperationException(
+                        "KoreNet:EventHub:Enabled=true but the registered IMessageBus is not the EventHubMirroringMessageBus " +
+                        $"decorator factory (current impl: {name}). A pre-AddCommonFabric registration of IMessageBus caused " +
+                        "AddCommonFabric's TryAddScoped to silently no-op, bypassing the canonical EventHub wiring. " +
+                        "Remove the pre-AddCommonFabric IMessageBus registration. The ONLY supported pre-registration is a " +
+                        "custom bus used by tests — and that must only happen when KoreNet:EventHub:Enabled=false.");
+                }
+            }
+
+            // Same fail-safes for IKoreEventHubPublisher.
+            var publisherCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
+            if (publisherCount > 1)
+            {
+                var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
+                var lastName = DescribeImplementation(last);
+                throw new InvalidOperationException(
+                    $"Common.Fabric detected {publisherCount} registrations of IKoreEventHubPublisher (last impl: {lastName}). " +
+                    "Expected exactly one. Register a custom publisher BEFORE AddCommonFabric — AddCommonFabric uses " +
+                    "TryAdd* and will honour pre-existing registrations.");
+            }
+
+            return services;
+        }
+
+        private static string DescribeImplementation(ServiceDescriptor descriptor) =>
+            descriptor.ImplementationType?.FullName
+            ?? (descriptor.ImplementationFactory is not null ? "<factory>" : descriptor.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+
+        /// <summary>
+        /// Internal sentinel recording what <see cref="AddCommonFabric"/> intended
+        /// to wire for messaging. Used by <see cref="ValidateCommonFabricMessaging"/>
+        /// to detect silent <c>TryAdd</c> no-ops that bypass the EventHub decorator.
+        /// </summary>
+        internal sealed class CommonFabricMessagingMarker
+        {
+            public bool EventHubEnabled { get; }
+            public CommonFabricMessagingMarker(bool eventHubEnabled) => EventHubEnabled = eventHubEnabled;
         }
     }
 }
