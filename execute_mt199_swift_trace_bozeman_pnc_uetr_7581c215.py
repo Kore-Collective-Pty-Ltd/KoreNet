@@ -272,7 +272,8 @@ def phase1_state_validation() -> Dict[str, Any]:
 def build_mt199_trace(validation: Dict[str, Any]) -> Dict[str, Any]:
     logger.info("PHASE 2 - build MT199 SWIFT TRACE REQUEST")
     now = datetime.now(timezone.utc)
-    date_ymd = now.strftime("%y%m%d")
+    trace_date_ymd = now.strftime("%y%m%d")
+    value_date_ymd = datetime.strptime(VALUE_DATE, "%Y-%m-%d").strftime("%y%m%d")
     whole, frac = f"{AMOUNT_USD:.2f}".split(".")
     amount_str = f"{whole},{frac}"
     transaction_ref = f"TRACE-{TRN}"
@@ -317,7 +318,8 @@ def build_mt199_trace(validation: Dict[str, Any]) -> Dict[str, Any]:
             "field20": transaction_ref,
             "field21": TRN,
             "field25": f"/{CURRENCY}{amount_str}",
-            "field32A": f"{date_ymd}{CURRENCY}{amount_str}",
+            "field32A": f"{value_date_ymd}{CURRENCY}{amount_str}",
+            "field32B": f"{trace_date_ymd}{CURRENCY}{amount_str}",  # trace-request date (MT199)
             "field50K": "\n".join([DEBTOR["name"], DEBTOR["bank"], DEBTOR["address"]]),
             "field52A": DEBTOR["bic"],
             "field57A": CREDITOR["bic"],
@@ -486,10 +488,22 @@ def dispatch_mt199(msg: Dict[str, Any]) -> Dict[str, Any]:
         dispatch["error"] = str(exc)
         logger.warning("  dispatch endpoint unreachable: %s", exc)
 
-    dispatch["dispatch_status"] = (
-        "SENT" if dispatch.get("http_status") in (200, 201, 202) else "QUEUED_OFFLINE"
-    )
-    dispatch["lifecycle_state"] = "AWAITING_BANK_CONFIRMATION"
+    http_status = dispatch.get("http_status")
+    if http_status in (200, 201, 202):
+        dispatch["dispatch_status"] = "SENT"
+        dispatch["lifecycle_state"] = "AWAITING_BANK_CONFIRMATION"
+    elif http_status is None:
+        # network-level failure (endpoint unreachable) - offline queue pattern
+        dispatch["dispatch_status"] = "QUEUED_OFFLINE"
+        dispatch["lifecycle_state"] = "AWAITING_BANK_CONFIRMATION"
+    else:
+        # server-side rejection (4xx / 5xx) - do NOT advance the lifecycle
+        dispatch["dispatch_status"] = "REJECTED"
+        dispatch["lifecycle_state"] = "DISPATCH_REJECTED"
+        logger.warning(
+            "  server rejected MT199 dispatch with HTTP %s - lifecycle held at DISPATCH_REJECTED",
+            http_status,
+        )
     (OUTPUT_DIR / f"mt199_dispatch_{TRN}.json").write_text(
         json.dumps(dispatch, indent=2)
     )
