@@ -3,7 +3,7 @@
 Nostro Reconciliation for BW Maiden R35,000 Treasury Transfer
 --------------------------------------------------------------
 Controller: KoreNet Treasury Operations
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script generates the nostro account reconciliation for the R35,000
 BW Maiden treasury transfer, showing funds in corresponding bank nostros.
@@ -43,7 +43,7 @@ import requests
 
 # Configuration
 TREASURY_CONTROLLER = "KoreNet Treasury Operations"
-OPS_MAILBOX = "ops@korenet.cloud"
+OPS_MAILBOX = "acbops@korenet.cloud"
 
 # Transaction Details (from R35,000 BW Maiden transfer)
 TRANSACTION_ID = "TXN-TREASURY-20260109223315"

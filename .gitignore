@@ -123,6 +123,7 @@ frontend/build/
 global_central_bank_vault_documents_*/
 investec_payment_documents_*/
 Kore_Collective_Investec_Onboarding_*/
+Kore_Collective_Investec_Ops_Package_*/
 global_comprehensive_release_*/
 jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
 jpmorgan_chase_forced_credits_*/

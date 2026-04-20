@@ -70,7 +70,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
       permissions: ['api_access', 'ledger_read'], mfaEnabled: false
     },
     {
-      id: '7', username: 'legacy.ops', email: 'legacy.ops@korenet.cloud',
+      id: '7', username: 'legacy.ops', email: 'legacy.acbops@korenet.cloud',
       role: 'Operator', status: 'suspended', lastLogin: new Date(Date.now() - 259200000),
       koreId: 'KORE-OPS-001', vipAddress: 'legacy.ops.korenet.vip',
       permissions: [], mfaEnabled: false
@@ -165,7 +165,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
               className="search-input"
             />
           </div>
-          
+
           <select
             title="Filter by role"
             value={selectedRole}

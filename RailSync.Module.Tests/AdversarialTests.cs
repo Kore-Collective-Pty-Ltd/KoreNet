@@ -16,7 +16,7 @@ namespace RailSync.Module.Tests
     /// Adversarial Test Suite for Rail Sync + Matching + Reconciliation Control Plane.
     /// Tests for: duplicates, out-of-order arrival, partial settlement, missing metadata,
     /// batch allocation, reversals with delayed recovery, clock skew, vendor outage replay.
-    /// 
+    ///
     /// Success criteria:
     /// - No double-posting
     /// - Deterministic final state after replay
@@ -761,7 +761,7 @@ namespace RailSync.Module.Tests
             {
                 ["timestamp"] = DateTime.UtcNow.AddHours(-1),
                 ["action"] = "ASSIGNED",
-                ["actor"] = "ops@korenet.cloud",
+                ["actor"] = "acbops@korenet.cloud",
                 ["details"] = "Assigned to ops team"
             });
 
@@ -769,7 +769,7 @@ namespace RailSync.Module.Tests
             {
                 ["timestamp"] = DateTime.UtcNow.AddMinutes(-30),
                 ["action"] = "EVIDENCE_ADDED",
-                ["actor"] = "ops@korenet.cloud",
+                ["actor"] = "acbops@korenet.cloud",
                 ["details"] = "Added MT103 confirmation"
             });
 
@@ -777,14 +777,14 @@ namespace RailSync.Module.Tests
             {
                 ["timestamp"] = DateTime.UtcNow,
                 ["action"] = "RESOLVED",
-                ["actor"] = "ops@korenet.cloud",
+                ["actor"] = "acbops@korenet.cloud",
                 ["details"] = "Manually matched to payment KORE-TXN-TEST0001-0001"
             });
 
             breakEntity.AuditTrailJson = JsonSerializer.Serialize(auditTrail);
             breakEntity.Status = BreakStatus.RESOLVED;
             breakEntity.ResolvedAt = DateTime.UtcNow;
-            breakEntity.ResolvedBy = "ops@korenet.cloud";
+            breakEntity.ResolvedBy = "acbops@korenet.cloud";
 
             // Assert - Full audit trail preserved
             var finalAuditTrail = JsonSerializer.Deserialize<List<Dictionary<string, object>>>(breakEntity.AuditTrailJson);

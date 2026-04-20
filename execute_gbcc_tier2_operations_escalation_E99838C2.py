@@ -3,7 +3,7 @@
 GBCC TIER 2 OPERATIONS ESCALATION
 Reference: GBCC-TIER2-OPS-20260120161500-E99838C2
 
-This script executes the GBCC Tier 2 Operations Escalation for Investec Internet 
+This script executes the GBCC Tier 2 Operations Escalation for Investec Internet
 Banking activation following continued non-response after Tier 1 Technical Nudge.
 
 Escalation Context:
@@ -301,7 +301,7 @@ ELAPSED TIME: 34+ hours since original request
 AUTHORITY: GBCC Tier 2 Operations Escalation
 AUTHORIZED BY: Bryan Wayne Maiden, Governor
 
-WARNING: Non-response within 72 hours will trigger Tier 3 
+WARNING: Non-response within 72 hours will trigger Tier 3
 (COMPLIANCE_NOTICE) escalation.
 
 /ACK/BLOCK CLASSIFICATION REQUIRED
@@ -407,7 +407,7 @@ RESPONSE INSTRUCTIONS
 --------------------------------------------------------------------------------
 
 Please respond to this escalation by:
-1. Email: gbcc-ops@korenet.cloud
+1. Email: gbcc-acbops@korenet.cloud
 2. SWIFT MT199 to: KORENETVXXX (Reference: {TIER2_ESCALATION_ID})
 
 Include the block classification and all required information in your response.
@@ -416,9 +416,9 @@ Include the block classification and all required information in your response.
 CONTACT
 --------------------------------------------------------------------------------
 
-GBCC Operations: gbcc-ops@korenet.cloud
-Treasury Operations: treasury-ops@korenet.cloud
-Sentinel Monitoring: sentinel-ops@korenet.cloud
+GBCC Operations: gbcc-acbops@korenet.cloud
+Treasury Operations: treasury-acbops@korenet.cloud
+Sentinel Monitoring: sentinel-acbops@korenet.cloud
 
 --------------------------------------------------------------------------------
 This is an automated Tier 2 Operations Escalation from the KoreNet GBCC System.
@@ -437,7 +437,7 @@ Reference Hash: {hashlib.sha256(TIER2_ESCALATION_ID.encode()).hexdigest()[:16]}
             "ops@investec.co.za",
             "compliance@investec.co.za",
         ],
-        "cc": ["gbcc-ops@korenet.cloud", "treasury-ops@korenet.cloud"],
+        "cc": ["gbcc-acbops@korenet.cloud", "treasury-acbops@korenet.cloud"],
         "priority": "HIGH",
     }
 
