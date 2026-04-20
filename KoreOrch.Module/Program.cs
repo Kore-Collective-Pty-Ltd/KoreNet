@@ -35,17 +35,17 @@ builder.Services.AddScoped<IKoreOrchService, KoreOrchService>();
 // PRODUCTION ENFORCEMENT: All service endpoints must be explicitly configured
 builder.Services.AddHttpClient("KoreQuantum", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KQ_SVC"] 
+    client.BaseAddress = new Uri(builder.Configuration["KQ_SVC"]
         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KQ_SVC must be configured."));
 });
 builder.Services.AddHttpClient("KoreGlobal", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KG_SVC"] 
+    client.BaseAddress = new Uri(builder.Configuration["KG_SVC"]
         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KG_SVC must be configured."));
 });
 builder.Services.AddHttpClient("KoreAudit", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["KA_SVC"] 
+    client.BaseAddress = new Uri(builder.Configuration["KA_SVC"]
         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KA_SVC must be configured."));
 });
 
@@ -62,12 +62,20 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
@@ -83,27 +91,27 @@ app.MapGrpcReflectionService();
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "KoreOrch", 
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "KoreOrch",
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "KoreOrch", 
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "KoreOrch",
     version = "7.7.7",
     quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "KoreOrch", 
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "KoreOrch",
     version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "KoreOrch", 
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "KoreOrch",
     version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
@@ -192,12 +200,12 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -205,7 +213,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
+
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -222,7 +230,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
