@@ -30,21 +30,21 @@ namespace KoreNet.API.Services
             _configuration = configuration;
 
             // Load mailbox addresses from configuration with defaults
-            _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "ops@korenet.cloud";
+            _opsMailbox = _configuration["MicrosoftGraph:OpsMailbox"] ?? "acbops@korenet.cloud";
             _treasuryOpsMailbox = _configuration["MicrosoftGraph:TreasuryOpsMailbox"] ?? "acbliquidityops@korenet.cloud";
             _bankOpsMailbox = _configuration["MicrosoftGraph:BankOpsMailbox"] ?? "acbops@korenet.cloud";
 
             try
             {
-                var tenantId = _configuration["MicrosoftGraph:TenantId"] 
+                var tenantId = _configuration["MicrosoftGraph:TenantId"]
                     ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
-                var clientId = _configuration["MicrosoftGraph:ClientId"] 
+                var clientId = _configuration["MicrosoftGraph:ClientId"]
                     ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
-                var clientSecret = _configuration["MicrosoftGraph:ClientSecret"] 
+                var clientSecret = _configuration["MicrosoftGraph:ClientSecret"]
                     ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
 
-                if (!string.IsNullOrEmpty(tenantId) && 
-                    !string.IsNullOrEmpty(clientId) && 
+                if (!string.IsNullOrEmpty(tenantId) &&
+                    !string.IsNullOrEmpty(clientId) &&
                     !string.IsNullOrEmpty(clientSecret))
                 {
                     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
@@ -185,7 +185,7 @@ namespace KoreNet.API.Services
             CancellationToken ct = default)
         {
             _logger.LogInformation("MICROSOFT_GRAPH_EMAIL: Sending treasury ops email via {Mailbox}", _treasuryOpsMailbox);
-            
+
             var cc = new[] { _opsMailbox };
             return await SendEmailAsync(_treasuryOpsMailbox, to, subject, body, isHtml, cc, ct: ct);
         }

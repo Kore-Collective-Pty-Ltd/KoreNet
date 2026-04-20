@@ -109,7 +109,7 @@ public class EmailConfig
     public string TenantId { get; set; } = string.Empty;
     public string ClientId { get; set; } = string.Empty;
     public string ClientSecret { get; set; } = string.Empty;
-    public string FromAddress { get; set; } = "ops@korenet.cloud";
+    public string FromAddress { get; set; } = "acbops@korenet.cloud";
     public string FromName { get; set; } = "KoreNet Sentinel";
 }
 

@@ -229,7 +229,10 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IEliteKycProfileServic
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceService, global::Common.Fabric.Compliance.RegulatoryComplianceService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryPidRegistrationService, global::Common.Fabric.Services.TreasuryPidRegistrationService>();
 builder.Services.AddScoped<global::Common.Fabric.Logging.IStructuredLogger, global::Common.Fabric.Logging.StructuredLogger>();
-builder.Services.AddScoped<global::Common.Fabric.Messaging.IMessageBus, global::Common.Fabric.Messaging.MessageBus>();
+// IMessageBus registration is owned by AddCommonFabric below — it installs either
+// the plain Service Bus MessageBus or the EventHubMirroringMessageBus decorator
+// depending on KoreNet:EventHub:Enabled. Pre-registering IMessageBus here caused
+// AddCommonFabric's TryAddScoped to silently no-op and skip the decorator (PR #4462).
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
@@ -246,7 +249,7 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IFraudScoringService, 
 builder.Services.AddScoped<global::Common.Fabric.Services.IAnomalyDetectionService, global::Common.Fabric.Services.AnomalyDetectionService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IAIInsightsService, global::Common.Fabric.Services.AIInsightsService>();
 
-// Email Service - Microsoft Graph API for M365 mailboxes (ops@korenet.cloud, bryan@korenet.cloud)
+// Email Service - Microsoft Graph API for M365 mailboxes (acbops@korenet.cloud, bryan@korenet.cloud)
 // Requires: MicrosoftGraph:TenantId, MicrosoftGraph:ClientId, MicrosoftGraph:ClientSecret (or AZURE_* env vars)
 builder.Services.AddScoped<global::Common.Fabric.Services.IEmailService, KoreNet.API.Services.MicrosoftGraphEmailService>();
 
@@ -1953,6 +1956,14 @@ builder.Services
     .AddReverseProxy()
     .LoadFromMemory(yarpRoutes, yarpClusters)
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
+// Fail fast at container-build time if AddCommonFabric's canonical IMessageBus
+// or IKoreEventHubPublisher registrations have been shadowed by a later
+// AddSingleton/AddScoped, or if a pre-AddCommonFabric IMessageBus
+// pre-registration silently no-op'd the EventHub mirroring decorator
+// (the exact class of bug KoreBridge hit in PR #4431 and KoreNet.API hit in
+// PR #4462). Runs once at startup — zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 

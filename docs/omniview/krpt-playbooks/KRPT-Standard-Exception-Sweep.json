@@ -74,11 +74,11 @@
   "alerts": {
     "on_completion": {
       "teams_channel": "#omniview-exceptions",
-      "email_recipients": ["ops@korenet.cloud", "compliance@korenet.cloud"]
+      "email_recipients": ["acbops@korenet.cloud", "compliance@korenet.cloud"]
     },
     "on_failure": {
       "teams_channel": "#omniview-alerts",
-      "email_recipients": ["ops@korenet.cloud", "oncall@korenet.cloud"],
+      "email_recipients": ["acbops@korenet.cloud", "oncall@korenet.cloud"],
       "pagerduty": true
     }
   },

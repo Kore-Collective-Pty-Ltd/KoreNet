@@ -326,7 +326,7 @@ namespace Common.Fabric.Genesis.Reconcile
                     NotifyOps = true,
                     OpsDestinations = new OpsDestinations
                     {
-                        Emails = new System.Collections.Generic.List<string> { "ops@korenet.cloud" },
+                        Emails = new System.Collections.Generic.List<string> { "acbops@korenet.cloud" },
                         TeamsChannel = "https://outlook.office.com/webhook/..."
                     },
                     MaxBatchSize = 250

@@ -23,7 +23,7 @@ public class NotificationService : INotificationService
     {
         _logger = logger;
         _httpClient = httpClientFactory.CreateClient("Notifications");
-        
+
         _msGraphTenantId = Environment.GetEnvironmentVariable("MS_GRAPH_TENANT_ID")
             ?? throw new InvalidOperationException("MS_GRAPH_TENANT_ID environment variable is required for production email notifications");
         _msGraphClientId = Environment.GetEnvironmentVariable("MS_GRAPH_CLIENT_ID")
@@ -81,7 +81,7 @@ public class NotificationService : INotificationService
         var idBytes = new byte[16];
         System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
         var notificationId = $"notif-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
-        
+
         var response = new SendNotificationResponse
         {
             NotificationId = notificationId,
@@ -112,12 +112,12 @@ public class NotificationService : INotificationService
         try
         {
             _logger.LogInformation("Sending email via Microsoft Graph API to user {UserId}: {Subject}", userId, subject);
-            
+
             var accessToken = await GetMsGraphAccessTokenAsync(cancellationToken);
-            var senderMailbox = Environment.GetEnvironmentVariable("MS_GRAPH_SENDER_MAILBOX") ?? "ops@korenet.cloud";
+            var senderMailbox = Environment.GetEnvironmentVariable("MS_GRAPH_SENDER_MAILBOX") ?? "acbops@korenet.cloud";
             var request = new HttpRequestMessage(HttpMethod.Post, $"https://graph.microsoft.com/v1.0/users/{senderMailbox}/sendMail");
             request.Headers.Add("Authorization", $"Bearer {accessToken}");
-            
+
             var emailPayload = new
             {
                 message = new
@@ -129,17 +129,17 @@ public class NotificationService : INotificationService
                 },
                 saveToSentItems = true
             };
-            
+
             request.Content = new StringContent(JsonSerializer.Serialize(emailPayload), System.Text.Encoding.UTF8, "application/json");
             var response = await _httpClient.SendAsync(request, cancellationToken);
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
                 _logger.LogError("Microsoft Graph API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return false;
             }
-            
+
             _logger.LogInformation("Email sent successfully via Microsoft Graph to {UserId}", userId);
             return true;
         }
@@ -155,12 +155,12 @@ public class NotificationService : INotificationService
         try
         {
             _logger.LogInformation("Sending SMS to user {UserId}", userId);
-            
+
             // PRODUCTION: Twilio API integration
             var request = new HttpRequestMessage(HttpMethod.Post, $"https://api.twilio.com/2010-04-01/Accounts/{_twilioAccountSid}/Messages.json");
             var authBytes = System.Text.Encoding.ASCII.GetBytes($"{_twilioAccountSid}:{_twilioAuthToken}");
             request.Headers.Add("Authorization", $"Basic {Convert.ToBase64String(authBytes)}");
-            
+
             var formContent = new FormUrlEncodedContent(new[]
             {
                 new KeyValuePair<string, string>("To", userId),
@@ -168,16 +168,16 @@ public class NotificationService : INotificationService
                 new KeyValuePair<string, string>("Body", message)
             });
             request.Content = formContent;
-            
+
             var response = await _httpClient.SendAsync(request, cancellationToken);
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
                 _logger.LogError("Twilio API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return false;
             }
-            
+
             _logger.LogInformation("SMS sent successfully to {UserId}", userId);
             return true;
         }
@@ -193,11 +193,11 @@ public class NotificationService : INotificationService
         try
         {
             _logger.LogInformation("Sending push notification to user {UserId}: {Title}", userId, title);
-            
+
             // PRODUCTION: Firebase Cloud Messaging API integration
             var request = new HttpRequestMessage(HttpMethod.Post, "https://fcm.googleapis.com/fcm/send");
             request.Headers.Add("Authorization", $"key={_firebaseServerKey}");
-            
+
             var pushPayload = new
             {
                 to = userId, // This should be the FCM device token
@@ -212,17 +212,17 @@ public class NotificationService : INotificationService
                     source = "KoreNet"
                 }
             };
-            
+
             request.Content = new StringContent(JsonSerializer.Serialize(pushPayload), System.Text.Encoding.UTF8, "application/json");
             var response = await _httpClient.SendAsync(request, cancellationToken);
-            
+
             if (!response.IsSuccessStatusCode)
             {
                 var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
                 _logger.LogError("Firebase FCM API error: {StatusCode} - {Error}", response.StatusCode, errorContent);
                 return false;
             }
-            
+
             _logger.LogInformation("Push notification sent successfully to {UserId}", userId);
             return true;
         }
