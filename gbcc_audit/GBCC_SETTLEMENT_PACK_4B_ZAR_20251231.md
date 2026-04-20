@@ -102,8 +102,8 @@ GBCC Authority: Global Banking Command Centre
 
 ### Broadcast Targets
 
-- sentinel-acbops@korenet.cloud
-- gbcc-acbops@korenet.cloud
+- sentinel-ops@korenet.cloud
+- gbcc-ops@korenet.cloud
 - treasury-oversight@korenet.cloud
 
 ---
