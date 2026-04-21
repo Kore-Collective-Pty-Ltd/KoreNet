@@ -103,7 +103,7 @@ def _body_html(
 <style>
 @page {{
   size: A4;
-  margin: 24mm 18mm 22mm 18mm;
+  margin: 32mm 18mm 26mm 18mm;
 }}
 html, body {{ background: transparent; }}
 .body {{ page: auto; background: transparent; }}
@@ -253,7 +253,7 @@ async def render_one(browser, slug: str) -> Path:
             display_header_footer=True,
             header_template=header_html,
             footer_template=footer_html,
-            margin={"top": "24mm", "right": "0", "bottom": "22mm", "left": "0"},
+            margin={"top": "32mm", "right": "0", "bottom": "26mm", "left": "0"},
         )
     finally:
         await page.close()
