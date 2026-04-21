@@ -258,7 +258,7 @@ The production footprint of KoreTreasury is specified below. This is the operati
 | Target cluster | AKS cluster `akskoreneet` — treasury namespace |
 | Namespace | koretreasury-prod |
 | Runtime | .NET 10 + Fabric.Data + Azure Service Bus |
-| Container image | kmsacr.azurecr.io/koretreasury:<sha> |
+| Container image | kmsacr.azurecr.io/koretreasury:v1.0.0-g6250fefe6f63 |
 | Replica topology | 6 position / 4 exposure / 4 stress-test / 2 reporting |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; stress-test pool 4 vCPU / 8Gi |
 

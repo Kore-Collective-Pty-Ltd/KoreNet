@@ -58,8 +58,12 @@ Exit codes
     0   Success (dry-run or live dispatch).
     2   GBCC gate closed: ``--live`` requested but flag/token missing.
     3   Local policy validation failed against the NCD Issuance Pack policy.
-    4   Live dispatch attempted and the Logic App returned a non-2xx or raised.
-    5   ``--live`` with GBCC gate open but no LICK HMAC secret in environment.
+    4   Live dispatch attempted and the Logic App returned a non-2xx
+        (or the attempt raised a network/runtime error).
+    5   ``--live`` requested with the GBCC gate open but neither
+        ``KORE_LICK_HMAC_KEY`` nor ``LICK_HMAC_SECRET`` is set, so the
+        envelope would be dispatched unsigned. Fails closed before any
+        network call.
 
 Event bus fan-out
 -----------------
@@ -189,16 +193,91 @@ def _load_yaml(path: Path) -> Dict[str, Any]:
     return docs[0]
 
 
+_CURRENCY_WORDS = {
+    "EUR": "Euros",
+    "USD": "United States Dollars",
+    "GBP": "Pounds Sterling",
+    "ZAR": "South African Rand",
+}
+
+_UNITS = [
+    "Zero",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
+]
+_TENS = [
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
+]
+
+
+def _int_to_words_under_thousand(n: int) -> str:
+    if not 0 <= n < 1000:
+        raise ValueError(f"_int_to_words_under_thousand expects 0 <= n < 1000, got {n}")
+    if n < 20:
+        return _UNITS[n]
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        return _TENS[tens] + (f" {_UNITS[ones]}" if ones else "")
+    hundreds, rem = divmod(n, 100)
+    head = f"{_UNITS[hundreds]} Hundred"
+    return head + (f" {_int_to_words_under_thousand(rem)}" if rem else "")
+
+
+def _int_to_words(n: int) -> str:
+    if n < 0:
+        raise ValueError(f"_int_to_words does not support negative amounts: {n}")
+    if n == 0:
+        return "Zero"
+    # Covers values up to (10^15 - 1); larger amounts fall back to digits.
+    if n >= 1_000_000_000_000_000:
+        return f"{n:,}"
+    scales = [
+        (1_000_000_000_000, "Trillion"),
+        (1_000_000_000, "Billion"),
+        (1_000_000, "Million"),
+        (1_000, "Thousand"),
+    ]
+    parts = []
+    remainder = n
+    for scale, word in scales:
+        count, remainder = divmod(remainder, scale)
+        if count:
+            parts.append(f"{_int_to_words_under_thousand(count)} {word}")
+    if remainder:
+        parts.append(_int_to_words_under_thousand(remainder))
+    return " ".join(parts)
+
+
 def _format_amount(amount: int, currency: str) -> str:
-    words = {
-        1_000_000_000: "Billion",
-        1_000_000: "Million",
-        1_000: "Thousand",
-    }
-    for scale, word in words.items():
-        if amount >= scale and amount % scale == 0:
-            return f"{currency} {amount:,} ({amount // scale} {word} {currency})"
-    return f"{currency} {amount:,}"
+    currency_word = _CURRENCY_WORDS.get(currency, currency)
+    amount_words = _int_to_words(amount)
+    return f"{currency} {amount:,} ({amount_words} {currency_word})"
 
 
 def build_payload(now: datetime) -> Dict[str, Any]:
@@ -307,10 +386,14 @@ def lick_sign(body: str, secret: str) -> Tuple[str, str]:
     return ts, sig
 
 
-def build_headers(body_str: str, correlation_id: str, token: str) -> Dict[str, str]:
-    lick_secret = (
+def _resolve_lick_secret() -> str:
+    return (
         os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET") or ""
     )
+
+
+def build_headers(body_str: str, correlation_id: str, token: str) -> Dict[str, str]:
+    lick_secret = _resolve_lick_secret()
     headers = {
         "Content-Type": "application/json",
         "x-correlation-id": correlation_id,
@@ -402,12 +485,12 @@ def write_evidence(
     generated_at: Optional[datetime] = None,
     event_outcome: Optional[PublishOutcome] = None,
 ) -> Path:
-    ts = (generated_at or datetime.now(timezone.utc)).isoformat()
+    stamp = (generated_at or datetime.now(timezone.utc)).isoformat()
     manifest = {
         "recordId": RECORD_ID,
         "mode": mode,
         "correlationId": correlation_id,
-        "generatedAt": ts,
+        "generatedAt": stamp,
         "gbccGate": {
             "flagEnv": FEATURE_FLAG_ENV,
             "flagSet": gate.flag_set,
@@ -539,7 +622,9 @@ def main(argv: Optional[list] = None) -> int:
         return 3
 
     gate = evaluate_gbcc_gate()
-    requested_live = args.live and not args.dry_run
+    # argparse's mutually exclusive group already ensures --live and --dry-run
+    # cannot both be true, so `args.live` is sufficient.
+    requested_live = args.live
 
     if not requested_live:
         logger.info("DRY-RUN mode. %s", gate.reason)
@@ -589,22 +674,25 @@ def main(argv: Optional[list] = None) -> int:
         )
         return 2
 
+    # Defense-in-depth LICK pre-flight: once the GBCC gate is open and we are
+    # about to dispatch live, refuse to send an unsigned envelope. Follow the
+    # same evidence-writing pattern as the other failure paths so the audit
+    # trail records the abort rather than a bare traceback.
     lick_secret = (
-        os.environ.get("KORE_LICK_HMAC_KEY")
-        or os.environ.get("LICK_HMAC_SECRET")
-        or ""
+        os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET") or ""
     )
     if not lick_secret:
-        logger.error(
-            "Live dispatch refused: GBCC gate open but no LICK HMAC secret "
-            "(set KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET)"
+        reason = (
+            "Live dispatch requires LICK HMAC signing. Set "
+            "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET before re-running with --live."
         )
+        logger.error(reason)
         outcome = emit_event(
             mode="LICK_SECRET_MISSING",
             payload=payload,
             correlation_id=correlation_id,
             evidence_path=out_dir,
-            gate_reason="LICK HMAC secret not configured",
+            gate_reason=reason,
         )
         write_evidence(
             out_dir,
@@ -614,7 +702,7 @@ def main(argv: Optional[list] = None) -> int:
             gate=gate,
             correlation_id=correlation_id,
             logic_app_endpoint=resolve_logic_app_endpoint(),
-            response=None,
+            response={"error": reason},
             generated_at=now,
             event_outcome=outcome,
         )

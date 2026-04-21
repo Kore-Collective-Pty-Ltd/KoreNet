@@ -283,7 +283,7 @@ The production footprint of KoreChain is specified below. This is the operationa
 | Target cluster | AKS cluster `akskoreneet` — validator-mesh node pool |
 | Namespace | korechain-prod |
 | Runtime | .NET 10 + per-validator adapter image |
-| Container image | kmsacr.azurecr.io/korechain-validator:<sha> |
+| Container image | kmsacr.azurecr.io/korechain-validator:v1.0.0-g00aac99c3c93 |
 | Replica topology | 21 BTC / 35 ETH / 48 TRON validator pods |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per validator; persistent volume for ChainStore |
 
