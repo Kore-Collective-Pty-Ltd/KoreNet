@@ -129,8 +129,13 @@ global:
   region: "eastus"
   imageTag: "7.7.7"
   namespace: "korenet-umbrella"
+  # Key Vault CSI binding uses the node-attached UAMI
+  # `azurekeyvaultsecretsprovider-akskoreneet` (clientId 71ab2b92-...).
+  # Previous value ce73af7e-... was the KoreNet-Deploy AAD app registration
+  # (not a UAMI), which the secrets-store CSI driver cannot resolve and
+  # caused all SA pods to fail MountVolume with "Identity not found".
   workloadIdentity:
-    clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
+    clientId: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   azure:
     clientSecret: "AiY8Q~K36goLV4VPEKcq-TbJY8geyOnRrt8v-czo"
