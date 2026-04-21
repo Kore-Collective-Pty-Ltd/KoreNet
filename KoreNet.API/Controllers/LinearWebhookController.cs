@@ -92,7 +92,11 @@ namespace KoreNet.API.Controllers
         private async Task ForwardToTeamsAsync(
             LinearWebhookPayload payload, CancellationToken cancellationToken)
         {
-            var issueId = payload.Data?.Id;
+            // For Comment events, data.id is the comment id — the parent issue
+            // id lives in data.issue.id. For Issue events, data.id is the issue id.
+            var issueId = string.Equals(payload.Type, "Comment", StringComparison.OrdinalIgnoreCase)
+                ? payload.Data?.Issue?.Id
+                : payload.Data?.Id;
             if (string.IsNullOrWhiteSpace(issueId))
             {
                 return;
@@ -170,7 +174,11 @@ namespace KoreNet.API.Controllers
             [property: JsonPropertyName("identifier")] string? Identifier,
             [property: JsonPropertyName("url")] string? Url,
             [property: JsonPropertyName("body")] string? Body,
-            [property: JsonPropertyName("state")] LinearWebhookState? State);
+            [property: JsonPropertyName("state")] LinearWebhookState? State,
+            [property: JsonPropertyName("issue")] LinearWebhookIssueRef? Issue);
+
+        private sealed record LinearWebhookIssueRef(
+            [property: JsonPropertyName("id")] string? Id);
 
         private sealed record LinearWebhookState(
             [property: JsonPropertyName("name")] string? Name);

@@ -54,7 +54,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         {
             var value = JObject.FromObject(turnContext.Activity.Value ?? new { });
             var data = value["action"]?["data"] as JObject ?? value["data"] as JObject;
-            var actionKind = data? ["action"]?.ToString();
+            var actionKind = data?["action"]?.ToString();
 
             if (string.Equals(actionKind, "ncd.logCall", StringComparison.OrdinalIgnoreCase))
             {
