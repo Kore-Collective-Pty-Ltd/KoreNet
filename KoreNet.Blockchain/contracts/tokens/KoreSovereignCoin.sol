@@ -2,7 +2,6 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
@@ -13,8 +12,12 @@ import "@openzeppelin/contracts/access/AccessControl.sol";
  *         mint is tagged with a reserveId (sovereign vault reference) and
  *         supply issuance is capped per-reserve. No external/AI simulation:
  *         mint/burn is a deterministic function of role + reserveCap bookkeeping.
+ * @dev ERC20Burnable is intentionally NOT inherited: every burn MUST go through
+ *      `burnToReserve` so the per-reserve `burned` counter stays in sync with
+ *      circulating supply. A holder can still burn by transferring to the zero
+ *      address via `burnToReserve`, but never via a plain `burn()`.
  */
-contract KoreSovereignCoin is ERC20, ERC20Burnable, ERC20Permit, Pausable, AccessControl {
+contract KoreSovereignCoin is ERC20, ERC20Permit, Pausable, AccessControl {
     bytes32 public constant PAUSER_ROLE        = keccak256("PAUSER_ROLE");
     bytes32 public constant TREASURY_ROLE      = keccak256("TREASURY_ROLE");
     bytes32 public constant COMPLIANCE_ROLE    = keccak256("COMPLIANCE_ROLE");
