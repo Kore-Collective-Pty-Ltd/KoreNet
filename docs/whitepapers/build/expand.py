@@ -65,42 +65,85 @@ from content.extras_b3 import (  # noqa: E402
     RISK_REGISTER_B3,
     REFERENCES_B3,
 )
+from content.extras_w04 import (  # noqa: E402
+    MODULES_W04,
+    DOCTRINE_W04,
+    ARCHITECTURE_W04,
+    SECURITY_W04,
+    OPERATIONS_W04,
+    INTERFACES_W04,
+    ADJACENCY_W04,
+    DEPLOYMENT_W04,
+    RISK_REGISTER_W04,
+    REFERENCES_W04,
+)
 
-# Merge base pack (existing 26 modules) with Tier-A extras (batches 1+2)
-# and batch 3 so a single markdown-stitching pipeline serves every
-# whitepaper.
+# Merge base pack (existing 26 modules) with Tier-A extras (batches 1+2),
+# batch 3, and the Parallel-10 worker W04 Tier-B set so a single markdown-
+# stitching pipeline serves every whitepaper.
 _EXTRA_DICTS = [
-    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA, MODULES_B3),
-    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA, DOCTRINE_B3),
-    ("ARCHITECTURE_EXTRA", _ARCH_BASE, ARCHITECTURE_EXTRA, ARCHITECTURE_B3),
-    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA, SECURITY_B3),
-    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA, OPERATIONS_B3),
-    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA, INTERFACES_B3),
-    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA, ADJACENCY_B3),
-    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA, DEPLOYMENT_B3),
-    ("RISK_REGISTER_EXTRA", _RR_BASE, RISK_REGISTER_EXTRA, RISK_REGISTER_B3),
-    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA, REFERENCES_B3),
+    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA, MODULES_B3, MODULES_W04),
+    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA, DOCTRINE_B3, DOCTRINE_W04),
+    (
+        "ARCHITECTURE_EXTRA",
+        _ARCH_BASE,
+        ARCHITECTURE_EXTRA,
+        ARCHITECTURE_B3,
+        ARCHITECTURE_W04,
+    ),
+    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA, SECURITY_B3, SECURITY_W04),
+    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA, OPERATIONS_B3, OPERATIONS_W04),
+    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA, INTERFACES_B3, INTERFACES_W04),
+    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA, ADJACENCY_B3, ADJACENCY_W04),
+    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA, DEPLOYMENT_B3, DEPLOYMENT_W04),
+    (
+        "RISK_REGISTER_EXTRA",
+        _RR_BASE,
+        RISK_REGISTER_EXTRA,
+        RISK_REGISTER_B3,
+        RISK_REGISTER_W04,
+    ),
+    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA, REFERENCES_B3, REFERENCES_W04),
 ]
-for _name, _base, _extra, _b3 in _EXTRA_DICTS:
-    _collisions = (
-        (set(_base) & set(_extra)) | (set(_base) & set(_b3)) | (set(_extra) & set(_b3))
-    )
+for _name, _base, _extra, _b3, _w04 in _EXTRA_DICTS:
+    _sets = [
+        ("base", set(_base)),
+        ("extra", set(_extra)),
+        ("b3", set(_b3)),
+        ("w04", set(_w04)),
+    ]
+    _collisions: set[str] = set()
+    for _i, (_tag_a, _sa) in enumerate(_sets):
+        for _tag_b, _sb in _sets[_i + 1 :]:
+            _c = _sa & _sb
+            if _c:
+                _collisions.update(_c)
     if _collisions:
         raise RuntimeError(
-            f"{_name} contains keys that collide across base / extra / b3: "
+            f"{_name} contains keys that collide across base / extra / b3 / w04: "
             f"{sorted(_collisions)}"
         )
 
-MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3}
-DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA, **DOCTRINE_B3}
-ARCHITECTURE = {**_ARCH_BASE, **ARCHITECTURE_EXTRA, **ARCHITECTURE_B3}
-SECURITY = {**_SEC_BASE, **SECURITY_EXTRA, **SECURITY_B3}
-OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA, **OPERATIONS_B3}
-INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA, **INTERFACES_B3}
-ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA, **ADJACENCY_B3}
-DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA, **DEPLOYMENT_B3}
-RISK_REGISTER = {**_RR_BASE, **RISK_REGISTER_EXTRA, **RISK_REGISTER_B3}
-REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA, **REFERENCES_B3}
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3, **MODULES_W04}
+DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA, **DOCTRINE_B3, **DOCTRINE_W04}
+ARCHITECTURE = {
+    **_ARCH_BASE,
+    **ARCHITECTURE_EXTRA,
+    **ARCHITECTURE_B3,
+    **ARCHITECTURE_W04,
+}
+SECURITY = {**_SEC_BASE, **SECURITY_EXTRA, **SECURITY_B3, **SECURITY_W04}
+OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA, **OPERATIONS_B3, **OPERATIONS_W04}
+INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA, **INTERFACES_B3, **INTERFACES_W04}
+ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA, **ADJACENCY_B3, **ADJACENCY_W04}
+DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA, **DEPLOYMENT_B3, **DEPLOYMENT_W04}
+RISK_REGISTER = {
+    **_RR_BASE,
+    **RISK_REGISTER_EXTRA,
+    **RISK_REGISTER_B3,
+    **RISK_REGISTER_W04,
+}
+REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA, **REFERENCES_B3, **REFERENCES_W04}
 
 
 # ---------------------------------------------------------------------------
@@ -1055,33 +1098,57 @@ def references_block(slug: str, meta: dict) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+_W04_FORCED_PAGE_BREAK_BEFORE = {
+    "architecture_block",
+    "interfaces_block",
+    "security_block",
+    "operations_block",
+    "deployment_block",
+    "integration_block",
+    "concept_catalogue_block",
+    "data_persistence_block",
+    "governance_block",
+    "jurisdictional_block",
+    "audit_trail_block",
+    "adversarial_scenarios_block",
+    "end_to_end_scenario_block",
+    "risk_block",
+    "metrics_block",
+    "references_block",
+}
+
+
 def build_paper(slug: str) -> str:
     meta = MODULES[slug]
-    blocks: list[list[str]] = [
-        header_block(slug, meta),
-        abstract_block(slug, meta),
-        pull_quote_block(slug, meta),
-        pillars_block(meta),
-        scope_block(slug, meta),
-        architecture_block(slug, meta),
-        interfaces_block(slug, meta),
-        security_block(slug, meta),
-        operations_block(slug, meta),
-        deployment_block(slug, meta),
-        integration_block(slug, meta),
-        concept_catalogue_block(slug, meta),
-        data_persistence_block(slug, meta),
-        governance_block(slug, meta),
-        jurisdictional_block(slug, meta),
-        audit_trail_block(slug, meta),
-        adversarial_scenarios_block(slug, meta),
-        end_to_end_scenario_block(slug, meta),
-        risk_block(slug, meta),
-        metrics_block(meta),
-        references_block(slug, meta),
+    blocks: list[tuple[str, list[str]]] = [
+        ("header_block", header_block(slug, meta)),
+        ("abstract_block", abstract_block(slug, meta)),
+        ("pull_quote_block", pull_quote_block(slug, meta)),
+        ("pillars_block", pillars_block(meta)),
+        ("scope_block", scope_block(slug, meta)),
+        ("architecture_block", architecture_block(slug, meta)),
+        ("interfaces_block", interfaces_block(slug, meta)),
+        ("security_block", security_block(slug, meta)),
+        ("operations_block", operations_block(slug, meta)),
+        ("deployment_block", deployment_block(slug, meta)),
+        ("integration_block", integration_block(slug, meta)),
+        ("concept_catalogue_block", concept_catalogue_block(slug, meta)),
+        ("data_persistence_block", data_persistence_block(slug, meta)),
+        ("governance_block", governance_block(slug, meta)),
+        ("jurisdictional_block", jurisdictional_block(slug, meta)),
+        ("audit_trail_block", audit_trail_block(slug, meta)),
+        ("adversarial_scenarios_block", adversarial_scenarios_block(slug, meta)),
+        ("end_to_end_scenario_block", end_to_end_scenario_block(slug, meta)),
+        ("risk_block", risk_block(slug, meta)),
+        ("metrics_block", metrics_block(meta)),
+        ("references_block", references_block(slug, meta)),
     ]
+    force_breaks = slug in MODULES_W04
     out: list[str] = []
-    for b in blocks:
+    for name, b in blocks:
+        if force_breaks and name in _W04_FORCED_PAGE_BREAK_BEFORE:
+            out.append('<div class="page-break"></div>')
+            out.append("")
         out.extend(b)
     return "\n".join(out).rstrip() + "\n"
 
