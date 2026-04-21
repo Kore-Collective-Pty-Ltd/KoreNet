@@ -292,17 +292,21 @@ public class KoreGlobalService : IKoreGlobalService
             targets.Count, 0, DateTime.UtcNow, null);
         if (conflictIds.Count > 0)
             RaiseAlert("sync_conflict", "warning",
-                $"Sync {syncId} raised {conflictIds.Count} conflict(s)", regionId: null);
+                $"Sync {syncId} raised {conflictIds.Count} conflict(s) across regions [{string.Join(",", failedRegionIds)}]; conflict ids=[{string.Join(",", conflictIds)}]",
+                regionId: null);
         return Task.FromResult(new SyncResult(conflictIds.Count == 0, syncId, targets.Count,
             failedRegionIds.ToArray(), conflictIds.Count > 0 ? "region_validation" : null));
     }
 
     private string AddSyncConflict(string syncId, string regionId, string conflictType, string details)
     {
+        // LocalValue / RemoteValue on SyncConflict are reserved for real local-vs-remote
+        // data-comparison conflicts. For structural conflicts (region_unknown, region_disabled)
+        // there is no data pair to compare — keep both empty and surface the human-readable
+        // details via the structured log line and the raised GlobalAlert.
         var conflictId = $"CONFLICT-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
-        var metadata = new Dictionary<string, object> { ["details"] = details };
         _syncConflicts[conflictId] = new SyncConflict(conflictId, syncId, regionId, conflictType,
-            metadata, new Dictionary<string, object>(), DateTime.UtcNow);
+            new Dictionary<string, object>(), new Dictionary<string, object>(), DateTime.UtcNow);
         _logger.LogWarning("Sync conflict {Id} raised for sync {SyncId} region {Region}: {Type} — {Details}",
             conflictId, syncId, regionId, conflictType, details);
         return conflictId;
