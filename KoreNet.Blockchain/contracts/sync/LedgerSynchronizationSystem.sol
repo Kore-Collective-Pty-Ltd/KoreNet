@@ -437,17 +437,25 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
         require(entry.entryId == _entryId, "Entry not found");
         require(entry.syncState != SyncState.Cancelled, "Cannot resync cancelled entry");
 
-        // Counter restoration is split across two sites:
-        //   * Completed → Pending   : handled here (only emergencySync can
-        //     resurrect a completed entry, so _initiateSynchronization would
-        //     otherwise reject it).
-        //   * Failed    → InProgress: handled inside _initiateSynchronization,
+        // State-machine reset for _initiateSynchronization: its require only
+        // accepts Pending / Failed / Retrying, so any other starting state has
+        // to be rewritten to Pending here. Counter restoration is split across
+        // two sites:
+        //   * Completed  → Pending   : handled here (only emergencySync can
+        //     resurrect a completed entry; restore syncedEntries as well).
+        //   * InProgress → Pending   : handled here (no counter change —
+        //     InProgress already counts as pending — but the state must be
+        //     rewritten so _initiateSynchronization does not revert on an
+        //     otherwise-stuck entry, which is the whole point of emergencySync).
+        //   * Failed     → InProgress: handled inside _initiateSynchronization,
         //     so emergencySync, batchSynchronization and initiateSynchronization
         //     all restore counters consistently.
-        // Pending / Retrying / InProgress already count as pending — no change.
+        // Pending / Retrying are already in the allow-list — no change.
         if (entry.syncState == SyncState.Completed) {
             syncedEntries--;
             pendingEntries++;
+            entry.syncState = SyncState.Pending;
+        } else if (entry.syncState == SyncState.InProgress) {
             entry.syncState = SyncState.Pending;
         }
 
