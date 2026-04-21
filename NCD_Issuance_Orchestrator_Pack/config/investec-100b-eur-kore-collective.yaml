@@ -1,0 +1,93 @@
+---
+# Canonical term-sheet record for the Investec EUR 100B NCD issuance in
+# favour of Kore Collective. Mirrors the request: "move 100B euros onto
+# Investec balance sheet in return for an NCD in favour of Kore Collective
+# at 5.0% coupon for 5 years, immediately puttable or callable by holder".
+#
+# IMPORTANT: this file is a human- and machine-readable record of the
+# instrument terms. It does NOT trigger any funds movement or bank rail.
+# Activation happens only via the GBCC-gated orchestrator script
+# `scripts/execute_investec_100b_eur_ncd_issuance_kore_collective.py`,
+# which is dry-run by default and requires both an explicit feature flag
+# and a GBCC authorization token to dispatch live instructions.
+
+schemaVersion: "1.0.0"
+recordType: "NCD_ISSUANCE_TERM_SHEET"
+recordId: "KORE-NCD-INVESTEC-100B-EUR"
+status: "PENDING_GBCC_AUTHORIZATION"   # flips to ACTIVE only via orchestrator
+createdFor: "Kore Collective (Pty) Ltd · 2020/118214/07"
+
+issuer:
+  legalName: "Investec Bank Limited"
+  jurisdiction: "ZA"
+  swiftBic: "INVLZAJJ"
+  branchCode: "580105"
+  role: "ISSUER"
+
+holder:
+  legalName: "Kore Collective (Pty) Ltd"
+  registration: "2020/118214/07"
+  jurisdiction: "ZA"
+  role: "HOLDER_AND_BENEFICIARY"
+
+instrument:
+  type: "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT"
+  certificateType: "COUPON_BEARING"
+  currency: "EUR"
+  principalAmount: 100000000000            # EUR 100,000,000,000
+  principalAmountFormatted: "EUR 100,000,000,000 (One Hundred Billion Euros)"
+  couponRatePct: 5.0
+  couponFrequency: "ANNUALLY"
+  dayCountConvention: 365
+  tenorYears: 5
+  tenorDays: 1825
+  denominationMinimum: "EUR 100,000"
+  governingLaw: "the Republic of South Africa"
+
+holderRights:
+  immediatelyPuttable: true
+  immediatelyCallableByHolder: true
+  immediateCallablePercentage: 100
+  issuerEarlyRedemption: false
+  note: >-
+    Holder (Kore Collective) may, at any time and at sole discretion,
+    demand immediate repayment (put) or exercise an immediate call on
+    the full outstanding principal plus accrued coupon.
+
+funding:
+  leg: "CLIENT_LOCAL_TREASURY -> ISSUER_TREASURY_RECEIVING"
+  sourceRestriction: "CLIENT_LOCAL_TREASURY_ONLY"
+  rail: "SWIFT_MT202_COV"
+  reference: "KORE-NCD-INVESTEC-100B-EUR-FUND"
+  forbidIssuerPrefunding: true
+
+registrations:
+  isinMode: "DEDICATED"
+  clearstream: true
+  euroclear: true
+  binance: false
+
+gbccGate:
+  required: true
+  flagName: "INVESTEC_100B_EUR_NCD_ISSUANCE_KORE_COLLECTIVE_LIVE"
+  tokenEnv: "GBCC_ISSUANCE_AUTHORIZATION_TOKEN"
+  defaultDryRun: true
+  failClosed: true
+  description: >-
+    Both the feature flag must be set to "true" AND the GBCC
+    authorization token must be present in the environment before the
+    orchestrator will dispatch live instruction packs to the Logic App.
+    Either missing triggers a dry-run that produces evidence artifacts
+    only, with no outbound calls and no funds movement.
+
+sentinel:
+  approvalsRequired: true
+  approvalMode: "TWO_PERSON"
+  lickRequired: true
+  auditImmutable: true
+
+audit:
+  noFundsMovement: true
+  evidencePackRequired: true
+  correlationIdPrefix: "KORE-NCD-INVESTEC-100B-EUR"
+---
