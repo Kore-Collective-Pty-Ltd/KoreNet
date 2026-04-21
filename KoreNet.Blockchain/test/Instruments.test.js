@@ -91,6 +91,53 @@ describe("Instruments — KoreBond / KoreUBI / KoreCard", function () {
       await expect(bond.connect(alice).claimCoupon(1, 1))
         .to.be.revertedWithCustomError(bond, "AlreadyClaimed");
     });
+
+    it("transfer-and-reclaim does not pay the coupon twice for the same units", async () => {
+      // Regression test for Devin Review finding: without per-unit tracking, a
+      // holder could claim, transfer units to a fresh address, and have that
+      // recipient claim the same period again.
+      const B = await ethers.getContractFactory("KoreBond");
+      const bond = await B.deploy(admin.address, "ipfs://x");
+      await bond.waitForDeployment();
+      const currencyAddr = await currency.getAddress();
+      const principal = ethers.parseEther("10");
+      const couponBps = 500n; // 5%
+      const intervals = 2;
+      const tenor = 200;
+      const units = 10n;
+
+      await bond.issueSeries(
+        "X-RT", "Issuer", currencyAddr, alice.address, units, principal, couponBps, intervals, tenor
+      );
+      const id = 1;
+      const couponPerUnit = (principal * couponBps) / (10_000n * BigInt(intervals));
+      const totalCoupon = couponPerUnit * units * BigInt(intervals);
+      const totalPrincipal = principal * units;
+      await currency.approve(await bond.getAddress(), totalCoupon + totalPrincipal);
+      await bond.fundCoupon(id, totalCoupon);
+      await bond.fundPrincipal(id, totalPrincipal);
+
+      // Unlock period 1
+      await ethers.provider.send("evm_increaseTime", [tenor / intervals + 1]);
+      await ethers.provider.send("evm_mine", []);
+
+      // Alice claims coupon for period 1 (covers all 10 units)
+      const aliceBefore = await currency.balanceOf(alice.address);
+      await bond.connect(alice).claimCoupon(id, 1);
+      const aliceAfter = await currency.balanceOf(alice.address);
+      expect(aliceAfter - aliceBefore).to.equal(couponPerUnit * units);
+
+      // Alice transfers all units to Bob. The claimed-unit counter must follow.
+      await bond.connect(alice).safeTransferFrom(alice.address, bob.address, id, units, "0x");
+
+      // Bob attempts to claim the same period → must revert (units already paid)
+      await expect(bond.connect(bob).claimCoupon(id, 1))
+        .to.be.revertedWithCustomError(bond, "AlreadyClaimed");
+
+      // Escrow is only drained once
+      const s = await bond.series(id);
+      expect(s.couponEscrow).to.equal(totalCoupon - couponPerUnit * units);
+    });
   });
 
   // --------------------------------------------------------------- KoreUBI
