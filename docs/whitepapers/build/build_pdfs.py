@@ -35,7 +35,11 @@ BUILD_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BUILD_DIR))
 
 from infographic import render_infographic  # type: ignore  # noqa: E402
-from modules import MODULES, ORDER  # type: ignore  # noqa: E402
+from modules import MODULES as _MODULES_BASE, ORDER as _ORDER_BASE  # type: ignore  # noqa: E402
+from content.extras import MODULES_EXTRA, ORDER_EXTRA  # type: ignore  # noqa: E402
+
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA}
+ORDER = list(_ORDER_BASE) + [s for s in ORDER_EXTRA if s not in _ORDER_BASE]
 from template import (  # type: ignore  # noqa: E402
     build_header_footer,
     extract_title_and_abstract,
