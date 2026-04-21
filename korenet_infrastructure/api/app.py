@@ -725,6 +725,7 @@ from korenet_infrastructure.services.africa_bank_africa_bank_afreximbank import 
 from korenet_infrastructure.services.africa_bank_africa_bank_papss_operator import AfricaBankPAPSSOperator
 from korenet_infrastructure.services.autonomous_orchestrator import AutonomousOrchestrator, PaymentInstruction
 from korenet_infrastructure.api.engines_router import router as engines_router
+from korenet_infrastructure.api.uetr_search_router import uetr_search_router
 
 def create_app(
     paypack_output_dir: str = "paypack_output",
@@ -823,6 +824,11 @@ def create_app(
 
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
+
+    # ── UETR Search Router (top-level, not nested under engines) ──
+    # Registered directly on the app so paths stay at /api/v1/uetr/…
+    # instead of /api/v1/engines/api/v1/uetr/… (double-prefix).
+    app.include_router(uetr_search_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine

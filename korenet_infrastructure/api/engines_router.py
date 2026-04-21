@@ -286,9 +286,8 @@ async def engines_dashboard() -> Dict[str, Any]:
     }
 
 
-from korenet_infrastructure.api.uetr_search_router import uetr_search_router
-
-# Wire UETR search router into engines router. The router is defined at
-# module top as `router = APIRouter(prefix="/api/v1/engines", ...)`; this
-# typo-guarded reference keeps the intended chain intact.
-router.include_router(uetr_search_router)
+# NOTE: uetr_search_router is registered directly on the FastAPI app in
+# app.py (not nested here) to avoid double-prefix concatenation.
+# engines_router prefix is /api/v1/engines and uetr_search_router prefix
+# is /api/v1/uetr — nesting would produce /api/v1/engines/api/v1/uetr/…
+# which is not the intended path.
