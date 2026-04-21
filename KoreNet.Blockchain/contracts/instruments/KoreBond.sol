@@ -221,11 +221,38 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
         uint256[] memory ids,
         uint256[] memory values
     ) internal override(ERC1155, ERC1155Supply) whenNotPaused {
+        // Compute the effective post-transfer balance for `from` per id,
+        // aggregating across duplicate ids in the batch so that the carry
+        // calculation is correct even for safeBatchTransferFrom with repeated ids.
         if (from != address(0) && to != address(0)) {
+            // First pass: accumulate total transferred value per id.
+            // Use a simple O(n²) dedup because batch sizes are small and
+            // bounded by gas; a mapping would require a separate storage slot.
+            uint256[] memory uniqueIds = new uint256[](ids.length);
+            uint256[] memory totalValues = new uint256[](ids.length);
+            uint256 uniqueCount = 0;
+
             for (uint256 i = 0; i < ids.length; i++) {
-                uint256 id = ids[i];
-                uint256 value = values[i];
-                if (value == 0) continue;
+                if (values[i] == 0) continue;
+                bool found = false;
+                for (uint256 j = 0; j < uniqueCount; j++) {
+                    if (uniqueIds[j] == ids[i]) {
+                        totalValues[j] += values[i];
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    uniqueIds[uniqueCount] = ids[i];
+                    totalValues[uniqueCount] = values[i];
+                    uniqueCount++;
+                }
+            }
+
+            // Second pass: carry claimed units using the aggregated values.
+            for (uint256 k = 0; k < uniqueCount; k++) {
+                uint256 id = uniqueIds[k];
+                uint256 value = totalValues[k];
                 Series storage s = series[id];
                 if (s.issueTime == 0) continue;
                 uint256 balFromBefore = balanceOf(from, id);

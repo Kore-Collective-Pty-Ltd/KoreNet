@@ -311,17 +311,19 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
         require(entry.entryId == _entryId, "Entry not found");
         require(entry.syncState == SyncState.InProgress, "Not in progress");
 
-        entry.syncState = SyncState.Failed;
         entry.errorDetails = _error;
-
-        pendingEntries--;
-        failedEntries++;
 
         emit SynchronizationFailed(_entryId, entry.syncAttempts, _error);
 
-        // Schedule retry if attempts remaining
+        // Schedule retry if attempts remaining; keep entry "pending" from the
+        // counter's perspective so that completeSynchronization can decrement
+        // exactly once.  Only move counters to failed when retries are exhausted.
         if (entry.syncAttempts < maxSyncAttempts) {
             entry.syncState = SyncState.Retrying;
+        } else {
+            entry.syncState = SyncState.Failed;
+            pendingEntries--;
+            failedEntries++;
         }
     }
 
