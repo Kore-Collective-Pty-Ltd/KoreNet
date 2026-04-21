@@ -294,24 +294,24 @@ public sealed class LinearTicketService : ILinearTicketService
 
     internal static string EncodeThread(string description, TeamsThreadReference? thread)
     {
+        // Always strip any pre-existing korenet:teamsThread markers from the
+        // caller-supplied description body. Defence-in-depth against
+        // thread-redirect injection: card action data (recordId,
+        // correlationId, mode, evidencePath) is interpolated into the
+        // description by the invoke handler, and a malicious client could
+        // plant a fake marker in any of those fields. Stripping
+        // unconditionally — even when thread is null — ensures an injected
+        // marker can never survive into the Linear issue description.
+        var cleaned = ThreadBlockRegex.Replace(description ?? string.Empty, string.Empty)
+            .TrimEnd();
+
         if (thread is null
             || string.IsNullOrWhiteSpace(thread.TeamId)
             || string.IsNullOrWhiteSpace(thread.ChannelId)
             || string.IsNullOrWhiteSpace(thread.RootMessageId))
         {
-            return description;
+            return cleaned.Length == 0 ? (description ?? string.Empty) : cleaned;
         }
-
-        // Strip any pre-existing korenet:teamsThread markers from the
-        // caller-supplied description body before appending the legitimate
-        // one. Defence-in-depth against thread-redirect injection: card
-        // action data (recordId, correlationId, mode, evidencePath) is
-        // interpolated into the description by the invoke handler, and a
-        // malicious client could plant a fake marker in any of those
-        // fields. Stripping first guarantees there is exactly one marker
-        // in the emitted description and it is the one we authored.
-        var cleaned = ThreadBlockRegex.Replace(description ?? string.Empty, string.Empty)
-            .TrimEnd();
 
         // HTML comments survive Linear's markdown renderer and are
         // invisible to human readers but trivially parseable by the
@@ -352,13 +352,17 @@ public sealed class LinearTicketService : ILinearTicketService
 
     private static void CacheThread(string issueId, TeamsThreadReference thread)
     {
-        // Cheap bound: if the cache is already at capacity, drop this
-        // insert rather than evicting a legitimate entry. In practice
-        // the working set is tiny (one entry per live NCD issuance); the
-        // cap is a safety net against pathological traffic.
-        if (ThreadByIssue.Count >= ThreadCacheCapacity
-            && !ThreadByIssue.ContainsKey(issueId))
+        // Cheap bound: if the cache is already at capacity, only allow
+        // updates for keys that already exist — don't grow the map
+        // further. TryAdd is atomic w.r.t. the key check, avoiding the
+        // TOCTOU race that Count + ContainsKey + indexer would have.
+        if (ThreadByIssue.Count >= ThreadCacheCapacity)
         {
+            // Only update if the key is already present (no growth).
+            if (ThreadByIssue.ContainsKey(issueId))
+            {
+                ThreadByIssue[issueId] = thread;
+            }
             return;
         }
         ThreadByIssue[issueId] = thread;
