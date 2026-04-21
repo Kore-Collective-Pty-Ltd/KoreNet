@@ -569,6 +569,14 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/flashmint
   condition: flashmint.enabled
+- name: paymentdiagnostics
+  version: 7.7.7
+  repository: file://./charts/paymentdiagnostics
+  condition: paymentdiagnostics.enabled
+- name: quantumhandshake
+  version: 7.7.7
+  repository: file://./charts/quantumhandshake
+  condition: quantumhandshake.enabled
 - name: korecardorchestrator
   version: 77.7.11
   repository: file://./charts/korecardorchestrator
