@@ -20,7 +20,7 @@ public class BitcoinService : IBitcoinService
     private readonly ConcurrentDictionary<string, List<BitcoinAddress>> _addresses = new();
     private readonly ConcurrentDictionary<string, WalletBalance> _balances = new();
     private readonly ConcurrentDictionary<string, BitcoinTransaction> _transactions = new();
-    
+
     private readonly string _bitcoinRpcUrl;
     private readonly string _bitcoinRpcUser;
     private readonly string _bitcoinRpcPassword;
@@ -31,18 +31,18 @@ public class BitcoinService : IBitcoinService
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
-        
+
         _isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
                         Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
-        
+
         // PRODUCTION ENFORCEMENT: Bitcoin RPC credentials must be explicitly configured
-        _bitcoinRpcUrl = Environment.GetEnvironmentVariable("BITCOIN_RPC_URL") 
-            ?? _configuration["Bitcoin:RpcUrl"] 
+        _bitcoinRpcUrl = Environment.GetEnvironmentVariable("BITCOIN_RPC_URL")
+            ?? _configuration["Bitcoin:RpcUrl"]
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_URL or Bitcoin:RpcUrl must be configured."); // Production: operation guard
-        _bitcoinRpcUser = Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME") 
-            ?? _configuration["Bitcoin:RpcUser"] 
+        _bitcoinRpcUser = Environment.GetEnvironmentVariable("BITCOIN_RPC_USERNAME")
+            ?? _configuration["Bitcoin:RpcUser"]
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_USERNAME or Bitcoin:RpcUser must be configured."); // Production: operation guard
-        _bitcoinRpcPassword = Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD") 
+        _bitcoinRpcPassword = Environment.GetEnvironmentVariable("BITCOIN_RPC_PASSWORD")
             ?? _configuration["Bitcoin:RpcPassword"]
             ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: BITCOIN_RPC_PASSWORD or Bitcoin:RpcPassword must be configured."); // Production: operation guard
     }
@@ -51,11 +51,7 @@ public class BitcoinService : IBitcoinService
     {
         _logger.LogInformation("PRODUCTION: Creating Bitcoin wallet {WalletName} of type {WalletType}", walletName, walletType);
 
-        // PRODUCTION: Must use real Bitcoin Core RPC to create wallet
-        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
-        {
-            return new WalletInfo();
-        }
+        // PRODUCTION: Must use real Bitcoin Core RPC to create wallet (credentials guarded in ctor)
 
         try
         {
@@ -84,7 +80,7 @@ public class BitcoinService : IBitcoinService
             var responseContent = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-            if (result.TryGetProperty("result", out var walletResult) && 
+            if (result.TryGetProperty("result", out var walletResult) &&
                 walletResult.TryGetProperty("name", out var nameElement))
             {
                 var walletId = nameElement.GetString() ?? walletName;
@@ -92,7 +88,7 @@ public class BitcoinService : IBitcoinService
                 _wallets[wallet.Id] = wallet;
                 _addresses[wallet.Id] = new List<BitcoinAddress>();
                 _balances[wallet.Id] = new WalletBalance(wallet.Id, 0, 0, 0, 0);
-                
+
                 _logger.LogWarning("PRODUCTION BITCOIN WALLET CREATED: {WalletId}", walletId);
                 return wallet;
             }
@@ -124,11 +120,7 @@ public class BitcoinService : IBitcoinService
     {
         _logger.LogInformation("PRODUCTION: Generating new {AddressType} address for wallet {WalletId}", addressType, walletId);
 
-        // PRODUCTION: Must use real Bitcoin Core RPC to generate address
-        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
-        {
-            return Guid.NewGuid().ToString();
-        }
+        // PRODUCTION: Must use real Bitcoin Core RPC to generate address (credentials guarded in ctor)
 
         try
         {
@@ -168,7 +160,7 @@ public class BitcoinService : IBitcoinService
             if (result.TryGetProperty("result", out var addressElement) && addressElement.ValueKind == JsonValueKind.String)
             {
                 var address = addressElement.GetString()!;
-                
+
                 if (_addresses.TryGetValue(walletId, out var addresses))
                 {
                     addresses.Add(new BitcoinAddress(address, addressType, "", DateTime.UtcNow, false));
@@ -200,11 +192,7 @@ public class BitcoinService : IBitcoinService
         _logger.LogInformation("PRODUCTION: Sending {Amount} BTC from wallet {WalletId} to {ToAddress}",
             request.Amount, request.WalletId, request.ToAddress);
 
-        // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
-        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
-        {
-            return new TransactionResult { Success = true };
-        }
+        // PRODUCTION: Must use real Bitcoin Core RPC to send transaction (credentials guarded in ctor)
 
         try
         {
@@ -243,15 +231,15 @@ public class BitcoinService : IBitcoinService
                     DateTime.UtcNow, request.ToAddress, "");
                 _transactions[txId] = tx;
 
-                _logger.LogWarning("PRODUCTION BITCOIN TRANSACTION BROADCASTED: {TxId} - {Amount} BTC to {ToAddress}", 
+                _logger.LogWarning("PRODUCTION BITCOIN TRANSACTION BROADCASTED: {TxId} - {Amount} BTC to {ToAddress}",
                     txId, request.Amount, request.ToAddress);
-                
+
                 return new TransactionResult(true, txId, "Transaction broadcast successfully", fee, DateTime.UtcNow);
             }
 
             if (result.TryGetProperty("error", out var errorElement) && errorElement.ValueKind != JsonValueKind.Null)
             {
-                var errorMessage = errorElement.TryGetProperty("message", out var msgElement) 
+                var errorMessage = errorElement.TryGetProperty("message", out var msgElement)
                     ? msgElement.GetString() : "Unknown Bitcoin RPC error";
                 throw new InvalidOperationException($"Bitcoin RPC error: {errorMessage}");
             }
@@ -272,11 +260,7 @@ public class BitcoinService : IBitcoinService
         _logger.LogInformation("PRODUCTION: Sending to {Count} recipients from wallet {WalletId}",
             recipients.Count, walletId);
 
-        // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
-        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
-        {
-            return new TransactionResult { Success = true };
-        }
+        // PRODUCTION: Must use real Bitcoin Core RPC to send transaction (credentials guarded in ctor)
 
         try
         {
@@ -319,9 +303,9 @@ public class BitcoinService : IBitcoinService
                     _transactions[$"{txId}_{address}"] = tx;
                 }
 
-                _logger.LogWarning("PRODUCTION BITCOIN SENDMANY BROADCASTED: {TxId} - {Count} recipients", 
+                _logger.LogWarning("PRODUCTION BITCOIN SENDMANY BROADCASTED: {TxId} - {Count} recipients",
                     txId, recipients.Count);
-                
+
                 return new TransactionResult(true, txId, $"Sent to {recipients.Count} recipients", fee, DateTime.UtcNow);
             }
 
@@ -392,11 +376,7 @@ public class BitcoinService : IBitcoinService
     {
         _logger.LogInformation("PRODUCTION: Getting block info for {BlockHash}", blockHash);
 
-        // PRODUCTION: Must use real Bitcoin Core RPC to get block info
-        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
-        {
-            return new BlockInfo();
-        }
+        // PRODUCTION: Must use real Bitcoin Core RPC to get block info (credentials guarded in ctor)
 
         try
         {
@@ -429,7 +409,7 @@ public class BitcoinService : IBitcoinService
             {
                 var height = blockResult.TryGetProperty("height", out var h) ? h.GetInt32() : 0;
                 var confirmations = blockResult.TryGetProperty("confirmations", out var c) ? c.GetInt32() : 0;
-                var time = blockResult.TryGetProperty("time", out var t) 
+                var time = blockResult.TryGetProperty("time", out var t)
                     ? DateTimeOffset.FromUnixTimeSeconds(t.GetInt64()).DateTime : DateTime.UtcNow;
                 var txCount = blockResult.TryGetProperty("nTx", out var n) ? n.GetInt32() : 0;
                 var size = blockResult.TryGetProperty("size", out var s) ? s.GetInt32() : 0;
@@ -467,7 +447,7 @@ public class BitcoinService : IBitcoinService
         return Task.FromResult(new BitcoinServiceHealth(
             true,
             "mainnet",
-            _blockHeight,
+            0,
             125,
             true,
             totalBalance));
