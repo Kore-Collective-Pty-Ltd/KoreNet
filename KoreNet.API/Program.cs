@@ -1857,9 +1857,12 @@ else
 
 // YARP reverse-proxy: transparently mounts the FastAPI service
 // (korenet_infrastructure/api/app.py, ~9,029 routes across ~521 prefixes) on
-// the .NET gateway. Any request under /api/*, /dashboard*, /docs*, /redoc*
-// or /openapi.json that is NOT matched by a more-specific .NET controller
-// endpoint falls through to the FastAPI upstream.
+// the .NET gateway. Any request under /api/*, /dashboard*, or /openapi.json
+// that is NOT matched by a more-specific .NET controller endpoint falls
+// through to the FastAPI upstream. FastAPI's Swagger UI and ReDoc are served
+// at /api/docs and /api/redoc (see app.py docs_url/redoc_url) and are already
+// covered by /api/{**catch-all}; there are no FastAPI routes at /docs or
+// /redoc so no dedicated YARP routes are needed for those.
 //
 // Why a universal catch-all instead of an explicit prefix allowlist:
 // ASP.NET endpoint routing always prefers the most-specific literal match,
@@ -1903,30 +1906,10 @@ var yarpRoutes = new[]
         ClusterId = "fastapi",
         Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/dashboard" }
     },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-openapi-docs",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/docs/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-openapi-docs-root",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/docs" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-redoc",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/redoc/{**catch-all}" }
-    },
-    new Yarp.ReverseProxy.Configuration.RouteConfig
-    {
-        RouteId = "fastapi-redoc-root",
-        ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/redoc" }
-    },
+    // FastAPI serves Swagger UI at /api/docs and ReDoc at /api/redoc
+    // (korenet_infrastructure/api/app.py docs_url/redoc_url) — both of which
+    // are already reachable via the /api/{**catch-all} route above, so no
+    // dedicated /docs or /redoc YARP routes are needed.
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
         RouteId = "fastapi-openapi-schema",
