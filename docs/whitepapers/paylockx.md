@@ -292,7 +292,7 @@ The production footprint of PayLockX is specified below. This is the operational
 | Target cluster | AKS cluster `akskoreneet` — paylockx namespace |
 | Namespace | paylockx-prod |
 | Runtime | FastAPI (Python 3.12) + .NET 10 adapter |
-| Container image | kmsacr.azurecr.io/paylockx:<sha> |
+| Container image | kmsacr.azurecr.io/paylockx:v1.0.0-g165e612ab039 |
 | Replica topology | 8 engines + 4 validator + 4 trace |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 

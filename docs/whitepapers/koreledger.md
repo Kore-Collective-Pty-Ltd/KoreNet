@@ -325,7 +325,7 @@ The production footprint of KoreLedger is specified below. This is the operation
 | Target cluster | AKS cluster `akskoreneet` — koreledger namespace |
 | Namespace | koreledger-prod |
 | Runtime | .NET 10 (`KoreLedger.Module.csproj`) + gRPC |
-| Container image | kmsacr.azurecr.io/koreledger:<sha> |
+| Container image | kmsacr.azurecr.io/koreledger:v1.0.0-g732e2ae82f1e |
 | Replica topology | 12 write / 8 search / 4 anchor-dispatch / 2 replay |
 | Resource footprint (per replica) | 4 vCPU / 8Gi per write replica; persistent volume for hash store |
 
