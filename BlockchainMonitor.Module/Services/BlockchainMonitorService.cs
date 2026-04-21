@@ -348,7 +348,8 @@ public class BlockchainMonitorService : IBlockchainMonitorService
         var cfg = RequireChain(chainId);
         if (cfg.Type != ChainType.EVM) throw new NotSupportedException("Token balance is only implemented for EVM chains.");
         // balanceOf(address) = 0x70a08231 + 32-byte padded address
-        var data = "0x70a08231" + holderAddress.TrimStart('0', 'x').PadLeft(64, '0');
+        var stripped = holderAddress.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? holderAddress[2..] : holderAddress;
+        var data = "0x70a08231" + stripped.PadLeft(64, '0');
         var bal  = await EvmEthCallUIntAsync(cfg, tokenAddress, data);
         var dec  = await EvmEthCallUIntAsync(cfg, tokenAddress, "0x313ce567");
         return (decimal)bal / (decimal)Math.Pow(10, (int)dec);
