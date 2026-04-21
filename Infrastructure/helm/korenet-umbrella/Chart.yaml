@@ -577,6 +577,30 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/quantumhandshake
   condition: quantumhandshake.enabled
+- name: korepaymentmirror
+  version: 7.7.7
+  repository: file://./charts/korepaymentmirror
+  condition: korepaymentmirror.enabled
+- name: paylocksx
+  version: 7.7.7
+  repository: file://./charts/paylocksx
+  condition: paylocksx.enabled
+- name: messagingrail-adapters
+  version: 7.7.7
+  repository: file://./charts/messagingrail-adapters
+  condition: messagingrail-adapters.enabled
+- name: financialdataproviders
+  version: 7.7.7
+  repository: file://./charts/financialdataproviders
+  condition: financialdataproviders.enabled
+- name: ifich
+  version: 7.7.7
+  repository: file://./charts/ifich
+  condition: ifich.enabled
+- name: togglemanagement
+  version: 7.7.7
+  repository: file://./charts/togglemanagement
+  condition: togglemanagement.enabled
 - name: korecardorchestrator
   version: 77.7.11
   repository: file://./charts/korecardorchestrator
