@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 
 API_BASE = "https://api.korenet.cloud"
-JWT_BEARER = os.environ.get("JWT_BEARER", "")
+JWT_BEARER = os.environ.get("JWT_BEARER")
 
 # Generate identifiers
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%H%M')}"

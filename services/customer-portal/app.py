@@ -3,27 +3,35 @@
 KoreNet Customer Portal - Enhanced with AI Chat, Payments, and Comprehensive Features
 Displays settlements, payments, proof of reserves, and provides payment creation functionality
 """
-from flask import Flask, render_template_string, jsonify, request, redirect, make_response
-from flask_cors import CORS
-from functools import wraps
-from werkzeug.middleware.proxy_fix import ProxyFix
+import base64
+import hashlib
+import hmac
 import json
 import os
-import requests
-from requests.exceptions import RequestException
-from datetime import datetime, timedelta
 import uuid
-import hmac
-import hashlib
-import base64
+from datetime import datetime, timedelta, timezone
+from functools import wraps
+
 import jwt as pyjwt
+import requests
+from flask import (
+    Flask,
+    jsonify,
+    make_response,
+    redirect,
+    render_template_string,
+    request,
+)
+from flask_cors import CORS
+from requests.exceptions import RequestException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 ORCHESTRATOR_ENABLED = False
 try:
     from orchestrator import (
         KoreNetOrchestrator,
-        TransactionContext,
         PersonaType,
+        TransactionContext,
         orchestrate_portal_transaction,
         validate_portal_transaction,
     )
@@ -54,10 +62,13 @@ AUTHORIZED_EMAILS = [
     "elite@korenet.vip",
     "bryan@korenet.cloud",
     "superadmin@korenet.cloud",
-    "ops@korenet.cloud",
+    "acbops@korenet.cloud",
 ]
 
-JWT_SECRET = os.getenv("JWT_SECRET_KEY", os.getenv("JWT__SecretKey", "korenet-JWT-Secret-Key-2024-Production-Grade"))
+JWT_SECRET = os.getenv(
+    "JWT_SECRET_KEY",
+    os.getenv("JWT__SecretKey", "korenet-JWT-Secret-Key-2024-Production-Grade"),
+)
 JWT_ISSUER = os.getenv("JWT_ISSUER", "korenet.cloud")
 JWT_AUDIENCE = os.getenv("JWT_AUDIENCE", "portal.korenet.cloud")
 
@@ -85,8 +96,8 @@ def generate_portal_token(email):
         "email": email,
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         "role": "portal_user",
     }
     return pyjwt.encode(payload, key, algorithm="HS256")
@@ -137,6 +148,7 @@ def require_auth(f):
             return redirect("/login?error=unauthorized")
         request.user_email = email
         return f(*args, **kwargs)
+
     return decorated
 
 
@@ -145,7 +157,7 @@ PROOF_OF_RESERVES_URL = os.getenv(
     "POR_URL", "https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json"
 )
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 
 FALLBACK_SETTLEMENTS = {
     "settlements": [
@@ -195,7 +207,7 @@ def fetch_proof_of_reserves():
 def generate_lick_signature(data):
     """Generate LICK HMAC-SHA256 signature"""
     payload = json.dumps(data, sort_keys=True, separators=(",", ":"))
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     message = payload + timestamp
     signature = hmac.new(
         LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
@@ -208,7 +220,7 @@ def generate_mt103_pdf(payment_data):
     return {
         "pdf_path": f"/documents/mt103_{payment_data['reference']}.pdf",
         "pdf_url": f"https://api.korenet.cloud/documents/mt103_{payment_data['reference']}.pdf",
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -241,7 +253,7 @@ HOME_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
+        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
@@ -356,7 +368,7 @@ HOME_TEMPLATE = """
             color: #999;
             margin-top: 10px;
         }
-        
+
         /* Chat Sidebar Styles */
         .chat-sidebar {
             position: fixed;
@@ -446,7 +458,7 @@ HOME_TEMPLATE = """
             margin-left: 5px;
         }
         .status-online { background: #28a745; }
-        
+
         .chat-area {
             flex: 1;
             display: flex;
@@ -511,7 +523,7 @@ HOME_TEMPLATE = """
 </head>
 <body>
     <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
-    
+
     <div class="container">
         <div class="header">
             <h1>🏦 KoreNet Customer Portal</h1>
@@ -522,7 +534,7 @@ HOME_TEMPLATE = """
                 <a href="/proof-of-reserves" class="nav-link">Proof of Reserves</a>
             </div>
         </div>
-        
+
         <div class="settlements-grid">
             {% for settlement in settlements %}
             <div class="settlement-card">
@@ -548,7 +560,7 @@ HOME_TEMPLATE = """
             <h3>🤖 AI Assistants</h3>
             <button class="chat-close" onclick="toggleChat()">×</button>
         </div>
-        
+
         <div class="personas-section">
             <h3>Select AI Persona</h3>
             <div class="persona-item active" data-persona="settlement-expert">
@@ -600,7 +612,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
         </div>
-        
+
         <div class="chat-area">
             <div class="chat-messages" id="chatMessages">
                 <div class="message ai">
@@ -618,22 +630,22 @@ HOME_TEMPLATE = """
     <script>
         let currentPersona = 'settlement-expert';
         let transactionContext = null;
-        
+
         function toggleChat() {
             const sidebar = document.getElementById('chatSidebar');
             sidebar.classList.toggle('open');
         }
-        
+
         function selectPersona(persona) {
             currentPersona = persona;
             document.querySelectorAll('.persona-item').forEach(item => {
                 item.classList.remove('active');
             });
             document.querySelector(`[data-persona="${persona}"]`).classList.add('active');
-            
+
             loadPersonaContext(persona);
         }
-        
+
         function loadPersonaContext(persona) {
             const personas = {
                 'settlement-expert': {
@@ -641,7 +653,7 @@ HOME_TEMPLATE = """
                     greeting: 'I specialize in payment processing, settlement verification, and escrow management. How can I help with your transaction?'
                 },
                 'compliance-officer': {
-                    name: 'Compliance Officer', 
+                    name: 'Compliance Officer',
                     greeting: 'I handle AML/KYC compliance, regulatory requirements, and sanctions screening. What compliance matter can I assist with?'
                 },
                 'blockchain-analyst': {
@@ -661,45 +673,45 @@ HOME_TEMPLATE = """
                     greeting: 'I investigate suspicious activities, fraud patterns, and security threats. What transaction needs investigation?'
                 }
             };
-            
+
             const personaData = personas[persona];
             addMessage(personaData.greeting, 'ai', personaData.name);
         }
-        
+
         function addMessage(content, type, sender = null, id = null) {
             const messagesDiv = document.getElementById('chatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${type}`;
             if (id) messageDiv.id = id;
-            
+
             const headerDiv = document.createElement('div');
             headerDiv.className = 'message-header';
             headerDiv.textContent = sender || (type === 'user' ? 'You' : 'AI Assistant');
-            
+
             const contentDiv = document.createElement('div');
             contentDiv.className = 'message-content';
             contentDiv.textContent = content;
-            
+
             messageDiv.appendChild(headerDiv);
             messageDiv.appendChild(contentDiv);
             messagesDiv.appendChild(messageDiv);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
-        
+
         async function sendMessage() {
             const input = document.getElementById('chatInput');
             const message = input.value.trim();
             if (!message) return;
-            
+
             addMessage(message, 'user');
             input.value = '';
-            
+
             try {
                 const personaName = document.querySelector(`[data-persona="${currentPersona}"] .persona-name`).textContent;
-                
+
                 const typingId = 'typing-' + Date.now();
                 addMessage('Analyzing with AI...', 'ai', personaName, typingId);
-                
+
                 const response = await fetch(`/api/ai/persona/${currentPersona}`, {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
@@ -714,29 +726,29 @@ HOME_TEMPLATE = """
                         escrow_contract: transactionContext?.escrow_contract || null
                     })
                 });
-                
+
                 const typingMsg = document.getElementById(typingId);
                 if (typingMsg) typingMsg.remove();
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     addMessage(data.message, 'ai', personaName);
-                    
+
                     if (data.predictions && data.predictions.length > 0) {
                         addMessage('📊 Predictions: ' + data.predictions.map(p => `${p.metric}: ${p.value}`).join(', '), 'ai', personaName);
                     }
-                    
+
                     if (data.recommendations && data.recommendations.length > 0) {
                         addMessage('💡 Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
                     }
-                    
+
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
                         const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : '🚨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
-                    
+
                     if (data.confidence !== undefined) {
                         addMessage(`🎯 Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
                     }
@@ -748,7 +760,7 @@ HOME_TEMPLATE = """
                 addMessage('Sorry, the AI service is temporarily unavailable. Please try again later.', 'ai', 'System');
             }
         }
-        
+
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('.persona-item').forEach(item => {
                 item.addEventListener('click', function() {
@@ -756,7 +768,7 @@ HOME_TEMPLATE = """
                     selectPersona(persona);
                 });
             });
-            
+
             document.getElementById('chatInput').addEventListener('keypress', function(e) {
                 if (e.key === 'Enter') {
                     sendMessage();
@@ -807,20 +819,20 @@ PAYMENTS_TEMPLATE = """
             <h1>💳 KoreNet Payments</h1>
             <p>Create and manage payments across all asset types</p>
         </div>
-        
+
         <div class="nav">
             <a href="/">Settlements</a>
             <a href="/payments">Payments</a>
             <a href="/proof-of-reserves">Proof of Reserves</a>
         </div>
-        
+
         <div class="tabs">
             <button class="tab active" onclick="switchTab('bank')">🏦 Bank Transfer</button>
             <button class="tab" onclick="switchTab('bonds')">📜 Bonds</button>
             <button class="tab" onclick="switchTab('cards')">💳 Cards</button>
             <button class="tab" onclick="switchTab('crypto')">₿ Crypto</button>
         </div>
-        
+
         <!-- Bank Transfer Tab -->
         <div id="bank-tab" class="tab-content active">
             <h2>Bank Transfer (SWIFT/SEPA/ACH)</h2>
@@ -859,7 +871,7 @@ PAYMENTS_TEMPLATE = """
             </form>
             <div id="bank-result" class="result"></div>
         </div>
-        
+
         <!-- Bonds Tab -->
         <div id="bonds-tab" class="tab-content">
             <h2>Bond Operations</h2>
@@ -892,7 +904,7 @@ PAYMENTS_TEMPLATE = """
             </form>
             <div id="bonds-result" class="result"></div>
         </div>
-        
+
         <!-- Cards Tab -->
         <div id="cards-tab" class="tab-content">
             <h2>Card Operations</h2>
@@ -924,7 +936,7 @@ PAYMENTS_TEMPLATE = """
             </form>
             <div id="cards-result" class="result"></div>
         </div>
-        
+
         <!-- Crypto Tab -->
         <div id="crypto-tab" class="tab-content">
             <h2>Cryptocurrency Transfer</h2>
@@ -953,7 +965,7 @@ PAYMENTS_TEMPLATE = """
             <div id="crypto-result" class="result"></div>
         </div>
     </div>
-    
+
     <script>
         function switchTab(tabName) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -961,7 +973,7 @@ PAYMENTS_TEMPLATE = """
             event.target.classList.add('active');
             document.getElementById(tabName + '-tab').classList.add('active');
         }
-        
+
         async function submitBankPayment(event) {
             event.preventDefault();
             const resultDiv = document.getElementById('bank-result');
@@ -980,7 +992,7 @@ PAYMENTS_TEMPLATE = """
                 });
                 const data = await response.json();
                 resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
-                resultDiv.innerHTML = data.success ? 
+                resultDiv.innerHTML = data.success ?
                     `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
                     `<strong>Error:</strong> ${data.error}`;
                 resultDiv.style.display = 'block';
@@ -990,7 +1002,7 @@ PAYMENTS_TEMPLATE = """
                 resultDiv.style.display = 'block';
             }
         }
-        
+
         async function submitBondOperation(event) {
             event.preventDefault();
             const resultDiv = document.getElementById('bonds-result');
@@ -1007,7 +1019,7 @@ PAYMENTS_TEMPLATE = """
                 });
                 const data = await response.json();
                 resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
-                resultDiv.innerHTML = data.success ? 
+                resultDiv.innerHTML = data.success ?
                     `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
                     `<strong>Error:</strong> ${data.error}`;
                 resultDiv.style.display = 'block';
@@ -1017,7 +1029,7 @@ PAYMENTS_TEMPLATE = """
                 resultDiv.style.display = 'block';
             }
         }
-        
+
         async function submitCardOperation(event) {
             event.preventDefault();
             const resultDiv = document.getElementById('cards-result');
@@ -1034,7 +1046,7 @@ PAYMENTS_TEMPLATE = """
                 });
                 const data = await response.json();
                 resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
-                resultDiv.innerHTML = data.success ? 
+                resultDiv.innerHTML = data.success ?
                     `<strong>Success!</strong><br>Reference: ${data.reference}<br>Status: ${data.status}` :
                     `<strong>Error:</strong> ${data.error}`;
                 resultDiv.style.display = 'block';
@@ -1044,7 +1056,7 @@ PAYMENTS_TEMPLATE = """
                 resultDiv.style.display = 'block';
             }
         }
-        
+
         async function submitCryptoPayment(event) {
             event.preventDefault();
             const resultDiv = document.getElementById('crypto-result');
@@ -1060,7 +1072,7 @@ PAYMENTS_TEMPLATE = """
                 });
                 const data = await response.json();
                 resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
-                resultDiv.innerHTML = data.success ? 
+                resultDiv.innerHTML = data.success ?
                     `<strong>Success!</strong><br>Reference: ${data.reference}<br>TX Hash: ${data.transaction_hash}<br>Status: ${data.status}` :
                     `<strong>Error:</strong> ${data.error}`;
                 resultDiv.style.display = 'block';
@@ -1224,7 +1236,7 @@ def get_persona_insights(persona):
 def create_bank_payment():
     try:
         data = request.json
-        reference = f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         payment_data = {
             "reference": reference,
             "beneficiary_name": data.get("beneficiary_name"),
@@ -1233,7 +1245,7 @@ def create_bank_payment():
             "bank_name": data.get("bank_name"),
             "currency": data.get("currency"),
             "amount": float(data.get("amount")),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
         documentation = generate_payment_documentation(payment_data, "comprehensive")
         return jsonify(
@@ -1242,7 +1254,7 @@ def create_bank_payment():
                 "reference": reference,
                 "status": "initiated",
                 "documentation": documentation,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:
@@ -1254,13 +1266,13 @@ def create_bank_payment():
 def create_bond_operation():
     try:
         data = request.json
-        reference = f"BOND-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "status": "initiated",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:
@@ -1272,13 +1284,13 @@ def create_bond_operation():
 def create_card_operation():
     try:
         data = request.json
-        reference = f"CARD-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"CARD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "status": "initiated",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:
@@ -1290,14 +1302,14 @@ def create_card_operation():
 def create_crypto_payment():
     try:
         data = request.json
-        reference = f"CRYPTO-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"CRYPTO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "transaction_hash": f"0x{uuid.uuid4().hex}",
                 "status": "initiated",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:

@@ -5,6 +5,7 @@ Implements the same logic as KoreNet Common.Fabric.Services.KoreIdService
 """
 
 import datetime
+from datetime import timezone
 import random
 
 
@@ -37,7 +38,7 @@ def generate_koreid_for_currency(currency, id_type="02"):
     Generate KoreID in 34-character display format
     Format: DDMMYY{type}/{parent_info}-{currency_hex}{checksum}-{network_segments}-{sequence_info}
     """
-    utc_now = datetime.datetime.utcnow()
+    utc_now = datetime.datetime.now(timezone.utc)
     date_prefix = utc_now.strftime("%d%m%y")
     s1 = f"{date_prefix}{id_type}"
 

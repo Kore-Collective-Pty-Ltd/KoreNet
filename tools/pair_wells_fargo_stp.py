@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-import os
-import json
 import argparse
+import json
+import os
+import uuid
 from datetime import datetime, timezone
-import requests
-from requests.exceptions import RequestException
 
-API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
+import requests
+
+API_BASE = os.environ["KORENET_API_URL"]
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ["KORENET_PROD_TOKEN"]
 VERIFY_TLS_DEFAULT = str(os.environ.get("KORENET_VERIFY_TLS", "1")).lower() not in (
     "0",
     "false",
@@ -16,9 +17,10 @@ VERIFY_TLS_DEFAULT = str(os.environ.get("KORENET_VERIFY_TLS", "1")).lower() not 
 
 
 def headers():
-    if TOKEN:
-        return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-    return {"Content-Type": "application/json"}
+    return {
+        "Authorization": f"Bearer {TOKEN}",
+        "Content-Type": "application/json",
+    }
 
 
 def now_iso():
@@ -58,30 +60,24 @@ def pair_bank_account(
         "institutionalCapabilities": bool(institutional),
         "requestedAt": now_iso(),
     }
-    try:
-        r = requests.post(
-            f"{API_BASE}/api/vault/pair-bank-account",
-            headers=headers(),
-            json=payload,
-            timeout=60,
-            verify=verify_ssl,
-        )
-        if r.status_code == 404:
-            return {"mode": "offline", "error": "not_found", "payload": payload}
-        r.raise_for_status()
-        res = (
-            r.json()
-            if "application/json" in r.headers.get("content-type", "").lower()
-            else {"text": r.text}
-        )
-        return {
-            "mode": "online",
-            "request": payload,
-            "response": res,
-            "status": r.status_code,
-        }
-    except RequestException as e:
-        return {"mode": "offline", "error": str(e), "payload": payload}
+    h = headers()
+    h["X-Idempotency-Key"] = str(uuid.uuid4())
+    r = requests.post(
+        f"{API_BASE}/api/vault/pair-bank-account",
+        headers=h,
+        json=payload,
+        timeout=15,
+        verify=verify_ssl,
+    )
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"pair-bank-account failed: {r.status_code} {r.text[:500]}")
+    res = r.json()
+    return {
+        "mode": "online",
+        "request": payload,
+        "response": res,
+        "status": r.status_code,
+    }
 
 
 def main():

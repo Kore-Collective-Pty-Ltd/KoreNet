@@ -832,7 +832,7 @@ class EnhancedEscrowEngine:
         """Verify funding transaction on blockchain via Fabric.Data gRPC or API"""
         try:
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token and tx_hash:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -863,7 +863,7 @@ class EnhancedEscrowEngine:
         """Deploy smart contract for escrow via Fabric.Data blockchain service"""
         try:
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -899,7 +899,7 @@ class EnhancedEscrowEngine:
         """Execute blockchain transfer via Fabric.Data blockchain service"""
         try:
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -958,7 +958,7 @@ class EnhancedEscrowEngine:
         """Start monitoring escrow conditions via background task and event bus"""
         try:
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -996,7 +996,7 @@ class EnhancedEscrowEngine:
             if not escrow.smart_contract_address:
                 return False
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -1040,7 +1040,7 @@ class EnhancedEscrowEngine:
         """Assign arbitrator for dispute resolution via governance service"""
         try:
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -1073,7 +1073,7 @@ class EnhancedEscrowEngine:
         """Notify escrow parties via KoreNet notification service and event bus"""
         try:
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             for party in escrow.parties:
                 if api_token:
                     try:

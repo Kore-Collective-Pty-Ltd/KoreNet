@@ -1,4 +1,5 @@
 """
+from datetime import datetime, timezone
 Humanitarian Finance analytics platform
 Round 390 - Humanitarian Finance - Production-grade, fully hydrated, no placeholders.
 """
@@ -17,8 +18,8 @@ class HumanitarianFinanceAnalyticsRecord:
     currency: str = "USD"
     status: str = "ACTIVE"
     metadata: Dict[str, Any] = field(default_factory=dict)
-    created_at: str = field(default_factory=lambda: datetime.datetime.utcnow().isoformat())
-    updated_at: str = field(default_factory=lambda: datetime.datetime.utcnow().isoformat())
+    created_at: str = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
 
 class HumanitarianFinanceAnalyticsR390:
     """Humanitarian Finance analytics platform - Round 390 - Humanitarian Finance"""
@@ -46,7 +47,7 @@ class HumanitarianFinanceAnalyticsR390:
         if rec:
             for k, v in kw.items():
                 if hasattr(rec, k): setattr(rec, k, v)
-            rec.updated_at = datetime.datetime.utcnow().isoformat()
+            rec.updated_at = datetime.datetime.now(timezone.utc).isoformat()
             self._audit.append({"action": "UPDATE", "id": record_id, "ts": rec.updated_at})
         return rec
 
@@ -54,7 +55,7 @@ class HumanitarianFinanceAnalyticsR390:
         rec = self.get(record_id)
         if rec:
             self._records.remove(rec)
-            self._audit.append({"action": "DELETE", "id": record_id, "ts": datetime.datetime.utcnow().isoformat()})
+            self._audit.append({"action": "DELETE", "id": record_id, "ts": datetime.datetime.now(timezone.utc).isoformat()})
             return True
         return False
 

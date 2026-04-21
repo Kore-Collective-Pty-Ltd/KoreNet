@@ -591,7 +591,7 @@ namespace Common.Fabric.GBCC
                     RequestType = "Escalation",
                     PriorityLevel = "High",
                     RequestorIdentity = request.RequestedBy,
-                    RequestorEmail = "ops@korenet.cloud",
+                    RequestorEmail = "acbops@korenet.cloud",
                     RecipientEmail = route.TargetEmail  // Use the route's target email for direct delivery
                 };
                 await _treasuryOpsContactService.InitiateOutreachAsync(outreachRequest, ct);
@@ -968,7 +968,7 @@ namespace Common.Fabric.GBCC
                 // Production implementation: Make actual HTTP call to checkpoint endpoint
                 using var httpClient = new System.Net.Http.HttpClient();
                 httpClient.Timeout = TimeSpan.FromSeconds(checkpoint.TimeoutSeconds > 0 ? checkpoint.TimeoutSeconds : 30);
-                
+
                 // Build visibility check request with transaction identifiers
                 var requestUrl = $"{checkpoint.Endpoint}?transactionId={Uri.EscapeDataString(transactionId)}";
                 if (!string.IsNullOrEmpty(uetr))
@@ -985,11 +985,11 @@ namespace Common.Fabric.GBCC
                     {
                         var content = await response.Content.ReadAsStringAsync(ct);
                         var visibilityResponse = JsonSerializer.Deserialize<VisibilityCheckResponse>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                        
+
                         status.IsVisible = visibilityResponse?.IsVisible ?? true;
                         status.State = visibilityResponse?.State ?? TransactionVisibilityState.VISIBLE;
                         status.Details = visibilityResponse?.Details;
-                        
+
                         _logger.LogInformation(
                             "DVM: Checkpoint {CheckpointName} visibility check - IsVisible={IsVisible}, State={State}, Latency={LatencyMs}ms",
                             checkpoint.CheckpointName, status.IsVisible, status.State, status.LatencyMs);
@@ -1041,7 +1041,7 @@ namespace Common.Fabric.GBCC
                 return status;
             }
         }
-        
+
         // Response model for visibility check endpoints
         private class VisibilityCheckResponse
         {

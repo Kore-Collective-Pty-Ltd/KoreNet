@@ -24,7 +24,7 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreNet Activation API",
         Version = "7.7.7",
         Description = "Phase 2: Activation State Machine and Posting Enforcement API"
-    
+
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -66,6 +66,14 @@ builder.WebHost.ConfigureKestrel(options =>
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 

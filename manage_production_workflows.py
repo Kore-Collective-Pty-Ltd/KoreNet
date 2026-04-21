@@ -11,7 +11,7 @@ import time
 import os
 import sys
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 import argparse
 
@@ -26,7 +26,7 @@ class ProductionWorkflowManager:
 
     def __init__(self, api_url: str = None, auth_token: str = None):
         self.api_url = api_url or os.getenv(
-            "KORENET_WORKFLOW_API_URL", "https://workflow.kore.network"
+            "KORENET_WORKFLOW_API_URL", "https://workflow.kore.korenet.cloud"
         )
         self.auth_token = auth_token or os.getenv(
             "KORENET_AUTH_TOKEN", "PRODUCTION_SERVICE_TOKEN"
@@ -110,19 +110,19 @@ class ProductionWorkflowManager:
         """Monitor system status for specified duration"""
         logger.info(f"🔍 Monitoring system for {duration_minutes} minutes...")
 
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         end_time = start_time + timedelta(minutes=duration_minutes)
 
         metrics_history = []
 
-        while datetime.utcnow() < end_time:
+        while datetime.now(timezone.utc) < end_time:
             try:
                 # Get current metrics
                 health = self.check_service_health()
                 metrics = self.get_service_metrics()
 
                 current_status = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "health": health,
                     "metrics": metrics,
                 }
@@ -179,11 +179,11 @@ class ProductionWorkflowManager:
             w
             for w in all_workflows
             if datetime.fromisoformat(w.get("timestamp", "1970-01-01T00:00:00"))
-            > datetime.utcnow() - timedelta(hours=24)
+            > datetime.now(timezone.utc) - timedelta(hours=24)
         ]
 
         report = {
-            "report_timestamp": datetime.utcnow().isoformat(),
+            "report_timestamp": datetime.now(timezone.utc).isoformat(),
             "service_health": health,
             "system_metrics": metrics,
             "workflow_summary": {

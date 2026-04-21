@@ -81,7 +81,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                 if (data.IsNullOrEmpty)
                     return null;
 
-                return JsonSerializer.Deserialize<Alert>(data!);
+                return JsonSerializer.Deserialize<Alert>((string)data!);
             }
             catch (Exception ex)
             {

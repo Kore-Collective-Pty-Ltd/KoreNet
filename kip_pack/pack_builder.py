@@ -1,7 +1,7 @@
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .bank_request_slip import write_bank_request_slip
@@ -81,7 +81,7 @@ def build_kip_pack(
         assert_ack_in_field72(mt_fields["72"])
     else:
         pacs_xml = build_pacs008_xml(
-            f"MSG-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            f"MSG-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             ctx.amount,
             ctx.ccy,
             ctx.beneficiary_name,
@@ -102,8 +102,8 @@ def build_kip_pack(
     }
     meta = {
         "metadata": {
-            "report_id": f"KIP_{ctx.pid.replace('/', '_')}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "report_id": f"KIP_{ctx.pid.replace('/', '_')}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "compliance_status": "Approved",
         },
         "transaction_core": {

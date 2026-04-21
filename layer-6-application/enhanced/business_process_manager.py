@@ -24,30 +24,33 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
 import json
+import logging
+import os
 import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Callable, Union, Tuple
-from dataclasses import dataclass, field
-from enum import Enum
 import uuid
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
+import aioredis
 
 # Business process dependencies
 import asyncpg
-import aioredis
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker
-from prometheus_client import Counter, Histogram, Gauge, Summary
-
-# Rule engine dependencies
-import pyhive
-from py_linq import Enumerable
 
 # Process modeling dependencies
 import camunda_client
+
+# Rule engine dependencies
+import pyhive
+import requests
 from bpmn_parser import BPMNParser
+from prometheus_client import Counter, Gauge, Histogram, Summary
+from py_linq import Enumerable
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.orm import sessionmaker
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -146,7 +149,7 @@ class BusinessRule:
     priority: int = 100
     active: bool = True
     version: str = "1.0.0"
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     parameters: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -252,7 +255,10 @@ class BusinessProcessManager:
         try:
             # Initialize Redis client
             self.redis_client = await aioredis.from_url(
-                self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+                self.config.get(
+                    "redis_url",
+                    "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+                )
             )
 
             # Load business rules
@@ -291,7 +297,7 @@ class BusinessProcessManager:
             logger.info(f"Loaded {len(self.business_rules)} business rules")
 
         except Exception as e:
-            logger.error(f"Failed to load business rules: {str(e)}")
+            raise RuntimeError(f"Failed to load business rules: {str(e)}")
 
     async def _load_settlement_rules(self):
         """Load settlement business rules."""
@@ -505,7 +511,7 @@ class BusinessProcessManager:
             logger.info(f"Loaded {len(self.process_definitions)} process definitions")
 
         except Exception as e:
-            logger.error(f"Failed to load process definitions: {str(e)}")
+            raise RuntimeError(f"Failed to load process definitions: {str(e)}")
 
     async def _load_settlement_processes(self):
         """Load settlement process definitions."""
@@ -766,7 +772,7 @@ class BusinessProcessManager:
             instance_id = str(uuid.uuid4())
 
             # Calculate SLA deadline
-            sla_deadline = datetime.utcnow() + timedelta(
+            sla_deadline = datetime.now(timezone.utc) + timedelta(
                 minutes=process_definition.sla_minutes
             )
 
@@ -784,7 +790,7 @@ class BusinessProcessManager:
                     if process_definition.process_steps
                     else None
                 ),
-                started_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
                 completed_at=None,
                 sla_deadline=sla_deadline,
             )
@@ -839,7 +845,7 @@ class BusinessProcessManager:
                     {
                         "step_id": current_step["step_id"],
                         "step_name": current_step["name"],
-                        "executed_at": datetime.utcnow().isoformat(),
+                        "executed_at": datetime.now(timezone.utc).isoformat(),
                         "success": step_result.get("success", False),
                         "duration_seconds": step_result.get("duration_seconds", 0),
                         "result": step_result.get("result"),
@@ -880,7 +886,7 @@ class BusinessProcessManager:
                 instance.current_step = current_step_id
 
             # Complete process
-            instance.completed_at = datetime.utcnow()
+            instance.completed_at = datetime.now(timezone.utc)
             duration = time.time() - start_time
 
             # Update metrics
@@ -911,7 +917,7 @@ class BusinessProcessManager:
         except Exception as e:
             instance.status = ProcessStatus.FAILED
             instance.error_message = str(e)
-            instance.completed_at = datetime.utcnow()
+            instance.completed_at = datetime.now(timezone.utc)
 
             process_executions_total.labels(
                 process_type=instance.process_id, status="failed"
@@ -1017,7 +1023,7 @@ class BusinessProcessManager:
         return {
             "validation_status": "passed" if all_passed else "failed",
             "validation_results": validation_results,
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _process_analysis_step(
@@ -1049,7 +1055,7 @@ class BusinessProcessManager:
             "aggregated_risk_score": risk_score,
             "fraud_indicators": fraud_indicators,
             "detailed_results": analysis_results,
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _process_compliance_step(
@@ -1066,7 +1072,7 @@ class BusinessProcessManager:
                 "rule_id": rule_result.rule_id,
                 "status": "compliant" if rule_result.success else "non_compliant",
                 "result": rule_result.result,
-                "checked_at": datetime.utcnow().isoformat(),
+                "checked_at": datetime.now(timezone.utc).isoformat(),
             }
             compliance_results.append(compliance_check)
 
@@ -1075,7 +1081,7 @@ class BusinessProcessManager:
             {
                 "step_id": step["step_id"],
                 "compliance_results": compliance_results,
-                "checkpoint_time": datetime.utcnow().isoformat(),
+                "checkpoint_time": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -1087,7 +1093,7 @@ class BusinessProcessManager:
         return {
             "compliance_status": "compliant" if all_compliant else "non_compliant",
             "compliance_results": compliance_results,
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _process_authorization_step(
@@ -1107,7 +1113,7 @@ class BusinessProcessManager:
                     "authorization_type": rule_result.result.get("authorization_type"),
                     "required_roles": rule_result.result.get("required_roles", []),
                     "status": "pending",
-                    "requested_at": datetime.utcnow().isoformat(),
+                    "requested_at": datetime.now(timezone.utc).isoformat(),
                 }
                 authorization_results.append(auth_request)
 
@@ -1116,7 +1122,7 @@ class BusinessProcessManager:
 
         for auth_result in authorization_results:
             auth_result["status"] = "approved"
-            auth_result["approved_at"] = datetime.utcnow().isoformat()
+            auth_result["approved_at"] = datetime.now(timezone.utc).isoformat()
             auth_result["approved_by"] = (
                 "system_auto_approval"  # In real implementation, this would be actual users
             )
@@ -1124,7 +1130,7 @@ class BusinessProcessManager:
         return {
             "authorization_status": "approved",
             "authorization_results": authorization_results,
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _process_execution_step(
@@ -1146,14 +1152,14 @@ class BusinessProcessManager:
             {
                 "execution_id": execution_id,
                 "status": "completed",
-                "executed_at": datetime.utcnow().isoformat(),
+                "executed_at": datetime.now(timezone.utc).isoformat(),
             }
         )
 
         return {
             "execution_status": "completed",
             "execution_results": execution_results,
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _process_reporting_step(
@@ -1170,7 +1176,7 @@ class BusinessProcessManager:
                 report = {
                     "report_id": str(uuid.uuid4()),
                     "report_type": rule_result.result.get("report_type"),
-                    "generated_at": datetime.utcnow().isoformat(),
+                    "generated_at": datetime.now(timezone.utc).isoformat(),
                     "status": "generated",
                 }
                 reports_generated.append(report)
@@ -1178,7 +1184,7 @@ class BusinessProcessManager:
         return {
             "reporting_status": "completed",
             "reports_generated": reports_generated,
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _process_decision_step(
@@ -1195,7 +1201,7 @@ class BusinessProcessManager:
                 "rule_id": rule_result.rule_id,
                 "decision": "approved" if rule_result.success else "rejected",
                 "result": rule_result.result,
-                "decided_at": datetime.utcnow().isoformat(),
+                "decided_at": datetime.now(timezone.utc).isoformat(),
             }
             decision_results.append(decision)
 
@@ -1209,7 +1215,7 @@ class BusinessProcessManager:
         return {
             "decision_status": overall_decision,
             "decision_results": decision_results,
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _process_generic_step(
@@ -1222,14 +1228,14 @@ class BusinessProcessManager:
         return {
             "step_status": "completed",
             "rule_results": [result.__dict__ for result in rule_results],
-            "step_completed_at": datetime.utcnow().isoformat(),
+            "step_completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _monitor_process_slas(self):
         """Monitor process SLAs and handle escalations."""
         while True:
             try:
-                current_time = datetime.utcnow()
+                current_time = datetime.now(timezone.utc)
 
                 for instance in self.active_instances.values():
                     if instance.status == ProcessStatus.RUNNING:
@@ -1272,7 +1278,7 @@ class BusinessProcessManager:
             await self._send_escalation_notification(instance)
 
         except Exception as e:
-            logger.error(f"Failed to handle SLA breach: {str(e)}")
+            raise RuntimeError(f"Failed to handle SLA breach: {str(e)}")
 
     async def _check_escalation_rules(self, instance: ProcessInstance):
         """Check and apply escalation rules."""
@@ -1282,7 +1288,7 @@ class BusinessProcessManager:
                 return
 
             elapsed_minutes = (
-                datetime.utcnow() - instance.started_at
+                datetime.now(timezone.utc) - instance.started_at
             ).total_seconds() / 60
 
             for escalation_rule in process_definition.escalation_rules:
@@ -1312,7 +1318,7 @@ class BusinessProcessManager:
                         )
 
         except Exception as e:
-            logger.error(f"Failed to check escalation rules: {str(e)}")
+            raise RuntimeError(f"Failed to check escalation rules: {str(e)}")
 
     def _evaluate_escalation_condition(
         self, condition: str, instance: ProcessInstance, elapsed_minutes: float
@@ -1327,8 +1333,7 @@ class BusinessProcessManager:
             return eval(condition)
 
         except Exception as e:
-            logger.error(f"Escalation condition evaluation failed: {str(e)}")
-            return False
+            raise RuntimeError(f"Escalation condition evaluation failed: {str(e)}")
 
     async def _send_escalation_notification(self, instance: ProcessInstance):
         """Send escalation notification."""
@@ -1343,19 +1348,34 @@ class BusinessProcessManager:
                 ),
                 "current_step": instance.current_step,
                 "elapsed_time": (
-                    datetime.utcnow() - instance.started_at
+                    datetime.now(timezone.utc) - instance.started_at
                 ).total_seconds()
                 / 60,
                 "sla_deadline": instance.sla_deadline.isoformat(),
             }
 
-            # In production, send to notification service
+            API_BASE_URL = os.getenv(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            url = f"{API_BASE_URL}/notifications/escalation"
+            headers = {
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": str(uuid.uuid4()),
+            }
+            resp = requests.post(
+                url, json=notification_data, headers=headers, timeout=15
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"Escalation notification failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+
             logger.info(
-                f"Escalation notification: {json.dumps(notification_data, indent=2)}"
+                f"Escalation notification sent: {json.dumps(notification_data, indent=2)}"
             )
 
         except Exception as e:
-            logger.error(f"Failed to send escalation notification: {str(e)}")
+            raise RuntimeError(f"Failed to send escalation notification: {str(e)}")
 
     async def get_process_status(self, instance_id: str) -> Optional[ProcessInstance]:
         """Get process instance status."""
@@ -1367,7 +1387,7 @@ class BusinessProcessManager:
             instance = self.active_instances.get(instance_id)
             if instance and instance.status == ProcessStatus.RUNNING:
                 instance.status = ProcessStatus.CANCELLED
-                instance.completed_at = datetime.utcnow()
+                instance.completed_at = datetime.now(timezone.utc)
 
                 active_processes_count.labels(process_type=instance.process_id).dec()
 
@@ -1377,8 +1397,7 @@ class BusinessProcessManager:
             return False
 
         except Exception as e:
-            logger.error(f"Failed to cancel process {instance_id}: {str(e)}")
-            return False
+            raise RuntimeError(f"Failed to cancel process {instance_id}: {str(e)}")
 
     async def get_process_metrics(self) -> Dict[str, Any]:
         """Get comprehensive process metrics."""
@@ -1413,7 +1432,7 @@ class BusinessProcessManager:
             )
 
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "process_definitions": len(self.process_definitions),
                 "business_rules": len(self.business_rules),
                 "active_instances": active_count,
@@ -1426,8 +1445,7 @@ class BusinessProcessManager:
             return metrics
 
         except Exception as e:
-            logger.error(f"Failed to get process metrics: {str(e)}")
-            return {"error": str(e)}
+            raise RuntimeError(f"Failed to get process metrics: {str(e)}")
 
 
 class BusinessRuleEngine:
@@ -1447,7 +1465,9 @@ class BusinessRuleEngine:
                 inactive_count += 1
         logging.info(
             "BusinessRuleEngine initialized: %d active rules, %d inactive rules, %d total",
-            active_count, inactive_count, len(self.business_rules)
+            active_count,
+            inactive_count,
+            len(self.business_rules),
         )
 
     async def execute_rule(
@@ -1676,7 +1696,7 @@ class BusinessRuleEngine:
 
         return {
             "calculated_amount": amount,
-            "calculation_timestamp": datetime.utcnow().isoformat(),
+            "calculation_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _execute_generic_rule(
@@ -1685,7 +1705,7 @@ class BusinessRuleEngine:
         """Execute generic rule."""
         return {
             "rule_executed": True,
-            "execution_timestamp": datetime.utcnow().isoformat(),
+            "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 

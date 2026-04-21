@@ -14,7 +14,7 @@ import sys
 import hashlib
 import secrets
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def generate_password_hash(password: str) -> tuple[bytes, bytes]:
@@ -36,7 +36,7 @@ def create_kofernet_user():
     print(f"Email: bryan@korenet.cloud")
     print(f"User Type: superadmin")
     print(f"Capitec Vault Access: 1560706447")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     password = os.getenv("KOFERNET_PASSWORD")
@@ -53,7 +53,7 @@ def create_kofernet_user():
     hash_hex = "\\x" + password_hash.hex()
     salt_hex = "\\x" + salt.hex()
 
-    user_id = f"KU-ADMIN-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    user_id = f"KU-ADMIN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
     print(f"\n📋 User Details:")
     print(f"   User ID: {user_id}")
@@ -248,7 +248,7 @@ def verify_user_authentication():
 
 def main():
     print("\n🚀 STARTING KOFERNET SUPERADMIN USER CREATION")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z\n")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z\n")
 
     success = create_kofernet_user()
 

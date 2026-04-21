@@ -929,8 +929,8 @@ class HSMIntegrationService:
         try:
             # Generate key via PKCS#11 or vendor API based on HSM type
             key_prefix = "HSM" if hsm_device.hsm_type != HSMType.SIMULATOR else "SIM"
-            api_url = os.environ.get("KORENET_HSM_API_URL", "")
-            api_token = os.environ.get("KORENET_HSM_API_TOKEN", "")
+            api_url = os.environ.get("KORENET_HSM_API_URL")
+            api_token = os.environ.get("KORENET_HSM_API_TOKEN")
 
             if api_url and api_token:
                 try:
@@ -969,8 +969,8 @@ class HSMIntegrationService:
         """Execute signing operation on HSM"""
         try:
             # Sign data via HSM PKCS#11 or vendor API
-            api_url = os.environ.get("KORENET_HSM_API_URL", "")
-            api_token = os.environ.get("KORENET_HSM_API_TOKEN", "")
+            api_url = os.environ.get("KORENET_HSM_API_URL")
+            api_token = os.environ.get("KORENET_HSM_API_TOKEN")
 
             if api_url and api_token:
                 try:
@@ -1014,8 +1014,8 @@ class HSMIntegrationService:
         """Execute signature verification on HSM"""
         try:
             # Verify signature via HSM PKCS#11 or vendor API
-            api_url = os.environ.get("KORENET_HSM_API_URL", "")
-            api_token = os.environ.get("KORENET_HSM_API_TOKEN", "")
+            api_url = os.environ.get("KORENET_HSM_API_URL")
+            api_token = os.environ.get("KORENET_HSM_API_TOKEN")
 
             if api_url and api_token:
                 try:
@@ -1052,8 +1052,8 @@ class HSMIntegrationService:
         """Execute encryption operation on HSM"""
         try:
             # Encrypt data via HSM PKCS#11 or vendor API
-            api_url = os.environ.get("KORENET_HSM_API_URL", "")
-            api_token = os.environ.get("KORENET_HSM_API_TOKEN", "")
+            api_url = os.environ.get("KORENET_HSM_API_URL")
+            api_token = os.environ.get("KORENET_HSM_API_TOKEN")
 
             if api_url and api_token:
                 try:

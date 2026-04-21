@@ -21,7 +21,7 @@ def get_auth_token():
         try:
             login_data = {
                 "email": os.getenv("KORENET_EMAIL", "eddy@korenet.vip"),
-                "password": os.getenv("KORENET_PASSWORD", ""),
+                "password": os.getenv("KORENET_PASSWORD"),
             }
 
             # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
@@ -36,7 +36,7 @@ def get_auth_token():
             else:
                 vip_login_data = {
                     "email": "eddy@korenet.vip",
-                    "password": os.getenv("KORENET_VIP_PASSWORD", ""),
+                    "password": os.getenv("KORENET_VIP_PASSWORD"),
                     "loginType": "vip",
                 }
 

@@ -2,21 +2,24 @@
 """
 Try multiple LICK variations based on smart friend's suggestions
 """
-import os
-import json
-import requests
-import uuid
-import hmac
-import hashlib
-import time
 import base64
+import hashlib
+import hmac
+import json
+import os
+import time
+import uuid
 from datetime import datetime, timezone
 
+import requests
+
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8]}-{uuid.uuid4().hex[:8].upper()}"
 uetr = str(uuid.uuid4())

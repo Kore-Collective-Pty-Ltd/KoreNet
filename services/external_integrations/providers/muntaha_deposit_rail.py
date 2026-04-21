@@ -93,11 +93,11 @@ class MuntahaDepositRailClient:
         # Basic Auth credentials (provisioned separately)
         self.basic_auth_user = self.config.get(
             "basic_auth_user",
-            os.getenv("MUNTAHA_BASIC_AUTH_USER", "")
+            os.getenv("MUNTAHA_BASIC_AUTH_USER")
         )
         self.basic_auth_pass = self.config.get(
             "basic_auth_pass",
-            os.getenv("MUNTAHA_BASIC_AUTH_PASS", "")
+            os.getenv("MUNTAHA_BASIC_AUTH_PASS")
         )
 
         # JWT token state

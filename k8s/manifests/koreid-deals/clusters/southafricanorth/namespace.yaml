@@ -11,5 +11,5 @@ metadata:
     region: southafricanorth
   annotations:
     description: "KoreID Transaction Portal — South Africa North cluster"
-    contact: "ops@korenet.cloud"
+    contact: "acbops@korenet.cloud"
     environment: "production"

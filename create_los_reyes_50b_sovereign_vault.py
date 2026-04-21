@@ -25,7 +25,7 @@ import hashlib
 import base64
 import requests
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional, List, Tuple
 from decimal import Decimal
 from PIL import Image, ImageDraw, ImageFont
@@ -74,7 +74,7 @@ class LosReyesSovereignVaultOrchestrator:
     
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.utcnow()
+        self.datetime_utc = datetime.now(timezone.utc)
         
         # Vault identifiers
         self.vault_id = f"LRG-SOVEREIGN-VAULT-{uuid.uuid4().hex[:8].upper()}"
@@ -150,8 +150,8 @@ class LosReyesSovereignVaultOrchestrator:
                     "transfers.read", "transfers.write", "vault_admin:access",
                     "bond:issue", "bond:register", "escrow:create"
                 ],
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24)
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24)
             }
             
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -1901,7 +1901,7 @@ class LosReyesSovereignVaultOrchestrator:
             print(f"   - OmniVision, ULL, Kore Router, Kore Orchestrator")
             print(f"   - KoreNow, Kore Oracle, Omega777 Ultra Prime")
             print(f"   - Omniversal Military Passport Symbolic Universal")
-            print(f"\nCompleted: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+            print(f"\nCompleted: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
             print("="*80)
             
             return True

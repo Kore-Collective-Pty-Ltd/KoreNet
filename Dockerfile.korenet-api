@@ -30,7 +30,8 @@ RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 
 # Publish the application
 FROM build AS publish
-RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:ErrorOnDuplicatePublishOutputFiles=false
+RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:ErrorOnDuplicatePublishOutputFiles=false \
+    && rm -f /app/publish/global.json
 
 # Final runtime stage
 FROM base AS final

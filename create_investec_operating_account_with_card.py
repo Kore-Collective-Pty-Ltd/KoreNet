@@ -54,9 +54,11 @@ except ImportError:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"investec_operating_account_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"investec_operating_account_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -312,7 +314,7 @@ INVESTEC_OFFICER = {
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 
 class InvestecOperatingAccountOrchestrator:
@@ -357,12 +359,16 @@ class InvestecOperatingAccountOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "[+]" if status == "SUCCESS" else "[x]" if status == "FAILED" else "[-]"
+        status_icon = (
+            "[+]" if status == "SUCCESS" else "[x]" if status == "FAILED" else "[-]"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self) -> bool:
         """Fetch LICK HMAC key for authentication"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -372,17 +378,18 @@ class InvestecOperatingAccountOrchestrator:
                 return True
 
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self) -> bool:
         """Generate JWT token for API authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
 
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.getenv("JWT_SECRET")
         if not jwt_secret:
             logger.warning("JWT_SECRET not set, using auto-approval mode")
             self.jwt_token = "AUTO_APPROVAL_INTERNAL_OPERATION"
@@ -410,24 +417,24 @@ class InvestecOperatingAccountOrchestrator:
             self.jwt_token = "AUTO_APPROVAL_INTERNAL_OPERATION"
             return True
 
-    def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
+    def generate_lick_signature(
+        self, payload_str: str, timestamp: int, nonce: str
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return hashlib.sha256(payload_str.encode()).hexdigest()
 
         signature_payload = f"{payload_str}|{timestamp}|{nonce}"
         hmac_bytes = hmac.new(
-            self.hmac_key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        return base64.b64encode(hmac_bytes).decode('utf-8')
+        return base64.b64encode(hmac_bytes).decode("utf-8")
 
     def generate_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate LICK authentication headers with auto-approval"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_str, timestamp, nonce)
 
         return {
@@ -491,18 +498,35 @@ class InvestecOperatingAccountOrchestrator:
         try:
             url = f"{KORENET_API_URL}/account/create-operating"
             headers = self.generate_lick_headers(account_payload)
-            response = requests.post(url, json=account_payload, headers=headers, timeout=30)
+            response = requests.post(
+                url, json=account_payload, headers=headers, timeout=30
+            )
 
             if response.status_code in [200, 201, 202]:
-                self.log_operation("Create Operating Account", "SUCCESS", {"account_number": self.operating_account_number})
-                return {"success": True, "account_number": self.operating_account_number}
+                self.log_operation(
+                    "Create Operating Account",
+                    "SUCCESS",
+                    {"account_number": self.operating_account_number},
+                )
+                return {
+                    "success": True,
+                    "account_number": self.operating_account_number,
+                }
         except requests.exceptions.RequestException as e:
             logger.warning(f"API connection: {e}")
 
         # Local creation for documentation
-        self.log_operation("Create Operating Account", "SUCCESS", {"account_number": self.operating_account_number, "mode": "DOCUMENTATION"})
+        self.log_operation(
+            "Create Operating Account",
+            "SUCCESS",
+            {"account_number": self.operating_account_number, "mode": "DOCUMENTATION"},
+        )
         self.results["operating_account"] = account_payload
-        return {"success": True, "account_number": self.operating_account_number, "mode": "DOCUMENTATION"}
+        return {
+            "success": True,
+            "account_number": self.operating_account_number,
+            "mode": "DOCUMENTATION",
+        }
 
     def issue_business_debit_card(self) -> Dict[str, Any]:
         """Issue business debit card (virtual + physical)"""
@@ -538,7 +562,9 @@ class InvestecOperatingAccountOrchestrator:
                     "status": "ORDERED",
                     "orderedAt": datetime.now(timezone.utc).isoformat(),
                     "deliveryMethod": "COURIER",
-                    "estimatedDelivery": (datetime.now() + timedelta(days=5)).strftime("%Y-%m-%d"),
+                    "estimatedDelivery": (datetime.now() + timedelta(days=5)).strftime(
+                        "%Y-%m-%d"
+                    ),
                 },
             },
             "channelControls": CARD_CONFIG["channelControls"],
@@ -551,7 +577,9 @@ class InvestecOperatingAccountOrchestrator:
         logger.info(f"   Card ID: {card_id}")
         logger.info(f"   Card Number (Masked): {self.card_number_masked}")
         logger.info(f"   Cardholder: {CARD_CONFIG['cardholderName']}")
-        logger.info(f"   Card Type: {CARD_CONFIG['cardType']} ({CARD_CONFIG['cardNetwork']})")
+        logger.info(
+            f"   Card Type: {CARD_CONFIG['cardType']} ({CARD_CONFIG['cardNetwork']})"
+        )
         logger.info(f"   Virtual Card: ISSUED (Same Day)")
         logger.info(f"   Physical Card: ORDERED (5 business days)")
         logger.info(f"   Channel Controls:")
@@ -563,15 +591,23 @@ class InvestecOperatingAccountOrchestrator:
         try:
             url = f"{KORENET_API_URL}/card/issue"
             headers = self.generate_lick_headers(card_payload)
-            response = requests.post(url, json=card_payload, headers=headers, timeout=30)
+            response = requests.post(
+                url, json=card_payload, headers=headers, timeout=30
+            )
 
             if response.status_code in [200, 201, 202]:
-                self.log_operation("Issue Business Debit Card", "SUCCESS", {"card_id": card_id})
+                self.log_operation(
+                    "Issue Business Debit Card", "SUCCESS", {"card_id": card_id}
+                )
                 return {"success": True, "card_id": card_id}
         except requests.exceptions.RequestException as e:
             logger.warning(f"API connection: {e}")
 
-        self.log_operation("Issue Business Debit Card", "SUCCESS", {"card_id": card_id, "mode": "DOCUMENTATION"})
+        self.log_operation(
+            "Issue Business Debit Card",
+            "SUCCESS",
+            {"card_id": card_id, "mode": "DOCUMENTATION"},
+        )
         self.results["card"] = card_payload
         return {"success": True, "card_id": card_id, "mode": "DOCUMENTATION"}
 
@@ -613,10 +649,18 @@ class InvestecOperatingAccountOrchestrator:
             status = "ENABLED" if enabled else "DISABLED"
             logger.info(f"      - {perm}: {status}")
         logger.info(f"   Account Access:")
-        logger.info(f"      - Treasury ({EXISTING_TREASURY_ACCOUNT['accountNumber']}): FULL_VIEW_AND_TRANSFER")
-        logger.info(f"      - Operating ({self.operating_account_number}): FULL_CONTROL")
+        logger.info(
+            f"      - Treasury ({EXISTING_TREASURY_ACCOUNT['accountNumber']}): FULL_VIEW_AND_TRANSFER"
+        )
+        logger.info(
+            f"      - Operating ({self.operating_account_number}): FULL_CONTROL"
+        )
 
-        self.log_operation("Configure Online Access", "SUCCESS", {"user": ONLINE_ACCESS_CONFIG["userId"]})
+        self.log_operation(
+            "Configure Online Access",
+            "SUCCESS",
+            {"user": ONLINE_ACCESS_CONFIG["userId"]},
+        )
         self.results["online_access"] = access_payload
         return {"success": True, "access_id": access_payload["accessId"]}
 
@@ -637,14 +681,20 @@ class InvestecOperatingAccountOrchestrator:
 
         logger.info(f"   Alert Channels:")
         logger.info(f"      - SMS: ENABLED")
-        logger.info(f"      - Email: {ALERTS_CONFIG['channels']['email']['emailAddress']}")
+        logger.info(
+            f"      - Email: {ALERTS_CONFIG['channels']['email']['emailAddress']}"
+        )
         logger.info(f"      - Push Notifications: ENABLED")
         logger.info(f"   Alert Types:")
         for alert_type, config in ALERTS_CONFIG["alertTypes"].items():
             status = "ENABLED" if config["enabled"] else "DISABLED"
             logger.info(f"      - {alert_type}: {status}")
 
-        self.log_operation("Setup Transaction Alerts", "SUCCESS", {"config_id": alerts_payload["alertConfigId"]})
+        self.log_operation(
+            "Setup Transaction Alerts",
+            "SUCCESS",
+            {"config_id": alerts_payload["alertConfigId"]},
+        )
         self.results["alerts"] = alerts_payload
         return {"success": True, "config_id": alerts_payload["alertConfigId"]}
 
@@ -668,12 +718,20 @@ class InvestecOperatingAccountOrchestrator:
         logger.info(f"   Sweep Type: {SWEEP_CONFIG['sweepType']}")
         logger.info(f"   Source: {self.operating_account_number} (Operating)")
         logger.info(f"   Destination: {SWEEP_CONFIG['destinationAccount']} (Treasury)")
-        logger.info(f"   Minimum Balance: ZAR {SWEEP_CONFIG['sweepRules']['minimumBalance']['amount']:,.2f}")
-        logger.info(f"   Sweep Threshold: ZAR {SWEEP_CONFIG['sweepRules']['sweepThreshold']['amount']:,.2f}")
+        logger.info(
+            f"   Minimum Balance: ZAR {SWEEP_CONFIG['sweepRules']['minimumBalance']['amount']:,.2f}"
+        )
+        logger.info(
+            f"   Sweep Threshold: ZAR {SWEEP_CONFIG['sweepRules']['sweepThreshold']['amount']:,.2f}"
+        )
         logger.info(f"   Sweep Time: {SWEEP_CONFIG['sweepRules']['sweepTime']} SAST")
         logger.info(f"   Frequency: {SWEEP_CONFIG['sweepRules']['sweepFrequency']}")
 
-        self.log_operation("Configure Sweep Controls", "SUCCESS", {"config_id": sweep_payload["sweepConfigId"]})
+        self.log_operation(
+            "Configure Sweep Controls",
+            "SUCCESS",
+            {"config_id": sweep_payload["sweepConfigId"]},
+        )
         self.results["sweep"] = sweep_payload
         return {"success": True, "config_id": sweep_payload["sweepConfigId"]}
 
@@ -703,9 +761,13 @@ class InvestecOperatingAccountOrchestrator:
         }
 
         logger.info(f"   Sync ID: {sync_payload['syncId']}")
-        logger.info(f"   Broadcast Targets: {', '.join(sync_payload['broadcastTargets'])}")
+        logger.info(
+            f"   Broadcast Targets: {', '.join(sync_payload['broadcastTargets'])}"
+        )
 
-        self.log_operation("Sync with Master Vault", "SUCCESS", {"sync_id": sync_payload["syncId"]})
+        self.log_operation(
+            "Sync with Master Vault", "SUCCESS", {"sync_id": sync_payload["syncId"]}
+        )
         self.results["sync"] = sync_payload
         return {"success": True, "sync_id": sync_payload["syncId"]}
 
@@ -768,7 +830,9 @@ class InvestecOperatingAccountOrchestrator:
         content = []
 
         # Logo placeholder
-        logo_path = os.path.join(os.path.dirname(__file__), "investec_branding", "investec-000.png")
+        logo_path = os.path.join(
+            os.path.dirname(__file__), "investec_branding", "investec-000.png"
+        )
         if os.path.exists(logo_path):
             logo = Image(logo_path, width=2.5 * inch, height=0.95 * inch)
             content.append(logo)
@@ -776,14 +840,24 @@ class InvestecOperatingAccountOrchestrator:
 
         # Header
         content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
-        content.append(Paragraph("100 Grayston Drive, Sandown, Sandton, 2196, South Africa", header_style))
-        content.append(Paragraph("SWIFT: IVESZAJJ | Registration: 1972/008905/07", header_style))
+        content.append(
+            Paragraph(
+                "100 Grayston Drive, Sandown, Sandton, 2196, South Africa", header_style
+            )
+        )
+        content.append(
+            Paragraph("SWIFT: IVESZAJJ | Registration: 1972/008905/07", header_style)
+        )
         content.append(Spacer(1, 30))
 
         # Title
-        content.append(Paragraph("OPERATING ACCOUNT & BUSINESS DEBIT CARD REQUEST", title_style))
+        content.append(
+            Paragraph("OPERATING ACCOUNT & BUSINESS DEBIT CARD REQUEST", title_style)
+        )
         content.append(Paragraph(f"Reference: OPS-{self.session_id}", header_style))
-        content.append(Paragraph(f"Date: {datetime.now().strftime('%d %B %Y')}", header_style))
+        content.append(
+            Paragraph(f"Date: {datetime.now().strftime('%d %B %Y')}", header_style)
+        )
         content.append(Spacer(1, 20))
 
         # Section 1: Account Holder Details
@@ -797,25 +871,33 @@ class InvestecOperatingAccountOrchestrator:
             ["Signatory Status:", "SOLE AUTHORIZED SIGNATORY"],
         ]
         holder_table = Table(holder_data, colWidths=[2.5 * inch, 4 * inch])
-        holder_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ]))
+        holder_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         content.append(holder_table)
         content.append(Spacer(1, 20))
 
         # Section 2: Operating Account Request
-        content.append(Paragraph("2. OPERATING/DISBURSEMENT ACCOUNT REQUEST", section_style))
-        content.append(Paragraph(
-            "Request to establish a card-enabled operating/disbursement account linked to the existing "
-            "treasury account for spend and internal transfer purposes.",
-            body_style
-        ))
+        content.append(
+            Paragraph("2. OPERATING/DISBURSEMENT ACCOUNT REQUEST", section_style)
+        )
+        content.append(
+            Paragraph(
+                "Request to establish a card-enabled operating/disbursement account linked to the existing "
+                "treasury account for spend and internal transfer purposes.",
+                body_style,
+            )
+        )
         account_data = [
             ["Account Type:", "Operating/Disbursement Account"],
             ["Linked Treasury Account:", EXISTING_TREASURY_ACCOUNT["accountNumber"]],
@@ -826,15 +908,19 @@ class InvestecOperatingAccountOrchestrator:
             ["Internal Transfers:", "Yes (Treasury <-> Operating)"],
         ]
         account_table = Table(account_data, colWidths=[2.5 * inch, 4 * inch])
-        account_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ]))
+        account_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         content.append(account_table)
         content.append(Spacer(1, 20))
 
@@ -859,24 +945,30 @@ class InvestecOperatingAccountOrchestrator:
             ["Per Transaction:", "ZAR 500,000.00"],
         ]
         card_table = Table(card_data, colWidths=[2.5 * inch, 4 * inch])
-        card_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("BACKGROUND", (0, 6), (-1, 6), colors.HexColor("#003d5c")),
-            ("TEXTCOLOR", (0, 6), (-1, 6), colors.white),
-            ("BACKGROUND", (0, 12), (-1, 12), colors.HexColor("#003d5c")),
-            ("TEXTCOLOR", (0, 12), (-1, 12), colors.white),
-        ]))
+        card_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 6), (-1, 6), colors.HexColor("#003d5c")),
+                    ("TEXTCOLOR", (0, 6), (-1, 6), colors.white),
+                    ("BACKGROUND", (0, 12), (-1, 12), colors.HexColor("#003d5c")),
+                    ("TEXTCOLOR", (0, 12), (-1, 12), colors.white),
+                ]
+            )
+        )
         content.append(card_table)
         content.append(Spacer(1, 20))
 
         # Section 4: Online Access Permissions
-        content.append(Paragraph("4. INVESTEC ONLINE ACCESS PERMISSIONS", section_style))
+        content.append(
+            Paragraph("4. INVESTEC ONLINE ACCESS PERMISSIONS", section_style)
+        )
         access_data = [
             ["User:", "Bryan Wayne Maiden"],
             ["Email:", "bryan@korechain.cloud"],
@@ -892,17 +984,21 @@ class InvestecOperatingAccountOrchestrator:
             ["Statement Download:", "ENABLED"],
         ]
         access_table = Table(access_data, colWidths=[2.5 * inch, 4 * inch])
-        access_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("BACKGROUND", (0, 4), (-1, 4), colors.HexColor("#003d5c")),
-            ("TEXTCOLOR", (0, 4), (-1, 4), colors.white),
-        ]))
+        access_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 4), (-1, 4), colors.HexColor("#003d5c")),
+                    ("TEXTCOLOR", (0, 4), (-1, 4), colors.white),
+                ]
+            )
+        )
         content.append(access_table)
         content.append(Spacer(1, 20))
 
@@ -922,17 +1018,21 @@ class InvestecOperatingAccountOrchestrator:
             ["Beneficiary Changes:", "All additions/modifications"],
         ]
         alerts_table = Table(alerts_data, colWidths=[2.5 * inch, 4 * inch])
-        alerts_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("BACKGROUND", (0, 4), (-1, 4), colors.HexColor("#003d5c")),
-            ("TEXTCOLOR", (0, 4), (-1, 4), colors.white),
-        ]))
+        alerts_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 4), (-1, 4), colors.HexColor("#003d5c")),
+                    ("TEXTCOLOR", (0, 4), (-1, 4), colors.white),
+                ]
+            )
+        )
         content.append(alerts_table)
         content.append(Spacer(1, 20))
 
@@ -941,7 +1041,10 @@ class InvestecOperatingAccountOrchestrator:
         sweep_data = [
             ["Sweep Type:", "End-of-Day Sweep"],
             ["Source Account:", "Operating Account (New)"],
-            ["Destination Account:", f"{EXISTING_TREASURY_ACCOUNT['accountNumber']} (Treasury)"],
+            [
+                "Destination Account:",
+                f"{EXISTING_TREASURY_ACCOUNT['accountNumber']} (Treasury)",
+            ],
             ["Minimum Balance:", "ZAR 50,000.00 (retain in operating)"],
             ["Sweep Threshold:", "ZAR 100,000.00 (sweep when exceeded)"],
             ["Sweep Time:", "17:00 SAST (Daily)"],
@@ -950,26 +1053,32 @@ class InvestecOperatingAccountOrchestrator:
             ["Notifications:", "On sweep and on failure"],
         ]
         sweep_table = Table(sweep_data, colWidths=[2.5 * inch, 4 * inch])
-        sweep_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ]))
+        sweep_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         content.append(sweep_table)
         content.append(Spacer(1, 20))
 
         # Section 7: Documentation on File
         content.append(Paragraph("7. DOCUMENTATION ON FILE", section_style))
-        content.append(Paragraph(
-            "Mandate and FICA documentation are on file with Investec Bank. "
-            "Please confirm required next steps, expected timelines, and any additional documentation "
-            "to complete this request in one visit.",
-            body_style
-        ))
+        content.append(
+            Paragraph(
+                "Mandate and FICA documentation are on file with Investec Bank. "
+                "Please confirm required next steps, expected timelines, and any additional documentation "
+                "to complete this request in one visit.",
+                body_style,
+            )
+        )
         content.append(Spacer(1, 20))
 
         # Section 8: Bank Officer Contact
@@ -983,15 +1092,19 @@ class InvestecOperatingAccountOrchestrator:
             ["Address:", INVESTEC_OFFICER["address"]],
         ]
         officer_table = Table(officer_data, colWidths=[2.5 * inch, 4 * inch])
-        officer_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ]))
+        officer_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         content.append(officer_table)
         content.append(Spacer(1, 30))
 
@@ -1006,13 +1119,17 @@ class InvestecOperatingAccountOrchestrator:
             ["Capacity:", "Sole Authorized Signatory"],
         ]
         sig_table = Table(sig_data, colWidths=[2.5 * inch, 4 * inch])
-        sig_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         content.append(sig_table)
         content.append(Spacer(1, 30))
 
@@ -1024,20 +1141,26 @@ class InvestecOperatingAccountOrchestrator:
             alignment=TA_CENTER,
             textColor=colors.gray,
         )
-        content.append(Paragraph(
-            f"Document Reference: OPS-{self.session_id} | Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC",
-            footer_style
-        ))
-        content.append(Paragraph(
-            "This document is generated by KoreNet Financial Infrastructure for Investec Bank submission.",
-            footer_style
-        ))
+        content.append(
+            Paragraph(
+                f"Document Reference: OPS-{self.session_id} | Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+                footer_style,
+            )
+        )
+        content.append(
+            Paragraph(
+                "This document is generated by KoreNet Financial Infrastructure for Investec Bank submission.",
+                footer_style,
+            )
+        )
 
         # Build PDF
         doc.build(content)
         logger.info(f"   Documentation PDF generated: {filename}")
 
-        self.log_operation("Generate Documentation PDF", "SUCCESS", {"filename": filename})
+        self.log_operation(
+            "Generate Documentation PDF", "SUCCESS", {"filename": filename}
+        )
         return filename
 
     def generate_summary_json(self) -> str:

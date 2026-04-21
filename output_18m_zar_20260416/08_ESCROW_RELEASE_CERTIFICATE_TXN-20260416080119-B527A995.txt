@@ -1,0 +1,70 @@
+================================================================================
+KORENET ESCROW RELEASE CERTIFICATE
+================================================================================
+
+Certificate ID:         CERT-REL-1776326493
+Date Issued:            2026-04-16T08:01:33Z
+Issuer:                 KoreNet Escrow Framework v7.7.7
+
+ESCROW CONTRACT DETAILS
+================================================================================
+Escrow Contract ID:     ESC-20260416080119-769A477B
+Escrow Type:            MULTISIG_ESCROW
+Platform:               KoreNet Escrow Framework
+Required Signers:       2
+Authorized Signers:     bryan-maiden, general-benjii, settlement.executor@korenet.vip
+
+ESCROW LIFECYCLE
+================================================================================
+Created:                2026-04-16T08:01:32.761Z
+Status:                 RELEASED
+Release ID:             REL-1776326493
+Released At:            2026-04-16T08:01:33.264Z
+Blockchain Anchor:      b865067cd1d9aa3961e15838dd795d35845758412a47ff855e2da47c7d36ec71
+
+PROTECTED AMOUNT
+================================================================================
+Amount:                 ZAR 18,000,000.00
+Currency:               South African Rand
+Source Vault:           STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203
+Source Account:         05100727463
+Beneficiary:            AGAPE (070319634)
+
+RELEASE CONDITIONS MET
+================================================================================
+[PASS] Bank credit confirmation received
+[PASS] Treasury release approved
+[PASS] Client portal visibility flag set
+[PASS] Compliance verified
+
+RELEASE WORKFLOW
+================================================================================
+Step 1: Release funds from vault ........................... COMPLETED
+Step 2: Dissolve vault pairings ........................... COMPLETED
+Step 3: Sync with master vault ............................ COMPLETED
+Step 4: Broadcast to ULL .................................. COMPLETED
+Step 5: Reinstate vault pairings .......................... COMPLETED
+Step 6: Conclude escrow smart contract .................... COMPLETED
+Step 7: Final ULL synchronization ......................... COMPLETED
+
+ULL BROADCAST
+================================================================================
+Broadcast ID:           ULL-B8FC5054-2DBC-4356-A834-45D7CBE29A48
+Recipients:             11/11 successful
+Anchor Hash:            7e13ee893f97ea264d0bd8ef8291d6cd08a1533113550f91041d9c9ce2da29d3
+
+MONITORING
+================================================================================
+Monitoring ID:          MON-20260416080119-12BA3484
+Sentinel Trace:         SEN-0E024B303CC7
+Settlement Check:       VERIFIED
+Vault Check:            VERIFIED
+ULL Check:              VERIFIED
+Escrow Check:           VERIFIED
+Ledger Check:           VERIFIED
+Compliance Check:       VERIFIED
+
+================================================================================
+This certificate confirms the complete release of escrow funds for the
+above transaction. All release conditions were met and verified.
+================================================================================

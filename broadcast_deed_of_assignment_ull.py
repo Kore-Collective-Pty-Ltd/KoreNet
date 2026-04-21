@@ -308,7 +308,7 @@ def broadcast_to_ucc_module(payload: Dict[str, Any]) -> Dict[str, Any]:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+            "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
         }
         response = requests.post(
             ucc_endpoint,
@@ -354,7 +354,7 @@ def broadcast_to_ull_module(payload: Dict[str, Any]) -> Dict[str, Any]:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+            "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
         }
         response = requests.post(
             ull_endpoint,

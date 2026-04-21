@@ -15,7 +15,7 @@ Comprehensive trace including:
 """
 
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
@@ -81,7 +81,7 @@ def add_footer(canvas, doc):
     canvas.drawString(30*mm, 15*mm, "CONFIDENTIAL - KoreNet Financial Services | Reg: 2020/118214/07")
     
     canvas.drawCentredString(A4[0]/2, 10*mm, 
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     
     canvas.restoreState()
 

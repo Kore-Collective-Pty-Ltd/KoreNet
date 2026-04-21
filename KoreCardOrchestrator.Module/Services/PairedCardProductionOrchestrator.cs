@@ -186,15 +186,16 @@ namespace KoreCardOrchestrator.Module.Services
                 configId, request.CardId, request.VaultId, request.NoLimitTopUp);
 
             var pairing = await _dbContext.CardVaultPairings
-                .FirstOrDefaultAsync(p => p.CardId == request.CardId && p.VaultId == request.VaultId && p.PairingStatus == "ACTIVE",
+                .FirstOrDefaultAsync(p => p.CardId == request.CardId && p.VaultId == request.VaultId && p.Status == "ACTIVE",
                     cancellationToken);
 
             if (pairing == null)
                 throw new KeyNotFoundException(
                     $"No active pairing found for card {request.CardId} and vault {request.VaultId}");
 
+            var pairingIdStr = pairing.Id.ToString();
             var existingConfig = await _dbContext.FundingSourceConfigs
-                .FirstOrDefaultAsync(f => f.PairingId == pairing.Id && f.Status == "ACTIVE",
+                .FirstOrDefaultAsync(f => f.PairingId == pairingIdStr && f.Status == "ACTIVE",
                     cancellationToken);
 
             if (existingConfig != null)
@@ -207,7 +208,7 @@ namespace KoreCardOrchestrator.Module.Services
             var config = new FundingSourceConfig
             {
                 Id = configId,
-                PairingId = pairing.Id,
+                PairingId = pairing.Id.ToString(),
                 VaultId = request.VaultId,
                 CardId = request.CardId,
                 IsPrimary = true,
@@ -247,7 +248,7 @@ namespace KoreCardOrchestrator.Module.Services
             {
                 Success = true,
                 ConfigId = configId,
-                PairingId = pairing.Id,
+                PairingId = pairing.Id.ToString(),
                 VaultId = request.VaultId,
                 CardId = request.CardId,
                 NoLimitTopUp = request.NoLimitTopUp,
@@ -265,14 +266,15 @@ namespace KoreCardOrchestrator.Module.Services
                 throw new KeyNotFoundException($"Card {cardId} not found");
 
             var pairing = await _dbContext.CardVaultPairings
-                .FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE",
+                .FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE",
                     cancellationToken);
 
             FundingSourceConfig? fundingConfig = null;
             if (pairing != null)
             {
+                var statusPairingIdStr = pairing.Id.ToString();
                 fundingConfig = await _dbContext.FundingSourceConfigs
-                    .FirstOrDefaultAsync(f => f.PairingId == pairing.Id && f.Status == "ACTIVE",
+                    .FirstOrDefaultAsync(f => f.PairingId == statusPairingIdStr && f.Status == "ACTIVE",
                         cancellationToken);
             }
 
@@ -285,17 +287,17 @@ namespace KoreCardOrchestrator.Module.Services
             return new CardProductionStatusResult
             {
                 CardId = cardId,
-                CardNetwork = card.CardNetwork,
-                CardLast4 = card.CardLast4,
-                IsActive = card.IsActive,
-                IsLocked = card.IsLocked,
+                CardNetwork = card.CardBrand ?? "",
+                CardLast4 = card.LastFourDigits ?? "",
+                IsActive = card.Status == "ACTIVE",
+                IsLocked = card.BlockedAt.HasValue,
                 Balance = card.Balance,
                 AvailableBalance = card.AvailableBalance,
-                Currency = card.Currency,
+                Currency = card.Currency ?? "ZAR",
                 VaultId = card.VaultId,
-                IsPrimaryFunding = card.IsPrimaryFunding,
-                PairingId = pairing?.Id,
-                PairingStatus = pairing?.PairingStatus,
+                IsPrimaryFunding = pairing != null,
+                PairingId = pairing?.Id.ToString(),
+                PairingStatus = pairing?.Status,
                 FundingConfigId = fundingConfig?.Id,
                 FundingMode = fundingConfig?.FundingMode,
                 NoLimitTopUp = fundingConfig?.NoLimitTopUp ?? false,
@@ -349,11 +351,12 @@ namespace KoreCardOrchestrator.Module.Services
                 {
                     var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
                     _logger.LogWarning(
-                        "PRODUCTION: Card processor transition returned {Status}: {Error}. Proceeding with local production mode setup.",
+                        "PRODUCTION: Card processor transition returned {Status}: {Error}.",
                         response.StatusCode, errorContent);
 
-                    step.Success = true;
-                    step.Details = "Production mode set locally (card processor unavailable)";
+                    step.Success = false;
+                    step.Error = $"Card processor returned {response.StatusCode}: {errorContent}";
+                    step.Details = "Production mode transition failed — card processor rejected the request";
                 }
 
                 await _auditTrail.LogAsync("CardProductionModeTransition", new
@@ -367,9 +370,10 @@ namespace KoreCardOrchestrator.Module.Services
             catch (HttpRequestException ex)
             {
                 _logger.LogWarning(ex,
-                    "PRODUCTION: Card processor API unavailable for production transition. Proceeding with local setup.");
-                step.Success = true;
-                step.Details = "Production mode set locally (card processor API unreachable)";
+                    "PRODUCTION: Card processor API unavailable for production transition.");
+                step.Success = false;
+                step.Error = $"Card processor API unreachable: {ex.Message}";
+                step.Details = "Production mode transition failed — card processor API is unreachable";
             }
             catch (Exception ex)
             {
@@ -415,9 +419,12 @@ namespace KoreCardOrchestrator.Module.Services
                 }
                 else
                 {
-                    _logger.LogWarning("PRODUCTION: Card processor reload returned non-success. Continuing.");
-                    step.Success = true;
-                    step.Details = "Reload operation completed locally";
+                    var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+                    _logger.LogWarning("PRODUCTION: Card processor reload returned {Status}: {Error}.",
+                        response.StatusCode, errorContent);
+                    step.Success = false;
+                    step.Error = $"Card processor reload returned {response.StatusCode}";
+                    step.Details = "Reload operation failed — card processor rejected the request";
                 }
 
                 await _auditTrail.LogAsync("CardReloadOperation", new
@@ -429,9 +436,10 @@ namespace KoreCardOrchestrator.Module.Services
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "PRODUCTION: Card processor API unavailable for reload. Continuing.");
-                step.Success = true;
-                step.Details = "Reload completed locally (card processor API unreachable)";
+                _logger.LogWarning(ex, "PRODUCTION: Card processor API unavailable for reload.");
+                step.Success = false;
+                step.Error = $"Card processor API unreachable: {ex.Message}";
+                step.Details = "Reload operation failed — card processor API is unreachable";
             }
             catch (Exception ex)
             {
@@ -466,15 +474,13 @@ namespace KoreCardOrchestrator.Module.Services
                 if (existingCard != null)
                 {
                     var existingPairings = await _dbContext.CardVaultPairings
-                        .Where(p => p.CardId == existingCard.Id && p.PairingStatus == "ACTIVE")
+                        .Where(p => p.CardId == existingCard.Id && p.Status == "ACTIVE")
                         .ToListAsync(cancellationToken);
 
                     foreach (var pairing in existingPairings)
                     {
-                        pairing.PairingStatus = "DISSOLVED";
-                        pairing.DissolvedAt = DateTime.UtcNow;
-                        pairing.DissolutionReason = "Released for re-pairing in production workflow";
-                        pairing.AuditTrail += $"\nDissolved for re-pairing: {result.OrchestrationId}";
+                        pairing.Status = "DISSOLVED";
+                        pairing.UpdatedAt = DateTime.UtcNow;
                     }
 
                     // Supersede any active funding configs
@@ -540,7 +546,6 @@ namespace KoreCardOrchestrator.Module.Services
                     throw new KeyNotFoundException($"Target vault {request.VaultId} not found");
 
                 var cardId = _koreIdService.GenerateCardKoreId();
-                var pairingId = _koreIdService.GeneratePairingKoreId();
 
                 // Check for existing card record (from release step)
                 var existingCard = await _dbContext.CardRecords
@@ -551,12 +556,12 @@ namespace KoreCardOrchestrator.Module.Services
                     // Update existing card to point to new vault
                     existingCard.VaultId = request.VaultId;
                     existingCard.IsPrimaryFunding = true;
-                    existingCard.IsActive = true;
-                    existingCard.IsLocked = false;
+                    existingCard.Status = "ACTIVE";
+                    existingCard.BlockedAt = null;
                     existingCard.AutoTopupEnabled = request.NoLimitTopUp || request.AutoTopUpEnabled;
                     existingCard.AutoTopupThreshold = request.AutoTopUpThreshold ?? 0;
                     existingCard.AutoTopupAmount = request.AutoTopUpAmount ?? 0;
-                    existingCard.LastModified = DateTime.UtcNow;
+                    existingCard.UpdatedAt = DateTime.UtcNow;
                     existingCard.AuditTrail += $"\nRe-paired with vault {request.VaultId} via production workflow {result.OrchestrationId}";
                     cardId = existingCard.Id;
                 }
@@ -567,17 +572,19 @@ namespace KoreCardOrchestrator.Module.Services
                     {
                         Id = cardId,
                         CardNumberHash = request.CardNumberHash,
-                        CardLast4 = request.CardLast4,
-                        CardNetwork = request.CardNetwork,
+                        LastFourDigits = request.CardLast4,
+                        CardBrand = request.CardNetwork,
+                        CardType = "DEBIT",
                         VaultId = request.VaultId,
+                        CardholderName = request.HolderKoreId,
                         HolderKoreId = request.HolderKoreId,
+                        Status = "ACTIVE",
+                        Currency = request.Currency,
+                        IsVirtual = false,
                         IsPrimaryFunding = true,
                         Balance = 0,
-                        Currency = request.Currency,
                         AvailableBalance = 0,
                         PendingBalance = 0,
-                        IsActive = true,
-                        IsLocked = false,
                         AutoTopupEnabled = request.NoLimitTopUp || request.AutoTopUpEnabled,
                         AutoTopupThreshold = request.AutoTopUpThreshold ?? 0,
                         AutoTopupAmount = request.AutoTopUpAmount ?? 0,
@@ -589,7 +596,7 @@ namespace KoreCardOrchestrator.Module.Services
                         LedgerSyncEnabled = true,
                         BalanceSyncEnabled = true,
                         CreatedAt = DateTime.UtcNow,
-                        LastModified = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow,
                         AuditTrail = $"Card paired with vault {request.VaultId} via production workflow {result.OrchestrationId}"
                     };
 
@@ -597,32 +604,31 @@ namespace KoreCardOrchestrator.Module.Services
                 }
 
                 // Create pairing record with vault as primary funding source
+                var pairingGuid = Guid.NewGuid();
                 var pairing = new CardVaultPairing
                 {
-                    Id = pairingId,
+                    Id = pairingGuid,
                     CardId = cardId,
                     VaultId = request.VaultId,
-                    IsPrimaryFunding = true,
-                    PairingStatus = "ACTIVE",
-                    PairedAt = DateTime.UtcNow,
-                    AuditTrail = $"Vault {request.VaultId} set as primary funding source. " +
-                                 $"Orchestration: {result.OrchestrationId}"
+                    PairingType = "PRIMARY_FUNDING",
+                    Status = "ACTIVE",
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 _dbContext.CardVaultPairings.Add(pairing);
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
                 result.CardId = cardId;
-                result.PairingId = pairingId;
+                result.PairingId = pairingGuid.ToString();
 
                 step.Success = true;
-                step.Details = $"Card {cardId} paired with vault {request.VaultId}. Pairing: {pairingId}";
+                step.Details = $"Card {cardId} paired with vault {request.VaultId}. Pairing: {pairingGuid}";
 
                 await _auditTrail.LogAsync("CardPairingOperations", new
                 {
                     orchestrationId = result.OrchestrationId,
                     cardId,
-                    pairingId,
+                    pairingId = pairingGuid,
                     vaultId = request.VaultId,
                     isPrimaryFunding = true,
                     timestamp = DateTime.UtcNow
@@ -675,16 +681,18 @@ namespace KoreCardOrchestrator.Module.Services
 
                 if (syncResponse.IsSuccessStatusCode)
                 {
+                    step.Success = true;
                     step.Details = $"Synced to all systems. Sync ID: {syncId}";
                 }
                 else
                 {
-                    _logger.LogWarning("PRODUCTION: Fabric sync API returned non-success. Local sync completed.");
-                    step.Details = $"Local sync completed. Sync ID: {syncId}";
+                    _logger.LogWarning("PRODUCTION: Fabric sync API returned non-success.");
+                    step.Success = false;
+                    step.Error = "Fabric sync API returned non-success status";
+                    step.Details = $"Sync failed — Fabric API rejected the request. Sync ID: {syncId}";
                 }
 
                 result.SyncId = syncId;
-                step.Success = true;
 
                 await _auditTrail.LogAsync("CardSyncOperations", new
                 {
@@ -697,10 +705,11 @@ namespace KoreCardOrchestrator.Module.Services
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "PRODUCTION: Fabric sync API unreachable. Local sync completed.");
+                _logger.LogWarning(ex, "PRODUCTION: Fabric sync API unreachable.");
                 result.SyncId = _koreIdService.GenerateSyncKoreId();
-                step.Success = true;
-                step.Details = "Local sync completed (Fabric API unreachable)";
+                step.Success = false;
+                step.Error = $"Fabric sync API unreachable: {ex.Message}";
+                step.Details = "Sync failed — Fabric API is unreachable";
             }
             catch (Exception ex)
             {
@@ -734,28 +743,25 @@ namespace KoreCardOrchestrator.Module.Services
                     throw new InvalidOperationException($"Card {result.CardId} not found after pairing");
 
                 // Enable all card features for production
-                card.ThreeDSecureEnabled = true;
                 card.ContactlessEnabled = true;
                 card.OnlineTransactionsEnabled = true;
                 card.InternationalTransactionsEnabled = true;
                 card.AtmWithdrawalsEnabled = true;
                 card.LedgerSyncEnabled = true;
                 card.BalanceSyncEnabled = true;
-                card.IsActive = true;
-                card.IsLocked = false;
+                card.ThreeDSecureEnabled = true;
+                card.Status = "ACTIVE";
+                card.BlockedAt = null;
+                card.ActivatedAt ??= DateTime.UtcNow;
 
-                // Clear all limits if no-limit mode
+                // Clear limits if no-limit mode
                 if (request.NoLimitTopUp)
                 {
                     card.DailyLimit = null;
-                    card.WeeklyLimit = null;
                     card.MonthlyLimit = null;
-                    card.PerTransactionLimit = null;
-                    card.AtmDailyLimit = null;
                 }
 
-                card.LastModified = DateTime.UtcNow;
-                card.AuditTrail += $"\nAll features initialized for production: {result.OrchestrationId}";
+                card.UpdatedAt = DateTime.UtcNow;
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -884,11 +890,10 @@ namespace KoreCardOrchestrator.Module.Services
                 var anchorData = $"{transactionId}:{settlementId}:{request.LoadAmount}:{request.Currency}:{DateTime.UtcNow:O}";
                 transaction.BlockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
 
-                // Update card balance
+                // Update card balance and timestamp
                 card.Balance += (double)request.LoadAmount;
                 card.AvailableBalance += (double)request.LoadAmount;
-                card.LastModified = DateTime.UtcNow;
-                card.AuditTrail += $"\nLoaded {request.LoadAmount} {request.Currency} via production workflow";
+                card.UpdatedAt = DateTime.UtcNow;
 
                 _dbContext.CardTransactions.Add(transaction);
                 await _dbContext.SaveChangesAsync(cancellationToken);

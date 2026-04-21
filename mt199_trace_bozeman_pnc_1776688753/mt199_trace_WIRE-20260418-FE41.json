@@ -1,0 +1,255 @@
+{
+  "messageType": "MT199",
+  "messageHeader": {
+    "applicationHeader": {
+      "messageType": "199",
+      "sourceAddress": "BOFAUS3NXXX",
+      "destinationAddress": "PNCCUS33XXX",
+      "priority": "U",
+      "deliveryMonitoring": "3",
+      "obsolescencePeriod": "020"
+    },
+    "userHeader": {
+      "serviceIdentifier": "01",
+      "bankingPriority": "U",
+      "messageUserReference": "MUR260420123913",
+      "validationFlag": "STP",
+      "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1"
+    }
+  },
+  "messageText": {
+    "field20": "TRACE-WIRE-20260418-FE41",
+    "field21": "WIRE-20260418-FE41",
+    "field25": "/USD50000,00",
+    "field32A": "260420USD50000,00",
+    "field50K": "KORE COLLECTIVE PTY LTD\nBank of America, N.A.\n100 North Tryon Street, Charlotte, NC 28255, United States",
+    "field52A": "BOFAUS3N",
+    "field57A": "PNCCUS33",
+    "field59": "/3061366608\nMILLICENT BOZEMAN\nPNC Bank, National Association\nUS",
+    "field70": "SWIFT TRACE REQUEST - FACTUAL INQUIRY ONLY\nUETR/7581c215-264f-4abf-b0be-3766fa0a02c1\nTRN/WIRE-20260418-FE41\nKOREID/KORE-TXN-2A58868E-9580\nORIGINAL MT103 VALUE DATE/2026-04-18\nAMOUNT/USD50,000.00\nGPI TRACKER/GPI-0F71FBFBFB854A0D\nREQUESTING THE FOLLOWING INFORMATION:\n1. CONFIRMATION OF RECEIPT OF ORIGINAL MT103/PACS008\n2. DATE AND TIME OF FORWARDING OR CREDIT POSTING\n3. IDENTIFICATION OF SUSPENSE OR HOLDING ACCOUNT\n4. FULL CORRESPONDENT TRACE PATH FOR THIS UETR\nNON-ACCUSATORY. FACTUAL RECORD REQUEST ONLY.",
+    "field71A": "OUR",
+    "field72": "/ACK/REQUEST ACKNOWLEDGMENT\n/TRCE/SWIFT TRACE REQUEST",
+    "field75": "ENQUIRY: STATUS OF CREDIT AT BENEFICIARY ACCOUNT\nUETR 7581c215-264f-4abf-b0be-3766fa0a02c1\nMT103 VALUE DATE 2026-04-18",
+    "field76": "ANSWER REQUESTED:\n1) CONFIRM RECEIPT OF MT103/PACS008\n2) PROVIDE DATE/TIME OF POSTING OR FORWARD\n3) IDENTIFY SUSPENSE/HOLDING ACCOUNT IF ANY\n4) PROVIDE FULL CORRESPONDENT TRACE PATH"
+  },
+  "messageTrailer": {
+    "checksumTrailer": {
+      "checksum": "000000"
+    },
+    "systemTrailer": {
+      "delayedMessage": "N",
+      "messageReference": "2604201239322A0D",
+      "timestamp": "2604201239"
+    }
+  },
+  "traceInstructions": {
+    "traceType": "SWIFT_TRACE_REQUEST",
+    "lifecyclePhase": "PHASE_2_MT199_TRACE",
+    "priority": "URGENT",
+    "forceExecution": false,
+    "settlementInstruction": "T+0_ORIGINAL_UETR_TRACE",
+    "tone": "factual_non_accusatory"
+  },
+  "correspondents": {
+    "source_agent": {
+      "bic": "BOFAUS3N",
+      "name": "Bank of America, N.A.",
+      "aba": "026009593"
+    },
+    "destination_agent": {
+      "bic": "PNCCUS33",
+      "name": "PNC Bank, National Association",
+      "aba": "083000108"
+    }
+  },
+  "cc": {
+    "internal": [
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud",
+      "ops@korenet.cloud",
+      "bryan@korenet.cloud"
+    ],
+    "mandatory_external": [
+      "swift.trace@pnc.com",
+      "wire.investigations@pnc.com",
+      "wire.investigations@bankofamerica.com",
+      "treasury.operations@bankofamerica.com"
+    ],
+    "cc_enforcement": "HARD_FAIL_ON_MISSING_MANDATORY"
+  },
+  "meta": {
+    "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+    "trn": "WIRE-20260418-FE41",
+    "kore_id": "KORE-TXN-2A58868E-9580",
+    "gpi_tracker_id": "GPI-0F71FBFBFB854A0D",
+    "amount": 50000.0,
+    "currency": "USD",
+    "value_date": "2026-04-18",
+    "original_boa_cashpro_request_id": "BOA-CP-AAB7FB289E1C",
+    "korechain_anchor_tx": "0xa6584bc082a04ea992275892cc1adce02b7c51b55bb14cbeab04d9a4",
+    "state_validation": {
+      "phase": "STATE_VALIDATION",
+      "validated_at": "2026-04-20T12:39:13.711661+00:00",
+      "mt103_dispatched": true,
+      "pacs008_dispatched": true,
+      "uetr_propagated": true,
+      "swift_rejection_or_nack": false,
+      "upstream_settlement_confirmed": true,
+      "boa_cashpro_ack": "ACK_RECEIVED",
+      "boa_cashpro_request_id": "BOA-CP-AAB7FB289E1C",
+      "korechain_anchor_tx": "0xa6584bc082a04ea992275892cc1adce02b7c51b55bb14cbeab04d9a4",
+      "locked_state": "SETTLED_BUT_NOT_VISIBLE",
+      "transaction": {
+        "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+        "trn": "WIRE-20260418-FE41",
+        "kore_id": "KORE-TXN-2A58868E-9580",
+        "amount": 50000.0,
+        "currency": "USD",
+        "value_date": "2026-04-18",
+        "debtor_bic": "BOFAUS3N",
+        "creditor_bic": "PNCCUS33",
+        "creditor_account": "3061366608",
+        "creditor_aba": "083000108"
+      }
+    }
+  },
+  "lick": {
+    "lick_variants_applied": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-prime-infinity+++",
+      "omega-celestial-sovereign-quantum",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso",
+      "sovereign",
+      "omega-ultra-sovereign-universal"
+    ],
+    "uv_modes_applied": [
+      "standard_uv",
+      "enhanced_uv",
+      "omnivision",
+      "celestial_uv",
+      "sovereign_uv",
+      "quantum_uv",
+      "novision"
+    ],
+    "signatures": [
+      {
+        "variant": "any",
+        "classic": "d615ac1c8e4a72d29ad046564ea5b59c412ac009ea752d15884c19802ef94f84",
+        "universal": "bG58MmfiPYVxixF5Gz0IDdk9FwHQnEJR3/0zgJPUAM8=",
+        "nonce": "d088c0b5f4ff46f3b69e3564aafecb8d",
+        "signer_id": "korenet-any-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "uv",
+        "classic": "81abbd8fe95780b2c2f52159b4f85f5de6cc8dd47a20574c28a06e949ea6de45",
+        "universal": "XBnvo4UGLyV55WqtCYiqLqrUCDu/OHK4L0YfrW++wYI=",
+        "nonce": "8b8f36b9eff74790a6ab2896766b7569",
+        "signer_id": "korenet-uv-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "omni-view",
+        "classic": "1dd86e80d102826e7ab9e3d73a5d150c62cc0d310e1325245b5adc41b4400433",
+        "universal": "9i6vVPRd92d//PQDekyMRjmfYJwv9tfc7vHdQHdDtrQ=",
+        "nonce": "eee4992e46824314a68b7de69d76e1b8",
+        "signer_id": "korenet-omni-view-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "omega-celestial",
+        "classic": "f637d46d928d89f478d507a21bf7d2d0ec2a37a274805b8d32cf16762d1b8e6c",
+        "universal": "GGSB48mngPXZJ+2rz66BvJNEhXAI/YD4O4DP7iL8ke4=",
+        "nonce": "02fca589cc0b4687ad70f727ce408679",
+        "signer_id": "korenet-omega-celestial-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "omega-ultra-prime-infinity+++",
+        "classic": "411032c8447124a35e29dc2127ca431d384eb61519eb8144399a36bf05e42807",
+        "universal": "CaZkTyNB3UTs/fE2eZ6f6dbQkhHK1ckf00zd7GjCcdI=",
+        "nonce": "02ae7529411a41aeb4528c2e26ef5409",
+        "signer_id": "korenet-omega-ultra-prime-infinity+++-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "classic": "b9c353dddc053bac2a36dab36277fcbf866ad1d0cc8a3c1cdcd0fbe7d4bf5a4d",
+        "universal": "JIEHLarq5fvDdCREpfUVhhjEo/ZhJhnTjhgFgiihPuU=",
+        "nonce": "c85bae98b3374f8b91e58f46f1a3f6e3",
+        "signer_id": "korenet-omega-celestial-sovereign-quantum-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "primeval-grandmaster",
+        "classic": "b3ef6e69b6c55e278e58f05b644bc375e3fe1228b17a7b6352e0ffbbf20fc7b8",
+        "universal": "Wl7VA3dz+jbNwmRCYiFw7Rl5qzLuJBRV4GtMAhPWS1k=",
+        "nonce": "04ed20ed020e449aa3a6b1a64b122777",
+        "signer_id": "korenet-primeval-grandmaster-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "genesis",
+        "classic": "1bd815c8bbd06ce7896a27755bc2809d1e7242233e27dc26ff811050e6ab2301",
+        "universal": "J8rSwpNdmD/4Bb0nEa0dW1oT+RubpkwUuZ/q00CWJ6E=",
+        "nonce": "19c76e24fc5a480e99317c41b9b2bd7d",
+        "signer_id": "korenet-genesis-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "celestial-sovereign-quantum",
+        "classic": "721277347978f71d4a060ceab4cf3114f4f2bb26b50dc8676158de1f1047f86e",
+        "universal": "MClzXPlnNRBMzA2OX/nKLrgy6xOjGTQ+aZaALVfCWww=",
+        "nonce": "b7412bd7e5154e8997a4fdb52eed8e4d",
+        "signer_id": "korenet-celestial-sovereign-quantum-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "totality-imax-global-audit-korenation-koreiso",
+        "classic": "5bc0b49da2b2dcb272a9c11f37705bbee1485d7ce0a208ec00b21e4200a53f8c",
+        "universal": "3cCJ3XVZeK1tGvhyTcd6kxQ/B4D5y++E7pMLVYOIHFA=",
+        "nonce": "7c407cc39b3e40c8a37667edcea2ee34",
+        "signer_id": "korenet-totality-imax-global-audit-korenation-koreiso-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "sovereign",
+        "classic": "d6d966a4a9c6321b8194c227c935a31b2474c1d9ca1ebc7d840fe8200db82bef",
+        "universal": "2QT+IUHM/nKmmpVZcXbHM0zh/93ClZ76Aq2UM1B0MgY=",
+        "nonce": "e4159d8533e24995851d3058d49e6b52",
+        "signer_id": "korenet-sovereign-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      },
+      {
+        "variant": "omega-ultra-sovereign-universal",
+        "classic": "b04cec3bcaa848896311f4be651ab24a240632291371785e05982cb3954f2542",
+        "universal": "X595/pqJXCMq0L1nez1778v744wKsWOUk7z1p+8WPzg=",
+        "nonce": "b3ddf2cf6105487986cfc729abb441c9",
+        "signer_id": "korenet-omega-ultra-sovereign-universal-mt199-trace",
+        "timestamp_ms": 1776688753712,
+        "validated": true
+      }
+    ],
+    "payload_hash": "934450b6037bdb3bffea35c58251fe837335f37784fddcae6f0e49522a4119f5",
+    "applied_at": "2026-04-20T12:39:13.712790+00:00"
+  }
+}

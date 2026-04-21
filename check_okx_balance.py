@@ -16,7 +16,7 @@ import os
 import jwt
 import requests
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 

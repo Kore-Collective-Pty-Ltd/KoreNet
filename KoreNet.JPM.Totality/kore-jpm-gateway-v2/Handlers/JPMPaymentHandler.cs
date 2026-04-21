@@ -13,7 +13,7 @@ public interface IJPMPaymentHandler
 public interface IJPMSettlementHandler
 {
     Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request);
-    Task<SettlementStatus> GetSettlementStatusAsync(string settlementId);
+    Task<SettlementResult> GetSettlementStatusAsync(string settlementId);
 }
 
 public interface IJPMVisibilityHandler
@@ -80,9 +80,9 @@ public class JPMSettlementHandler : IJPMSettlementHandler
         return new SettlementResult { Success = true };
     }
 
-    public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
+    public async Task<SettlementResult> GetSettlementStatusAsync(string settlementId)
     {
-        return new SettlementStatus { Success = true };
+        return new SettlementResult { Success = true };
     }
 }
 
@@ -177,6 +177,7 @@ public class ComplianceRequest
 
 public class ComplianceResult
 {
+    public bool Success { get; set; }
     public bool IsCompliant { get; set; }
     public string? RejectionReason { get; set; }
     public List<string> Warnings { get; set; } = new();
@@ -200,12 +201,13 @@ public class SettlementRequest
 
 public class SettlementResult
 {
+    public bool Success { get; set; }
     public string SettlementId { get; set; } = string.Empty;
-    public SettlementStatus Status { get; set; }
+    public SettlementStatusEnum Status { get; set; }
     public string? Message { get; set; }
 }
 
-public enum SettlementStatus
+public enum SettlementStatusEnum
 {
     Pending,
     Processing,

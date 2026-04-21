@@ -48,7 +48,7 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
 
-        private const int PARALLEL_CONCURRENCY = 15;
+        private const int PARALLEL_CONCURRENCY = 10;
         private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
 
@@ -69,7 +69,7 @@ namespace Common.Fabric.Services
             new("FANTOM", "FTM", 250, "https://rpc.ftm.tools", true),
             new("CRONOS", "CRO", 25, "https://evm.cronos.org", true),
             new("NEAR", "NEAR", 0, "https://rpc.mainnet.near.org", true),
-            new("KORECHAIN", "KORE", 7777, "https://rpc.korechain.io", true)
+            new("KORECHAIN", "KORE", 7777, "https://rpc.korenet.cloud", true)
         };
 
         // 15 Bridge Protocols

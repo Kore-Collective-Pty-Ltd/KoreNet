@@ -26,6 +26,7 @@ Reference: Kore Collective Pty Ltd (2020/118214/07)
 
 import json
 import datetime
+from datetime import timezone
 import time
 import uuid
 import hashlib
@@ -148,7 +149,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
 
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
 
         self.bond_amount = Decimal("30000000000.00")
         self.currency = "ZAR"
@@ -415,7 +416,7 @@ class TongaatHulettCorporateNCDIssuer:
 
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
 
         self.principal_amount = Decimal("30000000000.00")
         self.currency = "ZAR"
@@ -1414,7 +1415,7 @@ def main():
     print("TONGAAT HULETT R30B ZAR SOVEREIGN SURETY BOND & CORPORATE NCD ISSUANCE")
     print("=" * 80)
 
-    timestamp_str = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
     # ===== SOVEREIGN SURETY BOND =====
     print("\n" + "=" * 80)
@@ -1481,7 +1482,7 @@ def main():
 
     # ===== SAVE PRODUCTION RECORD =====
     production_record = {
-        "execution_timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "instruments": {
             "sovereign_surety_bond": {
                 "bond_id": bond_issuer.bond_id,

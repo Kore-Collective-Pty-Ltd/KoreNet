@@ -165,7 +165,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
               className="search-input"
             />
           </div>
-          
+
           <select
             title="Filter by role"
             value={selectedRole}

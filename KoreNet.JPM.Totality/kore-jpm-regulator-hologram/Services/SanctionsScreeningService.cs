@@ -45,7 +45,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<SanctionsScreeningResult> ScreenTransactionAsync(string transactionId, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var screeningId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Screening transaction {TransactionId}, screening {ScreeningId}", transactionId, screeningId);
 
             try
@@ -95,7 +95,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<SanctionsScreeningResult> ScreenEntityAsync(string entityName, string entityType, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var screeningId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Screening entity {EntityName} ({EntityType}), screening {ScreeningId}", entityName, entityType, screeningId);
 
             try
@@ -164,7 +164,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<SanctionsScreeningResult> ScreenCountryAsync(string countryCode, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var screeningId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Screening country {CountryCode}, screening {ScreeningId}", countryCode, screeningId);
 
             try

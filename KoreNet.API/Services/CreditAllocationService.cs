@@ -4,18 +4,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using KoreNet.API.Data;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
     public class CreditAllocationService : ICreditAllocationService
     {
         private readonly ILogger<CreditAllocationService> _logger;
-        private readonly IAuditTrail _auditTrail;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILiquidityPoolRegistry _poolRegistry;
         private readonly ConcurrentDictionary<string, CreditAllocationResult> _allocations;
+        private readonly ConcurrentDictionary<string, SemaphoreSlim> _overdraftLocks = new(StringComparer.OrdinalIgnoreCase);
 
         private static readonly Dictionary<string, string> BankToPoolMapping = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -181,11 +186,11 @@ namespace KoreNet.API.Services
 
         public CreditAllocationService(
             ILogger<CreditAllocationService> logger,
-            IAuditTrail auditTrail,
+            IServiceScopeFactory scopeFactory,
             ILiquidityPoolRegistry poolRegistry)
         {
             _logger = logger;
-            _auditTrail = auditTrail;
+            _scopeFactory = scopeFactory;
             _poolRegistry = poolRegistry;
             _allocations = new ConcurrentDictionary<string, CreditAllocationResult>();
         }
@@ -199,7 +204,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Processing credit allocation {AllocationId} for {AccountHolder} at {Bank}",
                 allocationId, request.AccountHolder, request.Bank);
 
-            await _auditTrail.LogAsync("CreditAllocationStarted", new
+            await AuditLogAsync("CreditAllocationStarted", new
             {
                 allocationId,
                 accountNumber = request.AccountNumber,
@@ -213,6 +218,17 @@ namespace KoreNet.API.Services
             if (string.IsNullOrEmpty(poolId))
             {
                 _logger.LogWarning("No liquidity pool found for bank {Bank}", request.Bank);
+                await AuditLogAsync("CreditAllocationFailed", new
+                {
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    reason = "NO_POOL_CONFIGURED",
+                    error = $"No liquidity pool configured for bank: {request.Bank}"
+                });
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -229,6 +245,18 @@ namespace KoreNet.API.Services
             if (pool == null)
             {
                 _logger.LogWarning("Liquidity pool {PoolId} not found", poolId);
+                await AuditLogAsync("CreditAllocationFailed", new
+                {
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    poolId,
+                    reason = "POOL_NOT_FOUND",
+                    error = $"Liquidity pool not found: {poolId}"
+                });
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -245,6 +273,20 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning("Insufficient capacity in pool {PoolId}. Available: {Available}, Requested: {Requested}",
                     poolId, pool.AvailableCapacity, request.CreditLineAmount);
+                await AuditLogAsync("CreditAllocationFailed", new
+                {
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    poolId,
+                    poolName = pool.PoolName,
+                    poolAvailableCapacity = pool.AvailableCapacity,
+                    reason = "INSUFFICIENT_CAPACITY",
+                    error = $"Insufficient liquidity pool capacity. Available: {pool.AvailableCapacity:N2} {pool.Currency}, Requested: {request.CreditLineAmount:N2} {request.Currency}"
+                });
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -264,6 +306,19 @@ namespace KoreNet.API.Services
             if (!reserved)
             {
                 _logger.LogError("Failed to reserve capacity in pool {PoolId}", poolId);
+                await AuditLogAsync("CreditAllocationFailed", new
+                {
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    poolId,
+                    poolName = pool.PoolName,
+                    reason = "RESERVATION_FAILED",
+                    error = "Failed to reserve capacity in liquidity pool"
+                });
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -312,8 +367,6 @@ namespace KoreNet.API.Services
                 }
             };
 
-            _allocations.TryAdd(allocationId, result);
-
             if (_poolRegistry is LiquidityPoolRegistry registry)
             {
                 registry.AddAllocationRecord(poolId, new CreditAllocationRecord
@@ -329,7 +382,113 @@ namespace KoreNet.API.Services
                 });
             }
 
-            await _auditTrail.LogAsync("CreditAllocationCompleted", new
+            // Persist aggregated overdraft to BicDirectoryEntity in PostgreSQL
+            var overdraftPersisted = false;
+            if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
+            {
+                var semaphore = _overdraftLocks.GetOrAdd(request.SwiftCode.ToUpperInvariant(), _ => new SemaphoreSlim(1, 1));
+                await semaphore.WaitAsync(ct);
+                try
+                {
+                    // Sum all active overdraft allocations for this SWIFT code (including the one just added)
+                    var totalOverdraft = _allocations.Values
+                        .Where(a => a.Status == "ALLOCATED"
+                            && a.OverdraftEnabled
+                            && a.Metadata != null
+                            && a.Metadata.TryGetValue("swiftCode", out var sc)
+                            && sc is string s
+                            && s.Equals(request.SwiftCode, StringComparison.OrdinalIgnoreCase))
+                        .Sum(a => a.EffectiveLimit);
+
+                    // Include the current allocation which hasn't been added to _allocations yet
+                    if (result.OverdraftEnabled)
+                        totalOverdraft += request.CreditLineAmount;
+
+                    overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, totalOverdraft, allocationId, request.AccountNumber, ct);
+                }
+                finally
+                {
+                    semaphore.Release();
+                }
+            }
+
+            // ═══════════════════════════════════════════════════════════════
+            // BANK OVERDRAFT ACTIVATION — fully integrated with all active nodes:
+            // EventBus, Sentinel, GBCC, KORS, bank channel refresh.
+            // Auth: ALL LICK + UV + quantum + OmniVision + mTLS + superadmin +
+            //       godmode + sovereign authority + credit authority.
+            // ═══════════════════════════════════════════════════════════════════
+            BankOverdraftActivationResult? bankActivationResult = null;
+            if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
+            {
+                try
+                {
+                    using var activationScope = _scopeFactory.CreateScope();
+                    var overdraftActivationService = activationScope.ServiceProvider.GetService<IBankOverdraftActivationService>();
+                    if (overdraftActivationService != null)
+                    {
+                        var activationRequest = new BankOverdraftActivationRequest
+                        {
+                            AccountNumber = request.AccountNumber,
+                            AccountHolder = request.AccountHolder,
+                            OverdraftLimit = request.CreditLineAmount,
+                            Currency = request.Currency,
+                            SwiftCode = request.SwiftCode,
+                            BranchCode = request.BranchCode,
+                            Bank = request.Bank,
+                            AllocationId = allocationId,
+                            InitiatedBy = "KORENET_CREDIT_ALLOCATION",
+                            EnableLickStandard = true,
+                            EnableLickSovereign = true,
+                            EnableLickUniversal = true,
+                            EnableUvVariants = true,
+                            EnableQuantumHandshake = true,
+                            EnableOmniVision = true,
+                            EnableMtlsUniversalSuperadmin = true,
+                            EnableSuperadminOverride = true,
+                            EnableGodMode = true,
+                            EnableSovereignAuthority = true,
+                            EnableCreditAuthority = true
+                        };
+
+                        bankActivationResult = await overdraftActivationService.ActivateOverdraftAsync(activationRequest, ct);
+
+                        _logger.LogInformation(
+                            "Bank overdraft activation for {AllocationId}: Success={Success}, ActivationId={ActivationId}, " +
+                            "EventBus={EB}, Sentinel={S}, GBCC={G}, KORS={K}, ChannelRefresh={CR}",
+                            allocationId, bankActivationResult.Success, bankActivationResult.ActivationId,
+                            bankActivationResult.EventBusPublished, bankActivationResult.SentinelExecuted,
+                            bankActivationResult.GbccRegistered, bankActivationResult.KorsMonitored,
+                            bankActivationResult.ChannelRefreshed);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("IBankOverdraftActivationService not registered — bank activation skipped for {AllocationId}", allocationId);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Bank overdraft activation failed for {AllocationId} (non-blocking)", allocationId);
+                }
+            }
+
+            // Store bank activation result in metadata before exposing to concurrent readers
+            if (bankActivationResult != null)
+            {
+                result.Metadata["bankActivationId"] = bankActivationResult.ActivationId;
+                result.Metadata["bankActivationSuccess"] = bankActivationResult.Success;
+                result.Metadata["bankActivationStatus"] = bankActivationResult.Status;
+                result.Metadata["bankReference"] = bankActivationResult.BankReference ?? "";
+                result.Metadata["eventBusPublished"] = bankActivationResult.EventBusPublished;
+                result.Metadata["sentinelExecuted"] = bankActivationResult.SentinelExecuted;
+                result.Metadata["gbccRegistered"] = bankActivationResult.GbccRegistered;
+                result.Metadata["korsMonitored"] = bankActivationResult.KorsMonitored;
+                result.Metadata["channelRefreshed"] = bankActivationResult.ChannelRefreshed;
+            }
+
+            _allocations.TryAdd(allocationId, result);
+
+            await AuditLogAsync("CreditAllocationCompleted", new
             {
                 allocationId,
                 accountNumber = request.AccountNumber,
@@ -341,12 +500,21 @@ namespace KoreNet.API.Services
                 poolName = pool.PoolName,
                 poolAvailableCapacity = result.PoolAvailableCapacity,
                 poolUtilizationRate = result.PoolUtilizationRate,
-                status = "ALLOCATED"
+                status = "ALLOCATED",
+                overdraftPersisted,
+                bankActivationSuccess = bankActivationResult?.Success ?? false,
+                bankActivationId = bankActivationResult?.ActivationId ?? "",
+                eventBusPublished = bankActivationResult?.EventBusPublished ?? false,
+                sentinelExecuted = bankActivationResult?.SentinelExecuted ?? false,
+                gbccRegistered = bankActivationResult?.GbccRegistered ?? false,
+                korsMonitored = bankActivationResult?.KorsMonitored ?? false,
+                channelRefreshed = bankActivationResult?.ChannelRefreshed ?? false
             });
 
             _logger.LogInformation(
-                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%",
-                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate);
+                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%, OverdraftPersisted: {Persisted}, BankActivation: {BankActivation}",
+                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate, overdraftPersisted,
+                bankActivationResult?.Success ?? false);
 
             return result;
         }
@@ -387,8 +555,40 @@ namespace KoreNet.API.Services
 
             if (released)
             {
+                // Set REVOKED before semaphore to guarantee status is updated even if
+                // CancellationToken fires during WaitAsync — safe because LINQ queries
+                // filter on Status == "ALLOCATED", so the revoked allocation is excluded
                 allocation.Status = "REVOKED";
-                await _auditTrail.LogAsync("CreditAllocationRevoked", new
+
+                // Recompute overdraft from remaining active allocations for this SWIFT code
+                if (allocation.OverdraftEnabled
+                    && allocation.Metadata != null
+                    && allocation.Metadata.TryGetValue("swiftCode", out var swiftCodeObj)
+                    && swiftCodeObj is string swiftCode
+                    && !string.IsNullOrEmpty(swiftCode))
+                {
+                    var semaphore = _overdraftLocks.GetOrAdd(swiftCode.ToUpperInvariant(), _ => new SemaphoreSlim(1, 1));
+                    await semaphore.WaitAsync(ct);
+                    try
+                    {
+                        var remainingOverdraft = _allocations.Values
+                            .Where(a => a.Status == "ALLOCATED"
+                                && a.OverdraftEnabled
+                                && a.Metadata != null
+                                && a.Metadata.TryGetValue("swiftCode", out var sc)
+                                && sc is string s
+                                && s.Equals(swiftCode, StringComparison.OrdinalIgnoreCase))
+                            .Sum(a => a.EffectiveLimit);
+
+                        await PersistOverdraftToDatabaseAsync(swiftCode, remainingOverdraft, allocationId, allocation.AccountNumber, ct);
+                    }
+                    finally
+                    {
+                        semaphore.Release();
+                    }
+                }
+
+                await AuditLogAsync("CreditAllocationRevoked", new
                 {
                     allocationId,
                     accountNumber = allocation.AccountNumber,
@@ -398,6 +598,61 @@ namespace KoreNet.API.Services
             }
 
             return released;
+        }
+
+        private async Task<bool> PersistOverdraftToDatabaseAsync(string swiftCode, decimal overdraftAmount, string allocationId, string accountNumber, CancellationToken ct = default)
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
+
+                var normalizedSwiftCode = swiftCode.ToUpperInvariant();
+                var entity = await dbContext.BicDirectory
+                    .FirstOrDefaultAsync(b => b.SwiftBic == normalizedSwiftCode, ct);
+
+                if (entity != null)
+                {
+                    entity.OverdraftLimit = overdraftAmount;
+                    entity.UpdatedAt = DateTime.UtcNow;
+                    await dbContext.SaveChangesAsync(ct);
+
+                    _logger.LogInformation(
+                        "Overdraft limit persisted to BicDirectory for SWIFT {SwiftCode}: {Amount}, AllocationId: {AllocationId}, Account: {AccountNumber}",
+                        swiftCode, overdraftAmount, allocationId, accountNumber);
+                    return true;
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "BicDirectory entry not found for SWIFT {SwiftCode} — overdraft not persisted to database. AllocationId: {AllocationId}",
+                        swiftCode, allocationId);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Failed to persist overdraft to BicDirectory for SWIFT {SwiftCode}, AllocationId: {AllocationId}",
+                    swiftCode, allocationId);
+                return false;
+            }
+        }
+
+        private async Task AuditLogAsync(string action, object data)
+        {
+            try
+            {
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                    await auditTrail.LogAsync(action, data);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to write audit log for action {Action}", action);
+            }
         }
 
         private string ResolvePoolId(CreditAllocationRequest request)

@@ -10,12 +10,13 @@ Author: Devin AI
 Date: September 3, 2025
 """
 
-import requests
-import jwt
-import time
 import json
+import time
 import uuid
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
@@ -280,7 +281,7 @@ def main():
     print(f"\n📋 DETAILED RESULTS:")
     for i, result in enumerate(transaction_results, 1):
         print(f"  {i}. {result['amount']:,} {result['currency']}: {result['status']}")
-        if result["result"]:
+        if result.get("result", None):
             print(
                 f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}"
             )

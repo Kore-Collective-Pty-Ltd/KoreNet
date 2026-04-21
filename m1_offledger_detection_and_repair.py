@@ -199,7 +199,7 @@ class KoreNetM1APIClient:
             }
 
             if time_window_hours:
-                cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
+                cutoff = datetime.now(timezone.utc) - timedelta(hours=time_window_hours)
                 params['from_date'] = cutoff.isoformat()
 
             response = self.session.get(
@@ -398,7 +398,7 @@ class M1OffLedgerRepairSystem:
                     receiving_account_name=raw.get('receiving_account_name'),
                     sending_bank_code=raw.get('sending_bank_code'),
                     vault_id=raw.get('vault_id'),
-                    created_at=datetime.fromisoformat(raw.get('created_at', datetime.utcnow().isoformat())),
+                    created_at=datetime.fromisoformat(raw.get('created_at', datetime.now(timezone.utc).isoformat())),
                     settled_at=datetime.fromisoformat(raw['settled_at']) if raw.get('settled_at') else None,
                     posted_at=datetime.fromisoformat(raw['posted_at']) if raw.get('posted_at') else None,
                     metadata=raw.get('metadata', {})
@@ -571,7 +571,7 @@ class M1OffLedgerRepairSystem:
 
     def generate_report(self) -> Dict[str, Any]:
         """Step 6: Generate Output Report"""
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         detailed_results = []
         for tx in [t for t in self.results if hasattr(t, 'transaction_id')]:
@@ -597,7 +597,7 @@ class M1OffLedgerRepairSystem:
                     tx.metadata.get('swift_error'),
                     tx.metadata.get('confirmation_error')
                 ],
-                timestamp=datetime.utcnow()
+                timestamp=datetime.now(timezone.utc)
             )
             transactions_processed.append(asdict(result))
 
@@ -615,7 +615,7 @@ class M1OffLedgerRepairSystem:
             'transactions': transactions_processed
         }
 
-        output_file = f"m1_offledger_repair_report_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        output_file = f"m1_offledger_repair_report_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, 'w') as f:
             json.dump(summary, f, indent=2, default=str)
 

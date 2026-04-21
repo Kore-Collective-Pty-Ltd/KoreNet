@@ -10,7 +10,7 @@ import json
 import requests
 import subprocess
 import tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Tuple
 
 # Configuration
@@ -83,7 +83,7 @@ def transmit_mt199():
     
     # Build MT199 payload
     payload = {
-        "MessageId": f"MT199-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}",
+        "MessageId": f"MT199-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}",
         "SenderBic": "CITIUS33XXX",
         "ReceiverBic": "IVESZAJJXXX",
         "Narrative": [
@@ -137,9 +137,9 @@ def transmit_mt199():
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
-        "x-sentinel-trace": f"MT199-TRACE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "x-sentinel-trace": f"MT199-TRACE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "x-krpt-route": "citibank-investec-mt199",
-        "idempotency-key": f"MT199-IDEM-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        "idempotency-key": f"MT199-IDEM-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     }
     
     # Transmit MT199

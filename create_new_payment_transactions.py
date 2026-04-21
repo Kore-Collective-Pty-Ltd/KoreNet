@@ -4,27 +4,33 @@ Create New Payment Transaction Records
 Creates brand new transaction records with new KoreIDs for all 767 payment scripts
 """
 
-import json
-import time
-import os
 import glob
-import requests
 import hashlib
 import hmac
-from datetime import datetime
-from typing import Dict, Any, List
+import json
+import os
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+from typing import Any, Dict, List
 from uuid import uuid4
+
+import requests
+
 
 class PaymentTransactionCreator:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud"
         self.bearer_token = os.environ.get(
-            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
         )
-        self.lick_hmac_key = os.environ.get(
-            "KORE_LICK_HMAC_KEY", "korenet-production-hmac-key"
-        )
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
+
+        if not self.lick_hmac_key:
+
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required."
+            )
         self.workflow_reference = f"CREATE-NEW-TXNS-{int(time.time())}"
         self.payment_scripts = []
         self.results = {
@@ -46,7 +52,9 @@ class PaymentTransactionCreator:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            raise RuntimeError("LICK signature generation failed - no simulation in production")
+            raise RuntimeError(
+                "LICK signature generation failed - no simulation in production"
+            )
 
     def discover_all_payment_scripts(self):
         """Discover all payment execution scripts"""
@@ -64,7 +72,9 @@ class PaymentTransactionCreator:
             self.payment_scripts.extend(scripts)
 
         self.payment_scripts = list(set(self.payment_scripts))
-        self.payment_scripts = [s for s in self.payment_scripts if s != "create_new_payment_transactions.py"]
+        self.payment_scripts = [
+            s for s in self.payment_scripts if s != "create_new_payment_transactions.py"
+        ]
         self.results["total_scripts"] = len(self.payment_scripts)
 
         print(f"✅ Discovered {len(self.payment_scripts)} payment scripts")
@@ -74,10 +84,10 @@ class PaymentTransactionCreator:
         """Extract basic payment metadata from script filename and content"""
         try:
             script_name = script_path.replace(".py", "").replace("./", "")
-            
+
             amount = 1000000.0  # Default 1M
             currency = "USD"  # Default USD
-            
+
             parts = script_name.lower().split("_")
             for i, part in enumerate(parts):
                 if "m" in part and part.replace("m", "").replace(".", "").isdigit():
@@ -86,17 +96,26 @@ class PaymentTransactionCreator:
                     amount = float(part.replace("k", "")) * 1000
                 elif part.isdigit():
                     amount = float(part)
-                
-                if part.upper() in ["USD", "ZAR", "EUR", "GBP", "CNY", "AED", "BTC", "USDT"]:
+
+                if part.upper() in [
+                    "USD",
+                    "ZAR",
+                    "EUR",
+                    "GBP",
+                    "CNY",
+                    "AED",
+                    "BTC",
+                    "USDT",
+                ]:
                     currency = part.upper()
-            
+
             beneficiary_name = "Unknown Beneficiary"
             source_vault = "Default Vault"
-            
+
             try:
                 with open(script_path, "r") as f:
                     content = f.read()
-                    
+
                     if "beneficiary" in content.lower():
                         lines = content.split("\n")
                         for line in lines:
@@ -105,7 +124,7 @@ class PaymentTransactionCreator:
                                     parts = line.split('"')
                                     if len(parts) > 1:
                                         beneficiary_name = parts[1][:50]
-                    
+
                     if "vault" in content.lower():
                         lines = content.split("\n")
                         for line in lines:
@@ -116,7 +135,7 @@ class PaymentTransactionCreator:
                                         source_vault = parts[1][:50]
             except Exception as e:
                 print(f"⚠️  Could not read script content for {script_path}: {e}")
-            
+
             return {
                 "script": script_path,
                 "script_name": script_name,
@@ -143,7 +162,7 @@ class PaymentTransactionCreator:
             uetr = str(uuid4())
             trn = f"TRN-{int(time.time())}-{uuid4().hex[:8].upper()}"
             payment_ref = f"PAY-{metadata['script_name'][:30]}-{int(time.time())}"
-            
+
             transaction_data = {
                 "koreId": kore_id,
                 "uetr": uetr,
@@ -163,24 +182,26 @@ class PaymentTransactionCreator:
                     "created_via": "create_new_payment_transactions.py",
                 },
             }
-            
+
             url = f"{self.api_base}/api/v1/transactions"
-            
+
             headers = {
                 "Authorization": f"Bearer {self.bearer_token}",
                 "Content-Type": "application/json",
             }
-            
+
             response = requests.post(
                 url,
                 json=transaction_data,
                 headers=headers,
                 timeout=30,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
-                print(f"✅ Created transaction {result.get('koreId')} for {metadata['script']}")
+                print(
+                    f"✅ Created transaction {result.get('koreId')} for {metadata['script']}"
+                )
                 return {
                     "status": "success",
                     "script": metadata["script"],
@@ -190,12 +211,16 @@ class PaymentTransactionCreator:
                     "currency": result.get("currency"),
                 }
             else:
-                print(f"⚠️  API returned {response.status_code} for {metadata['script']}: {response.text[:200]}")
-                self.results["errors"].append({
-                    "script": metadata["script"],
-                    "status_code": response.status_code,
-                    "error": response.text[:200]
-                })
+                print(
+                    f"⚠️  API returned {response.status_code} for {metadata['script']}: {response.text[:200]}"
+                )
+                self.results["errors"].append(
+                    {
+                        "script": metadata["script"],
+                        "status_code": response.status_code,
+                        "error": response.text[:200],
+                    }
+                )
                 return {
                     "status": "failed",
                     "script": metadata["script"],
@@ -203,10 +228,9 @@ class PaymentTransactionCreator:
                 }
         except Exception as e:
             print(f"❌ Error creating transaction for {metadata['script']}: {e}")
-            self.results["errors"].append({
-                "script": metadata["script"],
-                "error": str(e)
-            })
+            self.results["errors"].append(
+                {"script": metadata["script"], "error": str(e)}
+            )
             return {
                 "status": "failed",
                 "script": metadata["script"],
@@ -217,13 +241,13 @@ class PaymentTransactionCreator:
         """Process a single payment script"""
         try:
             metadata = self.extract_payment_metadata(script_path)
-            
+
             result = self.create_transaction_record(metadata)
-            
+
             if result["status"] == "success":
                 self.results["transactions_created"] += 1
                 self.results["created_transactions"].append(result)
-            
+
             return result
         except Exception as e:
             print(f"❌ Error processing {script_path}: {e}")
@@ -275,9 +299,11 @@ class PaymentTransactionCreator:
         print(f"\n📄 Results saved to: {results_file}")
         print("=" * 80 + "\n")
 
+
 def main():
     creator = PaymentTransactionCreator()
     creator.execute_transaction_creation()
+
 
 if __name__ == "__main__":
     main()

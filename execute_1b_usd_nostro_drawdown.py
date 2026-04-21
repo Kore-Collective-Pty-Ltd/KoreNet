@@ -4,12 +4,14 @@
 Execute 1 Billion USD transfer to account 50023258486 (Marjorie Mary Bingham)
 """
 
-import requests
-import json
 import datetime
+import json
 import os
+from datetime import timezone
+from typing import Any, Dict
+
 import jwt
-from typing import Dict, Any
+import requests
 
 
 class USDNostroDrawdown:
@@ -21,15 +23,17 @@ class USDNostroDrawdown:
         self.target_beneficiary = "Marjorie Mary Bingham"
         self.drawdown_amount = 1000000000.00  # 1B USD
         self.korenet_api_url = "https://api.korenet.cloud/api"
-        self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
+        self.korenet_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        )
 
     def generate_authorization_token(self):
         """Generate JWT token with 1B USD authorization"""
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=60),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=60),
+            "iat": datetime.datetime.now(timezone.utc),
             "sub": "usd-nostro-drawdown",
             "role": "superadmin",
             "permissions": [
@@ -43,7 +47,7 @@ class USDNostroDrawdown:
             "amount_limit": 2000000000,  # 2B USD limit
         }
 
-        jwt_secret = os.getenv("KORENET_JWT_SECRET", "")
+        jwt_secret = os.getenv("KORENET_JWT_SECRET")
         return jwt.encode(payload, jwt_secret, algorithm="HS256")
 
     def execute_usd_drawdown(self) -> Dict[str, Any]:
@@ -69,7 +73,7 @@ class USDNostroDrawdown:
             "settlementMode": "T0_REAL_TIME",
             "priority": "IMMEDIATE",
             "complianceLevel": "ULTRA_HIGH_VALUE_INTERNATIONAL",
-            "regulatoryAuthorizationCode": f"NOSTRO-USD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "regulatoryAuthorizationCode": f"NOSTRO-USD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "emergencyOverride": True,
             "boardApprovalRequired": True,
         }

@@ -5,7 +5,7 @@ Check KoreNet vault ledger to verify if $2B USD moved out
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -20,7 +20,7 @@ TRANSACTION_ID = "01112502/01140001-840c-0a1b-03e8-00010e3d41c0"
 
 def generate_jwt(secret_key: str) -> str:
     """Generate JWT token"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": "superadmin",
         "name": "KoreNet Superadmin",

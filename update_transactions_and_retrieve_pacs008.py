@@ -28,7 +28,7 @@ from typing import Dict, Any
 
 # KoreNet API Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Standard Bank South Africa Operational Account (USD)

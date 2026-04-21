@@ -92,7 +92,7 @@ Execute the MT199 transmission directly on the KoreNet server:
 
 ### Option 3: gRPC Fabric Execution
 Switch to gRPC Fabric execution instead of REST API:
-- Endpoint: `fabric.korenet.com:443`
+- Endpoint: `fabric.korenet.cloud:443`
 - Service: `fabric.payments.v1.Payments`
 - This bypasses the REST API authentication layer entirely
 

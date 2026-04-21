@@ -1,17 +1,18 @@
-"""Scaffold script to submit LICK signatures to KoreHQ API.
+"""Submit LICK signatures to KoreHQ API.
 
 Usage:
-  python tools/submit_lick_signatures.py --input transactions/1b_dixon_transaction_kip.json --dry-run
-
-This script does not call production endpoints unless `--dry-run` is not provided and environment vars
-`KOREHQ_API_URL` and `KOREHQ_API_TOKEN` are set. It supports a minimal JSON payload derived from the transaction file.
+  python tools/submit_lick_signatures.py --input transactions/1b_dixon_transaction_kip.json
 """
 
-import os
-import json
 import argparse
-import requests
+import json
+import os
+import uuid
 from typing import Dict
+
+import requests
+
+API_BASE = os.environ["KORENET_API_URL"]
 
 
 def load_tx(path: str) -> Dict:
@@ -21,50 +22,49 @@ def load_tx(path: str) -> Dict:
 
 def build_payload(tx: Dict) -> Dict:
     payload = {
-        "transaction_id": tx.get("transaction_id"),
-        "lick_signatures": tx.get("lick_signatures", {}),
-        "authorization_trail": tx.get("authorization_trail", {}),
+        "transaction_id": tx["transaction_id"],
+        "lick_signatures": tx["lick_signatures"],
+        "authorization_trail": tx["authorization_trail"],
     }
     return payload
 
 
 def submit_payload(api_url: str, token: str, payload: Dict):
-    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
+    }
     resp = requests.post(
         api_url.rstrip("/") + "/api/v1/lick/signatures",
         headers=headers,
         json=payload,
-        timeout=30,
+        timeout=15,
     )
-    resp.raise_for_status()
+    if resp.status_code not in (200, 201, 202):
+        raise RuntimeError(f"LICK submit failed: {resp.status_code} {resp.text[:500]}")
     return resp.json()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, help="Path to transaction JSON")
-    parser.add_argument(
-        "--dry-run", action="store_true", help="If set, do not call the API"
-    )
     args = parser.parse_args()
 
     tx = load_tx(args.input)
     payload = build_payload(tx)
 
-    api_url = os.environ.get("KOREHQ_API_URL")
-    api_token = os.environ.get("KOREHQ_API_TOKEN")
+    api_url = os.environ.get("KOREHQ_API_URL") or API_BASE
+    api_token = (
+        os.environ.get("KOREHQ_API_TOKEN")
+        or os.environ.get("KORE_API_KEY")
+        or os.environ["KORENET_PROD_TOKEN"]
+    )
 
     print("Prepared payload:")
     print(json.dumps(payload, indent=2))
 
-    if args.dry_run:
-        print("Dry run; not submitting to KoreHQ.")
-    else:
-        if not api_url or not api_token:
-            raise SystemExit(
-                "KOREHQ_API_URL and KOREHQ_API_TOKEN must be set to submit"
-            )
-        print(f"Submitting to {api_url} ...")
-        res = submit_payload(api_url, api_token, payload)
-        print("Response:")
-        print(json.dumps(res, indent=2))
+    print(f"Submitting to {api_url} ...")
+    res = submit_payload(api_url, api_token, payload)
+    print("Response:")
+    print(json.dumps(res, indent=2))

@@ -137,7 +137,7 @@ class PaymentProcessorManager:
             "vertofx": "VERTOFX_API_KEY",
         }
 
-        return os.getenv(key_mapping.get(processor_id, ""), "")
+        return os.getenv(key_mapping.get(processor_id), "")
 
     def _get_api_secret(self, processor_id: str) -> str:
         """Get API secret for payment processor"""
@@ -148,7 +148,7 @@ class PaymentProcessorManager:
             "razorpay": "RAZORPAY_KEY_SECRET",
         }
 
-        return os.getenv(secret_mapping.get(processor_id, ""), "")
+        return os.getenv(secret_mapping.get(processor_id), "")
 
     async def _test_processor_connection(self, processor_id: str) -> bool:
         """Test connection to payment processor"""

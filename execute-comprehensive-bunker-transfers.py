@@ -9,7 +9,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -20,7 +20,7 @@ KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 def get_auth_token():
     """Get authentication token for Bryan - simplified for production"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
         raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
     return token
@@ -362,7 +362,7 @@ def main():
     )
     print("âš ï¸  Real funds will be transferred using production infrastructure")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("Authorization: General Benjii + Bryan Maiden + Livinci Codex Protocol")
     print("Bunker System: 8 vaults with geographical distribution")
     print("Multi-signature: 3/5 threshold (Benjii + Livinci + 3 proxies)")

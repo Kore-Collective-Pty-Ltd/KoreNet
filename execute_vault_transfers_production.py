@@ -16,7 +16,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 TRANSFER_1 = {
     "FromVaultId": "INFINITY_MASTER_VAULT",
@@ -82,7 +82,7 @@ def execute_vault_transfer(transfer_data, transfer_name):
 
     url = f"{API_BASE_URL}/api/transfer/vault-to-vault"
     print(f"\n🔄 Sending request to: {url}")
-    print(f"📦 Payload: {json.dumps(transfer_data, indent=2)}")
+    print(f"📦 Payload: {json.dumps(transfer_data, indent=2, default=str)}")
 
     try:
         response = requests.post(
@@ -102,7 +102,7 @@ def execute_vault_transfer(transfer_data, transfer_name):
 
             try:
                 result = response.json()
-                print(f"Response: {json.dumps(result, indent=2)}")
+                print(f"Response: {json.dumps(result, indent=2, default=str)}")
             except:
                 print(f"Response: {response.text}")
 

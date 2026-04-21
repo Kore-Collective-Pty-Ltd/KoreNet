@@ -4,7 +4,7 @@ import json
 from scripts.release_manager import resync_kip_visibility_payload, force_post_to_core
 
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def main():
@@ -27,7 +27,7 @@ def main():
         sys.exit(1)
 
     # Post and build trace
-    now = datetime.utcnow().isoformat() + "Z"
+    now = datetime.now(timezone.utc).isoformat() + "Z"
     uetr = payload.get("uetr")
     idempotency = payload.get("koreId") or uetr
     print("\n--- KIP RELEASE REPORT ---")

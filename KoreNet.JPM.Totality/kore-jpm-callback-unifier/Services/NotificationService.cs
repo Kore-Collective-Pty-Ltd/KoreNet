@@ -120,7 +120,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var notification = JsonSerializer.Deserialize<Notification>(notificationJson!);
+                var notification = JsonSerializer.Deserialize<Notification>((string)notificationJson!);
                 return new NotificationResult
                 {
                     Success = true,
@@ -151,7 +151,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     var notificationJson = await db.StringGetAsync($"notification:{notificationId}");
                     if (notificationJson.HasValue)
                     {
-                        var notification = JsonSerializer.Deserialize<Notification>(notificationJson!);
+                        var notification = JsonSerializer.Deserialize<Notification>((string)notificationJson!);
                         if (notification != null)
                         {
                             summaries.Add(new NotificationSummary
@@ -211,7 +211,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var preferences = JsonSerializer.Deserialize<NotificationPreferences>(prefsJson!);
+                var preferences = JsonSerializer.Deserialize<NotificationPreferences>((string)prefsJson!);
                 return new NotificationPreferencesResult
                 {
                     Success = true,

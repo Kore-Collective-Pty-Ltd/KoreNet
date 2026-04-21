@@ -190,7 +190,7 @@ All documents can be verified at the respective South African banks using:
 ### Blockchain Verification
 - **Verification Hash:** `0x8a9b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b`
 - **Blockchain Anchor:** `KORECHAIN_BLOCK_2851743`
-- **Verification URL:** `https://korechain.io/verify/SA-MVF-POF-20260326-001`
+- **Verification URL:** `https://korenet.cloud/verify/SA-MVF-POF-20260326-001`
 - **Timestamp:** `2026-03-26T00:00:00Z`
 
 ### Regulatory Compliance

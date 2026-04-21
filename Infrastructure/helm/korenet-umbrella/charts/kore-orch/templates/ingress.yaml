@@ -3,8 +3,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "kore-orch.fullname" . }}
-  labels:
-    {{- include "kore-orch.labels" . | nindent 4 }}
+  labels: {{ include "kore-orch.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -43,8 +42,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "kore-orch.fullname" . }}-grpc
-  labels:
-    {{- include "kore-orch.labels" . | nindent 4 }}
+  labels: {{ include "kore-orch.labels" . | nindent 4 }}
   {{- with .Values.grpcIngress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

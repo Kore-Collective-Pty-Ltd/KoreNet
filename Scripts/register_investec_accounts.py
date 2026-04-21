@@ -27,12 +27,12 @@ import requests
 import hmac
 import hashlib
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Any
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 INVESTEC_ONBOARDING_ENDPOINT = f"{KORENET_API_URL}/api/investec/InvestecOnboarding"
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_KEY:
     raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
@@ -91,7 +91,7 @@ def register_account(account_data: Dict[str, Any]) -> Dict[str, Any]:
     try:
         url = f"{INVESTEC_ONBOARDING_ENDPOINT}/register"
         body_json = json.dumps(account_data)
-        timestamp = datetime.utcnow().isoformat() + "Z"
+        timestamp = datetime.now(timezone.utc).isoformat() + "Z"
         
         path = "/api/investec/InvestecOnboarding/register"
         signature = generate_lick_signature("POST", path, body_json, timestamp)
@@ -214,7 +214,7 @@ def main():
     print("\n" + "="*80)
     print("INVESTEC ACCOUNT REGISTRATION - COMPREHENSIVE ONBOARDING")
     print("="*80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"API Endpoint: {INVESTEC_ONBOARDING_ENDPOINT}")
     print("="*80)
     
@@ -554,7 +554,7 @@ def main():
             print(f"   ✗ Status: FAILED")
             print(f"   Error: {result['result'].get('error')}")
     
-    output_file = f"investec_registration_results_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"investec_registration_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, 'w') as f:
         json.dump(results, f, indent=2, default=str)
     print(f"\n\nResults saved to: {output_file}")

@@ -5,14 +5,23 @@ require("dotenv").config();
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
   solidity: {
-    version: "0.8.20",
-    settings: {
-      optimizer: {
-        enabled: true,
-        runs: 200
+    compilers: [
+      {
+        version: "0.8.20",
+        settings: {
+          optimizer: { enabled: true, runs: 200 },
+          viaIR: true
+        }
       },
-      viaIR: true
-    }
+      {
+        version: "0.8.24",
+        settings: {
+          optimizer: { enabled: true, runs: 200 },
+          viaIR: true,
+          evmVersion: "cancun"
+        }
+      }
+    ]
   },
   networks: {
     hardhat: {
@@ -28,13 +37,13 @@ module.exports = {
       gasPrice: "auto",
     },
     korechain: {
-      url: process.env.KORECHAIN_RPC_URL || "https://rpc.korechain.io",
+      url: process.env.KORECHAIN_RPC_URL || "https://rpc.korenet.cloud",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
       chainId: parseInt(process.env.KORECHAIN_CHAIN_ID || "7777"),
       gasPrice: "auto",
     },
     korechain_testnet: {
-      url: process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korechain.io",
+      url: process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korenet.cloud",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
       chainId: parseInt(process.env.KORECHAIN_TESTNET_CHAIN_ID || "7778"),
       gasPrice: "auto",

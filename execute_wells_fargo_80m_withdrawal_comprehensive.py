@@ -4,14 +4,15 @@ Wells Fargo 80M USD Withdrawal - Complete Release Workflow
 Withdraw 80M USD from wells-fargo-vault-001 to Chase company account
 """
 
-import os
-import json
-import uuid
 import datetime
-import subprocess
-import requests
+import json
 import logging
-from typing import Dict, Any, List
+import os
+import subprocess
+import uuid
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -738,6 +739,12 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll balance
             results["error"] = str(e)
             results["completion_time"] = datetime.datetime.now().isoformat()
             return results
+
+    def release_single_vault_funds(self, *args, **kwargs):
+        return self.generate_release_codes(*args, **kwargs)
+
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.generate_release_codes(*args, **kwargs)
 
 
 def main():

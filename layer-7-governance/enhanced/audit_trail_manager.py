@@ -28,7 +28,7 @@ import logging
 import json
 import time
 import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Union, Tuple
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -379,7 +379,7 @@ class AuditTrailManager:
                 Column("previous_hash", String),
                 Column("block_height", Integer),
                 Column("ipfs_hash", String),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
             )
 
             # Audit integrity chain table
@@ -564,7 +564,7 @@ class AuditTrailManager:
                     event_id=str(uuid.uuid4()),
                     event_type=event_type,
                     severity=severity,
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                     description=description,
                     entity_id=entity_id,
                     entity_type=entity_type,
@@ -742,7 +742,7 @@ class AuditTrailManager:
             # Index event in Elasticsearch
             doc = event.to_dict()
             self.elasticsearch_client.index(
-                index=f"audit-trail-{datetime.utcnow().strftime('%Y-%m')}",
+                index=f"audit-trail-{datetime.now(timezone.utc).strftime('%Y-%m')}",
                 id=event.event_id,
                 body=doc,
             )
@@ -964,7 +964,7 @@ class AuditTrailManager:
 
                 # Generate filename if not provided
                 if not output_path:
-                    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+                    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
                     output_path = f"/tmp/audit_trail_export_{timestamp}.{export_format}"
 
                 # Export based on format
@@ -1017,7 +1017,7 @@ class AuditTrailManager:
 
             # Summary
             summary_text = (
-                f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')}<br/>"
+                f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')}<br/>"
             )
             summary_text += f"Total Events: {len(events)}<br/>"
             summary = Paragraph(summary_text, styles["Normal"])
@@ -1206,7 +1206,7 @@ class AuditTrailManager:
                         file_size=file_size,
                         events_count=events_count,
                         exported_by="system",
-                        exported_at=datetime.utcnow(),
+                        exported_at=datetime.now(timezone.utc),
                         integrity_hash=integrity_hash,
                     )
                 )
@@ -1223,7 +1223,7 @@ class AuditTrailManager:
 
                 # Check recent events
                 query = AuditQuery(
-                    start_date=datetime.utcnow() - timedelta(hours=24), limit=1000
+                    start_date=datetime.now(timezone.utc) - timedelta(hours=24), limit=1000
                 )
 
                 search_result = await self.search_events(query)
@@ -1247,7 +1247,7 @@ class AuditTrailManager:
                 retention_days = self.config.get(
                     "retention_days", 2555
                 )  # 7 years default
-                archive_date = datetime.utcnow() - timedelta(days=retention_days)
+                archive_date = datetime.now(timezone.utc) - timedelta(days=retention_days)
 
                 logger.info(f"Archiving events older than {archive_date}")
 
@@ -1278,7 +1278,7 @@ class AuditTrailManager:
                     severity_counts[severity.value] = count
 
                 # Get recent activity
-                recent_date = datetime.utcnow() - timedelta(hours=24)
+                recent_date = datetime.now(timezone.utc) - timedelta(hours=24)
                 recent_events = (
                     session.query(self.audit_events_table)
                     .filter(self.audit_events_table.c.timestamp >= recent_date)
@@ -1286,7 +1286,7 @@ class AuditTrailManager:
                 )
 
                 metrics = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "total_events": total_events,
                     "recent_events_24h": recent_events,
                     "severity_breakdown": severity_counts,
@@ -1371,7 +1371,7 @@ async def main():
 
         # Search audit events
         query = AuditQuery(
-            start_date=datetime.utcnow() - timedelta(hours=1),
+            start_date=datetime.now(timezone.utc) - timedelta(hours=1),
             event_types=[AuditEventType.USER_LOGIN, AuditEventType.SETTLEMENT_EXECUTED],
             limit=10,
         )

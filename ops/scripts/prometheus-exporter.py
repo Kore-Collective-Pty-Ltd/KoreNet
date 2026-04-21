@@ -10,7 +10,7 @@ Exports AutoHeal metrics in Prometheus format for monitoring and alerting.
 import json
 import time
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 METRICS_FILE = Path("/var/log/korenet/orchestrator-metrics.json")
@@ -153,7 +153,7 @@ class PrometheusMetricsHandler(BaseHTTPRequestHandler):
                         endpoint_data["last_success"].replace("Z", "+00:00")
                     )
                     if (
-                        datetime.utcnow() - last_success.replace(tzinfo=None)
+                        datetime.now(timezone.utc) - last_success.replace(tzinfo=None)
                     ).seconds < 600:
                         is_up = 1
 

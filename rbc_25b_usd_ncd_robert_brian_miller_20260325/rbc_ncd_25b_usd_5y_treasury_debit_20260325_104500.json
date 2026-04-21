@@ -4,6 +4,7 @@
   "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
   "isin": "CA78008RAA64",
   "cusip": "78008RAA6",
+  "cins": "C78008RA6",
   "debit_record": {
     "debit_id": "RBC-DEBIT-12566275C061",
     "treasury_account": "RBC-TREASURY-USD-25B",

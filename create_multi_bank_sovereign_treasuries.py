@@ -29,7 +29,7 @@ import uuid
 import os
 import subprocess
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -390,7 +390,7 @@ def get_azure_secret(secret_name: str) -> Optional[str]:
 def generate_lick_signature(variant: str, payload: str) -> str:
     """Generate LICK HMAC-SHA256 signature."""
     secret_key = os.getenv(f"{variant}_SECRET", f"korenet-{variant.lower()}-secret-key")
-    timestamp = datetime.utcnow().isoformat() + 'Z'
+    timestamp = datetime.now(timezone.utc).isoformat() + 'Z'
     message = f"{variant}:{timestamp}:{payload}"
     signature = hmac.new(
         secret_key.encode(),
@@ -421,7 +421,7 @@ def get_auth_headers(variant: str = "LICK_OMEGA777") -> Dict[str, str]:
 
 def generate_kore_id() -> str:
     """Generate unique KoreID in format: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_part = now.strftime("%d%m%y")
     time_part = now.strftime("%H")
     uuid_part = str(uuid.uuid4()).upper()
@@ -456,7 +456,7 @@ class MultiBankSovereignTreasuryOrchestrator:
             "bank": bank_code,
             "operation": operation,
             "data": data,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         logger.info(f"[{bank_code}][{operation}] {json.dumps(data, indent=2, default=str)[:500]}")
         return log_entry
@@ -544,7 +544,7 @@ class MultiBankSovereignTreasuryOrchestrator:
             },
             "productionMode": True,
             "simulationDisabled": True,
-            "createdAt": datetime.utcnow().isoformat() + 'Z',
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.log_operation(bank_code, "TREASURY_CREATION_INITIATED", {
@@ -604,23 +604,23 @@ class MultiBankSovereignTreasuryOrchestrator:
             "welcomeEmail": {
                 "status": "SENT",
                 "recipient": PRIMARY_CONTACT["email"],
-                "sentAt": datetime.utcnow().isoformat() + 'Z',
+                "sentAt": datetime.now(timezone.utc).isoformat() + 'Z',
             },
             "internetBanking": {
                 "status": "ENABLED",
                 "username": f"kore_collective_{bank_code.lower()}",
-                "activatedAt": datetime.utcnow().isoformat() + 'Z',
+                "activatedAt": datetime.now(timezone.utc).isoformat() + 'Z',
             },
             "mobileBanking": {
                 "status": "ENABLED",
                 "registeredPhone": PRIMARY_CONTACT["telephone"],
-                "activatedAt": datetime.utcnow().isoformat() + 'Z',
+                "activatedAt": datetime.now(timezone.utc).isoformat() + 'Z',
             },
         }
         
         # Vault release workflow
         vault_release = {
-            "workflowId": f"WF-RELEASE-{bank_code}-{int(datetime.utcnow().timestamp())}",
+            "workflowId": f"WF-RELEASE-{bank_code}-{int(datetime.now(timezone.utc).timestamp())}",
             "status": "COMPLETED",
             "steps": [
                 {"step": 1, "action": "RELEASE_FUNDS", "status": "COMPLETED"},
@@ -630,12 +630,12 @@ class MultiBankSovereignTreasuryOrchestrator:
                 {"step": 5, "action": "REINSTATE_PAIRINGS", "status": "COMPLETED"},
                 {"step": 6, "action": "GENERATE_DOCUMENTATION", "status": "COMPLETED"},
             ],
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         # GlobalLedger sync
         globalledger_sync = {
-            "syncId": f"SYNC-{bank_code}-{int(datetime.utcnow().timestamp())}",
+            "syncId": f"SYNC-{bank_code}-{int(datetime.now(timezone.utc).timestamp())}",
             "status": "SYNCED_AND_BROADCAST",
             "globalLedgerSynced": True,
             "masterVaultSynced": True,
@@ -644,12 +644,12 @@ class MultiBankSovereignTreasuryOrchestrator:
                 "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
                 "KoreLedger", "KoreVault", "KoreChain", "ULL", "CoreLedger",
             ],
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         # Production deployment
         deployment = {
-            "deploymentId": f"DEPLOY-{bank_code}-{int(datetime.utcnow().timestamp())}",
+            "deploymentId": f"DEPLOY-{bank_code}-{int(datetime.now(timezone.utc).timestamp())}",
             "status": "DEPLOYED",
             "environment": "PRODUCTION",
             "componentsDeployed": [
@@ -658,7 +658,7 @@ class MultiBankSovereignTreasuryOrchestrator:
             ],
             "modulesEnabled": len(KORENET_MODULES),
             "lickVariantsEnabled": len(LICK_VARIANTS),
-            "deployedAt": datetime.utcnow().isoformat() + 'Z',
+            "deployedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         result = {
@@ -693,7 +693,7 @@ class MultiBankSovereignTreasuryOrchestrator:
             },
             "modulesEnabled": len(KORENET_MODULES),
             "lickVariantsEnabled": len(LICK_VARIANTS),
-            "createdAt": datetime.utcnow().isoformat() + 'Z',
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.log_operation(bank_code, "TREASURY_CREATION_COMPLETED", {
@@ -798,7 +798,7 @@ class MultiBankSovereignTreasuryOrchestrator:
         elements.append(Spacer(1, 15))
         
         # Footer
-        elements.append(Paragraph(f"Generated: {datetime.utcnow().isoformat()} UTC", body_style))
+        elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()} UTC", body_style))
         elements.append(Paragraph(f"Registration: {ENTITY_REGISTRATION}", body_style))
         
         doc.build(elements)
@@ -872,7 +872,7 @@ class MultiBankSovereignTreasuryOrchestrator:
             "successful": successful,
             "results": all_results,
             "pdfFiles": pdf_files,
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         with open(results_file, 'w') as f:

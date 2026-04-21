@@ -21,7 +21,7 @@ import hashlib
 import base64
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List, Tuple
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch, mm
@@ -178,8 +178,8 @@ class SpartanGlobalBankRegistration:
                     "card:issue",
                     "kyc:update"
                 ],
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24)
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24)
             }
             
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -344,9 +344,9 @@ class SpartanGlobalBankRegistration:
         story.append(Paragraph(branch, ParagraphStyle("BranchStyle", parent=styles["Normal"], fontSize=9, alignment=TA_CENTER, spaceAfter=20)))
         story.append(Spacer(1, 0.3 * inch))
         
-        story.append(Paragraph(f"Date: {datetime.utcnow().strftime('%B %d, %Y')}", date_style))
+        story.append(Paragraph(f"Date: {datetime.now(timezone.utc).strftime('%B %d, %Y')}", date_style))
         
-        ref_number = f"{bank_name.replace(' ', '-').upper()}-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        ref_number = f"{bank_name.replace(' ', '-').upper()}-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         story.append(Paragraph(f"<b>Reference:</b> {ref_number}", body_style))
         story.append(Spacer(1, 0.2 * inch))
         
@@ -466,7 +466,7 @@ class SpartanGlobalBankRegistration:
         for the addressee.
         <br/><br/>
         {bank_name} | {branch}<br/>
-        Reference: {ref_number} | Date: {datetime.utcnow().strftime('%B %d, %Y')}
+        Reference: {ref_number} | Date: {datetime.now(timezone.utc).strftime('%B %d, %Y')}
         </font>
         """
         story.append(Paragraph(footer_text, body_style))
@@ -613,7 +613,7 @@ class SpartanGlobalBankRegistration:
         footer_text = f"""
         <br/><br/>
         This profile is issued by {bank_name} for the purpose of client relationship documentation.
-        All information is accurate as of {datetime.utcnow().strftime('%B %d, %Y')}.
+        All information is accurate as of {datetime.now(timezone.utc).strftime('%B %d, %Y')}.
         <br/><br/>
         <b>{bank_name}</b><br/>
         Corporate Banking Division

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import jwt
-import time
 import hashlib
-from datetime import datetime
+import json
+import time
+from datetime import datetime, timezone
+
+import jwt
+import requests
 
 
 def generate_jwt_token_using_proven_1b_secret():
@@ -13,7 +14,7 @@ def generate_jwt_token_using_proven_1b_secret():
 
     jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
 
     payload = {
         "iss": "korenet.cloud",
@@ -157,7 +158,7 @@ def execute_spectrocoin_transfers_with_proven_secret(token):
 def main():
     print("🎯 EXECUTING FINAL TRANSFERS USING PROVEN 1B USDT SECRET")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     token = generate_jwt_token_using_proven_1b_secret()
@@ -190,7 +191,7 @@ def main():
         print("❌ May require server-side execution or alternative approach")
         print("❌ The dual JWT validation fix may not be the complete solution")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "superadmin-dashboard.fullname" . }}
-  labels:
-    {{- include "superadmin-dashboard.labels" . | nindent 4 }}
+  labels: {{ include "superadmin-dashboard.labels" . | nindent 4 }}
     korenet.cloud/tier: "omega-ultra-sovereign"
     korenet.cloud/military-grade: "true"
     korenet.cloud/omniversal: "true"
@@ -12,8 +11,7 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "superadmin-dashboard.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "superadmin-dashboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
@@ -21,8 +19,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
-      labels:
-        {{- include "superadmin-dashboard.labels" . | nindent 8 }}
+      labels: {{ include "superadmin-dashboard.labels" . | nindent 8 }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -111,6 +108,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           {{- end }}
           {{- end }}
           envFrom:

@@ -8,14 +8,14 @@ import os
 import json
 import uuid
 import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont
 import random
 
 class KoreOneGlobalBlackCardIssuer:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        self.operation_id = f"KOREONE-BLACK-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        self.operation_id = f"KOREONE-BLACK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         
         self.card_specs = {
             "series": "Black Series",
@@ -107,7 +107,7 @@ class KoreOneGlobalBlackCardIssuer:
     
     def generate_expiry_date(self):
         """Generate expiry date (5 years from now)"""
-        expiry = datetime.utcnow() + timedelta(days=5*365)
+        expiry = datetime.now(timezone.utc) + timedelta(days=5*365)
         return expiry.strftime("%m/%y")
     
     def create_card_design(self, cardholder_name, card_number, expiry_date, cvv):
@@ -357,7 +357,7 @@ WHERE id = '{card_id}';
             "vault_name": "Barclays Plc London - Elite Corporate",
             "vault_balance": "2,000,000,000,000.00 GBP",
             "status": "ACTIVE",
-            "issued_date": datetime.utcnow().isoformat(),
+            "issued_date": datetime.now(timezone.utc).isoformat(),
             "card_image": card_image_path,
         }
         
@@ -379,14 +379,14 @@ WHERE id = '{card_id}';
         
         summary = {
             "operation_id": self.operation_id,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "card_series": self.card_specs['series'],
             "card_type": self.card_specs['card_type'],
             "total_cards_issued": len(self.cards_issued),
             "cards": self.cards_issued,
         }
         
-        summary_path = f"/home/ubuntu/repos/KoreNet/docs/kyc/KoreCollective/koreone_black_cards_summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        summary_path = f"/home/ubuntu/repos/KoreNet/docs/kyc/KoreCollective/koreone_black_cards_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(summary_path, 'w') as f:
             json.dump(summary, f, indent=2)
         
@@ -408,7 +408,7 @@ WHERE id = '{card_id}';
     def execute_issuance(self):
         """Execute complete card issuance workflow"""
         print(f"\n🎯 STARTING KOREONE GLOBAL BLACK CARD ISSUANCE")
-        print(f"   Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print(f"   Cardholders: {len(self.cardholders)}")
         print("=" * 80)
         

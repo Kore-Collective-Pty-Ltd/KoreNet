@@ -139,8 +139,8 @@ The script executes 12 main phases:
 ### Domain Structure
 KoreVault integrates with KoreNet's domain architecture:
 - **API Access**: `https://vault.korenet.cloud`
-- **Health Monitoring**: `https://health.korevault.com/api/v3`
-- **Compliance**: `https://compliance.korevault.com/active-checks`
+- **Health Monitoring**: `https://health.korevault.korenet.cloud/api/v3`
+- **Compliance**: `https://compliance.korevault.korenet.cloud/active-checks`
 
 ### Service Integration
 - **KoreVault.Master**: Provides master vault controller endpoints

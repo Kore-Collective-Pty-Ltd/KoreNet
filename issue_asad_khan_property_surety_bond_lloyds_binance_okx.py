@@ -13,6 +13,7 @@ Reference: Offer to Purchase - 2019 HENDRIK VERWOERD DRIVE
 
 import json
 import datetime
+from datetime import timezone
 import time
 import uuid
 import hashlib
@@ -31,7 +32,7 @@ class PropertySuretyBondIssuer:
     
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
         
         # Property Details from Offer to Purchase
         self.property = {

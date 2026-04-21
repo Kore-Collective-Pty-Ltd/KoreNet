@@ -1,5 +1,6 @@
 import base64
 import datetime
+from datetime import timezone
 import os
 import tempfile
 from unittest.mock import patch
@@ -37,8 +38,8 @@ def create_temp_pfx(password: bytes = b"pass") -> bytes:
         .issuer_name(issuer)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
-        .not_valid_before(datetime.datetime.utcnow() - datetime.timedelta(days=1))
-        .not_valid_after(datetime.datetime.utcnow() + datetime.timedelta(days=3650))
+        .not_valid_before(datetime.datetime.now(timezone.utc) - datetime.timedelta(days=1))
+        .not_valid_after(datetime.datetime.now(timezone.utc) + datetime.timedelta(days=3650))
         .sign(key, hashes.SHA256())
     )
 

@@ -4,9 +4,11 @@
   "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
   "isin": "CA78008RAA64",
   "cusip": "78008RAA6",
+  "cins": "C78008RA6",
   "isin_record": {
     "isin": "CA78008RAA64",
     "cusip": "78008RAA6",
+    "cins": "C78008RA6",
     "coreledger_isin": "CLBK2026032577029B",
     "registration_id": "ISIN-REG-458DCC053E42",
     "instrument_type": "NCD",

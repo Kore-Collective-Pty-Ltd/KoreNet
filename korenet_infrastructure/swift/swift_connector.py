@@ -44,36 +44,36 @@ logger = logging.getLogger("KoreNet.SWIFT")
 class SWIFTMessageType(Enum):
     """Supported SWIFT message types."""
 
-    MT103 = "MT103"                      # Single Customer Credit Transfer (FIN)
-    MT103_STP = "MT103_STP"              # MT103 Straight Through Processing
-    MT202 = "MT202"                      # General Financial Institution Transfer
-    MT910 = "MT910"                      # Confirmation of Credit
-    MT940 = "MT940"                      # Customer Statement Message
-    MT950 = "MT950"                      # Statement Message
-    PACS_008 = "pacs.008"               # FIToFICustomerCreditTransfer (ISO 20022)
-    PACS_002 = "pacs.002"               # FIToFIPaymentStatusReport
-    CAMT_053 = "camt.053"               # BankToCustomerStatement
-    PAIN_001 = "pain.001"               # CustomerCreditTransferInitiation
+    MT103 = "MT103"  # Single Customer Credit Transfer (FIN)
+    MT103_STP = "MT103_STP"  # MT103 Straight Through Processing
+    MT202 = "MT202"  # General Financial Institution Transfer
+    MT910 = "MT910"  # Confirmation of Credit
+    MT940 = "MT940"  # Customer Statement Message
+    MT950 = "MT950"  # Statement Message
+    PACS_008 = "pacs.008"  # FIToFICustomerCreditTransfer (ISO 20022)
+    PACS_002 = "pacs.002"  # FIToFIPaymentStatusReport
+    CAMT_053 = "camt.053"  # BankToCustomerStatement
+    PAIN_001 = "pain.001"  # CustomerCreditTransferInitiation
 
 
 class SWIFTFailureMode(Enum):
     """SWIFT failure simulation modes for integration testing."""
 
     NONE = "NONE"
-    REJECTION = "REJECTION"                    # Payment rejected by beneficiary bank
-    TIMEOUT = "TIMEOUT"                        # Network timeout, stuck in processing
+    REJECTION = "REJECTION"  # Payment rejected by beneficiary bank
+    TIMEOUT = "TIMEOUT"  # Network timeout, stuck in processing
     INTERMEDIARY_REJECTION = "INTERMEDIARY_REJECTION"  # Rejected by intermediary bank
 
 
 class SWIFTGPIStatus(Enum):
     """SWIFT gpi payment tracking statuses (per gpi Tracker)."""
 
-    ACCC = "ACCC"    # AcceptedSettlementCompleted — credited to beneficiary
-    ACSP = "ACSP"    # AcceptedSettlementInProcess
-    ACSC = "ACSC"    # AcceptedSettlementCompletedDebitorAccount
-    PDNG = "PDNG"    # Pending
-    RJCT = "RJCT"    # Rejected
-    ACWC = "ACWC"    # AcceptedWithChange — charges deducted
+    ACCC = "ACCC"  # AcceptedSettlementCompleted — credited to beneficiary
+    ACSP = "ACSP"  # AcceptedSettlementInProcess
+    ACSC = "ACSC"  # AcceptedSettlementCompletedDebitorAccount
+    PDNG = "PDNG"  # Pending
+    RJCT = "RJCT"  # Rejected
+    ACWC = "ACWC"  # AcceptedWithChange — charges deducted
 
 
 # gpi status to KoreNet PaymentStatus mapping
@@ -162,19 +162,19 @@ class SWIFTGPITracker:
     completion_time: str = ""
     tracking_events: List[Dict[str, Any]] = field(default_factory=list)
 
-    def update_status(
-        self, new_status: SWIFTGPIStatus, details: str = ""
-    ) -> None:
+    def update_status(self, new_status: SWIFTGPIStatus, details: str = "") -> None:
         """Update tracking status with event logging."""
         old_status = self.status
         self.status = new_status
         self.last_update = datetime.now(timezone.utc).isoformat()
-        self.tracking_events.append({
-            "from_status": old_status.value,
-            "to_status": new_status.value,
-            "details": details,
-            "timestamp": self.last_update,
-        })
+        self.tracking_events.append(
+            {
+                "from_status": old_status.value,
+                "to_status": new_status.value,
+                "details": details,
+                "timestamp": self.last_update,
+            }
+        )
 
     def add_correspondent(self, bank: CorrespondentBank) -> None:
         """Add a bank to the correspondent chain."""
@@ -244,12 +244,14 @@ class SWIFTConnector(BankingRailConnector):
             SWIFTMessageType.PACS_002,
         ]
         # SWIFT failure simulation for integration testing
-        env_rate = os.environ.get("KORENET_SWIFT_FAILURE_RATE", "")
+        env_rate = os.environ.get("KORENET_SWIFT_FAILURE_RATE")
         self._failure_rate = float(env_rate) if env_rate else failure_rate
         self._failure_mode = failure_mode
         logger.info(
             "SWIFTConnector initialized: %s (%s) failure_rate=%.2f",
-            bank_name, bic, self._failure_rate,
+            bank_name,
+            bic,
+            self._failure_rate,
         )
 
     def connect(self, credentials: Dict[str, Any]) -> bool:
@@ -275,11 +277,13 @@ class SWIFTConnector(BankingRailConnector):
             # Truthful labeling
             self._connected = True
             self._connectivity_status = "INTEGRATION_READY"
-            logger.info("SWIFT connector in INTEGRATION_READY mode (credentials pending)")
+            logger.info(
+                "SWIFT connector in INTEGRATION_READY mode (credentials pending)"
+            )
 
         return self._connected
 
-    def _should_simulate_failure(self) -> SWIFTFailureMode:
+    def _should_inject_failure(self) -> SWIFTFailureMode:
         """Production: always returns NONE — real SWIFT network failure modes only."""
         return SWIFTFailureMode.NONE
 
@@ -318,33 +322,41 @@ class SWIFTConnector(BankingRailConnector):
         )
 
         # Add ordering institution
-        tracker.add_correspondent(CorrespondentBank(
-            name=request.sender_bank or "Ordering Institution",
-            bic=request.sender_bic,
-            role="ORDERING",
-            country=request.sender_bic[4:6] if len(request.sender_bic) >= 6 else "",
-        ))
+        tracker.add_correspondent(
+            CorrespondentBank(
+                name=request.sender_bank or "Ordering Institution",
+                bic=request.sender_bic,
+                role="ORDERING",
+                country=request.sender_bic[4:6] if len(request.sender_bic) >= 6 else "",
+            )
+        )
 
         # Add intermediary if cross-region
         sender_country = request.sender_bic[4:6] if len(request.sender_bic) >= 6 else ""
-        beneficiary_country = request.beneficiary_bic[4:6] if len(request.beneficiary_bic) >= 6 else ""
+        beneficiary_country = (
+            request.beneficiary_bic[4:6] if len(request.beneficiary_bic) >= 6 else ""
+        )
         if sender_country != beneficiary_country:
-            tracker.add_correspondent(CorrespondentBank(
-                name="SWIFT Intermediary",
-                bic=f"SWFT{beneficiary_country}XX",
-                role="INTERMEDIARY",
-                country=beneficiary_country,
-                charges=15.00,
-                charge_currency=request.currency,
-            ))
+            tracker.add_correspondent(
+                CorrespondentBank(
+                    name="SWIFT Intermediary",
+                    bic=f"SWFT{beneficiary_country}XX",
+                    role="INTERMEDIARY",
+                    country=beneficiary_country,
+                    charges=15.00,
+                    charge_currency=request.currency,
+                )
+            )
 
         # Add beneficiary institution
-        tracker.add_correspondent(CorrespondentBank(
-            name=request.beneficiary_bank or "Beneficiary Institution",
-            bic=request.beneficiary_bic,
-            role="BENEFICIARY",
-            country=beneficiary_country,
-        ))
+        tracker.add_correspondent(
+            CorrespondentBank(
+                name=request.beneficiary_bank or "Beneficiary Institution",
+                bic=request.beneficiary_bic,
+                role="BENEFICIARY",
+                country=beneficiary_country,
+            )
+        )
 
         tracker.update_status(SWIFTGPIStatus.ACSP, "Payment submitted to SWIFT network")
         self._gpi_trackers[request.uetr] = tracker
@@ -353,16 +365,14 @@ class SWIFTConnector(BankingRailConnector):
         self._rail_id_to_uetr[rail_payment_id] = request.uetr
 
         # ── Failure path simulation ───────────────────────────────
-        failure = self._should_simulate_failure()
+        failure = self._should_inject_failure()
 
         if failure == SWIFTFailureMode.REJECTION:
             tracker.update_status(
                 SWIFTGPIStatus.RJCT,
                 "Payment rejected by beneficiary institution",
             )
-            logger.warning(
-                "SWIFT payment REJECTED (simulation): UETR=%s", request.uetr
-            )
+            logger.warning("SWIFT payment REJECTED (simulation): UETR=%s", request.uetr)
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -388,9 +398,7 @@ class SWIFTConnector(BankingRailConnector):
 
         if failure == SWIFTFailureMode.TIMEOUT:
             # Payment stays in ACSP (processing) — no settlement
-            logger.warning(
-                "SWIFT payment TIMEOUT (simulation): UETR=%s", request.uetr
-            )
+            logger.warning("SWIFT payment TIMEOUT (simulation): UETR=%s", request.uetr)
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -447,7 +455,9 @@ class SWIFTConnector(BankingRailConnector):
             )
 
         # ── Success path (default) ────────────────────────────────
-        tracker.update_status(SWIFTGPIStatus.ACSC, "Settlement completed at debtor account")
+        tracker.update_status(
+            SWIFTGPIStatus.ACSC, "Settlement completed at debtor account"
+        )
         tracker.update_status(SWIFTGPIStatus.ACCC, "Credited to beneficiary account")
         tracker.settlement_date = now
         tracker.completion_time = now
@@ -474,7 +484,9 @@ class SWIFTConnector(BankingRailConnector):
                 "message_type": message.message_type.value,
                 "message_id": message.message_id,
                 "gpi_status": tracker.status.value,
-                "correspondent_chain": [b.to_dict() for b in tracker.correspondent_chain],
+                "correspondent_chain": [
+                    b.to_dict() for b in tracker.correspondent_chain
+                ],
             },
         )
 
@@ -578,13 +590,17 @@ class SWIFTConnector(BankingRailConnector):
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
-        base.update({
-            "supported_message_types": [m.value for m in self._supported_message_types],
-            "active_trackers": len(self._gpi_trackers),
-            "messages_sent": len(self._messages),
-            "api_key_configured": bool(self._api_key),
-            "certificate_configured": bool(self._certificate_path),
-        })
+        base.update(
+            {
+                "supported_message_types": [
+                    m.value for m in self._supported_message_types
+                ],
+                "active_trackers": len(self._gpi_trackers),
+                "messages_sent": len(self._messages),
+                "api_key_configured": bool(self._api_key),
+                "certificate_configured": bool(self._certificate_path),
+            }
+        )
         return base
 
     # ── Message Generation ───────────────────────────────────────────

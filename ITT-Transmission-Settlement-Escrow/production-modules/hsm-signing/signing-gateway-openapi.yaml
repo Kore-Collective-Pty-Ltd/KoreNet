@@ -23,7 +23,7 @@ info:
     - Limit payload size (only hashes allowed). Do not accept raw payloads
   contact:
     name: KoreNet Operations
-    email: ops@kore.network
+    email: ops@kore.korenet.cloud
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT

@@ -3,8 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "sentinel-inbound-worker.fullname" . }}
-  labels:
-    {{- include "sentinel-inbound-worker.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-inbound-worker.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

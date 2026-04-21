@@ -4,6 +4,7 @@
   "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
   "isin": "CA78008RAA64",
   "cusip": "78008RAA6",
+  "cins": "C78008RA6",
   "issuer_compliance": {
     "bank_name": "Royal Bank of Canada",
     "regulator": "Office of the Superintendent of Financial Institutions (OSFI)",

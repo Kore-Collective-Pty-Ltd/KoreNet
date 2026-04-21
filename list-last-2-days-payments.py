@@ -34,7 +34,7 @@ def get_last_2_days_range():
 
 def get_auth_headers():
     """Get authentication headers with JWT token"""
-    token = os.getenv("KORENET_BEARER_TOKEN", "")
+    token = os.getenv("KORENET_BEARER_TOKEN")
     return {
         "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",

@@ -91,14 +91,14 @@ OPENBANKING_BASE_URL = os.getenv("OPENBANKING_API_URL", "https://openbanking.kor
 SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 
 # LICK HMAC Key - from environment or Azure Key Vault
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
+JWT_SECRET = os.getenv('JWT_SECRET')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
 
 # Standard Bank API credentials (from environment or Key Vault)
-SB_CLIENT_ID = os.getenv('SB_CLIENT_ID', '')
-SB_CLIENT_SECRET = os.getenv('SB_CLIENT_SECRET', '')
-SB_API_KEY = os.getenv('SB_API_KEY', '')
+SB_CLIENT_ID = os.getenv('SB_CLIENT_ID')
+SB_CLIENT_SECRET = os.getenv('SB_CLIENT_SECRET')
+SB_API_KEY = os.getenv('SB_API_KEY')
 
 # Standard Bank Operational Treasury Account
 SB_TREASURY_ACCOUNT = {

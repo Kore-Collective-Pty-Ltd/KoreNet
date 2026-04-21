@@ -5,7 +5,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, validator
 from typing import Optional, List, Dict, Any, Union
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 import uvicorn
 import logging
@@ -31,6 +31,7 @@ app = FastAPI(
 
 try:
     from escrow_endpoints import router as escrow_router
+
     app.include_router(escrow_router)
     logger.info("✅ Escrow settlement endpoints loaded successfully")
 except Exception as e:
@@ -38,6 +39,7 @@ except Exception as e:
 
 try:
     from transaction_endpoints import router as transaction_router
+
     app.include_router(transaction_router)
     logger.info("✅ Transaction management endpoints loaded successfully")
 except Exception as e:
@@ -45,6 +47,7 @@ except Exception as e:
 
 try:
     from visibility_endpoints import router as visibility_router
+
     app.include_router(visibility_router)
     logger.info("✅ Visibility management endpoints loaded successfully")
 except Exception as e:
@@ -52,6 +55,7 @@ except Exception as e:
 
 try:
     from orchestration_endpoints import router as orchestration_router
+
     app.include_router(orchestration_router)
     logger.info("✅ Orchestration endpoints loaded successfully")
 except Exception as e:
@@ -59,6 +63,7 @@ except Exception as e:
 
 try:
     from settlement_endpoints import router as settlement_router
+
     app.include_router(settlement_router)
     logger.info("✅ Settlement endpoints loaded successfully")
 except Exception as e:
@@ -66,6 +71,7 @@ except Exception as e:
 
 try:
     from kip_endpoints import router as kip_router
+
     app.include_router(kip_router)
     logger.info("✅ KIP documentation endpoints loaded successfully")
 except Exception as e:
@@ -73,6 +79,7 @@ except Exception as e:
 
 try:
     from pipeline_endpoints import router as pipeline_router
+
     app.include_router(pipeline_router)
     logger.info("✅ Pipeline endpoints loaded successfully")
 except Exception as e:
@@ -84,7 +91,7 @@ security = HTTPBearer()
 # Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://korenet.com", "https://*.korenet.com"],
+    allow_origins=["https://korenet.cloud", "https://*.korenet.cloud"],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
     allow_headers=["*"],
@@ -92,7 +99,13 @@ app.add_middleware(
 
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1", "*"],
+    allowed_hosts=[
+        "api.korenet.cloud",
+        "*.korenet.cloud",
+        "localhost",
+        "127.0.0.1",
+        "*",
+    ],
 )
 
 
@@ -118,7 +131,9 @@ class AuthResponse(BaseModel):
 
 class PaymentRequest(BaseModel):
     amount: float = Field(..., gt=0, description="Payment amount")
-    currency: str = Field(..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code")
+    currency: str = Field(
+        ..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code"
+    )
     from_account: str = Field(..., min_length=1, max_length=50)
     to_account: str = Field(..., min_length=1, max_length=50)
     reference: Optional[str] = Field(None, max_length=255)
@@ -180,11 +195,9 @@ class HealthResponse(BaseModel):
     version: str
     timestamp: datetime
     services: Dict[str, str]
-    
+
     class Config:
-        json_encoders = {
-            datetime: lambda v: v.isoformat()
-        }
+        json_encoders = {datetime: lambda v: v.isoformat()}
 
 
 class ErrorResponse(BaseModel):
@@ -227,7 +240,7 @@ def create_error_response(error: str, message: str, code: int) -> JSONResponse:
             error=error,
             message=message,
             code=code,
-            timestamp=datetime.utcnow().isoformat(),
+            timestamp=datetime.now(timezone.utc).isoformat(),
             request_id=str(uuid4()),
         ).dict(),
     )
@@ -254,7 +267,7 @@ async def login_user(request: LoginRequest):
                 "vaults:read",
                 "vaults:write",
             ],
-            "expires_at": datetime.utcnow() + timedelta(hours=1),
+            "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
         }
 
         return AuthResponse(
@@ -291,7 +304,7 @@ async def refresh_token(request: RefreshRequest):
             "vaults:read",
             "vaults:write",
         ],
-        "expires_at": datetime.utcnow() + timedelta(hours=1),
+        "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
     }
 
     return AuthResponse(
@@ -315,7 +328,7 @@ async def initiate_payment(request: PaymentRequest, user: dict = Depends(verify_
 
     # Create payment
     payment_id = uuid4()
-    created_at = datetime.utcnow()
+    created_at = datetime.now(timezone.utc)
 
     payment = Payment(
         payment_id=payment_id,
@@ -414,7 +427,7 @@ async def cancel_payment(payment_id: UUID, user: dict = Depends(verify_token)):
         )
 
     payment.status = "CANCELLED"
-    payment.updated_at = datetime.utcnow()
+    payment.updated_at = datetime.now(timezone.utc)
 
     return {"message": "Payment cancelled successfully"}
 
@@ -428,22 +441,24 @@ async def get_payments_history(
     to_date: Optional[str] = None,
 ):
     """Get payment history for retroactive ops reconciliation.
-    
+
     This endpoint returns historical payment transactions for the retro-ops-runall
     command to scan, reconcile, and rebroadcast visibility.
-    
+
     Args:
         page: Page number (1-indexed)
         pageSize: Number of records per page
         statuses: Comma-separated list of statuses (RELEASED,POSTED,CREDIT_CONFIRMED)
         from_date: Start date filter (ISO format or GENESIS)
         to_date: End date filter (ISO format or NOW)
-    
+
     Returns:
         List of transactions with visibility and settlement status
     """
-    status_list = statuses.split(",") if statuses else ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
-    
+    status_list = (
+        statuses.split(",") if statuses else ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
+    )
+
     sample_transactions = [
         {
             "tx_id": str(uuid4()),
@@ -453,8 +468,8 @@ async def get_payments_history(
             "status": "RELEASED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=30)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=30)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
             "from_account": "VAULT-KORENET-001",
             "to_account": "FNB-62275315228",
             "reference": "KIP-RECONCILE-001",
@@ -469,8 +484,8 @@ async def get_payments_history(
             "status": "POSTED",
             "visibility_status": "CONFIRMED",
             "settlement_status": "COMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=15)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=15)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
             "from_account": "VAULT-KORENET-002",
             "to_account": "WISE-GBP-001",
             "reference": "KIP-RECONCILE-002",
@@ -485,8 +500,8 @@ async def get_payments_history(
             "status": "CREDIT_CONFIRMED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=7)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=7)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
             "from_account": "VAULT-KORENET-003",
             "to_account": "CAPITEC-1053597150",
             "reference": "KIP-RECONCILE-003",
@@ -494,13 +509,13 @@ async def get_payments_history(
             "beneficiary_account": "1053597150",
         },
     ]
-    
+
     filtered = [tx for tx in sample_transactions if tx["status"] in status_list]
-    
+
     start_idx = (page - 1) * pageSize
     end_idx = start_idx + pageSize
     paginated = filtered[start_idx:end_idx]
-    
+
     return {
         "transactions": paginated,
         "total": len(filtered),
@@ -572,7 +587,7 @@ async def execute_settlement(request: dict, user: dict = Depends(verify_token)):
         "settlement_id": settlement_id,
         "status": "PROCESSING",
         "blockchain_tx_hash": hashlib.sha256(str(settlement_id).encode()).hexdigest(),
-        "estimated_confirmation": datetime.utcnow() + timedelta(minutes=10),
+        "estimated_confirmation": datetime.now(timezone.utc) + timedelta(minutes=10),
     }
 
 
@@ -605,7 +620,7 @@ async def create_vault(request: VaultCreateRequest, user: dict = Depends(verify_
         "currency": request.currency,
         "vault_type": request.vault_type,
         "status": "ACTIVE",
-        "created_at": datetime.utcnow(),
+        "created_at": datetime.now(timezone.utc),
         "metadata": request.metadata,
     }
 
@@ -636,7 +651,7 @@ async def get_vault_balance(vault_id: UUID, user: dict = Depends(verify_token)):
         reserved_balance=500.00,
         total_balance=10500.00,
         currency=vault["currency"],
-        last_updated=datetime.utcnow(),
+        last_updated=datetime.now(timezone.utc),
     )
 
 
@@ -679,7 +694,7 @@ async def get_account_balance(account_id: str, user: dict = Depends(verify_token
                 "amount": {"amount": "5000.00", "currency": "GBP"},
                 "credit_debit_indicator": "Credit",
                 "type": "InterimAvailable",
-                "date_time": datetime.utcnow().isoformat(),
+                "date_time": datetime.now(timezone.utc).isoformat(),
             }
         ],
     }
@@ -747,8 +762,8 @@ async def health_check():
     return {
         "status": "healthy",
         "version": "7.7.7",
-        "timestamp": datetime.utcnow().isoformat(),
-        "environment": "Production"
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "environment": "Production",
     }
 
 
@@ -777,7 +792,7 @@ async def create_webhook(request: dict, user: dict = Depends(verify_token)):
         "url": request.get("url"),
         "events": request.get("events", []),
         "status": "ACTIVE",
-        "created_at": datetime.utcnow(),
+        "created_at": datetime.now(timezone.utc),
     }
 
     return webhook

@@ -5,16 +5,19 @@ Integrated client for production workflow orchestrator service
 Version: 7.7.7
 """
 
-import requests
-import json
-import time
-import os
-import logging
-from datetime import datetime
-from requests.exceptions import RequestException
-from typing import Dict, Any, List, Optional
 import asyncio
+import hashlib
+import hmac
+import json
+import logging
+import os
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
 import aiohttp
+import requests
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -27,7 +30,7 @@ class KoreNetProductionClient:
 
     def __init__(self, base_url: str = None, auth_token: str = None):
         self.base_url = base_url or os.getenv(
-            "KORENET_WORKFLOW_API_URL", "https://workflow.kore.network"
+            "KORENET_WORKFLOW_API_URL", "https://workflow.kore.korenet.cloud"
         )
         self.auth_token = auth_token or os.getenv(
             "KORENET_AUTH_TOKEN", "PRODUCTION_SERVICE_TOKEN"
@@ -56,7 +59,7 @@ class KoreNetProductionClient:
                 "workflow_name": "production_comprehensive_release",
                 "metadata": {
                     "executed_by": "production_client",
-                    "execution_time": datetime.utcnow().isoformat(),
+                    "execution_time": datetime.now(timezone.utc).isoformat(),
                     "client_version": "7.7.7",
                 },
             }
@@ -192,6 +195,9 @@ class KoreNetProductionClient:
             logger.error(f"❌ Error getting metrics: {str(e)}")
             return {}
 
+    def monitor_workflow(self, *args, **kwargs):
+        return self.get_workflow_results(*args, **kwargs)
+
 
 # Production transfer configurations
 PRODUCTION_TRANSFERS = [
@@ -320,9 +326,9 @@ def execute_production_comprehensive_workflow():
         logger.warning(f"⚠️ Could not check service health: {str(e)}")
 
     # Execute workflow
-    start_time = datetime.utcnow()
+    start_time = datetime.now(timezone.utc)
     result = client.execute_comprehensive_workflow(PRODUCTION_TRANSFERS)
-    end_time = datetime.utcnow()
+    end_time = datetime.now(timezone.utc)
 
     # Generate comprehensive summary
     execution_time = (end_time - start_time).total_seconds()

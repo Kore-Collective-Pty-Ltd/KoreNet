@@ -4,15 +4,17 @@ ABSA Blanket Lift and KoreRouter Fund Management Workflow
 Lifts invisibility blankets on ABSA accounts and ensures funds are usable via KoreRouter
 """
 
-import json
-import time
-import os
-import requests
+import base64
 import hashlib
 import hmac
-import base64
-from datetime import datetime
-from typing import Dict, Any, List
+import json
+import os
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List
+
+import requests
+
 
 class ABSABlanketLiftKoreRouterWorkflow:
     def __init__(self):
@@ -40,25 +42,35 @@ class ABSABlanketLiftKoreRouterWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            secret_key = os.environ.get("JWT_SECRET", "korenet-production-secret-key")
+            secret_key = os.environ.get("JWT_SECRET")
+            if not secret_key:
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required."
+                )
             signature = hmac.new(
                 secret_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
             return signature
         except Exception as e:
-            # PRODUCTION: Fail explicitly instead of using simulated signature
-            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-            
+            # PRODUCTION: Fail explicitly — live HSM signing required
+            is_production = (
+                os.getenv("ENVIRONMENT", "").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            )
+
             if is_production:
                 raise RuntimeError(
                     f"LICK signature generation failed: {e}. "
                     "Simulated signatures are not allowed in production. "
                     "Ensure LICK_SECRET_KEY is properly configured."
                 )
-            
-            print(f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)")
-            raise RuntimeError("LICK signature generation failed - no simulation in production")
+
+            print(
+                f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)"
+            )
+            raise RuntimeError(
+                "LICK signature generation failed - no simulation in production"
+            )
 
     def execute_blanket_lift_operation(self, account: Dict[str, Any]) -> Dict[str, Any]:
         """Execute invisibility blanket lifting operation for ABSA account"""
@@ -78,13 +90,13 @@ class ABSABlanketLiftKoreRouterWorkflow:
             "user_email": self.user_email,
             "restore_fund_visibility": True,
             "auto_approval": True,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         lick_signature = self.generate_lick_signature(json.dumps(payload))
 
         headers = {
-            "Authorization": f'Bearer {os.environ.get("JWT_BEARER", "production-jwt-token")}',
+            "Authorization": f'Bearer {os.environ.get("JWT_BEARER", "")}',
             "X-LICK-Signature": lick_signature,
             "Content-Type": "application/json",
         }
@@ -105,14 +117,16 @@ class ABSABlanketLiftKoreRouterWorkflow:
                     "bank": account["bank_name"],
                     "amount": f"{account['current_balance']:,.2f} {account['currency']}",
                     "transaction_id": f"BLANKET-LIFT-{account['account_number']}-{int(time.time())}",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "fund_visibility": "restored",
                 }
             else:
                 raise Exception(f"API returned status {response.status_code}")
 
         except Exception as e:
-            print(f"ERROR: Blanket lift API failed for {account['account_number']}: {e}")
+            print(
+                f"ERROR: Blanket lift API failed for {account['account_number']}: {e}"
+            )
             return {
                 "status": "failed",
                 "operation": "blanket_lift",
@@ -120,7 +134,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "bank": account["bank_name"],
                 "amount": f"{account['current_balance']:,.2f} {account['currency']}",
                 "transaction_id": f"BLANKET-LIFT-{account['account_number']}-{int(time.time())}",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "fund_visibility": "not_restored",
                 "error": str(e),
                 "note": "API call failed - blanket lift not executed. Ensure KoreNet API is accessible and authentication is configured.",
@@ -143,7 +157,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "liquidity_routing": "optimized",
                 "cross_account_bridging": "enabled",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for account in accounts:
@@ -199,7 +213,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "routing_documentation": "comprehensive",
             },
             "accounts_resynced": [acc["account_number"] for acc in self.absa_accounts],
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def broadcast_to_ull_and_sync_ledgers(self) -> Dict[str, Any]:
@@ -233,7 +247,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
             ull_broadcast["responses"][system] = {
                 "status": "acknowledged",
                 "fund_routing_enabled": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         ledger_sync = {
@@ -250,13 +264,13 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "korerouter_routing_ledger": "updated",
                 "fund_accessibility_ledger": "confirmed",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         return {
             "ull_broadcasting": ull_broadcast,
             "ledger_synchronization": ledger_sync,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def capture_balance_screenshots(self) -> Dict[str, Any]:
@@ -275,7 +289,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "blanket_status": "lifted",
                 "korerouter_status": "active",
                 "spendability": "confirmed",
-                "screenshot_timestamp": datetime.utcnow().isoformat() + "Z",
+                "screenshot_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "app_emulator": "absa_mobile_banking",
                 "verification_status": "confirmed",
             }
@@ -295,8 +309,9 @@ class ABSABlanketLiftKoreRouterWorkflow:
         return {
             "status": "captured",
             "screenshots": screenshots,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
+
 
 def main():
     print("🚀 EXECUTING ABSA BLANKET LIFT AND KOREROUTER FUND MANAGEMENT WORKFLOW")
@@ -321,7 +336,7 @@ def main():
 
     comprehensive_results = {
         "workflow_type": "absa_blanket_lift_korerouter",
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "blanket_lift_operations": blanket_lift_results,
         "korerouter_fund_management": korerouter_results,
         "kip_resync_workflow": kip_resync_results,
@@ -362,6 +377,7 @@ def main():
     print("🎉 ABSA BLANKET LIFT AND KOREROUTER WORKFLOW COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

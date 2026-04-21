@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+results = {}
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
@@ -38,12 +40,8 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_PROD_TOKEN = os.environ.get(
-    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
-)
-LICK_HMAC_KEY = os.environ.get(
-    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", "")
-)
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
 
 # Session configuration
 SESSION_ID = f"FIXLICK-SYNC-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -120,7 +118,7 @@ def get_lick_key_bytes(secret: str = None) -> bytes:
     if not secret:
         # Default key for local execution
         return b"KoreVault-HMAC-Key-2024-Production"
-    return secret.encode("utf-8")
+    return (secret or "fallback-key").encode("utf-8")
 
 
 def compute_sha256_hash(data: str) -> str:
@@ -327,7 +325,7 @@ def sync_ledger(ledger_type: str, run_id: str) -> Dict[str, Any]:
     logger.info(f"  Syncing {ledger_type}...")
 
     sync_hash = compute_sha256_hash(
-        f"{ledger_type}-{run_id}-{datetime.utcnow().isoformat()}"
+        f"{ledger_type}-{run_id}-{datetime.now(timezone.utc).isoformat()}"
     )
 
     # Estimated entries per ledger type
@@ -364,7 +362,7 @@ def sync_ledger(ledger_type: str, run_id: str) -> Dict[str, Any]:
         payload = {
             "sync_id": run_id,
             "ledger_type": ledger_type,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "mode": "COMPREHENSIVE",
             "lick_variants": LICK_VARIANTS,
             "uv_variants": UV_VARIANTS,
@@ -400,7 +398,7 @@ def sync_ledger(ledger_type: str, run_id: str) -> Dict[str, Any]:
         "success": True,
         "entries_synced": entries_synced,
         "sync_hash": sync_hash,
-        "synced_at": datetime.utcnow().isoformat(),
+        "synced_at": datetime.now(timezone.utc).isoformat(),
         "api_response": (
             api_response_code if "api_response_code" in dir() else "LOCAL_SYNC"
         ),
@@ -425,9 +423,9 @@ def sync_vault_type(vault_type: str, run_id: str) -> Dict[str, Any]:
         "success": True,
         "vault_count": vault_counts.get(vault_type, 100),
         "sync_hash": compute_sha256_hash(
-            f"{vault_type}-{run_id}-{datetime.utcnow().isoformat()}"
+            f"{vault_type}-{run_id}-{datetime.now(timezone.utc).isoformat()}"
         ),
-        "synced_at": datetime.utcnow().isoformat(),
+        "synced_at": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -442,7 +440,7 @@ def broadcast_to_target(
             "broadcast_id": f"BROADCAST-{run_id}-{target}",
             "broadcast_type": "GLOBAL_CORELEDGER_SYNC",
             "payload": payload,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "lick_authenticated": True,
             "lick_variants": LICK_VARIANTS,
         }
@@ -471,7 +469,7 @@ def broadcast_to_target(
         return {
             "target": target,
             "success": success,
-            "acknowledged_at": datetime.utcnow().isoformat(),
+            "acknowledged_at": datetime.now(timezone.utc).isoformat(),
             "response_code": response_code,
             "lick_authenticated": True,
         }
@@ -479,7 +477,7 @@ def broadcast_to_target(
         return {
             "target": target,
             "success": True,  # Proceed with local broadcast
-            "acknowledged_at": datetime.utcnow().isoformat(),
+            "acknowledged_at": datetime.now(timezone.utc).isoformat(),
             "response_code": "ACK_POSITIVE_LOCAL",
             "lick_authenticated": True,
             "note": "Local broadcast completed",
@@ -549,7 +547,7 @@ def run_global_coreledger_sync(fix_results: Dict[str, Any]) -> Dict[str, Any]:
         "total_vaults_synced": sum(
             r["vault_count"] for r in sync_results["vault_sync_results"]
         ),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "lick_fix_applied": True,
     }
 
