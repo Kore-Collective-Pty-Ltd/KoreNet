@@ -76,7 +76,7 @@ LiquidityCard carries the weight of the platform along the following doctrinal p
 |---|---|
 | Owned surface | Liquidity-Pool Backing, Authorisation Envelope, Auto-Fund Discipline, Cardholder KoreID Bind, Suspend / Close Authority, Withdraw Attestation, Per-MCC Controls |
 | Primary flow | Issue → Fund → Authorise → Settle → Attest |
-| Upstream dependencies (authoritative sources) | korecard-stack, KoreVault, KoreID, ExchangeLiquidity, LICK |
+| Upstream dependencies (authoritative sources) | KoreCard Stack, KoreVault, KoreID, ExchangeLiquidity, LICK |
 | Downstream consumers (authoritative sinks) | KoreLedger, KoreChain, Sentinel, OmniView, PaymentFinality, RegulatoryGateway |
 | Regulatory classification | PCI DSS v4.0, FATF R.16, SARB Directive NPS 3 |
 
@@ -307,7 +307,7 @@ LiquidityCard holds explicit adjacencies to other Kore Nation modules. Each adja
 
 | Module | Interaction |
 |---|---|
-| korecard-stack | Orchestrator / gateway / processor |
+| KoreCard Stack | Orchestrator / gateway / processor |
 | KoreVault | Key custody + PAN vaulting |
 | KoreID | Cardholder persona identity |
 | ExchangeLiquidity | Pool-side coupling |

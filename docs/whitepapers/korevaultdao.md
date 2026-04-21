@@ -78,7 +78,7 @@ KoreVaultDAO carries the weight of the platform along the following doctrinal pi
 |---|---|
 | Owned surface | DAO-Scoped Membership, Proposal Quorum Discipline, On-Ledger Voting, Tokenisation Surface, Web3 Vault Primitives, Membership Transfer Authority, Dissolution Envelope |
 | Primary flow | Form → Enrol → Propose → Vote → Execute |
-| Upstream dependencies (authoritative sources) | KoreVault, KoreID, tokenization-pipeline, smartcontracts, LICK |
+| Upstream dependencies (authoritative sources) | KoreVault, KoreID, Tokenization Pipeline, SmartContracts, LICK |
 | Downstream consumers (authoritative sinks) | KoreLedger, KoreChain, Sentinel, OmniView, RegulatoryGateway, PaymentFinality |
 | Regulatory classification | MiCA Title II / III, Wyoming DAO LLC Act, POPIA / GDPR Article 5 |
 
@@ -313,8 +313,8 @@ KoreVaultDAO holds explicit adjacencies to other Kore Nation modules. Each adjac
 |---|---|
 | KoreVault | DAO key custody |
 | KoreID | Member persona identity |
-| tokenization-pipeline | RWA tokenisation feed |
-| smartcontracts | Web3 vault primitives |
+| Tokenization Pipeline | RWA tokenisation feed |
+| SmartContracts | Web3 vault primitives |
 | LICK | Envelope sealer |
 
 ### 9.2 Downstream (authoritative sinks)

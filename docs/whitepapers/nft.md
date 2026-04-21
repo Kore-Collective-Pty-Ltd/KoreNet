@@ -78,7 +78,7 @@ NFT carries the weight of the platform along the following doctrinal pillars. Ea
 |---|---|
 | Owned surface | Provenance-Anchored Minting, Sovereign Custody, Transfer-Gate Discipline, Royalty Surface, Collection Governance, KoreChain Anchoring, Regulator Disclosure Lens |
 | Primary flow | Mint → Custody → Transfer → Royalty → Anchor |
-| Upstream dependencies (authoritative sources) | KoreVault, KoreID, tokenization-pipeline, Sentinel, LICK |
+| Upstream dependencies (authoritative sources) | KoreVault, KoreID, Tokenization Pipeline, Sentinel, LICK |
 | Downstream consumers (authoritative sinks) | KoreLedger, KoreChain, RegulatoryGateway, OmniView, PaymentFinality |
 | Regulatory classification | MiCA Title III, FATF R.15, POPIA / GDPR Article 5 |
 
@@ -311,7 +311,7 @@ NFT holds explicit adjacencies to other Kore Nation modules. Each adjacency is a
 |---|---|
 | KoreVault | Custody + key material |
 | KoreID | Minter + counterparty identity |
-| tokenization-pipeline | RWA / composite issuance feed |
+| Tokenization Pipeline | RWA / composite issuance feed |
 | Sentinel | Sanctions + incident escalation |
 | LICK | Envelope sealer |
 
