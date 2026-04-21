@@ -6,10 +6,17 @@ namespace MSTeamsNotification.Module.Services;
 /// <summary>
 /// Builds an Adaptive Card rendering of an <see cref="NcdIssuanceEvent"/> for
 /// the GBCC / Ops / Treasury Ops Teams channels. The card exposes three
-/// Action.Submit buttons — "Log call with GBCC", "Log call with Ops", "Log
+/// <c>Action.Execute</c> buttons (Universal Action Model, verb
+/// <c>ncd.logCall</c>) — "Log call with GBCC", "Log call with Ops", "Log
 /// call with Treasury Ops" — each carrying the correlation id and target
-/// team so the Teams message-extension or bot handler can route the click
-/// to <see cref="ILinearTicketService.CreateNcdIssuanceTicketAsync"/>.
+/// team so the bot's invoke handler (<see cref="NcdCardInvokeHandler"/>)
+/// can route the click to
+/// <see cref="ILinearTicketService.CreateNcdIssuanceTicketAsync"/>.
+/// Action.Execute (not Action.Submit) is used because only the former
+/// arrives as an <c>adaptiveCard/action</c> invoke activity the bot's
+/// <c>OnInvokeActivityAsync</c> override receives; Action.Submit would
+/// arrive as a message activity with the data in Activity.Value, which
+/// the router does not see.
 ///
 /// The builder does not send the card — callers use
 /// <see cref="ITeamsNotificationService.SendAdaptiveCardAsync"/> so that

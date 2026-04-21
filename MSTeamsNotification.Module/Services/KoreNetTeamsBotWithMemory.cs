@@ -21,6 +21,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
     private readonly PersonaRouter _personaRouter;
     private readonly IConversationalAIService _aiService;
     private readonly IConversationMemoryService _memoryService;
+    private readonly NcdCardInvokeHandler? _ncdCardInvokeHandler;
 
     public KoreNetTeamsBotWithMemory(
         ILogger<KoreNetTeamsBotWithMemory> logger,
@@ -28,7 +29,8 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         ITeamsNotificationService notificationService,
         PersonaRouter personaRouter,
         IConversationalAIService aiService,
-        IConversationMemoryService memoryService)
+        IConversationMemoryService memoryService,
+        NcdCardInvokeHandler? ncdCardInvokeHandler = null)
     {
         _logger = logger;
         _configuration = configuration;
@@ -36,6 +38,33 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         _personaRouter = personaRouter;
         _aiService = aiService;
         _memoryService = memoryService;
+        _ncdCardInvokeHandler = ncdCardInvokeHandler;
+    }
+
+    /// <summary>
+    /// Routes adaptive-card <c>Action.Execute</c> invokes from
+    /// <see cref="NcdIssuanceCardBuilder"/> through the shared
+    /// <see cref="NcdCardInvokeHandler"/>. Without this override the
+    /// <c>Log call with GBCC/Ops/Treasury Ops</c> buttons would silently
+    /// no-op whenever this memory-enabled bot is the registered IBot.
+    /// </summary>
+    protected override async Task<InvokeResponse> OnInvokeActivityAsync(
+        ITurnContext<IInvokeActivity> turnContext,
+        CancellationToken cancellationToken)
+    {
+        if (_ncdCardInvokeHandler is not null)
+        {
+            var handled = await _ncdCardInvokeHandler
+                .TryHandleAsync(turnContext, cancellationToken)
+                .ConfigureAwait(false);
+            if (handled is not null)
+            {
+                return handled;
+            }
+        }
+
+        return await base.OnInvokeActivityAsync(turnContext, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)
@@ -170,26 +199,26 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         var metadata = await _memoryService.GetMetadataAsync(conversationId);
         var stats = $"""
             **Conversation Memory Statistics**
-            
+
             📊 **Overview**
             - **Thread ID:** `{metadata.ConversationId[..Math.Min(20, metadata.ConversationId.Length)]}...`
             - **Active Personas:** {metadata.ThreadCount}
             - **Total Messages:** {metadata.TotalMessages}
-            
+
             ⏱️ **Timeline**
             - **Started:** {metadata.CreatedAt:yyyy-MM-dd HH:mm:ss UTC}
             - **Last Activity:** {metadata.LastActivityAt:yyyy-MM-dd HH:mm:ss UTC}
             - **Duration:** {(metadata.LastActivityAt - metadata.CreatedAt).TotalMinutes:F1} minutes
-            
+
             🤖 **Active Agents**
             {string.Join("\n", metadata.Personas.Select(p => $"- {p}"))}
-            
+
             💡 **Memory Features:**
             - ✅ Full conversation context maintained (Redis-backed)
             - ✅ Multi-turn dialogue support
             - ✅ Cross-pod persistence
             - ✅ Automatic context preservation
-            
+
             Type `memory clear` to reset conversation memory.
             """;
         return CreateAdaptiveCard("Conversation Memory Stats", stats);
@@ -217,17 +246,17 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
         var helpText = $"""
             **{persona.Title}**
-            
+
             **Available Commands:**
-            
+
             {commandList}
-            
+
             **Memory Commands:**
             - **memory stats** - View conversation statistics
             - **reset** - Clear conversation memory
-            
+
             💡 **I have full conversation memory** - I remember everything we discuss in this thread!
-            
+
             _KoreNet v8.0.0 | {persona.Name} Agent_
             """;
 

@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using System.Text.Json;
-using Common.Fabric.Tickets;
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Teams;
 using Microsoft.Bot.Connector.Authentication;
@@ -8,7 +7,6 @@ using Microsoft.Bot.Schema;
 using Microsoft.Bot.Schema.Teams;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json.Linq;
 
 namespace MSTeamsNotification.Module.Services;
 
@@ -19,7 +17,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     private readonly ITeamsNotificationService _notificationService;
     private readonly PersonaRouter _personaRouter;
     private readonly IConversationalAIService _aiService;
-    private readonly ILinearTicketService? _linearTicketService;
+    private readonly NcdCardInvokeHandler? _ncdCardInvokeHandler;
 
     public KoreNetTeamsBot(
         ILogger<KoreNetTeamsBot> logger,
@@ -27,114 +25,40 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         ITeamsNotificationService notificationService,
         PersonaRouter personaRouter,
         IConversationalAIService aiService,
-        ILinearTicketService? linearTicketService = null)
+        NcdCardInvokeHandler? ncdCardInvokeHandler = null)
     {
         _logger = logger;
         _configuration = configuration;
         _notificationService = notificationService;
         _personaRouter = personaRouter;
         _aiService = aiService;
-        _linearTicketService = linearTicketService;
+        _ncdCardInvokeHandler = ncdCardInvokeHandler;
     }
 
     /// <summary>
-    /// Handles adaptive card <c>Action.Submit</c> invocations. Currently
-    /// routes the NCD issuance <c>Log call with GBCC/Ops/Treasury Ops</c>
-    /// buttons (payload <c>action=ncd.logCall</c>) through
-    /// <see cref="ILinearTicketService"/> and returns an adaptive card
-    /// confirmation into the same Teams thread, preserving the
-    /// single-pane-of-glass model for the orchestrator lifecycle.
+    /// Routes adaptive-card <c>Action.Execute</c> invokes
+    /// (delivered by Teams as <c>adaptiveCard/action</c> invoke activities)
+    /// through <see cref="NcdCardInvokeHandler"/> so the NCD issuance
+    /// <c>Log call with GBCC/Ops/Treasury Ops</c> buttons reach the Linear
+    /// ticket service and reply into the same Teams thread.
     /// </summary>
     protected override async Task<InvokeResponse> OnInvokeActivityAsync(
         ITurnContext<IInvokeActivity> turnContext,
         CancellationToken cancellationToken)
     {
-        if (string.Equals(turnContext.Activity.Name, "adaptiveCard/action",
-                StringComparison.OrdinalIgnoreCase))
+        if (_ncdCardInvokeHandler is not null)
         {
-            var value = JObject.FromObject(turnContext.Activity.Value ?? new { });
-            var data = value["action"]?["data"] as JObject ?? value["data"] as JObject;
-            var actionKind = data?["action"]?.ToString();
-
-            if (string.Equals(actionKind, "ncd.logCall", StringComparison.OrdinalIgnoreCase))
+            var handled = await _ncdCardInvokeHandler
+                .TryHandleAsync(turnContext, cancellationToken)
+                .ConfigureAwait(false);
+            if (handled is not null)
             {
-                var reply = await HandleNcdLogCallAsync(turnContext, data!, cancellationToken)
-                    .ConfigureAwait(false);
-                await turnContext.SendActivityAsync(reply, cancellationToken)
-                    .ConfigureAwait(false);
-                return new InvokeResponse { Status = 200 };
+                return handled;
             }
         }
 
         return await base.OnInvokeActivityAsync(turnContext, cancellationToken)
             .ConfigureAwait(false);
-    }
-
-    private async Task<IActivity> HandleNcdLogCallAsync(
-        ITurnContext<IInvokeActivity> turnContext,
-        JObject data,
-        CancellationToken cancellationToken)
-    {
-        var team = data["team"]?.ToString() ?? NcdIssuanceTeams.Ops;
-        var correlationId = data["correlationId"]?.ToString() ?? "unknown";
-        var recordId = data["recordId"]?.ToString() ?? "unknown";
-        var mode = data["mode"]?.ToString() ?? "DRY_RUN";
-        var evidencePath = data["evidencePath"]?.ToString() ?? string.Empty;
-        var teamLabel = NcdIssuanceTeams.Label(team);
-
-        if (_linearTicketService is null)
-        {
-            _logger.LogWarning(
-                "ncd.logCall received for {Team} but ILinearTicketService is not registered",
-                team);
-            return CreateAdaptiveCard(
-                $"Log call with {teamLabel} — skipped",
-                "Linear ticket service is not configured in this deployment. "
-                + $"Record `{recordId}` / correlation `{correlationId}` captured locally.");
-        }
-
-        var thread = ExtractTeamsThread(turnContext);
-        var request = new LinearTicketRequest(
-            Team: team,
-            Title: $"NCD Issuance Call ({teamLabel}): {recordId} / {correlationId}",
-            Description:
-                $"**Record:** {recordId}\n**Correlation:** {correlationId}\n"
-                + $"**Mode:** {mode}\n**Audience:** {teamLabel}\n"
-                + $"**Evidence pack:** {evidencePath}\n\n"
-                + "Logged from Teams via the korenet NCD adaptive card.",
-            CorrelationId: correlationId,
-            RecordId: recordId,
-            EvidencePath: evidencePath,
-            TeamsThread: thread,
-            Labels: null);
-
-        var outcome = await _linearTicketService
-            .CreateNcdIssuanceTicketAsync(request, cancellationToken)
-            .ConfigureAwait(false);
-
-        return outcome.Succeeded
-            ? CreateAdaptiveCard(
-                $"Log call with {teamLabel} — opened {outcome.IssueIdentifier}",
-                $"[{outcome.IssueIdentifier}]({outcome.IssueUrl}) created for "
-                + $"record `{recordId}`, correlation `{correlationId}`. "
-                + "Updates from Linear will appear in this thread.")
-            : CreateAdaptiveCard(
-                $"Log call with {teamLabel} — failed",
-                outcome.FailureReason ?? "Linear ticket creation failed.");
-    }
-
-    private static TeamsThreadReference? ExtractTeamsThread(ITurnContext turnContext)
-    {
-        var conversation = turnContext.Activity.Conversation;
-        if (conversation is null || string.IsNullOrWhiteSpace(conversation.Id))
-        {
-            return null;
-        }
-        var channelData = turnContext.Activity.GetChannelData<TeamsChannelData>();
-        var teamId = channelData?.Team?.Id ?? string.Empty;
-        var channelId = channelData?.Channel?.Id ?? conversation.Id;
-        var rootMessageId = turnContext.Activity.ReplyToId ?? conversation.Id;
-        return new TeamsThreadReference(teamId, channelId, rootMessageId);
     }
 
     protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)

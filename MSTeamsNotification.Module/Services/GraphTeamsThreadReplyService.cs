@@ -41,6 +41,20 @@ public sealed class GraphTeamsThreadReplyService : ITeamsThreadReplyService
     private readonly IConfiguration _configuration;
     private readonly ILogger<GraphTeamsThreadReplyService> _logger;
 
+    // Azure.Identity's ClientSecretCredential caches the application token
+    // internally per instance, so it will only re-hit Azure AD when the
+    // cached token is within a minute of expiry. Holding a single
+    // credential across calls means subsequent PostReplyAsync invocations
+    // reuse the same cache instead of forcing a fresh token request every
+    // time. `_cachedTenantId/ClientId/SecretHash` track which tuple the
+    // cached credential was built for so a config change (including secret
+    // rotation) mid-flight still refreshes it.
+    private readonly object _credentialLock = new();
+    private ClientSecretCredential? _cachedCredential;
+    private string? _cachedTenantId;
+    private string? _cachedClientId;
+    private int _cachedSecretHash;
+
     public GraphTeamsThreadReplyService(
         HttpClient http,
         IConfiguration configuration,
@@ -85,7 +99,7 @@ public sealed class GraphTeamsThreadReplyService : ITeamsThreadReplyService
         AccessToken token;
         try
         {
-            var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
+            var credential = GetOrCreateCredential(tenantId, clientId, clientSecret);
             token = await credential
                 .GetTokenAsync(new TokenRequestContext(GraphScopes), cancellationToken)
                 .ConfigureAwait(false);
@@ -148,6 +162,28 @@ public sealed class GraphTeamsThreadReplyService : ITeamsThreadReplyService
                 "Teams thread reply errored for team {TeamId} channel {ChannelId}",
                 teamId, channelId);
             return false;
+        }
+    }
+
+    private ClientSecretCredential GetOrCreateCredential(
+        string tenantId, string clientId, string clientSecret)
+    {
+        var secretHash = clientSecret.GetHashCode(StringComparison.Ordinal);
+        lock (_credentialLock)
+        {
+            if (_cachedCredential is not null
+                && string.Equals(_cachedTenantId, tenantId, StringComparison.Ordinal)
+                && string.Equals(_cachedClientId, clientId, StringComparison.Ordinal)
+                && _cachedSecretHash == secretHash)
+            {
+                return _cachedCredential;
+            }
+
+            _cachedCredential = new ClientSecretCredential(tenantId, clientId, clientSecret);
+            _cachedTenantId = tenantId;
+            _cachedClientId = clientId;
+            _cachedSecretHash = secretHash;
+            return _cachedCredential;
         }
     }
 
