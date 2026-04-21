@@ -589,6 +589,37 @@ def main(argv: Optional[list] = None) -> int:
         )
         return 2
 
+    lick_secret = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or ""
+    )
+    if not lick_secret:
+        logger.error(
+            "Live dispatch refused: GBCC gate open but no LICK HMAC secret "
+            "(set KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET)"
+        )
+        outcome = emit_event(
+            mode="LICK_SECRET_MISSING",
+            payload=payload,
+            correlation_id=correlation_id,
+            evidence_path=out_dir,
+            gate_reason="LICK HMAC secret not configured",
+        )
+        write_evidence(
+            out_dir,
+            mode="LICK_SECRET_MISSING",
+            payload=payload,
+            krpt=krpt,
+            gate=gate,
+            correlation_id=correlation_id,
+            logic_app_endpoint=resolve_logic_app_endpoint(),
+            response=None,
+            generated_at=now,
+            event_outcome=outcome,
+        )
+        return 5
+
     token = os.environ[GBCC_TOKEN_ENV]
     try:
         status, resp_json, endpoint = dispatch_live(
