@@ -138,6 +138,53 @@ describe("Instruments — KoreBond / KoreUBI / KoreCard", function () {
       const s = await bond.series(id);
       expect(s.couponEscrow).to.equal(totalCoupon - couponPerUnit * units);
     });
+
+    it("principal redemption: prior-redeemer can still redeem newly received units of the same series", async () => {
+      // Regression test for Devin Review finding: the old `principalClaimed[id][holder]`
+      // boolean permanently locked out any holder who had fully redeemed once — if
+      // they later received new units of the *same* series via secondary-market
+      // transfer, they could never redeem them, and the principal sat stuck in escrow.
+      const B = await ethers.getContractFactory("KoreBond");
+      const bond = await B.deploy(admin.address, "ipfs://x");
+      await bond.waitForDeployment();
+      const currencyAddr = await currency.getAddress();
+      const principal = ethers.parseEther("10");
+      const intervals = 1;
+      const tenor = 100;
+
+      // Issue 5 units to alice, then alice sells 2 to bob (pre-maturity).
+      await bond.issueSeries("X-P", "Issuer", currencyAddr, alice.address, 5n, principal, 0n, intervals, tenor);
+      const id = 1;
+      await currency.approve(await bond.getAddress(), principal * 5n);
+      await bond.fundPrincipal(id, principal * 5n);
+
+      await bond.connect(alice).safeTransferFrom(alice.address, bob.address, id, 2n, "0x");
+      expect(await bond.balanceOf(alice.address, id)).to.equal(3n);
+      expect(await bond.balanceOf(bob.address, id)).to.equal(2n);
+
+      // Mature, alice redeems her 3 units (all burned).
+      await ethers.provider.send("evm_increaseTime", [tenor + 1]);
+      await ethers.provider.send("evm_mine", []);
+      await bond.connect(alice).redeemPrincipal(id);
+      expect(await bond.balanceOf(alice.address, id)).to.equal(0);
+
+      // Bob now sends his 2 units back to alice post-redemption. Under the old
+      // boolean flag, the next redeem would revert with AlreadyClaimed even
+      // though these are legitimately transferred, never-redeemed units.
+      await bond.connect(bob).safeTransferFrom(bob.address, alice.address, id, 2n, "0x");
+      expect(await bond.balanceOf(alice.address, id)).to.equal(2n);
+
+      const aliceBefore = await currency.balanceOf(alice.address);
+      await bond.connect(alice).redeemPrincipal(id);
+      const aliceAfter = await currency.balanceOf(alice.address);
+      expect(aliceAfter - aliceBefore).to.equal(principal * 2n);
+      expect(await bond.balanceOf(alice.address, id)).to.equal(0);
+
+      // And a second call with zero balance now reverts AlreadyClaimed
+      // (burning-is-the-single-source-of-truth).
+      await expect(bond.connect(alice).redeemPrincipal(id))
+        .to.be.revertedWithCustomError(bond, "AlreadyClaimed");
+    });
   });
 
   // --------------------------------------------------------------- KoreUBI
