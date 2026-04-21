@@ -278,7 +278,7 @@ The production footprint of BlockchainMonitor is specified below. This is the op
 | Target cluster | AKS cluster `akskoreneet` — blockchainmonitor namespace |
 | Namespace | blockchainmonitor-prod |
 | Runtime | .NET 10 + per-chain node clients + Merkle verifiers |
-| Container image | kmsacr.azurecr.io/blockchainmonitor:<sha> |
+| Container image | kmsacr.azurecr.io/blockchainmonitor:v1.0.0-ge47609166ab6 |
 | Replica topology | redundant scanner pair per chain + 4 credit-processor + 2 mempool |
 | Resource footprint (per replica) | 4 vCPU / 8Gi per scanner; persistent volume for header state |
 

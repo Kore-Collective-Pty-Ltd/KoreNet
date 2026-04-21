@@ -292,7 +292,7 @@ The production footprint of KoreVault is specified below. This is the operationa
 | Target cluster | AKS cluster `akskoreneet` — korevault namespace |
 | Namespace | korevault-prod |
 | Runtime | .NET 10 + Fabric.Data Azure SQL shard + Cosmos |
-| Container image | kmsacr.azurecr.io/korevault:<sha> |
+| Container image | kmsacr.azurecr.io/korevault:v1.0.0-g851d879be577 |
 | Replica topology | 8–24 per pool (HPA on request-rate) |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; Azure SQL HA per pool |
 
