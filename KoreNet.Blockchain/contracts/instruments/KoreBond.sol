@@ -184,13 +184,17 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
 
         principalClaimed[id][msg.sender] = true;
         s.principalEscrow -= owed;
-        s.matured = true;
 
         // Burn bondholder units as they are redeemed.
         _burn(msg.sender, id, units);
         IERC20(s.currency).safeTransfer(msg.sender, owed);
         emit PrincipalRedeemed(id, msg.sender, owed);
-        emit SeriesMatured(id);
+
+        // Mark matured only once, when all units have been redeemed.
+        if (!s.matured && totalSupply(id) == 0) {
+            s.matured = true;
+            emit SeriesMatured(id);
+        }
     }
 
     function markDefault(uint256 id, string calldata reason) external onlyRole(REGISTRAR_ROLE) {
