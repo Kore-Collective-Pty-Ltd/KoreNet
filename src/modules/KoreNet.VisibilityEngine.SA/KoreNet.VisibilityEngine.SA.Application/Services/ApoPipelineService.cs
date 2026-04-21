@@ -160,8 +160,11 @@ public sealed class ApoPipelineService : IApoPipeline
     {
         var entity = await _visibility.GetByUetrAsync(uetr, ct)
             ?? throw new InvalidOperationException($"UETR {uetr} not found (fail-closed).");
-        entity.TryTransition(ApoState.BLOCKED, entity.RailReference, false,
+        var ok = entity.TryTransition(ApoState.BLOCKED, entity.RailReference, false,
             $"{{\"reason\":\"{reason}\",\"actor\":\"{actor}\",\"evidence\":{evidenceJson}}}");
+        if (!ok)
+            throw new InvalidOperationException(
+                $"Cannot block UETR {uetr} in terminal state {entity.State} (fail-closed).");
         await _visibility.UpdateAsync(entity, ct);
         await _visibility.SaveChangesAsync(ct);
         _log.LogWarning("APO: UETR {uetr} BLOCKED reason={reason} actor={actor}", uetr, reason, actor);
