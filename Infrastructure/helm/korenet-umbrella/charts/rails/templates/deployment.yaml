@@ -1,31 +1,37 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "rails.fullname" . }}
-  labels: {{ include "rails.labels" . | nindent 4 }}
+  name: {{ include "paymentdiagnostics.fullname" . }}
+  labels: {{ include "paymentdiagnostics.labels" . | nindent 4 }}
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
-  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-  {{- end }}
   selector:
-    matchLabels: {{ include "rails.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "paymentdiagnostics.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels: {{ include "rails.selectorLabels" . | nindent 8 }}
+      annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels: {{ include "paymentdiagnostics.labels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: {{ .Values.service.targetPort }}
+              containerPort: 8080
               protocol: TCP
             - name: grpc
               containerPort: 50051
@@ -39,21 +45,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
-            - name: AZURE_SERVICEBUS_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-connection-string
-            - name: AzureServiceBus__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-connection-string
-            - name: ConnectionStrings__ServiceBus
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__ServiceBus
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -69,11 +60,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: encryption-key
             - name: HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -94,6 +80,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -119,11 +110,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            - name: LICK__HmacKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
           {{- end }}
           volumeMounts:
@@ -139,27 +125,30 @@ spec:
             - name: krpt-config
               mountPath: /config/krpt
               readOnly: true
-          {{- if .Values.livenessProbe }}
+          {{- with .Values.livenessProbe }}
           livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
+            {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- if .Values.readinessProbe }}
+          {{- with .Values.readinessProbe }}
           readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
+            {{- toYaml . | nindent 12 }}
           {{- end }}
-          envFrom:
-            - configMapRef:
-                name: korenet-topology-hydration
-            - configMapRef:
-                name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
-        - name: krpt-config
-          configMap:
-            name: krpt-config-files
-            optional: true
-        - name: sentinel-config
-          configMap:
-            name: sentinel-escalation-files
-            optional: true
+      - name: sentinel-config
+        configMap:
+          name: sentinel-escalation-files
+          optional: true
+      - name: krpt-config
+        configMap:
+          name: krpt-config-files
+          optional: true
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
