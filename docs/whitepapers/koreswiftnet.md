@@ -289,7 +289,7 @@ The production footprint of KoreSwiftNet is specified below. This is the operati
 | Target cluster | AKS cluster `akskoreneet` — koreswiftnet namespace |
 | Namespace | koreswiftnet-prod |
 | Runtime | .NET 10 + Alliance Lite2 client + HSM-backed LAU |
-| Container image | kmsacr.azurecr.io/koreswiftnet:<sha> |
+| Container image | kmsacr.azurecr.io/koreswiftnet:v1.0.0-g4add0191cc42 |
 | Replica topology | 6 gateway / 4 translator / 2 LAU / 2 RMA |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; dedicated IPsec tunnel |
 

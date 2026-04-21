@@ -159,7 +159,7 @@ message FundingEnvelope {
   "statement_ref": "S2026041912345",
   "entries": [
     {"booking_dt": "2026-04-19", "amount": "250000.00", "ccy": "EUR",
-     "debit_credit": "CRDT", "uetr": "4d7f1c…", "remittance": "VOL ZAR funding"}
+     "debit_credit": "CRDT", "uetr": "4d7f1c8b3e5a4f9db2c68a1e4f7d3b5ca9f2", "remittance": "VOL ZAR funding"}
   ]
 }
 ```
@@ -256,7 +256,7 @@ The production footprint of NostroManagement is specified below. This is the ope
 | Target cluster | AKS cluster `akskoreneet` — nostromanagement namespace |
 | Namespace | nostromgmt-prod |
 | Runtime | .NET 10 (`KoreNet.NostroManagement.Module.csproj`) |
-| Container image | kmsacr.azurecr.io/nostromanagement:<sha> |
+| Container image | kmsacr.azurecr.io/nostromanagement:v1.0.0-gfea3605df55a |
 | Replica topology | 4 orchestrator / 4 drift / 4 forecast / 4 reconciler / 2 anchor |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; dedicated scale-set for forecast engine |
 

@@ -306,7 +306,7 @@ The production footprint of RailSync is specified below. This is the operational
 | Target cluster | AKS cluster `akskoreneet` — railsync namespace |
 | Namespace | railsync-prod |
 | Runtime | .NET 10 (`RailSync.Module.csproj`) + rail adapters |
-| Container image | kmsacr.azurecr.io/railsync:<sha> |
+| Container image | kmsacr.azurecr.io/railsync:v1.0.0-gd8768977831f |
 | Replica topology | 12 UV / 8 matcher / 4 reversal / 4 UETR-sync |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; HPA on advance throughput |
 
