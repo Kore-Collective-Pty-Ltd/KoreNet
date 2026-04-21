@@ -64,6 +64,19 @@ Exit codes
         ``KORE_LICK_HMAC_KEY`` nor ``LICK_HMAC_SECRET`` is set, so the
         envelope would be dispatched unsigned. Fails closed before any
         network call.
+
+Event bus fan-out
+-----------------
+
+Every state transition (``DRY_RUN``, ``GATE_CLOSED``, ``POLICY_FAIL``,
+``LICK_SECRET_MISSING``, ``LIVE``, ``LIVE_FAILED``) is published to the
+korenet Service Bus topics ``gbcc-events``, ``settlement-events``, and
+``control-plane-events`` via :mod:`ncd_event_publisher`. Teams channels
+for GBCC, Treasury Ops, and Ops are subscribed to those topics and will
+render an adaptive card with "Log call with GBCC / Ops / Treasury Ops"
+actions. The fan-out is fail-soft: a publish failure is recorded in the
+evidence manifest (``eventBus.deliveries``) but does NOT change the
+orchestrator's exit code.
 """
 
 from __future__ import annotations
@@ -81,6 +94,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
+
+from ncd_event_publisher import PublishOutcome, publish_ncd_event
 
 try:
     import requests
@@ -402,14 +417,59 @@ def build_headers(body_str: str, correlation_id: str, token: str) -> Dict[str, s
 # ---------------------------------------------------------------------------
 
 
-def evidence_root(now: datetime) -> Path:
+def evidence_root(generated_at: Optional[datetime] = None) -> Path:
     base = os.environ.get("KORENET_EVIDENCE_ROOT") or str(
         Path.home() / "korenet_evidence"
     )
-    stamp = now.strftime("%Y%m%d_%H%M%S")
+    stamp = (generated_at or datetime.now(timezone.utc)).strftime("%Y%m%d_%H%M%S")
     out = Path(base) / f"investec_100b_eur_ncd_kore_collective_{stamp}"
     out.mkdir(parents=True, exist_ok=True)
     return out
+
+
+def _summarise_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract the subset of the payload that is safe + useful for event
+    envelopes and Teams adaptive cards."""
+    return {
+        "issuer": payload.get("ISSUER_NAME") or payload.get("ISSUER_BIC"),
+        "holder": payload.get("PRIMARY_BENEFICIARY_NAME"),
+        "currency": payload.get("ISSUING_CURRENCY"),
+        "notional": payload.get("TOTAL_PROGRAM_AMOUNT"),
+        "principalFormatted": payload.get("PRINCIPAL_AMOUNT_FORMATTED"),
+        "couponPct": payload.get("COUPON_RATE_PCT"),
+        "tenorDays": payload.get("TENOR_DAYS"),
+        "issueDate": payload.get("ISSUE_DATE"),
+        "maturityDate": payload.get("MATURITY_DATE"),
+        "immediatelyCallableByHolder": payload.get("IMMEDIATELY_CALLABLE_BY_HOLDER"),
+        "immediatelyPuttable": payload.get("IMMEDIATELY_PUTTABLE"),
+        "fundingRail": payload.get("FUNDING_RAIL"),
+        "deliveryMethod": payload.get("DELIVERY_METHOD"),
+    }
+
+
+def emit_event(
+    *,
+    mode: str,
+    payload: Dict[str, Any],
+    correlation_id: str,
+    evidence_path: Path,
+    gate_reason: str,
+    extras: Optional[Dict[str, Any]] = None,
+) -> PublishOutcome:
+    """Publish an NCD lifecycle event to the korenet Service Bus topics.
+
+    Fail-soft: any publish-side error is logged inside the publisher and
+    surfaced via the returned :class:`PublishOutcome`, never raised.
+    """
+    return publish_ncd_event(
+        mode=mode,
+        record_id=RECORD_ID,
+        correlation_id=correlation_id,
+        payload_summary=_summarise_payload(payload),
+        evidence_path=str(evidence_path),
+        gate_reason=gate_reason,
+        extras=extras,
+    )
 
 
 def write_evidence(
@@ -423,6 +483,7 @@ def write_evidence(
     logic_app_endpoint: Optional[str],
     response: Optional[Dict[str, Any]],
     generated_at: Optional[datetime] = None,
+    event_outcome: Optional[PublishOutcome] = None,
 ) -> Path:
     stamp = (generated_at or datetime.now(timezone.utc)).isoformat()
     manifest = {
@@ -441,6 +502,11 @@ def write_evidence(
         "logicAppEndpoint": logic_app_endpoint,
         "noFundsMovement": True,
         "response": response,
+        "eventBus": (
+            event_outcome.to_dict()
+            if event_outcome is not None
+            else {"enabled": False, "reason": "not-published", "deliveries": []}
+        ),
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
     (out_dir / "payload.json").write_text(json.dumps(payload, indent=2))
@@ -533,6 +599,14 @@ def main(argv: Optional[list] = None) -> int:
         validate_against_policy(payload)
     except ValueError as exc:
         logger.error("Policy validation failed: %s", exc)
+        outcome = emit_event(
+            mode="POLICY_FAIL",
+            payload=payload,
+            correlation_id=correlation_id,
+            evidence_path=out_dir,
+            gate_reason="policy validation failed",
+            extras={"error": str(exc)},
+        )
         write_evidence(
             out_dir,
             mode="POLICY_FAIL",
@@ -543,6 +617,7 @@ def main(argv: Optional[list] = None) -> int:
             logic_app_endpoint=None,
             response={"error": str(exc)},
             generated_at=now,
+            event_outcome=outcome,
         )
         return 3
 
@@ -554,6 +629,13 @@ def main(argv: Optional[list] = None) -> int:
     if not requested_live:
         logger.info("DRY-RUN mode. %s", gate.reason)
         logger.info("Correlation id: %s", correlation_id)
+        outcome = emit_event(
+            mode="DRY_RUN",
+            payload=payload,
+            correlation_id=correlation_id,
+            evidence_path=out_dir,
+            gate_reason=gate.reason,
+        )
         write_evidence(
             out_dir,
             mode="DRY_RUN",
@@ -564,12 +646,20 @@ def main(argv: Optional[list] = None) -> int:
             logic_app_endpoint=resolve_logic_app_endpoint(),
             response=None,
             generated_at=now,
+            event_outcome=outcome,
         )
         logger.info("Evidence written to %s", out_dir)
         return 0
 
     if not gate.live_allowed:
         logger.error("Live dispatch refused: %s", gate.reason)
+        outcome = emit_event(
+            mode="GATE_CLOSED",
+            payload=payload,
+            correlation_id=correlation_id,
+            evidence_path=out_dir,
+            gate_reason=gate.reason,
+        )
         write_evidence(
             out_dir,
             mode="GATE_CLOSED",
@@ -580,6 +670,7 @@ def main(argv: Optional[list] = None) -> int:
             logic_app_endpoint=resolve_logic_app_endpoint(),
             response=None,
             generated_at=now,
+            event_outcome=outcome,
         )
         return 2
 
@@ -587,12 +678,22 @@ def main(argv: Optional[list] = None) -> int:
     # about to dispatch live, refuse to send an unsigned envelope. Follow the
     # same evidence-writing pattern as the other failure paths so the audit
     # trail records the abort rather than a bare traceback.
-    if not _resolve_lick_secret():
+    lick_secret = (
+        os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET") or ""
+    )
+    if not lick_secret:
         reason = (
             "Live dispatch requires LICK HMAC signing. Set "
             "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET before re-running with --live."
         )
         logger.error(reason)
+        outcome = emit_event(
+            mode="LICK_SECRET_MISSING",
+            payload=payload,
+            correlation_id=correlation_id,
+            evidence_path=out_dir,
+            gate_reason=reason,
+        )
         write_evidence(
             out_dir,
             mode="LICK_SECRET_MISSING",
@@ -603,6 +704,7 @@ def main(argv: Optional[list] = None) -> int:
             logic_app_endpoint=resolve_logic_app_endpoint(),
             response={"error": reason},
             generated_at=now,
+            event_outcome=outcome,
         )
         return 5
 
@@ -613,6 +715,14 @@ def main(argv: Optional[list] = None) -> int:
         )
     except Exception as exc:
         logger.error("Live dispatch failed with exception: %s", exc)
+        outcome = emit_event(
+            mode="LIVE_FAILED",
+            payload=payload,
+            correlation_id=correlation_id,
+            evidence_path=out_dir,
+            gate_reason=gate.reason,
+            extras={"error": str(exc)},
+        )
         write_evidence(
             out_dir,
             mode="LIVE_FAILED",
@@ -623,10 +733,19 @@ def main(argv: Optional[list] = None) -> int:
             logic_app_endpoint=resolve_logic_app_endpoint(),
             response={"error": str(exc)},
             generated_at=now,
+            event_outcome=outcome,
         )
         return 4
     logger.info("Logic App response: HTTP %s", status)
     mode = "LIVE" if 200 <= status < 300 else "LIVE_FAILED"
+    outcome = emit_event(
+        mode=mode,
+        payload=payload,
+        correlation_id=correlation_id,
+        evidence_path=out_dir,
+        gate_reason=gate.reason,
+        extras={"httpStatus": status},
+    )
     write_evidence(
         out_dir,
         mode=mode,
@@ -637,6 +756,7 @@ def main(argv: Optional[list] = None) -> int:
         logic_app_endpoint=endpoint,
         response={"status": status, "body": resp_json},
         generated_at=now,
+        event_outcome=outcome,
     )
     if 200 <= status < 300:
         return 0
