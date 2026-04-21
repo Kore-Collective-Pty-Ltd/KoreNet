@@ -67,7 +67,7 @@ KoreAudit carries the weight of the platform along the following doctrinal pilla
 | Owned surface | Forward-Chained Records, Regulator Handover, Query Interface, Retention Policy, Evidence Envelope, Anchor Verification |
 | Primary flow | Collect → Hash-Link → Retain → Anchor → Deliver |
 | Upstream dependencies (authoritative sources) | all modules, KorePulse, KoreChain, LICK, KoreID |
-| Downstream consumers (authoritative sinks) | regulatorygateway, Sentinel, OmniView, QU.E.S.T. |
+| Downstream consumers (authoritative sinks) | RegulatoryGateway, Sentinel, OmniView, QU.E.S.T. |
 | Regulatory classification | ISO 27037, SOC 2 Type II, GDPR / POPIA Art. 5 |
 
 **KoreAudit is not** any of the following:
@@ -283,7 +283,7 @@ The production footprint of KoreAudit is specified below. This is the operationa
 | Target cluster | AKS cluster `akskoreneet` — koreaudit namespace (+ DR in secondary region) |
 | Namespace | koreaudit-prod |
 | Runtime | .NET 10 + append-only hash store + Merkle anchoring |
-| Container image | kmsacr.azurecr.io/koreaudit:<sha> |
+| Container image | kmsacr.azurecr.io/koreaudit:v1.0.0-g436b8598e249 |
 | Replica topology | 8 collector / 8 store / 4 anchor / 4 handover |
 | Resource footprint (per replica) | 4 vCPU / 8Gi per store replica; persistent volume per shard |
 
@@ -307,7 +307,7 @@ KoreAudit holds explicit adjacencies to other Kore Nation modules. Each adjacenc
 
 | Module | Interaction |
 |---|---|
-| regulatorygateway | Handover pack delivery |
+| RegulatoryGateway | Handover pack delivery |
 | Sentinel | Incident-record mirror |
 | OmniView | Record-class counters |
 | QU.E.S.T. | Operator audit-query surface |

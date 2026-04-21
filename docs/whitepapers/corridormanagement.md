@@ -257,7 +257,7 @@ The production footprint of CorridorManagement is specified below. This is the o
 | Target cluster | AKS cluster `akskoreneet` — corridormanagement namespace |
 | Namespace | corridormgmt-prod |
 | Runtime | .NET 10 (`KoreNet.CorridorManagement.Module.csproj`) |
-| Container image | kmsacr.azurecr.io/corridormanagement:<sha> |
+| Container image | kmsacr.azurecr.io/corridormanagement:v1.0.0-ge1544d384c42 |
 | Replica topology | 4 posture-controller / 4 matrix / 2 reattestation / 2 governance-hook |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; matrix replica uses read-through cache of 16Gi |
 

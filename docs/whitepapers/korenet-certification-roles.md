@@ -153,7 +153,7 @@ Under the EntitlementResolver, a TEC-family credential may compose any
 of the following scope tokens (subject to track and level bounds):
 
 ```
-engineering.module.{koreid|korevault|korechain|…}.{read|propose|change|merge}
+engineering.module.{koreid|korevault|korechain|korepulse|sentinel|koremesh|korebridge|korecard|koreledger}.{read|propose|change|merge}
 engineering.helm.{read|propose|change|merge}
 engineering.migration.{propose|apply}
 engineering.pipeline.{read|trigger|approve-canary}
@@ -372,7 +372,7 @@ ops.cardscheme.{read|authorise-under-policy}
 ops.sentinel.playbook.{execute|pause|escalate}
 ops.incident.{declare|firstresponder|handover-to-commander}
 ops.watch.{stand|handover}
-corridor.{kn-zar-za|kn-usd-us|kn-eur-eu|…}.{read|operate}
+corridor.{kn-zar-za|kn-usd-us|kn-eur-eu|kn-gbp-gb|kn-jpy-jp|kn-aed-ae|kn-sgd-sg}.{read|operate}
 dispatch.{swift|iso20022|rtgs|card|sovereign}.{send|hold}
 card.{issuance|authorisation|settlement|chargeback}.{operate}
 watch.duty.{stand|relieve}
@@ -543,7 +543,7 @@ KoreChain-anchored.
 ```
 {
   "role_claim_id": "kn-role-2026-000812",
-  "holder_kore_id": "kid_7F2…",
+  "holder_kore_id": "kid_7F2A4C9E3B1D8F5A",
   "family": "OPS",
   "bound_credentials": [
     {
@@ -563,20 +563,24 @@ KoreChain-anchored.
   ],
   "bond_of_honour": {
     "family_bond": "OPS",
-    "signature": "…",
+    "signature": "bond-hs256:k3nRoleBond2026_c9a7f2e4b8d3a5c8b3e7d2f9b7e4a9c3d8f2e1f2a3b4c5d6",
     "signed_at": "2026-04-19T13:14:00Z"
   },
   "issued_at": "2026-04-19T13:14:00Z",
   "valid_until": "2027-10-19T13:14:00Z",
   "reattest_at": "2027-01-19T13:14:00Z",
   "board_quorum": {
-    "signatures": ["kid_SA1:…", "kid_SA2:…", "kid_SA3:…"],
+    "signatures": [
+      "kid_SA1:MEQCIG8fP3nL2vQ7tYx9jK4mR1sWeDhB5cZy0uA3pN6qH8bC",
+      "kid_SA2:MEUCIQDj7kR2mX9vP8wT1nB4cY5sAe0hF3zK6pL9qR2uW5dN",
+      "kid_SA3:MEUCIE1pK9oX4mQ3nB7vP2wR8sT5uC6yH0zA9jL4kN1eF7gD"
+    ],
     "minute_ref": "kn-acad-min-2026-000051"
   },
-  "lick_signature": "…",
+  "lick_signature": "lick-hs256:k3nRoleClaim2026_d8b5e2a9c7f4a7f3c8e2b1d9f4a6c5e8b2d7f1a9c4e6b8d3",
   "kore_chain_anchor": {
-    "tx_id": "0x…",
-    "merkle_proof": "…",
+    "tx_id": "0x7f2a4c9e3b1d8f5ab5c2e8d1f4a7b9c3e6d5f8a1b4c7e2d9f3a6b8c1e4f7d5a2",
+    "merkle_proof": "a8437843cad2d7f1a9c4e6b8d3f5a2c9e7b1d4a7f3c8e2b1d9f4a6c5e8b2d7f1",
     "block_height": 7_438_902
   }
 }
