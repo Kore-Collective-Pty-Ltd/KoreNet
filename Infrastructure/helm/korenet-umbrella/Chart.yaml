@@ -581,10 +581,6 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/korepaymentmirror
   condition: korepaymentmirror.enabled
-- name: payblockx
-  version: 7.7.7
-  repository: file://./charts/payblockx
-  condition: payblockx.enabled
 - name: paylocksx
   version: 7.7.7
   repository: file://./charts/paylocksx
@@ -593,14 +589,6 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/messagingrail-adapters
   condition: messagingrail-adapters.enabled
-- name: rails
-  version: 7.7.7
-  repository: file://./charts/rails
-  condition: rails.enabled
-- name: banks
-  version: 7.7.7
-  repository: file://./charts/banks
-  condition: banks.enabled
 - name: financialdataproviders
   version: 7.7.7
   repository: file://./charts/financialdataproviders
