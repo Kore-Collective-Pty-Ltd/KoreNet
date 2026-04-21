@@ -1,14 +1,13 @@
 apiVersion: v2
 name: rails
-description: KoreNet Payment Diagnostics Module Helm Chart
+description: KoreNet Rails Helm Chart
 type: application
 version: 7.7.7
 appVersion: "7.7.7"
 keywords:
   - korenet
-  - paymentdiagnostics
-  - defi
-  - minting
+  - rails
+  - production
 home: https://korenet.cloud
 sources:
   - https://github.com/Kore-Collective-Pty-Ltd/KoreNet

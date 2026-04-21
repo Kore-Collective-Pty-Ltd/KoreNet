@@ -1,14 +1,14 @@
 apiVersion: v2
 name: togglemanagement
-description: KoreNet Payment Diagnostics Module Helm Chart
+description: KoreNet Toggle Management Module Helm Chart
 type: application
 version: 7.7.7
 appVersion: "7.7.7"
 keywords:
   - korenet
-  - paymentdiagnostics
-  - defi
-  - minting
+  - togglemanagement
+  - production
+  - module
 home: https://korenet.cloud
 sources:
   - https://github.com/Kore-Collective-Pty-Ltd/KoreNet

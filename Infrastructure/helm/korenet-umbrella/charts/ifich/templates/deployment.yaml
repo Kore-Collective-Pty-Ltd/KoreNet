@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "paymentdiagnostics.fullname" . }}
-  labels: {{ include "paymentdiagnostics.labels" . | nindent 4 }}
+  name: {{ include "ifich.fullname" . }}
+  labels: {{ include "ifich.labels" . | nindent 4 }}
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
-    matchLabels: {{ include "paymentdiagnostics.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "ifich.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-      labels: {{ include "paymentdiagnostics.labels" . | nindent 8 }}
+      labels: {{ include "ifich.labels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

@@ -1,14 +1,14 @@
 apiVersion: v2
 name: korepaymentmirror
-description: KoreNet Payment Diagnostics Module Helm Chart
+description: KoreNet Payment Mirror Module Helm Chart
 type: application
 version: 7.7.7
 appVersion: "7.7.7"
 keywords:
   - korenet
-  - paymentdiagnostics
-  - defi
-  - minting
+  - korepaymentmirror
+  - production
+  - module
 home: https://korenet.cloud
 sources:
   - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
