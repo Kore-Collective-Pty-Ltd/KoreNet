@@ -38,23 +38,30 @@ from infographic import render_infographic  # type: ignore  # noqa: E402
 from modules import MODULES as _MODULES_BASE, ORDER as _ORDER_BASE  # type: ignore  # noqa: E402
 from content.extras import MODULES_EXTRA, ORDER_EXTRA  # type: ignore  # noqa: E402
 from content.extras_b3 import MODULES_B3, ORDER_B3  # type: ignore  # noqa: E402
+from content.extras_w10 import MODULES_W10, ORDER_W10  # type: ignore  # noqa: E402
 
 _module_collisions = (
     (set(_MODULES_BASE) & set(MODULES_EXTRA))
     | (set(_MODULES_BASE) & set(MODULES_B3))
+    | (set(_MODULES_BASE) & set(MODULES_W10))
     | (set(MODULES_EXTRA) & set(MODULES_B3))
+    | (set(MODULES_EXTRA) & set(MODULES_W10))
+    | (set(MODULES_B3) & set(MODULES_W10))
 )
 if _module_collisions:
     raise RuntimeError(
-        f"MODULES dicts collide across base / extra / b3: "
+        f"MODULES dicts collide across base / extra / b3 / w10: "
         f"{sorted(_module_collisions)}"
     )
-MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3}
-ORDER = (
-    list(_ORDER_BASE)
-    + [s for s in ORDER_EXTRA if s not in _ORDER_BASE]
-    + [s for s in ORDER_B3 if s not in _ORDER_BASE and s not in ORDER_EXTRA]
-)
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3, **MODULES_W10}
+_existing = set(_ORDER_BASE)
+_order = list(_ORDER_BASE)
+for _src in (ORDER_EXTRA, ORDER_B3, ORDER_W10):
+    for _slug in _src:
+        if _slug not in _existing:
+            _order.append(_slug)
+            _existing.add(_slug)
+ORDER = _order
 from template import (  # type: ignore  # noqa: E402
     build_header_footer,
     extract_title_and_abstract,
