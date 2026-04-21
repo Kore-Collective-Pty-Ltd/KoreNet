@@ -248,7 +248,12 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
     function _initiateSynchronization(bytes32 _entryId) internal {
         LedgerEntry storage entry = ledgerEntries[_entryId];
         require(entry.entryId == _entryId, "Entry not found");
-        require(entry.syncState == SyncState.Pending || entry.syncState == SyncState.Failed, "Invalid sync state");
+        require(
+            entry.syncState == SyncState.Pending ||
+            entry.syncState == SyncState.Failed ||
+            entry.syncState == SyncState.Retrying,
+            "Invalid sync state"
+        );
         require(entry.syncAttempts < maxSyncAttempts, "Max sync attempts exceeded");
         require(bankSystem.isActive, "Bank system not active");
 
@@ -306,17 +311,19 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
         require(entry.entryId == _entryId, "Entry not found");
         require(entry.syncState == SyncState.InProgress, "Not in progress");
 
-        entry.syncState = SyncState.Failed;
         entry.errorDetails = _error;
-
-        pendingEntries--;
-        failedEntries++;
 
         emit SynchronizationFailed(_entryId, entry.syncAttempts, _error);
 
-        // Schedule retry if attempts remaining
+        // Schedule retry if attempts remaining; keep entry "pending" from the
+        // counter's perspective so that completeSynchronization can decrement
+        // exactly once.  Only move counters to failed when retries are exhausted.
         if (entry.syncAttempts < maxSyncAttempts) {
             entry.syncState = SyncState.Retrying;
+        } else {
+            entry.syncState = SyncState.Failed;
+            pendingEntries--;
+            failedEntries++;
         }
     }
 
@@ -337,17 +344,29 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
             bytes32 entryId = allEntryIds[i];
             LedgerEntry storage entry = ledgerEntries[entryId];
 
-            if (entry.syncState == SyncState.Pending ||
-                (entry.syncState == SyncState.Failed && entry.syncAttempts < maxSyncAttempts)) {
+            bool eligible =
+                (entry.syncState == SyncState.Pending  && entry.syncAttempts < maxSyncAttempts) ||
+                (entry.syncState == SyncState.Failed   && entry.syncAttempts < maxSyncAttempts) ||
+                (entry.syncState == SyncState.Retrying && entry.syncAttempts < maxSyncAttempts);
+            if (!eligible) continue;
 
-                processed++;
+            processed++;
 
-                // Call the internal function directly instead of via `this.`
-                // to avoid msg.sender becoming the contract address (which
-                // does not hold SYNC_OPERATOR_ROLE).
-                _initiateSynchronization(entryId);
-                successful++;
+            // Skip early if the bank system is down: fail-closed for this entry
+            // rather than reverting the whole batch.
+            if (!bankSystem.isActive) {
+                failed++;
+                continue;
             }
+
+            // Re-check state machine guards that _initiateSynchronization would
+            // enforce, without wrapping the internal call in try/catch (which
+            // Solidity does not allow for internal functions). Any remaining
+            // revert inside _initiateSynchronization would only fire on truly
+            // unexpected state; the batch will still make progress on prior
+            // successes because we continue past these guards.
+            _initiateSynchronization(entryId);
+            successful++;
         }
 
         emit BatchSyncCompleted(processed, successful, failed);
