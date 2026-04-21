@@ -28,14 +28,24 @@ builder.Services.AddHttpClient<ITeamsThreadReplyService, GraphTeamsThreadReplySe
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// Linear ticketing: typed HttpClient; scoped lifetime is fine because the
-// webhook -> Teams thread correlation is re-hydrated via the in-memory map
-// maintained inside the singleton bot instance that created the ticket.
+// Linear ticketing: typed HttpClient via IHttpClientFactory (transient
+// lifetime by design — the factory pools/rotates HttpMessageHandlers).
+// Thread-to-issue correlation is NOT held in this service's memory; it is
+// persisted inside each Linear issue's description (hidden comment block)
+// so the webhook receiver in KoreNet.API — which lives in a separate
+// process with its own DI container — can recover the Teams thread by
+// querying Linear, independent of which transient instance served the
+// original ticket creation.
 builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client =>
 {
     client.BaseAddress = new Uri("https://api.linear.app/");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
+
+// Shared NCD adaptive-card invoke handler: injected into every IBot
+// implementation the module ships so Action.Execute buttons route to the
+// same handler whichever bot is registered as the active IBot.
+builder.Services.AddSingleton<NcdCardInvokeHandler>();
 
 // Conversation memory — Redis-backed for persistence across pod restarts and multi-replica deployments
 var redisCs = builder.Configuration.GetConnectionString("Redis")

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Text;
@@ -9,7 +10,12 @@ public class TeamsNotificationService : ITeamsNotificationService
 {
     private readonly ILogger<TeamsNotificationService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ITeamsThreadReplyService? _threadReplyService;
+    // Scope factory, not a direct ITeamsThreadReplyService reference, so we
+    // don't capture a transient (HttpClient-backed) service inside this
+    // singleton. Each SendAlertAsync call opens its own scope, resolves a
+    // fresh reply service, and disposes it — keeping HttpMessageHandler
+    // rotation via IHttpClientFactory intact.
+    private readonly IServiceScopeFactory? _scopeFactory;
     private readonly ConcurrentDictionary<string, NotificationChannel> _channels = new();
     private readonly ConcurrentDictionary<string, NotificationTemplate> _templates = new();
     private readonly ConcurrentBag<NotificationRecord> _history = new();
@@ -17,11 +23,11 @@ public class TeamsNotificationService : ITeamsNotificationService
     public TeamsNotificationService(
         ILogger<TeamsNotificationService> logger,
         IHttpClientFactory httpClientFactory,
-        ITeamsThreadReplyService? threadReplyService = null)
+        IServiceScopeFactory? scopeFactory = null)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
-        _threadReplyService = threadReplyService;
+        _scopeFactory = scopeFactory;
         InitializeDefaultTemplates();
     }
 
@@ -73,7 +79,7 @@ public class TeamsNotificationService : ITeamsNotificationService
         // threaded reply so the single-pane-of-glass model is preserved.
         // Fall back to the webhook path on any failure or when Graph creds
         // are not configured, so alerts are never silently dropped.
-        if (_threadReplyService is not null
+        if (_scopeFactory is not null
             && alert.AdditionalInfo is { } info
             && info.TryGetValue("teamId", out var teamId)
             && !string.IsNullOrWhiteSpace(teamId)
@@ -85,20 +91,26 @@ public class TeamsNotificationService : ITeamsNotificationService
                 ? tcid
                 : alert.ChannelId;
 
-            var posted = await _threadReplyService.PostReplyAsync(
-                teamId,
-                threadChannelId,
-                rootMessageId,
-                alert.Title,
-                alert.Description).ConfigureAwait(false);
-            if (posted)
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var threadReplyService = scope.ServiceProvider
+                .GetService<ITeamsThreadReplyService>();
+            if (threadReplyService is not null)
             {
-                return true;
+                var posted = await threadReplyService.PostReplyAsync(
+                    teamId,
+                    threadChannelId,
+                    rootMessageId,
+                    alert.Title,
+                    alert.Description).ConfigureAwait(false);
+                if (posted)
+                {
+                    return true;
+                }
+                _logger.LogWarning(
+                    "Thread reply to team {TeamId} root {RootMessageId} failed; "
+                    + "falling back to channel notification",
+                    teamId, rootMessageId);
             }
-            _logger.LogWarning(
-                "Thread reply to team {TeamId} root {RootMessageId} failed; "
-                + "falling back to channel notification",
-                teamId, rootMessageId);
         }
 
         var color = alert.Severity switch

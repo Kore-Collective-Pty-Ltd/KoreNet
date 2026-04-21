@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -23,18 +24,36 @@ namespace Common.Fabric.Tickets;
 /// </list>
 ///
 /// The correlation between a Linear issue and its originating Teams thread
-/// is held in an in-memory map keyed by Linear issue id. The webhook
-/// receiver looks up the thread when Linear sends an update so the reply
-/// lands back in the same channel conversation.
+/// is persisted inside the Linear issue description itself as a hidden
+/// HTML-comment block (<c>korenet:teamsThread</c>). This keeps the mapping
+/// durable across process restarts and — critically — across processes:
+/// tickets are created by the Teams bot process but webhooks arrive in
+/// <c>KoreNet.API</c>, which has a separate DI container and memory space.
+/// An in-memory cache is retained as a fast-path optimization; on miss the
+/// service fetches the issue from Linear and re-parses the block.
 /// </summary>
 public sealed class LinearTicketService : ILinearTicketService
 {
     private const string DefaultEndpoint = "https://api.linear.app/graphql";
     private const string ApiKeyEnvVar = "LINEAR_KORENET_TICKET_BOT_API_KEY";
 
+    // Sentinel markers used to embed the Teams thread correlation inside
+    // the Linear issue description. HTML comments survive Linear's
+    // markdown renderer untouched and are invisible to human readers.
+    internal const string ThreadBlockOpen = "<!-- korenet:teamsThread v=1";
+    internal const string ThreadBlockClose = "-->";
+
+    private static readonly Regex ThreadBlockRegex = new(
+        @"<!--\s*korenet:teamsThread\s+v=1\s+teamId=(?<teamId>[^\s]+)\s+channelId=(?<channelId>[^\s]+)\s+rootMessageId=(?<rootMessageId>[^\s]+)\s*-->",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
     private readonly HttpClient _http;
     private readonly ILogger<LinearTicketService> _logger;
     private readonly IConfiguration _configuration;
+
+    // In-memory fast-path cache. Not the source of truth — the Linear
+    // issue description is. This only accelerates the common case where
+    // the webhook handler happens to hit the same process instance.
     private readonly ConcurrentDictionary<string, TeamsThreadReference> _threadByIssue = new();
 
     public LinearTicketService(
@@ -52,7 +71,7 @@ public sealed class LinearTicketService : ILinearTicketService
         LinearTicketRequest request,
         CancellationToken cancellationToken = default)
     {
-        var apiKey = Environment.GetEnvironmentVariable(ApiKeyEnvVar);
+        var apiKey = ResolveApiKey();
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             _logger.LogWarning(
@@ -92,11 +111,12 @@ public sealed class LinearTicketService : ILinearTicketService
             }
             """;
 
+        var descriptionWithThread = EncodeThread(request.Description, request.TeamsThread);
         var input = new Dictionary<string, object?>
         {
             ["teamId"] = teamId,
             ["title"] = request.Title,
-            ["description"] = request.Description,
+            ["description"] = descriptionWithThread,
         };
         if (labels.Count > 0)
         {
@@ -111,15 +131,7 @@ public sealed class LinearTicketService : ILinearTicketService
                 variables = new { input },
             }),
         };
-        // Linear personal API keys (prefix "lin_api_") must be sent as the raw
-        // Authorization header value with no scheme. Using the "Bearer" scheme
-        // causes Linear to explicitly reject the request with:
-        //   "It looks like you're trying to use an API key as a Bearer token.
-        //    Remove the Bearer prefix from the Authorization header."
-        // TryAddWithoutValidation bypasses .NET's auth-header parser, which
-        // would otherwise treat the underscore-bearing token as an invalid
-        // auth scheme when assigned via Headers.Authorization.
-        httpRequest.Headers.TryAddWithoutValidation("Authorization", apiKey);
+        ApplyAuth(httpRequest, apiKey);
 
         try
         {
@@ -166,12 +178,141 @@ public sealed class LinearTicketService : ILinearTicketService
     }
 
     /// <inheritdoc />
-    public Task<TeamsThreadReference?> GetTeamsThreadForIssueAsync(
+    public async Task<TeamsThreadReference?> GetTeamsThreadForIssueAsync(
         string linearIssueId,
         CancellationToken cancellationToken = default)
     {
-        _threadByIssue.TryGetValue(linearIssueId, out var thread);
-        return Task.FromResult(thread);
+        if (string.IsNullOrWhiteSpace(linearIssueId))
+        {
+            return null;
+        }
+
+        // Fast path: in-process cache. Survives for the life of this
+        // service instance and is populated by CreateNcdIssuanceTicketAsync.
+        if (_threadByIssue.TryGetValue(linearIssueId, out var cached))
+        {
+            return cached;
+        }
+
+        // Slow path / cross-process path: fetch the issue description from
+        // Linear and parse the hidden thread block. This is the only
+        // mechanism available when the webhook arrives in a different
+        // process (or a different instance of the same process) from the
+        // one that created the ticket.
+        var apiKey = ResolveApiKey();
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            _logger.LogDebug(
+                "Linear thread lookup for {IssueId}: {Env} not set, returning null",
+                linearIssueId, ApiKeyEnvVar);
+            return null;
+        }
+
+        var endpoint = _configuration["Linear:Endpoint"] ?? DefaultEndpoint;
+        const string query = """
+            query GetIssueDescription($id: String!) {
+              issue(id: $id) { id description }
+            }
+            """;
+
+        using var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
+        {
+            Content = JsonContent.Create(new
+            {
+                query,
+                variables = new { id = linearIssueId },
+            }),
+        };
+        ApplyAuth(httpRequest, apiKey);
+
+        try
+        {
+            using var response = await _http
+                .SendAsync(httpRequest, cancellationToken)
+                .ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogDebug(
+                    "Linear thread lookup for {IssueId} returned {Status}",
+                    linearIssueId, (int)response.StatusCode);
+                return null;
+            }
+
+            var payload = await response.Content
+                .ReadFromJsonAsync<LinearIssueLookupResponse>(cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+            var description = payload?.Data?.Issue?.Description;
+            if (string.IsNullOrWhiteSpace(description))
+            {
+                return null;
+            }
+
+            var parsed = ParseThread(description);
+            if (parsed is not null)
+            {
+                _threadByIssue[linearIssueId] = parsed;
+            }
+            return parsed;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogDebug(ex,
+                "Linear thread lookup for {IssueId} errored", linearIssueId);
+            return null;
+        }
+    }
+
+    private string? ResolveApiKey()
+        => Environment.GetEnvironmentVariable(ApiKeyEnvVar)
+           ?? _configuration[$"Linear:{ApiKeyEnvVar}"]
+           ?? _configuration["Linear:ApiKey"];
+
+    private static void ApplyAuth(HttpRequestMessage request, string apiKey)
+    {
+        // Linear personal API keys (prefix "lin_api_") must be sent as the raw
+        // Authorization header value with no scheme. Using the "Bearer" scheme
+        // causes Linear to explicitly reject the request with:
+        //   "It looks like you're trying to use an API key as a Bearer token.
+        //    Remove the Bearer prefix from the Authorization header."
+        // TryAddWithoutValidation bypasses .NET's auth-header parser, which
+        // would otherwise treat the underscore-bearing token as an invalid
+        // auth scheme when assigned via Headers.Authorization.
+        request.Headers.TryAddWithoutValidation("Authorization", apiKey);
+    }
+
+    internal static string EncodeThread(string description, TeamsThreadReference? thread)
+    {
+        if (thread is null
+            || string.IsNullOrWhiteSpace(thread.TeamId)
+            || string.IsNullOrWhiteSpace(thread.ChannelId)
+            || string.IsNullOrWhiteSpace(thread.RootMessageId))
+        {
+            return description;
+        }
+
+        // HTML comments survive Linear's markdown renderer and are
+        // invisible to human readers but trivially parseable by the
+        // webhook handler. We intentionally keep the format terse and
+        // regex-addressable rather than embedding JSON, which would be
+        // re-escaped by Linear's rich-text pipeline.
+        var marker = $"<!-- korenet:teamsThread v=1 "
+                     + $"teamId={thread.TeamId} "
+                     + $"channelId={thread.ChannelId} "
+                     + $"rootMessageId={thread.RootMessageId} -->";
+        return description + "\n\n" + marker;
+    }
+
+    internal static TeamsThreadReference? ParseThread(string description)
+    {
+        var match = ThreadBlockRegex.Match(description);
+        if (!match.Success)
+        {
+            return null;
+        }
+        return new TeamsThreadReference(
+            TeamId: match.Groups["teamId"].Value,
+            ChannelId: match.Groups["channelId"].Value,
+            RootMessageId: match.Groups["rootMessageId"].Value);
     }
 
     private sealed record LinearGraphQlResponse(
@@ -192,4 +333,14 @@ public sealed class LinearTicketService : ILinearTicketService
 
     private sealed record LinearGraphQlError(
         [property: JsonPropertyName("message")] string Message);
+
+    private sealed record LinearIssueLookupResponse(
+        [property: JsonPropertyName("data")] LinearIssueLookupData? Data);
+
+    private sealed record LinearIssueLookupData(
+        [property: JsonPropertyName("issue")] LinearIssueDescription? Issue);
+
+    private sealed record LinearIssueDescription(
+        [property: JsonPropertyName("id")] string Id,
+        [property: JsonPropertyName("description")] string? Description);
 }
