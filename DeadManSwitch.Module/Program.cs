@@ -6,21 +6,18 @@ using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { Title = "Dead Man Switch API", Version = "v7.7.7" 
-    // Include XML documentation comments for Swagger
+    c.SwaggerDoc("v1", new() { Title = "Dead Man Switch API", Version = "v7.7.7" });
+
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
@@ -47,20 +44,15 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// Add HttpClient for external API calls
 builder.Services.AddHttpClient();
 
-// Register Dead Man Switch services
 builder.Services.AddSingleton<IDeadManSwitchService, DeadManSwitchService>();
 builder.Services.AddSingleton<IDeadManSwitchWithdrawalService, DeadManSwitchWithdrawalService>();
 
-// Add hosted service for monitoring
 builder.Services.AddHostedService<KoreNet.DeadManSwitch.Workers.DeadManSwitchMonitorWorker>();
 
-// Configure logging
 builder.Services.AddLogging();
 
-// Bind to all interfaces on port 8080 (Kubernetes-compatible)
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(8080);
@@ -68,14 +60,12 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
-// Swagger always enabled (Nginx/ingress handles access control)
 app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseRouting();
 app.MapControllers();
 
-// Health check endpoint
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
