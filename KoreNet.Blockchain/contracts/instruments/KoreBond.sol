@@ -47,7 +47,12 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
     // Claims pay only for (balance - claimedUnits); on transfer, excess claimed units are
     // carried to the recipient so the same units never pay a coupon twice.
     mapping(uint256 => mapping(uint32 => mapping(address => uint256))) public couponClaimedUnits;
-    mapping(uint256 => mapping(address => bool)) public principalClaimed;
+    // NOTE: there is no principalClaimed flag. Principal redemption burns the
+    // units it pays for (see redeemPrincipal), so "each unit is redeemed at
+    // most once" is enforced by supply rather than a per-address boolean.
+    // The prior boolean caused a permanent lockout: an address that fully
+    // redeemed and later received new units of the same series could never
+    // redeem those new units.
     uint256 public nextSeriesId = 1;
 
     event SeriesIssued(
@@ -178,18 +183,20 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
         Series storage s = series[id];
         if (s.issueTime == 0) revert SeriesNotFound(id);
         if (block.timestamp < s.maturityTime) revert NotMatured(id, s.maturityTime);
-        if (principalClaimed[id][msg.sender]) revert AlreadyClaimed();
 
         uint256 units = balanceOf(msg.sender, id);
-        require(units > 0, "KBOND: no units");
+        if (units == 0) revert AlreadyClaimed();
 
         uint256 owed = units * s.principal;
         if (owed > s.principalEscrow) revert InsufficientEscrow(owed, s.principalEscrow);
 
-        principalClaimed[id][msg.sender] = true;
         s.principalEscrow -= owed;
 
-        // Burn bondholder units as they are redeemed.
+        // Burn bondholder units as they are redeemed. Burning is the
+        // single source of truth for "already redeemed" — a holder cannot
+        // double-redeem because there are no units left to count, and an
+        // address that previously redeemed can still redeem future units
+        // they legitimately acquire.
         _burn(msg.sender, id, units);
         IERC20(s.currency).safeTransfer(msg.sender, owed);
         emit PrincipalRedeemed(id, msg.sender, owed);
