@@ -114,7 +114,7 @@ describe("KorePaymentMirror", function () {
         vaultWallet.address
       );
 
-    const now = Math.floor(Date.now() / 1000) + 10;
+    const now = (await ethers.provider.getBlock("latest")).timestamp + 10;
     await expect(
       mirror.connect(orchestrator).recordSettlement(uetr, now, sig("sig2"))
     )
