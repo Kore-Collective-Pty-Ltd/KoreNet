@@ -171,7 +171,7 @@ message OrderReceipt {
     "bids": [["1.0421", "250000"], ["1.0420", "180000"]],
     "asks": [["1.0425", "140000"], ["1.0426", "220000"]]
   },
-  "anchored_block": "0x7f2a…",
+  "anchored_block": "0x7f2a1c8b4e6d9f0a3c5b7e2d4f6a8b1c5e9d0f7a2b4c6e8d1f3a5b7c9e0d2f4",
   "observed_at": "2026-04-19T13:30:00Z"
 }
 ```
@@ -270,7 +270,7 @@ The production footprint of KoreDex is specified below. This is the operational 
 | Target cluster | AKS cluster `akskoreneet` — koredex namespace |
 | Namespace | koredex-prod |
 | Runtime | .NET 10 (`KoreDex.Module.csproj`) + KoreChain validator-adjacent sidecar |
-| Container image | kmsacr.azurecr.io/koredex:<sha> |
+| Container image | kmsacr.azurecr.io/koredex:v1.0.0-gb98231c1d03e |
 | Replica topology | 6 attestor / 6 matcher-adjacent / 4 mirror / 4 depth-publisher |
 | Resource footprint (per replica) | 4 vCPU / 8Gi per attestor; 8 vCPU / 16Gi per matcher-adjacent replica |
 

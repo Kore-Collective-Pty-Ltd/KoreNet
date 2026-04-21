@@ -279,7 +279,7 @@ The production footprint of KoreSettlement is specified below. This is the opera
 | Target cluster | AKS cluster `akskoreneet` — koresettlement namespace |
 | Namespace | koresettlement-prod |
 | Runtime | .NET 10 + MX/MT validators + rail adapters |
-| Container image | kmsacr.azurecr.io/koresettlement:<sha> |
+| Container image | kmsacr.azurecr.io/koresettlement:v1.0.0-ge7f3f61d0f35 |
 | Replica topology | 8 canonical / 8 formatter / 4 dispatch / 4 ack |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 

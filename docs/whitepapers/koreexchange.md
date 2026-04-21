@@ -274,7 +274,7 @@ The production footprint of KoreExchange is specified below. This is the operati
 | Target cluster | AKS cluster `akskoreneet` — koreexchange namespace |
 | Namespace | koreexchange-prod |
 | Runtime | .NET 10 + deterministic match engine + persistent event store |
-| Container image | kmsacr.azurecr.io/koreexchange:<sha> |
+| Container image | kmsacr.azurecr.io/koreexchange:v1.0.0-g298878391ca4 |
 | Replica topology | 4 entry / 6 match-shard / 4 clearing / 2 surveillance-feeder |
 | Resource footprint (per replica) | 4 vCPU / 8Gi per match-shard; elevated memory for book state |
 

@@ -263,7 +263,7 @@ The production footprint of RegulatoryGateway is specified below. This is the op
 | Target cluster | AKS cluster `akskoreneet` — regulatorygateway namespace |
 | Namespace | reggateway-prod |
 | Runtime | .NET 10 (`KoreNet.RegulatoryGateway.Module.csproj`) |
-| Container image | kmsacr.azurecr.io/regulatorygateway:<sha> |
+| Container image | kmsacr.azurecr.io/regulatorygateway:v1.0.0-g7cb9ba0a2097 |
 | Replica topology | 4 composer / 4 sealer / 4 delivery / 2 receipt / 2 channel-registry |
 | Resource footprint (per replica) | 4 vCPU / 8Gi per composer; dedicated HSM-backed pod for sealer |
 

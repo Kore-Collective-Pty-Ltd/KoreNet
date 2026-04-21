@@ -290,7 +290,7 @@ The production footprint of LICK is specified below. This is the operational tar
 | Target cluster | AKS cluster `akskoreneet` — lick namespace + Azure Dedicated HSM |
 | Namespace | lick-prod |
 | Runtime | .NET 10 + HSM client + policy binder |
-| Container image | kmsacr.azurecr.io/lick:<sha> |
+| Container image | kmsacr.azurecr.io/lick:v1.0.0-g3c13f6fd6f97 |
 | Replica topology | 8 floor / 4 ceiling / 2 ceremony |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; HSM session affinity |
 
