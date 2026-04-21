@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace OnOffRamp.Module.Services;
 
-public class OnOffRampGrpcService : OnOffRampService.OnOffRampServiceBase
+public class OnOffRampGrpcService : global::OnOffRamp.Module.OnOffRampService.OnOffRampServiceBase
 {
     private readonly IOnOffRampService _service;
 
