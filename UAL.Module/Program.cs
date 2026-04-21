@@ -19,24 +19,7 @@ builder.Services.AddGrpcReflection();
 // Add controllers
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
-{
-    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
-    {
-        Title = "UAL - Universal Abstraction Layer API",
-        Version = "7.7.7",
-        Description = "Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services. Military-Sovereign Omniversal Universal Integration."
-
-    // Include XML documentation comments for Swagger
-    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-    if (File.Exists(xmlPath))
-    {
-        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
-    }
-});
-
-});
+builder.Services.AddOpenApi();
 
 // Add module services
 builder.Services.AddScoped<IUALModuleService, UALModuleService>();
@@ -66,9 +49,7 @@ builder.Services.ValidateCommonFabricMessaging();
 var app = builder.Build();
 
 // Configure HTTP pipeline
-// Swagger enabled in all environments for API documentation
-app.UseSwagger();
-app.UseSwaggerUI();
+app.MapOpenApi();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
