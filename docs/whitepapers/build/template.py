@@ -524,17 +524,6 @@ h1,h2,h3,h4 {
   border: 0.4pt solid var(--gold);
 }
 
-/* Section panels to prevent page breaks within */
-.content > h2 { break-before: auto; }
-.content > h2 + p,
-.content > h2 + ul,
-.content > h2 + ol,
-.content > h2 + table,
-.content > h2 + pre,
-.content > h2 + blockquote {
-  break-before: avoid;
-}
-
 /* ------------------------------------------------------------------
  * Section-cohesion.
  *
@@ -568,7 +557,6 @@ h1,h2,h3,h4 {
   page-break-after: avoid;
   break-after: avoid;
 }
-.content p,
 .content li {
   orphans: 3;
   widows: 3;
