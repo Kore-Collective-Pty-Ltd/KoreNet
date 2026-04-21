@@ -257,6 +257,21 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
         require(entry.syncAttempts < maxSyncAttempts, "Max sync attempts exceeded");
         require(bankSystem.isActive, "Bank system not active");
 
+        // Restore counter invariants when re-initiating a previously Failed
+        // entry. markSyncFailed had decremented pendingEntries and incremented
+        // failedEntries when retries were exhausted; putting the entry back on
+        // the pending ledger keeps the later completeSynchronization /
+        // markSyncFailed decrements from underflowing and keeps aggregate
+        // counters consistent across every retry path: emergencySync,
+        // batchSynchronization, and operator-invoked initiateSynchronization
+        // (the latter two only re-reach this code if maxSyncAttempts was raised
+        // via updateSyncConfig after the entry reached Failed).
+        // Pending / Retrying already count as pending — no change needed.
+        if (entry.syncState == SyncState.Failed) {
+            failedEntries--;
+            pendingEntries++;
+        }
+
         entry.syncState = SyncState.InProgress;
         entry.syncAttempts++;
         entry.lastSyncAttempt = block.timestamp;
@@ -422,29 +437,34 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
         require(entry.entryId == _entryId, "Entry not found");
         require(entry.syncState != SyncState.Cancelled, "Cannot resync cancelled entry");
 
-        // Restore counter invariants before resetting state. When an entry
-        // reached Failed, pendingEntries was decremented and failedEntries
-        // incremented; when it reached Completed, syncedEntries was
-        // incremented and pendingEntries decremented. Emergency resync has
-        // to put the entry back on the pending ledger so the later
-        // completeSynchronization / markSyncFailed decrements do not
-        // underflow and so aggregate counters stay consistent with state.
-        if (entry.syncState == SyncState.Failed) {
-            failedEntries--;
-            pendingEntries++;
-        } else if (entry.syncState == SyncState.Completed) {
+        // State-machine reset for _initiateSynchronization: its require only
+        // accepts Pending / Failed / Retrying, so any other starting state has
+        // to be rewritten to Pending here. Counter restoration is split across
+        // two sites:
+        //   * Completed  → Pending   : handled here (only emergencySync can
+        //     resurrect a completed entry; restore syncedEntries as well).
+        //   * InProgress → Pending   : handled here (no counter change —
+        //     InProgress already counts as pending — but the state must be
+        //     rewritten so _initiateSynchronization does not revert on an
+        //     otherwise-stuck entry, which is the whole point of emergencySync).
+        //   * Failed     → InProgress: handled inside _initiateSynchronization,
+        //     so emergencySync, batchSynchronization and initiateSynchronization
+        //     all restore counters consistently.
+        // Pending / Retrying are already in the allow-list — no change.
+        if (entry.syncState == SyncState.Completed) {
             syncedEntries--;
             pendingEntries++;
+            entry.syncState = SyncState.Pending;
+        } else if (entry.syncState == SyncState.InProgress) {
+            entry.syncState = SyncState.Pending;
         }
-        // Pending / Retrying / InProgress already count as pending.
 
         // Reset sync attempts for emergency sync
         entry.syncAttempts = 0;
-        entry.syncState = SyncState.Pending;
 
         emit EmergencySync(_entryId, msg.sender, _reason);
 
-        // Force synchronization
+        // Force synchronization (handles Failed → Pending counter restoration)
         _initiateSynchronization(_entryId);
     }
 
