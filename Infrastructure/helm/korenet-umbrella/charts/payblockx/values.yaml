@@ -3,38 +3,30 @@ image:
   repository: korenetsacr.azurecr.io/payblockx
   pullPolicy: Always
   tag: 7.7.7
-imagePullSecrets:
-- name: acr-secret
 nameOverride: ''
 fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
 service:
   type: ClusterIP
-  port: 80
-  targetPort: 8080
-ingress:
-  enabled: true
-  className: nginx
-  annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-http2: 'true'
-  hosts:
-  - host: payblockx.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  tls:
-  - secretName: wildcardcloudcert
-    hosts:
-    - payblockx.korenet.cloud
-resources:
-  limits:
-    cpu: 1000m
-    memory: 1Gi
-  requests:
-    cpu: 250m
-    memory: 256Mi
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
 env:
   - name: LICK__HmacKey
     valueFrom:
@@ -43,8 +35,14 @@ env:
         key: UNIVERSAL_LICK_HMAC_KEY
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
+  - name: ASPNETCORE_URLS
+    value: http://+:8080
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
+  - name: FLASHMINT_ENABLED
+    value: 'true'
+  - name: STABLECOIN_MINTING
+    value: 'true'
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS
@@ -236,36 +234,49 @@ env:
         key: storage-connection-string
 livenessProbe:
   httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+    path: /health/live
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 20
 readinessProbe:
   httpGet:
     path: /health/ready
-    port: 8080
-  initialDelaySeconds: 10
-  periodSeconds: 5
-crossIntegration:
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+nodeSelector: {}
+tolerations: []
+affinity: {}
+ingress:
   enabled: true
-  koreRouter:
-    enabled: true
-    endpoint: http://korerouter.korenet.svc.cluster.local:8080
-  koreOracle:
-    enabled: true
-    endpoint: http://koreoracle.korenet.svc.cluster.local:8080
-  koreBridge:
-    enabled: true
-    endpoint: http://korebridge.korenet.svc.cluster.local:8080
-  koreGuard:
-    enabled: true
-    endpoint: http://koreguard.korenet.svc.cluster.local:8080
-  sentinel:
-    enabled: true
-    endpoint: http://sentinel.korenet.svc.cluster.local:8080
-  escrow:
-    enabled: true
-    endpoint: http://escrow.korenet.svc.cluster.local:8080
+  className: nginx
+  host: paymentdiagnostics.korenet.cloud
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: paymentdiagnostics.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert
+    hosts:
+    - paymentdiagnostics.korenet.cloud
+  backend:
+    service:
+      name: '{{ include "paymentdiagnostics.fullname" . }}'
+      port:
+        number: 80
 omegaUltraSovereign:
   enabled: true
   tier: Omega Ultra Prime Infinity+++
@@ -385,9 +396,9 @@ enhancedCrossIntegration:
     flashloan:
       enabled: true
       endpoint: http://flashloan.korenet.svc:80
-    flashmint:
+    paymentdiagnostics:
       enabled: true
-      endpoint: http://flashmint.korenet.svc:80
+      endpoint: http://paymentdiagnostics.korenet.svc:80
   exchange:
     koredex:
       enabled: true
