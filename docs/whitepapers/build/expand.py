@@ -29,18 +29,43 @@ REPO_ROOT = ROOT.parent.parent.parent
 PAPERS_DIR = ROOT.parent
 sys.path.insert(0, str(ROOT))
 
-from modules import MODULES  # noqa: E402
-from content.doctrine import DOCTRINE  # noqa: E402
-from content.architecture import ARCHITECTURE  # noqa: E402
-from content.security import SECURITY  # noqa: E402
-from content.operations import OPERATIONS  # noqa: E402
-from content.interfaces import INTERFACES  # noqa: E402
+from modules import MODULES as _MODULES_BASE  # noqa: E402
+from content.doctrine import DOCTRINE as _DOCTRINE_BASE  # noqa: E402
+from content.architecture import ARCHITECTURE as _ARCH_BASE  # noqa: E402
+from content.security import SECURITY as _SEC_BASE  # noqa: E402
+from content.operations import OPERATIONS as _OPS_BASE  # noqa: E402
+from content.interfaces import INTERFACES as _IFACE_BASE  # noqa: E402
 from content.appendices import (  # noqa: E402
-    ADJACENCY,
-    DEPLOYMENT,
-    RISK_REGISTER,
-    REFERENCES,
+    ADJACENCY as _ADJ_BASE,
+    DEPLOYMENT as _DEP_BASE,
+    RISK_REGISTER as _RR_BASE,
+    REFERENCES as _REF_BASE,
 )
+from content.extras import (  # noqa: E402
+    MODULES_EXTRA,
+    DOCTRINE_EXTRA,
+    ARCHITECTURE_EXTRA,
+    SECURITY_EXTRA,
+    OPERATIONS_EXTRA,
+    INTERFACES_EXTRA,
+    ADJACENCY_EXTRA,
+    DEPLOYMENT_EXTRA,
+    RISK_REGISTER_EXTRA,
+    REFERENCES_EXTRA,
+)
+
+# Merge base pack (existing 26 modules) with Tier-A extras so a single
+# markdown-stitching pipeline serves every whitepaper.
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA}
+DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA}
+ARCHITECTURE = {**_ARCH_BASE, **ARCHITECTURE_EXTRA}
+SECURITY = {**_SEC_BASE, **SECURITY_EXTRA}
+OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA}
+INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA}
+ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA}
+DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA}
+RISK_REGISTER = {**_RR_BASE, **RISK_REGISTER_EXTRA}
+REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA}
 
 
 # ---------------------------------------------------------------------------
