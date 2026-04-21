@@ -9,21 +9,21 @@ public class KoreGlobalService : IKoreGlobalService
     private readonly ILogger<KoreGlobalService> _logger;
     private readonly IConfiguration _configuration;
 
-    private static readonly List<RouteInfo> _routes = new()
+    private static readonly ConcurrentDictionary<string, RouteInfo> _routes = new(new[]
     {
-        new RouteInfo("ROUTE-001", "GLOBAL>LOCAL", "beijing-anchor", true),
-        new RouteInfo("ROUTE-002", "LOCAL>GLOBAL", "global-settlement", true),
-        new RouteInfo("ROUTE-003", "MIRROR", "mirror-node-primary", true),
-        new RouteInfo("ROUTE-004", "DIRECT", "direct-settlement", true),
-        new RouteInfo("ROUTE-005", "BRIDGE", "ethereum-bitcoin", true),
-        new RouteInfo("ROUTE-006", "BRIDGE", "tron-ethereum", true),
-        new RouteInfo("ROUTE-007", "BRIDGE", "bsc-polygon", true),
-        new RouteInfo("ROUTE-008", "SWIFT", "swift-gpi", true),
-        new RouteInfo("ROUTE-009", "RTGS", "rtgs-settlement", true),
-        new RouteInfo("ROUTE-010", "ACH", "ach-transfer", true),
-        new RouteInfo("ROUTE-011", "SEPA", "sepa-transfer", true),
-        new RouteInfo("ROUTE-012", "INTERNAL", "internal-ledger", true)
-    };
+        new KeyValuePair<string, RouteInfo>("ROUTE-001", new RouteInfo("ROUTE-001", "GLOBAL>LOCAL", "beijing-anchor", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-002", new RouteInfo("ROUTE-002", "LOCAL>GLOBAL", "global-settlement", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-003", new RouteInfo("ROUTE-003", "MIRROR", "mirror-node-primary", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-004", new RouteInfo("ROUTE-004", "DIRECT", "direct-settlement", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-005", new RouteInfo("ROUTE-005", "BRIDGE", "ethereum-bitcoin", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-006", new RouteInfo("ROUTE-006", "BRIDGE", "tron-ethereum", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-007", new RouteInfo("ROUTE-007", "BRIDGE", "bsc-polygon", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-008", new RouteInfo("ROUTE-008", "SWIFT", "swift-gpi", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-009", new RouteInfo("ROUTE-009", "RTGS", "rtgs-settlement", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-010", new RouteInfo("ROUTE-010", "ACH", "ach-transfer", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-011", new RouteInfo("ROUTE-011", "SEPA", "sepa-transfer", true)),
+        new KeyValuePair<string, RouteInfo>("ROUTE-012", new RouteInfo("ROUTE-012", "INTERNAL", "internal-ledger", true))
+    });
 
     public KoreGlobalService(ILogger<KoreGlobalService> logger, IConfiguration configuration)
     {
@@ -66,7 +66,7 @@ public class KoreGlobalService : IKoreGlobalService
 
     public Task<IEnumerable<RouteInfo>> GetRoutesAsync()
     {
-        return Task.FromResult<IEnumerable<RouteInfo>>(_routes.ToList());
+        return Task.FromResult<IEnumerable<RouteInfo>>(_routes.Values.ToArray());
     }
 
     private Task ProcessFlowAsync(string flow, string token, string postId)
@@ -128,7 +128,7 @@ public class KoreGlobalService : IKoreGlobalService
     {
         var result = new HealthCheckResult(true, "7.7.7", DateTime.UtcNow,
             _regionConfigStore.Values.Count(r => r.IsEnabled),
-            _routes.Count(r => r.Enabled));
+            _routes.Values.Count(r => r.Enabled));
         return Task.FromResult(result);
     }
 
@@ -181,46 +181,52 @@ public class KoreGlobalService : IKoreGlobalService
     public Task<RouteResult> CreateRouteAsync(CreateRouteRequest request)
     {
         var routeId = $"ROUTE-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-        _routes.Add(new RouteInfo(routeId, request.Type, request.Destination, request.Enabled));
+        _routes[routeId] = new RouteInfo(routeId, request.Type, request.Destination, request.Enabled);
         return Task.FromResult(new RouteResult(routeId, "created"));
     }
 
     public Task<bool> UpdateRouteAsync(string routeId, RouteUpdate update)
     {
-        var idx = _routes.FindIndex(r => r.RouteId == routeId);
-        if (idx < 0) throw new KeyNotFoundException($"Route not found: {routeId}");
-        var current = _routes[idx];
-        _routes[idx] = new RouteInfo(
-            current.RouteId,
-            update.Type ?? current.Type,
-            update.Destination ?? current.Destination,
-            update.Enabled ?? current.Enabled);
-        return Task.FromResult(true);
+        while (_routes.TryGetValue(routeId, out var current))
+        {
+            var replacement = new RouteInfo(
+                current.RouteId,
+                update.Type ?? current.Type,
+                update.Destination ?? current.Destination,
+                update.Enabled ?? current.Enabled);
+            if (_routes.TryUpdate(routeId, replacement, current))
+                return Task.FromResult(true);
+        }
+        throw new KeyNotFoundException($"Route not found: {routeId}");
     }
 
     public Task<bool> DeleteRouteAsync(string routeId)
-    {
-        var removed = _routes.RemoveAll(r => r.RouteId == routeId);
-        return Task.FromResult(removed > 0);
-    }
+        => Task.FromResult(_routes.TryRemove(routeId, out _));
 
     public Task<RouteInfo> GetRouteAsync(string routeId)
     {
-        var r = _routes.FirstOrDefault(x => x.RouteId == routeId)
-            ?? throw new KeyNotFoundException($"Route not found: {routeId}");
+        if (!_routes.TryGetValue(routeId, out var r))
+            throw new KeyNotFoundException($"Route not found: {routeId}");
         return Task.FromResult(r);
     }
 
     public Task<IEnumerable<RouteInfo>> GetRoutesByDestinationAsync(string destination)
-        => Task.FromResult<IEnumerable<RouteInfo>>(_routes.Where(r => r.Destination == destination).ToList());
+        => Task.FromResult<IEnumerable<RouteInfo>>(_routes.Values.Where(r => r.Destination == destination).ToArray());
 
     public Task<RouteValidation> ValidateRouteAsync(string routeId)
     {
-        var route = _routes.FirstOrDefault(r => r.RouteId == routeId);
+        _routes.TryGetValue(routeId, out var route);
         var issues = new List<string>();
         if (route == null) issues.Add("route_not_found");
         else if (!route.Enabled) issues.Add("route_disabled");
-        return Task.FromResult(new RouteValidation(routeId, issues.Count == 0, issues, DateTime.UtcNow));
+        var validation = new RouteValidation(routeId, issues.Count == 0, issues, DateTime.UtcNow);
+        if (!validation.IsValid)
+        {
+            var issuesSummary = string.Join(",", issues);
+            RaiseAlert("route_validation_failed", "warning",
+                $"Route {routeId} failed validation: {issuesSummary}", regionId: null);
+        }
+        return Task.FromResult(validation);
     }
 
     public Task<BroadcastResult> BroadcastToAllRegionsAsync(GlobalBroadcastRequest request)
@@ -265,8 +271,49 @@ public class KoreGlobalService : IKoreGlobalService
     {
         var syncId = $"SYNC-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
         var targets = request.TargetRegions?.ToList() ?? _regionConfigStore.Keys.ToList();
-        _syncStore[syncId] = new SyncStatus(syncId, "in_progress", targets.Count, 0, DateTime.UtcNow, null);
-        return Task.FromResult(new SyncResult(true, syncId, targets.Count, Array.Empty<string>(), null));
+        var conflictIds = new List<string>();
+        var failedRegionIds = new List<string>();
+        foreach (var regionId in targets)
+        {
+            if (!_regionConfigStore.TryGetValue(regionId, out var rc))
+            {
+                conflictIds.Add(AddSyncConflict(syncId, regionId, "region_unknown",
+                    $"Sync target region {regionId} is not configured"));
+                failedRegionIds.Add(regionId);
+            }
+            else if (!rc.IsEnabled)
+            {
+                conflictIds.Add(AddSyncConflict(syncId, regionId, "region_disabled",
+                    $"Sync target region {regionId} is disabled"));
+                failedRegionIds.Add(regionId);
+            }
+        }
+        _syncStore[syncId] = new SyncStatus(syncId, conflictIds.Count > 0 ? "conflicted" : "in_progress",
+            targets.Count, 0, DateTime.UtcNow, null);
+        if (conflictIds.Count > 0)
+            RaiseAlert("sync_conflict", "warning",
+                $"Sync {syncId} raised {conflictIds.Count} conflict(s)", regionId: null);
+        return Task.FromResult(new SyncResult(conflictIds.Count == 0, syncId, targets.Count,
+            failedRegionIds.ToArray(), conflictIds.Count > 0 ? "region_validation" : null));
+    }
+
+    private string AddSyncConflict(string syncId, string regionId, string conflictType, string details)
+    {
+        var conflictId = $"CONFLICT-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        var metadata = new Dictionary<string, object> { ["details"] = details };
+        _syncConflicts[conflictId] = new SyncConflict(conflictId, syncId, regionId, conflictType,
+            metadata, new Dictionary<string, object>(), DateTime.UtcNow);
+        _logger.LogWarning("Sync conflict {Id} raised for sync {SyncId} region {Region}: {Type} — {Details}",
+            conflictId, syncId, regionId, conflictType, details);
+        return conflictId;
+    }
+
+    private string RaiseAlert(string type, string severity, string message, string? regionId)
+    {
+        var alertId = $"ALERT-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+        _alertStore[alertId] = new GlobalAlert(alertId, type, severity, message, regionId, DateTime.UtcNow, false);
+        _logger.LogWarning("Global alert {Id} raised: [{Severity}] {Type} — {Message}", alertId, severity, type, message);
+        return alertId;
     }
 
     public Task<SyncStatus> GetSyncStatusAsync(string syncId)
