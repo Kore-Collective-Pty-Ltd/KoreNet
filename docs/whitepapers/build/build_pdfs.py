@@ -35,7 +35,17 @@ BUILD_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BUILD_DIR))
 
 from infographic import render_infographic  # type: ignore  # noqa: E402
-from modules import MODULES, ORDER  # type: ignore  # noqa: E402
+from modules import MODULES as _MODULES_BASE, ORDER as _ORDER_BASE  # type: ignore  # noqa: E402
+from content.extras import MODULES_EXTRA, ORDER_EXTRA  # type: ignore  # noqa: E402
+
+_module_collisions = set(_MODULES_BASE) & set(MODULES_EXTRA)
+if _module_collisions:
+    raise RuntimeError(
+        f"MODULES_EXTRA contains keys that collide with the base MODULES dict: "
+        f"{sorted(_module_collisions)}"
+    )
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA}
+ORDER = list(_ORDER_BASE) + [s for s in ORDER_EXTRA if s not in _ORDER_BASE]
 from template import (  # type: ignore  # noqa: E402
     build_header_footer,
     extract_title_and_abstract,
@@ -99,7 +109,7 @@ def _body_html(
 <style>
 @page {{
   size: A4;
-  margin: 24mm 18mm 22mm 18mm;
+  margin: 32mm 18mm 26mm 18mm;
 }}
 html, body {{ background: transparent; }}
 .body {{ page: auto; background: transparent; }}
@@ -249,7 +259,7 @@ async def render_one(browser, slug: str) -> Path:
             display_header_footer=True,
             header_template=header_html,
             footer_template=footer_html,
-            margin={"top": "24mm", "right": "0", "bottom": "22mm", "left": "0"},
+            margin={"top": "32mm", "right": "0", "bottom": "26mm", "left": "0"},
         )
     finally:
         await page.close()

@@ -282,7 +282,7 @@ The production footprint of KorePulse is specified below. This is the operationa
 | Target cluster | AKS cluster `akskoreneet` — korepulse namespace |
 | Namespace | korepulse-prod |
 | Runtime | .NET 10 + Azure Service Bus + SignalR Azure |
-| Container image | kmsacr.azurecr.io/korepulse:<sha> |
+| Container image | kmsacr.azurecr.io/korepulse:v1.0.0-g3502ba402d5c |
 | Replica topology | 16 ingress / 8 enricher / 4 koredoctor / 4 fan-out |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; KEDA on queue depth |
 

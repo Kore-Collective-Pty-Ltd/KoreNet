@@ -103,8 +103,8 @@ Exit codes:
 | 0    | Dry-run wrote evidence successfully, or live dispatch returned 2xx.     |
 | 2    | `--live` requested but GBCC flag/token missing → no dispatch.           |
 | 3    | Local policy validation failed before gate evaluation.                  |
-| 4    | Live dispatch attempted and Logic App returned non-2xx or raised.       |
-| 5    | `--live` with GBCC gate open but no LICK HMAC secret in environment.    |
+| 4    | Live dispatch attempted and Logic App returned non-2xx (or raised).     |
+| 5    | `--live` with GBCC gate open but `KORE_LICK_HMAC_KEY`/`LICK_HMAC_SECRET` missing. |
 
 ## Evidence
 
