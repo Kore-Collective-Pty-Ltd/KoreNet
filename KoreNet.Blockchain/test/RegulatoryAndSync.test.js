@@ -81,6 +81,68 @@ describe("Hardening — PoF registry + LedgerSync + KoreVault", function () {
       expect(entry.bankReference).to.equal("SWIFT-UETR-001");
       expect(entry.syncState).to.equal(2n); // Completed
     });
+
+    it("emergencySync on a Failed entry does not underflow pendingEntries on later complete", async () => {
+      // Regression test for Devin Review finding: when an entry had exhausted
+      // retries and hit SyncState.Failed, markSyncFailed had decremented
+      // pendingEntries and incremented failedEntries. emergencySync reset the
+      // entry to Pending without restoring those counters, so the next
+      // completeSynchronization/markSyncFailed decrement caused an underflow
+      // revert → entry permanently bricked.
+      const F = await ethers.getContractFactory("LedgerSynchronizationSystem");
+      const sys = await F.deploy("BOG-core", "https://core");
+      await sys.waitForDeployment();
+      const BANK_SYSTEM_ROLE = await sys.BANK_SYSTEM_ROLE();
+      const SYNC_OPERATOR_ROLE = await sys.SYNC_OPERATOR_ROLE();
+      const EMERGENCY_ROLE = await sys.EMERGENCY_ROLE();
+
+      await sys.configureBankSystem("BOG-core", "https://core", ethers.id("auth"), 1, 60);
+      // maxSyncAttempts lives on the sync-config, not the bank-system config.
+      // Set to 1 so one failure exhausts retries and moves the entry straight to Failed.
+      await sys.updateSyncConfig(1, 300, 100, false);
+      await sys.grantRole(BANK_SYSTEM_ROLE, admin.address);
+      await sys.grantRole(SYNC_OPERATOR_ROLE, admin.address);
+      await sys.grantRole(EMERGENCY_ROLE, admin.address);
+
+      const txHash = ethers.id("0xfeed");
+      const tx = await sys.createLedgerEntry(
+        txHash, admin.address, 0, ethers.parseEther("1"), "USD", "", true
+      );
+      const receipt = await tx.wait();
+      const evt = receipt.logs
+        .map((l) => { try { return sys.interface.parseLog(l); } catch { return null; } })
+        .find((e) => e && e.name === "LedgerEntryCreated");
+      const entryId = evt.args.entryId;
+
+      await sys.initiateSynchronization(entryId);
+      // Fail it — with maxSyncAttempts=1 this moves straight to Failed, decrementing
+      // pendingEntries and incrementing failedEntries.
+      await sys.markSyncFailed(entryId, "simulated failure");
+      let e = await sys.ledgerEntries(entryId);
+      expect(e.syncState).to.equal(3n); // Failed
+      const statsAfterFail = await sys.getSyncStatistics();
+      expect(statsAfterFail.pending).to.equal(0n);
+      expect(statsAfterFail.failed).to.equal(1n);
+
+      // Emergency resync: resets attempts + state. Must re-increment
+      // pendingEntries and decrement failedEntries so counters stay consistent.
+      await sys.emergencySync(entryId, "manual override");
+      const statsAfterEmergency = await sys.getSyncStatistics();
+      expect(statsAfterEmergency.pending).to.equal(1n);
+      expect(statsAfterEmergency.failed).to.equal(0n);
+
+      // Now completeSynchronization must not underflow. Under the old code,
+      // this reverted because pendingEntries was 0 at this point.
+      await sys.completeSynchronization(entryId, "SWIFT-UETR-RETRY", ethers.id("bankhash-retry"));
+      const statsAfterComplete = await sys.getSyncStatistics();
+      expect(statsAfterComplete.pending).to.equal(0n);
+      expect(statsAfterComplete.synced).to.equal(1n);
+      expect(statsAfterComplete.failed).to.equal(0n);
+      // Aggregate invariant: synced + failed + pending == totalEntries
+      expect(
+        statsAfterComplete.synced + statsAfterComplete.failed + statsAfterComplete.pending
+      ).to.equal(statsAfterComplete.total);
+    });
   });
 
   describe("KoreVault quantum sig", () => {

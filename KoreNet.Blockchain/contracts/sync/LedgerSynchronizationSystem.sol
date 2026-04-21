@@ -420,6 +420,23 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
     ) external onlyRole(EMERGENCY_ROLE) nonReentrant {
         LedgerEntry storage entry = ledgerEntries[_entryId];
         require(entry.entryId == _entryId, "Entry not found");
+        require(entry.syncState != SyncState.Cancelled, "Cannot resync cancelled entry");
+
+        // Restore counter invariants before resetting state. When an entry
+        // reached Failed, pendingEntries was decremented and failedEntries
+        // incremented; when it reached Completed, syncedEntries was
+        // incremented and pendingEntries decremented. Emergency resync has
+        // to put the entry back on the pending ledger so the later
+        // completeSynchronization / markSyncFailed decrements do not
+        // underflow and so aggregate counters stay consistent with state.
+        if (entry.syncState == SyncState.Failed) {
+            failedEntries--;
+            pendingEntries++;
+        } else if (entry.syncState == SyncState.Completed) {
+            syncedEntries--;
+            pendingEntries++;
+        }
+        // Pending / Retrying / InProgress already count as pending.
 
         // Reset sync attempts for emergency sync
         entry.syncAttempts = 0;
