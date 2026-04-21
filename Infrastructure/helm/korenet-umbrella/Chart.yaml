@@ -1373,3 +1373,19 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/card-pairing-portal
   condition: card-pairing-portal.enabled
+- name: dead-man-switch
+  version: 7.7.7
+  repository: file://./charts/dead-man-switch
+  condition: dead-man-switch.enabled
+- name: pre-genesis-readiness
+  version: 7.7.7
+  repository: file://./charts/pre-genesis-readiness
+  condition: pre-genesis-readiness.enabled
+- name: post-genesis-verification
+  version: 7.7.7
+  repository: file://./charts/post-genesis-verification
+  condition: post-genesis-verification.enabled
+- name: sentinel-sa
+  version: 7.7.7
+  repository: file://./charts/sentinel-sa
+  condition: sentinel-sa.enabled
