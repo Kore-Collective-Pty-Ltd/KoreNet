@@ -185,6 +185,79 @@ describe("Instruments — KoreBond / KoreUBI / KoreCard", function () {
       await expect(bond.connect(alice).redeemPrincipal(id))
         .to.be.revertedWithCustomError(bond, "AlreadyClaimed");
     });
+
+    it("post-redemption coupon claims: burning clears stale couponClaimedUnits so new units can be claimed", async () => {
+      // Regression test for Devin Review finding: redeemPrincipal burns units
+      // via _update(from, 0, ...), and if _update's carry logic skipped burns
+      // then couponClaimedUnits[id][p][holder] stayed at the pre-burn value.
+      // A holder who later received new (unclaimed) units of the same series
+      // from another account would see `claimed >= balance` in claimCoupon and
+      // revert AlreadyClaimed — trapping the corresponding coupon escrow.
+      const B = await ethers.getContractFactory("KoreBond");
+      const bond = await B.deploy(admin.address, "ipfs://x");
+      await bond.waitForDeployment();
+      const currencyAddr = await currency.getAddress();
+      const principal = ethers.parseEther("10");
+      const couponBps = 500n; // 5%
+      const intervals = 2;
+      const tenor = 200;
+      const issue = 10n;
+
+      await bond.issueSeries("X-CB", "Issuer", currencyAddr, alice.address, issue, principal, couponBps, intervals, tenor);
+      const id = 1;
+      const couponPerUnit = (principal * couponBps) / (10_000n * BigInt(intervals));
+      const totalCoupon = couponPerUnit * issue * BigInt(intervals);
+      const totalPrincipal = principal * issue;
+
+      await currency.approve(await bond.getAddress(), totalCoupon + totalPrincipal);
+      await bond.fundCoupon(id, totalCoupon);
+      await bond.fundPrincipal(id, totalPrincipal);
+
+      // Alice transfers 3 units to bob *before* either of them claims anything.
+      await bond.connect(alice).safeTransferFrom(alice.address, bob.address, id, 3n, "0x");
+
+      // Period 1 unlocks. Alice claims coupon for her 7 remaining units.
+      await ethers.provider.send("evm_increaseTime", [tenor / intervals + 1]);
+      await ethers.provider.send("evm_mine", []);
+      await bond.connect(alice).claimCoupon(id, 1);
+      // couponClaimedUnits[id][1][alice] == 7 at this point.
+
+      // Period 2 and maturity.
+      await ethers.provider.send("evm_increaseTime", [tenor]);
+      await ethers.provider.send("evm_mine", []);
+
+      // Alice claims period 2 for her 7 units, then redeems principal (burns the 7).
+      await bond.connect(alice).claimCoupon(id, 2);
+      await bond.connect(alice).redeemPrincipal(id);
+      expect(await bond.balanceOf(alice.address, id)).to.equal(0);
+
+      // After the burn, alice's couponClaimedUnits MUST be zero for every period
+      // — the units no longer exist. Bob (who never claimed) now transfers his
+      // 3 unclaimed units to alice.
+      await bond.connect(bob).safeTransferFrom(bob.address, alice.address, id, 3n, "0x");
+      expect(await bond.balanceOf(alice.address, id)).to.equal(3n);
+
+      // Alice can now claim both periods on these fresh units. Under the bug
+      // (stale couponClaimedUnits[id][1][alice] = 7, balance = 3), the very
+      // first claim would revert AlreadyClaimed and the escrow would be stuck.
+      const before = await currency.balanceOf(alice.address);
+      await bond.connect(alice).claimCoupon(id, 1);
+      await bond.connect(alice).claimCoupon(id, 2);
+      const after = await currency.balanceOf(alice.address);
+      expect(after - before).to.equal(couponPerUnit * 3n * 2n);
+
+      // Alice can also redeem principal on the new units.
+      const beforeP = await currency.balanceOf(alice.address);
+      await bond.connect(alice).redeemPrincipal(id);
+      const afterP = await currency.balanceOf(alice.address);
+      expect(afterP - beforeP).to.equal(principal * 3n);
+      expect(await bond.balanceOf(alice.address, id)).to.equal(0);
+
+      // Total coupon escrow drained exactly: 7 units x 2 periods + 3 units x 2 periods = 20 units worth.
+      const s = await bond.series(id);
+      expect(s.couponEscrow).to.equal(0n);
+      expect(s.principalEscrow).to.equal(0n);
+    });
   });
 
   // --------------------------------------------------------------- KoreUBI
