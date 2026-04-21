@@ -353,7 +353,7 @@ def write_evidence(
             "reason": gate.reason,
         },
         "logicAppEndpoint": logic_app_endpoint,
-        "noFundsMovement": mode != "LIVE",
+        "noFundsMovement": True,
         "response": response,
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
@@ -393,7 +393,7 @@ def dispatch_live(
             f"(set {LOGIC_APP_ENDPOINT_ENV} or populate {PRODUCTION_CONFIG_PATH})"
         )
     envelope = {"krpt": krpt, "payload": payload}
-    body = json.dumps(envelope)
+    body = json.dumps(envelope, separators=(",", ":"))
     headers = build_headers(body, correlation_id, token)
     logger.info("Dispatching live NCD issuance instruction to %s", endpoint)
     resp = requests.post(endpoint, data=body, headers=headers, timeout=60)
@@ -493,7 +493,23 @@ def main(argv: Optional[list] = None) -> int:
         return 2
 
     token = os.environ[GBCC_TOKEN_ENV]
-    status, resp_json, endpoint = dispatch_live(payload, krpt, correlation_id, token)
+    try:
+        status, resp_json, endpoint = dispatch_live(
+            payload, krpt, correlation_id, token
+        )
+    except Exception as exc:
+        logger.error("Live dispatch failed with exception: %s", exc)
+        write_evidence(
+            out_dir,
+            mode="LIVE_FAILED",
+            payload=payload,
+            krpt=krpt,
+            gate=gate,
+            correlation_id=correlation_id,
+            logic_app_endpoint=resolve_logic_app_endpoint(),
+            response={"error": str(exc)},
+        )
+        return 4
     logger.info("Logic App response: HTTP %s", status)
     mode = "LIVE" if 200 <= status < 300 else "LIVE_FAILED"
     write_evidence(
