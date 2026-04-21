@@ -74,7 +74,7 @@ public sealed class SarbRtgsClient : ISarbRtgsClient
             uetr = req.Uetr, messageId, state = ApoState.VISIBLE.ToString(), lick
         });
 
-        using var client = _http.CreateClient("sarb");
+        var client = _http.CreateClient("sarb");
         using var httpReq = new HttpRequestMessage(HttpMethod.Post, _endpoint)
         {
             Content = new StringContent(pacs008, Encoding.UTF8, "application/xml")
