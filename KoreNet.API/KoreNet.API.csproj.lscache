@@ -81,6 +81,7 @@ Controllers/
  BankOnboardingAdminController.cs
  BankOnboardingController.cs
  BankOnboardingEnhancedController.cs
+ BankProxyController.cs
  BankRegistrationController.cs
  BankStatementController.cs
  BarclaysBankController.cs
@@ -95,6 +96,7 @@ Controllers/
  BondManagementController.cs
  BondPortalController.cs
  BondsExtendedController.cs
+ BounceBackController.cs
  BunkerVaultController.cs
  CardIssuance/
   CardIssuanceController.cs
@@ -137,6 +139,7 @@ Controllers/
  EmiratesIslamicBankController.cs
  EnterpriseController.cs
  EnterpriseMasterController.cs
+ EntitiesController.cs
  EntityAdminController.cs
  EntityOnboardingController.cs
  EntryToEntryController.cs
@@ -170,6 +173,7 @@ Controllers/
  GlobalLastMileClosingController.cs
  GlobalMeshController.cs
  GlobalPaymentEscrowController.cs
+ GlobalPaymentEscrowOpsController.cs
  GlobalReleaseController.cs
  GlobalRestrictionImportController.cs
  GlobalRestrictionRemovalController.cs
@@ -372,6 +376,7 @@ Controllers/
  TreasuryWebhookController.cs
  TwoPhaseTransactionsController.cs
  UCCController.cs
+ UetrSearchController.cs
  UFGController.cs
  ULLBroadcastController.cs
  ULLComplianceBroadcastController.cs
@@ -501,6 +506,7 @@ Models/
   BankConsent.cs
   OpenBankingPayment.cs
  OpenBankingModels.cs
+ OverdraftActivationModels.cs
  PartnerIntegration/PartnerModels.cs
  ReleaseWorkflowModels.cs
  SettlementCompletionModels.cs
@@ -606,6 +612,7 @@ Services/
   OnboardingTelemetryService.cs
   SecureDocumentUploadService.cs
   UniversalVerificationService.cs
+ BankOverdraftActivationService.cs
  BankStatementPdfService.cs
  BankStatementService.cs
  BarclaysBankService.cs
@@ -719,6 +726,7 @@ Services/
  IAfricanBankApiService.cs
  IAiFraudDetectionService.cs
  IApprovalWorkflowService.cs
+ IBankOverdraftActivationService.cs
  IbanParcelService.cs
  IBeneficiaryLookupService.cs
  IBitcoinValidatorService.cs
@@ -1015,6 +1023,7 @@ Services/
  WorldExpertService.cs
  ZimbabweNostroService.cs
 Tests/
+ BounceBackControllerTests.cs
  KoreIdControllerTests.cs
  KoreNowGlobalPatchIntegrationTest.cs
  OrchestrationIntegrationTests.cs
@@ -1427,6 +1436,7 @@ Utilities/LogSanitizer.cs
  azure.core/1.53.0/lib/net10.0/Azure.Core.dll
  azure.identity/1.21.0/lib/net10.0/Azure.Identity.dll
  azure.messaging.eventgrid/4.25.0/lib/netstandard2.0/Azure.Messaging.EventGrid.dll
+ azure.messaging.eventhubs/5.11.5/lib/netstandard2.0/Azure.Messaging.EventHubs.dll
  azure.messaging.servicebus/7.18.2/lib/netstandard2.0/Azure.Messaging.ServiceBus.dll
  azure.security.keyvault.certificates/4.8.0/lib/net8.0/Azure.Security.KeyVault.Certificates.dll
  azure.security.keyvault.keys/4.8.0/lib/net8.0/Azure.Security.KeyVault.Keys.dll
@@ -1657,6 +1667,7 @@ Utilities/LogSanitizer.cs
  xunit.extensibility.core/2.9.3/lib/netstandard1.1/xunit.core.dll
  xunit.extensibility.execution/2.9.3/lib/netstandard1.1/xunit.execution.dotnet.dll
  yamldotnet/16.3.0/lib/net8.0/YamlDotNet.dll
+ yarp.reverseproxy/2.2.0/lib/net8.0/Yarp.ReverseProxy.dll
 
 [analyzerReferences]
 <DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.6/analyzers/dotnet/cs/
@@ -1705,8 +1716,10 @@ obj/Debug/net10.0/KoreNet.API.GeneratedMSBuildEditorConfig.editorconfig
 [additionalFiles]
 ../
  Common.Fabric/bin/Debug/net10.0/Common.Fabric.xml
+ Fabric.Data/bin/Debug/net10.0/Fabric.Data.xml
  KoreCardGateway.Module/bin/Debug/net10.0/KoreCardGateway.Module.xml
  KoreChain.Validators/bin/Debug/net10.0/KoreChain.Validators.xml
  KoreNet.Common/bin/Debug/net10.0/KoreNet.Common.xml
  KoreSettlement.Module/bin/Debug/net10.0/KoreSettlement.Module.xml
  RailSync.Module/bin/Debug/net10.0/RailSync.Module.xml
+ src/KoreNet.Messaging/bin/Debug/net10.0/KoreNet.Messaging.xml

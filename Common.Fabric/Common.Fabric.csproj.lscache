@@ -66,12 +66,14 @@ ALIE/
   AlieEngineService.cs
   AliePolicyEnforcementService.cs
 Audit/
+ AuditEntry.cs
  AuditTrail.cs
  IAuditTrail.cs
  ITripleAuditService.cs
  TripleAuditService.cs
 Auth/
  JwtAuthenticationExtensions.cs
+ JwtManualValidator.cs
  JwtValidationOptions.cs
 Authorization/Roles.cs
 BalanceSheetIntelligence/
@@ -263,8 +265,13 @@ MarketIntelligence/
  Models/MarketIntelligenceModels.cs
  Services/MarketIntelligenceService.cs
 Messaging/
+ EventHubMirroringMessageBus.cs
+ IKoreEventHubPublisher.cs
  IMessageBus.cs
+ KoreEventHubOptions.cs
+ KoreEventHubPublisher.cs
  MessageBus.cs
+ NoopKoreEventHubPublisher.cs
 Middleware/
  GeofencingMiddleware.cs
  KoreIdCorrelationMiddleware.cs
@@ -387,6 +394,7 @@ Services/
  ClearingResolutionService.cs
  CoherenceActivationService.cs
  ComplianceService.cs
+ ComprehensiveGenesisRerunOrchestrator.cs
  ComprehensiveSettlementOrchestrator.cs
  ComprehensiveTraceGenerationService.cs
  ConfigMapUpdateService.cs
@@ -424,6 +432,7 @@ Services/
  GlobalCreditLineOrchestrator.cs
  GlobalForceReleaseModels.cs
  GlobalForceReleaseService.cs
+ GlobalHydrationOrchestrator.cs
  GlobalKIPResetEscrowOmnifinalOrchestrator.cs
  GlobalLastMileClosingOrchestrator.cs
  GlobalLiquidityPoolOrchestrator.cs
@@ -435,9 +444,11 @@ Services/
  GlobalRestrictionRemovalOrchestrator.cs
  GlobalRestrictionRevocationOrchestrator.cs
  GlobalToggleOrchestrator.cs
+ GlobalTopologyOrchestrator.cs
  GlobalTreasuryOrchestrator.cs
  GlobalUetrOrchestrator.cs
  GlobalUvOrchestrator.cs
+ GlobalVaultOrchestrator.cs
  GodModeAutonomousOrchestrator.cs
  HummingbirdService.cs
  IAIMLIntegrationService.cs
@@ -454,6 +465,7 @@ Services/
  IoTAssetVerificationService.cs
  IPFSIALayerService.cs
  IPolicyEngineService.cs
+ IRailsService.cs
  IReconciliationService.cs
  IReportingService.cs
  Iso20022MessageMapper.cs
@@ -528,6 +540,8 @@ Services/
    TriggerArmerWorker.cs
  PriorityServiceOrchestrator.cs
  ProductionActivationOrchestrator.cs
+ ProductionActivationSystemLauncher.cs
+ ProductionAssessmentEcosystem.cs
  QuantumInfiniteOrchestrator.cs
  QuantumResistantEncryptionService.cs
  QuantumSovereignGlobalKoreNationSystemLauncher.cs
@@ -622,6 +636,7 @@ Services/
  UniversalVariantOrchestrationService.cs
  UniversalVisibilityService.cs
  UtxoAccountReconciliationService.cs
+ UvQuantumTxStoreLickModels.cs
  ValidationPipelineService.cs
  VaultBroadcastService.cs
  WorldExpertOrchestrator.cs
@@ -1010,6 +1025,7 @@ ZkProof/
  azure.core.amqp/1.3.1/lib/netstandard2.0/Azure.Core.Amqp.dll
  azure.core/1.46.2/lib/net8.0/Azure.Core.dll
  azure.identity/1.14.1/lib/net8.0/Azure.Identity.dll
+ azure.messaging.eventhubs/5.11.5/lib/netstandard2.0/Azure.Messaging.EventHubs.dll
  azure.messaging.servicebus/7.18.1/lib/netstandard2.0/Azure.Messaging.ServiceBus.dll
  azure.security.keyvault.keys/4.8.0/lib/net8.0/Azure.Security.KeyVault.Keys.dll
  azure.security.keyvault.secrets/4.8.0/lib/net8.0/Azure.Security.KeyVault.Secrets.dll
@@ -1030,6 +1046,7 @@ ZkProof/
  microsoft.azure.amqp/2.6.7/lib/netstandard2.0/Microsoft.Azure.Amqp.dll
  microsoft.bcl.asyncinterfaces/8.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.entityframeworkcore.abstractions/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll
+ microsoft.entityframeworkcore.relational/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll
  microsoft.entityframeworkcore/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.dll
  microsoft.graph.core/3.2.4/lib/net6.0/Microsoft.Graph.Core.dll
  microsoft.graph/5.78.0/lib/net5.0/Microsoft.Graph.dll
