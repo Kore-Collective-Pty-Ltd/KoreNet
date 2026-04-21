@@ -70,8 +70,10 @@ Program.cs
 Services/
  BankSideGrpcService.cs
  IKorePulseService.cs
+ IKorePulseUetrSearchService.cs
  KoreDoctorDiagnosticService.cs
  KorePulseService.cs
+ KorePulseUetrSearchService.cs
  PulseService.cs
  UniversalOrchestratorService.cs
 
@@ -82,6 +84,7 @@ Services/
  KoreCardGateway.Module/obj/Debug/net10.0/ref/KoreCardGateway.Module.dll
  KoreNet.Common/obj/Debug/net10.0/ref/KoreNet.Common.dll
  RailSync.Module/obj/Debug/net10.0/ref/RailSync.Module.dll
+ src/KoreNet.Messaging/obj/Debug/net10.0/ref/KoreNet.Messaging.dll
 <DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.6/ref/net10.0/
  Microsoft.AspNetCore.Antiforgery.dll
  Microsoft.AspNetCore.Authentication.Abstractions.dll
@@ -396,6 +399,7 @@ Services/
  azure.core/1.46.2/lib/net8.0/Azure.Core.dll
  azure.identity/1.14.1/lib/net8.0/Azure.Identity.dll
  azure.messaging.eventgrid/4.25.0/lib/netstandard2.0/Azure.Messaging.EventGrid.dll
+ azure.messaging.eventhubs/5.11.5/lib/netstandard2.0/Azure.Messaging.EventHubs.dll
  azure.messaging.servicebus/7.18.2/lib/netstandard2.0/Azure.Messaging.ServiceBus.dll
  azure.security.keyvault.keys/4.8.0/lib/net8.0/Azure.Security.KeyVault.Keys.dll
  azure.security.keyvault.secrets/4.8.0/lib/net8.0/Azure.Security.KeyVault.Secrets.dll
@@ -487,7 +491,7 @@ Services/
  serilog.sinks.console/4.1.0/lib/net5.0/Serilog.Sinks.Console.dll
  serilog.sinks.file/5.0.0/lib/net5.0/Serilog.Sinks.File.dll
  serilog/2.12.0/lib/net6.0/Serilog.dll
- stackexchange.redis/2.7.33/lib/net6.0/StackExchange.Redis.dll
+ stackexchange.redis/2.8.16/lib/net6.0/StackExchange.Redis.dll
  std.uritemplate/2.0.1/lib/net5.0/Std.UriTemplate.dll
  stripe.net/45.14.0/lib/net6.0/Stripe.net.dll
  swashbuckle.aspnetcore.swagger/10.1.4/lib/net10.0/Swashbuckle.AspNetCore.Swagger.dll
@@ -542,3 +546,12 @@ Services/
 ../.editorconfig
 <DOTNET>/sdk/10.0.202/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig
 obj/Debug/net10.0/KorePulse.Module.GeneratedMSBuildEditorConfig.editorconfig
+
+[additionalFiles]
+../
+ Common.Fabric/bin/Debug/net10.0/Common.Fabric.xml
+ Fabric.Data/bin/Debug/net10.0/Fabric.Data.xml
+ KoreCardGateway.Module/bin/Debug/net10.0/KoreCardGateway.Module.xml
+ KoreNet.Common/bin/Debug/net10.0/KoreNet.Common.xml
+ RailSync.Module/bin/Debug/net10.0/RailSync.Module.xml
+ src/KoreNet.Messaging/bin/Debug/net10.0/KoreNet.Messaging.xml
