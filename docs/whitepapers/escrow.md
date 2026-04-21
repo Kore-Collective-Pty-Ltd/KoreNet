@@ -273,7 +273,7 @@ The production footprint of Escrow is specified below. This is the operational t
 | Target cluster | AKS cluster `akskoreneet` — escrow namespace |
 | Namespace | escrow-prod |
 | Runtime | .NET 10 + condition engine + Fabric.Data |
-| Container image | kmsacr.azurecr.io/escrow:<sha> |
+| Container image | kmsacr.azurecr.io/escrow:v1.0.0-ga8437843cad2 |
 | Replica topology | 6 arming / 4 condition / 4 release |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 

@@ -1,5 +1,5 @@
 """
-Expand each of the 21 module markdown papers to sovereign-institutional
+Expand each module markdown paper to sovereign-institutional
 depth by stitching together:
 
   - modules.py       (name/tagline/classification/reference/pillars/flow/
@@ -29,18 +29,63 @@ REPO_ROOT = ROOT.parent.parent.parent
 PAPERS_DIR = ROOT.parent
 sys.path.insert(0, str(ROOT))
 
-from modules import MODULES  # noqa: E402
-from content.doctrine import DOCTRINE  # noqa: E402
-from content.architecture import ARCHITECTURE  # noqa: E402
-from content.security import SECURITY  # noqa: E402
-from content.operations import OPERATIONS  # noqa: E402
-from content.interfaces import INTERFACES  # noqa: E402
+from modules import MODULES as _MODULES_BASE  # noqa: E402
+from content.doctrine import DOCTRINE as _DOCTRINE_BASE  # noqa: E402
+from content.architecture import ARCHITECTURE as _ARCH_BASE  # noqa: E402
+from content.security import SECURITY as _SEC_BASE  # noqa: E402
+from content.operations import OPERATIONS as _OPS_BASE  # noqa: E402
+from content.interfaces import INTERFACES as _IFACE_BASE  # noqa: E402
 from content.appendices import (  # noqa: E402
-    ADJACENCY,
-    DEPLOYMENT,
-    RISK_REGISTER,
-    REFERENCES,
+    ADJACENCY as _ADJ_BASE,
+    DEPLOYMENT as _DEP_BASE,
+    RISK_REGISTER as _RR_BASE,
+    REFERENCES as _REF_BASE,
 )
+from content.extras import (  # noqa: E402
+    MODULES_EXTRA,
+    DOCTRINE_EXTRA,
+    ARCHITECTURE_EXTRA,
+    SECURITY_EXTRA,
+    OPERATIONS_EXTRA,
+    INTERFACES_EXTRA,
+    ADJACENCY_EXTRA,
+    DEPLOYMENT_EXTRA,
+    RISK_REGISTER_EXTRA,
+    REFERENCES_EXTRA,
+)
+
+# Merge base pack (existing 26 modules) with Tier-A extras so a single
+# markdown-stitching pipeline serves every whitepaper.
+_EXTRA_DICTS = [
+    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA),
+    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA),
+    ("ARCHITECTURE_EXTRA", _ARCH_BASE, ARCHITECTURE_EXTRA),
+    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA),
+    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA),
+    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA),
+    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA),
+    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA),
+    ("RISK_REGISTER_EXTRA", _RR_BASE, RISK_REGISTER_EXTRA),
+    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA),
+]
+for _name, _base, _extra in _EXTRA_DICTS:
+    _collisions = set(_base) & set(_extra)
+    if _collisions:
+        raise RuntimeError(
+            f"{_name} contains keys that collide with the base dict: "
+            f"{sorted(_collisions)}"
+        )
+
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA}
+DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA}
+ARCHITECTURE = {**_ARCH_BASE, **ARCHITECTURE_EXTRA}
+SECURITY = {**_SEC_BASE, **SECURITY_EXTRA}
+OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA}
+INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA}
+ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA}
+DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA}
+RISK_REGISTER = {**_RR_BASE, **RISK_REGISTER_EXTRA}
+REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA}
 
 
 # ---------------------------------------------------------------------------
