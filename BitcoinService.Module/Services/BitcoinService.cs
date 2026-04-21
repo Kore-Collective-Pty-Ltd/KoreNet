@@ -120,11 +120,7 @@ public class BitcoinService : IBitcoinService
     {
         _logger.LogInformation("PRODUCTION: Generating new {AddressType} address for wallet {WalletId}", addressType, walletId);
 
-        // PRODUCTION: Must use real Bitcoin Core RPC to generate address
-        if (string.IsNullOrEmpty(_bitcoinRpcPassword))
-        {
-            return Guid.NewGuid().ToString();
-        }
+        // PRODUCTION: Must use real Bitcoin Core RPC to generate address (credentials guarded in ctor)
 
         try
         {
