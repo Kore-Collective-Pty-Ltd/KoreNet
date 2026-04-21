@@ -272,17 +272,20 @@ public class KoreGlobalService : IKoreGlobalService
         var syncId = $"SYNC-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
         var targets = request.TargetRegions?.ToList() ?? _regionConfigStore.Keys.ToList();
         var conflictIds = new List<string>();
+        var failedRegionIds = new List<string>();
         foreach (var regionId in targets)
         {
             if (!_regionConfigStore.TryGetValue(regionId, out var rc))
             {
                 conflictIds.Add(AddSyncConflict(syncId, regionId, "region_unknown",
                     $"Sync target region {regionId} is not configured"));
+                failedRegionIds.Add(regionId);
             }
             else if (!rc.IsEnabled)
             {
                 conflictIds.Add(AddSyncConflict(syncId, regionId, "region_disabled",
                     $"Sync target region {regionId} is disabled"));
+                failedRegionIds.Add(regionId);
             }
         }
         _syncStore[syncId] = new SyncStatus(syncId, conflictIds.Count > 0 ? "conflicted" : "in_progress",
@@ -291,7 +294,7 @@ public class KoreGlobalService : IKoreGlobalService
             RaiseAlert("sync_conflict", "warning",
                 $"Sync {syncId} raised {conflictIds.Count} conflict(s)", regionId: null);
         return Task.FromResult(new SyncResult(conflictIds.Count == 0, syncId, targets.Count,
-            conflictIds.ToArray(), conflictIds.Count > 0 ? "region_validation" : null));
+            failedRegionIds.ToArray(), conflictIds.Count > 0 ? "region_validation" : null));
     }
 
     private string AddSyncConflict(string syncId, string regionId, string conflictType, string details)
