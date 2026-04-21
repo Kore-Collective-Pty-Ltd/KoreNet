@@ -70,12 +70,14 @@ Services/
  IKoreTunnelService.cs
  KoreTunnelGrpcService.cs
  KoreTunnelService.cs
+ KoreTunnelUetrSearchService.cs
  PerpetualSettlementService.cs
 
 [metadataReferences]
 ../
  Common.Fabric/obj/Debug/net10.0/ref/Common.Fabric.dll
  KoreNet.Common/obj/Debug/net10.0/ref/KoreNet.Common.dll
+ src/KoreNet.Messaging/obj/Debug/net10.0/ref/KoreNet.Messaging.dll
 <DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.6/ref/net10.0/
  Microsoft.AspNetCore.Antiforgery.dll
  Microsoft.AspNetCore.Authentication.Abstractions.dll
@@ -390,6 +392,7 @@ Services/
  azure.core/1.46.2/lib/net8.0/Azure.Core.dll
  azure.identity/1.14.1/lib/net8.0/Azure.Identity.dll
  azure.messaging.eventgrid/4.25.0/lib/netstandard2.0/Azure.Messaging.EventGrid.dll
+ azure.messaging.eventhubs/5.11.5/lib/netstandard2.0/Azure.Messaging.EventHubs.dll
  azure.messaging.servicebus/7.18.1/lib/netstandard2.0/Azure.Messaging.ServiceBus.dll
  azure.security.keyvault.keys/4.8.0/lib/net8.0/Azure.Security.KeyVault.Keys.dll
  azure.security.keyvault.secrets/4.8.0/lib/net8.0/Azure.Security.KeyVault.Secrets.dll
@@ -421,6 +424,7 @@ Services/
  microsoft.azure.amqp/2.6.7/lib/netstandard2.0/Microsoft.Azure.Amqp.dll
  microsoft.bcl.asyncinterfaces/8.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.entityframeworkcore.abstractions/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll
+ microsoft.entityframeworkcore.relational/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll
  microsoft.entityframeworkcore/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.dll
  microsoft.graph.core/3.2.4/lib/net6.0/Microsoft.Graph.Core.dll
  microsoft.graph/5.78.0/lib/net5.0/Microsoft.Graph.dll
@@ -516,3 +520,4 @@ obj/Debug/net10.0/KoreTunnel.Module.GeneratedMSBuildEditorConfig.editorconfig
 ../
  Common.Fabric/bin/Debug/net10.0/Common.Fabric.xml
  KoreNet.Common/bin/Debug/net10.0/KoreNet.Common.xml
+ src/KoreNet.Messaging/bin/Debug/net10.0/KoreNet.Messaging.xml
