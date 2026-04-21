@@ -73,7 +73,7 @@ GeneralBenjii.Allocation carries the weight of the platform along the following 
 |---|---|
 | Owned surface | Portfolio-Scoped Allocation, Multi-Approver Quorum, LICK-Signed Execution, Deterministic Rebalance, Limit Envelope, Reversal Discipline, Summary Attestation |
 | Primary flow | Create → Approve → Execute → Attest → Summarise |
-| Upstream dependencies (authoritative sources) | GeneralBenjii.CommandCenter, KoreID, KoreVault, ull, LICK |
+| Upstream dependencies (authoritative sources) | GeneralBenjii.CommandCenter, KoreID, KoreVault, ULL, LICK |
 | Downstream consumers (authoritative sinks) | KoreLedger, KoreChain, Sentinel, OmniView, kors, RegulatoryGateway |
 | Regulatory classification | CPMI-IOSCO PFMI Principle 8, FATF R.10 / R.16, Basel III LCR / NSFR |
 
@@ -310,7 +310,7 @@ GeneralBenjii.Allocation holds explicit adjacencies to other Kore Nation modules
 | GeneralBenjii.CommandCenter | QU.E.S.T. command surface |
 | KoreID | Approver + requestor persona identity |
 | KoreVault | Portfolio key custody |
-| ull | Entitlement lens on portfolio reads |
+| ULL | Entitlement lens on portfolio reads |
 | LICK | Envelope sealer |
 
 ### 9.2 Downstream (authoritative sinks)
