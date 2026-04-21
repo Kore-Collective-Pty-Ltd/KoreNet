@@ -102,3 +102,5 @@ public record OwnershipReport(string TokenId, IEnumerable<OwnershipRecord> Owner
 public record OwnershipRecord(string WalletAddress, decimal Amount, decimal PercentageOwnership, DateTime AcquiredAt);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int TotalTokens, int ActiveContracts);
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);

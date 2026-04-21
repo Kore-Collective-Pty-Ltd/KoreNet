@@ -453,7 +453,7 @@
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[10.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Npgsql": "[10.0.0, )",
@@ -475,7 +475,9 @@
       "korenet.common": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )"
+          "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.compliance.sa.core": {
@@ -494,8 +496,8 @@
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Shared": "[10.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
+          "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.*, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
@@ -510,7 +512,7 @@
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[10.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
@@ -556,16 +558,16 @@
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.transactiongate": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.BankingLayers": "[10.7.7, )",
-          "KoreNet.Governance": "[10.7.7, )",
-          "KoreNet.OmegaEngine": "[10.7.7, )",
+          "KoreNet.BankingLayers": "[7.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
+          "KoreNet.OmegaEngine": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "OpenTelemetry.Api": "[1.10.*, )"

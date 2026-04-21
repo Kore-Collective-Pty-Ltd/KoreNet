@@ -7,7 +7,7 @@ namespace KCSA.Module.Services;
     // Version: 7.7.7
     // Features: Cross-module visibility, DLT sync, LICK authentication
 
-    public class KCSAGrpcService : global::KCSAService.KCSAServiceBase
+    public class KCSAGrpcService : global::KCSA.Module.KCSAService.KCSAServiceBase
 {
     private readonly IKCSAService _service;
 
