@@ -142,13 +142,21 @@ public static class NcdIssuanceCardBuilder
 
     private static List<object> BuildActions(NcdIssuanceEvent evt)
     {
+        // Action.Execute (Universal Action Model) is required for the click to
+        // be delivered to the bot as an `adaptiveCard/action` invoke activity.
+        // Action.Submit would arrive as a message activity with the data in
+        // Activity.Value, which the bot's OnInvokeActivityAsync router does not
+        // see. Teams/Outlook/Web clients all support Action.Execute for cards
+        // posted by a bot, and "verb" is the primary routing key the handler
+        // reads from the invoke payload.
         var actions = new List<object>();
         foreach (var team in NcdIssuanceTeams.All)
         {
             actions.Add(new Dictionary<string, object?>
             {
-                ["type"] = "Action.Submit",
+                ["type"] = "Action.Execute",
                 ["title"] = $"Log call with {NcdIssuanceTeams.Label(team)}",
+                ["verb"] = "ncd.logCall",
                 ["data"] = new Dictionary<string, object?>
                 {
                     ["action"] = "ncd.logCall",
