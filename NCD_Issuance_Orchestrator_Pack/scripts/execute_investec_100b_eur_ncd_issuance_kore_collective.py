@@ -58,7 +58,12 @@ Exit codes
     0   Success (dry-run or live dispatch).
     2   GBCC gate closed: ``--live`` requested but flag/token missing.
     3   Local policy validation failed against the NCD Issuance Pack policy.
-    4   Live dispatch attempted and the Logic App returned a non-2xx.
+    4   Live dispatch attempted and the Logic App returned a non-2xx
+        (or the attempt raised a network/runtime error).
+    5   ``--live`` requested with the GBCC gate open but neither
+        ``KORE_LICK_HMAC_KEY`` nor ``LICK_HMAC_SECRET`` is set, so the
+        envelope would be dispatched unsigned. Fails closed before any
+        network call.
 """
 
 from __future__ import annotations
