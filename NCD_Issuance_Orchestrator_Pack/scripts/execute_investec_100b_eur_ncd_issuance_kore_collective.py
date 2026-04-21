@@ -217,6 +217,8 @@ _TENS = [
 
 
 def _int_to_words_under_thousand(n: int) -> str:
+    if not 0 <= n < 1000:
+        raise ValueError(f"_int_to_words_under_thousand expects 0 <= n < 1000, got {n}")
     if n < 20:
         return _UNITS[n]
     if n < 100:
@@ -228,8 +230,13 @@ def _int_to_words_under_thousand(n: int) -> str:
 
 
 def _int_to_words(n: int) -> str:
+    if n < 0:
+        raise ValueError(f"_int_to_words does not support negative amounts: {n}")
     if n == 0:
         return "Zero"
+    # Covers values up to (10^15 - 1); larger amounts fall back to digits.
+    if n >= 1_000_000_000_000_000:
+        return f"{n:,}"
     scales = [
         (1_000_000_000_000, "Trillion"),
         (1_000_000_000, "Billion"),
@@ -410,12 +417,14 @@ def write_evidence(
     correlation_id: str,
     logic_app_endpoint: Optional[str],
     response: Optional[Dict[str, Any]],
+    generated_at: Optional[datetime] = None,
 ) -> Path:
+    stamp = (generated_at or datetime.now(timezone.utc)).isoformat()
     manifest = {
         "recordId": RECORD_ID,
         "mode": mode,
         "correlationId": correlation_id,
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": stamp,
         "gbccGate": {
             "flagEnv": FEATURE_FLAG_ENV,
             "flagSet": gate.flag_set,
@@ -528,6 +537,7 @@ def main(argv: Optional[list] = None) -> int:
             correlation_id=correlation_id,
             logic_app_endpoint=None,
             response={"error": str(exc)},
+            generated_at=now,
         )
         return 3
 
@@ -535,12 +545,6 @@ def main(argv: Optional[list] = None) -> int:
     # argparse's mutually exclusive group already ensures --live and --dry-run
     # cannot both be true, so `args.live` is sufficient.
     requested_live = args.live
-
-    if requested_live and not _resolve_lick_secret():
-        raise RuntimeError(
-            "Live dispatch requires LICK HMAC signing. Set KORE_LICK_HMAC_KEY "
-            "or LICK_HMAC_SECRET before re-running with --live."
-        )
 
     if not requested_live:
         logger.info("DRY-RUN mode. %s", gate.reason)
@@ -554,6 +558,7 @@ def main(argv: Optional[list] = None) -> int:
             correlation_id=correlation_id,
             logic_app_endpoint=resolve_logic_app_endpoint(),
             response=None,
+            generated_at=now,
         )
         logger.info("Evidence written to %s", out_dir)
         return 0
@@ -569,8 +574,32 @@ def main(argv: Optional[list] = None) -> int:
             correlation_id=correlation_id,
             logic_app_endpoint=resolve_logic_app_endpoint(),
             response=None,
+            generated_at=now,
         )
         return 2
+
+    # Defense-in-depth LICK pre-flight: once the GBCC gate is open and we are
+    # about to dispatch live, refuse to send an unsigned envelope. Follow the
+    # same evidence-writing pattern as the other failure paths so the audit
+    # trail records the abort rather than a bare traceback.
+    if not _resolve_lick_secret():
+        reason = (
+            "Live dispatch requires LICK HMAC signing. Set "
+            "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET before re-running with --live."
+        )
+        logger.error(reason)
+        write_evidence(
+            out_dir,
+            mode="LICK_SECRET_MISSING",
+            payload=payload,
+            krpt=krpt,
+            gate=gate,
+            correlation_id=correlation_id,
+            logic_app_endpoint=resolve_logic_app_endpoint(),
+            response={"error": reason},
+            generated_at=now,
+        )
+        return 5
 
     token = os.environ[GBCC_TOKEN_ENV]
     try:
@@ -588,6 +617,7 @@ def main(argv: Optional[list] = None) -> int:
             correlation_id=correlation_id,
             logic_app_endpoint=resolve_logic_app_endpoint(),
             response={"error": str(exc)},
+            generated_at=now,
         )
         return 4
     logger.info("Logic App response: HTTP %s", status)
@@ -601,6 +631,7 @@ def main(argv: Optional[list] = None) -> int:
         correlation_id=correlation_id,
         logic_app_endpoint=endpoint,
         response={"status": status, "body": resp_json},
+        generated_at=now,
     )
     if 200 <= status < 300:
         return 0
