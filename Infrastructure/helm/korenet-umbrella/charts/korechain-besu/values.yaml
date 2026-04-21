@@ -1,0 +1,205 @@
+# KoreChain Besu (EVM execution layer, chainId 7777)
+# Clique PoA, single-signer genesis; more signers can be proposed on-chain post-genesis.
+enabled: true
+
+replicaCount: 1
+
+image:
+  repository: hyperledger/besu
+  tag: "25.5.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  name: korechain-besu
+
+# Chain configuration ------------------------------------------------------------------
+chain:
+  chainId: 7777
+  networkName: korechain
+  # Clique parameters
+  consensus: clique
+  clique:
+    period: 5        # block time seconds
+    epoch: 30000
+  # Hard-fork schedule (all enabled at block 0; Cancun disabled for Besu LTS compat)
+  hardforks:
+    shanghaiTime: 0
+  gasLimit: "0x1C9C380"   # 30,000,000
+  difficulty: "0x1"
+  # REPLACED AT DEPLOY TIME by real_evm_genesis_orchestrator.py after key generation.
+  # extraData encodes: 32 bytes vanity (0x0000...00) + N * 20-byte signer addresses +
+  # 65 bytes of zero proposer signature.
+  # Placeholder here is the all-zero address (genesis orchestrator overrides).
+  signerAddresses: []
+  # Genesis allocations (wei). Populated by orchestrator with real deployer address.
+  alloc: {}
+
+# RPC + P2P ----------------------------------------------------------------------------
+rpc:
+  http:
+    enabled: true
+    port: 8545
+    host: "0.0.0.0"
+    apis: ["ETH", "NET", "WEB3", "CLIQUE", "ADMIN", "TXPOOL", "DEBUG"]
+    corsOrigins: ["*"]
+    maxActiveConnections: 1000
+  ws:
+    enabled: true
+    port: 8546
+    host: "0.0.0.0"
+    apis: ["ETH", "NET", "WEB3", "CLIQUE"]
+  graphql:
+    enabled: false
+    port: 8547
+  metrics:
+    enabled: true
+    port: 9545
+
+p2p:
+  enabled: true
+  port: 30303
+  discovery: true
+  maxPeers: 50
+  hostAllowlist: ["*"]
+  # Boot nodes (enodes). Populate after first signer is up.
+  bootnodes: []
+
+# Key Vault integration (Azure Key Vault CSI driver) ----------------------------------
+keyVault:
+  enabled: true
+  name: koreconfigsa
+  tenantId: ""             # injected at deploy time via --set workloadIdentity.tenantId=
+  clientId: ""             # injected at deploy time via --set workloadIdentity.clientId=
+  secrets:
+    # Clique signer private key (32-byte hex, no 0x prefix)
+    signerKey:
+      keyVaultSecretName: KORECHAIN-SIGNER-KEY
+      mountFile: signer.key
+    # Deployer private key for ecosystem contract deployment (separate from signer)
+    deployerKey:
+      keyVaultSecretName: KORECHAIN-DEPLOYER-KEY
+      mountFile: deployer.key
+    # JWT secret for engine API auth (future-proofing)
+    jwtSecret:
+      keyVaultSecretName: KORECHAIN-JWT-SECRET
+      mountFile: jwt.hex
+
+# Service ------------------------------------------------------------------------------
+service:
+  type: ClusterIP
+  http:
+    port: 8545
+    targetPort: 8545
+  ws:
+    port: 8546
+    targetPort: 8546
+  p2p:
+    port: 30303
+    targetPort: 30303
+  metrics:
+    port: 9545
+    targetPort: 9545
+
+# Ingress ------------------------------------------------------------------------------
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+  hosts:
+    - host: rpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 8545
+    - host: ws.rpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 8546
+  tls:
+    - secretName: wildcardcloudcert
+      hosts:
+        - rpc.korenet.cloud
+        - ws.rpc.korenet.cloud
+
+# Persistence --------------------------------------------------------------------------
+persistence:
+  enabled: true
+  storageClass: "managed-csi-premium"
+  accessMode: ReadWriteOnce
+  size: 1000Gi
+  mountPath: /data
+
+# Resources ----------------------------------------------------------------------------
+resources:
+  requests:
+    cpu: 2
+    memory: 8Gi
+  limits:
+    cpu: 8
+    memory: 16Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Monitoring ---------------------------------------------------------------------------
+serviceMonitor:
+  enabled: true
+  interval: 15s
+  path: /metrics
+  labels:
+    release: prometheus
+
+# Pod security ------------------------------------------------------------------------
+podSecurityContext:
+  fsGroup: 1000
+  runAsUser: 1000
+  runAsGroup: 1000
+  runAsNonRoot: true
+
+securityContext:
+  readOnlyRootFilesystem: false  # Besu writes logs to ./
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+# Extra env -----------------------------------------------------------------------------
+env:
+  - name: BESU_LOGGING
+    value: INFO
+  - name: BLOCKCHAIN_MODE
+    value: PRODUCTION
+  - name: NO_MOCKS
+    value: 'true'
+  - name: NO_STUBS
+    value: 'true'
+  - name: NO_SIMULATION
+    value: 'true'
+  - name: KORECHAIN_NETWORK
+    value: mainnet
+  - name: KORECHAIN_CHAIN_ID
+    value: "7777"
+
+# Startup/liveness/readiness probes ---------------------------------------------------
+probes:
+  readiness:
+    httpGet:
+      path: /liveness
+      port: 8545
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  liveness:
+    httpGet:
+      path: /liveness
+      port: 8545
+    initialDelaySeconds: 60
+    periodSeconds: 30

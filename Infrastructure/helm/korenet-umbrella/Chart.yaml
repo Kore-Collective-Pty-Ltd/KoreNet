@@ -37,6 +37,14 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/korechain-validators
   condition: korechain-validators.enabled
+- name: korechain-besu
+  version: 7.7.7
+  repository: file://./charts/korechain-besu
+  condition: korechain-besu.enabled
+- name: korechain-blockscout
+  version: 7.7.7
+  repository: file://./charts/korechain-blockscout
+  condition: korechain-blockscout.enabled
 - name: korebridge
   version: 7.7.7
   repository: file://./charts/korebridge
