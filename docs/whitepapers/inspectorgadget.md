@@ -74,7 +74,7 @@ InspectorGadget carries the weight of the platform along the following doctrinal
 |---|---|
 | Owned surface | Persona-Bound Authority, OSINT Harvesting, SS7 Exploitation Surface, Cellular Geolocation, Blockchain Tracking, Financial Intelligence, Evidence-Bound Interception |
 | Primary flow | Scope → Harvest → Correlate → Attest → Disclose |
-| Upstream dependencies (authoritative sources) | Sentinel, KoreID, KoreVault, ull, mass, KorePulse |
+| Upstream dependencies (authoritative sources) | Sentinel, KoreID, KoreVault, ULL, mass, KorePulse |
 | Downstream consumers (authoritative sinks) | Sentinel, RegulatoryGateway, visibilityengine, KoreChain, OmniView, kors |
 | Regulatory classification | RICA Chapter 3, POPIA / GDPR Article 6, UN Convention Against Transnational Organised Crime |
 
@@ -308,7 +308,7 @@ InspectorGadget holds explicit adjacencies to other Kore Nation modules. Each ad
 | Sentinel | Incident & sanctions list feed |
 | KoreID | Inspector persona identity |
 | KoreVault | Evidence custody + key material |
-| ull | Entitlement lens for read access |
+| ULL | Entitlement lens for read access |
 | mass | Surveillance analytics feed |
 | KorePulse | Signal-bus intel ticks |
 
