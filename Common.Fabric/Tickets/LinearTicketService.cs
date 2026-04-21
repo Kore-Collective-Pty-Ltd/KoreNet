@@ -49,8 +49,16 @@ public sealed class LinearTicketService : ILinearTicketService
 
     // Hard upper bound on the cross-process lookup cache. Acts as a
     // back-stop against unbounded growth under adversarial / runaway
-    // webhook traffic. 10k entries at ~200B each ≈ 2MB worst case.
+    // webhook traffic. 10k entries at ~240B each ≈ 2.4MB worst case.
     private const int ThreadCacheCapacity = 10_000;
+
+    // Time-to-live for cache entries. Lazily enforced on every read and
+    // on insert when the cap is hit. The realistic working set is ~1
+    // entry per live NCD issuance, so 24h comfortably brackets the
+    // lifetime of any real ticket while preventing a long-running
+    // webhook process from permanently pinning mappings for
+    // resolved-and-archived issues.
+    private static readonly TimeSpan ThreadCacheTtl = TimeSpan.FromHours(24);
 
     private readonly HttpClient _http;
     private readonly ILogger<LinearTicketService> _logger;
@@ -63,8 +71,10 @@ public sealed class LinearTicketService : ILinearTicketService
     // issue a Linear API call on *every* webhook because each transient
     // instance gets its own empty map. The Linear issue description
     // remains the source of truth; this is a latency + rate-limit
-    // optimisation only.
-    private static readonly ConcurrentDictionary<string, TeamsThreadReference> ThreadByIssue = new();
+    // optimisation only. Entries are wrapped in <see cref="CachedTeamsThread"/>
+    // so a <c>DateTimeOffset</c> can be stored alongside the thread
+    // reference for TTL enforcement without a parallel dictionary.
+    private static readonly ConcurrentDictionary<string, CachedTeamsThread> ThreadByIssue = new();
 
     public LinearTicketService(
         HttpClient http,
@@ -203,7 +213,17 @@ public sealed class LinearTicketService : ILinearTicketService
         // round-trip on the first hit per issue id.
         if (ThreadByIssue.TryGetValue(linearIssueId, out var cached))
         {
-            return cached;
+            if (DateTimeOffset.UtcNow - cached.InsertedAt <= ThreadCacheTtl)
+            {
+                return cached.Thread;
+            }
+            // Past TTL. Evict lazily and fall through to the slow path so
+            // the next read either re-confirms from Linear or returns
+            // null. TryRemove-with-kvp is atomic: it only removes if the
+            // stored value still matches `cached`, so a concurrent write
+            // with a fresh InsertedAt is preserved.
+            ThreadByIssue.TryRemove(
+                new KeyValuePair<string, CachedTeamsThread>(linearIssueId, cached));
         }
 
         // Slow path / cross-process path: fetch the issue description from
@@ -302,6 +322,9 @@ public sealed class LinearTicketService : ILinearTicketService
         // plant a fake marker in any of those fields. Stripping
         // unconditionally — even when thread is null — ensures an injected
         // marker can never survive into the Linear issue description.
+        // In particular, if the description consists *only* of an injected
+        // marker, `cleaned` will be empty and we must return that empty
+        // string (not the original) so the attacker's marker is gone.
         var cleaned = ThreadBlockRegex.Replace(description ?? string.Empty, string.Empty)
             .TrimEnd();
 
@@ -310,7 +333,7 @@ public sealed class LinearTicketService : ILinearTicketService
             || string.IsNullOrWhiteSpace(thread.ChannelId)
             || string.IsNullOrWhiteSpace(thread.RootMessageId))
         {
-            return cleaned.Length == 0 ? (description ?? string.Empty) : cleaned;
+            return cleaned;
         }
 
         // HTML comments survive Linear's markdown renderer and are
@@ -352,21 +375,63 @@ public sealed class LinearTicketService : ILinearTicketService
 
     private static void CacheThread(string issueId, TeamsThreadReference thread)
     {
-        // Cheap bound: if the cache is already at capacity, only allow
-        // updates for keys that already exist — don't grow the map
-        // further. TryAdd is atomic w.r.t. the key check, avoiding the
-        // TOCTOU race that Count + ContainsKey + indexer would have.
+        // Cheap bound: if the cache is already at capacity, first sweep
+        // entries past their TTL to free room. If we're still at capacity
+        // after the sweep, only allow updates for keys that already
+        // exist — don't grow the map further. The Count check is a soft
+        // guard (concurrent writers can briefly exceed it by the number
+        // of active threads); correctness does not depend on it being
+        // tight because ConcurrentDictionary handles the actual writes
+        // atomically. The TTL sweep, not the soft cap, is what keeps
+        // long-running processes from accumulating resolved-issue
+        // mappings indefinitely.
+        var entry = new CachedTeamsThread(thread, DateTimeOffset.UtcNow);
         if (ThreadByIssue.Count >= ThreadCacheCapacity)
         {
-            // Only update if the key is already present (no growth).
-            if (ThreadByIssue.ContainsKey(issueId))
+            SweepExpired();
+            if (ThreadByIssue.Count >= ThreadCacheCapacity)
             {
-                ThreadByIssue[issueId] = thread;
+                // Over capacity even after sweep: refuse new inserts but
+                // still refresh existing keys so that a hot issue id
+                // doesn't get starved on a second webhook.
+                if (ThreadByIssue.ContainsKey(issueId))
+                {
+                    ThreadByIssue[issueId] = entry;
+                }
+                return;
             }
-            return;
         }
-        ThreadByIssue[issueId] = thread;
+        ThreadByIssue[issueId] = entry;
     }
+
+    private static void SweepExpired()
+    {
+        var cutoff = DateTimeOffset.UtcNow - ThreadCacheTtl;
+        foreach (var kvp in ThreadByIssue)
+        {
+            if (kvp.Value.InsertedAt < cutoff)
+            {
+                // Atomic remove-if-unchanged: a concurrent write with a
+                // fresh InsertedAt is preserved because TryRemove(KeyValuePair)
+                // only removes when the stored value still equals `kvp.Value`.
+                ThreadByIssue.TryRemove(kvp);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Test-only hook: reset the process-wide thread cache between runs.
+    /// Not part of the public contract; exposed internally so test
+    /// fixtures can isolate assertions that touch
+    /// <see cref="CreateNcdIssuanceTicketAsync"/> or
+    /// <see cref="GetTeamsThreadForIssueAsync"/> without cross-test
+    /// bleed from the static dictionary.
+    /// </summary>
+    internal static void ClearThreadCacheForTests() => ThreadByIssue.Clear();
+
+    private readonly record struct CachedTeamsThread(
+        TeamsThreadReference Thread,
+        DateTimeOffset InsertedAt);
 
     private sealed record LinearGraphQlResponse(
         [property: JsonPropertyName("data")] LinearGraphQlData? Data,
