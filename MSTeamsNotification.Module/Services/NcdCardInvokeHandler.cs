@@ -2,6 +2,7 @@ using Common.Fabric.Tickets;
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
 using Microsoft.Bot.Schema.Teams;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
 
@@ -23,14 +24,19 @@ public sealed class NcdCardInvokeHandler
     public const string ActionKind = "ncd.logCall";
 
     private readonly ILogger<NcdCardInvokeHandler> _logger;
-    private readonly ILinearTicketService? _linearTicketService;
+    // Scope factory, not a direct ILinearTicketService reference, so we
+    // don't capture a transient (HttpClient-backed) service inside this
+    // singleton. Each TryHandleAsync call opens its own scope, resolves a
+    // fresh ticket service, and disposes it — keeping HttpMessageHandler
+    // rotation via IHttpClientFactory intact.
+    private readonly IServiceScopeFactory _scopeFactory;
 
     public NcdCardInvokeHandler(
         ILogger<NcdCardInvokeHandler> logger,
-        ILinearTicketService? linearTicketService = null)
+        IServiceScopeFactory scopeFactory)
     {
         _logger = logger;
-        _linearTicketService = linearTicketService;
+        _scopeFactory = scopeFactory;
     }
 
     /// <summary>
@@ -75,7 +81,11 @@ public sealed class NcdCardInvokeHandler
         var evidencePath = data["evidencePath"]?.ToString() ?? string.Empty;
         var teamLabel = NcdIssuanceTeams.Label(team);
 
-        if (_linearTicketService is null)
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        var linearTicketService = scope.ServiceProvider
+            .GetService<ILinearTicketService>();
+
+        if (linearTicketService is null)
         {
             _logger.LogWarning(
                 "ncd.logCall received for {Team} but ILinearTicketService is not registered",
@@ -101,7 +111,7 @@ public sealed class NcdCardInvokeHandler
             TeamsThread: thread,
             Labels: null);
 
-        var outcome = await _linearTicketService
+        var outcome = await linearTicketService
             .CreateNcdIssuanceTicketAsync(request, cancellationToken)
             .ConfigureAwait(false);
 
