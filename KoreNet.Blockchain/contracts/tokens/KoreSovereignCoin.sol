@@ -105,6 +105,7 @@ contract KoreSovereignCoin is ERC20, ERC20Burnable, ERC20Permit, Pausable, Acces
     function burnToReserve(bytes32 reserveId, uint256 amount) external {
         Reserve storage r = reserves[reserveId];
         if (r.reserveId == bytes32(0)) revert UnknownReserve(reserveId);
+        require(r.burned + amount <= r.issued, "KSOV: burn>issued");
         r.burned += amount;
         _burn(msg.sender, amount);
         emit SovereignBurned(reserveId, msg.sender, amount);
