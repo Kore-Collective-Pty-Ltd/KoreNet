@@ -25,6 +25,8 @@ app.UseRouting();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
 app.MapHealthChecks("/ready");
 app.MapGet("/", () => Results.Redirect("/swagger"));
 
