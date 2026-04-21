@@ -111,7 +111,15 @@ public sealed class LinearTicketService : ILinearTicketService
                 variables = new { input },
             }),
         };
-        httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        // Linear personal API keys (prefix "lin_api_") must be sent as the raw
+        // Authorization header value with no scheme. Using the "Bearer" scheme
+        // causes Linear to explicitly reject the request with:
+        //   "It looks like you're trying to use an API key as a Bearer token.
+        //    Remove the Bearer prefix from the Authorization header."
+        // TryAddWithoutValidation bypasses .NET's auth-header parser, which
+        // would otherwise treat the underscore-bearing token as an invalid
+        // auth scheme when assigned via Headers.Authorization.
+        httpRequest.Headers.TryAddWithoutValidation("Authorization", apiKey);
 
         try
         {

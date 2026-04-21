@@ -270,7 +270,7 @@ The production footprint of Hummingbird is specified below. This is the operatio
 | Target cluster | AKS cluster `akskoreneet` — hummingbird namespace + GPU pool |
 | Namespace | hummingbird-prod |
 | Runtime | Python 3.12 + ONNX runtime GPU + .NET 10 adapter |
-| Container image | kmsacr.azurecr.io/hummingbird:<sha> |
+| Container image | kmsacr.azurecr.io/hummingbird:v1.0.0-g3790d613ff80 |
 | Replica topology | 8 scorers + 2 retrain pipelines + 1 drift detector |
 | Resource footprint (per replica) | 4 vCPU / 16Gi + 1 GPU per scorer; 8 vCPU / 32Gi retrain |
 
