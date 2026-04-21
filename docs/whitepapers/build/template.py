@@ -92,7 +92,7 @@ def strip_abstract(text: str) -> str:
 CSS = r"""
 @page { size: A4; }
 @page cover { size: A4; margin: 0; }
-@page content { size: A4; margin: 24mm 18mm 22mm 18mm; }
+@page content { size: A4; margin: 32mm 18mm 26mm 18mm; }
 
 :root {
   --navy-deep:#061633;
