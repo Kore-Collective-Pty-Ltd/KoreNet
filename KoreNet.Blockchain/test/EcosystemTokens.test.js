@@ -67,6 +67,34 @@ describe("Ecosystem Tokens — AFRI / FUX / HELP / KoreCoin / KoreSilver / KoreS
       await expect(afri.connect(alice).transfer(bob.address, 1))
         .to.be.revertedWithCustomError(afri, "Blacklisted");
     });
+
+    it("vote() uses staked balance AT PROPOSAL SNAPSHOT, not current", async () => {
+      // Regression test for Devin Review finding: prior implementation read
+      // totalStaked(voter) at vote-time, enabling stake-after-snapshot attacks.
+      await afri.transfer(alice.address, ethers.parseEther("200000"));
+      await afri.transfer(bob.address,   ethers.parseEther("200000"));
+      await afri.connect(bob).delegate(bob.address); // give bob voting weight
+
+      // Alice proposes (threshold check passes on held balance)
+      await afri.connect(alice).createProposal("p-snapshot");
+
+      // AFTER snapshot: bob stakes a large amount to try to inflate weight
+      await afri.connect(bob).stake(ethers.parseEther("100000"), 30);
+
+      // Advance one second so totalStakedAt can be queried (snapshot is at t-1)
+      await ethers.provider.send("evm_increaseTime", [2]);
+      await ethers.provider.send("evm_mine", []);
+
+      // Bob's vote weight must NOT count the post-snapshot stake.
+      // With only his delegated balance at snapshot (~100k remaining after stake),
+      // the weight is his pre-stake held balance delegated to himself.
+      await afri.connect(bob).vote(0, true);
+      const p = await afri.getProposal(0);
+      // At snapshot, bob held 200k and had NOT staked yet, so
+      //   weight = getPastVotes(snapshot) + totalStakedAt(snapshot) = 200k + 0 = 200k.
+      // Buggy (current-staked) path would have given 200k + 100k = 300k.
+      expect(p.forVotes).to.equal(ethers.parseEther("200000"));
+    });
   });
 
   // --------------------------------------------------------------- FUX
@@ -179,6 +207,28 @@ describe("Ecosystem Tokens — AFRI / FUX / HELP / KoreCoin / KoreSilver / KoreS
       await c.mintFromReserve(rid, alice.address, ethers.parseEther("600"));
       await expect(c.mintFromReserve(rid, alice.address, ethers.parseEther("500")))
         .to.be.revertedWithCustomError(c, "ReserveCapBreached");
+    });
+
+    it("does not expose ERC20Burnable.burn() — every burn must go through burnToReserve", async () => {
+      // Regression test for Devin Review finding: inheriting ERC20Burnable
+      // allowed any holder to burn tokens outside burnToReserve and desynced
+      // the per-reserve `burned` counter.
+      const F = await ethers.getContractFactory("KoreSovereignCoin");
+      const c = await F.deploy(admin.address);
+      await c.waitForDeployment();
+      const rid = ethers.keccak256(ethers.toUtf8Bytes("ZAR-SARB"));
+      await c.registerReserve(rid, "ZAR SARB", ethers.parseEther("1000"));
+      await c.mintFromReserve(rid, alice.address, ethers.parseEther("100"));
+
+      // ERC20Burnable public functions must NOT exist on the ABI.
+      expect(c.interface.fragments.some(f => f.type === "function" && f.name === "burn")).to.equal(false);
+      expect(c.interface.fragments.some(f => f.type === "function" && f.name === "burnFrom")).to.equal(false);
+
+      // burnToReserve is the only authorized burn path and updates the reserve counter.
+      await c.connect(alice).burnToReserve(rid, ethers.parseEther("40"));
+      const r = await c.reserves(rid);
+      expect(r.issued).to.equal(ethers.parseEther("100"));
+      expect(r.burned).to.equal(ethers.parseEther("40"));
     });
   });
 });
