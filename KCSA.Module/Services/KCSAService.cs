@@ -48,6 +48,34 @@ public class KCSAService : IKCSAService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
     }
+
+    public Task<SovereignAuthorization> AuthorizeSovereignActionAsync(SovereignActionRequest request) => throw new NotImplementedException();
+    public Task<SovereignStatus> GetSovereignStatusAsync(string entityId) => throw new NotImplementedException();
+    public Task<IEnumerable<SovereignEntity>> ListSovereignEntitiesAsync(SovereignQueryRequest query) => throw new NotImplementedException();
+    public Task<AuthorityResult> RegisterAuthorityAsync(RegisterAuthorityRequest request) => throw new NotImplementedException();
+    public Task<AuthorityInfo> GetAuthorityAsync(string authorityId) => throw new NotImplementedException();
+    public Task<bool> UpdateAuthorityAsync(string authorityId, AuthorityUpdate update) => throw new NotImplementedException();
+    public Task<bool> RevokeAuthorityAsync(string authorityId, string reason) => throw new NotImplementedException();
+    public Task<IEnumerable<AuthorityInfo>> ListAuthoritiesAsync(string? jurisdiction = null) => throw new NotImplementedException();
+    public Task<SignatureResult> CreateSovereignSignatureAsync(SignatureRequest request) => throw new NotImplementedException();
+    public Task<VerificationResult> VerifySovereignSignatureAsync(string signatureId) => throw new NotImplementedException();
+    public Task<IEnumerable<SignatureInfo>> GetSignaturesForDocumentAsync(string documentId) => throw new NotImplementedException();
+    public Task<MultiSigResult> CreateMultiSignatureAsync(MultiSigRequest request) => throw new NotImplementedException();
+    public Task<ComplianceResult> CheckComplianceAsync(ComplianceCheckRequest request) => throw new NotImplementedException();
+    public Task<GovernanceDecision> SubmitGovernanceProposalAsync(GovernanceProposal proposal) => throw new NotImplementedException();
+    public Task<GovernanceDecision> GetGovernanceDecisionAsync(string proposalId) => throw new NotImplementedException();
+    public Task<IEnumerable<GovernanceProposal>> ListActiveProposalsAsync() => throw new NotImplementedException();
+    public Task<VoteResult> CastVoteAsync(string proposalId, VoteRequest request) => throw new NotImplementedException();
+    public Task<JurisdictionResult> RegisterJurisdictionAsync(JurisdictionRequest request) => throw new NotImplementedException();
+    public Task<JurisdictionInfo> GetJurisdictionAsync(string jurisdictionId) => throw new NotImplementedException();
+    public Task<IEnumerable<JurisdictionInfo>> ListJurisdictionsAsync() => throw new NotImplementedException();
+    public Task<bool> UpdateJurisdictionRulesAsync(string jurisdictionId, JurisdictionRules rules) => throw new NotImplementedException();
+    public Task<TreatyResult> CreateTreatyAsync(TreatyRequest request) => throw new NotImplementedException();
+    public Task<TreatyInfo> GetTreatyAsync(string treatyId) => throw new NotImplementedException();
+    public Task<bool> SignTreatyAsync(string treatyId, string authorityId, string signature) => throw new NotImplementedException();
+    public Task<IEnumerable<TreatyInfo>> ListTreatiesAsync(string? partyId = null) => throw new NotImplementedException();
+    public Task<AuditTrail> GetAuditTrailAsync(string entityId, DateTime? from = null, DateTime? to = null) => throw new NotImplementedException();
+    public Task<SovereignReport> GenerateReportAsync(ReportRequest request) => throw new NotImplementedException();
 }

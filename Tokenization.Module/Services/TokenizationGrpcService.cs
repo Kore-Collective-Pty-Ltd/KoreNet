@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace Tokenization.Module.Services;
 
-public class TokenizationGrpcService : TokenizationService.TokenizationServiceBase
+public class TokenizationGrpcService : global::Tokenization.Module.TokenizationService.TokenizationServiceBase
 {
     private readonly ITokenizationService _service;
 
