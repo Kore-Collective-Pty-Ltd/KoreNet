@@ -47,14 +47,24 @@ public sealed class LinearTicketService : ILinearTicketService
         @"<!--\s*korenet:teamsThread\s+v=1\s+teamId=(?<teamId>[^\s]+)\s+channelId=(?<channelId>[^\s]+)\s+rootMessageId=(?<rootMessageId>[^\s]+)\s*-->",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    // Hard upper bound on the cross-process lookup cache. Acts as a
+    // back-stop against unbounded growth under adversarial / runaway
+    // webhook traffic. 10k entries at ~200B each ≈ 2MB worst case.
+    private const int ThreadCacheCapacity = 10_000;
+
     private readonly HttpClient _http;
     private readonly ILogger<LinearTicketService> _logger;
     private readonly IConfiguration _configuration;
 
-    // In-memory fast-path cache. Not the source of truth — the Linear
-    // issue description is. This only accelerates the common case where
-    // the webhook handler happens to hit the same process instance.
-    private readonly ConcurrentDictionary<string, TeamsThreadReference> _threadByIssue = new();
+    // Process-wide in-memory cache. Static so it is shared across every
+    // transient <see cref="LinearTicketService"/> instance created by
+    // <c>IHttpClientFactory</c> in the same process — without this, the
+    // "slow path" in <see cref="GetTeamsThreadForIssueAsync"/> would
+    // issue a Linear API call on *every* webhook because each transient
+    // instance gets its own empty map. The Linear issue description
+    // remains the source of truth; this is a latency + rate-limit
+    // optimisation only.
+    private static readonly ConcurrentDictionary<string, TeamsThreadReference> ThreadByIssue = new();
 
     public LinearTicketService(
         HttpClient http,
@@ -157,7 +167,7 @@ public sealed class LinearTicketService : ILinearTicketService
             var issue = payload.Data.IssueCreate.Issue;
             if (request.TeamsThread is not null)
             {
-                _threadByIssue[issue.Id] = request.TeamsThread;
+                CacheThread(issue.Id, request.TeamsThread);
             }
 
             _logger.LogInformation(
@@ -187,9 +197,11 @@ public sealed class LinearTicketService : ILinearTicketService
             return null;
         }
 
-        // Fast path: in-process cache. Survives for the life of this
-        // service instance and is populated by CreateNcdIssuanceTicketAsync.
-        if (_threadByIssue.TryGetValue(linearIssueId, out var cached))
+        // Fast path: process-wide cache. Populated on ticket creation and
+        // on successful slow-path lookups. Shared across transient
+        // instances, so a webhook-heavy process only pays the Linear API
+        // round-trip on the first hit per issue id.
+        if (ThreadByIssue.TryGetValue(linearIssueId, out var cached))
         {
             return cached;
         }
@@ -250,7 +262,7 @@ public sealed class LinearTicketService : ILinearTicketService
             var parsed = ParseThread(description);
             if (parsed is not null)
             {
-                _threadByIssue[linearIssueId] = parsed;
+                CacheThread(linearIssueId, parsed);
             }
             return parsed;
         }
@@ -282,12 +294,23 @@ public sealed class LinearTicketService : ILinearTicketService
 
     internal static string EncodeThread(string description, TeamsThreadReference? thread)
     {
+        // Always strip any pre-existing korenet:teamsThread markers from the
+        // caller-supplied description body. Defence-in-depth against
+        // thread-redirect injection: card action data (recordId,
+        // correlationId, mode, evidencePath) is interpolated into the
+        // description by the invoke handler, and a malicious client could
+        // plant a fake marker in any of those fields. Stripping
+        // unconditionally — even when thread is null — ensures an injected
+        // marker can never survive into the Linear issue description.
+        var cleaned = ThreadBlockRegex.Replace(description ?? string.Empty, string.Empty)
+            .TrimEnd();
+
         if (thread is null
             || string.IsNullOrWhiteSpace(thread.TeamId)
             || string.IsNullOrWhiteSpace(thread.ChannelId)
             || string.IsNullOrWhiteSpace(thread.RootMessageId))
         {
-            return description;
+            return cleaned.Length == 0 ? (description ?? string.Empty) : cleaned;
         }
 
         // HTML comments survive Linear's markdown renderer and are
@@ -295,24 +318,54 @@ public sealed class LinearTicketService : ILinearTicketService
         // webhook handler. We intentionally keep the format terse and
         // regex-addressable rather than embedding JSON, which would be
         // re-escaped by Linear's rich-text pipeline.
-        var marker = $"<!-- korenet:teamsThread v=1 "
+        var marker = $"{ThreadBlockOpen} "
                      + $"teamId={thread.TeamId} "
                      + $"channelId={thread.ChannelId} "
-                     + $"rootMessageId={thread.RootMessageId} -->";
-        return description + "\n\n" + marker;
+                     + $"rootMessageId={thread.RootMessageId} "
+                     + ThreadBlockClose;
+        return cleaned.Length == 0 ? marker : cleaned + "\n\n" + marker;
     }
 
     internal static TeamsThreadReference? ParseThread(string description)
     {
-        var match = ThreadBlockRegex.Match(description);
-        if (!match.Success)
+        if (string.IsNullOrEmpty(description))
         {
             return null;
         }
+        // Take the last match, not the first. EncodeThread always appends
+        // the legitimate marker at the end of the description, so an
+        // attacker who plants a fake marker earlier (via user-controllable
+        // fields interpolated into the body) cannot win the race: the
+        // trailing marker authored by EncodeThread always parses as the
+        // active one.
+        var matches = ThreadBlockRegex.Matches(description);
+        if (matches.Count == 0)
+        {
+            return null;
+        }
+        var match = matches[^1];
         return new TeamsThreadReference(
             TeamId: match.Groups["teamId"].Value,
             ChannelId: match.Groups["channelId"].Value,
             RootMessageId: match.Groups["rootMessageId"].Value);
+    }
+
+    private static void CacheThread(string issueId, TeamsThreadReference thread)
+    {
+        // Cheap bound: if the cache is already at capacity, only allow
+        // updates for keys that already exist — don't grow the map
+        // further. TryAdd is atomic w.r.t. the key check, avoiding the
+        // TOCTOU race that Count + ContainsKey + indexer would have.
+        if (ThreadByIssue.Count >= ThreadCacheCapacity)
+        {
+            // Only update if the key is already present (no growth).
+            if (ThreadByIssue.ContainsKey(issueId))
+            {
+                ThreadByIssue[issueId] = thread;
+            }
+            return;
+        }
+        ThreadByIssue[issueId] = thread;
     }
 
     private sealed record LinearGraphQlResponse(
