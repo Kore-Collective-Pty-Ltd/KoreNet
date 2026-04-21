@@ -65,42 +65,82 @@ from content.extras_b3 import (  # noqa: E402
     RISK_REGISTER_B3,
     REFERENCES_B3,
 )
+from content.extras_w10 import (  # noqa: E402
+    MODULES_W10,
+    DOCTRINE_W10,
+    ARCHITECTURE_W10,
+    SECURITY_W10,
+    OPERATIONS_W10,
+    INTERFACES_W10,
+    ADJACENCY_W10,
+    DEPLOYMENT_W10,
+    RISK_REGISTER_W10,
+    REFERENCES_W10,
+)
 
 # Merge base pack (existing 26 modules) with Tier-A extras (batches 1+2)
-# and batch 3 so a single markdown-stitching pipeline serves every
-# whitepaper.
+# batch 3 and parallel-10 worker W10 so a single markdown-stitching
+# pipeline serves every whitepaper.
 _EXTRA_DICTS = [
-    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA, MODULES_B3),
-    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA, DOCTRINE_B3),
-    ("ARCHITECTURE_EXTRA", _ARCH_BASE, ARCHITECTURE_EXTRA, ARCHITECTURE_B3),
-    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA, SECURITY_B3),
-    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA, OPERATIONS_B3),
-    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA, INTERFACES_B3),
-    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA, ADJACENCY_B3),
-    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA, DEPLOYMENT_B3),
-    ("RISK_REGISTER_EXTRA", _RR_BASE, RISK_REGISTER_EXTRA, RISK_REGISTER_B3),
-    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA, REFERENCES_B3),
+    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA, MODULES_B3, MODULES_W10),
+    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA, DOCTRINE_B3, DOCTRINE_W10),
+    (
+        "ARCHITECTURE_EXTRA",
+        _ARCH_BASE,
+        ARCHITECTURE_EXTRA,
+        ARCHITECTURE_B3,
+        ARCHITECTURE_W10,
+    ),
+    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA, SECURITY_B3, SECURITY_W10),
+    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA, OPERATIONS_B3, OPERATIONS_W10),
+    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA, INTERFACES_B3, INTERFACES_W10),
+    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA, ADJACENCY_B3, ADJACENCY_W10),
+    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA, DEPLOYMENT_B3, DEPLOYMENT_W10),
+    (
+        "RISK_REGISTER_EXTRA",
+        _RR_BASE,
+        RISK_REGISTER_EXTRA,
+        RISK_REGISTER_B3,
+        RISK_REGISTER_W10,
+    ),
+    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA, REFERENCES_B3, REFERENCES_W10),
 ]
-for _name, _base, _extra, _b3 in _EXTRA_DICTS:
-    _collisions = (
-        (set(_base) & set(_extra)) | (set(_base) & set(_b3)) | (set(_extra) & set(_b3))
-    )
+for _name, _base, _extra, _b3, _w10 in _EXTRA_DICTS:
+    _pairs = {
+        "base/extra": set(_base) & set(_extra),
+        "base/b3": set(_base) & set(_b3),
+        "base/w10": set(_base) & set(_w10),
+        "extra/b3": set(_extra) & set(_b3),
+        "extra/w10": set(_extra) & set(_w10),
+        "b3/w10": set(_b3) & set(_w10),
+    }
+    _collisions = {k: sorted(v) for k, v in _pairs.items() if v}
     if _collisions:
         raise RuntimeError(
-            f"{_name} contains keys that collide across base / extra / b3: "
-            f"{sorted(_collisions)}"
+            f"{_name} contains keys that collide across base / extra / b3 / w10: "
+            f"{_collisions}"
         )
 
-MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3}
-DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA, **DOCTRINE_B3}
-ARCHITECTURE = {**_ARCH_BASE, **ARCHITECTURE_EXTRA, **ARCHITECTURE_B3}
-SECURITY = {**_SEC_BASE, **SECURITY_EXTRA, **SECURITY_B3}
-OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA, **OPERATIONS_B3}
-INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA, **INTERFACES_B3}
-ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA, **ADJACENCY_B3}
-DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA, **DEPLOYMENT_B3}
-RISK_REGISTER = {**_RR_BASE, **RISK_REGISTER_EXTRA, **RISK_REGISTER_B3}
-REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA, **REFERENCES_B3}
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3, **MODULES_W10}
+DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA, **DOCTRINE_B3, **DOCTRINE_W10}
+ARCHITECTURE = {
+    **_ARCH_BASE,
+    **ARCHITECTURE_EXTRA,
+    **ARCHITECTURE_B3,
+    **ARCHITECTURE_W10,
+}
+SECURITY = {**_SEC_BASE, **SECURITY_EXTRA, **SECURITY_B3, **SECURITY_W10}
+OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA, **OPERATIONS_B3, **OPERATIONS_W10}
+INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA, **INTERFACES_B3, **INTERFACES_W10}
+ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA, **ADJACENCY_B3, **ADJACENCY_W10}
+DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA, **DEPLOYMENT_B3, **DEPLOYMENT_W10}
+RISK_REGISTER = {
+    **_RR_BASE,
+    **RISK_REGISTER_EXTRA,
+    **RISK_REGISTER_B3,
+    **RISK_REGISTER_W10,
+}
+REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA, **REFERENCES_B3, **REFERENCES_W10}
 
 
 # ---------------------------------------------------------------------------
