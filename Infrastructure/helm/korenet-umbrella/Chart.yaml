@@ -1421,3 +1421,19 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/sentinel-sa
   condition: sentinel-sa.enabled
+- name: satellitemesh
+  version: 7.7.7
+  repository: file://./charts/satellitemesh
+  condition: satellitemesh.enabled
+- name: koretradex
+  version: 7.7.7
+  repository: file://./charts/koretradex
+  condition: koretradex.enabled
+- name: korenext
+  version: 7.7.7
+  repository: file://./charts/korenext
+  condition: korenext.enabled
+- name: kesf
+  version: 7.7.7
+  repository: file://./charts/kesf
+  condition: kesf.enabled
