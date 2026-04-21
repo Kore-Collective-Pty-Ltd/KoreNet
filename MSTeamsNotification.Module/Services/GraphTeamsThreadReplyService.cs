@@ -46,13 +46,14 @@ public sealed class GraphTeamsThreadReplyService : ITeamsThreadReplyService
     // cached token is within a minute of expiry. Holding a single
     // credential across calls means subsequent PostReplyAsync invocations
     // reuse the same cache instead of forcing a fresh token request every
-    // time. `_credentialTenant/ClientId` track which tuple the cached
-    // credential was built for so a config change mid-flight still
-    // refreshes it.
+    // time. `_cachedTenantId/ClientId/SecretHash` track which tuple the
+    // cached credential was built for so a config change (including secret
+    // rotation) mid-flight still refreshes it.
     private readonly object _credentialLock = new();
     private ClientSecretCredential? _cachedCredential;
     private string? _cachedTenantId;
     private string? _cachedClientId;
+    private int _cachedSecretHash;
 
     public GraphTeamsThreadReplyService(
         HttpClient http,
@@ -167,11 +168,13 @@ public sealed class GraphTeamsThreadReplyService : ITeamsThreadReplyService
     private ClientSecretCredential GetOrCreateCredential(
         string tenantId, string clientId, string clientSecret)
     {
+        var secretHash = clientSecret.GetHashCode(StringComparison.Ordinal);
         lock (_credentialLock)
         {
             if (_cachedCredential is not null
                 && string.Equals(_cachedTenantId, tenantId, StringComparison.Ordinal)
-                && string.Equals(_cachedClientId, clientId, StringComparison.Ordinal))
+                && string.Equals(_cachedClientId, clientId, StringComparison.Ordinal)
+                && _cachedSecretHash == secretHash)
             {
                 return _cachedCredential;
             }
@@ -179,6 +182,7 @@ public sealed class GraphTeamsThreadReplyService : ITeamsThreadReplyService
             _cachedCredential = new ClientSecretCredential(tenantId, clientId, clientSecret);
             _cachedTenantId = tenantId;
             _cachedClientId = clientId;
+            _cachedSecretHash = secretHash;
             return _cachedCredential;
         }
     }
