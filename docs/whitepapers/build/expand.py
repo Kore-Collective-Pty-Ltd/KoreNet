@@ -1,5 +1,5 @@
 """
-Expand each of the 21 module markdown papers to sovereign-institutional
+Expand each module markdown paper to sovereign-institutional
 depth by stitching together:
 
   - modules.py       (name/tagline/classification/reference/pillars/flow/
@@ -56,6 +56,26 @@ from content.extras import (  # noqa: E402
 
 # Merge base pack (existing 26 modules) with Tier-A extras so a single
 # markdown-stitching pipeline serves every whitepaper.
+_EXTRA_DICTS = [
+    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA),
+    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA),
+    ("ARCHITECTURE_EXTRA", _ARCH_BASE, ARCHITECTURE_EXTRA),
+    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA),
+    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA),
+    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA),
+    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA),
+    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA),
+    ("RISK_REGISTER_EXTRA", _RR_BASE, RISK_REGISTER_EXTRA),
+    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA),
+]
+for _name, _base, _extra in _EXTRA_DICTS:
+    _collisions = set(_base) & set(_extra)
+    if _collisions:
+        raise RuntimeError(
+            f"{_name} contains keys that collide with the base dict: "
+            f"{sorted(_collisions)}"
+        )
+
 MODULES = {**_MODULES_BASE, **MODULES_EXTRA}
 DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA}
 ARCHITECTURE = {**_ARCH_BASE, **ARCHITECTURE_EXTRA}
