@@ -60,7 +60,7 @@ contract AFRIToken is
     struct Proposal {
         string   description;
         address  proposer;
-        uint256  snapshotBlock;
+        uint256  snapshotTimepoint; // timestamp used for getPastVotes (clock=timestamp)
         uint256  startTime;
         uint256  endTime;
         uint256  forVotes;
@@ -231,7 +231,7 @@ contract AFRIToken is
         Proposal storage p = _proposals[id];
         p.description   = description;
         p.proposer      = msg.sender;
-        p.snapshotBlock = block.number;
+        p.snapshotTimepoint = block.timestamp; // timestamp-based (CLOCK_MODE=timestamp)
         p.startTime     = block.timestamp;
         p.endTime       = block.timestamp + proposalVotingPeriod;
         emit ProposalCreated(id, msg.sender, description, p.endTime);
@@ -245,7 +245,7 @@ contract AFRIToken is
         // Voting weight = historical checkpointed votes + current staked amount.
         // Staked balances are held by this contract so they must be added manually
         // to avoid double-counting (the contract's own votes are not delegated).
-        uint256 w = getPastVotes(msg.sender, p.snapshotBlock) + totalStaked(msg.sender);
+        uint256 w = getPastVotes(msg.sender, p.snapshotTimepoint) + totalStaked(msg.sender);
         require(w > 0, "AFRI: no weight");
 
         hasVoted[id][msg.sender] = true;
