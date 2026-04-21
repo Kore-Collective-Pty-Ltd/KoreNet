@@ -43,7 +43,10 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
     }
 
     mapping(uint256 => Series) public series;
-    mapping(uint256 => mapping(uint32 => mapping(address => bool))) public couponClaimed; // id => period => holder => claimed
+    // Number of units that a holder has already been paid coupon for, per series / period.
+    // Claims pay only for (balance - claimedUnits); on transfer, excess claimed units are
+    // carried to the recipient so the same units never pay a coupon twice.
+    mapping(uint256 => mapping(uint32 => mapping(address => uint256))) public couponClaimedUnits;
     mapping(uint256 => mapping(address => bool)) public principalClaimed;
     uint256 public nextSeriesId = 1;
 
@@ -155,16 +158,17 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
         if (s.issueTime == 0) revert SeriesNotFound(id);
         if (period < 1 || period > s.couponIntervals) revert CouponPeriodInvalid(id, period);
         if (block.timestamp < couponPeriodEndTime(id, period)) revert CouponPeriodInvalid(id, period);
-        if (couponClaimed[id][period][msg.sender]) revert AlreadyClaimed();
 
-        uint256 units = balanceOf(msg.sender, id);
-        require(units > 0, "KBOND: no units");
+        uint256 bal     = balanceOf(msg.sender, id);
+        uint256 claimed = couponClaimedUnits[id][period][msg.sender];
+        if (claimed >= bal) revert AlreadyClaimed();
+        uint256 unitsToPay = bal - claimed;
 
         uint256 perUnit = couponAmountPerUnit(id);
-        uint256 owed = perUnit * units;
+        uint256 owed = perUnit * unitsToPay;
         if (owed > s.couponEscrow) revert InsufficientEscrow(owed, s.couponEscrow);
 
-        couponClaimed[id][period][msg.sender] = true;
+        couponClaimedUnits[id][period][msg.sender] = bal;
         s.couponEscrow -= owed;
         IERC20(s.currency).safeTransfer(msg.sender, owed);
         emit CouponClaimed(id, period, msg.sender, owed);
@@ -205,12 +209,39 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
     }
 
     // Required overrides
+    //
+    // On any transfer (excluding mint/burn), carry already-claimed coupon units from
+    // `from` to `to` so that the same units cannot be transferred and claimed again
+    // for the same period by a new holder. This is the fix for the double-claim
+    // attack where a user claims a coupon, transfers units to another address, and
+    // that address claims the coupon for the same units/period.
     function _update(
         address from,
         address to,
         uint256[] memory ids,
         uint256[] memory values
     ) internal override(ERC1155, ERC1155Supply) whenNotPaused {
+        if (from != address(0) && to != address(0)) {
+            for (uint256 i = 0; i < ids.length; i++) {
+                uint256 id = ids[i];
+                uint256 value = values[i];
+                if (value == 0) continue;
+                Series storage s = series[id];
+                if (s.issueTime == 0) continue;
+                uint256 balFromBefore = balanceOf(from, id);
+                uint256 balFromAfter  = balFromBefore - value;
+                uint32 intervals = s.couponIntervals;
+                for (uint32 p = 1; p <= intervals; p++) {
+                    uint256 claimedFrom = couponClaimedUnits[id][p][from];
+                    if (claimedFrom == 0) continue;
+                    if (claimedFrom > balFromAfter) {
+                        uint256 excess = claimedFrom - balFromAfter;
+                        couponClaimedUnits[id][p][from] = balFromAfter;
+                        couponClaimedUnits[id][p][to]  += excess;
+                    }
+                }
+            }
+        }
         super._update(from, to, ids, values);
     }
 
