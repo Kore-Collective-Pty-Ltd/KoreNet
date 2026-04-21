@@ -9,19 +9,20 @@ This script executes a REAL financial transfer via Nostro Transfer endpoint with
 Nostro transfers handle correspondent bank transfers and automatically generate SWIFT MT103 + PDF confirmations.
 """
 
-import requests
-import json
 import datetime
+import json
 import os
-import uuid
-import time
-import jwt
 import subprocess
-from typing import Dict, Any, Optional
+import time
+import uuid
+from typing import Any, Dict, Optional
+
+import jwt
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 NOSTRO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/transfer/nostro-transfer"
-FABRIC_GRPC_URL = "fabric.korenet.com:443"
+FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 AZURE_KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
 
 EMIRATES_TRANSFER = {
@@ -103,7 +104,7 @@ def generate_superadmin_jwt_token(secret: str) -> Optional[str]:
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
 
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
         token = jwt.encode(payload, key_bytes, algorithm="HS256")
 
         print(f"✅ Generated superadmin JWT token")
@@ -134,7 +135,7 @@ def execute_emirates_transfer_nostro(jwt_token: str) -> dict:
         "transferType": "nostro_to_beneficiary",
         "priority": "IMMEDIATE",
         "settlementMode": "T0_REAL_TIME",
-        "reference": f"{EMIRATES_TRANSFER['reference']} | {transaction_id}",
+        "reference": f"{EMIRATES_TRANSFER.get('reference', '')} | {transaction_id}",
         "authorizedSigners": ["bryan-maiden", "general-benjii"],
         "generateSwiftMT103": True,
         "enableAuditTrail": True,
@@ -235,7 +236,7 @@ def execute_kip_resync(transfer_id: str, jwt_token: str) -> bool:
         print(f"Transfer ID: {transfer_id}")
 
         print("\n⚠️ KIP Resync requires gRPC service call")
-        print("   Service: fabric.korenet.com:443")
+        print("   Service: fabric.korenet.cloud:443")
         print("   Method: KIPService.ResyncTransfer")
         print("   This ensures all stages are completed and documented")
 
@@ -288,7 +289,7 @@ def main():
         filename = f"real_emirates_19m_usd_transfer_confirmation_{timestamp}.json"
 
         with open(filename, "w") as f:
-            json.dump(result, f, indent=2)
+            json.dump(result, f, indent=2, default=str)
 
         print(f"\n📁 Confirmation saved: {filename}")
         print()
@@ -314,7 +315,7 @@ def main():
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"real_emirates_19m_usd_transfer_error_{timestamp}.json"
         with open(filename, "w") as f:
-            json.dump(result, f, indent=2)
+            json.dump(result, f, indent=2, default=str)
         print(f"\n❌ Transfer failed: {result.get('error', 'Unknown error')}")
         print(f"Status: {result.get('status')}")
         print(f"📁 Error details saved: {filename}")

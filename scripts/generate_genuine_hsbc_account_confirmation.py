@@ -14,7 +14,7 @@ import json
 import hmac
 import hashlib
 import qrcode
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
@@ -122,7 +122,7 @@ def generate_bank_stamp_image(output_path="/tmp/hsbc_bank_stamp.png"):
     draw.text((150, 200), "HBUKGB4B", fill=hsbc_red, font=font_medium, anchor="mm")
     draw.text(
         (150, 230),
-        datetime.utcnow().strftime("%d %b %Y"),
+        datetime.now(timezone.utc).strftime("%d %b %Y"),
         fill=hsbc_red,
         font=font_small,
         anchor="mm",
@@ -189,13 +189,13 @@ def generate_genuine_hsbc_account_confirmation(
     stamp_path = generate_bank_stamp_image()
 
     if lick_key is None:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
         if not lick_key:
             raise RuntimeError(
                 "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
             )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
     front_office_payload = {
         "accountNumber": account_number_display,
         "iban": iban,
@@ -308,7 +308,7 @@ def generate_genuine_hsbc_account_confirmation(
     story.append(Spacer(1, 0.3 * inch))
 
     story.append(
-        Paragraph(f"Date: {datetime.utcnow().strftime('%d %B %Y')}", body_style)
+        Paragraph(f"Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}", body_style)
     )
     story.append(Spacer(1, 0.1 * inch))
 
@@ -398,7 +398,7 @@ def generate_genuine_hsbc_account_confirmation(
         Paragraph(
             f"This account has been registered with HSBC UK Front Office using Universal LICK "
             f"(Lightweight Identity and Cryptographic Key) authentication protocol. "
-            f"Registration completed on {datetime.utcnow().strftime('%d %B %Y at %H:%M UTC')}.",
+            f"Registration completed on {datetime.now(timezone.utc).strftime('%d %B %Y at %H:%M UTC')}.",
             body_style,
         )
     )

@@ -26,4 +26,7 @@
   <ItemGroup>
     <Protobuf Include="Protos/*.proto" GrpcServices="Server" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
+  </ItemGroup>
 </Project>

@@ -80,8 +80,8 @@ def generate_production_jwt_token():
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
-            "exp": datetime.utcnow() + timedelta(hours=48),
-            "iat": datetime.utcnow(),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=48),
+            "iat": datetime.now(timezone.utc),
             "sub": "bryan@korenet.cloud",
             "name": "bryan@korenet.cloud",
             "username": "bryan@korenet.cloud",

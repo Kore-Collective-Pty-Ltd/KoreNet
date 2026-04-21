@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["KoreExchange.Module/KoreExchange.Module.csproj", "KoreExchange.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "KoreExchange.Module/KoreExchange.Module.csproj"
 COPY . .

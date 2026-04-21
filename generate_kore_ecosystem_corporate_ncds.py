@@ -4,7 +4,7 @@ Kore Ecosystem Corporate NCDs — Final Pack Generator
 ====================================================
 
 Generates comprehensive NCD documentation packs for FOUR Kore Ecosystem corporate entities:
-  1. korechain.io
+  1. korenet.cloud
   2. Kore Conx
   3. KoreLynx
   4. Kore.ai
@@ -145,7 +145,7 @@ HOLDER_CONFIG = {
 # ---------------------------------------------------------------------------
 ISSUER_CONFIGS = {
     "korechain": {
-        "entity_name": "korechain.io",
+        "entity_name": "korenet.cloud",
         "legal_name": "KoreChain Technology Corporation",
         "swift_code": "KORECHXX",
         "jurisdiction": "South Africa",
@@ -2208,7 +2208,7 @@ def main():
     print("\n" + "=" * 80)
     print("KORE ECOSYSTEM CORPORATE NCD COMPREHENSIVE PACK GENERATOR")
     print("'Final NCD' Default Template — Production Grade — Parallel 20")
-    print("4 Corporate NCDs: korechain.io | Kore Conx | KoreLynx | Kore.ai")
+    print("4 Corporate NCDs: korenet.cloud | Kore Conx | KoreLynx | Kore.ai")
     print("=" * 80)
 
     # Create output directory
@@ -2265,7 +2265,7 @@ def main():
         "template": "Final NCD v3",
         "generation_timestamp": NOW.isoformat(),
         "output_directory": output_base,
-        "entities": ["korechain.io", "Kore Conx", "KoreLynx", "Kore.ai"],
+        "entities": ["korenet.cloud", "Kore Conx", "KoreLynx", "Kore.ai"],
         "holder": HOLDER_CONFIG["entity_name"],
         "holder_registration": KORE_COLLECTIVE_REG,
         "terms": {

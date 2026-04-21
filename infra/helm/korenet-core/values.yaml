@@ -6,7 +6,7 @@ global:
     - name: korenetsacr-secret
   azure:
     vaultUri: "https://koreconfigsa.vault.azure.net"
-    tenantId: ""
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   certificates:
     tlsSecretName: "wildcardcloudcert"
     issuerRef: "akv-issuer"
@@ -725,7 +725,7 @@ forensics:
       memory: 512Mi
 
 redis:
-  enabled: true
+  enabled: false  # Disabled - existing Redis available in cluster
   architecture: replication
   auth:
     enabled: true
@@ -740,7 +740,7 @@ redis:
       size: 8Gi
 
 postgresql:
-  enabled: true
+  enabled: false  # Disabled - using external Azure PostgreSQL (korenetprog.postgres.database.azure.com)
   auth:
     existingSecret: postgresql-auth
     secretKeys:
@@ -761,7 +761,7 @@ rabbitmq:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podSecurityContext:
   fsGroup: 1000

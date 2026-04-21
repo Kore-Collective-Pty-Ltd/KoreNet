@@ -7,7 +7,7 @@ TRC20 USDT, Bitcoin, and 10000 ERC20 transfers in production mode
 import json
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -80,7 +80,7 @@ def execute_tron_production_transfer(transfer):
     print(f"   Mode: PRODUCTION")
 
     try:
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         payload = {
             "network": "tron",
@@ -151,7 +151,7 @@ def execute_bitcoin_production_transfer(transfer):
     print(f"   Mode: PRODUCTION")
 
     try:
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         payload = {
             "network": "bitcoin",
@@ -223,7 +223,7 @@ def execute_erc20_production_transfer(transfer):
     print(f"   Mode: PRODUCTION")
 
     try:
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         payload = {
             "network": "ethereum",
@@ -314,7 +314,7 @@ def check_validator_infrastructure():
 def save_production_results(results):
     """Save production transfer results to file"""
     report = {
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "blockchain_mode": "PRODUCTION",
         "total_transfers": len(results),
         "successful_transfers": len([r for r in results if r and r.get("success")]),
@@ -333,7 +333,7 @@ def save_production_results(results):
     }
 
     filename = (
-        f"production-transfers-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}.json"
+        f"production-transfers-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}.json"
     )
 
     with open(filename, "w") as f:
@@ -379,7 +379,7 @@ def main():
                     "success": False,
                     "error": f"Failed to execute {transfer['type']} transfer",
                     "transfer": transfer,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -413,7 +413,7 @@ def main():
     report_file = save_production_results(results)
 
     print(f"ðŸ Production Transfer Execution Complete!")
-    print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"   Total Processed: {len(results)}")
     print(
         f"   Success Rate: {len(successful)}/{len(results)} ({len(successful)/len(results)*100:.1f}%)"

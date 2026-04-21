@@ -4,12 +4,12 @@ EXPOSE 80 8080 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY . .
-RUN dotnet restore || true
-RUN dotnet build -c Release -o /app/build || true
+COPY src/ .
+RUN dotnet restore "Prometheus.csproj"
+RUN dotnet build "Prometheus.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish -c Release -o /app/publish || true
+RUN dotnet publish "Prometheus.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app

@@ -1,7 +1,7 @@
 {
   "global_searchability_manifest": {
-    "isin": "ZAKN2TBILL57",
-    "cusip": "KN2TBILL5",
+    "isin": "ZA38141GKN30",
+    "cusip": "38141GKN3",
     "batch_id": "KORE-TBILL-GS-20260325-25B",
     "total_databases": 21,
     "all_registered": true,
@@ -10,7 +10,8 @@
     "all_transferable": true,
     "all_visible": true,
     "lexisnexis_registered": true,
-    "lexisnexis_searchable": true
+    "lexisnexis_searchable": true,
+    "cins": "S3814GK29"
   },
   "databases": [
     {
@@ -19,7 +20,7 @@
       "status": "REGISTERED",
       "searchable": true,
       "identifier_used": "ISIN",
-      "url_pattern": "bloomberg://securities/ZAKN2TBILL57"
+      "url_pattern": "bloomberg://securities/ZA38141GKN30"
     },
     {
       "name": "Reuters/Refinitiv Eikon",
@@ -112,7 +113,7 @@
       "status": "REGISTERED",
       "searchable": true,
       "identifier_used": "ISIN",
-      "lexisnexis_id": "LN-TBILL-KN2TBILL5"
+      "lexisnexis_id": "LN-TBILL-38141GKN3"
     },
     {
       "name": "KoreNet ISIN Registry",
@@ -163,5 +164,17 @@
       "searchable": true,
       "identifier_used": "FIGI"
     }
-  ]
+  ],
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }

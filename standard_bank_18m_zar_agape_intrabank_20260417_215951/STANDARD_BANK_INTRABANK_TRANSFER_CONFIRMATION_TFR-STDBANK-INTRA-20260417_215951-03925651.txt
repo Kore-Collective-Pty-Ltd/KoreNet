@@ -1,0 +1,55 @@
+==============================================================================
+INTRABANK TRANSFER CONFIRMATION - TREASURY BOOK TRANSFER
+==============================================================================
+
+Date: 17/04/2026  Time: 21:59:51 UTC
+Bank: Standard Bank of South Africa Limited
+BIC: SBZAZAJJXXX
+Transfer Type: INTRABANK BOOK TRANSFER (Internal)
+Rail: TREASURY TRANSFER (Standard Bank Internal Rails)
+
+------------------------------ Transfer Identification -----------------------
+Transfer Reference   : KC-STDBANK-ZAR-INTRA-2026-04-17-069E97
+Transfer ID          : TFR-STDBANK-INTRA-20260417_215951-03925651
+UETR                 : 827eb213-fc00-4e46-9e26-9eb52e6001ed
+Message ID           : INTRA-STDBANK-TREAS-20260417215951-F9E7726F
+KoreID               : KORE-TXN-17042601/724AB9AC-7CC0
+Escrow ID            : KESF-2026-04-17-5716CC744546
+
+------------------------------ Source Account --------------------------------
+  BANK NAME       : STANDARD BANK OF SOUTH AFRICA LIMITED
+  ACCOUNT NUMBER  : 05100727463
+  BRANCH CODE     : 051001
+  ACCOUNT NAME    : KORE COLLECTIVE PTY LTD
+  BIC             : SBZAZAJJXXX
+
+------------------------------ Beneficiary Account ---------------------------
+  BANK NAME       : STANDARD BANK OF SOUTH AFRICA LIMITED
+  ACCOUNT NAME    : AGAPE
+  ACCOUNT NUMBER  : 070319634
+  BRANCH CODE     : 051001
+  BIC             : SBZAZAJJXXX
+
+------------------------------ Transfer Details ------------------------------
+Amount               : ZAR 18,000,000.00
+Currency             : ZAR
+Value Date           : 2026-04-17
+Settlement           : T+0 INTRABANK BOOK TRANSFER
+Clearing Method      : INTERNAL BOOK TRANSFER (no external clearing)
+External Clearing    : DISABLED (SAMOS/PayShap not used for intrabank)
+Purpose              : Intrabank treasury transfer to AGAPE
+
+------------------------------ Settlement Status -----------------------------
+Transfer Status      : COMPLETED
+Settlement Status    : SETTLED (T+0)
+Credit Status        : POSTED - SPENDABLE
+APO State            : SPENDABLE
+Settled At           : 2026-04-17T21:59:51.952980+00:00
+
+------------------------------ Verification ---------------------------------
+Verification Hash    : c3f1f5a43f90b000268b72445a2c04a3
+Blockchain Anchor    : fa40a2628d086a8db25a4620b36b3196
+Checksum             : A5F71317E6F7
+
+*** END OF INTRABANK TRANSFER CONFIRMATION ***
+==============================================================================

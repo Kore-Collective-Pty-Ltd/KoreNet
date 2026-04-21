@@ -17,30 +17,31 @@ Complete production workflow:
 Author: Kore Collective Pty Ltd (Reg: 2020/118214/07)
 """
 
+import argparse
+import base64
+import csv
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import csv
+import threading
 import time
 import uuid
-import hmac
-import base64
-import hashlib
-import logging
 import zipfile
-import argparse
-import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Set
 
 try:
     import requests
     from requests.exceptions import RequestException
+
     REQUESTS_AVAILABLE = True
 except ImportError:
     requests = None  # type: ignore[assignment]
@@ -48,14 +49,20 @@ except ImportError:
     RequestException = Exception
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -65,6 +72,7 @@ try:
     if _mod_dir not in sys.path:
         sys.path.insert(0, _mod_dir)
     from templates.final_pack_pdf_template import FinalPackPdfTemplate
+
     FINAL_PACK_TEMPLATE_AVAILABLE = True
 except ImportError:
     FINAL_PACK_TEMPLATE_AVAILABLE = False
@@ -80,37 +88,65 @@ __module_tag__ = "RETRO-OPS-RUNALL"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
-LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET") or os.getenv("JWT_SECRET")
-LICK_BEARER = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN") or os.getenv("JWT_BEARER")
+LICK_SECRET = (
+    os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET") or os.getenv("JWT_SECRET")
+)
+LICK_BEARER = (
+    os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN") or os.getenv("JWT_BEARER")
+)
 _AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
 try:
     _AZURE_SP = json.loads(_AZURE_SP_RAW)
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
-MS_GRAPH_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("MS_GRAPH_TENANT_ID", "") or os.getenv("AZURE_TENANT_ID", "")
-MS_GRAPH_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("MS_GRAPH_CLIENT_ID", "") or os.getenv("AZURE_CLIENT_ID", "")
-MS_GRAPH_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("MS_GRAPH_CLIENT_SECRET", "") or os.getenv("AZURE_CLIENT_SECRET", "")
+MS_GRAPH_TENANT_ID = (
+    _AZURE_SP.get("tenantId")
+    or os.getenv("MS_GRAPH_TENANT_ID")
+    or os.getenv("AZURE_TENANT_ID")
+)
+MS_GRAPH_CLIENT_ID = (
+    _AZURE_SP.get("clientId")
+    or os.getenv("MS_GRAPH_CLIENT_ID")
+    or os.getenv("AZURE_CLIENT_ID")
+)
+MS_GRAPH_CLIENT_SECRET = (
+    _AZURE_SP.get("clientSecret")
+    or os.getenv("MS_GRAPH_CLIENT_SECRET")
+    or os.getenv("AZURE_CLIENT_SECRET")
+)
 
 PRESERVED_ACCOUNTS = {
     "Vault_BOC_CBDC_Reserve": {"currency": "DCCNY", "min_balance": 700_000_000},
     "INVESTEC-NOSTRO-50023258486": {"currency": "ZAR", "swift": "IVESZAJJXXX"},
     "BOC_VALE_LIQUIDITY_BRIDGE": {
         "limits": {
-            "DCCNY": 400_000_000, "USD": 150_000_000,
-            "ZAR": 100_000_000, "CNY": 50_000_000,
+            "DCCNY": 400_000_000,
+            "USD": 150_000_000,
+            "ZAR": 100_000_000,
+            "CNY": 50_000_000,
         },
     },
     "Vault_BOC_Institutional": {"currency": "CNY", "min_balance": 100_000_000_000},
 }
 
 ULL_BROADCAST_HUBS = [
-    "KoreNetwork", "KorePulse", "KoreGuard",
-    "KoreRouter", "KoreSettlement", "KoreLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "KoreLedger",
 ]
 
 VAULT_TYPES = [
-    "standard", "institutional", "sovereign", "infinity",
-    "exchange", "mirror", "crypto_wallet", "fiat_wallet",
+    "standard",
+    "institutional",
+    "sovereign",
+    "infinity",
+    "exchange",
+    "mirror",
+    "crypto_wallet",
+    "fiat_wallet",
 ]
 
 DIGITAL_SIGNATORIES = [
@@ -263,19 +299,40 @@ class LICKAuthenticator:
     """LICK HMAC-SHA256 auth with all variants, UV, and tiers."""
 
     LICK_VARIANTS = [
-        "x-universal-lick", "x-sovereign-lick", "x-omega-celestial",
-        "x-omega-ultra-sovereign-universal", "x-omega-celestial-sovereign-quantum",
-        "x-omega-ultra-prime-infinity", "x-primeval-grandmaster", "x-genesis",
-        "x-celestial-sovereign-quantum", "x-transcendental", "x-passport",
-        "x-symbolic", "x-world", "x-expert", "x-military",
+        "x-universal-lick",
+        "x-sovereign-lick",
+        "x-omega-celestial",
+        "x-omega-ultra-sovereign-universal",
+        "x-omega-celestial-sovereign-quantum",
+        "x-omega-ultra-prime-infinity",
+        "x-primeval-grandmaster",
+        "x-genesis",
+        "x-celestial-sovereign-quantum",
+        "x-transcendental",
+        "x-passport",
+        "x-symbolic",
+        "x-world",
+        "x-expert",
+        "x-military",
     ]
 
     UV_VARIANTS = [
-        "x-uv-standard", "x-uv-enhanced", "x-uv-sovereign", "x-uv-quantum",
-        "x-uv-celestial", "x-uv-omnivision", "x-uv-genesis", "x-uv-apex",
-        "x-uv-transcendental", "x-uv-primeval", "x-uv-infinity",
-        "x-uv-grandmaster", "x-uv-military", "x-uv-expert",
-        "x-uv-world", "x-uv-symbolic",
+        "x-uv-standard",
+        "x-uv-enhanced",
+        "x-uv-sovereign",
+        "x-uv-quantum",
+        "x-uv-celestial",
+        "x-uv-omnivision",
+        "x-uv-genesis",
+        "x-uv-apex",
+        "x-uv-transcendental",
+        "x-uv-primeval",
+        "x-uv-infinity",
+        "x-uv-grandmaster",
+        "x-uv-military",
+        "x-uv-expert",
+        "x-uv-world",
+        "x-uv-symbolic",
     ]
 
     AUTH_TIERS = ["OmniVision", "Genesis", "Apex", "Sovereign"]
@@ -309,7 +366,9 @@ class LICKAuthenticator:
         msg = (body_json or "") + timestamp
         return hmac.new(self.secret, msg.encode("utf-8"), hashlib.sha256).hexdigest()
 
-    def get_headers(self, body_json: str = "", enable_all_variants: bool = True) -> Dict[str, str]:
+    def get_headers(
+        self, body_json: str = "", enable_all_variants: bool = True
+    ) -> Dict[str, str]:
         ts = str(self._get_synced_timestamp())
         sig = self.sign(body_json, ts)
 
@@ -387,7 +446,9 @@ class PASARailValidator:
         self.auth = auth
         self.session = requests.Session() if REQUESTS_AVAILABLE else None
 
-    def validate_rail_crossing(self, tx: TransactionRecord, dry_run: bool = False) -> bool:
+    def validate_rail_crossing(
+        self, tx: TransactionRecord, dry_run: bool = False
+    ) -> bool:
         if dry_run:
             logger.info(f"[DRY-RUN] Would validate PASA rail for {tx.tx_id}")
             return True
@@ -399,12 +460,15 @@ class PASARailValidator:
         if not self.session:
             raise RuntimeError("requests library required for PASA validation")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "uetr": tx.uetr,
-            "kore_id": tx.kore_id,
-            "action": "validate_pasa_rail_crossing",
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "uetr": tx.uetr,
+                "kore_id": tx.kore_id,
+                "action": "validate_pasa_rail_crossing",
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         url = f"{API_BASE_URL}/pasa/validate-rail-crossing"
@@ -434,8 +498,10 @@ class PostTransferCompletionEngine:
     """
 
     APO_PROGRESSION = [
-        APOState.VISIBLE, APOState.DEPENDABLE,
-        APOState.AVAILABLE, APOState.SPENDABLE,
+        APOState.VISIBLE,
+        APOState.DEPENDABLE,
+        APOState.AVAILABLE,
+        APOState.SPENDABLE,
     ]
 
     def __init__(self, auth: LICKAuthenticator, pasa_validator: PASARailValidator):
@@ -443,7 +509,9 @@ class PostTransferCompletionEngine:
         self.pasa = pasa_validator
         self.session = requests.Session() if REQUESTS_AVAILABLE else None
 
-    def execute_completion(self, tx: TransactionRecord, dry_run: bool = False) -> Dict[str, Any]:
+    def execute_completion(
+        self, tx: TransactionRecord, dry_run: bool = False
+    ) -> Dict[str, Any]:
         result: Dict[str, Any] = {
             "lift_completed": False,
             "kip_resync_completed": False,
@@ -454,13 +522,15 @@ class PostTransferCompletionEngine:
 
         if dry_run:
             logger.info(f"[DRY-RUN] Post-transfer completion for {tx.tx_id}")
-            result.update({
-                "lift_completed": True,
-                "kip_resync_completed": True,
-                "fund_advancement_completed": True,
-                "apo_final_state": APOState.SPENDABLE.value,
-                "pasa_validated": True,
-            })
+            result.update(
+                {
+                    "lift_completed": True,
+                    "kip_resync_completed": True,
+                    "fund_advancement_completed": True,
+                    "apo_final_state": APOState.SPENDABLE.value,
+                    "pasa_validated": True,
+                }
+            )
             return result
 
         result["lift_completed"] = self._lift_invisibility_blanket(tx)
@@ -472,7 +542,9 @@ class PostTransferCompletionEngine:
             result["pasa_validated"] = self.pasa.validate_rail_crossing(tx)
 
         if result["pasa_validated"]:
-            result["fund_advancement_completed"] = self._advance_funds_to_beneficiary(tx)
+            result["fund_advancement_completed"] = self._advance_funds_to_beneficiary(
+                tx
+            )
 
         if result["fund_advancement_completed"]:
             result["apo_final_state"] = self._progress_apo_state(tx)
@@ -486,21 +558,26 @@ class PostTransferCompletionEngine:
         return result
 
     def _lift_invisibility_blanket(self, tx: TransactionRecord) -> bool:
-        logger.info(f"Lifting invisibility blanket for {tx.tx_id} (all LICK + UV + tiers)")
+        logger.info(
+            f"Lifting invisibility blanket for {tx.tx_id} (all LICK + UV + tiers)"
+        )
 
         if not self.session:
             raise RuntimeError("requests library required for lift operation")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "uetr": tx.uetr,
-            "kore_id": tx.kore_id,
-            "action": "lift_invisibility_blanket",
-            "scope": "ALL_VARIANTS",
-            "lick_variants": "ALL",
-            "uv_variants": "ALL",
-            "auth_tiers": ["OmniVision", "Genesis", "Apex", "Sovereign"],
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "uetr": tx.uetr,
+                "kore_id": tx.kore_id,
+                "action": "lift_invisibility_blanket",
+                "scope": "ALL_VARIANTS",
+                "lick_variants": "ALL",
+                "uv_variants": "ALL",
+                "auth_tiers": ["OmniVision", "Genesis", "Apex", "Sovereign"],
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         url = f"{API_BASE_URL}/visibility/lift-blanket"
@@ -520,25 +597,33 @@ class PostTransferCompletionEngine:
         if not self.session:
             raise RuntimeError("requests library required for KIP resync")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "uetr": tx.uetr,
-            "kore_id": tx.kore_id,
-            "mode": "omnifinal-mx",
-            "format": "ISO20022",
-            "settlement_type": "T+0",
-            "detect_and_complete": True,
-            "stages": [
-                "initiation", "compliance", "vault_operations",
-                "message_dispatch", "settlement", "posting", "protections",
-            ],
-            "reconcile": {
-                "gl_vs_messages": True,
-                "messages_vs_acks": True,
-                "regenerate_report_pack": True,
-                "anchor_resync_hash_to_ull": True,
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "uetr": tx.uetr,
+                "kore_id": tx.kore_id,
+                "mode": "omnifinal-mx",
+                "format": "ISO20022",
+                "settlement_type": "T+0",
+                "detect_and_complete": True,
+                "stages": [
+                    "initiation",
+                    "compliance",
+                    "vault_operations",
+                    "message_dispatch",
+                    "settlement",
+                    "posting",
+                    "protections",
+                ],
+                "reconcile": {
+                    "gl_vs_messages": True,
+                    "messages_vs_acks": True,
+                    "regenerate_report_pack": True,
+                    "anchor_resync_hash_to_ull": True,
+                },
             },
-        }, separators=(",", ":"))
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         url = f"{API_BASE_URL}/kip/resync"
@@ -561,17 +646,20 @@ class PostTransferCompletionEngine:
         if not self.session:
             raise RuntimeError("requests library required for fund advancement")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "uetr": tx.uetr,
-            "kore_id": tx.kore_id,
-            "action": "advance_funds",
-            "source": "COMMON_ACCOUNT",
-            "destination": tx.beneficiary_account,
-            "beneficiary_name": tx.beneficiary_name,
-            "amount": tx.amount,
-            "currency": tx.currency,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "uetr": tx.uetr,
+                "kore_id": tx.kore_id,
+                "action": "advance_funds",
+                "source": "COMMON_ACCOUNT",
+                "destination": tx.beneficiary_account,
+                "beneficiary_name": tx.beneficiary_name,
+                "amount": tx.amount,
+                "currency": tx.currency,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         url = f"{API_BASE_URL}/funds/advance"
@@ -593,12 +681,15 @@ class PostTransferCompletionEngine:
 
         last_successful = "UNKNOWN"
         for state in self.APO_PROGRESSION:
-            body = json.dumps({
-                "tx_id": tx.tx_id,
-                "uetr": tx.uetr,
-                "kore_id": tx.kore_id,
-                "apo_state": state.value,
-            }, separators=(",", ":"))
+            body = json.dumps(
+                {
+                    "tx_id": tx.tx_id,
+                    "uetr": tx.uetr,
+                    "kore_id": tx.kore_id,
+                    "apo_state": state.value,
+                },
+                separators=(",", ":"),
+            )
 
             headers = self.auth.get_headers(body)
             url = f"{API_BASE_URL}/apo/update-state"
@@ -623,7 +714,9 @@ class VaultOperationsEngine:
         self.concurrency = concurrency
         self.session = requests.Session() if REQUESTS_AVAILABLE else None
 
-    def execute_vault_operations(self, tx: TransactionRecord, dry_run: bool = False) -> Dict[str, Any]:
+    def execute_vault_operations(
+        self, tx: TransactionRecord, dry_run: bool = False
+    ) -> Dict[str, Any]:
         result: Dict[str, Any] = {
             "release_completed": False,
             "dissolve_completed": False,
@@ -675,20 +768,25 @@ class VaultOperationsEngine:
         if not self.session:
             raise RuntimeError("requests library required for vault release")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "uetr": tx.uetr,
-            "kore_id": tx.kore_id,
-            "action": "release_funds",
-            "release_type": "FULL_BALANCE",
-            "preserved_accounts": list(PRESERVED_ACCOUNTS.keys()),
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "uetr": tx.uetr,
+                "kore_id": tx.kore_id,
+                "action": "release_funds",
+                "release_type": "FULL_BALANCE",
+                "preserved_accounts": list(PRESERVED_ACCOUNTS.keys()),
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/vault/release-funds",
-                headers=headers, data=body, timeout=30,
+                headers=headers,
+                data=body,
+                timeout=30,
             )
             resp.raise_for_status()
             return True
@@ -701,18 +799,23 @@ class VaultOperationsEngine:
         if not self.session:
             raise RuntimeError("requests library required")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "action": "dissolve_pairings",
-            "preserve": list(PRESERVED_ACCOUNTS.keys()),
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "action": "dissolve_pairings",
+                "preserve": list(PRESERVED_ACCOUNTS.keys()),
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/vault/dissolve-pairings",
-                headers=headers, data=body, timeout=30,
+                headers=headers,
+                data=body,
+                timeout=30,
             )
             resp.raise_for_status()
             return True
@@ -725,18 +828,23 @@ class VaultOperationsEngine:
         if not self.session:
             raise RuntimeError("requests library required")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "action": "sync_master_vault_comprehensive",
-            "vault_types": VAULT_TYPES,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "action": "sync_master_vault_comprehensive",
+                "vault_types": VAULT_TYPES,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/vault/sync-master",
-                headers=headers, data=body, timeout=60,
+                headers=headers,
+                data=body,
+                timeout=60,
             )
             resp.raise_for_status()
             return True
@@ -745,24 +853,31 @@ class VaultOperationsEngine:
             return False
 
     def _ull_broadcast(self, tx: TransactionRecord) -> bool:
-        logger.info(f"ULL broadcasting for {tx.tx_id} to {len(ULL_BROADCAST_HUBS)} hubs")
+        logger.info(
+            f"ULL broadcasting for {tx.tx_id} to {len(ULL_BROADCAST_HUBS)} hubs"
+        )
         if not self.session:
             raise RuntimeError("requests library required")
 
         all_ok = True
         for hub in ULL_BROADCAST_HUBS:
-            body = json.dumps({
-                "tx_id": tx.tx_id,
-                "kore_id": tx.kore_id,
-                "hub": hub,
-                "action": "ull_broadcast",
-            }, separators=(",", ":"))
+            body = json.dumps(
+                {
+                    "tx_id": tx.tx_id,
+                    "kore_id": tx.kore_id,
+                    "hub": hub,
+                    "action": "ull_broadcast",
+                },
+                separators=(",", ":"),
+            )
 
             headers = self.auth.get_headers(body)
             try:
                 resp = self.session.post(
                     f"{API_BASE_URL}/ull/broadcast",
-                    headers=headers, data=body, timeout=15,
+                    headers=headers,
+                    data=body,
+                    timeout=15,
                 )
                 resp.raise_for_status()
                 logger.info(f"ULL broadcast to {hub}: OK")
@@ -777,18 +892,23 @@ class VaultOperationsEngine:
         if not self.session:
             raise RuntimeError("requests library required")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "action": "distributed_ledger_sync",
-            "vault_types": VAULT_TYPES,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "action": "distributed_ledger_sync",
+                "vault_types": VAULT_TYPES,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/ledger/distributed-ledger-sync",
-                headers=headers, data=body, timeout=30,
+                headers=headers,
+                data=body,
+                timeout=30,
             )
             resp.raise_for_status()
             return True
@@ -801,18 +921,23 @@ class VaultOperationsEngine:
         if not self.session:
             raise RuntimeError("requests library required")
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "action": "reinstate_pairings",
-            "full_config_restore": True,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "action": "reinstate_pairings",
+                "full_config_restore": True,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/vault/reinstate-pairings",
-                headers=headers, data=body, timeout=30,
+                headers=headers,
+                data=body,
+                timeout=30,
             )
             resp.raise_for_status()
             return True
@@ -825,13 +950,22 @@ class GFOReplayEngine:
     """Global Forced Operation replay for failed transactions (16 LICK ops)."""
 
     GFO_OPERATIONS = [
-        "FORCED_INIT", "FORCED_AUTH", "FORCED_VALIDATE",
-        "FORCED_COMPLIANCE", "FORCED_VAULT_PREP", "FORCED_VAULT_EXEC",
-        "FORCED_MESSAGE_GEN", "FORCED_MESSAGE_DISPATCH",
-        "FORCED_SETTLEMENT_INIT", "FORCED_SETTLEMENT_EXEC",
-        "FORCED_POSTING", "FORCED_VISIBILITY",
-        "FORCED_ULL_BROADCAST", "FORCED_INDEX_RESET",
-        "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE",
+        "FORCED_INIT",
+        "FORCED_AUTH",
+        "FORCED_VALIDATE",
+        "FORCED_COMPLIANCE",
+        "FORCED_VAULT_PREP",
+        "FORCED_VAULT_EXEC",
+        "FORCED_MESSAGE_GEN",
+        "FORCED_MESSAGE_DISPATCH",
+        "FORCED_SETTLEMENT_INIT",
+        "FORCED_SETTLEMENT_EXEC",
+        "FORCED_POSTING",
+        "FORCED_VISIBILITY",
+        "FORCED_ULL_BROADCAST",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE",
     ]
 
     def __init__(self, auth: LICKAuthenticator):
@@ -877,22 +1011,27 @@ class GFOReplayEngine:
             if not self.session:
                 raise RuntimeError("requests library required for GFO ops")
 
-            body = json.dumps({
-                "tx_id": tx.tx_id,
-                "uetr": tx.uetr,
-                "kore_id": tx.kore_id,
-                "gfo_operation": op,
-                "operation_number": i,
-                "total_operations": 16,
-                "session_id": session_id,
-                "mode": "PATCH",
-            }, separators=(",", ":"))
+            body = json.dumps(
+                {
+                    "tx_id": tx.tx_id,
+                    "uetr": tx.uetr,
+                    "kore_id": tx.kore_id,
+                    "gfo_operation": op,
+                    "operation_number": i,
+                    "total_operations": 16,
+                    "session_id": session_id,
+                    "mode": "PATCH",
+                },
+                separators=(",", ":"),
+            )
 
             headers = self.auth.get_headers(body)
             try:
                 resp = self.session.post(
                     f"{API_BASE_URL}/gfo/execute-operation",
-                    headers=headers, data=body, timeout=30,
+                    headers=headers,
+                    data=body,
+                    timeout=30,
                 )
                 resp.raise_for_status()
                 logger.info(f"  GFO op {i}/16 ({op}): OK")
@@ -907,18 +1046,23 @@ class GFOReplayEngine:
         if not self.session:
             raise RuntimeError("requests library required for ULL verify")
 
-        body = json.dumps({
-            "action": "BROADCAST_VERIFY",
-            "scope": "ULL",
-            "target": "ALL",
-            "hubs": ULL_BROADCAST_HUBS,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "action": "BROADCAST_VERIFY",
+                "scope": "ULL",
+                "target": "ALL",
+                "hubs": ULL_BROADCAST_HUBS,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/ull/broadcast-verify",
-                headers=headers, data=body, timeout=30,
+                headers=headers,
+                data=body,
+                timeout=30,
             )
             resp.raise_for_status()
             result = resp.json()
@@ -973,7 +1117,9 @@ class GenesisModeController:
             return True
         try:
             headers = self.auth.get_headers()
-            resp = self.session.get(f"{API_BASE_URL}/sentinel/status", headers=headers, timeout=10)
+            resp = self.session.get(
+                f"{API_BASE_URL}/sentinel/status", headers=headers, timeout=10
+            )
             if resp.status_code == 200:
                 return resp.json().get("armed", False)
         except Exception:
@@ -985,7 +1131,9 @@ class GenesisModeController:
             return True
         try:
             headers = self.auth.get_headers()
-            resp = self.session.get(f"{API_BASE_URL}/krpt/status", headers=headers, timeout=10)
+            resp = self.session.get(
+                f"{API_BASE_URL}/krpt/status", headers=headers, timeout=10
+            )
             if resp.status_code == 200:
                 return resp.json().get("mode", "") == "LISTENING"
         except Exception:
@@ -997,7 +1145,9 @@ class GenesisModeController:
             return True
         try:
             headers = self.auth.get_headers()
-            resp = self.session.get(f"{API_BASE_URL}/lick/mode", headers=headers, timeout=10)
+            resp = self.session.get(
+                f"{API_BASE_URL}/lick/mode", headers=headers, timeout=10
+            )
             if resp.status_code == 200:
                 return resp.json().get("mode", "") == "VALIDATION_ONLY"
         except Exception:
@@ -1062,7 +1212,9 @@ class TransactionScanner:
         except grpc.FutureTimeoutError:
             raise RuntimeError(f"gRPC channel not ready: {FABRIC_GRPC_URL}")
 
-        raise RuntimeError("Proto stubs for fabric.payments.v1 not compiled yet - using REST")
+        raise RuntimeError(
+            "Proto stubs for fabric.payments.v1 not compiled yet - using REST"
+        )
 
     def _fetch_from_rest(self) -> List[TransactionRecord]:
         if not self.session:
@@ -1085,13 +1237,16 @@ class TransactionScanner:
             headers = self.auth.get_headers()
             resp = self.session.get(
                 f"{API_BASE_URL}/payments/history",
-                headers=headers, params=params, timeout=30,
+                headers=headers,
+                params=params,
+                timeout=30,
             )
             resp.raise_for_status()
             data = resp.json()
 
             items = (
-                data if isinstance(data, list)
+                data
+                if isinstance(data, list)
                 else data.get("transactions", data.get("items", []))
             )
 
@@ -1111,28 +1266,67 @@ class TransactionScanner:
     def _parse_transaction(self, item: Dict[str, Any]) -> Optional[TransactionRecord]:
         try:
             return TransactionRecord(
-                tx_id=str(item.get("id") or item.get("tx_id") or item.get("paymentId") or uuid.uuid4()),
-                uetr=str(item.get("uetr") or item.get("UETR") or uuid.uuid4().hex.upper()[:36]),
-                trn=str(item.get("trn") or item.get("reference") or f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-0001"),
+                tx_id=str(
+                    item.get("id")
+                    or item.get("tx_id")
+                    or item.get("paymentId")
+                    or uuid.uuid4()
+                ),
+                uetr=str(
+                    item.get("uetr")
+                    or item.get("UETR")
+                    or uuid.uuid4().hex.upper()[:36]
+                ),
+                trn=str(
+                    item.get("trn")
+                    or item.get("reference")
+                    or f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-0001"
+                ),
                 amount=float(item.get("amount") or item.get("value") or 0),
                 currency=str(item.get("currency") or item.get("ccy") or "USD"),
                 status=str(item.get("status") or "RELEASED"),
-                visibility_status=str(item.get("visibility_status") or item.get("visibilityStatus") or "PENDING"),
-                settlement_status=str(item.get("settlement_status") or item.get("settlementStatus") or "PENDING"),
+                visibility_status=str(
+                    item.get("visibility_status")
+                    or item.get("visibilityStatus")
+                    or "PENDING"
+                ),
+                settlement_status=str(
+                    item.get("settlement_status")
+                    or item.get("settlementStatus")
+                    or "PENDING"
+                ),
                 original_release_ts=str(
                     item.get("original_release_ts")
                     or item.get("releaseTimestamp")
                     or item.get("createdAt")
                     or datetime.now(timezone.utc).isoformat()
                 ),
-                sender_bic=str(item.get("senderBic") or item.get("sender_bic") or "INVEZAJJ"),
-                receiver_bic=str(item.get("receiverBic") or item.get("receiver_bic") or "KORENETVXXX"),
-                beneficiary_name=str(item.get("beneficiaryName") or item.get("beneficiary_name") or "Beneficiary"),
-                beneficiary_account=str(item.get("beneficiaryAccount") or item.get("beneficiary_account") or "0000000000"),
-                kore_id=str(item.get("koreId") or item.get("kore_id") or f"KORE-{uuid.uuid4().hex[:12].upper()}"),
+                sender_bic=str(
+                    item.get("senderBic") or item.get("sender_bic") or "INVEZAJJ"
+                ),
+                receiver_bic=str(
+                    item.get("receiverBic") or item.get("receiver_bic") or "KORENETVXXX"
+                ),
+                beneficiary_name=str(
+                    item.get("beneficiaryName")
+                    or item.get("beneficiary_name")
+                    or "Beneficiary"
+                ),
+                beneficiary_account=str(
+                    item.get("beneficiaryAccount")
+                    or item.get("beneficiary_account")
+                    or "0000000000"
+                ),
+                kore_id=str(
+                    item.get("koreId")
+                    or item.get("kore_id")
+                    or f"KORE-{uuid.uuid4().hex[:12].upper()}"
+                ),
                 apo_state=str(item.get("apo_state") or "PENDING"),
                 pasa_rail_crossed=bool(item.get("pasa_rail_crossed", False)),
-                common_account_terminus=bool(item.get("common_account_terminus", False)),
+                common_account_terminus=bool(
+                    item.get("common_account_terminus", False)
+                ),
                 metadata=item.get("metadata") or {},
             )
         except Exception as e:
@@ -1215,19 +1409,27 @@ class ReconciliationEngine:
             # Already processed by another thread — idempotent skip
             logger.info(f"Already processed {tx.tx_id}, skipping (idempotent)")
             return ReconciliationResult(
-                tx_id=tx.tx_id, uetr=tx.uetr, success=True,
+                tx_id=tx.tx_id,
+                uetr=tx.uetr,
+                success=True,
                 ops_instruction="SKIP_ALREADY_PROCESSED",
-                ledger_reconciliation_hash="", visibility_confirmations={},
-                retro_ops_execution_hash="", retro_ops_execution_timestamp=ts,
+                ledger_reconciliation_hash="",
+                visibility_confirmations={},
+                retro_ops_execution_hash="",
+                retro_ops_execution_timestamp=ts,
             )
 
         if not lock_result:
             # Another thread currently holds the lock
             return ReconciliationResult(
-                tx_id=tx.tx_id, uetr=tx.uetr, success=False,
+                tx_id=tx.tx_id,
+                uetr=tx.uetr,
+                success=False,
                 ops_instruction="LOCK_FAILED",
-                ledger_reconciliation_hash="", visibility_confirmations={},
-                retro_ops_execution_hash="", retro_ops_execution_timestamp=ts,
+                ledger_reconciliation_hash="",
+                visibility_confirmations={},
+                retro_ops_execution_hash="",
+                retro_ops_execution_timestamp=ts,
                 exception_reason="Failed to acquire idempotency lock",
             )
 
@@ -1266,8 +1468,12 @@ class ReconciliationEngine:
                 visibility_confirmations=vis_map,
                 retro_ops_execution_hash=exec_hash,
                 retro_ops_execution_timestamp=ts,
-                post_transfer_completion=ptc_result.get("fund_advancement_completed", False),
-                vault_operations_completed=vault_result.get("reinstate_completed", False),
+                post_transfer_completion=ptc_result.get(
+                    "fund_advancement_completed", False
+                ),
+                vault_operations_completed=vault_result.get(
+                    "reinstate_completed", False
+                ),
                 pasa_rail_validated=ptc_result.get("pasa_validated", False),
                 apo_final_state=ptc_result.get("apo_final_state", "UNKNOWN"),
                 metadata={"NOT_A_NEW_PAYMENT": True, "retro_ops_executed": True},
@@ -1277,19 +1483,27 @@ class ReconciliationEngine:
             self.idempotency.release_lock(idem_key, mark_processed=False)
             logger.error(f"Reconciliation failed for {tx.tx_id}: {e}")
             return ReconciliationResult(
-                tx_id=tx.tx_id, uetr=tx.uetr, success=False,
+                tx_id=tx.tx_id,
+                uetr=tx.uetr,
+                success=False,
                 ops_instruction="EXCEPTION",
-                ledger_reconciliation_hash="", visibility_confirmations={},
-                retro_ops_execution_hash="", retro_ops_execution_timestamp=ts,
+                ledger_reconciliation_hash="",
+                visibility_confirmations={},
+                retro_ops_execution_hash="",
+                retro_ops_execution_timestamp=ts,
                 exception_reason=str(e),
             )
 
-    def _dry_run_reconcile(self, tx: TransactionRecord, ts: str) -> ReconciliationResult:
+    def _dry_run_reconcile(
+        self, tx: TransactionRecord, ts: str
+    ) -> ReconciliationResult:
         logger.info(f"[DRY-RUN] Reconciling {tx.tx_id}")
         vis = {ch: True for ch in self.config.channels_to_rebroadcast}
         h = hashlib.sha256(f"dry-run:{tx.tx_id}".encode()).hexdigest()[:32]
         return ReconciliationResult(
-            tx_id=tx.tx_id, uetr=tx.uetr, success=True,
+            tx_id=tx.tx_id,
+            uetr=tx.uetr,
+            success=True,
             ops_instruction="DRY_RUN_RECONCILE",
             ledger_reconciliation_hash=h,
             visibility_confirmations=vis,
@@ -1312,19 +1526,24 @@ class ReconciliationEngine:
         if not self.session:
             return instruction
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "uetr": tx.uetr,
-            "instruction": instruction,
-            "module_version": __version__,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "uetr": tx.uetr,
+                "instruction": instruction,
+                "module_version": __version__,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             self.session.post(
                 f"{API_BASE_URL}/ops/emit-instruction",
-                headers=headers, data=body, timeout=15,
+                headers=headers,
+                data=body,
+                timeout=15,
             )
         except Exception as e:
             logger.warning(f"Ops instruction emit failed: {e}")
@@ -1335,17 +1554,22 @@ class ReconciliationEngine:
         if not self.session:
             return hashlib.sha256(f"ledger:{tx.tx_id}".encode()).hexdigest()[:32]
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "action": "reconcile",
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "action": "reconcile",
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/ledger/reconcile",
-                headers=headers, data=body, timeout=30,
+                headers=headers,
+                data=body,
+                timeout=30,
             )
             resp.raise_for_status()
             return resp.json().get(
@@ -1363,12 +1587,15 @@ class ReconciliationEngine:
         try:
             resp = self.session.get(
                 f"{API_BASE_URL}/ledger/debit-check/{tx.kore_id}",
-                headers=headers, timeout=15,
+                headers=headers,
+                timeout=15,
             )
             if resp.status_code == 200:
                 data = resp.json()
                 if not data.get("debit_exists", True):
-                    logger.warning(f"Debit missing for {tx.tx_id} - will reassert credit index")
+                    logger.warning(
+                        f"Debit missing for {tx.tx_id} - will reassert credit index"
+                    )
         except Exception as e:
             logger.warning(f"Debit validation call failed: {e}")
 
@@ -1376,17 +1603,22 @@ class ReconciliationEngine:
         if not self.session:
             return
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "action": "reassert_credit_index",
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "action": "reassert_credit_index",
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             self.session.post(
                 f"{API_BASE_URL}/ledger/reassert-credit",
-                headers=headers, data=body, timeout=15,
+                headers=headers,
+                data=body,
+                timeout=15,
             )
         except Exception as e:
             logger.warning(f"Credit reassertion failed: {e}")
@@ -1401,19 +1633,24 @@ class ReconciliationEngine:
         if not self.session:
             return True
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "kore_id": tx.kore_id,
-            "uetr": tx.uetr,
-            "channel": channel,
-            "action": "visibility_rebroadcast",
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "kore_id": tx.kore_id,
+                "uetr": tx.uetr,
+                "channel": channel,
+                "action": "visibility_rebroadcast",
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/visibility/rebroadcast",
-                headers=headers, data=body, timeout=15,
+                headers=headers,
+                data=body,
+                timeout=15,
             )
             resp.raise_for_status()
             return True
@@ -1441,16 +1678,30 @@ class ReceiptWriter:
 
     def __enter__(self):
         if "jsonl" in self.formats:
-            self._jsonl_fh = open(self.receipts_dir / "per_transaction_receipts.jsonl", "w")
+            self._jsonl_fh = open(
+                self.receipts_dir / "per_transaction_receipts.jsonl", "w"
+            )
         if "csv" in self.formats:
-            self._csv_fh = open(self.receipts_dir / "per_transaction_receipts.csv", "w", newline="")
+            self._csv_fh = open(
+                self.receipts_dir / "per_transaction_receipts.csv", "w", newline=""
+            )
             self._csv_writer = csv.writer(self._csv_fh)
-            self._csv_writer.writerow([
-                "tx_id", "uetr", "success", "ops_instruction",
-                "ledger_hash", "execution_hash", "timestamp",
-                "post_transfer", "vault_ops", "pasa_validated",
-                "apo_state", "exception",
-            ])
+            self._csv_writer.writerow(
+                [
+                    "tx_id",
+                    "uetr",
+                    "success",
+                    "ops_instruction",
+                    "ledger_hash",
+                    "execution_hash",
+                    "timestamp",
+                    "post_transfer",
+                    "vault_ops",
+                    "pasa_validated",
+                    "apo_state",
+                    "exception",
+                ]
+            )
         return self
 
     def __exit__(self, *args):
@@ -1465,23 +1716,35 @@ class ReceiptWriter:
                 self._jsonl_fh.write(json.dumps(asdict(result)) + "\n")
                 self._jsonl_fh.flush()
             if self._csv_writer:
-                self._csv_writer.writerow([
-                    result.tx_id, result.uetr, result.success,
-                    result.ops_instruction, result.ledger_reconciliation_hash,
-                    result.retro_ops_execution_hash, result.retro_ops_execution_timestamp,
-                    result.post_transfer_completion, result.vault_operations_completed,
-                    result.pasa_rail_validated, result.apo_final_state,
-                    result.exception_reason or "",
-                ])
+                self._csv_writer.writerow(
+                    [
+                        result.tx_id,
+                        result.uetr,
+                        result.success,
+                        result.ops_instruction,
+                        result.ledger_reconciliation_hash,
+                        result.retro_ops_execution_hash,
+                        result.retro_ops_execution_timestamp,
+                        result.post_transfer_completion,
+                        result.vault_operations_completed,
+                        result.pasa_rail_validated,
+                        result.apo_final_state,
+                        result.exception_reason or "",
+                    ]
+                )
                 if self._csv_fh:
                     self._csv_fh.flush()
 
     def get_paths(self) -> Dict[str, str]:
         paths: Dict[str, str] = {}
         if "jsonl" in self.formats:
-            paths["receipts_jsonl"] = str(self.receipts_dir / "per_transaction_receipts.jsonl")
+            paths["receipts_jsonl"] = str(
+                self.receipts_dir / "per_transaction_receipts.jsonl"
+            )
         if "csv" in self.formats:
-            paths["receipts_csv"] = str(self.receipts_dir / "per_transaction_receipts.csv")
+            paths["receipts_csv"] = str(
+                self.receipts_dir / "per_transaction_receipts.csv"
+            )
         return paths
 
 
@@ -1561,31 +1824,49 @@ class PDFRenderer:
         output_path = str(self.pdf_dir / "execution_receipt_pack.pdf")
 
         doc = SimpleDocTemplate(
-            output_path, pagesize=A4,
-            topMargin=1.3 * inch, bottomMargin=0.9 * inch,
-            leftMargin=0.5 * inch, rightMargin=0.5 * inch,
+            output_path,
+            pagesize=A4,
+            topMargin=1.3 * inch,
+            bottomMargin=0.9 * inch,
+            leftMargin=0.5 * inch,
+            rightMargin=0.5 * inch,
         )
 
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(
-            name="KoreTitle", parent=styles["Heading1"],
-            fontSize=14, alignment=TA_CENTER, fontName="Helvetica-Bold",
-        ))
-        styles.add(ParagraphStyle(
-            name="KoreSub", parent=styles["Normal"],
-            fontSize=10, alignment=TA_CENTER,
-        ))
-        styles.add(ParagraphStyle(
-            name="KoreSmall", parent=styles["Normal"],
-            fontSize=8, alignment=TA_LEFT,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreTitle",
+                parent=styles["Heading1"],
+                fontSize=14,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreSub",
+                parent=styles["Normal"],
+                fontSize=10,
+                alignment=TA_CENTER,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreSmall",
+                parent=styles["Normal"],
+                fontSize=8,
+                alignment=TA_LEFT,
+            )
+        )
 
         story = []
         story.append(Paragraph("RETRO-OPS EXECUTION RECEIPT PACK", styles["KoreTitle"]))
-        story.append(Paragraph(
-            f"Version {__version__} | Kore Collective Pty Ltd (Reg: {KORE_COLLECTIVE_REG})",
-            styles["KoreSub"],
-        ))
+        story.append(
+            Paragraph(
+                f"Version {__version__} | Kore Collective Pty Ltd (Reg: {KORE_COLLECTIVE_REG})",
+                styles["KoreSub"],
+            )
+        )
         story.append(Spacer(1, 0.3 * inch))
 
         summary_data = [
@@ -1601,15 +1882,19 @@ class PDFRenderer:
         ]
 
         t = Table(summary_data, colWidths=[2.5 * inch, 4 * inch])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ]
+            )
+        )
         story.append(t)
         story.append(PageBreak())
 
@@ -1630,14 +1915,18 @@ class PDFRenderer:
                 row_data.append(["Exception", r.exception_reason[:80]])
 
             t2 = Table(row_data, colWidths=[2.5 * inch, 4 * inch])
-            t2.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-            ]))
+            t2.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                    ]
+                )
+            )
             story.append(t2)
             story.append(Spacer(1, 0.15 * inch))
 
@@ -1645,14 +1934,22 @@ class PDFRenderer:
         story.append(Paragraph("DIGITAL SIGNATURES", styles["KoreTitle"]))
         story.append(Spacer(1, 0.3 * inch))
 
-        cc_number = f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
-        story.append(Paragraph(f"Compliance Certificate: {cc_number}", styles["KoreSub"]))
+        cc_number = (
+            f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+        )
+        story.append(
+            Paragraph(f"Compliance Certificate: {cc_number}", styles["KoreSub"])
+        )
         story.append(Spacer(1, 0.2 * inch))
 
         for sig_name in DIGITAL_SIGNATORIES:
             story.append(Paragraph("_________________________", styles["KoreSub"]))
             story.append(Paragraph(sig_name, styles["KoreSub"]))
-            story.append(Paragraph(datetime.now(timezone.utc).strftime("%Y-%m-%d"), styles["KoreSub"]))
+            story.append(
+                Paragraph(
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d"), styles["KoreSub"]
+                )
+            )
             story.append(Spacer(1, 0.2 * inch))
 
         doc.build(story)
@@ -1716,14 +2013,20 @@ class EmailBuilder:
 
         return {"subject": subject, "body": body}
 
-    def send_email(self, summary: Dict[str, Any], attachment_path: Optional[str] = None) -> bool:
+    def send_email(
+        self, summary: Dict[str, Any], attachment_path: Optional[str] = None
+    ) -> bool:
         if not self.config.send_email:
             logger.info("Email sending disabled")
             return False
 
         draft = self.build_draft(summary)
 
-        if not MS_GRAPH_TENANT_ID or not MS_GRAPH_CLIENT_ID or not MS_GRAPH_CLIENT_SECRET:
+        if (
+            not MS_GRAPH_TENANT_ID
+            or not MS_GRAPH_CLIENT_ID
+            or not MS_GRAPH_CLIENT_SECRET
+        ):
             logger.warning("MS Graph credentials not configured - email not sent")
             return False
 
@@ -1733,16 +2036,20 @@ class EmailBuilder:
 
         try:
             token_url = self.GRAPH_TOKEN_URL.format(tenant=MS_GRAPH_TENANT_ID)
-            token_resp = requests.post(token_url, data={
-                "client_id": MS_GRAPH_CLIENT_ID,
-                "client_secret": MS_GRAPH_CLIENT_SECRET,
-                "scope": "https://graph.microsoft.com/.default",
-                "grant_type": "client_credentials",
-            }, timeout=15)
+            token_resp = requests.post(
+                token_url,
+                data={
+                    "client_id": MS_GRAPH_CLIENT_ID,
+                    "client_secret": MS_GRAPH_CLIENT_SECRET,
+                    "scope": "https://graph.microsoft.com/.default",
+                    "grant_type": "client_credentials",
+                },
+                timeout=15,
+            )
             token_resp.raise_for_status()
             access_token = token_resp.json()["access_token"]
 
-            send_url = self.GRAPH_SEND_URL.format(user="ops@korenet.cloud")
+            send_url = self.GRAPH_SEND_URL.format(user="acbops@korenet.cloud")
             body_text = self.TEMPLATE.format(
                 run_id=summary.get("run_id", "N/A"),
                 total=summary.get("total_transactions", 0),
@@ -1772,7 +2079,8 @@ class EmailBuilder:
                     "Authorization": f"Bearer {access_token}",
                     "Content-Type": "application/json",
                 },
-                json=email_payload, timeout=30,
+                json=email_payload,
+                timeout=30,
             )
             send_resp.raise_for_status()
             logger.info("Email sent via Microsoft Graph API")
@@ -1790,7 +2098,9 @@ class MT199SwiftBuilder:
         self.auth = auth
         self.session = requests.Session() if REQUESTS_AVAILABLE else None
 
-    def send_mt199(self, tx: TransactionRecord, summary_text: str, dry_run: bool = False) -> bool:
+    def send_mt199(
+        self, tx: TransactionRecord, summary_text: str, dry_run: bool = False
+    ) -> bool:
         if dry_run:
             logger.info(f"[DRY-RUN] Would send MT199 for {tx.tx_id}")
             return True
@@ -1801,21 +2111,26 @@ class MT199SwiftBuilder:
 
         mt199_message = self._compose_mt199(tx, summary_text)
 
-        body = json.dumps({
-            "tx_id": tx.tx_id,
-            "uetr": tx.uetr,
-            "kore_id": tx.kore_id,
-            "message_type": "MT199",
-            "content": mt199_message,
-            "sender_bic": "KORENETVXXX",
-            "receiver_bic": tx.receiver_bic,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "tx_id": tx.tx_id,
+                "uetr": tx.uetr,
+                "kore_id": tx.kore_id,
+                "message_type": "MT199",
+                "content": mt199_message,
+                "sender_bic": "KORENETVXXX",
+                "receiver_bic": tx.receiver_bic,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/swift/send-mt199",
-                headers=headers, data=body, timeout=30,
+                headers=headers,
+                data=body,
+                timeout=30,
             )
             resp.raise_for_status()
             logger.info(f"MT199 sent for {tx.tx_id}")
@@ -1847,7 +2162,9 @@ class EventBusPublisher:
         self.auth = auth
         self.session = requests.Session() if REQUESTS_AVAILABLE else None
 
-    def publish_event(self, event_type: str, payload: Dict[str, Any], dry_run: bool = False) -> bool:
+    def publish_event(
+        self, event_type: str, payload: Dict[str, Any], dry_run: bool = False
+    ) -> bool:
         if dry_run:
             logger.info(f"[DRY-RUN] Would publish event: {event_type}")
             return True
@@ -1855,18 +2172,23 @@ class EventBusPublisher:
         if not self.session:
             return False
 
-        body = json.dumps({
-            "event_type": event_type,
-            "payload": payload,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "module_version": __version__,
-        }, separators=(",", ":"))
+        body = json.dumps(
+            {
+                "event_type": event_type,
+                "payload": payload,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "module_version": __version__,
+            },
+            separators=(",", ":"),
+        )
 
         headers = self.auth.get_headers(body)
         try:
             resp = self.session.post(
                 f"{API_BASE_URL}/events/publish",
-                headers=headers, data=body, timeout=15,
+                headers=headers,
+                data=body,
+                timeout=15,
             )
             resp.raise_for_status()
             return True
@@ -1909,8 +2231,12 @@ class RetroOpsOrchestrator:
         self.genesis = GenesisModeController(self.auth) if config.genesis_mode else None
         self.scanner = TransactionScanner(config, self.auth)
         self.engine = ReconciliationEngine(
-            config, self.auth, self.idempotency,
-            self.post_transfer, self.vault_ops, self.pasa,
+            config,
+            self.auth,
+            self.idempotency,
+            self.post_transfer,
+            self.vault_ops,
+            self.pasa,
         )
         self.mt199 = MT199SwiftBuilder(self.auth)
         self.events = EventBusPublisher(self.auth)
@@ -1948,7 +2274,8 @@ class RetroOpsOrchestrator:
 
         result_by_tx_id = {r.tx_id: r for r in results}
         failed_txs = [
-            tx for tx in transactions
+            tx
+            for tx in transactions
             if tx.tx_id in result_by_tx_id
             and not result_by_tx_id[tx.tx_id].success
             and result_by_tx_id[tx.tx_id].exception_reason
@@ -2015,7 +2342,15 @@ class RetroOpsOrchestrator:
         dirname = f"run_{ts}{tag_suffix}"
         run_dir = os.path.join(self.config.output_dir, dirname)
 
-        for subdir in ["receipts", "summary", "pdf", "email", "logs", "hashes", "bundle"]:
+        for subdir in [
+            "receipts",
+            "summary",
+            "pdf",
+            "email",
+            "logs",
+            "hashes",
+            "bundle",
+        ]:
             os.makedirs(os.path.join(run_dir, subdir), exist_ok=True)
 
         return run_dir
@@ -2024,7 +2359,9 @@ class RetroOpsOrchestrator:
         log_path = os.path.join(run_dir, "logs", "run.log")
         fh = logging.FileHandler(log_path)
         fh.setLevel(logging.DEBUG)
-        fh.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
+        fh.setFormatter(
+            logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+        )
         logger.addHandler(fh)
 
     def _save_config(self, run_dir: str):
@@ -2039,7 +2376,9 @@ class RetroOpsOrchestrator:
 
         with ReceiptWriter(run_dir, self.config.receipt_output_format) as writer:
             if self.config.concurrency > 1 and len(transactions) > 1:
-                with ThreadPoolExecutor(max_workers=self.config.concurrency) as executor:
+                with ThreadPoolExecutor(
+                    max_workers=self.config.concurrency
+                ) as executor:
                     futures = {
                         executor.submit(self.engine.reconcile_transaction, tx): tx
                         for tx in transactions
@@ -2050,12 +2389,16 @@ class RetroOpsOrchestrator:
                             result = future.result()
                         except Exception as e:
                             result = ReconciliationResult(
-                                tx_id=tx.tx_id, uetr=tx.uetr, success=False,
+                                tx_id=tx.tx_id,
+                                uetr=tx.uetr,
+                                success=False,
                                 ops_instruction="EXCEPTION",
                                 ledger_reconciliation_hash="",
                                 visibility_confirmations={},
                                 retro_ops_execution_hash="",
-                                retro_ops_execution_timestamp=datetime.now(timezone.utc).isoformat(),
+                                retro_ops_execution_timestamp=datetime.now(
+                                    timezone.utc
+                                ).isoformat(),
                                 exception_reason=str(e),
                             )
                         results.append(result)
@@ -2068,12 +2411,16 @@ class RetroOpsOrchestrator:
                         result = self.engine.reconcile_transaction(tx)
                     except Exception as e:
                         result = ReconciliationResult(
-                            tx_id=tx.tx_id, uetr=tx.uetr, success=False,
+                            tx_id=tx.tx_id,
+                            uetr=tx.uetr,
+                            success=False,
                             ops_instruction="EXCEPTION",
                             ledger_reconciliation_hash="",
                             visibility_confirmations={},
                             retro_ops_execution_hash="",
-                            retro_ops_execution_timestamp=datetime.now(timezone.utc).isoformat(),
+                            retro_ops_execution_timestamp=datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                             exception_reason=str(e),
                         )
                     results.append(result)
@@ -2084,8 +2431,11 @@ class RetroOpsOrchestrator:
         return results
 
     def _build_summary_dict(
-        self, run_id: str, start_time: datetime,
-        results: List[ReconciliationResult], run_dir: str,
+        self,
+        run_id: str,
+        start_time: datetime,
+        results: List[ReconciliationResult],
+        run_dir: str,
     ) -> Dict[str, Any]:
         successful = sum(1 for r in results if r.success)
         failed = sum(1 for r in results if not r.success)
@@ -2108,8 +2458,12 @@ class RetroOpsOrchestrator:
             "exceptions": exceptions,
             "master_execution_hash": master_hash,
             "artifact_paths": {
-                "receipts_jsonl": os.path.join(run_dir, "receipts", "per_transaction_receipts.jsonl"),
-                "receipts_csv": os.path.join(run_dir, "receipts", "per_transaction_receipts.csv"),
+                "receipts_jsonl": os.path.join(
+                    run_dir, "receipts", "per_transaction_receipts.jsonl"
+                ),
+                "receipts_csv": os.path.join(
+                    run_dir, "receipts", "per_transaction_receipts.csv"
+                ),
                 "summary": os.path.join(run_dir, "summary", "global_summary.json"),
                 "master_hash": hash_path,
             },
@@ -2128,7 +2482,10 @@ class RetroOpsOrchestrator:
             config=asdict(self.config),
             start_time=start_time.isoformat(),
             end_time=datetime.now(timezone.utc).isoformat(),
-            total_transactions=0, successful=0, failed=0, exceptions=0,
+            total_transactions=0,
+            successful=0,
+            failed=0,
+            exceptions=0,
             master_execution_hash="",
             artifact_paths={},
         )
@@ -2161,9 +2518,13 @@ def parse_args() -> RetroOpsConfig:
     parser.add_argument("--statuses", default="RELEASED,POSTED,CREDIT_CONFIRMED")
     parser.add_argument("--only-not-visible", action="store_true")
     parser.add_argument("--only-not-settled", action="store_true")
-    parser.add_argument("--channels", default="core_ledger,treasury_mirror,bank_facing_index")
+    parser.add_argument(
+        "--channels", default="core_ledger,treasury_mirror,bank_facing_index"
+    )
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--send-email", type=lambda x: x.lower() == "true", default=False)
+    parser.add_argument(
+        "--send-email", type=lambda x: x.lower() == "true", default=False
+    )
     parser.add_argument("--email-to", default="")
     parser.add_argument("--pdf-branding", choices=["kore", "generic"], default="kore")
     parser.add_argument("--output-dir", default="")
@@ -2177,7 +2538,9 @@ def parse_args() -> RetroOpsConfig:
         default=None,
     )
     parser.add_argument("--enable-gfo-replay", action="store_true")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
 
     args = parser.parse_args()
 

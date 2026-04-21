@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Server-side Execution Fallback for 500k GBP Vale-Wise Bridge Transfer
 Alternative execution method using server-side processing
@@ -7,6 +7,7 @@ Alternative execution method using server-side processing
 import datetime
 import json
 import os
+from datetime import timezone
 
 import jwt
 import requests
@@ -22,8 +23,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": ["transfer:execute", "wise:integration", "vale:bridge"],

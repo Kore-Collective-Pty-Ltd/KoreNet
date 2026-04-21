@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 EMERGENCY TRANSFER: 150,000 EUR to Luke's Wise Account
 Medical Emergency - Hospital Surgery Payment
@@ -7,11 +7,12 @@ import datetime
 import json
 import os
 import uuid
+from datetime import timezone
 
 import jwt
 import requests
 
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
@@ -26,9 +27,9 @@ def generate_jwt_token() -> str:
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow()
+        "exp": datetime.datetime.now(timezone.utc)
         + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
-        "iat": datetime.datetime.utcnow(),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "emergency-transfer-system",
         "role": "admin",
         "permissions": [
@@ -80,7 +81,7 @@ def execute_luke_emergency_transfer():
             {
                 "name": "Production Token",
                 "headers": {
-                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                     "X-Emergency-Transfer": "true",
@@ -94,7 +95,7 @@ def execute_luke_emergency_transfer():
             {
                 "name": "JWT Bearer Token",
                 "headers": {
-                    "Authorization": f'Bearer {os.getenv("JWT_BEARER", "")}',
+                    "Authorization": f'Bearer {os.getenv("JWT_BEARER")}',
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                     "X-Emergency-Transfer": "true",
@@ -162,7 +163,7 @@ def execute_luke_emergency_transfer():
                         "currency": "EUR",
                         "transfer_id": result.get("transferId"),
                         "status": result.get("status"),
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                         "endpoint_used": endpoint,
                         "auth_method": approach["name"],
                     }

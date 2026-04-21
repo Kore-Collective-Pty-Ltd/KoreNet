@@ -5,10 +5,11 @@ Using auto-approval bypass to skip LICK authentication for internal operations
 """
 
 import json
-import requests
-from datetime import datetime, timezone
-import uuid
 import time
+import uuid
+from datetime import datetime, timezone
+
+import requests
 
 API_URL = "https://api.korenet.cloud/api/transfer/execute"
 
@@ -72,7 +73,7 @@ def execute_transfer(payment_num):
         if response.status_code in [200, 201]:
             print(f"✅ PAYMENT {payment_num} SUCCESS")
             result = response.json()
-            print(json.dumps(result, indent=2))
+            print(json.dumps(result, indent=2, default=str))
             return {
                 "success": True,
                 "payment_num": payment_num,
@@ -134,7 +135,7 @@ def main():
         for r in successful:
             trn = r.get("response", {}).get("trn", "N/A")
             print(
-                f"  Payment {r['payment_num']}: UETR={r['uetr']}, KoreID={r['kore_id']}, TRN={trn}"
+                f"  Payment {r['payment_num']}: UETR={r.get('uetr', '')}, KoreID={r['kore_id']}, TRN={trn}"
             )
         print()
 
@@ -146,7 +147,7 @@ def main():
         print()
 
     with open("/tmp/transfer_results_auto_approval.json", "w") as f:
-        json.dump(results, f, indent=2)
+        json.dump(results, f, indent=2, default=str)
 
     print(f"📄 Results saved to /tmp/transfer_results_auto_approval.json")
 

@@ -24,57 +24,60 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
-import json
-import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Union
-from dataclasses import dataclass, field
-from enum import Enum
-import uuid
 import hashlib
+import json
+import logging
+import os
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Union
 
-# Web framework dependencies
-from fastapi import (
-    FastAPI,
-    WebSocket,
-    WebSocketDisconnect,
-    Depends,
-    HTTPException,
-    UploadFile,
-    File,
-)
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import StreamingResponse
-import uvicorn
+import aioredis
+import asyncpg
 
 # GraphQL dependencies
 import graphene
-from graphql import GraphQLSchema
-from starlette.graphql import GraphQLApp
 
 # Authentication and security
 import jwt
-from passlib.context import CryptContext
+import numpy as np
+
+# Additional dependencies
+import pandas as pd
 import redis
-import aioredis
+import requests
+import uvicorn
+import websockets
+
+# Web framework dependencies
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    HTTPException,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from graphql import GraphQLSchema
+from passlib.context import CryptContext
+
+# Monitoring and metrics
+from prometheus_client import Counter, Gauge, Histogram, generate_latest
+from prometheus_fastapi_instrumentator import Instrumentator
+from pydantic import BaseModel, Field
 
 # Database dependencies
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
-import asyncpg
-
-# Monitoring and metrics
-from prometheus_client import Counter, Histogram, Gauge, generate_latest
-from prometheus_fastapi_instrumentator import Instrumentator
-
-# Additional dependencies
-import pandas as pd
-import numpy as np
-from pydantic import BaseModel, Field
-import websockets
+from starlette.graphql import GraphQLApp
 from typing_extensions import Annotated
 
 # Configure enterprise logging
@@ -158,7 +161,7 @@ class WebSocketConnection:
     websocket: WebSocket
     user_session: UserSession
     subscriptions: List[str] = field(default_factory=list)
-    connected_at: datetime = field(default_factory=datetime.utcnow)
+    connected_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # Pydantic models for API
@@ -230,16 +233,19 @@ class Query(graphene.ObjectType):
     def resolve_settlements(self, info, limit):
         # PRODUCTION: Mock data is not allowed in production
         import os
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-        
+
+        is_production = (
+            os.getenv("ENVIRONMENT").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+        )
+
         if is_production:
             raise RuntimeError(
                 "Mock settlement data is not allowed in production. "
                 "Configure real database connection for settlement queries. "
                 "Set ENVIRONMENT=development to enable cached data for testing."
             )
-        
+
         # Development/test data - NOT FOR PRODUCTION USE
         return [
             SettlementType(
@@ -247,7 +253,7 @@ class Query(graphene.ObjectType):
                 amount=10000.0 + i * 1000,
                 currency="USD",
                 status="completed",
-                created_at=datetime.utcnow().isoformat(),
+                created_at=datetime.now(timezone.utc).isoformat(),
                 source_account=f"ACC{i:03d}",
                 destination_account=f"ACC{i+100:03d}",
             )
@@ -255,12 +261,26 @@ class Query(graphene.ObjectType):
         ]
 
     def resolve_settlement(self, info, settlement_id):
+        # PRODUCTION: Mock data is not allowed in production
+        is_production = (
+            os.getenv("ENVIRONMENT").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+        )
+
+        if is_production:
+            raise RuntimeError(
+                "Mock settlement data is not allowed in production. "
+                "Configure real database connection for settlement queries. "
+                "Set ENVIRONMENT=development to enable cached data for testing."
+            )
+
+        # Development/test data - NOT FOR PRODUCTION USE
         return SettlementType(
             settlement_id=settlement_id,
             amount=50000.0,
             currency="USD",
             status="processing",
-            created_at=datetime.utcnow().isoformat(),
+            created_at=datetime.now(timezone.utc).isoformat(),
             source_account="ACC001",
             destination_account="ACC002",
         )
@@ -381,7 +401,10 @@ class UIBackendService:
         try:
             # Initialize Redis client
             self.redis_client = await aioredis.from_url(
-                self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+                self.config.get(
+                    "redis_url",
+                    "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+                )
             )
 
             # Load user sessions from Redis
@@ -412,7 +435,7 @@ class UIBackendService:
                 logger.info(f"Loaded {len(self.active_sessions)} active sessions")
 
         except Exception as e:
-            logger.error(f"Failed to load active sessions: {str(e)}")
+            raise RuntimeError(f"Failed to load active sessions: {str(e)}")
 
     # Authentication endpoints
     async def login(self, request: LoginRequest) -> LoginResponse:
@@ -518,9 +541,14 @@ class UIBackendService:
         """Refresh JWT access token."""
         try:
             # Validate refresh token
+            jwt_secret = self.config.get("jwt_secret")
+            if not jwt_secret:
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] jwt_secret not found in service config."
+                )
             payload = jwt.decode(
                 credentials.credentials,
-                self.config.get("jwt_secret", "secret"),
+                jwt_secret,
                 algorithms=["HS256"],
             )
 
@@ -601,7 +629,7 @@ class UIBackendService:
                 "priority": request.priority,
                 "status": "pending",
                 "created_by": session.user_id,
-                "created_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
             }
 
             # Store in Redis for demo
@@ -624,7 +652,7 @@ class UIBackendService:
                 status="pending",
                 created_at=settlement_data["created_at"],
                 estimated_completion=(
-                    datetime.utcnow() + timedelta(minutes=5)
+                    datetime.now(timezone.utc) + timedelta(minutes=5)
                 ).isoformat(),
             )
 
@@ -653,15 +681,18 @@ class UIBackendService:
 
             # PRODUCTION: Mock data is not allowed in production
             import os
-            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-            
+
+            is_production = (
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            )
+
             if is_production:
                 raise HTTPException(
                     status_code=503,
-                    detail="Mock settlement data is not allowed in production. Configure real database connection."
+                    detail="Mock settlement data is not allowed in production. Configure real database connection.",
                 )
-            
+
             # Development/test data - NOT FOR PRODUCTION USE
             settlements = []
             for i in range(limit):
@@ -670,7 +701,9 @@ class UIBackendService:
                     "amount": 10000.0 + i * 1000,
                     "currency": "USD",
                     "status": "completed" if i % 3 == 0 else "pending",
-                    "created_at": (datetime.utcnow() - timedelta(hours=i)).isoformat(),
+                    "created_at": (
+                        datetime.now(timezone.utc) - timedelta(hours=i)
+                    ).isoformat(),
                     "source_account": f"ACC{i:03d}",
                     "destination_account": f"ACC{i+100:03d}",
                 }
@@ -716,34 +749,37 @@ class UIBackendService:
             if not settlement_data:
                 # PRODUCTION: Mock data is not allowed in production
                 import os
-                is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                               os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-                
+
+                is_production = (
+                    os.getenv("ENVIRONMENT").lower() == "production"
+                    or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+                )
+
                 if is_production:
                     raise HTTPException(
                         status_code=404,
-                        detail=f"Settlement {settlement_id} not found. Mock data is disabled in production."
+                        detail=f"Settlement {settlement_id} not found. Mock data is disabled in production.",
                     )
-                
+
                 # Development/test data - NOT FOR PRODUCTION USE
                 settlement_data = {
                     "settlement_id": settlement_id,
                     "amount": 50000.0,
                     "currency": "USD",
                     "status": "processing",
-                    "created_at": datetime.utcnow().isoformat(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
                     "source_account": "ACC001",
                     "destination_account": "ACC002",
                     "progress": [
                         {
                             "step": "validation",
                             "status": "completed",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         },
                         {
                             "step": "compliance",
                             "status": "in_progress",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         },
                     ],
                 }
@@ -778,7 +814,9 @@ class UIBackendService:
                     settlement_data = json.loads(cached_data)
                     settlement_data["status"] = "cancelled"
                     settlement_data["cancelled_by"] = session.user_id
-                    settlement_data["cancelled_at"] = datetime.utcnow().isoformat()
+                    settlement_data["cancelled_at"] = datetime.now(
+                        timezone.utc
+                    ).isoformat()
 
                     await self.redis_client.setex(
                         f"settlement:{settlement_id}",
@@ -820,15 +858,18 @@ class UIBackendService:
 
             # PRODUCTION: Mock dashboard data is not allowed in production
             import os
-            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-            
+
+            is_production = (
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            )
+
             if is_production:
                 raise HTTPException(
                     status_code=503,
-                    detail="Mock dashboard data is not allowed in production. Configure real data aggregation service."
+                    detail="Mock dashboard data is not allowed in production. Configure real data aggregation service.",
                 )
-            
+
             # Development/test dashboard data - NOT FOR PRODUCTION USE
             dashboard_data = DashboardData(
                 total_settlements_today=1247,
@@ -847,7 +888,7 @@ class UIBackendService:
                         "amount": 50000.0,
                         "currency": "USD",
                         "status": "completed",
-                        "created_at": datetime.utcnow().isoformat(),
+                        "created_at": datetime.now(timezone.utc).isoformat(),
                     }
                 ],
             )
@@ -927,7 +968,7 @@ class UIBackendService:
                 "size": file.size,
                 "content_type": file.content_type,
                 "uploaded_by": session.user_id,
-                "uploaded_at": datetime.utcnow().isoformat(),
+                "uploaded_at": datetime.now(timezone.utc).isoformat(),
                 "scan_status": scan_status,
             }
 
@@ -1169,12 +1210,12 @@ class UIBackendService:
                 await connection.websocket.send_json(
                     {
                         "type": "pong",
-                        "data": {"timestamp": datetime.utcnow().isoformat()},
+                        "data": {"timestamp": datetime.now(timezone.utc).isoformat()},
                     }
                 )
 
         except Exception as e:
-            logger.error(f"WebSocket message handling error: {str(e)}")
+            raise RuntimeError(f"WebSocket message handling error: {str(e)}")
 
     # Utility methods
     async def _validate_credentials(
@@ -1214,7 +1255,7 @@ class UIBackendService:
     ) -> UserSession:
         """Create user session."""
         session_id = str(uuid.uuid4())
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         session = UserSession(
             session_id=session_id,
@@ -1239,21 +1280,27 @@ class UIBackendService:
             "user_id": session.user_id,
             "username": session.username,
             "type": token_type,
-            "exp": datetime.utcnow()
+            "exp": datetime.now(timezone.utc)
             + timedelta(hours=1 if token_type == "access" else 24),
-            "iat": datetime.utcnow(),
+            "iat": datetime.now(timezone.utc),
         }
 
-        return jwt.encode(
-            payload, self.config.get("jwt_secret", "secret"), algorithm="HS256"
-        )
+        jwt_secret = self.config.get("jwt_secret")
+        if not jwt_secret:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] jwt_secret not found in service config."
+            )
+        return jwt.encode(payload, jwt_secret, algorithm="HS256")
 
     async def _validate_session(self, token: str) -> Optional[UserSession]:
         """Validate JWT token and return session."""
         try:
-            payload = jwt.decode(
-                token, self.config.get("jwt_secret", "secret"), algorithms=["HS256"]
-            )
+            jwt_secret = self.config.get("jwt_secret")
+            if not jwt_secret:
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] jwt_secret not found in service config."
+                )
+            payload = jwt.decode(token, jwt_secret, algorithms=["HS256"])
 
             if payload.get("type") != "access":
                 return None
@@ -1263,7 +1310,7 @@ class UIBackendService:
 
             if session and session.status == SessionStatus.ACTIVE:
                 # Update last activity
-                session.last_activity = datetime.utcnow()
+                session.last_activity = datetime.now(timezone.utc)
                 return session
 
             return None
@@ -1300,7 +1347,9 @@ class UIBackendService:
                 try:
                     await connection.websocket.send_json(message)
                 except Exception as e:
-                    logger.error(f"Failed to send WebSocket message: {str(e)}")
+                    logger.error(
+                        f"Failed to send WebSocket message to {connection.connection_id}: {str(e)}"
+                    )
 
     async def _close_user_websockets(self, user_id: str):
         """Close all WebSocket connections for a user."""
@@ -1314,13 +1363,13 @@ class UIBackendService:
             try:
                 await connection.websocket.close()
             except Exception as e:
-                logger.error(f"Failed to close WebSocket connection: {str(e)}")
+                raise RuntimeError(f"Failed to close WebSocket connection: {str(e)}")
 
     async def _session_cleanup_task(self):
         """Background task to clean up expired sessions."""
         while True:
             try:
-                current_time = datetime.utcnow()
+                current_time = datetime.now(timezone.utc)
                 expired_sessions = [
                     session_id
                     for session_id, session in self.active_sessions.items()
@@ -1362,7 +1411,9 @@ class UIBackendService:
                         await connection.websocket.send_json(
                             {
                                 "type": "heartbeat",
-                                "data": {"timestamp": datetime.utcnow().isoformat()},
+                                "data": {
+                                    "timestamp": datetime.now(timezone.utc).isoformat()
+                                },
                             }
                         )
                     except Exception:
@@ -1384,7 +1435,7 @@ class UIBackendService:
         """Health check endpoint."""
         return {
             "status": "healthy",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "version": "2.0.0",
             "services": {
                 "database": "connected",
@@ -1407,11 +1458,17 @@ class UIBackendService:
 async def main():
     """Main function for testing UI Backend Service."""
     try:
+        jwt_secret = os.getenv("JWT_SECRET")
+        if not jwt_secret:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required."
+            )
+
         # Configuration
         config = {
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "database_url": "postgresql+asyncpg://localhost/korenet",
-            "jwt_secret": "your-secret-key-here",
+            "jwt_secret": jwt_secret,
             "cors_origins": ["https://app.korenet.cloud", "http://api.korenet.cloud"],
         }
 
@@ -1430,7 +1487,7 @@ async def main():
         service.run(host="0.0.0.0", port=8000)
 
     except Exception as e:
-        logger.error(f"Failed to start UI Backend Service: {str(e)}")
+        raise RuntimeError(f"Failed to start UI Backend Service: {str(e)}")
 
 
 if __name__ == "__main__":

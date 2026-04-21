@@ -178,7 +178,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     var entryJson = await db.StringGetAsync($"ledger:entry:{entryId}");
                     if (entryJson.HasValue)
                     {
-                        var entry = JsonSerializer.Deserialize<LedgerEntry>(entryJson!);
+                        var entry = JsonSerializer.Deserialize<LedgerEntry>((string)entryJson!);
                         if (entry != null)
                         {
                             if (query.FromDate.HasValue && entry.PostedAt < query.FromDate.Value) continue;
@@ -226,7 +226,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
                 if (balanceJson.HasValue)
                 {
-                    var balance = JsonSerializer.Deserialize<AccountBalance>(balanceJson!);
+                    var balance = JsonSerializer.Deserialize<Models.AccountBalance>((string)balanceJson!);
                     return new LedgerBalanceResult
                     {
                         Success = true,
@@ -241,7 +241,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     Success = true,
                     AccountId = accountId,
                     Currency = currency,
-                    Balance = new AccountBalance
+                    Balance = new Models.AccountBalance
                     {
                         AccountId = accountId,
                         Currency = currency,
@@ -382,7 +382,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     };
                 }
 
-                var hold = JsonSerializer.Deserialize<LedgerHold>(holdJson!);
+                var hold = JsonSerializer.Deserialize<LedgerHold>((string)holdJson!);
                 if (hold == null)
                 {
                     return new LedgerHoldResult
@@ -432,7 +432,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     var entryJson = await db.StringGetAsync($"ledger:entry:{entryId}");
                     if (entryJson.HasValue)
                     {
-                        var entry = JsonSerializer.Deserialize<LedgerEntry>(entryJson!);
+                        var entry = JsonSerializer.Deserialize<LedgerEntry>((string)entryJson!);
                         if (entry != null)
                         {
                             entries.Add(entry);
@@ -456,8 +456,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
             var balanceJson = await db.StringGetAsync(balanceKey);
 
             var balance = balanceJson.HasValue
-                ? JsonSerializer.Deserialize<AccountBalance>(balanceJson!) ?? new AccountBalance()
-                : new AccountBalance { AccountId = accountId, Currency = currency };
+                ? JsonSerializer.Deserialize<Models.AccountBalance>((string)balanceJson!) ?? new Models.AccountBalance()
+                : new Models.AccountBalance { AccountId = accountId, Currency = currency };
 
             balance.TotalBalance += delta;
             balance.AvailableBalance = balance.TotalBalance - balance.HeldBalance - balance.PendingBalance;
@@ -473,8 +473,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
             var balanceJson = await db.StringGetAsync(balanceKey);
 
             var balance = balanceJson.HasValue
-                ? JsonSerializer.Deserialize<AccountBalance>(balanceJson!) ?? new AccountBalance()
-                : new AccountBalance { AccountId = accountId, Currency = currency };
+                ? JsonSerializer.Deserialize<Models.AccountBalance>((string)balanceJson!) ?? new Models.AccountBalance()
+                : new Models.AccountBalance { AccountId = accountId, Currency = currency };
 
             balance.HeldBalance += delta;
             balance.AvailableBalance = balance.TotalBalance - balance.HeldBalance - balance.PendingBalance;
@@ -501,6 +501,5 @@ namespace KoreNet.JPM.LedgerOracle.Services
         public decimal Balance { get; set; }
         public DateTime Date { get; set; }
         public string Currency { get; set; } = string.Empty;
-    }
     }
 }

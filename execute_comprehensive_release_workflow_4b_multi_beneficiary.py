@@ -5,19 +5,20 @@ Processes 40+ beneficiaries across South African banks, international banks, and
 Follows sequence: release → dissolve → sync → broadcast → reinstate → document
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import sys
 import time
-from datetime import datetime
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Dict, List, Any
-import requests
-import hashlib
-import hmac
-import base64
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -42,7 +43,7 @@ def generate_kore_id():
 def get_production_auth_token():
     """Generate production JWT token with enhanced permissions"""
     try:
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         payload = {
             "sub": "devin-ai-integration",
@@ -969,7 +970,7 @@ def execute_comprehensive_release_workflow_4b():
             result = future.result()
             results.append(result)
 
-            if result["status"] == "COMPLETED":
+            if result.get("status", None) == "COMPLETED":
                 successful_workflows += 1
             else:
                 failed_workflows += 1

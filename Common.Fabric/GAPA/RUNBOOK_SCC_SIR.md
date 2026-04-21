@@ -284,5 +284,5 @@ For issues with SCC/SIR operations:
 
 1. Check this runbook for troubleshooting steps
 2. Review audit logs in Sentinel
-3. Contact KoreNet Operations: ops@korenet.cloud
+3. Contact KoreNet Operations: acbops@korenet.cloud
 4. Escalate to KoreNet Engineering if required

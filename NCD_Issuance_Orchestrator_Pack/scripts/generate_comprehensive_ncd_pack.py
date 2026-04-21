@@ -6,7 +6,7 @@ import hashlib
 import hmac
 import uuid
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from fpdf import FPDF
 
@@ -452,7 +452,7 @@ def generate_mt542_message(ncd_data, mt542_ref):
     cert_number = ncd_data.get("CERTIFICATE_NUMBER", "NOT PROVIDED")
     amount = ncd_data.get("TOTAL_PROGRAM_AMOUNT", ncd_data.get("PRINCIPAL_AMOUNT", 0))
     currency = ncd_data.get("ISSUING_CURRENCY", "EUR")
-    settlement_date = datetime.utcnow().strftime("%Y%m%d")
+    settlement_date = datetime.now(timezone.utc).strftime("%Y%m%d")
     issuer_bic = ncd_data.get("ISSUING_BANK_SWIFT_BIC", "NOT PROVIDED")
     delivery_bic = ncd_data.get("DELIVERY_BANK_SWIFT_BIC", ncd_data.get("PRIMARY_BENEFICIARY_BANK_SWIFT", "NOT PROVIDED"))
     beneficiary_account = ncd_data.get("PRIMARY_BENEFICIARY_ACCOUNT_OR_CUSTODY", "NOT PROVIDED")
@@ -513,12 +513,12 @@ def generate_lick_results(ncd_data):
             "description": tier["description"],
             "status": "EXECUTED",
             "signature": sig,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "note": "Signature generated from NCD data payload"
         })
     return {
-        "executionTimestamp": datetime.utcnow().isoformat() + "Z",
-        "correlationId": f"NCD-DELIVERY-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+        "executionTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
+        "correlationId": f"NCD-DELIVERY-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "tiers": tiers,
         "overallStatus": "ALL_TIERS_EXECUTED",
         "authorizationLevel": "SOVEREIGN_QUANTUM",
@@ -529,7 +529,7 @@ def generate_lick_results(ncd_data):
 def generate_gfo_results(ncd_data):
     """Generate GFO visibility results."""
     return {
-        "executionTimestamp": datetime.utcnow().isoformat() + "Z",
+        "executionTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "operationId": f"GFO-{uuid.uuid4().hex[:12].upper()}",
         "visibility": {
             "status": "FULL_VISIBILITY",
@@ -559,13 +559,13 @@ def generate_ledger_sync_results(ncd_data):
         ledgers.append({
             "name": ledger,
             "status": "SYNCED",
-            "syncTimestamp": datetime.utcnow().isoformat() + "Z",
+            "syncTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "blockHeight": 1000000 + abs(hash(ledger)) % 100000,
             "transactionHash": hashlib.sha256(f"{ledger}-{ncd_data.get('CERTIFICATE_NUMBER', '')}".encode()).hexdigest()[:64],
             "confirmations": 6
         })
     return {
-        "executionTimestamp": datetime.utcnow().isoformat() + "Z",
+        "executionTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "syncId": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
         "ledgers": ledgers,
         "overallStatus": "ALL_LEDGERS_SYNCED",
@@ -580,8 +580,8 @@ def generate_pack(ncd_file_path):
     with open(ncd_file_path, 'r') as f:
         ncd_data = json.load(f)
     
-    correlation_id = f"NCD-DELIVERY-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    mt542_ref = f"MT542-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    correlation_id = f"NCD-DELIVERY-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    mt542_ref = f"MT542-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     
     lick_results = generate_lick_results(ncd_data)
     gfo_results = generate_gfo_results(ncd_data)
@@ -621,7 +621,7 @@ def generate_pack(ncd_file_path):
     pdf.add_row('Certificate Type:', ncd_data.get('CERTIFICATE_TYPE', 'N/A').replace('_', ' ').title())
     pdf.add_row('Delivery Method:', ncd_data.get('DELIVERY_METHOD', 'CLEARSTREAM_MT542').replace('_', ' ').title())
     pdf.add_row('Correlation ID:', correlation_id)
-    pdf.add_row('Generated:', datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC'))
+    pdf.add_row('Generated:', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'))
     
     # ==================== SECTION A: TERM SHEET ====================
     pdf.add_page()
@@ -726,7 +726,7 @@ def generate_pack(ncd_file_path):
     pdf.add_row('Settlement Amount:', ncd_data.get('PRINCIPAL_AMOUNT_FORMATTED', 'N/A'))
     pdf.add_row('Beneficiary:', ncd_data.get('PRIMARY_BENEFICIARY_NAME', ncd_data.get('CERTIFICATE_HOLDER_NAME', 'N/A')))
     pdf.add_row('Beneficiary Account:', ncd_data.get('PRIMARY_BENEFICIARY_ACCOUNT_OR_CUSTODY', 'N/A'))
-    pdf.add_row('Generated:', datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC'))
+    pdf.add_row('Generated:', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'))
     pdf.ln(5)
     
     pdf.set_font('Helvetica', 'B', 10)
@@ -746,7 +746,7 @@ def generate_pack(ncd_file_path):
     pdf.add_row('Correlation ID:', correlation_id)
     pdf.add_row('MT542 Reference:', mt542_ref)
     pdf.add_row('Transmission Status:', 'INSTRUCTION GENERATED')
-    pdf.add_row('Transmission Timestamp:', datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC'))
+    pdf.add_row('Transmission Timestamp:', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC'))
     pdf.add_row('Delivery Method:', ncd_data.get('DELIVERY_METHOD', 'CLEARSTREAM_MT542').replace('_', ' '))
     pdf.add_row('Sender BIC:', ncd_data.get('ISSUING_BANK_SWIFT_BIC', 'N/A'))
     pdf.add_row('Receiver BIC:', ncd_data.get('DELIVERY_BANK_SWIFT_BIC', ncd_data.get('PRIMARY_BENEFICIARY_BANK_SWIFT', 'N/A')))
@@ -802,7 +802,7 @@ def generate_pack(ncd_file_path):
     pdf.add_row('ISIN:', ncd_data.get('COMMON_ISIN', 'N/A'))
     pdf.add_row('ISIN Registry:', 'KoreNet ISIN Registry')
     pdf.add_row('Registration Status:', 'REGISTERED')
-    pdf.add_row('Registration Date:', datetime.utcnow().strftime('%Y-%m-%d'))
+    pdf.add_row('Registration Date:', datetime.now(timezone.utc).strftime('%Y-%m-%d'))
     pdf.add_row('Issuer:', ncd_data.get('ISSUING_BANK_LEGAL_NAME', 'N/A'))
     pdf.add_row('Instrument Type:', 'Negotiable Certificate of Deposit')
     pdf.add_row('Currency:', ncd_data.get('ISSUING_CURRENCY', 'N/A'))
@@ -903,12 +903,12 @@ def generate_pack(ncd_file_path):
         pdf.set_font('Helvetica', 'I', 9)
         pdf.cell(0, 5, sig['title'], 0, 1, 'C')
         pdf.set_font('Helvetica', '', 9)
-        pdf.cell(0, 5, f"Date: {datetime.utcnow().strftime('%Y-%m-%d')}", 0, 1, 'C')
+        pdf.cell(0, 5, f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d')}", 0, 1, 'C')
         pdf.ln(8)
     
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 8)
-    verification_hash = hashlib.sha256(f"{correlation_id}-{datetime.utcnow().isoformat()}".encode()).hexdigest()[:64]
+    verification_hash = hashlib.sha256(f"{correlation_id}-{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()[:64]
     pdf.safe_multi_cell(0, 4, f'Digital Signature Verification: This document has been digitally signed and anchored to the KoreChain blockchain.\n\nVerification Hash: {verification_hash}\n\nConfidential. Digital signatures and blockchain anchoring applied.')
     
     # Save PDF

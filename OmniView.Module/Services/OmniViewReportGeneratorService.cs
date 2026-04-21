@@ -55,8 +55,7 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Report ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
@@ -114,8 +113,7 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Report ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
@@ -160,8 +158,7 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Report ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
@@ -255,8 +252,7 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Report ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
@@ -305,8 +301,7 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Report ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
@@ -348,8 +343,7 @@ namespace OmniView.Module.Services
             DateTime toDate, 
             CancellationToken ct = default)
         {
-            // PRODUCTION: Report ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";

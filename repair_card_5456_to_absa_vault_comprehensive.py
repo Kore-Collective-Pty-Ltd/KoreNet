@@ -32,8 +32,8 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_BEARER = os.getenv("JWT_BEARER")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 CARD_NUMBER = "4016000013075456"

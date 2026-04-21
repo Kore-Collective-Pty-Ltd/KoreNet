@@ -36,7 +36,7 @@ function parseArgs() {
   const args = process.argv.slice(2);
   const config = {
     contractAddress: process.env.KORECHAIN_NOTARY_ADDRESS || "",
-    rpcUrl: process.env.KORECHAIN_RPC_URL || "https://rpc.korechain.io",
+    rpcUrl: process.env.KORECHAIN_RPC_URL || "https://rpc.korenet.cloud",
     documentsDir: "",
     specFile: "",
     refId: DEFAULT_REF_ID,
@@ -83,7 +83,7 @@ Usage:
 
 Options:
   -c, --contract <address>    KoreChainNotary contract address
-  -r, --rpc <url>             KoreChain RPC URL (default: https://rpc.korechain.io)
+  -r, --rpc <url>             KoreChain RPC URL (default: https://rpc.korenet.cloud)
   -d, --documents-dir <path>  Directory containing PDF documents
   -s, --spec <file>           Anchor specification JSON file
   --ref-id <id>               Reference ID (default: KORENET_SIGNING_PACK_TOTALITY)
@@ -101,7 +101,7 @@ Examples:
   node verify-anchoring.js -c 0x123... -d ../documents
 
   # Verify with custom RPC
-  node verify-anchoring.js -c 0x123... -r https://custom-rpc.korechain.io -s ../config/spec.json
+  node verify-anchoring.js -c 0x123... -r https://custom-rpc.korenet.cloud -s ../config/spec.json
 `);
 }
 

@@ -4,7 +4,7 @@ Kore Corporate NCD Issuance Script
 ===================================
 
 Issues corporate NCDs putting funds on company balance sheets:
-- korechain.io: 500M USD (immediately callable, 30-day)
+- korenet.cloud: 500M USD (immediately callable, 30-day)
 - koreconx: 500M USD (immediately callable, 30-day)
 - korelynx: 500M USD (immediately callable, 30-day)
 - kore.ai: 2.5B USD (immediately callable, 30-day)
@@ -77,7 +77,7 @@ CORPORATE_NCDS = [
         "principal": 500_000_000,  # 500M USD
         "currency": "USD",
         "term_days": 30,
-        "website": "https://korechain.io"
+        "website": "https://korenet.cloud"
     },
     {
         "company_name": "KoreConX",
@@ -91,7 +91,7 @@ CORPORATE_NCDS = [
         "principal": 500_000_000,  # 500M USD
         "currency": "USD",
         "term_days": 30,
-        "website": "https://koreconx.com"
+        "website": "https://koreconx.korenet.cloud"
     },
     {
         "company_name": "KoreLynx",
@@ -105,7 +105,7 @@ CORPORATE_NCDS = [
         "principal": 500_000_000,  # 500M USD
         "currency": "USD",
         "term_days": 30,
-        "website": "https://korelynx.com"
+        "website": "https://korelynx.korenet.cloud"
     },
     {
         "company_name": "Kore.ai",

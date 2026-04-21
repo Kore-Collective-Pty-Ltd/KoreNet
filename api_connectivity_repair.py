@@ -9,7 +9,7 @@ import os
 import socket
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -230,7 +230,7 @@ def test_authenticated_access(endpoint):
 def generate_connectivity_report(working_endpoints, failed_endpoints):
     """Generate connectivity report"""
     report = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "test_type": "API_CONNECTIVITY_REPAIR",
         "working_endpoints": working_endpoints,
         "failed_endpoints": failed_endpoints,
@@ -250,7 +250,7 @@ def generate_connectivity_report(working_endpoints, failed_endpoints):
         ]
 
     filename = (
-        f"api_connectivity_report_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        f"api_connectivity_report_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     )
 
     with open(filename, "w") as f:
@@ -264,7 +264,7 @@ def main():
     """Main repair function"""
     print("🚀 KoreNet API Connectivity Repair Tool")
     print("=" * 50)
-    print(f"📅 Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"📅 Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print(f"🔧 Testing {len(API_ENDPOINTS)} endpoints")
     print()
 
@@ -534,7 +534,7 @@ def test_authenticated_access(endpoint):
 def generate_connectivity_report(working_endpoints, failed_endpoints):
     """Generate connectivity report"""
     report = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "test_type": "API_CONNECTIVITY_REPAIR",
         "working_endpoints": working_endpoints,
         "failed_endpoints": failed_endpoints,
@@ -554,7 +554,7 @@ def generate_connectivity_report(working_endpoints, failed_endpoints):
         ]
 
     filename = (
-        f"api_connectivity_report_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        f"api_connectivity_report_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     )
 
     with open(filename, "w") as f:
@@ -568,7 +568,7 @@ def main():
     """Main repair function"""
     print("🚀 KoreNet API Connectivity Repair Tool")
     print("=" * 50)
-    print(f"📅 Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"📅 Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print(f"🔧 Testing {len(API_ENDPOINTS)} endpoints")
     print()
 

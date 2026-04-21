@@ -19,7 +19,7 @@ import requests
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://korecard.korenet.cloud")
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
@@ -66,7 +66,7 @@ def issue_physical_card(recipient_name, recipient_email, token):
             "cardProduct": "KoreOne Global Black",
             "holderEmail": recipient_email,
             "issuedBy": "KoreNet Production System",
-            "issuedAt": datetime.utcnow().isoformat(),
+            "issuedAt": datetime.now(timezone.utc).isoformat(),
             "productionMode": "true"
         }
     }
@@ -134,12 +134,12 @@ def main():
             print(f"  • {result['recipient']}: {result['error']}")
         print()
     
-    output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/koreone_black_series_issuance_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/koreone_black_series_issuance_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     os.makedirs(os.path.dirname(output_file), exist_ok=True)
     
     with open(output_file, 'w') as f:
         json.dump({
-            "issuance_date": datetime.utcnow().isoformat(),
+            "issuance_date": datetime.now(timezone.utc).isoformat(),
             "product": "KoreOne Global Black Card (Black Series)",
             "total_recipients": len(RECIPIENTS),
             "successful": len(successful),

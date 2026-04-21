@@ -4,37 +4,59 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fabric.Data.Data.Models
 {
-    [Table("card_vault_pairings")]
+    [Table("CardVaultPairings")]
     public class CardVaultPairing
     {
         [Key]
-        [Column("id")]
-        public string Id { get; set; }
+        [Column("Id", TypeName = "uuid")]
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]
-        [Column("card_id")]
+        [Column("CardId")]
         public string CardId { get; set; }
 
         [Required]
-        [Column("vault_id")]
+        [Column("VaultId")]
         public string VaultId { get; set; }
 
-        [Column("is_primary_funding")]
+        [Column("PairingType")]
+        public string PairingType { get; set; }
+
+        [Column("IsPrimaryFunding")]
         public bool IsPrimaryFunding { get; set; }
 
-        [Column("pairing_status")]
-        public string PairingStatus { get; set; }
+        [Column("Status")]
+        public string Status { get; set; } = "ACTIVE";
 
-        [Column("paired_at")]
-        public DateTime PairedAt { get; set; } = DateTime.UtcNow;
+        [Column("CreatedAt")]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        [Column("dissolved_at")]
+        [Column("UpdatedAt")]
+        public DateTime? UpdatedAt { get; set; }
+
+        [Column("DissolvedAt")]
         public DateTime? DissolvedAt { get; set; }
 
-        [Column("dissolution_reason")]
+        [Column("DissolutionReason")]
         public string DissolutionReason { get; set; }
 
-        [Column("audit_trail")]
+        [Column("AuditTrail")]
         public string AuditTrail { get; set; }
+
+        // ── Convenience aliases ──
+
+        [NotMapped]
+        public string PairingStatus
+        {
+            get => Status;
+            set => Status = value;
+        }
+
+        [NotMapped]
+        public DateTime PairedAt
+        {
+            get => CreatedAt;
+            set => CreatedAt = value;
+        }
     }
 }

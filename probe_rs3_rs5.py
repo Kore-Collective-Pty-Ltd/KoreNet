@@ -87,8 +87,8 @@ def _fetch_kv_credentials():
 
 
 _kv_lick, _kv_token = _fetch_kv_credentials()
-LICK_HMAC_SECRET   = os.getenv("LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", ""))) or _kv_lick
-KORENET_PROD_TOKEN = _kv_token or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+LICK_HMAC_SECRET   = os.getenv("LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))) or _kv_lick
+KORENET_PROD_TOKEN = _kv_token or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 # ---------------------------------------------------------------------------

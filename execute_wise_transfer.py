@@ -1,12 +1,13 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 import datetime
 import json
 import os
+from datetime import timezone
 
 import jwt
 import requests
 
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
@@ -23,9 +24,9 @@ def generate_jwt_token() -> str:
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow()
+        "exp": datetime.datetime.now(timezone.utc)
         + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
-        "iat": datetime.datetime.utcnow(),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "automated-transfer-system",
         "role": "admin",
     }
@@ -43,7 +44,7 @@ def execute_wise_business_transfer():
         "signers": ["Bryan Maiden"],
         "swiftCode": "TRWIBEB1XXX",
         "beneficiaryName": "infiinnitepowersystemsllc",
-        "wiseApiToken": os.getenv("WISE_API", ""),
+        "wiseApiToken": os.getenv("WISE_API"),
     }
 
     print("ðŸ¦ KoreNet Wise Business Transfer Execution")
@@ -72,7 +73,7 @@ def execute_wise_business_transfer():
             {
                 "name": "Production Token",
                 "headers": {
-                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },

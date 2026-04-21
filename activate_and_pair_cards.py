@@ -6,10 +6,10 @@ Activate and pair all 14 KoreOne Global Black Cards to vaults
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = "https://korecard.korenet.cloud"
-JWT_TOKEN = os.getenv("JWT_TOKEN") or os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("JWT_TOKEN") or os.getenv("KORENET_PROD_TOKEN")
 if not JWT_TOKEN:
     raise RuntimeError("JWT_TOKEN or KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
@@ -148,9 +148,9 @@ def main():
                     print(f"    - Pairing: {result['pairing']['error']}")
     
     # Save results
-    output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/card_activation_pairing_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/card_activation_pairing_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     output_data = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "vault_id": BARCLAYS_VAULT_ID,
         "total_cards": len(CARD_IDS),
         "activated": activated,

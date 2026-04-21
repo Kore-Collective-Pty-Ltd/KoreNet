@@ -6,6 +6,7 @@ Generate comprehensive deep root trace PDFs for all Emirates transfers
 import json
 import os
 import datetime
+from datetime import timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
@@ -628,7 +629,7 @@ def main():
     print("=" * 80)
 
     summary_output = {
-        "generation_timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "source_summary": summary_file,
         "output_directory": output_dir,
         "total_traces": len(generated_traces),

@@ -11,10 +11,12 @@ import json
 import logging
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 from requests.exceptions import RequestException
+
+execution_results = []
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -29,7 +31,9 @@ def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
     logger.info("ðŸ” Obtaining production authentication token...")
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    prod_token = os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    ) or os.getenv("JWT_BEARER", "")
     if prod_token and not prod_token.startswith("eyJ"):
         prod_token = None
 
@@ -40,7 +44,7 @@ def get_production_auth_token():
 
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",
@@ -71,7 +75,7 @@ def get_production_auth_token():
             subprocess.check_call(["pip", "install", "PyJWT"])
             import jwt
 
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
             payload = {
                 "sub": "settlement.executor@korenet.vip",
                 "email": "settlement.executor@korenet.vip",

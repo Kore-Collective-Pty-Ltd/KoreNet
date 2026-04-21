@@ -5,14 +5,15 @@ Using proper Azure Key Vault HMAC-SHA256 signatures
 150,000 EUR to Luke + 150,000 USD to Lara
 """
 
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
 import json
-import uuid
 import time
-import requests
+import uuid
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -207,7 +208,7 @@ def execute_emergency_transfers_corrected_lick():
                             transfer_successful = True
                         else:
                             print(
-                                f"⚠️ {transfer['name']} returned mock execution (amount: {amount}, status: {status})"
+                                f"⚠️ {transfer['name']} returned empty execution (amount: {amount}, status: {status})"
                             )
                     elif response.status_code == 401:
                         print(

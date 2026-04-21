@@ -5,12 +5,12 @@ metadata:
   labels:
     {{- include "korenet.labels" . | nindent 4 }}
     app.kubernetes.io/component: payment-processor
-    korenet.io/version: "7.7.7"
-    korenet.io/module-tag: "7.7.7"
+    korenet.cloud/version: "7.7.7"
+    korenet.cloud/module-tag: "7.7.7"
   annotations:
-    korenet.io/service-type: "payment-processing"
-    korenet.io/version: "7.7.7"
-    korenet.io/escrow-enabled: {{ .Values.paymentProcessor.config.enableEscrow | quote }}
+    korenet.cloud/service-type: "payment-processing"
+    korenet.cloud/version: "7.7.7"
+    korenet.cloud/escrow-enabled: {{ .Values.paymentProcessor.config.enableEscrow | quote }}
 spec:
   type: {{ .Values.paymentProcessor.service.type }}
   ports:
@@ -33,8 +33,8 @@ metadata:
   labels:
     {{- include "korenet.labels" . | nindent 4 }}
     app.kubernetes.io/component: payment-processor
-    korenet.io/version: "7.7.7"
-    korenet.io/module-tag: "7.7.7"
+    korenet.cloud/version: "7.7.7"
+    korenet.cloud/module-tag: "7.7.7"
 data:
   config.yaml: |
     korenet:

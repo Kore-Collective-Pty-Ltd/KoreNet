@@ -26,7 +26,7 @@ UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 
 # API Configuration
 API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER", "")
+TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 # LICK HMAC key
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "GENERAL_BENJII_LICK_AUTH_2025")

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using KoreNet EthereumValidatorService
 Direct API call to the validator service for real blockchain operations
@@ -7,7 +7,7 @@ Direct API call to the validator service for real blockchain operations
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 from requests.exceptions import RequestException
@@ -83,7 +83,7 @@ def execute_eth_transfer_via_validator():
         return False, None
 
     print("ðŸš€ Executing 10 ETH transfer via EthereumValidatorService...")
-    print(f"â° Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
     print(f"ðŸŒ Network: Ethereum Mainnet")
@@ -189,7 +189,7 @@ def main():
     """Main execution function"""
 
     print("ðŸš€ Starting KoreNet EthereumValidatorService ETH Transfer")
-    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"ðŸ“… Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
     success, result = execute_eth_transfer_via_validator()
@@ -200,7 +200,7 @@ def main():
         )
 
         transaction_record = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "operation": "ETH_TRANSFER_VALIDATOR_SERVICE",
             "amount": AMOUNT,
             "currency": CURRENCY,
@@ -211,9 +211,7 @@ def main():
             "status": "completed",
         }
 
-        filename = (
-            f"eth_transfer_validator_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
-        )
+        filename = f"eth_transfer_validator_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(filename, "w") as f:
             json.dump(transaction_record, f, indent=2)
 

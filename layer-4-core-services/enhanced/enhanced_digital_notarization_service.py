@@ -854,7 +854,7 @@ class EnhancedDigitalNotarizationService:
 
             # Submit to blockchain via KoreNet blockchain anchoring API
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             tx_hash = None
             block_number = None
             gas_used = None
@@ -997,7 +997,7 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
             verification_results = []
 
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             for record in certificate.blockchain_records:
                 is_confirmed = False
@@ -1157,7 +1157,7 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
             }
 
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             if api_token:
                 try:

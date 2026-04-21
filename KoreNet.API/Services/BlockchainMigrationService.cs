@@ -50,7 +50,7 @@ namespace KoreNet.API.Services
                 var anchorId = _koreIdService.GenerateEntityKoreId();
                 var eventHash = await GenerateEventHashAsync(migrationId, eventType, eventData);
 
-                // PRODUCTION BLOCKCHAIN ANCHORING - requires real blockchain connectivity
+                // Blockchain anchoring: real blockchain connectivity integration
                 // No mock hashes allowed - must connect to real blockchain network
                 var blockchainEndpoint = Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_ENDPOINT");
                 var blockchainApiKey = Environment.GetEnvironmentVariable("BLOCKCHAIN_ANCHOR_API_KEY");

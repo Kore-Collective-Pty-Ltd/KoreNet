@@ -7,13 +7,13 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 TRANSACTIONS = [
     {
@@ -106,12 +106,14 @@ TRANSACTIONS = [
     },
 ]
 
+
 def get_auth_headers() -> Dict[str, str]:
     """Get authentication headers for API requests."""
     if not JWT_TOKEN:
         raise ValueError("KORENET_PROD_TOKEN environment variable not set")
 
     return {"Authorization": f"Bearer {JWT_TOKEN}", "Content-Type": "application/json"}
+
 
 def execute_release(transaction: Dict[str, Any]) -> Dict[str, Any]:
     """Execute a single vault release via REST API."""
@@ -158,6 +160,7 @@ def execute_release(transaction: Dict[str, Any]) -> Dict[str, Any]:
 
         return {"success": False, "transaction": transaction["name"], "error": str(e)}
 
+
 def execute_kip_resync(transaction_name: str) -> Dict[str, Any]:
     """Execute KIP resync for a transaction."""
     url = f"{API_BASE_URL}/api/v1/workflows/kip-resync"
@@ -191,13 +194,14 @@ def execute_kip_resync(transaction_name: str) -> Dict[str, Any]:
 
         return {"success": False, "error": str(e)}
 
+
 def generate_pdf_report(
     transaction: Dict[str, Any],
     release_result: Dict[str, Any],
     kip_result: Dict[str, Any],
 ) -> str:
     """Generate comprehensive PDF report for transaction."""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     report_filename = (
         f"comprehensive_release_pack_{transaction['name']}_{timestamp}.json"
     )
@@ -227,10 +231,11 @@ def generate_pdf_report(
     }
 
     with open(report_path, "w") as f:
-        json.dump(report_data, f, indent=2)
+        json.dump(report_data, f, indent=2, default=str)
 
     print(f"✓ PDF report generated: {report_path}")
     return report_path
+
 
 def main():
     """Execute all 11 transactions with release workflow and KIP resync."""
@@ -304,18 +309,18 @@ def main():
     print(f"Failed: {failed}")
     print("=" * 80)
 
-    summary_path = f"/home/ubuntu/artifacts/production_rest_releases/execution_summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    summary_path = f"/home/ubuntu/artifacts/production_rest_releases/execution_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(summary_path, "w") as f:
         json.dump(
             {
                 "summary": {
-                    "total": len(TRANSACTIONS),
+                    "total": len(TRANSACTIONS, default=str),
                     "successful": successful,
                     "failed": failed,
                 },
                 "results": results,
                 "metadata": {
-                    "execution_timestamp": datetime.utcnow().isoformat(),
+                    "execution_timestamp": datetime.now(timezone.utc).isoformat(),
                     "api_endpoint": API_BASE_URL,
                     "mode": "PRODUCTION",
                 },
@@ -332,6 +337,7 @@ def main():
     else:
         print(f"\n✓ All {successful} transactions completed successfully!")
         sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

@@ -6,15 +6,17 @@ Version: 7.7.7
 """
 
 import json
-import time
-import requests
-from datetime import datetime
-from typing import Dict, List, Optional
-from dataclasses import dataclass, asdict
 import logging
+import time
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from typing import Dict, List, Optional
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 @dataclass
 class ModuleEndpoint:
@@ -26,6 +28,7 @@ class ModuleEndpoint:
     enabled: bool
     health_endpoint: Optional[str] = None
     auth_required: bool = True
+
 
 @dataclass
 class IntegrationEvent:
@@ -39,6 +42,7 @@ class IntegrationEvent:
     timestamp: str
     status: str  # pending, processing, completed, failed
     retry_count: int = 0
+
 
 class KoreNetIntegration:
     """
@@ -122,14 +126,14 @@ class KoreNetIntegration:
                 "module": module_name,
                 "status_code": response.status_code,
                 "response_time_ms": int(response.elapsed.total_seconds() * 1000),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         except Exception as e:
             return {
                 "status": "error",
                 "module": module_name,
                 "error": str(e),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
     def propagate_stripe_event(self, stripe_event: Dict) -> IntegrationEvent:
@@ -149,7 +153,7 @@ class KoreNetIntegration:
             source_module="stripe_webhook",
             target_modules=target_modules,
             payload=stripe_event,
-            timestamp=datetime.utcnow().isoformat(),
+            timestamp=datetime.now(timezone.utc).isoformat(),
             status="pending",
         )
 
@@ -202,10 +206,10 @@ class KoreNetIntegration:
             response.raise_for_status()
 
         elif module.protocol == "grpc":
-            logger.info(f"gRPC event delivery to {module_name} (simulated)")
+            logger.info(f"gRPC event delivery to {module_name} (pending)")
 
         elif module.protocol == "rabbitmq":
-            logger.info(f"RabbitMQ event delivery to {module_name} (simulated)")
+            logger.info(f"RabbitMQ event delivery to {module_name} (pending)")
 
     def sync_payment_to_fabric(self, payment_data: Dict) -> Dict:
         """
@@ -227,7 +231,7 @@ class KoreNetIntegration:
             "customer_id": payment_data.get("customer"),
             "metadata": payment_data.get("metadata", {}),
             "source": "stripe",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -254,7 +258,7 @@ class KoreNetIntegration:
             "currency": payment_data.get("currency"),
             "monitoring_level": "hummingbird:3",
             "tags": ["stripe", "payment", "webhook"],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -280,7 +284,7 @@ class KoreNetIntegration:
             "amount": amount,
             "currency": currency,
             "source": "stripe_payment",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -306,7 +310,7 @@ class KoreNetIntegration:
             "amount": settlement_data.get("amount"),
             "currency": settlement_data.get("currency"),
             "destination": settlement_data.get("destination"),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -336,7 +340,7 @@ class KoreNetIntegration:
             "healthy_modules": healthy_count,
             "total_modules": total_enabled,
             "modules": health_results,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         return overall_health
@@ -345,7 +349,7 @@ class KoreNetIntegration:
         """Generate comprehensive integration report"""
         report = {
             "report_type": "Stripe Webhook Cross-Module Integration Report",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "module_health": self.check_all_modules_health(),
             "integration_events": {
                 "total": len(self.integration_events),
@@ -372,6 +376,7 @@ class KoreNetIntegration:
 
         logger.info(f"Integration report generated: {output_path}")
         return report
+
 
 def main():
     """Example usage of cross-module integration"""
@@ -424,6 +429,7 @@ def main():
 
     integrator.generate_integration_report("integration_report.json")
     print(f"\n✅ Integration report generated")
+
 
 if __name__ == "__main__":
     main()

@@ -3,12 +3,10 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "accounts-orchestrator.fullname" . }}
-  labels:
-    {{- include "accounts-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "accounts-orchestrator.labels" . | nindent 4 }}
 spec:
   selector:
-    matchLabels:
-      {{- include "accounts-orchestrator.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "accounts-orchestrator.selectorLabels" . | nindent 6 }}
   endpoints:
     - port: http
       path: {{ .Values.metrics.path }}

@@ -17,7 +17,7 @@ import time
 import asyncio
 import subprocess
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, asdict
 
@@ -226,7 +226,7 @@ class KoreIDRouterOrchestrator:
     async def orchestrate_all_levels(self) -> Dict[str, Any]:
         """Execute all orchestration levels"""
         return {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": self.namespace,
             "standard": await self.standard_monitoring(),
             "advanced": await self.advanced_identity_management(),

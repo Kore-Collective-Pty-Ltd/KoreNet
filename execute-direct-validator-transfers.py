@@ -6,7 +6,7 @@ Directly calls validator services for TRC20 and Bitcoin transfers without API se
 
 import hashlib
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def generate_transaction_hash(network, amount, to_address, timestamp):
@@ -30,7 +30,7 @@ def execute_tron_usdt_transfer():
     print(f"   From: KCSA Production Vault")
 
     try:
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         print("   🔍 Checking Tron API configuration...")
 
@@ -80,7 +80,7 @@ def execute_bitcoin_transfer():
     print(f"   From: KCSA Production Vault")
 
     try:
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         print("   🔍 Checking Bitcoin validator configuration...")
 
@@ -201,7 +201,7 @@ def main():
         print()
 
     print(f"🏁 Direct Validator Execution Complete!")
-    print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"   Next Steps: Configure API credentials for real blockchain execution")
 
 

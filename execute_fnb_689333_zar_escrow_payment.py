@@ -6,31 +6,36 @@ Account: 62176919896, Branch: 270150, SWIFT: FIRNZAJJ
 Beneficiary: BW Maiden
 """
 
-import os
-import json
-import subprocess
-import uuid
-import time
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import time
+import uuid
 from datetime import datetime, timezone
 
-FABRIC_FQDN = "fabric.korenet.com"
+FABRIC_FQDN = "fabric.korenet.cloud"
 GRPC_PORT_SECURE = "443"
 SERVICE = "fabric.vault.v1.VaultService"
 
 
 def get_korenet_prod_token():
     """Get KoreNet production JWT token"""
-    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    return os.getenv(
+        "KORENET_PROD_TOKEN",
+        os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    )
 
 
 def generate_lick_signature(body, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature for authentication"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).digest()
     return base64.b64encode(signature).decode("utf-8")
 
@@ -55,9 +60,7 @@ def execute_grpc_payment(payload, method_name, description):
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         body_compact = json.dumps(payload, separators=(",", ":"))
 
-        KORE_LICK_HMAC_KEY = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_KEY", "")
-        )
+        KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_KEY"))
         if not KORE_LICK_HMAC_KEY:
             print("⚠️  Warning: KORE_LICK_HMAC_KEY environment variable not set")
             print(

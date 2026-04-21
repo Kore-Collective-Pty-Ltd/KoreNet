@@ -10,14 +10,14 @@ import json
 import hashlib
 import requests
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 API_ENDPOINT = os.environ.get("KORENET_API_ENDPOINT", "https://api.korenet.cloud")
 ABSA_SWIFT_CODE = "ABSAZAJJ"
 ABSA_BRANCH_CODE = "632005"
 
 def get_jwt_token():
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable not set")
     
@@ -33,8 +33,8 @@ def get_jwt_token():
         "permissions": "vault:create,vault:read,transfer:execute",
         "bank": "Absa Bank",
         "swift_code": "ABSAZAJJ",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=2),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=2),
     }
     
     return jwt.encode(payload, key_bytes, algorithm="HS256")

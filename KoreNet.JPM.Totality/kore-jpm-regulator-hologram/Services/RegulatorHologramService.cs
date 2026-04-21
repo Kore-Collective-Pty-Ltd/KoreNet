@@ -41,7 +41,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<HologramResult> GenerateHologramAsync(string transactionId, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var hologramId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Generating hologram {HologramId} for transaction {TransactionId}", hologramId, transactionId);
 
             try
@@ -168,7 +168,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     };
                 }
 
-                var hologram = JsonSerializer.Deserialize<RegulatorHologramModel>(hologramJson!);
+                var hologram = JsonSerializer.Deserialize<RegulatorHologramModel>((string)hologramJson!);
                 return new HologramResult
                 {
                     Success = true,
@@ -259,7 +259,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     var alertJson = await db.StringGetAsync($"regulator:alert:{alertId}");
                     if (alertJson.HasValue)
                     {
-                        var alert = JsonSerializer.Deserialize<RegulatorAlert>(alertJson!);
+                        var alert = JsonSerializer.Deserialize<RegulatorAlert>((string)alertJson!);
                         if (alert != null)
                         {
                             if (string.IsNullOrEmpty(jurisdiction) || alert.Jurisdiction == jurisdiction)

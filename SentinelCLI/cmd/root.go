@@ -25,6 +25,18 @@ func Execute() error {
 	return rootCmd.Execute()
 }
 
+// getAPIURL returns the Sentinel API base URL as resolved by Cobra/Viper.
+// Precedence (configured in init()): --api-url flag, then the
+// SENTINEL_API_URL env var captured into the flag default, then the
+// production default. A hardcoded fallback is preserved only for the
+// (unexpected) case where viper has not yet been initialised.
+func getAPIURL() string {
+	if u := viper.GetString("api.url"); u != "" {
+		return u
+	}
+	return "https://sentinelapi.korenet.cloud"
+}
+
 func init() {
 	cobra.OnInitialize(initConfig)
 

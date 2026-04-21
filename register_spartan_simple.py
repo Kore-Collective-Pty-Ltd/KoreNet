@@ -7,7 +7,7 @@ import sys
 import json
 import requests
 import subprocess
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import jwt
 
 # Configuration
@@ -58,8 +58,8 @@ def generate_jwt_token():
             "sub": "spartan-global-registration",
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
-            "exp": datetime.utcnow() + timedelta(hours=1),
-            "iat": datetime.utcnow(),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+            "iat": datetime.now(timezone.utc),
             "roles": ["vault:create", "bank:register", "admin"]
         }
         

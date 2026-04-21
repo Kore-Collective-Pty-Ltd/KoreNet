@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from orchestration_engine import OrchestrationEngine
 from validation_monitor import ValidationMonitor
@@ -66,7 +66,7 @@ async def root():
         "service": "KoreOps Control Center",
         "version": "2.4.0",
         "status": "operational",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "capabilities": ["orchestration", "validation", "integration", "deployment"],
     }
 
@@ -83,7 +83,7 @@ async def health_check():
                 else "degraded"
             ),
             "checks": system_health,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Health check failed: {e}")
@@ -105,7 +105,7 @@ async def get_system_status():
                 "integration": integration.get_status(),
                 "deployment": deployment.get_status(),
             },
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Status check failed: {e}")
@@ -120,7 +120,7 @@ async def list_workflows():
         return {
             "workflows": workflows,
             "count": len(workflows),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to list workflows: {e}")
@@ -141,7 +141,7 @@ async def create_workflow(request: WorkflowRequest, background_tasks: Background
             "workflow_id": workflow_id,
             "status": "initiated",
             "message": "Workflow execution started",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to create workflow: {e}")
@@ -173,7 +173,7 @@ async def get_validation_report():
         return {
             "health_checks": health,
             "system_metrics": metrics,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to generate validation report: {e}")
@@ -197,7 +197,7 @@ async def execute_integration(
             "integration_id": result.get("integration_id"),
             "status": "completed",
             "result": result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Integration failed: {e}")
@@ -212,7 +212,7 @@ async def list_integration_flows():
         return {
             "flows": flows,
             "count": len(flows),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to list flows: {e}")
@@ -236,7 +236,7 @@ async def deploy_module(request: DeploymentRequest, background_tasks: Background
             "version": request.version,
             "strategy": request.strategy,
             "status": "in_progress",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Deployment failed: {e}")
@@ -266,7 +266,7 @@ async def get_deployment_history(limit: int = 10):
         return {
             "deployments": history,
             "count": len(history),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Failed to get deployment history: {e}")
@@ -282,7 +282,7 @@ async def rollback_deployment(deployment_id: str):
             "deployment_id": deployment_id,
             "status": "rolled_back",
             "result": result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Rollback failed: {e}")

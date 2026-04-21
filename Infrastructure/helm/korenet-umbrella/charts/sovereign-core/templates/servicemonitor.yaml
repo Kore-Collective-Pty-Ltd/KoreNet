@@ -3,12 +3,10 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "sovereign-core.fullname" . }}
-  labels:
-    {{- include "sovereign-core.labels" . | nindent 4 }}
+  labels: {{ include "sovereign-core.labels" . | nindent 4 }}
 spec:
   selector:
-    matchLabels:
-      {{- include "sovereign-core.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sovereign-core.selectorLabels" . | nindent 6 }}
   endpoints:
     - port: http
       path: {{ .Values.metrics.path }}

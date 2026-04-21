@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 
@@ -12,16 +13,16 @@ namespace KoreNet.API.Services
     public class LiquidityPoolRegistry : ILiquidityPoolRegistry
     {
         private readonly ILogger<LiquidityPoolRegistry> _logger;
-        private readonly IAuditTrail _auditTrail;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ConcurrentDictionary<string, LiquidityPoolInfo> _pools;
         private readonly ConcurrentDictionary<string, List<CreditAllocationRecord>> _allocations;
 
         public LiquidityPoolRegistry(
             ILogger<LiquidityPoolRegistry> logger,
-            IAuditTrail auditTrail)
+            IServiceScopeFactory scopeFactory)
         {
             _logger = logger;
-            _auditTrail = auditTrail;
+            _scopeFactory = scopeFactory;
             _pools = new ConcurrentDictionary<string, LiquidityPoolInfo>();
             _allocations = new ConcurrentDictionary<string, List<CreditAllocationRecord>>();
 
@@ -1870,14 +1871,18 @@ namespace KoreNet.API.Services
                 _allocations.TryAdd(pool.PoolId, new List<CreditAllocationRecord>());
             }
 
-            await _auditTrail.LogAsync("LiquidityPoolRegistered", new
+            using (var scope = _scopeFactory.CreateScope())
             {
-                poolId = pool.PoolId,
-                poolName = pool.PoolName,
-                bankCode = pool.BankCode,
-                totalCapacity = pool.TotalCapacity,
-                currency = pool.Currency
-            });
+                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                await auditTrail.LogAsync("LiquidityPoolRegistered", new
+                {
+                    poolId = pool.PoolId,
+                    poolName = pool.PoolName,
+                    bankCode = pool.BankCode,
+                    totalCapacity = pool.TotalCapacity,
+                    currency = pool.Currency
+                });
+            }
 
             _logger.LogInformation("Registered/Updated liquidity pool {PoolId} with capacity {Capacity} {Currency}",
                 pool.PoolId, pool.TotalCapacity, pool.Currency);
@@ -1904,14 +1909,18 @@ namespace KoreNet.API.Services
             pool.ReservedCapacity += amount;
             pool.UpdatedAt = DateTime.UtcNow;
 
-            await _auditTrail.LogAsync("LiquidityCapacityReserved", new
+            using (var scope = _scopeFactory.CreateScope())
             {
-                poolId,
-                allocationId,
-                amount,
-                newAvailableCapacity = pool.AvailableCapacity,
-                newReservedCapacity = pool.ReservedCapacity
-            });
+                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                await auditTrail.LogAsync("LiquidityCapacityReserved", new
+                {
+                    poolId,
+                    allocationId,
+                    amount,
+                    newAvailableCapacity = pool.AvailableCapacity,
+                    newReservedCapacity = pool.ReservedCapacity
+                });
+            }
 
             _logger.LogInformation("Reserved {Amount} {Currency} from pool {PoolId} for allocation {AllocationId}",
                 amount, pool.Currency, poolId, allocationId);
@@ -1931,14 +1940,18 @@ namespace KoreNet.API.Services
             pool.ReservedCapacity -= amount;
             pool.UpdatedAt = DateTime.UtcNow;
 
-            await _auditTrail.LogAsync("LiquidityCapacityReleased", new
+            using (var scope = _scopeFactory.CreateScope())
             {
-                poolId,
-                allocationId,
-                amount,
-                newAvailableCapacity = pool.AvailableCapacity,
-                newReservedCapacity = pool.ReservedCapacity
-            });
+                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                await auditTrail.LogAsync("LiquidityCapacityReleased", new
+                {
+                    poolId,
+                    allocationId,
+                    amount,
+                    newAvailableCapacity = pool.AvailableCapacity,
+                    newReservedCapacity = pool.ReservedCapacity
+                });
+            }
 
             _logger.LogInformation("Released {Amount} {Currency} back to pool {PoolId} from allocation {AllocationId}",
                 amount, pool.Currency, poolId, allocationId);

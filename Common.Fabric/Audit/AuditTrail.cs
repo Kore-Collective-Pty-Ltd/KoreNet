@@ -17,6 +17,17 @@ namespace Common.Fabric.Audit
             _encryption = encryption;
         }
 
+        public Task LogAsync(AuditEntry entry)
+        {
+            return LogAsync(entry.Action, new
+            {
+                entry.Entity,
+                entry.EntityId,
+                entry.Details,
+                entry.Timestamp
+            });
+        }
+
         public async Task LogAsync(string action, object data)
         {
             var auditEntry = new

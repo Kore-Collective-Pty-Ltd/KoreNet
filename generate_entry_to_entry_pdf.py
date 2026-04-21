@@ -653,7 +653,7 @@ def create_footer(story, data, styles):
 
     story.append(
         Paragraph(
-            "For verification or inquiries, contact: compliance@korecollective.com",
+            "For verification or inquiries, contact: compliance@korecollective.korenet.cloud",
             styles["KoreSmall"],
         )
     )

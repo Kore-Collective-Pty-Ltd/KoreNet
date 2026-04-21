@@ -182,7 +182,7 @@ data:
       connectionTimeout: 30
       idleTimeout: 300
     jwt:
-      issuer: "korenet.com"
+      issuer: "korenet.cloud"
       expiry: "24h"
       algorithm: "RS256"
       tokenRefreshWindow: "12h"

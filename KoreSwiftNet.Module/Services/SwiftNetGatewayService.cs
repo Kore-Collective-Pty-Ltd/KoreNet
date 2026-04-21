@@ -16,6 +16,7 @@ public interface ISwiftNetGatewayService
     Task<SwiftNetResponse> ProcessPacs008Async(string pacs008Xml);
     Task<string> TransformPain001ToPacs008Async(string pain001Xml);
     Task<bool> ValidateIbanAsync(string iban);
+    Task<object?> TraceTransactionAsync(string uetr);
 }
 
 public class SwiftNetGatewayService : ISwiftNetGatewayService
@@ -25,6 +26,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
     private readonly IRegulatoryComplianceEngine _complianceEngine;
     private readonly IMessageBus _messageBus;
     private readonly IConfiguration _configuration;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     private static readonly Dictionary<char, string> AlphaMap = new()
     {
@@ -41,13 +43,15 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         IKoreIdService koreIdService,
         IRegulatoryComplianceEngine complianceEngine,
         IMessageBus messageBus,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _koreIdService = koreIdService;
         _complianceEngine = complianceEngine;
         _messageBus = messageBus;
         _configuration = configuration;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<SwiftNetResponse> ProcessPaymentAsync(SwiftNetPaymentRequest request)
@@ -198,6 +202,45 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         catch
         {
             return false;
+        }
+    }
+
+    public async Task<object?> TraceTransactionAsync(string uetr)
+    {
+        _logger.LogInformation("Tracing UETR {Uetr} via SwiftNet GPI Tracker", uetr);
+
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient("SwiftNet");
+            var response = await httpClient.GetAsync($"/gpi/v4/tracker/payments/{uetr}/transactions");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("SwiftNet GPI tracker returned {StatusCode} for UETR {Uetr}",
+                    response.StatusCode, uetr);
+
+                if ((int)response.StatusCode == 404)
+                    return null;
+
+                throw new HttpRequestException(
+                    $"GPI tracker returned {(int)response.StatusCode} for UETR {uetr}");
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var traceData = System.Text.Json.JsonSerializer.Deserialize<object>(json);
+
+            return new
+            {
+                uetr,
+                status = "traced",
+                timestamp = DateTime.UtcNow,
+                gpiData = traceData
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GPI trace failed for UETR {Uetr}", uetr);
+            throw;
         }
     }
 }

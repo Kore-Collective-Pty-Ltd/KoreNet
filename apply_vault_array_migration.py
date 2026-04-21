@@ -15,12 +15,12 @@ from datetime import datetime, timezone
 
 # Database connection - using production credentials
 # Format: postgresql://korenet:password@postgresql:5432/korenet_fabric
-DATABASE_URL = os.getenv("DATABASE_URL", "")
+DATABASE_URL = os.getenv("DATABASE_URL")
 DATABASE_HOST = os.getenv("DATABASE_HOST", "korenet-postgresql.postgres.database.azure.com")
 DATABASE_PORT = os.getenv("DATABASE_PORT", "5432")
 DATABASE_NAME = os.getenv("DATABASE_NAME", "korenet_fabric")
 DATABASE_USER = os.getenv("DATABASE_USER", "korenet")
-DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD", "")
+DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD")
 
 # Migration SQL statements
 MIGRATION_SQL = [

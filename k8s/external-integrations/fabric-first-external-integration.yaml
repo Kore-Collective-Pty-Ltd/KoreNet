@@ -100,10 +100,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - external-integration.korenet.io
+    - external-integration.korenet.cloud
     secretName: external-integration-tls
   rules:
-  - host: external-integration.korenet.io
+  - host: external-integration.korenet.cloud
     http:
       paths:
       - path: /

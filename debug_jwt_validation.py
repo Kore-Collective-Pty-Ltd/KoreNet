@@ -5,7 +5,7 @@ Debug JWT validation by exactly matching Program.cs logic
 import base64
 import hashlib
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -46,8 +46,8 @@ def generate_jwt_matching_program_cs():
     payload = {
         "iss": "korenet.cloud",  # ValidIssuer from Program.cs
         "aud": "api.korenet.cloud",  # ValidAudience from Program.cs
-        "exp": int((datetime.utcnow() + timedelta(hours=24)).timestamp()),
-        "iat": int(datetime.utcnow().timestamp()),
+        "exp": int((datetime.now(timezone.utc) + timedelta(hours=24)).timestamp()),
+        "iat": int(datetime.now(timezone.utc).timestamp()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",

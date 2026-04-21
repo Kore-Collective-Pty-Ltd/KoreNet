@@ -130,7 +130,7 @@ cp .env.example .env
 ### Configuration
 ```bash
 # Network Configuration
-KORECHAIN_RPC_URL=https://korechain-rpc.kore.network
+KORECHAIN_RPC_URL=https://korechain-rpc.kore.korenet.cloud
 NETWORK_NAME=korechain
 
 # Contract Addresses
@@ -286,8 +286,8 @@ MIT License - see LICENSE file for details.
 ## Support
 
 For support and questions:
-- Email: support@kore.network
-- Documentation: https://docs.kore.network
+- Email: support@kore.korenet.cloud
+- Documentation: https://docs.kore.korenet.cloud
 - Issues: GitHub Issues
 
 ## Changelog

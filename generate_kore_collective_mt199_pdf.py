@@ -2,7 +2,7 @@
 import argparse
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -80,7 +80,7 @@ def build_pdf(input_json_path, out_pdf_path):
     elems.append(Spacer(1, 8))
     elems.append(
         Paragraph(
-            f"Generation Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Generation Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             s["NormalSmall"],
         )
     )

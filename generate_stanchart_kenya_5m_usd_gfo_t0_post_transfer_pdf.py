@@ -34,43 +34,53 @@ Includes:
 Branded as Standard Chartered (sender/source bank).
 """
 
-import os
-import sys
 import hashlib
 import hmac
-import uuid
 import json
-from datetime import datetime, timezone, timedelta
+import os
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, cm, mm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Image,
-    )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch, mm
     from reportlab.pdfgen import canvas
+    from reportlab.platypus import (
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+    from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
     from reportlab.platypus.frames import Frame
-    from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate
 except ImportError:
     print("Installing reportlab...")
     os.system(f"{sys.executable} -m pip install reportlab")
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, cm, mm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Image,
-    )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch, mm
     from reportlab.pdfgen import canvas
+    from reportlab.platypus import (
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+    from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
     from reportlab.platypus.frames import Frame
-    from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate
 
 try:
     from reportlab.graphics.barcode import code128
@@ -84,7 +94,9 @@ VALUE_DATE_SWIFT = datetime.now(timezone.utc).strftime("%y%m%d")
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 SC_BRAND_COLOR = colors.HexColor("#0072AA")
 SC_DARK = colors.HexColor("#003D5B")
@@ -112,7 +124,14 @@ def gen_trn():
     return f"TRN{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
 
 
-def lick_sig(variant, payload, key=b"korenet-production-lick-key"):
+def lick_sig(variant, payload, key=None):
+    if key is None:
+        raw = os.getenv("KORE_LICK_HMAC_KEY")
+        if not raw:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
+        key = raw.encode()
     msg = f"{variant}:{payload}:{TIMESTAMP_ISO}".encode()
     return hmac.new(key, msg, hashlib.sha256).hexdigest()
 
@@ -124,18 +143,30 @@ def doc_hash(content):
 UETR = gen_uetr()
 KORE_ID = gen_kore_id()
 TRN = gen_trn()
-TREASURY_TICKET = f"TT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:12].upper()}"
+TREASURY_TICKET = (
+    f"TT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:12].upper()}"
+)
 ESCROW_ID = f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 SETTLEMENT_ID = f"SET-{uuid.uuid4().hex[:8].upper()}"
-COMPLIANCE_CERT = f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-RELEASE_ID = f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-GFO_SESSION = f"GFO-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+COMPLIANCE_CERT = (
+    f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+)
+RELEASE_ID = (
+    f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+)
+GFO_SESSION = (
+    f"GFO-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+)
 PRIMARY_PID = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
 SECONDARY_PID = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
 CERT_HASH = hashlib.sha256(f"CERT-{UETR}-{KORE_ID}".encode()).hexdigest()
-VERIFICATION_HASH = hashlib.sha256(f"VER-{UETR}-{TRN}-{TIMESTAMP_ISO}".encode()).hexdigest()
+VERIFICATION_HASH = hashlib.sha256(
+    f"VER-{UETR}-{TRN}-{TIMESTAMP_ISO}".encode()
+).hexdigest()
 OTT_TOKEN = f"OTT-{uuid.uuid4().hex[:16].upper()}-{uuid.uuid4().hex[:8].upper()}"
-REMITTANCE_ID = f"REM-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+REMITTANCE_ID = (
+    f"REM-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+)
 
 SOURCE_ACCOUNT = {
     "name": "Kore Collective Pty Ltd - Treasury",
@@ -184,26 +215,56 @@ TRANSFER = {
 }
 
 LICK_VARIANTS = [
-    "any", "uv", "omni_view", "omega_celestial", "omega_quantum",
-    "omega_ultra", "omega_omega", "omega_celestial_sovereign",
-    "omega_celestial_sovereign_quantum", "omega777", "infinity_prime",
-    "omega_ultra_prime_infinity", "omega_ultra_prime_infinity_plus",
-    "universal", "sovereign", "omega_ultra_sovereign_universal",
-    "primeval_grandmaster", "global_world_expert", "passport_symbolic",
-    "omniversal_multiversal", "genesis", "celestial_sovereign_quantum",
-    "celestial_ultra", "transcendental", "apex_sovereign",
-    "totality_imax_global_audit", "korenation_koreiso",
+    "any",
+    "uv",
+    "omni_view",
+    "omega_celestial",
+    "omega_quantum",
+    "omega_ultra",
+    "omega_omega",
+    "omega_celestial_sovereign",
+    "omega_celestial_sovereign_quantum",
+    "omega777",
+    "infinity_prime",
+    "omega_ultra_prime_infinity",
+    "omega_ultra_prime_infinity_plus",
+    "universal",
+    "sovereign",
+    "omega_ultra_sovereign_universal",
+    "primeval_grandmaster",
+    "global_world_expert",
+    "passport_symbolic",
+    "omniversal_multiversal",
+    "genesis",
+    "celestial_sovereign_quantum",
+    "celestial_ultra",
+    "transcendental",
+    "apex_sovereign",
+    "totality_imax_global_audit",
+    "korenation_koreiso",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_FORCE_VISIBLE", "UV_OMEGA", "UV_CELESTIAL",
-    "UV_SOVEREIGN", "UV_UNIVERSAL", "UV_QUANTUM", "UV_INFINITY",
-    "UV_OMNIVISION", "UV_DEEP_TRACE", "UV_HUMMINGBIRD", "UV_SNIFFSNIFF",
-    "UV_LEDGER_SYNC", "UV_APEX", "UV_TRANSCENDENTAL", "UV_GENESIS",
+    "UV_STANDARD",
+    "UV_FORCE_VISIBLE",
+    "UV_OMEGA",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_UNIVERSAL",
+    "UV_QUANTUM",
+    "UV_INFINITY",
+    "UV_OMNIVISION",
+    "UV_DEEP_TRACE",
+    "UV_HUMMINGBIRD",
+    "UV_SNIFFSNIFF",
+    "UV_LEDGER_SYNC",
+    "UV_APEX",
+    "UV_TRANSCENDENTAL",
+    "UV_GENESIS",
     "UV_PRIMEVAL",
 ]
 
-GFO_16_OPERATIONS = [
+GFO_777_OPERATIONS = [
     ("OP_01", "FORCED_POST", "Force post to primary ledger"),
     ("OP_02", "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     ("OP_03", "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -224,13 +285,19 @@ GFO_16_OPERATIONS = [
 
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor", "sig": None},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority", "sig": None},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "sig": None,
+    },
     {"name": "General Benjii", "title": "Chief Operating Officer", "sig": None},
     {"name": "Notary Public", "title": "Digital Notary", "sig": None},
 ]
 
 for s in SIGNATORIES:
-    s["sig"] = hashlib.sha256(f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
+    s["sig"] = hashlib.sha256(
+        f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()
+    ).hexdigest()[:32]
 
 
 class SCBrandedDocTemplate(BaseDocTemplate):
@@ -248,8 +315,16 @@ class SCBrandedDocTemplate(BaseDocTemplate):
         c.setFont("Helvetica", 9)
         c.setFillColor(colors.black)
         c.drawString(0.6 * inch, 10.45 * inch, "Standard Chartered Bank Kenya Limited")
-        c.drawString(0.6 * inch, 10.3 * inch, "Standard Chartered @ Chiromo, 48 Westlands Road, Nairobi, Kenya")
-        c.drawString(0.6 * inch, 10.15 * inch, "SWIFT: SCBLKENX | Regulated by Central Bank of Kenya")
+        c.drawString(
+            0.6 * inch,
+            10.3 * inch,
+            "Standard Chartered @ Chiromo, 48 Westlands Road, Nairobi, Kenya",
+        )
+        c.drawString(
+            0.6 * inch,
+            10.15 * inch,
+            "SWIFT: SCBLKENX | Regulated by Central Bank of Kenya",
+        )
         c.setStrokeColor(SC_BRAND_COLOR)
         c.setLineWidth(1.5)
         c.line(0.6 * inch, 10.1 * inch, 7.9 * inch, 10.1 * inch)
@@ -264,7 +339,11 @@ class SCBrandedDocTemplate(BaseDocTemplate):
         c.drawRightString(7.9 * inch, 0.32 * inch, f"Page {doc.page}")
         c.setFont("Helvetica-Bold", 7)
         c.setFillColor(colors.red)
-        c.drawCentredString(4.25 * inch, 0.18 * inch, "CONFIDENTIAL - FINANCIAL TRANSACTION DOCUMENTATION")
+        c.drawCentredString(
+            4.25 * inch,
+            0.18 * inch,
+            "CONFIDENTIAL - FINANCIAL TRANSACTION DOCUMENTATION",
+        )
         c.restoreState()
 
 
@@ -272,19 +351,44 @@ def build_pdf():
     output_dir = Path(f"stanchart_kenya_5m_usd_gfo_{TIMESTAMP_STR}")
     output_dir.mkdir(exist_ok=True)
 
-    pdf_path = output_dir / f"StanChart_Kenya_5M_USD_GFO_T0_Complete_Pack_{TIMESTAMP_STR}.pdf"
+    pdf_path = (
+        output_dir / f"StanChart_Kenya_5M_USD_GFO_T0_Complete_Pack_{TIMESTAMP_STR}.pdf"
+    )
     doc = SCBrandedDocTemplate(str(pdf_path), pagesize=A4)
 
     styles = getSampleStyleSheet()
-    ts = ParagraphStyle("Title", parent=styles["Heading1"], fontSize=18, spaceAfter=20,
-                        alignment=TA_CENTER, textColor=SC_BRAND_COLOR)
-    hs = ParagraphStyle("H2", parent=styles["Heading2"], fontSize=13, spaceAfter=10,
-                        spaceBefore=12, textColor=SC_DARK)
-    h3s = ParagraphStyle("H3", parent=styles["Heading3"], fontSize=11, spaceAfter=8,
-                         spaceBefore=8, textColor=SC_BRAND_COLOR)
+    ts = ParagraphStyle(
+        "Title",
+        parent=styles["Heading1"],
+        fontSize=18,
+        spaceAfter=20,
+        alignment=TA_CENTER,
+        textColor=SC_BRAND_COLOR,
+    )
+    hs = ParagraphStyle(
+        "H2",
+        parent=styles["Heading2"],
+        fontSize=13,
+        spaceAfter=10,
+        spaceBefore=12,
+        textColor=SC_DARK,
+    )
+    h3s = ParagraphStyle(
+        "H3",
+        parent=styles["Heading3"],
+        fontSize=11,
+        spaceAfter=8,
+        spaceBefore=8,
+        textColor=SC_BRAND_COLOR,
+    )
     ns = ParagraphStyle("Norm", parent=styles["Normal"], fontSize=9, spaceAfter=5)
-    ss = ParagraphStyle("Small", parent=styles["Normal"], fontSize=7.5, spaceAfter=3,
-                        textColor=colors.HexColor("#555555"))
+    ss = ParagraphStyle(
+        "Small",
+        parent=styles["Normal"],
+        fontSize=7.5,
+        spaceAfter=3,
+        textColor=colors.HexColor("#555555"),
+    )
 
     def make_table(data, col_widths=None, header=True):
         if col_widths is None:
@@ -323,9 +427,18 @@ def build_pdf():
         ["Document Type", "T+0 GFO Post-Transfer Completion Pack"],
         ["Transfer Amount", f"{TRANSFER['formatted']} ({TRANSFER['words']})"],
         ["Source Bank", SOURCE_ACCOUNT["bank"]],
-        ["Beneficiary", f"{BENEFICIARY_ACCOUNT['name']} (A/C: {BENEFICIARY_ACCOUNT['number']})"],
-        ["Beneficiary Bank", f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})"],
-        ["Intermediary Bank", f"{INTERMEDIARY_BANK['name']} ({INTERMEDIARY_BANK['swift']})"],
+        [
+            "Beneficiary",
+            f"{BENEFICIARY_ACCOUNT['name']} (A/C: {BENEFICIARY_ACCOUNT['number']})",
+        ],
+        [
+            "Beneficiary Bank",
+            f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})",
+        ],
+        [
+            "Intermediary Bank",
+            f"{INTERMEDIARY_BANK['name']} ({INTERMEDIARY_BANK['swift']})",
+        ],
         ["Settlement", TRANSFER["settlement"]],
         ["Risk Classification", TRANSFER["risk"]],
         ["KoreID", KORE_ID],
@@ -341,7 +454,12 @@ def build_pdf():
 
     # === PAGE 2: MT103 SWIFT ===
     story.append(Paragraph("SWIFT MT103 - OFFICIAL CUSTOMER COPY", hs))
-    story.append(Paragraph("Single Customer Credit Transfer | Network: SWIFT FIN | Direction: Outgoing | Status: DELIVERED", ss))
+    story.append(
+        Paragraph(
+            "Single Customer Credit Transfer | Network: SWIFT FIN | Direction: Outgoing | Status: DELIVERED",
+            ss,
+        )
+    )
     story.append(Spacer(1, 6))
 
     mt103_fields = [
@@ -353,15 +471,33 @@ def build_pdf():
         [":23B: Bank Operation", "CRED"],
         [":32A: Value/Ccy/Amt", f"{VALUE_DATE_SWIFT}USD5000000,00"],
         [":33B: Currency/Amt", "USD5,000,000.00"],
-        [":50K: Ordering Customer", f"{SOURCE_ACCOUNT['name']}\n{SOURCE_ACCOUNT['address']}"],
+        [
+            ":50K: Ordering Customer",
+            f"{SOURCE_ACCOUNT['name']}\n{SOURCE_ACCOUNT['address']}",
+        ],
         [":52A: Ordering Institution", SOURCE_ACCOUNT["swift"]],
-        [":53A: Sender Correspondent", f"{INTERMEDIARY_BANK['swift']}\nA/C: {INTERMEDIARY_BANK['account']}"],
-        [":56A: Intermediary", f"{INTERMEDIARY_BANK['swift']}\nRouting: {INTERMEDIARY_BANK['routing']}"],
+        [
+            ":53A: Sender Correspondent",
+            f"{INTERMEDIARY_BANK['swift']}\nA/C: {INTERMEDIARY_BANK['account']}",
+        ],
+        [
+            ":56A: Intermediary",
+            f"{INTERMEDIARY_BANK['swift']}\nRouting: {INTERMEDIARY_BANK['routing']}",
+        ],
         [":57A: Account With Institution", BENEFICIARY_ACCOUNT["swift"]],
-        [":59: Beneficiary", f"/{BENEFICIARY_ACCOUNT['number']}\n{BENEFICIARY_ACCOUNT['name']}\n{BENEFICIARY_ACCOUNT['address']}"],
-        [":70: Remittance Info", f"/RFB/{KORE_ID}\n/ACK/REQUEST ACKNOWLEDGMENT\nTREASURY WIRE TRANSFER - STANDARD CHARTERED KENYA"],
+        [
+            ":59: Beneficiary",
+            f"/{BENEFICIARY_ACCOUNT['number']}\n{BENEFICIARY_ACCOUNT['name']}\n{BENEFICIARY_ACCOUNT['address']}",
+        ],
+        [
+            ":70: Remittance Info",
+            f"/RFB/{KORE_ID}\n/ACK/REQUEST ACKNOWLEDGMENT\nTREASURY WIRE TRANSFER - STANDARD CHARTERED KENYA",
+        ],
         [":71A: Details of Charges", "OUR (Sender pays all fees)"],
-        [":72: Sender to Receiver", f"/ACC/STANDARD CHARTERED TREASURY TRANSFER\n/INS/{SOURCE_ACCOUNT['swift']}\n/ACK/REQUEST ACKNOWLEDGMENT"],
+        [
+            ":72: Sender to Receiver",
+            f"/ACC/STANDARD CHARTERED TREASURY TRANSFER\n/INS/{SOURCE_ACCOUNT['swift']}\n/ACK/REQUEST ACKNOWLEDGMENT",
+        ],
         ["UETR", UETR],
         ["ACK Status", f"DELIVERED | ACK Timestamp: {TIMESTAMP_ISO}"],
     ]
@@ -378,7 +514,9 @@ def build_pdf():
     story.append(PageBreak())
 
     # === PAGE 3: PACS.008 ISO 20022 ===
-    story.append(Paragraph("ISO 20022 PACS.008.001.08 - FI TO FI CUSTOMER CREDIT TRANSFER", hs))
+    story.append(
+        Paragraph("ISO 20022 PACS.008.001.08 - FI TO FI CUSTOMER CREDIT TRANSFER", hs)
+    )
     pacs_msg_id = f"PACS008-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     pacs_data = [
         ["Field", "Value"],
@@ -427,7 +565,14 @@ def build_pdf():
   &lt;/FIToFICstmrCdtTrf&gt;
 &lt;/Document&gt;"""
     story.append(Paragraph("PACS.008 XML Structure (abbreviated):", ss))
-    story.append(Paragraph(f"<pre>{pacs_xml}</pre>", ParagraphStyle("xml", parent=ns, fontSize=6.5, fontName="Courier", leading=8)))
+    story.append(
+        Paragraph(
+            f"<pre>{pacs_xml}</pre>",
+            ParagraphStyle(
+                "xml", parent=ns, fontSize=6.5, fontName="Courier", leading=8
+            ),
+        )
+    )
     story.append(PageBreak())
 
     # === PAGE 4: MT199 FREE FORMAT MESSAGE ===
@@ -439,7 +584,10 @@ def build_pdf():
         ["Receiver BIC", f"{BENEFICIARY_ACCOUNT['swift']}XXXX"],
         [":20: Reference", TRN],
         [":21: Related Reference", KORE_ID],
-        [":79: Narrative", f"ATTN: TREASURY OPERATIONS\n\nRE: USD 5,000,000.00 WIRE TRANSFER\nUETR: {UETR}\nTRN: {TRN}\nKOREID: {KORE_ID}\n\nPLEASE CONFIRM RECEIPT AND CREDIT TO:\nBENEFICIARY: {BENEFICIARY_ACCOUNT['name']}\nACCOUNT: {BENEFICIARY_ACCOUNT['number']}\nBANK: {BENEFICIARY_ACCOUNT['bank']}\nSWIFT: {BENEFICIARY_ACCOUNT['swift']}\n\nFUNDS SENT VIA INTERMEDIARY:\n{INTERMEDIARY_BANK['name']}\nSWIFT: {INTERMEDIARY_BANK['swift']}\nACCOUNT: {INTERMEDIARY_BANK['account']}\n\nURGENT: T+0 SETTLEMENT REQUIRED\n/ACK/REQUEST ACKNOWLEDGMENT"],
+        [
+            ":79: Narrative",
+            f"ATTN: TREASURY OPERATIONS\n\nRE: USD 5,000,000.00 WIRE TRANSFER\nUETR: {UETR}\nTRN: {TRN}\nKOREID: {KORE_ID}\n\nPLEASE CONFIRM RECEIPT AND CREDIT TO:\nBENEFICIARY: {BENEFICIARY_ACCOUNT['name']}\nACCOUNT: {BENEFICIARY_ACCOUNT['number']}\nBANK: {BENEFICIARY_ACCOUNT['bank']}\nSWIFT: {BENEFICIARY_ACCOUNT['swift']}\n\nFUNDS SENT VIA INTERMEDIARY:\n{INTERMEDIARY_BANK['name']}\nSWIFT: {INTERMEDIARY_BANK['swift']}\nACCOUNT: {INTERMEDIARY_BANK['account']}\n\nURGENT: T+0 SETTLEMENT REQUIRED\n/ACK/REQUEST ACKNOWLEDGMENT",
+        ],
         ["Status", "DELIVERED"],
     ]
     story.append(make_table(mt199_data, col_widths=[1.8 * inch, 4.7 * inch]))
@@ -447,7 +595,9 @@ def build_pdf():
 
     # === PAGE 5: PAYMENT SLIP ===
     story.append(Paragraph("PAYMENT SLIP - STANDARD CHARTERED KENYA", hs))
-    slip_id = f"SLIP-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    slip_id = (
+        f"SLIP-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     slip_data = [
         ["Slip ID", slip_id],
         ["Transaction Date", VALUE_DATE],
@@ -521,9 +671,19 @@ def build_pdf():
         "  ACK: RECEIVED | CONFIRMED",
         "=" * 80,
     ]
-    bs_style = ParagraphStyle("BS", parent=ns, fontName="Courier", fontSize=6.2,
-                              backColor=colors.HexColor("#0A0A0A"), textColor=colors.HexColor("#00FF00"),
-                              leading=8, leftIndent=4, rightIndent=4, spaceBefore=2, spaceAfter=2)
+    bs_style = ParagraphStyle(
+        "BS",
+        parent=ns,
+        fontName="Courier",
+        fontSize=6.2,
+        backColor=colors.HexColor("#0A0A0A"),
+        textColor=colors.HexColor("#00FF00"),
+        leading=8,
+        leftIndent=4,
+        rightIndent=4,
+        spaceBefore=2,
+        spaceAfter=2,
+    )
     for line in bs_lines:
         story.append(Paragraph(line.replace(" ", "&nbsp;"), bs_style))
     story.append(PageBreak())
@@ -538,7 +698,10 @@ def build_pdf():
         ["UETR", UETR],
         ["KoreID", KORE_ID],
         ["Source Ledger", f"SC-KENYA-TREASURY-GL / {SOURCE_ACCOUNT['number']}"],
-        ["Destination Ledger", f"ABC-KENYA-CORPORATE-GL / {BENEFICIARY_ACCOUNT['number']}"],
+        [
+            "Destination Ledger",
+            f"ABC-KENYA-CORPORATE-GL / {BENEFICIARY_ACCOUNT['number']}",
+        ],
         ["Amount", TRANSFER["formatted"]],
         ["Beneficiary Account Name", BENEFICIARY_ACCOUNT["name"]],
         ["Beneficiary Account Number", BENEFICIARY_ACCOUNT["number"]],
@@ -548,10 +711,18 @@ def build_pdf():
     story.append(Paragraph("Transaction Path:", h3s))
     dl3_path = [
         ["Hop", "Node", "Status"],
-        ["1", f"Standard Chartered Kenya Treasury ({SOURCE_ACCOUNT['swift']})", "DEBITED"],
+        [
+            "1",
+            f"Standard Chartered Kenya Treasury ({SOURCE_ACCOUNT['swift']})",
+            "DEBITED",
+        ],
         ["2", f"SC Correspondent NY ({INTERMEDIARY_BANK['swift']})", "FORWARDED"],
         ["3", f"African Banking Corp ({BENEFICIARY_ACCOUNT['swift']})", "CREDITED"],
-        ["4", f"Beneficiary: {BENEFICIARY_ACCOUNT['name']} ({BENEFICIARY_ACCOUNT['number']})", "SETTLED"],
+        [
+            "4",
+            f"Beneficiary: {BENEFICIARY_ACCOUNT['name']} ({BENEFICIARY_ACCOUNT['number']})",
+            "SETTLED",
+        ],
     ]
     story.append(make_table(dl3_path, col_widths=[0.5 * inch, 4.3 * inch, 1.7 * inch]))
     story.append(Spacer(1, 12))
@@ -565,9 +736,18 @@ def build_pdf():
         ["UETR", UETR],
         ["Originator", SOURCE_ACCOUNT["name"]],
         ["Originator FI", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
-        ["Intermediary 1", f"{INTERMEDIARY_BANK['name']} ({INTERMEDIARY_BANK['swift']})"],
-        ["Beneficiary FI", f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})"],
-        ["Beneficiary", f"{BENEFICIARY_ACCOUNT['name']} (A/C: {BENEFICIARY_ACCOUNT['number']})"],
+        [
+            "Intermediary 1",
+            f"{INTERMEDIARY_BANK['name']} ({INTERMEDIARY_BANK['swift']})",
+        ],
+        [
+            "Beneficiary FI",
+            f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})",
+        ],
+        [
+            "Beneficiary",
+            f"{BENEFICIARY_ACCOUNT['name']} (A/C: {BENEFICIARY_ACCOUNT['number']})",
+        ],
         ["Vault Debit", "COMPLETED - KoreVault debit confirmed"],
         ["Wire Initiation", "COMPLETED - SWIFT FIN dispatched"],
         ["Clearing/Settlement", "COMPLETED - Correspondent cleared"],
@@ -590,15 +770,27 @@ def build_pdf():
             ["Level", str(lvl)],
             ["UETR", UETR],
             ["KoreID", KORE_ID],
-            ["Beneficiary", f"{BENEFICIARY_ACCOUNT['name']} ({BENEFICIARY_ACCOUNT['number']})"],
-            ["Pattern Analysis", f"L{lvl}-NORMAL: Standard treasury outflow pattern detected"],
+            [
+                "Beneficiary",
+                f"{BENEFICIARY_ACCOUNT['name']} ({BENEFICIARY_ACCOUNT['number']})",
+            ],
+            [
+                "Pattern Analysis",
+                f"L{lvl}-NORMAL: Standard treasury outflow pattern detected",
+            ],
             ["Behavioral Score", f"{97 + lvl * 0.3:.1f}/100"],
             ["Anomaly Detection", "NONE - Clean transaction profile"],
             ["Flow Classification", "INSTITUTIONAL_TREASURY_WIRE"],
             ["Velocity Check", "PASS - Within authorized treasury limits"],
-            ["Network Analysis", f"Hop count: 4 | Latency: {12 + lvl * 2}ms | Path: Optimal"],
+            [
+                "Network Analysis",
+                f"Hop count: 4 | Latency: {12 + lvl * 2}ms | Path: Optimal",
+            ],
             ["Liquidity Assessment", "SUFFICIENT - Full amount available at source"],
-            ["Counterparty Risk", "LOW - Established correspondent banking relationship"],
+            [
+                "Counterparty Risk",
+                "LOW - Established correspondent banking relationship",
+            ],
             ["Status", "COMPLETED"],
         ]
         story.append(make_table(hb_data, col_widths=[2 * inch, 4.5 * inch]))
@@ -616,11 +808,23 @@ def build_pdf():
             ["Level", str(lvl)],
             ["UETR", UETR],
             ["KoreID", KORE_ID],
-            ["Beneficiary", f"{BENEFICIARY_ACCOUNT['name']} ({BENEFICIARY_ACCOUNT['number']})"],
-            ["Downstream Detection", f"L{lvl}-CLEAN: No suspicious downstream activity"],
-            ["Fund Movement Trace", "SOURCE -> INTERMEDIARY -> BENEFICIARY BANK -> BENEFICIARY"],
+            [
+                "Beneficiary",
+                f"{BENEFICIARY_ACCOUNT['name']} ({BENEFICIARY_ACCOUNT['number']})",
+            ],
+            [
+                "Downstream Detection",
+                f"L{lvl}-CLEAN: No suspicious downstream activity",
+            ],
+            [
+                "Fund Movement Trace",
+                "SOURCE -> INTERMEDIARY -> BENEFICIARY BANK -> BENEFICIARY",
+            ],
             ["Layering Detection", "NONE - Direct wire transfer, no layering detected"],
-            ["Velocity Monitoring", f"1 transaction in monitoring window | Amount: {TRANSFER['formatted']}"],
+            [
+                "Velocity Monitoring",
+                f"1 transaction in monitoring window | Amount: {TRANSFER['formatted']}",
+            ],
             ["Sanctions Screening", "CLEAR - No matches against OFAC/EU/UN/FATF lists"],
             ["PEP Screening", "CLEAR - No politically exposed persons detected"],
             ["Adverse Media", "CLEAR - No adverse media flags"],
@@ -641,12 +845,24 @@ def build_pdf():
             ["Trace ID", dr_id],
             ["Level", str(lvl)],
             ["UETR", UETR],
-            ["Root Source", f"KoreVault-SC-Kenya-Treasury ({SOURCE_ACCOUNT['number']})"],
-            ["Root Destination", f"ABC-Holdings-Corporate ({BENEFICIARY_ACCOUNT['number']})"],
+            [
+                "Root Source",
+                f"KoreVault-SC-Kenya-Treasury ({SOURCE_ACCOUNT['number']})",
+            ],
+            [
+                "Root Destination",
+                f"ABC-Holdings-Corporate ({BENEFICIARY_ACCOUNT['number']})",
+            ],
             ["Vault Local Bank ID", f"SCKE-VAULT-{SOURCE_ACCOUNT['number'][:6]}"],
             ["Fund Origin", "Kore Collective Treasury - Standard Chartered Kenya"],
-            ["Compliance Chain", f"L{lvl}: KYC -> AML -> SANCTIONS -> PEP -> SOURCE_OF_FUNDS -> APPROVED"],
-            ["Blockchain Anchor", hashlib.sha256(f"DRT-{lvl}-{UETR}".encode()).hexdigest()[:48]],
+            [
+                "Compliance Chain",
+                f"L{lvl}: KYC -> AML -> SANCTIONS -> PEP -> SOURCE_OF_FUNDS -> APPROVED",
+            ],
+            [
+                "Blockchain Anchor",
+                hashlib.sha256(f"DRT-{lvl}-{UETR}".encode()).hexdigest()[:48],
+            ],
             ["Status", "VERIFIED"],
         ]
         story.append(make_table(dr_data, col_widths=[2 * inch, 4.5 * inch]))
@@ -669,24 +885,39 @@ def build_pdf():
         ["Intermediary", f"{INTERMEDIARY_BANK['name']} ({INTERMEDIARY_BANK['swift']})"],
         ["Intermediary Account", INTERMEDIARY_BANK["account"]],
         ["Intermediary Routing", INTERMEDIARY_BANK["routing"]],
-        ["Beneficiary Bank", f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})"],
+        [
+            "Beneficiary Bank",
+            f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})",
+        ],
         ["Beneficiary", BENEFICIARY_ACCOUNT["name"]],
         ["Beneficiary Account", BENEFICIARY_ACCOUNT["number"]],
         ["Amount", TRANSFER["formatted"]],
         ["Currency", TRANSFER["currency"]],
         ["Settlement Type", TRANSFER["settlement"]],
         ["Risk Classification", TRANSFER["risk"]],
-        ["Processing Flow", "INITIATED -> VALIDATED -> DISPATCHED -> CLEARED -> CREDITED -> SETTLED"],
+        [
+            "Processing Flow",
+            "INITIATED -> VALIDATED -> DISPATCHED -> CLEARED -> CREDITED -> SETTLED",
+        ],
         ["Time to Settlement", "< 1 second (GFO T+0)"],
-        ["Ledger Entry - Debit", f"GL: SC-KE-TREASURY | Dr: USD 5,000,000.00 | Ref: {TRN}"],
-        ["Ledger Entry - Credit", f"GL: ABC-KE-CORPORATE | Cr: USD 5,000,000.00 | Ref: {TRN}"],
+        [
+            "Ledger Entry - Debit",
+            f"GL: SC-KE-TREASURY | Dr: USD 5,000,000.00 | Ref: {TRN}",
+        ],
+        [
+            "Ledger Entry - Credit",
+            f"GL: ABC-KE-CORPORATE | Cr: USD 5,000,000.00 | Ref: {TRN}",
+        ],
         ["APO Status", "SPENDABLE (Final state)"],
         ["CoreStatus", "POSTED / SETTLED"],
         ["KoreStatus", "SYNCED / ANCHORED / VERIFIED"],
         ["Nearest Interface", "portal.korenet.cloud / Standard Chartered iWealth"],
         ["System Viewable", "KoreNet CoreLedger, SC Kenya CIF, ABC Kenya CBS"],
         ["Receiver References", f"UETR: {UETR} | TRN: {TRN} | SLIP: {slip_id}"],
-        ["Viewers/Manipulators", "Treasury Ops (auto-approved), KoreNet Settlement Engine"],
+        [
+            "Viewers/Manipulators",
+            "Treasury Ops (auto-approved), KoreNet Settlement Engine",
+        ],
         ["Release Code Required", "NO - Auto-released via GFO"],
         ["Wire Confirmation", f"CONFIRMED | Remittance ID: {REMITTANCE_ID}"],
         ["Blockchain Anchor", VERIFICATION_HASH],
@@ -696,7 +927,9 @@ def build_pdf():
 
     # === PAGE 15: SENDER LEDGER ===
     story.append(Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", hs))
-    story.append(Paragraph(f"Standard Chartered Kenya Treasury - {SOURCE_ACCOUNT['name']}", h3s))
+    story.append(
+        Paragraph(f"Standard Chartered Kenya Treasury - {SOURCE_ACCOUNT['name']}", h3s)
+    )
     sender_pre = 125000000.00
     sender_post = sender_pre - TRANSFER["amount"]
     sender_data = [
@@ -718,14 +951,19 @@ def build_pdf():
         ["Entry Status", "POSTED"],
         ["Verification", "VERIFIED"],
         ["Audit Trail", "ANCHORED"],
-        ["Verification Hash", hashlib.sha256(f"SENDER-{UETR}-DEBIT".encode()).hexdigest()[:48]],
+        [
+            "Verification Hash",
+            hashlib.sha256(f"SENDER-{UETR}-DEBIT".encode()).hexdigest()[:48],
+        ],
     ]
     story.append(make_table(sender_data, col_widths=[2.2 * inch, 4.3 * inch]))
     story.append(Spacer(1, 15))
 
     # === RECEIVER LEDGER ===
     story.append(Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", hs))
-    story.append(Paragraph(f"African Banking Corporation - {BENEFICIARY_ACCOUNT['name']}", h3s))
+    story.append(
+        Paragraph(f"African Banking Corporation - {BENEFICIARY_ACCOUNT['name']}", h3s)
+    )
     recv_pre = 2500000.00
     recv_post = recv_pre + TRANSFER["amount"]
     recv_data = [
@@ -748,7 +986,10 @@ def build_pdf():
         ["Verification", "VERIFIED"],
         ["Funds Status", "SPENDABLE"],
         ["Audit Trail", "ANCHORED"],
-        ["Verification Hash", hashlib.sha256(f"RECEIVER-{UETR}-CREDIT".encode()).hexdigest()[:48]],
+        [
+            "Verification Hash",
+            hashlib.sha256(f"RECEIVER-{UETR}-CREDIT".encode()).hexdigest()[:48],
+        ],
     ]
     story.append(make_table(recv_data, col_widths=[2.2 * inch, 4.3 * inch]))
     story.append(PageBreak())
@@ -844,7 +1085,10 @@ def build_pdf():
         ["Sender Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["Beneficiary", BENEFICIARY_ACCOUNT["name"]],
         ["Beneficiary Account", BENEFICIARY_ACCOUNT["number"]],
-        ["Beneficiary Bank", f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})"],
+        [
+            "Beneficiary Bank",
+            f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})",
+        ],
         ["Intermediary", f"{INTERMEDIARY_BANK['name']} ({INTERMEDIARY_BANK['swift']})"],
         ["Value Date", VALUE_DATE],
         ["Charge Bearer", "OUR"],
@@ -860,9 +1104,14 @@ def build_pdf():
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", ss))
     story.append(Spacer(1, 6))
     gfo_tbl = [["#", "Operation ID", "Operation Name", "Purpose", "Status"]]
-    for i, (op_id, op_name, purpose) in enumerate(GFO_16_OPERATIONS, 1):
+    for i, (op_id, op_name, purpose) in enumerate(GFO_777_OPERATIONS, 1):
         gfo_tbl.append([str(i), op_id, op_name, purpose, "COMPLETED"])
-    story.append(make_table(gfo_tbl, col_widths=[0.35 * inch, 0.7 * inch, 1.7 * inch, 2.5 * inch, 1.0 * inch]))
+    story.append(
+        make_table(
+            gfo_tbl,
+            col_widths=[0.35 * inch, 0.7 * inch, 1.7 * inch, 2.5 * inch, 1.0 * inch],
+        )
+    )
     story.append(Spacer(1, 10))
 
     story.append(Paragraph("GFO Execution Summary:", h3s))
@@ -907,7 +1156,9 @@ def build_pdf():
         ["SECO (Switzerland)", "CLEAR", "No matches found"],
         ["CBK (Kenya)", "CLEAR", "Local regulatory compliance confirmed"],
     ]
-    story.append(make_table(sanctions_data, col_widths=[1.5 * inch, 1 * inch, 4 * inch]))
+    story.append(
+        make_table(sanctions_data, col_widths=[1.5 * inch, 1 * inch, 4 * inch])
+    )
     story.append(Spacer(1, 8))
 
     story.append(Paragraph("KYC VERIFICATION", h3s))
@@ -948,7 +1199,11 @@ def build_pdf():
         ["Compliance Certificate", "ATTACHED", "Next section"],
         ["Source of Funds Declaration", "ON FILE", "Treasury Operations"],
         ["Board Resolution (if req.)", "ON FILE", "Standing Treasury Authorization"],
-        ["Central Bank of Kenya Clearance", "CLEARED", "Regulatory framework compliant"],
+        [
+            "Central Bank of Kenya Clearance",
+            "CLEARED",
+            "Regulatory framework compliant",
+        ],
     ]
     story.append(make_table(docs_data, col_widths=[2.3 * inch, 1 * inch, 3.2 * inch]))
     story.append(PageBreak())
@@ -999,25 +1254,39 @@ def build_pdf():
 
     # === PAGE 23: ALL LICK AUTHENTICATION VARIANTS ===
     story.append(Paragraph("LICK AUTHENTICATION VARIANTS - ALL 27", hs))
-    story.append(Paragraph("HMAC-SHA256 signatures generated for comprehensive sovereign-level authentication", ss))
+    story.append(
+        Paragraph(
+            "HMAC-SHA256 signatures generated for comprehensive sovereign-level authentication",
+            ss,
+        )
+    )
     story.append(Spacer(1, 4))
     lick_tbl = [["#", "Variant", "HMAC-SHA256 Signature"]]
     payload = f"{UETR}:{KORE_ID}:{TRANSFER['amount']}"
     for i, v in enumerate(LICK_VARIANTS, 1):
         sig = lick_sig(v, payload)
         lick_tbl.append([str(i), v, sig[:48] + "..."])
-    story.append(make_table(lick_tbl, col_widths=[0.35 * inch, 2.5 * inch, 3.65 * inch]))
+    story.append(
+        make_table(lick_tbl, col_widths=[0.35 * inch, 2.5 * inch, 3.65 * inch])
+    )
     story.append(PageBreak())
 
     # === PAGE 24: ALL UV BROADCAST VARIANTS ===
     story.append(Paragraph("UV BROADCAST VARIANTS - ALL 17", hs))
-    story.append(Paragraph("Universal Visibility broadcast modes for comprehensive transaction visibility", ss))
+    story.append(
+        Paragraph(
+            "Universal Visibility broadcast modes for comprehensive transaction visibility",
+            ss,
+        )
+    )
     story.append(Spacer(1, 4))
     uv_tbl = [["#", "UV Mode", "Broadcast Hash", "Status"]]
     for i, uv in enumerate(UV_VARIANTS, 1):
         bh = hashlib.sha256(f"{uv}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:40]
         uv_tbl.append([str(i), uv, bh + "...", "BROADCAST"])
-    story.append(make_table(uv_tbl, col_widths=[0.35 * inch, 2 * inch, 3 * inch, 1.15 * inch]))
+    story.append(
+        make_table(uv_tbl, col_widths=[0.35 * inch, 2 * inch, 3 * inch, 1.15 * inch])
+    )
     story.append(PageBreak())
 
     # === PAGE 25: DIGITAL NOTARIZATION & RELEASE NOTES ===
@@ -1030,13 +1299,17 @@ def build_pdf():
     story.append(Spacer(1, 10))
 
     story.append(Paragraph("Certification:", h3s))
-    story.append(Paragraph(
-        f"We, the undersigned, hereby certify that the treasury transfer of {TRANSFER['formatted']} "
-        f"from {SOURCE_ACCOUNT['bank']} (A/C: {SOURCE_ACCOUNT['number']}) to {BENEFICIARY_ACCOUNT['name']} "
-        f"(A/C: {BENEFICIARY_ACCOUNT['number']}) at {BENEFICIARY_ACCOUNT['bank']} has been executed, "
-        f"settled irrevocably on a T+0 basis via GFO protocol, and is fully compliant with all applicable "
-        f"regulatory requirements including Central Bank of Kenya regulations, AML/KYC/CFT directives, "
-        f"and international SWIFT standards.", ns))
+    story.append(
+        Paragraph(
+            f"We, the undersigned, hereby certify that the treasury transfer of {TRANSFER['formatted']} "
+            f"from {SOURCE_ACCOUNT['bank']} (A/C: {SOURCE_ACCOUNT['number']}) to {BENEFICIARY_ACCOUNT['name']} "
+            f"(A/C: {BENEFICIARY_ACCOUNT['number']}) at {BENEFICIARY_ACCOUNT['bank']} has been executed, "
+            f"settled irrevocably on a T+0 basis via GFO protocol, and is fully compliant with all applicable "
+            f"regulatory requirements including Central Bank of Kenya regulations, AML/KYC/CFT directives, "
+            f"and international SWIFT standards.",
+            ns,
+        )
+    )
     story.append(Spacer(1, 15))
 
     story.append(Paragraph("RELEASE NOTES - STANDARD CHARTERED KENYA", hs))
@@ -1049,8 +1322,14 @@ def build_pdf():
         ["UETR", UETR],
         ["Amount Released", TRANSFER["formatted"]],
         ["Source Bank", f"{SOURCE_ACCOUNT['bank']} (Standard Chartered Kenya)"],
-        ["Beneficiary", f"{BENEFICIARY_ACCOUNT['name']} (A/C: {BENEFICIARY_ACCOUNT['number']})"],
-        ["Beneficiary Bank", f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})"],
+        [
+            "Beneficiary",
+            f"{BENEFICIARY_ACCOUNT['name']} (A/C: {BENEFICIARY_ACCOUNT['number']})",
+        ],
+        [
+            "Beneficiary Bank",
+            f"{BENEFICIARY_ACCOUNT['bank']} ({BENEFICIARY_ACCOUNT['swift']})",
+        ],
         ["Release Type", "GFO Post-Transfer Completion"],
         ["Settlement", "T+0 - Same Day Irrevocable"],
         ["Vault Release", "COMPLETED - Funds released from KoreVault"],
@@ -1067,8 +1346,14 @@ def build_pdf():
 
     story.append(Paragraph(f"Generated: {TIMESTAMP_ISO}", ss))
     story.append(Paragraph(f"Document Hash: {VERIFICATION_HASH}", ss))
-    story.append(Paragraph("This document is digitally signed and notarized by KoreNet.", ss))
-    story.append(Paragraph("Branded as Standard Chartered Bank Kenya Limited (sender/source bank).", ss))
+    story.append(
+        Paragraph("This document is digitally signed and notarized by KoreNet.", ss)
+    )
+    story.append(
+        Paragraph(
+            "Branded as Standard Chartered Bank Kenya Limited (sender/source bank).", ss
+        )
+    )
 
     doc.build(story)
     print(f"PDF generated: {pdf_path}")
@@ -1102,7 +1387,7 @@ def build_pdf():
         },
         "lick_variants_count": len(LICK_VARIANTS),
         "uv_variants_count": len(UV_VARIANTS),
-        "gfo_operations_count": len(GFO_16_OPERATIONS),
+        "gfo_operations_count": len(GFO_777_OPERATIONS),
         "signatories_count": len(SIGNATORIES),
     }
     summary_path = output_dir / f"execution_summary_{TIMESTAMP_STR}.json"

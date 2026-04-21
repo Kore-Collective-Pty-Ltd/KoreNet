@@ -38,12 +38,12 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             if (!poolJson.HasValue)
                 return null;
 
-            return JsonSerializer.Deserialize<LiquidityPool>(poolJson!);
+            return JsonSerializer.Deserialize<LiquidityPool>((string)poolJson!);
         }
 
         public async Task<LiquidityPool> CreatePoolAsync(CreatePoolRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var poolId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             var pool = new LiquidityPool
             {

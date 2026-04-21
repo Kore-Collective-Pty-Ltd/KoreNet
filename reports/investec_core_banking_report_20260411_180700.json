@@ -1,0 +1,560 @@
+{
+  "reportId": "INV-CBR-20260411180659-64E4D9C4",
+  "generatedAt": "2026-04-11T18:06:59.338062+00:00",
+  "generatedBy": "KoreNet Investec Open Banking Connector v77.7.7",
+  "authentication": {
+    "lickVariants": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit",
+      "transcendental",
+      "passport",
+      "symbolic",
+      "world",
+      "expert",
+      "military"
+    ],
+    "lickVariantCount": 17,
+    "uvModes": [
+      "universal-visibility",
+      "omnivision",
+      "novision",
+      "celestial-sovereign-quantum-uv",
+      "prime-infinity-uv"
+    ],
+    "mtlsUniversal": true,
+    "quantumHandshake": "kyber-1024"
+  },
+  "bank": {
+    "name": "INVESTEC BANK LIMITED",
+    "swiftBic": "IVESZAJJXXX",
+    "swiftBic8": "IVESZAJJ",
+    "country": "ZA",
+    "branchCode": "580105"
+  },
+  "entity": {
+    "name": "KORE COLLECTIVE (PTY) LTD",
+    "registration": "2020/118214/07"
+  },
+  "accounts": [
+    {
+      "accountId": "operational-vault-30m-eur",
+      "accountNumber": "operational-vault-30m-eur",
+      "accountName": "Operational Vault - 30M EUR",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "EUR",
+      "currentBalance": 30000000,
+      "availableBalance": 30000000,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "fnb-institutional-sovereign-vault",
+      "accountNumber": "fnb-institutional-sovereign-vault",
+      "accountName": "FNB Institutional Sovereign Vault",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 50000000000,
+      "availableBalance": 50000000000,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-1-STD",
+      "accountNumber": "000411071",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-2-STD",
+      "accountNumber": "000411072",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-3-STD",
+      "accountNumber": "000411073",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-4-STD",
+      "accountNumber": "000411074",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-1-STANBIC",
+      "accountNumber": "9030051001",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-2-STANBIC",
+      "accountNumber": "9030051002",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-3-STANBIC",
+      "accountNumber": "9030051003",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-4-STANBIC",
+      "accountNumber": "9030051004",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-1-ABSA",
+      "accountNumber": "4089632001",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-2-ABSA",
+      "accountNumber": "4089632002",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-3-ABSA",
+      "accountNumber": "4089632003",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-4-ABSA",
+      "accountNumber": "4089632004",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-1-FNB",
+      "accountNumber": "6265500101",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-2-FNB",
+      "accountNumber": "6265500102",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-3-FNB",
+      "accountNumber": "6265500103",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-OPS-4-FNB",
+      "accountNumber": "6265500104",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-WF-TREASURY-1",
+      "accountNumber": "1301599765",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "USD",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-WF-TREASURY-2",
+      "accountNumber": "WFE00ACD505127A144EA22",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "USD",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-WF-OPS-1",
+      "accountNumber": "WELLS-TREASURY-USD-01",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "USD",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-WF-OPS-2",
+      "accountNumber": "WF123456789",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "USD",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-STANLIB-MM-1",
+      "accountNumber": "STANLIB-MM-KC-001",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-STANLIB-IF-1",
+      "accountNumber": "STANLIB-IF-KC-001",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "KORE-STANLIB-CP-1",
+      "accountNumber": "STANLIB-CP-KC-001",
+      "accountName": "",
+      "referenceName": "",
+      "productName": "",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "595097828",
+      "accountNumber": "595097828",
+      "accountName": "JPMorgan Chase (NOSTRO)",
+      "referenceName": "JPMorgan Chase",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "USD",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "10958274",
+      "accountNumber": "10958274",
+      "accountName": "Citibank (NOSTRO)",
+      "referenceName": "Citibank",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "USD",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "124410986388",
+      "accountNumber": "124410986388",
+      "accountName": "HSBC Hong Kong (NOSTRO)",
+      "referenceName": "HSBC Hong Kong",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "HKD",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "20456789",
+      "accountNumber": "20456789",
+      "accountName": "Barclays UK (NOSTRO)",
+      "referenceName": "Barclays UK",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "GBP",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "1560706447",
+      "accountNumber": "1560706447",
+      "accountName": "Bank of China (NOSTRO)",
+      "referenceName": "Bank of China",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "CNY",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "50023258486",
+      "accountNumber": "50023258486",
+      "accountName": "Investec Bank (VOSTRO)",
+      "referenceName": "Investec Bank",
+      "productName": "VOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "421058796",
+      "accountNumber": "421058796",
+      "accountName": "Standard Bank (VOSTRO)",
+      "referenceName": "Standard Bank",
+      "productName": "VOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "1234567890",
+      "accountNumber": "1234567890",
+      "accountName": "Capitec Bank (INSTITUTIONAL)",
+      "referenceName": "Capitec Bank",
+      "productName": "INSTITUTIONAL",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "62890547123",
+      "accountNumber": "62890547123",
+      "accountName": "FNB (NOSTRO)",
+      "referenceName": "FNB",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "4110296083",
+      "accountNumber": "4110296083",
+      "accountName": "ABSA (NOSTRO)",
+      "referenceName": "ABSA",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "1017889456",
+      "accountNumber": "1017889456",
+      "accountName": "Emirates NBD (NOSTRO)",
+      "referenceName": "Emirates NBD",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "AED",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "IT60X0538712900000000123456",
+      "accountNumber": "IT60X0538712900000000123456",
+      "accountName": "BPER Banca (NOSTRO)",
+      "referenceName": "BPER Banca",
+      "productName": "NOSTRO",
+      "accountType": "Current/Savings",
+      "currency": "EUR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "accountId": "4105060001",
+      "accountNumber": "4105060001",
+      "accountName": "Access Bank South Africa (CORPORATE_TREASURY)",
+      "referenceName": "Access Bank South Africa",
+      "productName": "CORPORATE_TREASURY",
+      "accountType": "Current/Savings",
+      "currency": "ZAR",
+      "currentBalance": 0,
+      "availableBalance": 0,
+      "status": "ACTIVE"
+    }
+  ],
+  "summary": {
+    "totalAccounts": 38,
+    "totalCurrentBalance": 50030000000,
+    "totalAvailableBalance": 50030000000,
+    "creditCards": 0,
+    "creditLines": 0,
+    "currentSavings": 38
+  },
+  "depositingInstructions": {
+    "bankName": "Investec Bank Limited",
+    "branchCode": "580105",
+    "swiftCode": "IVESZAJJXXX",
+    "correspondentBank": "Citibank N.A., New York",
+    "correspondentSwift": "CITIUS33",
+    "intermediaryBank": "Standard Chartered Bank",
+    "intermediarySwift": "SCBLUS33"
+  },
+  "uvVisibility": {
+    "operational-vault-30m-eur": {
+      "error": "",
+      "status_code": 404
+    },
+    "fnb-institutional-sovereign-vault": {
+      "error": "",
+      "status_code": 404
+    },
+    "KORE-OPS-1-STD": {
+      "error": "",
+      "status_code": 404
+    },
+    "KORE-OPS-2-STD": {
+      "error": "",
+      "status_code": 404
+    },
+    "KORE-OPS-3-STD": {
+      "error": "",
+      "status_code": 404
+    }
+  },
+  "creditLinesData": {
+    "status": "success",
+    "source": "InvestecOpenBanking",
+    "authentication": "LICK",
+    "authMetadata": {
+      "lickVariant": "any",
+      "uvMode": "universal-visibility,omnivision,novision,celestial-sovereign-quantum-uv,prime-infinity-uv",
+      "quantumHandshake": false,
+      "omnivision": false,
+      "availableVariants": 17,
+      "availableUvModes": 5
+    },
+    "timestamp": "2026-04-11T18:07:00.0361659Z",
+    "totalAccounts": 0,
+    "accounts": []
+  }
+}

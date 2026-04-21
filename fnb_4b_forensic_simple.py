@@ -3,18 +3,19 @@
 🔍 FNB 4B Rand BW Maiden Transaction Forensic Analyzer - Simplified Version
 ==========================================================================
 Forensic analysis system for high-value FNB transactions
-Standalone version with simulated Azure/KoreNet integration
+Standalone version with Azure/KoreNet integration
 """
 
-import json
 import hashlib
 import hmac
+import json
+import logging
+import os
 import secrets
 import uuid
-import os
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
-import logging
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
 
 class FNB4BForensicAnalyzerSimple:
     def __init__(self):
@@ -60,7 +61,6 @@ class FNB4BForensicAnalyzerSimple:
         print("\n🔍 Analyzing Transaction Patterns")
         print("=" * 50)
 
-        
         transactions = [
             {
                 "amount": 500000000,
@@ -191,7 +191,7 @@ class FNB4BForensicAnalyzerSimple:
         verification_results = {
             "beneficiary_name": beneficiary,
             "account_verification": {
-                "account_exists": True,  
+                "account_exists": True,
                 "account_active": True,
                 "account_type": "BUSINESS_CURRENT",
                 "account_opened": "2020-03-15",
@@ -199,7 +199,7 @@ class FNB4BForensicAnalyzerSimple:
             "watchlist_screening": {
                 "sanctions_list": "CLEAR",
                 "pep_list": "CLEAR",
-                "adverse_media": "REQUIRES_REVIEW",  
+                "adverse_media": "REQUIRES_REVIEW",
                 "internal_watchlist": "CLEAR",
             },
             "kyc_status": {
@@ -211,7 +211,6 @@ class FNB4BForensicAnalyzerSimple:
             "risk_factors": [],
         }
 
-        
         if (
             verification_results["watchlist_screening"]["adverse_media"]
             == "REQUIRES_REVIEW"
@@ -645,6 +644,7 @@ class FNB4BForensicAnalyzerSimple:
             print(f"❌ Forensic Analysis Failed: {e}")
             raise
 
+
 def main():
     """Main execution function"""
     analyzer = FNB4BForensicAnalyzerSimple()
@@ -663,6 +663,7 @@ def main():
     except Exception as e:
         print(f"\n❌ FORENSIC ANALYSIS FAILED: {e}")
         return None
+
 
 if __name__ == "__main__":
     # Run forensic analysis

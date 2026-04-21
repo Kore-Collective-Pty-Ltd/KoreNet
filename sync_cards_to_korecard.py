@@ -6,7 +6,7 @@ import json
 import os
 import glob
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 # Environment defaults for production
@@ -60,7 +60,7 @@ def main():
     print("KoreCard Database Sync")
     print("=" * 80)
     print(f"API Base URL: {API_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print()
     
     cards = load_all_card_records()

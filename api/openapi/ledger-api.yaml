@@ -28,13 +28,13 @@ info:
   version: 5.1.3
   contact:
     name: KoreNet Ledger Support
-    url: https://ledger.korenet.com/support
-    email: ledger@korenet.com
+    url: https://ledger.korenet.cloud/support
+    email: ledger@korenet.cloud
 
 servers:
-  - url: https://ledger.korenet.com/api/v5
+  - url: https://ledger.korenet.cloud/api/v5
     description: Production ledger server
-  - url: https://staging-ledger.korenet.com/api/v5
+  - url: https://staging-ledger.korenet.cloud/api/v5
     description: Staging ledger environment
 
 security:

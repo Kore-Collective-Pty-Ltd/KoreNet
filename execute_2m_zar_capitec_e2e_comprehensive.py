@@ -43,7 +43,7 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-GRPC_ENDPOINT = "fabric.korenet.com:443"
+GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 
 SOURCE_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"  # ABSA/Investec sovereign vault
 DESTINATION_ACCOUNT = "1053597150"

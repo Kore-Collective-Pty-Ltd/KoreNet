@@ -72,7 +72,7 @@ Your account is subject to compliance with:
 
 For technical integration support:
 - API Documentation: https://api.korenet.cloud/swagger
-- Technical Support: ops@korenet.cloud
+- Technical Support: acbops@korenet.cloud
 - Treasury Operations: treasuryops@korenet.cloud
 
 Please refer to the enclosed **KoreNet Integration Handbook** for detailed instructions on setting up cards, configuring payment rails, and managing your vault.

@@ -6,7 +6,7 @@ Test HSBC vault dissolution functionality with real account data
 import requests
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def test_hsbc_vault_dissolution():
@@ -78,7 +78,7 @@ def test_hsbc_vault_dissolution():
         "instruction_type": "burn",
         "amount": "500000000000.0000",
         "signers": ["mr-mansyur", "bryan-maiden", "authorized-director"],
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print(f"   KRPT Payload: {json.dumps(krpt_payload, indent=2)}")

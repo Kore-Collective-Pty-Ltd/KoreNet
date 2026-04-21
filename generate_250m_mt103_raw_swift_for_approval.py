@@ -10,10 +10,10 @@ Features:
 - Continuous broadcast of validations including credit line
 """
 
-import os
-import json
 import hashlib
 import hmac
+import json
+import os
 import uuid
 from datetime import datetime, timezone
 
@@ -47,30 +47,33 @@ BENEFICIARY_BANK = "EMIRATES ISLAMIC BANK (P.J.S.C)"
 BENEFICIARY_SWIFT = "MEBLAEADXXX"
 BENEFICIARY_ADDRESS = "EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE"
 
+
 def generate_lick_signature(payload: dict, lick_type: str) -> dict:
     """Generate LICK signature"""
     timestamp = datetime.now(timezone.utc)
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-secret-key")
-    
+    secret = os.environ.get("KORE_LICK_HMAC_KEY")
+
+    if not secret:
+
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY env var is required."
+        )
+
     payload_str = json.dumps(payload, sort_keys=True)
     message = f"{payload_str}{timestamp.isoformat()}"
-    
-    signature = hmac.new(
-        secret.encode(),
-        message.encode(),
-        hashlib.sha256
-    ).hexdigest()
-    
+
+    signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
+
     lick_configs = {
         "omniview": {"level": 13, "name": "OmniView LICK", "domain": "visibility"},
         "omega": {"level": 11, "name": "Omega Ultra LICK", "domain": "settlement"},
         "sovereign": {"level": 2, "name": "Sovereign LICK", "domain": "escrow"},
         "universal": {"level": 1, "name": "Universal LICK", "domain": "global"},
-        "broadcast": {"level": 6, "name": "Broadcast LICK", "domain": "ull-broadcast"}
+        "broadcast": {"level": 6, "name": "Broadcast LICK", "domain": "ull-broadcast"},
     }
-    
+
     config = lick_configs.get(lick_type, lick_configs["universal"])
-    
+
     return {
         "signature": f"LICK-{lick_type.upper()[:3]}-{signature[:48]}...",
         "full_signature": signature,
@@ -79,8 +82,9 @@ def generate_lick_signature(payload: dict, lick_type: str) -> dict:
         "level_name": config["name"],
         "domain": config["domain"],
         "expires_at": timestamp.replace(hour=(timestamp.hour + 1) % 24).isoformat(),
-        "status": "VALID"
+        "status": "VALID",
     }
+
 
 def generate_raw_mt103_swift():
     """Generate raw MT103 SWIFT message"""
@@ -88,7 +92,7 @@ def generate_raw_mt103_swift():
     value_date = timestamp.strftime("%y%m%d")
     time_str = timestamp.strftime("%H:%M:%S")
     date_str = timestamp.strftime("%d/%m/%Y")
-    
+
     mt103 = f"""================================================================================
 SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
 ================================================================================
@@ -151,17 +155,18 @@ OMEGA LICK: LEVEL 11 - SETTLEMENT DOMAIN AUTHENTICATED
 """
     return mt103
 
+
 def generate_broadcast_summary():
     """Generate summary of what will be broadcast"""
     timestamp = datetime.now(timezone.utc)
-    
+
     broadcast_docs = {
         "deed_of_assignment": {
             "document_id": f"DOA-{TRN}-{timestamp.strftime('%Y%m%d%H%M%S')}",
             "assignor": SOURCE_ACCOUNT_NAME,
             "assignee": BENEFICIARY_NAME,
             "amount": f"{CURRENCY} {AMOUNT:,.2f}",
-            "status": "WILL_BROADCAST_PERMANENTLY"
+            "status": "WILL_BROADCAST_PERMANENTLY",
         },
         "proof_of_reserves": {
             "document_id": f"POR-{TRN}-{timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -169,13 +174,13 @@ def generate_broadcast_summary():
             "custodian": SOURCE_BANK,
             "reserve_amount": f"{CURRENCY} {AMOUNT * 1.1:,.2f}",
             "collateralization": "110%",
-            "status": "WILL_BROADCAST_PERMANENTLY"
+            "status": "WILL_BROADCAST_PERMANENTLY",
         },
         "universal_instruction_letter": {
             "document_id": f"UIL-{TRN}-{timestamp.strftime('%Y%m%d%H%M%S')}",
             "instruction": "POST_AND_CREDIT",
             "irrevocable": True,
-            "status": "WILL_BROADCAST_PERMANENTLY"
+            "status": "WILL_BROADCAST_PERMANENTLY",
         },
         "credit_line": {
             "document_id": f"CL-{TRN}-{timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -184,35 +189,36 @@ def generate_broadcast_summary():
             "amount": f"{CURRENCY} {CREDIT_LINE_AMOUNT:,.2f}",
             "instrument_amount": f"{CURRENCY} {AMOUNT:,.2f}",
             "excess_coverage": f"{CURRENCY} {CREDIT_LINE_AMOUNT - AMOUNT:,.2f}",
-            "status": "WILL_BROADCAST_PERMANENTLY"
+            "status": "WILL_BROADCAST_PERMANENTLY",
         },
         "kyc_aml_certificates": {
             "document_id": f"KYC-AML-{TRN}-{timestamp.strftime('%Y%m%d%H%M%S')}",
             "kyc_status": "VERIFIED",
             "aml_status": "CLEARED",
             "sanctions_status": "NO_MATCH",
-            "status": "WILL_BROADCAST_PERMANENTLY"
+            "status": "WILL_BROADCAST_PERMANENTLY",
         },
         "dr_damba_client_certificate": {
             "document_id": f"DCL-DAMBA-{TRN}-{timestamp.strftime('%Y%m%d%H%M%S')}",
             "from": "Dr. Agrippa Damba",
             "to": BENEFICIARY_BANK,
             "beneficiary": BENEFICIARY_NAME,
-            "status": "WILL_BROADCAST_PERMANENTLY"
-        }
+            "status": "WILL_BROADCAST_PERMANENTLY",
+        },
     }
-    
+
     return broadcast_docs
+
 
 def main():
     timestamp = datetime.now(timezone.utc)
-    
+
     print("=" * 80)
     print("RAW MT103 SWIFT MESSAGE FOR APPROVAL")
     print("250M USD - KORE COLLECTIVE TO KHADJA (EIB)")
     print("=" * 80)
     print()
-    
+
     # Transaction identifiers
     print("IMMUTABLE TRANSACTION IDENTIFIERS (SAME AS ORIGINAL):")
     print("-" * 80)
@@ -221,15 +227,17 @@ def main():
     print(f"KoreID:           {KORE_ID}")
     print(f"CHK Field:        {CHK_FIELD}")
     print()
-    
+
     # Payment details
     print("PAYMENT DETAILS:")
     print("-" * 80)
     print(f"Amount:           {CURRENCY} {AMOUNT:,.2f}")
     print(f"Amount (Words):   {AMOUNT_WORDS}")
-    print(f"Credit Line:      {CURRENCY} {CREDIT_LINE_AMOUNT:,.2f} (larger than instrument)")
+    print(
+        f"Credit Line:      {CURRENCY} {CREDIT_LINE_AMOUNT:,.2f} (larger than instrument)"
+    )
     print()
-    
+
     # Ordering party
     print("ORDERING PARTY (KORE COLLECTIVE - CITIBANK NY):")
     print("-" * 80)
@@ -240,7 +248,7 @@ def main():
     print(f"Address:          {SOURCE_ADDRESS}")
     print(f"Registration:     {KORE_REGISTRATION}")
     print()
-    
+
     # Beneficiary
     print("BENEFICIARY (KHADJA - EIB):")
     print("-" * 80)
@@ -251,59 +259,72 @@ def main():
     print(f"SWIFT:            {BENEFICIARY_SWIFT}")
     print(f"Address:          {BENEFICIARY_ADDRESS}")
     print()
-    
+
     # LICK Authentication
     print("LICK AUTHENTICATION:")
     print("-" * 80)
-    
+
     payload = {"trn": TRN, "uetr": UETR, "amount": AMOUNT}
-    
+
     omniview_lick = generate_lick_signature(payload, "omniview")
-    print(f"OmniView LICK:    Level {omniview_lick['level']} - {omniview_lick['level_name']}")
+    print(
+        f"OmniView LICK:    Level {omniview_lick['level']} - {omniview_lick['level_name']}"
+    )
     print(f"                  Domain: {omniview_lick['domain']}")
     print(f"                  Signature: {omniview_lick['signature']}")
     print()
-    
+
     omega_lick = generate_lick_signature(payload, "omega")
     print(f"Omega Ultra LICK: Level {omega_lick['level']} - {omega_lick['level_name']}")
     print(f"                  Domain: {omega_lick['domain']}")
     print(f"                  Signature: {omega_lick['signature']}")
     print()
-    
+
     # Raw SWIFT message
     print("=" * 80)
     print("RAW MT103 SWIFT MESSAGE TO BE SENT:")
     print("=" * 80)
-    
+
     mt103 = generate_raw_mt103_swift()
     print(mt103)
-    
+
     # Broadcast summary
     print("=" * 80)
     print("DOCUMENTS TO BE BROADCAST PERMANENTLY:")
     print("=" * 80)
     print()
-    
+
     broadcast_docs = generate_broadcast_summary()
-    
+
     for doc_type, doc_info in broadcast_docs.items():
         print(f"{doc_type.upper().replace('_', ' ')}:")
         for key, value in doc_info.items():
             print(f"  {key}: {value}")
         print()
-    
+
     print("BROADCAST TARGET SYSTEMS:")
     print("-" * 80)
     target_systems = [
-        "ULL-GLOBAL-NETWORK", "VALIDATOR-NETWORK", "COMPLIANCE-MONITORING",
-        "REGULATORY-AUTHORITIES", "BANKING-PARTNERS", "CBDC-INTEGRATIONS",
-        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-        "CoreLedger", "KoreLedger", "OmniView", "SWIFT-GPI-TRACKER"
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "CBDC-INTEGRATIONS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "CoreLedger",
+        "KoreLedger",
+        "OmniView",
+        "SWIFT-GPI-TRACKER",
     ]
     for system in target_systems:
         print(f"  - {system}")
     print()
-    
+
     print("=" * 80)
     print("AWAITING APPROVAL TO SEND")
     print("=" * 80)
@@ -311,7 +332,7 @@ def main():
     print("Please review the above MT103 SWIFT message and broadcast details.")
     print("Reply 'APPROVED' to proceed with sending.")
     print()
-    
+
     # Save to file for reference
     output = {
         "timestamp": timestamp.isoformat(),
@@ -323,7 +344,7 @@ def main():
             "chk_field": CHK_FIELD,
             "amount": AMOUNT,
             "currency": CURRENCY,
-            "credit_line": CREDIT_LINE_AMOUNT
+            "credit_line": CREDIT_LINE_AMOUNT,
         },
         "ordering_party": {
             "name": SOURCE_ACCOUNT_NAME,
@@ -331,7 +352,7 @@ def main():
             "bank": SOURCE_BANK,
             "swift": SOURCE_SWIFT,
             "address": SOURCE_ADDRESS,
-            "registration": KORE_REGISTRATION
+            "registration": KORE_REGISTRATION,
         },
         "beneficiary": {
             "name": BENEFICIARY_NAME,
@@ -339,30 +360,31 @@ def main():
             "iban": BENEFICIARY_IBAN,
             "bank": BENEFICIARY_BANK,
             "swift": BENEFICIARY_SWIFT,
-            "address": BENEFICIARY_ADDRESS
+            "address": BENEFICIARY_ADDRESS,
         },
         "lick_authentication": {
             "omniview_lick": omniview_lick,
-            "omega_lick": omega_lick
+            "omega_lick": omega_lick,
         },
         "mt103_raw": mt103,
         "broadcast_documents": broadcast_docs,
-        "target_systems": target_systems
+        "target_systems": target_systems,
     }
-    
+
     output_file = f"/home/ubuntu/repos/KoreNet/mt103_250m_raw_swift_for_approval_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(output_file, 'w') as f:
+    with open(output_file, "w") as f:
         json.dump(output, f, indent=2)
-    
+
     # Also save raw MT103 text
     mt103_file = f"/home/ubuntu/repos/KoreNet/MT103_250M_RAW_SWIFT_FOR_APPROVAL_{timestamp.strftime('%Y%m%d_%H%M%S')}.txt"
-    with open(mt103_file, 'w') as f:
+    with open(mt103_file, "w") as f:
         f.write(mt103)
-    
+
     print(f"Raw SWIFT saved to: {mt103_file}")
     print(f"Full details saved to: {output_file}")
-    
+
     return output
+
 
 if __name__ == "__main__":
     result = main()

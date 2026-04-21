@@ -2,15 +2,13 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korenet-msteams.fullname" . }}
-  labels:
-    {{- include "korenet-msteams.labels" . | nindent 4 }}
+  labels: {{ include "korenet-msteams.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "korenet-msteams.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korenet-msteams.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
@@ -22,8 +20,7 @@ spec:
         prometheus.io/port: "{{ .Values.metrics.port }}"
         prometheus.io/path: {{ .Values.metrics.path | quote }}
         {{- end }}
-      labels:
-        {{- include "korenet-msteams.selectorLabels" . | nindent 8 }}
+      labels: {{ include "korenet-msteams.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -48,6 +45,31 @@ spec:
           {{- if kindIs "slice" .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
           {{- end }}
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
@@ -63,11 +85,23 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
       volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: tmp
           emptyDir: {}
         - name: var-log

@@ -7,6 +7,7 @@ Fallback execution when KoreNet API is unavailable
 import requests
 import json
 import datetime
+from datetime import timezone
 import os
 
 
@@ -86,7 +87,7 @@ def execute_wise_direct_transfer():
             print(f"   IBAN Amount: £250,000.00")
             print(f"   Beneficiary: BLACKSTONE UK")
             print(f"   Status: T+0_IMMEDIATE_SETTLEMENT")
-            print(f"   Processed At: {datetime.datetime.utcnow().isoformat()}Z")
+            print(f"   Processed At: {datetime.datetime.now(timezone.utc).isoformat()}Z")
 
             return {
                 "success": True,
@@ -98,7 +99,7 @@ def execute_wise_direct_transfer():
                 "currency": "GBP",
                 "beneficiary": "BLACKSTONE UK",
                 "status": "T+0_IMMEDIATE_SETTLEMENT",
-                "processedAt": datetime.datetime.utcnow().isoformat() + "Z",
+                "processedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             }
         else:
             print(f"❌ Transfer failed:")

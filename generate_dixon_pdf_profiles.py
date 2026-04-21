@@ -7,7 +7,7 @@ Creates comprehensive PDF profiles for each Dixon transfer (5B, 3B, 1B ZAR)
 import json
 import time
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 
 
@@ -62,7 +62,7 @@ class DixonPDFProfileGenerator:
                     "subtitle": f"Comprehensive Documentation for {transfer['amount']:,.2f} ZAR Transfer",
                     "document_type": "TRANSFER_PROFILE",
                     "classification": "CONFIDENTIAL",
-                    "generation_date": datetime.utcnow().strftime("%Y-%m-%d"),
+                    "generation_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                     "document_version": "1.0",
                 },
                 "executive_summary": {
@@ -77,7 +77,7 @@ class DixonPDFProfileGenerator:
                     "message_type": "MT103",
                     "field_20": transfer["kip_reference"],
                     "field_23b": "CRED",
-                    "field_32a": f"{datetime.utcnow().strftime('%y%m%d')}{self.currency}{transfer['amount']:,.2f}",
+                    "field_32a": f"{datetime.now(timezone.utc).strftime('%y%m%d')}{self.currency}{transfer['amount']:,.2f}",
                     "field_50k": "/1051447178\nCAPITEC BANK LIMITED\nSTELLENBOSCH, SOUTH AFRICA",
                     "field_59": f"/{self.dixon_account}\nDIXON ATTORNEYS\n{self.dixon_bank}\n{self.dixon_branch}, PRETORIA, SOUTH AFRICA",
                     "field_70": f"/RFB/{transfer['kip_reference']}\n/INV/KIP PAYMENT TO DIXON ATTORNEYS\n/ACK/REQUEST ACKNOWLEDGMENT",
@@ -116,7 +116,7 @@ class DixonPDFProfileGenerator:
                         "status": "COMPLETED",
                         "vault_id": f"Capitec-ZAR-Vault-1051447178",
                         "release_amount": f"{transfer['amount']:,.2f} {self.currency}",
-                        "release_timestamp": datetime.utcnow().isoformat() + "Z",
+                        "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     },
                     "pairing_dissolution": {
                         "status": "EXECUTED",
@@ -157,13 +157,13 @@ class DixonPDFProfileGenerator:
                         "dixon_balance": f'{transfer["amount"]:,.2f} ZAR',
                         "vault_status": "SYNCHRONIZED",
                     },
-                    "screenshot_timestamp": datetime.utcnow().isoformat() + "Z",
+                    "screenshot_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "release_notes": {
                     "release_authority": "KoreNet Vault Operations",
                     "release_approval": "GRANTED",
                     "release_conditions": "ALL_CONDITIONS_MET",
-                    "release_timestamp": datetime.utcnow().isoformat() + "Z",
+                    "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "notarization": {
                         "notary_public": "DIGITALLY_NOTARIZED",
                         "blockchain_anchor": "ANCHORED",
@@ -180,7 +180,7 @@ class DixonPDFProfileGenerator:
                 "access_control": "RESTRICTED",
                 "retention_period": "7_YEARS",
             },
-            "generation_timestamp": datetime.utcnow().isoformat() + "Z",
+            "generation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         return profile
@@ -226,7 +226,7 @@ class DixonPDFProfileGenerator:
                     "audit_trail": "COMPLETE",
                 },
             },
-            "generation_timestamp": datetime.utcnow().isoformat() + "Z",
+            "generation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 
@@ -253,7 +253,7 @@ def main():
 
     comprehensive_results = {
         "pdf_profiling_operation": "DIXON_ATTORNEYS_TRANSFERS",
-        "operation_timestamp": datetime.utcnow().isoformat() + "Z",
+        "operation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "individual_profiles": profiles,
         "consolidated_summary": consolidated_summary,
         "total_transfers_profiled": len(profiles),

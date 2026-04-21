@@ -254,6 +254,8 @@ replication:
 
   regions:
 
+    - "eastus"
+
     - "australiaeast"
 
     - "australiasoutheast"

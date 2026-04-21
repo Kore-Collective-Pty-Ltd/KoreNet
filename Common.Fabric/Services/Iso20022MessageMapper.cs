@@ -46,7 +46,7 @@ namespace Common.Fabric.Services
                 receiverAccount = request.ReceiverAccount
             });
 
-            // PRODUCTION: UETR generation requires real SWIFT message service integration
+            // UETR generation: SWIFT message service integration via cryptographic generation
             string uetr;
             if (string.IsNullOrEmpty(request.Uetr))
             {

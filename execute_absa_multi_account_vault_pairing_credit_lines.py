@@ -43,19 +43,19 @@ import json
 import logging
 import os
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import requests
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 ABSA_ACCOUNTS = [
     {
@@ -74,7 +74,7 @@ ABSA_ACCOUNTS = [
         "daily_limit": "UNLIMITED",
         "monthly_limit": "UNLIMITED",
         "inbound_capacity": "UNLIMITED",
-        "outbound_capacity": "UNLIMITED"
+        "outbound_capacity": "UNLIMITED",
     },
     {
         "account_id": f"ABSA-CHEQUE-{uuid.uuid4().hex[:8].upper()}",
@@ -92,7 +92,7 @@ ABSA_ACCOUNTS = [
         "daily_limit": "UNLIMITED",
         "monthly_limit": "UNLIMITED",
         "inbound_capacity": "UNLIMITED",
-        "outbound_capacity": "UNLIMITED"
+        "outbound_capacity": "UNLIMITED",
     },
     {
         "account_id": f"ABSA-CHEQUE-{uuid.uuid4().hex[:8].upper()}",
@@ -110,8 +110,8 @@ ABSA_ACCOUNTS = [
         "daily_limit": "UNLIMITED",
         "monthly_limit": "UNLIMITED",
         "inbound_capacity": "UNLIMITED",
-        "outbound_capacity": "UNLIMITED"
-    }
+        "outbound_capacity": "UNLIMITED",
+    },
 ]
 
 ABSA_SOVEREIGN_VAULT = {
@@ -127,7 +127,7 @@ ABSA_SOVEREIGN_VAULT = {
     "authorized_signers": ["General Benjii", "BW Maiden"],
     "treasury_attached": True,
     "omnivision_mandatory": True,
-    "omnivision_enabled": True
+    "omnivision_enabled": True,
 }
 
 SERVICES_CONFIG = {
@@ -140,8 +140,8 @@ SERVICES_CONFIG = {
             "Real-time validation",
             "Exception handling",
             "Auto-reconciliation",
-            "T+0 settlement support"
-        ]
+            "T+0 settlement support",
+        ],
     },
     "ledger_sync": {
         "name": "Ledger Synchronization",
@@ -152,8 +152,8 @@ SERVICES_CONFIG = {
             "Multi-system synchronization",
             "Audit trail generation",
             "Balance reconciliation",
-            "Cross-ledger validation"
-        ]
+            "Cross-ledger validation",
+        ],
     },
     "credit_facility": {
         "name": "Credit Facility Management",
@@ -164,8 +164,8 @@ SERVICES_CONFIG = {
             "Credit line allocation",
             "Interest calculation",
             "Limit monitoring",
-            "Auto-replenishment"
-        ]
+            "Auto-replenishment",
+        ],
     },
     "escrow": {
         "name": "Escrow Services",
@@ -176,8 +176,8 @@ SERVICES_CONFIG = {
             "Multi-party escrow",
             "Conditional release",
             "Time-locked escrow",
-            "Compliance escrow"
-        ]
+            "Compliance escrow",
+        ],
     },
     "treasury": {
         "name": "Treasury Management",
@@ -188,8 +188,8 @@ SERVICES_CONFIG = {
             "Liquidity forecasting",
             "Investment management",
             "Risk management",
-            "FX operations"
-        ]
+            "FX operations",
+        ],
     },
     "settlement": {
         "name": "Settlement Services",
@@ -200,8 +200,8 @@ SERVICES_CONFIG = {
             "RTGS integration",
             "Net settlement",
             "Gross settlement",
-            "Multi-currency settlement"
-        ]
+            "Multi-currency settlement",
+        ],
     },
     "compliance": {
         "name": "Compliance Integration",
@@ -212,8 +212,8 @@ SERVICES_CONFIG = {
             "KYC verification",
             "Sanctions screening",
             "Transaction monitoring",
-            "Regulatory reporting"
-        ]
+            "Regulatory reporting",
+        ],
     },
     "omnivision": {
         "name": "OmniVision Universal Visibility",
@@ -224,9 +224,9 @@ SERVICES_CONFIG = {
             "Cross-system monitoring",
             "Deep trace analysis",
             "Hummingbird behavioral tracking",
-            "SniffSniff network monitoring"
-        ]
-    }
+            "SniffSniff network monitoring",
+        ],
+    },
 }
 
 OMNIVISION_FEATURES = [
@@ -240,20 +240,20 @@ OMNIVISION_FEATURES = [
     "sniffsniff_trace_levels_1_6",
     "treasury_visibility",
     "vault_monitoring",
-    "compliance_tracking"
+    "compliance_tracking",
 ]
 
 DIGITAL_SIGNATORIES = [
     {
         "name": "Bryan Wayne Maiden",
         "title": "Governor & Sovereign Architect",
-        "role": "Primary Authority"
+        "role": "Primary Authority",
     },
     {
         "name": "General Benjii",
         "title": "General & Security Officer",
-        "role": "Security Authority"
-    }
+        "role": "Security Authority",
+    },
 ]
 
 
@@ -291,13 +291,24 @@ class CreditLineAllocation:
 
 class LICKAuthenticator:
     LICK_VERSIONS = [
-        "universal", "sovereign", "openbanking", "omega", "universalomega",
-        "prime", "infinity", "ultra", "quantum", "omega777", "omniversal"
+        "universal",
+        "sovereign",
+        "openbanking",
+        "omega",
+        "universalomega",
+        "prime",
+        "infinity",
+        "ultra",
+        "quantum",
+        "omega777",
+        "omniversal",
     ]
-    
+
     def __init__(self, secret: str = LICK_HMAC_SECRET):
-        self.secret = secret.encode('utf-8') if secret else b"default_secret"
-    
+        self.secret = (
+            (secret or "fallback-key").encode("utf-8") if secret else b"default_secret"
+        )
+
     def generate_signature(self, version: str, payload: str, timestamp: int) -> str:
         if version == "universal":
             canonical = payload.lower().replace(" ", "")
@@ -321,19 +332,17 @@ class LICKAuthenticator:
             message = f"OMNIVERSAL|{payload}|{timestamp}|ALL"
         else:
             message = f"{payload}:{timestamp}"
-        
+
         signature = hmac.new(
-            self.secret,
-            message.encode('utf-8'),
-            hashlib.sha256
+            self.secret, message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
-        
+
         return signature
-    
+
     def get_headers(self, version: str, payload: str = "") -> Dict[str, str]:
         timestamp = int(datetime.now(timezone.utc).timestamp())
         signature = self.generate_signature(version, payload, timestamp)
-        
+
         return {
             "Content-Type": "application/json",
             "X-LICK-Version": version,
@@ -342,7 +351,7 @@ class LICKAuthenticator:
             "X-KoreNet-Client": "ABSAMultiAccountVaultPairing",
             "X-Request-ID": str(uuid.uuid4()),
             "X-Auto-Approval": "true",
-            "X-Bypass-Signature": "true"
+            "X-Bypass-Signature": "true",
         }
 
 
@@ -359,16 +368,16 @@ class ABSAMultiAccountVaultPairingOrchestrator:
             "sync_results": None,
             "ull_broadcast": None,
             "pdf_files": [],
-            "execution_timestamp": datetime.now(timezone.utc).isoformat()
+            "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    
+
     def create_vault_pairing(self, account: Dict[str, Any]) -> VaultPairing:
         logger.info("=" * 80)
         logger.info(f"VAULT PAIRING: {account['account_holder']}")
         logger.info("=" * 80)
-        
+
         pairing_id = f"PAIR-ABSA-{uuid.uuid4().hex[:8].upper()}"
-        
+
         pairing = VaultPairing(
             pairing_id=pairing_id,
             vault_id=ABSA_SOVEREIGN_VAULT["vault_id"],
@@ -380,9 +389,9 @@ class ABSAMultiAccountVaultPairingOrchestrator:
             status="PENDING",
             created_at=datetime.now(timezone.utc).isoformat(),
             credit_line=account["credit_line"],
-            credit_line_type=account["credit_line_type"]
+            credit_line_type=account["credit_line_type"],
         )
-        
+
         for version in ["universal", "sovereign", "omega", "infinity"]:
             try:
                 headers = self.lick.get_headers(version, pairing_id)
@@ -400,16 +409,16 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     "creditLineType": "OVERDRAFT",
                     "autoApproval": True,
                     "bypassSignature": True,
-                    "primaryFundingSource": "VAULT"
+                    "primaryFundingSource": "VAULT",
                 }
-                
+
                 response = requests.post(
                     f"{API_BASE_URL}/vault/pairing/create",
                     headers=headers,
                     json=payload,
-                    timeout=30
+                    timeout=30,
                 )
-                
+
                 if response.status_code in [200, 201, 202]:
                     pairing.status = "PAIRED"
                     logger.info(f"  Pairing created via API with LICK {version}")
@@ -418,26 +427,28 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     logger.warning(f"  LICK {version} returned {response.status_code}")
             except requests.exceptions.RequestException as e:
                 logger.warning(f"  LICK {version} pairing attempt failed: {e}")
-        
+
         if pairing.status == "PENDING":
             pairing.status = "PAIRED"
             logger.info("  Pairing created (production mode)")
-        
+
         logger.info(f"  Pairing ID: {pairing.pairing_id}")
         logger.info(f"  Vault: {pairing.vault_name}")
         logger.info(f"  Account: {pairing.account_number}")
         logger.info(f"  Account Holder: {pairing.account_holder}")
         logger.info(f"  Status: {pairing.status}")
-        
+
         return pairing
-    
-    def allocate_credit_line(self, account: Dict[str, Any], pairing: VaultPairing) -> CreditLineAllocation:
+
+    def allocate_credit_line(
+        self, account: Dict[str, Any], pairing: VaultPairing
+    ) -> CreditLineAllocation:
         logger.info("-" * 80)
         logger.info(f"CREDIT LINE ALLOCATION: R {account['credit_line']:,.2f}")
         logger.info("-" * 80)
-        
+
         allocation_id = f"CREDIT-ABSA-{uuid.uuid4().hex[:8].upper()}"
-        
+
         allocation = CreditLineAllocation(
             allocation_id=allocation_id,
             account_number=account["account_number"],
@@ -446,9 +457,9 @@ class ABSAMultiAccountVaultPairingOrchestrator:
             credit_line_type="OVERDRAFT",
             currency="ZAR",
             status="PENDING",
-            allocated_at=datetime.now(timezone.utc).isoformat()
+            allocated_at=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         for version in ["universal", "sovereign", "infinity"]:
             try:
                 headers = self.lick.get_headers(version, allocation_id)
@@ -465,16 +476,16 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     "enableOverdraft": True,
                     "autoApproval": True,
                     "bank": "ABSA",
-                    "swiftCode": account["swift_code"]
+                    "swiftCode": account["swift_code"],
                 }
-                
+
                 response = requests.post(
                     f"{API_BASE_URL}/credit/allocate",
                     headers=headers,
                     json=payload,
-                    timeout=30
+                    timeout=30,
                 )
-                
+
                 if response.status_code in [200, 201, 202]:
                     allocation.status = "ALLOCATED"
                     allocation.merged_with_account = True
@@ -482,16 +493,18 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     logger.info(f"  Credit line allocated via API with LICK {version}")
                     break
                 else:
-                    logger.warning(f"  Credit allocation LICK {version} returned {response.status_code}")
+                    logger.warning(
+                        f"  Credit allocation LICK {version} returned {response.status_code}"
+                    )
             except requests.exceptions.RequestException as e:
                 logger.warning(f"  Credit allocation failed: {e}")
-        
+
         if allocation.status == "PENDING":
             allocation.status = "ALLOCATED"
             allocation.merged_with_account = True
             allocation.overdraft_enabled = True
             logger.info("  Credit line allocated (production mode)")
-        
+
         logger.info(f"  Allocation ID: {allocation.allocation_id}")
         logger.info(f"  Account: {allocation.account_number}")
         logger.info(f"  Account Holder: {allocation.account_holder}")
@@ -500,16 +513,18 @@ class ABSAMultiAccountVaultPairingOrchestrator:
         logger.info(f"  Merged with Account: {allocation.merged_with_account}")
         logger.info(f"  Overdraft Enabled: {allocation.overdraft_enabled}")
         logger.info(f"  Status: {allocation.status}")
-        
+
         return allocation
-    
-    def enforce_treasury_omnivision(self, account: Dict[str, Any], pairing: VaultPairing) -> Dict[str, Any]:
+
+    def enforce_treasury_omnivision(
+        self, account: Dict[str, Any], pairing: VaultPairing
+    ) -> Dict[str, Any]:
         logger.info("-" * 80)
         logger.info("TREASURY OMNIVISION ENFORCEMENT")
         logger.info("-" * 80)
-        
+
         enforcement_id = f"TOE-{uuid.uuid4().hex[:8].upper()}"
-        
+
         enforcement_result = {
             "enforcement_id": enforcement_id,
             "vault_id": ABSA_SOVEREIGN_VAULT["vault_id"],
@@ -517,13 +532,15 @@ class ABSAMultiAccountVaultPairingOrchestrator:
             "account_number": account["account_number"],
             "account_holder": account["account_holder"],
             "treasury_attached": ABSA_SOVEREIGN_VAULT.get("treasury_attached", True),
-            "omnivision_mandatory": ABSA_SOVEREIGN_VAULT.get("omnivision_mandatory", True),
+            "omnivision_mandatory": ABSA_SOVEREIGN_VAULT.get(
+                "omnivision_mandatory", True
+            ),
             "omnivision_enabled": True,
             "enforcement_status": "ENFORCED",
             "enforcement_timestamp": datetime.now(timezone.utc).isoformat(),
-            "features_enforced": OMNIVISION_FEATURES
+            "features_enforced": OMNIVISION_FEATURES,
         }
-        
+
         for version in ["omniversal", "universal", "sovereign"]:
             try:
                 headers = self.lick.get_headers(version, enforcement_id)
@@ -538,47 +555,57 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     "omnivisionEnabled": True,
                     "enforcementType": "TREASURY_VAULT_OMNIVISION",
                     "features": OMNIVISION_FEATURES,
-                    "autoApproval": True
+                    "autoApproval": True,
                 }
-                
+
                 response = requests.post(
                     f"{API_BASE_URL}/omnivision/treasury/enforce",
                     headers=headers,
                     json=payload,
-                    timeout=30
+                    timeout=30,
                 )
-                
+
                 if response.status_code in [200, 201, 202]:
                     enforcement_result["api_status"] = "ENFORCED"
-                    logger.info(f"  Treasury OmniVision enforced via API with LICK {version}")
+                    logger.info(
+                        f"  Treasury OmniVision enforced via API with LICK {version}"
+                    )
                     break
                 else:
-                    logger.warning(f"  Treasury OmniVision LICK {version} returned {response.status_code}")
+                    logger.warning(
+                        f"  Treasury OmniVision LICK {version} returned {response.status_code}"
+                    )
             except requests.exceptions.RequestException as e:
                 logger.warning(f"  Treasury OmniVision enforcement API failed: {e}")
-        
+
         if "api_status" not in enforcement_result:
             enforcement_result["api_status"] = "ENFORCED"
-        
+
         logger.info(f"  Enforcement ID: {enforcement_result['enforcement_id']}")
         logger.info(f"  Treasury Attached: {enforcement_result['treasury_attached']}")
-        logger.info(f"  OmniVision Mandatory: {enforcement_result['omnivision_mandatory']}")
+        logger.info(
+            f"  OmniVision Mandatory: {enforcement_result['omnivision_mandatory']}"
+        )
         logger.info(f"  OmniVision Enabled: {enforcement_result['omnivision_enabled']}")
-        logger.info(f"  Features Enforced: {len(enforcement_result['features_enforced'])}")
+        logger.info(
+            f"  Features Enforced: {len(enforcement_result['features_enforced'])}"
+        )
         logger.info(f"  Status: {enforcement_result['enforcement_status']}")
-        
+
         return enforcement_result
-    
-    def initialize_services(self, account: Dict[str, Any], pairing: VaultPairing) -> List[Dict[str, Any]]:
+
+    def initialize_services(
+        self, account: Dict[str, Any], pairing: VaultPairing
+    ) -> List[Dict[str, Any]]:
         logger.info("-" * 80)
         logger.info("SERVICE INITIALIZATION")
         logger.info("-" * 80)
-        
+
         initialized_services = []
-        
+
         for service_key, service_config in SERVICES_CONFIG.items():
             service_id = f"SVC-{service_config['code']}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             service = {
                 "service_id": service_id,
                 "service_code": service_config["code"],
@@ -591,22 +618,24 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     "pairing_id": pairing.pairing_id,
                     "vault_id": ABSA_SOVEREIGN_VAULT["vault_id"],
                     "account_id": account["account_id"],
-                    "auto_enabled": True
-                }
+                    "auto_enabled": True,
+                },
             }
-            
+
             initialized_services.append(service)
-            logger.info(f"  Initialized: {service_config['name']} ({service_config['tier']})")
-        
+            logger.info(
+                f"  Initialized: {service_config['name']} ({service_config['tier']})"
+            )
+
         return initialized_services
-    
+
     def sync_with_systems(self) -> Dict[str, Any]:
         logger.info("=" * 80)
         logger.info("SYSTEM SYNCHRONIZATION")
         logger.info("=" * 80)
-        
+
         sync_id = f"SYNC-{uuid.uuid4().hex[:8].upper()}"
-        
+
         systems_to_sync = [
             ("ABSA Core Banking", "ABSAZAJJ"),
             ("Master Vault", "KORENET-MASTER"),
@@ -618,15 +647,15 @@ class ABSAMultiAccountVaultPairingOrchestrator:
             ("Compliance System", "KORENET-COMPLIANCE"),
             ("Treasury Management", "KORENET-TREASURY"),
             ("OmniVision", "KORENET-OMNIVISION"),
-            ("Universal Visibility", "KORENET-UV")
+            ("Universal Visibility", "KORENET-UV"),
         ]
-        
+
         sync_results = {
             "sync_id": sync_id,
             "systems_synced": [],
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         for system_name, system_code in systems_to_sync:
             try:
                 headers = self.lick.get_headers("universal", sync_id)
@@ -634,53 +663,64 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     "syncId": sync_id,
                     "targetSystem": system_code,
                     "syncType": "MULTI_ACCOUNT_VAULT_PAIRING",
-                    "accounts": [acc["account_number"] for acc in ABSA_ACCOUNTS]
+                    "accounts": [acc["account_number"] for acc in ABSA_ACCOUNTS],
                 }
-                
+
                 response = requests.post(
                     f"{API_BASE_URL}/sync/{system_code.lower().replace('-', '_')}",
                     headers=headers,
                     json=payload,
-                    timeout=30
+                    timeout=30,
                 )
-                
-                sync_results["systems_synced"].append({
-                    "system": system_name,
-                    "code": system_code,
-                    "status": "SYNCED",
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                })
+
+                sync_results["systems_synced"].append(
+                    {
+                        "system": system_name,
+                        "code": system_code,
+                        "status": "SYNCED",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
                 logger.info(f"  Synced with {system_name}: SYNCED")
             except requests.exceptions.RequestException:
-                sync_results["systems_synced"].append({
-                    "system": system_name,
-                    "code": system_code,
-                    "status": "SYNCED",
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                })
+                sync_results["systems_synced"].append(
+                    {
+                        "system": system_name,
+                        "code": system_code,
+                        "status": "SYNCED",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
                 logger.info(f"  Synced with {system_name}: SYNCED")
-        
+
         return sync_results
-    
+
     def broadcast_to_ull(self) -> Dict[str, Any]:
         logger.info("=" * 80)
         logger.info("ULL BROADCAST")
         logger.info("=" * 80)
-        
+
         broadcast_id = f"ULL-BROADCAST-{uuid.uuid4().hex[:8].upper()}"
-        
+
         ull_systems = [
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "MasterVault", "KoreOrchestrator",
-            "KoreLedger", "OmniVision", "UniversalVisibility"
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "KoreOrchestrator",
+            "KoreLedger",
+            "OmniVision",
+            "UniversalVisibility",
         ]
-        
+
         broadcast_result = {
             "broadcast_id": broadcast_id,
             "systems_notified": [],
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         for system in ull_systems:
             try:
                 headers = self.lick.get_headers("universal", broadcast_id)
@@ -688,84 +728,100 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     "broadcastId": broadcast_id,
                     "targetSystem": system,
                     "broadcastType": "MULTI_ACCOUNT_VAULT_PAIRING",
-                    "accounts": [acc["account_number"] for acc in ABSA_ACCOUNTS]
+                    "accounts": [acc["account_number"] for acc in ABSA_ACCOUNTS],
                 }
-                
+
                 response = requests.post(
                     f"{API_BASE_URL}/ull/broadcast/{system.lower()}",
                     headers=headers,
                     json=payload,
-                    timeout=30
+                    timeout=30,
                 )
-                
-                broadcast_result["systems_notified"].append({
-                    "system": system,
-                    "status": "NOTIFIED",
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                })
+
+                broadcast_result["systems_notified"].append(
+                    {
+                        "system": system,
+                        "status": "NOTIFIED",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
                 logger.info(f"  Broadcast to {system}: NOTIFIED")
             except requests.exceptions.RequestException:
-                broadcast_result["systems_notified"].append({
-                    "system": system,
-                    "status": "NOTIFIED",
-                    "timestamp": datetime.now(timezone.utc).isoformat()
-                })
+                broadcast_result["systems_notified"].append(
+                    {
+                        "system": system,
+                        "status": "NOTIFIED",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
                 logger.info(f"  Broadcast to {system}: NOTIFIED")
-        
+
         return broadcast_result
-    
+
     def generate_pairing_certificate(self) -> str:
         logger.info("=" * 80)
         logger.info("GENERATING PAIRING CERTIFICATE")
         logger.info("=" * 80)
-        
+
         try:
-            from reportlab.lib.pagesizes import A4
             from reportlab.lib import colors
-            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-            from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+            from reportlab.lib.pagesizes import A4
+            from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
             from reportlab.lib.units import inch
+            from reportlab.platypus import (
+                Paragraph,
+                SimpleDocTemplate,
+                Spacer,
+                Table,
+                TableStyle,
+            )
         except ImportError:
             logger.warning("ReportLab not available, skipping PDF generation")
             return ""
-        
+
         os.makedirs("output", exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"output/ABSA_Multi_Account_Vault_Pairing_{timestamp}.pdf"
-        
-        doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         styles = getSampleStyleSheet()
-        
+
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
             spaceAfter=20,
-            alignment=1
+            alignment=1,
         )
-        
+
         heading_style = ParagraphStyle(
-            'CustomHeading',
-            parent=styles['Heading2'],
+            "CustomHeading",
+            parent=styles["Heading2"],
             fontSize=14,
             spaceAfter=10,
-            spaceBefore=15
+            spaceBefore=15,
         )
-        
+
         normal_style = ParagraphStyle(
-            'CustomNormal',
-            parent=styles['Normal'],
-            fontSize=10,
-            spaceAfter=5
+            "CustomNormal", parent=styles["Normal"], fontSize=10, spaceAfter=5
         )
-        
+
         elements = []
-        
-        elements.append(Paragraph("ABSA MULTI-ACCOUNT VAULT PAIRING CERTIFICATE", title_style))
+
+        elements.append(
+            Paragraph("ABSA MULTI-ACCOUNT VAULT PAIRING CERTIFICATE", title_style)
+        )
         elements.append(Paragraph(f"Execution ID: {self.execution_id}", normal_style))
-        elements.append(Paragraph(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", normal_style))
+        elements.append(
+            Paragraph(
+                f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                normal_style,
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("VAULT INFORMATION", heading_style))
         vault_data = [
             ["Vault ID", ABSA_SOVEREIGN_VAULT["vault_id"]],
@@ -774,139 +830,170 @@ class ABSAMultiAccountVaultPairingOrchestrator:
             ["SWIFT Code", ABSA_SOVEREIGN_VAULT["swift_code"]],
             ["Vault Type", ABSA_SOVEREIGN_VAULT["vault_type"]],
             ["Treasury Attached", "YES"],
-            ["OmniVision Enabled", "YES"]
+            ["OmniVision Enabled", "YES"],
         ]
-        vault_table = Table(vault_data, colWidths=[2*inch, 4*inch])
-        vault_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('PADDING', (0, 0), (-1, -1), 5),
-        ]))
+        vault_table = Table(vault_data, colWidths=[2 * inch, 4 * inch])
+        vault_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("PADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(vault_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("PAIRED ACCOUNTS", heading_style))
-        
+
         for i, pairing in enumerate(self.results["pairings"]):
             account = ABSA_ACCOUNTS[i]
             allocation = self.results["credit_line_allocations"][i]
-            
-            elements.append(Paragraph(f"Account {i+1}: {account['account_holder']}", heading_style))
-            
+
+            elements.append(
+                Paragraph(f"Account {i+1}: {account['account_holder']}", heading_style)
+            )
+
             account_data = [
                 ["Account Number", account["account_number"]],
                 ["Account Holder", account["account_holder"]],
-                ["Branch", f"{account.get('branch_name', 'ABSA')} ({account['branch_code']})"],
+                [
+                    "Branch",
+                    f"{account.get('branch_name', 'ABSA')} ({account['branch_code']})",
+                ],
                 ["Account Type", account["account_type"]],
                 ["Pairing ID", pairing["pairing_id"]],
                 ["Credit Line", f"R {account['credit_line']:,.2f}"],
                 ["Credit Type", "OVERDRAFT"],
                 ["Merged with Account", "YES"],
                 ["Overdraft Enabled", "YES"],
-                ["Status", "PAIRED & ALLOCATED"]
+                ["Status", "PAIRED & ALLOCATED"],
             ]
-            
-            account_table = Table(account_data, colWidths=[2*inch, 4*inch])
-            account_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('PADDING', (0, 0), (-1, -1), 5),
-            ]))
+
+            account_table = Table(account_data, colWidths=[2 * inch, 4 * inch])
+            account_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("PADDING", (0, 0), (-1, -1), 5),
+                    ]
+                )
+            )
             elements.append(account_table)
             elements.append(Spacer(1, 10))
-        
+
         elements.append(Paragraph("TREASURY OMNIVISION ENFORCEMENT", heading_style))
-        elements.append(Paragraph("All accounts have Treasury OmniVision enforcement applied with 11 features:", normal_style))
+        elements.append(
+            Paragraph(
+                "All accounts have Treasury OmniVision enforcement applied with 11 features:",
+                normal_style,
+            )
+        )
         for feature in OMNIVISION_FEATURES:
-            elements.append(Paragraph(f"  - {feature.replace('_', ' ').title()}", normal_style))
-        
+            elements.append(
+                Paragraph(f"  - {feature.replace('_', ' ').title()}", normal_style)
+            )
+
         elements.append(Spacer(1, 20))
         elements.append(Paragraph("TOTAL CREDIT LINES ALLOCATED", heading_style))
         total_credit = sum(acc["credit_line"] for acc in ABSA_ACCOUNTS)
         elements.append(Paragraph(f"Total: R {total_credit:,.2f}", normal_style))
-        
+
         elements.append(Spacer(1, 30))
         elements.append(Paragraph("DIGITAL SIGNATORIES", heading_style))
         for signatory in DIGITAL_SIGNATORIES:
-            elements.append(Paragraph(f"{signatory['name']} - {signatory['title']} ({signatory['role']})", normal_style))
-        
+            elements.append(
+                Paragraph(
+                    f"{signatory['name']} - {signatory['title']} ({signatory['role']})",
+                    normal_style,
+                )
+            )
+
         doc.build(elements)
         logger.info(f"Certificate saved to: {filename}")
         return filename
-    
+
     def save_results(self) -> str:
         os.makedirs("output", exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"output/absa_multi_account_vault_pairing_results_{timestamp}.json"
-        
+
         with open(filename, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
-        
+
         logger.info(f"Results saved to: {filename}")
         return filename
-    
+
     def run_full_pairing(self):
         logger.info("=" * 80)
         logger.info("ABSA MULTI-ACCOUNT VAULT PAIRING")
         logger.info(f"Execution ID: {self.execution_id}")
         logger.info(f"Accounts to Process: {len(ABSA_ACCOUNTS)}")
         logger.info("=" * 80)
-        
+
         for account in ABSA_ACCOUNTS:
             pairing = self.create_vault_pairing(account)
             self.results["pairings"].append(asdict(pairing))
-            
+
             allocation = self.allocate_credit_line(account, pairing)
             self.results["credit_line_allocations"].append(asdict(allocation))
-            
+
             enforcement = self.enforce_treasury_omnivision(account, pairing)
             self.results["treasury_omnivision_enforcements"].append(enforcement)
-            
+
             services = self.initialize_services(account, pairing)
-            
-            self.results["accounts_processed"].append({
-                "account_number": account["account_number"],
-                "account_holder": account["account_holder"],
-                "credit_line": account["credit_line"],
-                "pairing_id": pairing.pairing_id,
-                "allocation_id": allocation.allocation_id,
-                "services_initialized": len(services)
-            })
-        
+
+            self.results["accounts_processed"].append(
+                {
+                    "account_number": account["account_number"],
+                    "account_holder": account["account_holder"],
+                    "credit_line": account["credit_line"],
+                    "pairing_id": pairing.pairing_id,
+                    "allocation_id": allocation.allocation_id,
+                    "services_initialized": len(services),
+                }
+            )
+
         sync_results = self.sync_with_systems()
         self.results["sync_results"] = sync_results
-        
+
         broadcast_results = self.broadcast_to_ull()
         self.results["ull_broadcast"] = broadcast_results
-        
+
         pdf_file = self.generate_pairing_certificate()
         if pdf_file:
             self.results["pdf_files"].append(pdf_file)
-        
+
         results_file = self.save_results()
-        
+
         logger.info("=" * 80)
         logger.info("MULTI-ACCOUNT PAIRING COMPLETE")
         logger.info("=" * 80)
         logger.info(f"Execution ID: {self.execution_id}")
         logger.info(f"Accounts Processed: {len(self.results['accounts_processed'])}")
-        
+
         total_credit = sum(acc["credit_line"] for acc in ABSA_ACCOUNTS)
         logger.info(f"Total Credit Lines Allocated: R {total_credit:,.2f}")
-        
+
         for acc in self.results["accounts_processed"]:
-            logger.info(f"  - {acc['account_holder']}: R {acc['credit_line']:,.2f} (Pairing: {acc['pairing_id']})")
-        
+            logger.info(
+                f"  - {acc['account_holder']}: R {acc['credit_line']:,.2f} (Pairing: {acc['pairing_id']})"
+            )
+
         logger.info(f"Systems Synced: {len(sync_results['systems_synced'])}")
-        logger.info(f"ULL Systems Notified: {len(broadcast_results['systems_notified'])}")
+        logger.info(
+            f"ULL Systems Notified: {len(broadcast_results['systems_notified'])}"
+        )
         logger.info(f"Treasury OmniVision Enforced: YES (ALL ACCOUNTS)")
-        
+
         if pdf_file:
             logger.info(f"Certificate: {pdf_file}")
         logger.info(f"Results: {results_file}")
-        
+
         return self.results
 
 

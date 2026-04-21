@@ -1,0 +1,22 @@
+================================================================================
+  K O R E   N A T I O N  -  SOVEREIGN TREASURY TERMINAL
+================================================================================
+SYSTEM:   KoreNet Sovereign Treasury v7.7.7 Omega Ultra
+SESSION:  2026-03-25T12:00:00+00:00  |  STATUS: LIVE | PRODUCTION | FINAL
+================================================================================
+  BILL:   KORE-TBILL-S1-001-20260325
+  SET:    1 of 2  |  BILL: 1 of 10  |  AMOUNT: USD 100,000,000.00
+  BENEFICIARY: Albert Paul Vandal  |  COUPON: 7.5%  |  TERM: 10Y
+================================================================================
+  ISIN:   ZAKN01TB0199
+  CUSIP:  KN01TB019
+  CINS:   SKN01TB05
+================================================================================
+  CLEARSTREAM:  REGISTERED  |  EUROCLEAR:  REGISTERED  |  BINANCE: REGISTERED
+  BLOOMBERG:    REGISTERED  |  CINS STATUS: REGISTERED  |  S&P: ACTIVE
+  CUSTODIAN:    National Bank of Canada  |  CUSTODY: IN_CUSTODY
+  VISIBILITY:   SPENDABLE   |  SETTLEMENT: CONFIRMED
+================================================================================
+  BLOCKCHAIN: a2c5c2499ed0bbf259ca2f8e48209ec37731a4655c2947dd83...
+  ALL CROSS-REFS: VALID  |  ALL DATABASES: SYNCED
+================================================================================

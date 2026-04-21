@@ -131,9 +131,9 @@ def main():
     print("SUPERADMIN JWT GENERATION AND SWIFT DISPATCH RETRY")
     print("=" * 80)
 
-    jwt_secret = os.getenv("JWT_API_KEY", "")
+    jwt_secret = os.getenv("JWT_API_KEY")
 
-    lick_secret = os.getenv("LICK_HMAC_SECRET", "")
+    lick_secret = os.getenv("LICK_HMAC_SECRET")
     if not lick_secret:
         print("ERROR: LICK_HMAC_SECRET not found in environment")
         print("Attempting to retrieve from Azure Key Vault...")

@@ -7,7 +7,7 @@ Verifies that all validator services are properly registered and functional
 import requests
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 BASE_URL = "http://korenet-fabric-data:5001"
 
@@ -105,7 +105,7 @@ def test_sample_transactions():
 def main():
     print("🚀 TESTING ALL 83 KORECHAIN VALIDATORS")
     print("=" * 60)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     health_success = test_validator_health()
 

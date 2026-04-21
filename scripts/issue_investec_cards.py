@@ -2,12 +2,12 @@
 import json
 import hashlib
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 random.seed(42)
 
 INPUT_PATH = r'C:\Code\KoreNetFinal\KoreNet\all_34_investec_accounts.json'
-ts = datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+ts = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
 OUTPUT_PATH = rf'C:\Code\KoreNetFinal\KoreNet\investec_34_accounts_with_cards_{ts}.json'
 
 CARD_DEFS = [
@@ -55,7 +55,7 @@ def kore_crd_id(account_id, suffix):
 
 def gen_card(account_id, entity, card_name, network, product_code, card_program, spending_limit, cash_advance, idx):
     card_id = kore_crd_id(account_id, f'{product_code}_{idx}')
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     issued_at = now.strftime('%Y-%m-%dT%H:%M:%S.0000000Z')
     delivery = (now + timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%S.0000000Z')
     expires = now.replace(year=now.year + 5).strftime('%Y-%m-%dT%H:%M:%S.0000000Z')
@@ -112,7 +112,7 @@ for item in data:
             gen_card(account_id, entity, card_name, network, product_code, card_program, spend_lim, cash_adv, idx)
         )
 
-    now_str = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.0000000Z')
+    now_str = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.0000000Z')
 
     output.append({
         'entity': entity,

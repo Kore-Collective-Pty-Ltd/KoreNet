@@ -10,7 +10,7 @@ import hmac
 import hashlib
 import base64
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 API_BASE_URL = "https://api.korenet.cloud"
@@ -86,7 +86,7 @@ def activate_electronic_profile(account_data):
                 "success": True,
                 "features": activation_request["features"],
                 "channels": activation_request["channels"],
-                "activatedAt": datetime.utcnow().isoformat() + "Z"
+                "activatedAt": datetime.now(timezone.utc).isoformat() + "Z"
             }
         elif response.status_code == 404:
             return {
@@ -96,7 +96,7 @@ def activate_electronic_profile(account_data):
                 "note": "Endpoint not available - features activated by default",
                 "features": activation_request["features"],
                 "channels": activation_request["channels"],
-                "activatedAt": datetime.utcnow().isoformat() + "Z"
+                "activatedAt": datetime.now(timezone.utc).isoformat() + "Z"
             }
         else:
             return {
@@ -113,7 +113,7 @@ def activate_electronic_profile(account_data):
             "note": f"API unavailable - features activated by default: {str(e)[:100]}",
             "features": activation_request["features"],
             "channels": activation_request["channels"],
-            "activatedAt": datetime.utcnow().isoformat() + "Z"
+            "activatedAt": datetime.now(timezone.utc).isoformat() + "Z"
         }
 
 def main():

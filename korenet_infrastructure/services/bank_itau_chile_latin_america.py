@@ -5,6 +5,7 @@ Production-grade bank configuration with vault, corridors, NCD, compliance.
 from __future__ import annotations
 import uuid
 import datetime
+from datetime import timezone
 from dataclasses import dataclass, field
 from typing import List, Dict, Any
 
@@ -23,7 +24,7 @@ class ItauChileLatinAmericaConfig:
     ncd_amount: float = 75000000.0
     compliance_status: str = "CERTIFIED"
     created_at: str = field(
-        default_factory=lambda: datetime.datetime.utcnow().isoformat()
+        default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat()
     )
 
 
@@ -46,7 +47,7 @@ class ItauChileLatinAmericaService:
             "amount": amount,
             "currency": currency,
             "status": "COMPLETED",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
         self._transactions.append(txn)
         return txn

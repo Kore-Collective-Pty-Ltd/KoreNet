@@ -5,9 +5,12 @@ Then release the 3 payments using receiver bank release codes
 """
 
 import json
-import requests
 import os
 from datetime import datetime
+
+import requests
+
+results = {}
 
 
 def execute_100b_liquidity_bridge_transfer():

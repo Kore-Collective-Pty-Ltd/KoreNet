@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS - CORRECT ENDPOINTS
 Using proper KoreNet API endpoints that support real execution
@@ -26,7 +26,7 @@ PRODUCTION_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Mi
 def setup_azure_authentication():
     """Setup Azure Service Principal authentication"""
     try:
-        azure_sp_json = os.getenv("Azure_Service_Principal", "")
+        azure_sp_json = os.getenv("Azure_Service_Principal")
         if not azure_sp_json:
             print("âŒ Azure Service Principal credentials not available")
             return None

@@ -8,11 +8,11 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 
 OVEX_API_URL = "https://api.ovex.io/v2"
-OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN", "")
+OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN")
 
 BTC_AMOUNT = 50.0
 OPERATOR = "bryan@korechain.cloud"
@@ -115,7 +115,7 @@ def generate_btc_transfer_plan() -> Dict[str, Any]:
     print()
     print(f"Source: {SOURCE_VAULT} (2500 BTC total)")
     print(f"Operator: {OPERATOR}")
-    print(f"Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print()
     print("Recipients:")
     print()
@@ -182,12 +182,12 @@ def generate_btc_transfer_plan() -> Dict[str, Any]:
     print("=" * 80)
 
     output_file = (
-        f"50btc_ovex_allocation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        f"50btc_ovex_allocation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     )
     with open(output_file, "w") as f:
         json.dump(
             {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "operator": OPERATOR,
                 "source": SOURCE_VAULT,
                 "total_btc": 2500.0,

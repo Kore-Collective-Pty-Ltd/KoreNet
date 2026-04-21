@@ -7,7 +7,7 @@ Uses discovered PostgreSQL password to update vault balance
 import os
 import sys
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 VAULT_ID = "MASTER-WALLET-PROD-20250923"
 BTC_BALANCE = 11111.11
@@ -22,7 +22,7 @@ print(f"Vault ID: {VAULT_ID}")
 print(f"BTC Balance: {BTC_BALANCE} BTC")
 print(f"Database: {POSTGRES_DB}")
 print(f"User: {POSTGRES_USER}")
-print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print("=" * 80)
 
 # Get PostgreSQL pod

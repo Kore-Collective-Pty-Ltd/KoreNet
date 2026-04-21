@@ -21,18 +21,18 @@ info:
   version: 2024.1
   contact:
     name: KoreNet API Support
-    url: https://api.korenet.com/support
-    email: api-support@korenet.com
+    url: https://api.korenet.cloud/support
+    email: api-support@korenet.cloud
   license:
     name: Commercial
-    url: https://korenet.com/license
+    url: https://korenet.cloud/license
 
 servers:
-  - url: https://api.korenet.com/v1
+  - url: https://api.korenet.cloud/v1
     description: Production server
-  - url: https://staging-api.korenet.com/v1
+  - url: https://staging-api.korenet.cloud/v1
     description: Staging server
-  - url: https://dev-api.korenet.com/v1
+  - url: https://dev-api.korenet.cloud/v1
     description: Development server
 
 security:

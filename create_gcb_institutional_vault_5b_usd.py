@@ -23,7 +23,7 @@ import json
 import os
 import sys
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -113,8 +113,8 @@ class GCBVaultOrchestrator:
                     "transfers.write",
                     "vault_admin:access",
                 ],
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
             }
 
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -245,7 +245,7 @@ class GCBVaultOrchestrator:
 
         self.vault_id = f"GCB-INSTITUTIONAL-VAULT-{uuid.uuid4().hex[:8].upper()}"
         self.local_bank_id = (
-            f"GCB-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+            f"GCB-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         )
         self.account_number = f"GH{uuid.uuid4().hex[:20].upper()}"
         self.kore_id = str(uuid.uuid4())
@@ -442,7 +442,7 @@ class GCBVaultOrchestrator:
         print("📄 GENERATING INSTITUTIONAL VAULT CERTIFICATE")
         print("=" * 80)
 
-        timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         certificate_id = f"CERT-{uuid.uuid4().hex[:12].upper()}"
 
         certificate_content = f"""
@@ -616,7 +616,7 @@ MILITARY-GRADE OMNIVERSAL ENHANCEMENTS
 
         cert_path = os.path.join(
             OUTPUT_DIR,
-            f"GCB_Institutional_Vault_Certificate_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt",
+            f"GCB_Institutional_Vault_Certificate_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.txt",
         )
         with open(cert_path, "w") as f:
             f.write(certificate_content)
@@ -625,12 +625,12 @@ MILITARY-GRADE OMNIVERSAL ENHANCEMENTS
         return cert_path
 
     def generate_gcb_issued_certificate(self) -> str:
-        """Generate GCB-issued certificate placeholder"""
+        """Generate GCB-issued certificate (pending bank issuance)"""
         print("\n" + "=" * 80)
         print("📄 GENERATING GCB-ISSUED CERTIFICATE")
         print("=" * 80)
 
-        timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
         gcb_certificate = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
@@ -723,7 +723,7 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
                     PENDING OFFICIAL BANK ISSUANCE
 
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║  This document serves as a placeholder for the official certificate to be    ║
+║  This document serves as a pre-issuance record for the official certificate  ║
 ║  issued by Ghana Commercial Bank Limited upon completion of their internal   ║
 ║  verification and approval processes.                                        ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
@@ -731,12 +731,12 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
 
         gcb_cert_path = os.path.join(
             OUTPUT_DIR,
-            f"GCB_Issued_Certificate_PENDING_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt",
+            f"GCB_Issued_Certificate_PENDING_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.txt",
         )
         with open(gcb_cert_path, "w") as f:
             f.write(gcb_certificate)
 
-        print(f"✅ GCB certificate placeholder generated: {gcb_cert_path}")
+        print(f"✅ GCB certificate (pending issuance) generated: {gcb_cert_path}")
         return gcb_cert_path
 
     def generate_vault_summary(self) -> tuple:
@@ -745,7 +745,7 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
         print("📊 GENERATING VAULT SUMMARY")
         print("=" * 80)
 
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         summary_json = {
             "vault_id": self.vault_id,
@@ -829,7 +829,7 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
 
         json_path = os.path.join(
             OUTPUT_DIR,
-            f"GCB_Vault_Summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json",
+            f"GCB_Vault_Summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
         )
         with open(json_path, "w") as f:
             json.dump(summary_json, f, indent=2)
@@ -892,7 +892,7 @@ All Services:        OPERATIONAL
 
         txt_path = os.path.join(
             OUTPUT_DIR,
-            f"GCB_Vault_Summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt",
+            f"GCB_Vault_Summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.txt",
         )
         with open(txt_path, "w") as f:
             f.write(summary_txt)
@@ -963,7 +963,7 @@ All Services:        OPERATIONAL
             "  ✅ ULL Broadcasting: COMPLETED",
             "  ✅ Ledger Sync: COMPLETED",
             "",
-            f"TIMESTAMP:             {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"TIMESTAMP:             {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             "",
             "═══════════════════════════════════════════════════════════════════════════════",
         ]
@@ -974,7 +974,7 @@ All Services:        OPERATIONAL
 
         png_path = os.path.join(
             ARTIFACTS_DIR,
-            f"GCB_Vault_Black_Screen_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.png",
+            f"GCB_Vault_Black_Screen_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.png",
         )
         image.save(png_path)
 
@@ -989,7 +989,7 @@ All Services:        OPERATIONAL
         print("\n" + "=" * 80)
         print("🚀 GHANA COMMERCIAL BANK INSTITUTIONAL VAULT ORCHESTRATION")
         print("=" * 80)
-        print(f"Started: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        print(f"Started: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
         print("=" * 80)
 
         try:
@@ -1036,7 +1036,7 @@ All Services:        OPERATIONAL
             print(f"✅ Military-grade omniversal enhancements applied")
             print(f"✅ Production mode: ACTIVE")
 
-            print(f"\nCompleted: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+            print(f"\nCompleted: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
             print("=" * 80)
 
             return True

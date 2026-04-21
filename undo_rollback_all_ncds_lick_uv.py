@@ -48,7 +48,7 @@ CERTIFICATE_DATE = TIMESTAMP.strftime("%d %B %Y")
 CERTIFICATE_TIME = TIMESTAMP.strftime("%H:%M:%S UTC")
 
 # LICK HMAC Key from environment
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 # All 33 LICK Variants - Complete Set for Rollback Reversal
 ALL_LICK_VARIANTS = [
