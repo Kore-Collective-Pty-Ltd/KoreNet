@@ -277,7 +277,7 @@ The production footprint of DeadManSwitch is specified below. This is the operat
 | Target cluster | AKS cluster `akskoreneet` — deadmanswitch namespace (+ DR in secondary region) |
 | Namespace | deadmanswitch-prod |
 | Runtime | .NET 10 (`DeadManSwitch.Module.csproj`) + background worker |
-| Container image | kmsacr.azurecr.io/deadmanswitch:<sha> |
+| Container image | kmsacr.azurecr.io/deadmanswitch:v1.0.0-g05a5e6865123 |
 | Replica topology | 4 primary + 4 DR + 2 tier-monitor + 2 console |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; cross-region active-active |
 

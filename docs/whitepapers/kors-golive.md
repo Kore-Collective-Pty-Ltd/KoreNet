@@ -268,7 +268,7 @@ The production footprint of KORS.GoLive is specified below. This is the operatio
 | Target cluster | AKS cluster `akskoreneet` — activation namespace |
 | Namespace | kors-golive-prod |
 | Runtime | .NET 10 (`KORS.GoLive.Module`) |
-| Container image | kmsacr.azurecr.io/kors-golive:<sha> |
+| Container image | kmsacr.azurecr.io/kors-golive:v1.0.0-g282a8221ad37 |
 | Replica topology | 2 active + 1 standby |
 | Resource footprint (per replica) | 2 vCPU / 2Gi per replica |
 

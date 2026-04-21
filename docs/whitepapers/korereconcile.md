@@ -72,7 +72,7 @@ KoreReconcile carries the weight of the platform along the following doctrinal p
 | Owned surface | Five-Layer Compare, Drift Score, Break Workflow, Match Engine, Evidence Envelope, KoreChain-Anchored Closure |
 | Primary flow | Extract → Match → Score → Resolve → Anchor |
 | Upstream dependencies (authoritative sources) | KoreLedger, KoreChain, KoreVault, KorePulse, OmniView |
-| Downstream consumers (authoritative sinks) | Sentinel, KoreOrchestrator, KoreAudit, regulatorygateway, QU.E.S.T. |
+| Downstream consumers (authoritative sinks) | Sentinel, KoreOrchestrator, KoreAudit, RegulatoryGateway, QU.E.S.T. |
 | Regulatory classification | BCBS 239, SOX Section 404, ISO 27037 |
 
 **KoreReconcile is not** any of the following:
@@ -295,7 +295,7 @@ The production footprint of KoreReconcile is specified below. This is the operat
 | Target cluster | AKS cluster `akskoreneet` — korereconcile namespace |
 | Namespace | korereconcile-prod |
 | Runtime | .NET 10 + Fabric.Data + Azure Service Bus |
-| Container image | kmsacr.azurecr.io/korereconcile:<sha> |
+| Container image | kmsacr.azurecr.io/korereconcile:v1.0.0-gd4bcbd2055e4 |
 | Replica topology | 6 match / 4 break-workflow / 2 manifest / 2 handover |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; elevated memory for match engine |
 
@@ -322,7 +322,7 @@ KoreReconcile holds explicit adjacencies to other Kore Nation modules. Each adja
 | Sentinel | Break-class-to-tier escalation |
 | KoreOrchestrator | Compensating posting dispatch |
 | KoreAudit | Per-cycle manifest + break lifecycle evidence |
-| regulatorygateway | Regulator reconciliation packs |
+| RegulatoryGateway | Regulator reconciliation packs |
 | QU.E.S.T. | Operator break-workflow surface |
 
 ## 9a. Concept Catalogue
