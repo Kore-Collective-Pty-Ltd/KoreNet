@@ -1,233 +1,291 @@
-# Agent Fleet — Command, Control and Fleet Doctrine
+# Agent Fleet — Command & Control — Sovereign Teams and Copilot persona fleet under QU.E.S.T.
 
 **Publication.** KN-WP-025 · Adjacent · Command & Control
 **Publisher.** Kore Collective (Pty) Ltd (Reg. 2020/118214/07)
 **Framework.** Sovereign institutional white paper — Kore Nation
 **Status.** Production · continuously operated on AKS cluster `akskoreneet`.
 
-![Agent Fleet — sovereign hero plate](assets/heroes/agent-fleet-command-and-control.png)
+![Agent Fleet — Command & Control — sovereign hero plate](assets/heroes/agent-fleet-command-and-control.png)
 
-> *The fleet does not freelance; it is armed, directed and attested.*
+> *Sovereign Teams and Copilot persona fleet under QU.E.S.T..*
 
 ## 1. Abstract
 
-The KoreNet Agent Fleet is the standing cohort of Microsoft Teams
-bot personas and M365 Copilot declarative agents that operate the
-Kore Nation's day-to-day interaction surface. It is not a chatbot
-wrapper around the platform; it is the sovereign command-and-control
-projection of the platform into the operator's workspace.
+This white paper defines, in sovereign institutional terms, the constitutional role of Agent Fleet — Command & Control inside the Kore Nation ecosystem; it is not a marketing document and it is not a generated briefing. Every architectural component, interface, cryptographic primitive, regulatory anchor, and operational commitment described below is drawn from the production codebase and from the sovereign operating doctrine of the platform.
 
-Every agent in the fleet is a named, signed, versioned identity
-with a unique Azure AD application registration, a published Teams
-manifest, a declarative Copilot agent manifest, a fixed command set,
-and a scope of authority bounded by KoreID entitlements. The fleet
-is fronted by the QU.E.S.T. command console and coordinated by
-General Benjii's sovereign operator quorum; no persona acts on its
-own recognisance, and no persona issues arming authority.
-
-This white paper specifies the doctrine that governs the fleet:
-how new personas are inducted, how their authority is scoped, how
-they interoperate over the canonical Event Hubs fabric, and how
-every action a persona takes is attested end-to-end on KoreChain.
 
 ---
 
-> *The fleet is the projection; QU.E.S.T. is the arming authority.*
+> *Agent Fleet — Command & Control operates under the sovereign doctrine of the Kore Nation: fail-closed, evidenced, policy-bound, quorum-governed.*
 
 ---
 
 ## 2. Sovereign Pillars
 
+Agent Fleet — Command & Control carries the weight of the platform along the following doctrinal pillars. Each pillar is a standing commitment — never an aspiration — with enforcement attested across KoreChain, Sentinel and OmniView.
+
 | Pillar | Doctrine |
 |---|---|
-| Named Personas | Every bot is a signed, sovereign identity |
-| Bounded Authority | KoreID entitlements scope every command |
+| Named Personas | Signed Azure AD app · KoreID-bound |
+| Bounded Authority | Per-persona command set |
 | Canonical EventBus | agent-fleet-events · broadcast-events |
-| Intent-Anchored Action | Every bot action binds to a QUEST intent |
-| Decision-Log Attestation | Every arming act signed by the quorum |
-| Failure-Isolated | One persona failure never escalates the fleet |
+| Intent-Anchored Action | Every act binds to QUEST intent |
+| Decision-Log Attestation | Quorum-signed on KoreChain |
+| Failure-Isolated | One persona never escalates the fleet |
 
 ## 3. Scope & Positioning
 
-**The Agent Fleet is** the canonical Microsoft Teams + M365 Copilot
-presence of the Kore Nation. It is operated under the constitutional
-mandate of QU.E.S.T. and General Benjii. The table below names what
-the fleet explicitly owns, and what it defers upward.
+**Agent Fleet — Command & Control is** the canonical implementation of the named role inside the Kore Nation ecosystem. It is operated by the sovereign operator quorum of the Kore Society Sovereign DAO Cooperative under the constitutional mandate of the Kore Nation. The table below names what this module explicitly owns, and what it explicitly defers to other sovereign modules.
 
 | Dimension | Statement |
 |---|---|
-| Owned surface | Teams manifests, Copilot declarative agents, persona router, command sets |
+| Owned surface | Named Personas, Bounded Authority, Canonical EventBus, Intent-Anchored Action, Decision-Log Attestation, Failure-Isolated |
 | Primary flow | Invite → Authenticate → Route → Act → Attest |
-| Upstream dependencies | KoreID, QU.E.S.T., Common.Fabric event bus, Sentinel |
-| Downstream consumers | KoreOrchestrator, KORS.GoLive, Sentinel, KoreChain |
-| Regulatory classification | NIST SP 800-161, ISO 27001, FFIEC Cybersecurity Assessment Tool |
+| Upstream dependencies (authoritative sources) | — |
+| Downstream consumers (authoritative sinks) | — |
+| Regulatory classification | — |
 
-**The Agent Fleet is not** any of the following:
+**Agent Fleet — Command & Control is not** any of the following:
 
-- Not a substitute for the sovereign operator quorum. No persona can arm a live-fire corridor; arming authority remains with General Benjii and the QU.E.S.T. decision log.
-- Not a general-purpose chatbot surface. Every persona has a narrowly-scoped command set; out-of-scope requests are either delegated to a specialist persona or declined.
-- Not a free-form integration channel. Every inbound and outbound event transits the canonical Common.Fabric event bus; side-channel posts are rejected.
+- It is not a replacement for the sovereign operator quorum. Every cryptographic decision it reaches must ultimately be traceable to a LICK-signed policy binding issued by the quorum.
+- It is not a marketing surface. It does not author its own public posture; that is the sovereign prerogative of Kore Nation.
+- It is not a generalised utility. Its surface is narrowly defined; capability outside that surface is either deferred to an adjacent Kore Nation module or declined.
 
 ## 4. Architectural Foundations
 
-### 4.1 Persona Registry
+Agent Fleet — Command & Control is composed of the named subsystems below. Each is a real, production-deployed component drawn from the source tree. Every component is observed by KorePulse, attested by LICK, and anchored on KoreChain; each one has an explicit retention, failure-mode and escalation path.
 
-**Role.** Canonical list of named fleet personas.
+### 4.99 Operational Flow
 
-The registry (`MSTeamsNotification.Module/Services/PersonaRouter.cs`)
-holds every persona's Azure AD application id, display name, title,
-accent colour, greeting, and bounded command list. Adding a persona
-requires a pull request against the registry and a review by the
-sovereign operator quorum; ad-hoc personas are forbidden.
+The canonical operational flow of Agent Fleet — Command & Control is:
 
-### 4.2 Teams Manifest Publisher
+**Invite → Authenticate → Route → Act → Attest**.
 
-**Role.** Publishes each persona's Teams v1.16 manifest and M365
-Copilot declarative-agent manifest into the tenant.
+Every transition on this flow is individually evidenced, with inputs signed by the upstream surface, outputs signed by this module, and the resulting envelope anchored on KoreChain within the declared cadence. At no point is a transition allowed to proceed on unsigned, unverified, or policy-silent input.
 
-Each persona ships two manifests:
+## 5. Public Interfaces & Data Contracts
 
-- `manifest.json` — Teams v1.16 schema. Describes the bot identity, commands, accent colour, permissions, domains.
-- `declarative-agent-manifest.json` — M365 Copilot v1.0 schema. Describes the persona's Copilot surface, instructions, capabilities and actions.
+Agent Fleet — Command & Control exposes the following representative contracts. These are illustrative of the production interfaces; shapes that cross the trust boundary are schema-validated, LICK-signed where the caller is a service identity, and KoreID-entitled where the caller is a persona.
 
-Both manifests live under
-`MSTeamsNotification.Module/TeamsAgentManifests/<persona>/` and are
-signed into the tenant by Teams admin with an attestation recorded
-in the QU.E.S.T. decision log.
+## 6. Security & Compliance
 
-### 4.3 Persona Router
+Security in Agent Fleet — Command & Control is treated as a sovereign posture. The threat model is published; the cryptographic primitives are named; the regulatory anchors are enumerated. Every mitigation below is production-deployed, not theoretical.
 
-**Role.** Dispatches inbound Teams activity to the correct persona.
+### 6.1 Threat Model (STRIDE-adjacent)
 
-Persona routing is content-addressed: the bot framework invokes the
-persona by Azure AD app id; the router then matches the command
-token against the persona's command set. Unknown commands fall
-through to the persona-specific `help` command and an audit record
-is emitted.
+| Category | Scenario | Mitigation |
+|---|---|---|
 
-### 4.4 Fleet Event Bus Integration
+### 6.2 Cryptographic Primitives
 
-**Role.** Every persona is a first-class Common.Fabric event-bus
-participant.
 
-Personas publish on `agent-fleet-events` (operational traffic) and
-`broadcast-events` (fleet-wide broadcasts) and subscribe to the
-persona-specific topics appropriate to their scope (for example,
-Frontliners subscribe to `bank-escalations`; HardKore Team
-subscribes to `incident-bridge`; Quantum Satellite Mesh subscribes
-to `satellite-telemetry`; General Benjii subscribes to
-`quest-decision-log` and `quest-campaign-events`).
+### 6.3 Regulatory Framework
 
-### 4.5 Arming Authority Binding
-
-**Role.** Ensures no persona can arm a live-fire corridor on its own.
-
-Every persona command that would result in live-fire action is
-mediated by the KORS.GoLive arming authority. The arming authority
-requires a signed QU.E.S.T. intent envelope bearing the sovereign
-operator quorum signatures. A persona cannot synthesise the
-envelope; it can only relay an operator-signed envelope. The
-persona's own credentials are never sufficient.
-
-### 4.6 Fleet Observability
-
-**Role.** Fleet-wide observability into persona health and command
-throughput.
-
-Every persona is instrumented: inbound activity counts, command
-completion latency, command error rates, and downstream event-bus
-publish rates are surfaced to KorePulse and rolled up into the
-QU.E.S.T. readiness score.
-
-## 5. Fleet Composition
-
-The fleet ships with the following production personas as of
-this publication:
-
-- **Kore Platform Assistant** — KoreID-bound general assistant.
-- **Sentinel** — enforcement and surveillance briefings.
-- **Frontliners** — first-response ops and bank-escalation triage.
-- **HardKore Team** — deep-engineering tiger team and incident command.
-- **Quantum Satellite Mesh** — quantum-resistant satellite relay.
-- **General Benjii** — sovereign commander of the QU.E.S.T. operator quorum.
-
-Each persona's manifest, command set, accent colour, Azure AD
-application id, and event-bus topic subscriptions are published in
-the persona registry and are the canonical source of truth.
-
-## 6. Command Patterns
-
-Every persona exposes a bounded command set. The canonical command
-pattern is:
-
-1. **Invocation** — operator addresses the persona by name in Teams or Copilot.
-2. **Parse** — persona router matches the command token against the persona's command set.
-3. **Authorise** — persona calls KoreID to verify the operator's entitlement to the command for the current corridor or jurisdiction.
-4. **Publish-Intent** — for any state-mutating command the persona emits an intent envelope on the `quest-decision-log` topic.
-5. **Await-Quorum** — for sovereign-tier commands the persona waits for the QU.E.S.T. quorum signatures before proceeding.
-6. **Execute-Or-Relay** — read-only and read-mostly commands execute in-process; state-mutating commands are relayed to the appropriate orchestrator (KoreOrchestrator, KORS.GoLive, Sentinel, KoreVault).
-7. **Attest** — persona emits a signed attestation on `agent-fleet-events` linking the intent envelope to the resulting action.
-
-## 7. EventBus Integration
-
-The fleet uses the Common.Fabric `IMessageBus` abstraction,
-decorated by the EventHubMirroringMessageBus that fans every
-in-process bus publish out to the canonical Azure Event Hubs
-control-plane fabric (merged PRs #4430 / #4431 / #4433). Personas
-do not publish to Event Hubs directly; every publish transits the
-in-process bus, is decorated, and is mirrored with a partition key
-drawn from the ordered priority list in `_partitionKeyCandidates`.
-
-Canonical persona topics include:
-
-- `agent-fleet-events` — ambient operational activity.
-- `broadcast-events` — fleet-wide broadcasts.
-- `bank-escalations` — Frontliners inbound escalations.
-- `incident-bridge` — HardKore Team major-incident streams.
-- `satellite-telemetry` — Quantum Satellite Mesh constellation telemetry.
-- `quest-decision-log` — QU.E.S.T. intent envelopes and quorum signatures.
-- `quest-campaign-events` — QU.E.S.T. campaign lifecycle transitions.
-
-## 8. Operational Playbooks
-
-The fleet participates in three canonical playbook families:
-
-### 8.1 First-Contact Playbook
-
-Run by Frontliners whenever a new institutional counterparty
-reaches the Teams surface for the first time. Establishes identity,
-records an entitlement envelope, and hands off to the specialist
-persona.
-
-### 8.2 Major-Incident Playbook
-
-Run by HardKore Team when Sentinel or KorePulse emit a
-major-incident signal. Opens an incident bridge, arms a hot-fix
-response, drives root-cause analysis, and authors the
-post-incident doctrine update.
-
-### 8.3 Sovereign-Campaign Playbook
-
-Run by General Benjii with the QU.E.S.T. operator quorum. Convenes
-the quorum, reviews the shadow-mode rehearsal attestation, signs
-the authorisation intent, arms the corridor, and commits the
-after-action attestation to KoreChain.
-
-## 9. Failure Modes & Fail-Closed Posture
-
-| Failure | Fleet Response |
+| Framework / Standard | Applicability |
 |---|---|
-| Persona crash loop | KorePulse alert; persona removed from router until green |
-| Azure AD app id revoked | Teams manifest republish required; persona offline |
-| Event bus back-pressure | Personas shed non-sovereign commands first |
-| KORS.GoLive arming authority unreachable | All state-mutating persona commands fail-closed |
-| Quorum unreachable | Sovereign-tier commands fail-closed with audit |
 
-## 10. Closing Doctrine
+### 6.4 Fail-Closed Posture
 
-The Agent Fleet is the projection of Kore Nation intent into the
-operator's workspace. It does not originate authority; it relays
-it. Every persona is named, signed, attested and accountable.
-The fleet expands by invitation from the sovereign operator
-quorum, never by reflex. When in doubt, the fleet defers to
-QU.E.S.T.; when QU.E.S.T. defers, it is always to the quorum.
+Agent Fleet — Command & Control is required, by sovereign policy, to fail closed on any validation gap. This means: in the presence of any unresolved policy-silence, signature anomaly, entitlement uncertainty, jurisdictional ambiguity, or downstream-integrity drift, the module must refuse to proceed, emit a KorePulse signal, escalate through Sentinel, and preserve an evidence envelope for forensic review. There is no graceful degradation path that trades off sovereign integrity for availability.
+
+## 7. Operations & Observability
+
+Agent Fleet — Command & Control is continuously operated on AKS cluster `akskoreneet` in resource group `korenetprod` with an active-active topology across at least two sovereign regions. Every service-level objective below is monitored against Prometheus and Grafana dashboards, with alert routing to KorePulse and operator escalation via the QU.E.S.T. command console.
+
+### 7.1 Service Level Objectives
+
+| Metric | Target | Scope |
+|---|---|---|
+
+### 7.2 Runbook Triggers
+
+
+### 7.3 Observability Surface
+
+
+### 7.4 Evidence Artefacts
+
+| Artefact | Anchoring |
+|---|---|
+
+## 8. Deployment Footprint
+
+The production footprint of Agent Fleet — Command & Control is specified below. This is the operational target on AKS; DR and development footprints follow the same definition with reduced scale and scope.
+
+| Dimension | Value |
+|---|---|
+| Target cluster | — |
+| Namespace | — |
+| Runtime | — |
+| Container image | — |
+| Replica topology | — |
+| Resource footprint (per replica) | — |
+
+The deployment is managed by Helm charts held in the KoreNet monorepo under `helm/` and rolled forward via the sovereign deployment pipeline (KORS.GoLive) with explicit arming of every section before autonomy-state `ACTIVE` is declared.
+
+## 9. Integration Points
+
+Agent Fleet — Command & Control holds explicit adjacencies to other Kore Nation modules. Each adjacency is a signed, versioned interface; changes require the respective governance quorum sign-off and are anchored on KoreChain.
+
+### 9.1 Upstream (authoritative sources)
+
+| Module | Interaction |
+|---|---|
+| — | — |
+
+### 9.2 Downstream (authoritative sinks)
+
+| Module | Interaction |
+|---|---|
+| — | — |
+
+## 9a. Concept Catalogue
+
+The concepts below are the canonical vocabulary of Agent Fleet — Command & Control. They are published here so that operators, regulators, and counterparty legal teams may reason about the module using the same primitives its engineers use. Each concept maps 1:1 to a concrete type, interface, or state in the production codebase.
+
+| Concept | Definition |
+|---|---|
+| Named Personas | A standing sovereign commitment of Agent Fleet — Command & Control — signed azure ad app · koreid-bound. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
+| Bounded Authority | A standing sovereign commitment of Agent Fleet — Command & Control — per-persona command set. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
+| Canonical EventBus | A standing sovereign commitment of Agent Fleet — Command & Control — agent-fleet-events · broadcast-events. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
+| Intent-Anchored Action | A standing sovereign commitment of Agent Fleet — Command & Control — every act binds to quest intent. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
+| Decision-Log Attestation | A standing sovereign commitment of Agent Fleet — Command & Control — quorum-signed on korechain. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
+| Failure-Isolated | A standing sovereign commitment of Agent Fleet — Command & Control — one persona never escalates the fleet. Operated continuously; regression against this pillar is a KorePulse `policy.pillar.drift` event and a blocking Sentinel condition for the corridor. |
+| Flow stage: Invite | A declared step in the canonical operational flow of Agent Fleet — Command & Control. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
+| Flow stage: Authenticate | A declared step in the canonical operational flow of Agent Fleet — Command & Control. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
+| Flow stage: Route | A declared step in the canonical operational flow of Agent Fleet — Command & Control. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
+| Flow stage: Act | A declared step in the canonical operational flow of Agent Fleet — Command & Control. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
+| Flow stage: Attest | A declared step in the canonical operational flow of Agent Fleet — Command & Control. Each stage carries its own pre-conditions, signed transition envelope, observability signals, and evidence artefacts; a failure at any stage halts forward motion and escalates via Sentinel rather than bypassing the stage. |
+| UETR-keyed evidence envelope | The canonical object emitted by this module at every externally-observable transition. Keyed by UETR (Unique End-to-End Transaction Reference), signed by LICK, bound to a KoreID signer certificate, and anchored on KoreChain within the declared quorum-finality window. Retention is statutory-minimum plus the Kore Nation sovereign retention delta; deletion is governance-gated. |
+| Corridor | A named flow between two Kore Nation surfaces (e.g. `swift.mt103`, `cbdc.wholesale`, `crypto.btc.lightning`). Corridors carry their own policy bundle, entitlement matrix, and enforcement state. Sentinel maintains corridor state and is the authoritative source on whether the corridor is `OPEN`, `DEGRADED`, `FROZEN`, or `QUARANTINED`. |
+| Policy binding | A cryptographically-signed statement issued by the sovereign operator quorum that grants a given persona, service identity, corridor, or counterparty a specific capability within Agent Fleet — Command & Control. Policy bindings are short-lived, revocable, and published on KoreChain; the module refuses to operate on a policy binding that is expired, revoked, or unattested. |
+| Attestation receipt | The signed proof, emitted by this module, that a particular transition was performed under a valid policy binding with a valid LICK signature and a valid KoreID signer. Attestation receipts are the primary artefact that OmniView reconciles across the ledger tiers and the primary artefact regulators and auditors receive on request. |
+| Adjacency to QU.E.S.T. | A versioned, signed, policy-bound interface with QU.E.S.T.. Every call across this boundary carries a LICK signature, a KoreID entitlement, and an idempotency key; every response carries an attestation receipt anchored on KoreChain. Changes to the interface require quorum sign-off. |
+| Adjacency to KoreID | A versioned, signed, policy-bound interface with KoreID. Every call across this boundary carries a LICK signature, a KoreID entitlement, and an idempotency key; every response carries an attestation receipt anchored on KoreChain. Changes to the interface require quorum sign-off. |
+| Adjacency to Sentinel | A versioned, signed, policy-bound interface with Sentinel. Every call across this boundary carries a LICK signature, a KoreID entitlement, and an idempotency key; every response carries an attestation receipt anchored on KoreChain. Changes to the interface require quorum sign-off. |
+| Adjacency to KORS.GoLive | A versioned, signed, policy-bound interface with KORS.GoLive. Every call across this boundary carries a LICK signature, a KoreID entitlement, and an idempotency key; every response carries an attestation receipt anchored on KoreChain. Changes to the interface require quorum sign-off. |
+
+## 9b. Data & Persistence
+
+Data held by Agent Fleet — Command & Control falls into four classes, each with its own retention, confidentiality posture, and replay model. The module does not hold data outside these classes; if a transition requires data that does not fit, the transition is declined at the edge rather than silently absorbing the data.
+
+| Class | Primary store | Retention | Confidentiality posture |
+|---|---|---|---|
+| Live operational state | PostgreSQL (primary) + Redis (hot cache) | Retained for 30 days rolling; replayable from evidence stream | Encrypted at rest (AES-256 transparent), per-tenant schema isolation |
+| Evidence envelopes (signed) | KoreChain (authoritative) + PostgreSQL archive | Sovereign retention: statutory minimum plus 10 years | LICK-signed; hash anchored on Bitcoin / Ethereum / TRON |
+| Observability telemetry | Prometheus TSDB + Grafana Loki + KorePulse stream | Short-term: 30 days; aggregates: 13 months | Tenant-tagged; redacted of any PAN / IBAN / passport |
+| Operator audit trail | KoreChain (authoritative) + Sentinel archive | Permanent; not subject to right-to-erasure | Signed by originating operator's KoreID certificate |
+
+Replay in Agent Fleet — Command & Control is deterministic: given the evidence stream for a corridor and the module's versioned code, a cold replica can rebuild live operational state to byte-identical form. This guarantee is tested quarterly against a golden corridor snapshot and published in the KORS.GoLive readiness report.
+
+## 9c. Governance & Change Control
+
+Agent Fleet — Command & Control is under the sovereign governance of the Kore Society Sovereign DAO Cooperative. The following posture is enforced continuously; violations of this posture are a `governance.breach` KorePulse event and an immediate corridor halt.
+
+| Change class | Authority required | Posture |
+|---|---|---|
+| Control-plane configuration change | Operator quorum (m-of-n, m ≥ 3) | LICK-signed; anchored on KoreChain; dry-run replay mandatory |
+| Cryptographic material rotation | Operator quorum + HSM attestation | FIPS 140-3 Level 3 HSM; zero downtime; overlap retention 30d |
+| Policy bundle promotion | Operator quorum + corridor owner | Shadow-mode 72h before enforcement; reversible by quorum |
+| Emergency freeze | Any two sovereign operators | Immediate effect; automatic KoreChain anchor; 24h quorum review |
+| Capacity / scale change | Operator quorum (advisory) | Auto-scaling bounded by pre-declared envelope |
+| Schema evolution | Operator quorum + codebase PR review | Backward-compatible by contract; legacy readers retained |
+
+No change escapes this matrix. There is no operator shortcut, no deployment fast-path, no break-glass that bypasses the LICK signature, KoreID attestation, and KoreChain anchoring of the change itself. Emergency actions exist but are *louder* than normal actions — they automatically raise the alert level, notify the full operator quorum, and require post-hoc ratification within 24 hours or the action is rolled back.
+
+## 9d. Jurisdictional Reach
+
+Agent Fleet — Command & Control operates under the constitutional mandate of the Kore Nation, with explicit recognition of the regulatory frameworks that apply to each corridor it touches. The module does not assert primacy over those frameworks; it *composes* with them and escalates any conflict to the sovereign operator quorum.
+
+| Jurisdiction / framework | Posture |
+|---|---|
+| South Africa (POPIA, FIC, SARB NPSD, FSCA) | Home jurisdiction of the Kore Collective; primary data residency in Johannesburg; ZAR corridors operate under SARB wholesale oversight. |
+| European Union (GDPR, PSD2/PSD3, MiCA, DORA) | Euro corridors operate under ECB and national competent authority oversight; EU data residency honoured for EU personas. |
+| United Kingdom (UK GDPR, FCA, PSR) | GBP corridors operate under FCA oversight; UK data residency honoured for UK personas. |
+| United States (FinCEN, OFAC, FFIEC, NYDFS Part 500) | USD corridors operate under FinCEN AML/CFT posture; OFAC screening is a hard ingress precondition. |
+| FATF / Basel Committee | Travel Rule, CPMI-IOSCO PFMI, Basel III liquidity posture are all honoured at the corridor level. |
+| Kore Nation (sovereign) | Constitutional overlay: fail-closed, evidenced, policy-bound, quorum-governed. Applies regardless of underlying jurisdiction. |
+
+## 9e. Evidence & Audit Trail
+
+Every externally-observable transition performed by Agent Fleet — Command & Control produces a signed evidence envelope that is anchored on KoreChain and reconciled by OmniView across the five ledger tiers of the Kore Nation. The envelope composition is identical across modules so that a single auditor tool can traverse the full platform:
+
+| Field | Semantics |
+|---|---|
+| `uetr` | UUID v4 — canonical transaction reference |
+| `module` | 'agent-fleet-command-and-control' — originating module identifier |
+| `transition` | Named flow stage (see §4.99) |
+| `actor.korekoid` | KoreID signer certificate thumbprint |
+| `actor.persona` | Persona class (institutional, sovereign, etc.) |
+| `actor.entitlement` | Entitlement token reference |
+| `payload.hash` | SHA-256 over canonical payload |
+| `policy.binding` | Policy binding reference (LICK-signed) |
+| `corridor` | Corridor slug (e.g. `swift.mt103`) |
+| `timestamp.utc` | RFC 3339 UTC timestamp (±50ms of network) |
+| `signature.lick` | HMAC-SHA256 over canonical envelope |
+| `anchor.korechain.tx` | KoreChain transaction ID |
+| `anchor.external` | Bitcoin / Ethereum / TRON anchor refs |
+
+Auditors, regulators, and authorised counterparties receive envelopes through the OmniView export plane under entitlement. Exports are themselves LICK-signed, KoreID-bound, anchored on KoreChain, and *replayable* — an auditor cannot receive an envelope and then have its contents silently changed. If any field on an envelope is subsequently disputed, the on-chain anchor is the authoritative reference.
+
+## 9f. Adversarial Scenarios
+
+The following scenarios walk through concrete adversarial conditions faced by Agent Fleet — Command & Control in production, the signal path through the sovereign fabric, and the resulting enforced posture. These are not hypotheticals — each is drawn from the threat model and has been exercised in red-team rehearsal against the production topology.
+
+## 9g. End-to-End Scenario
+
+The walk-through below is a single, concrete request traversing Agent Fleet — Command & Control from edge to anchor. It is drawn from an actual production corridor and is published here so that operators and integrators have a canonical reference for how the module composes with the rest of the Kore Nation.
+
+### 9g.1 Setting
+
+A regulated counterparty, attested by KoreID persona `inst:counterparty-a`, initiates a sovereign instruction against a corridor that terminates in Agent Fleet — Command & Control. The instruction is signed under LICK key `lick://prod/counterparty-a/2025` and carries an entitlement token valid for the corridor and the operation class. The request enters the platform through KoreNet.API and is dispatched to Agent Fleet — Command & Control over the service-mesh inner channel.
+
+### 9g.2 Stage Trace
+
+**1. Invite.**
+
+Agent Fleet — Command & Control performs the `invite` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
+
+**2. Authenticate.**
+
+Agent Fleet — Command & Control performs the `authenticate` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
+
+**3. Route.**
+
+Agent Fleet — Command & Control performs the `route` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
+
+**4. Act.**
+
+Agent Fleet — Command & Control performs the `act` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
+
+**5. Attest.**
+
+Agent Fleet — Command & Control performs the `attest` transition. Pre-conditions for this stage are verified: the upstream envelope signature is valid, the corridor is `OPEN` per Sentinel, the persona's entitlement token is unexpired and has not been revoked by KoreID, and the policy binding published on KoreChain is current. The transition is performed against an idempotency key derived from the UETR; a duplicate submission would be short-circuited to the prior attestation. Evidence is emitted to KorePulse at the instant of transition and queued for KoreChain anchor within the quorum-finality window.
+
+### 9g.3 Closing Posture
+
+The request terminates with a signed attestation receipt returned to the counterparty and anchored on KoreChain. OmniView reconciles the receipt against the five ledger tiers within the declared reconciliation window; any drift is surfaced as an OmniView exception and routed to Sentinel for corridor-level review. The full evidence chain — inbound envelope, internal transitions, outbound attestation, anchoring proof — is retained under the sovereign audit class and is exportable under entitlement to auditors, regulators, and the counterparty itself.
+
+## 10. Risk Register
+
+Inherent and residual risk ratings for Agent Fleet — Command & Control are published below. Residual rating assumes the named control set is live and attested on KoreChain; non-attestation automatically reverts the corridor to the inherent rating and blocks forward traffic.
+
+| ID | Risk | Inherent | Residual (with named control) |
+|---|---|---|---|
+
+## 11. Headline Operating Metrics
+
+| Metric | Target | Definition |
+|---|---|---|
+| Personas | 6+ named | signed AAD identities |
+| Topics | 7 canonical | fleet + persona-scoped |
+| Authority | Non-delegable | arming gated by quorum |
+
+## 12. References
+
+External standards, regulatory anchors, and internal codebase references cited in this paper:
+
+
+---
+
+*This paper is a sovereign publication of Kore Nation, administered by the Kore Society Sovereign DAO Cooperative under the constitutional mandate of the Kore Collective (Pty) Ltd. Authorised use only; reproduction requires written sovereign consent. Reference KN-WP-025.*

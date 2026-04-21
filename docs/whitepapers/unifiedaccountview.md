@@ -257,7 +257,7 @@ The production footprint of UnifiedAccountView is specified below. This is the o
 | Target cluster | AKS cluster `akskoreneet` — unifiedaccountview namespace |
 | Namespace | uav-prod |
 | Runtime | .NET 10 (`KoreNet.UnifiedAccountView.Module.csproj`) + gRPC |
-| Container image | kmsacr.azurecr.io/unifiedaccountview:<sha> |
+| Container image | kmsacr.azurecr.io/unifiedaccountview:v1.0.0-gab418eda9d5e |
 | Replica topology | 8 composer / 4 entitlement-gate / 4 lineage-resolver / 4 regulator-lens |
 | Resource footprint (per replica) | 4 vCPU / 8Gi per composer; lens replicas provisioned with regulator-scope quota |
 
