@@ -7,7 +7,7 @@
 
 ![Agent Fleet — Command & Control — sovereign hero plate](assets/heroes/agent-fleet-command-and-control.png)
 
-> *Sovereign Teams and Copilot persona fleet under QU.E.S.T..*
+> *Sovereign Teams and Copilot persona fleet under QU.E.S.T.*
 
 ## 1. Abstract
 
