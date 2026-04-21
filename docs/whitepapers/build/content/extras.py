@@ -309,6 +309,151 @@ MODULES_EXTRA: dict[str, dict] = {
             ("Handover SLA", "≤ 72 h", "regulator request"),
         ],
     },
+    "koredex": {
+        "name": "KoreDex",
+        "tagline": "Sovereign decentralised exchange with quorum-governed on-chain matching",
+        "classification": "Core Platform · Sovereign Venue",
+        "reference": "KN-WP-037",
+        "pillars": [
+            ("Quorum-Governed Pools", "No unilateral pool creation"),
+            ("On-Chain Match", "KoreChain-native deterministic matching"),
+            ("Sanctions Gate", "Sentinel clearance on every order"),
+            ("UETR-Bound Orders", "Every order traceable end-to-end"),
+            ("Mirror to Ledger", "Every fill posts to KoreLedger"),
+            ("Omnivision Anchored", "Pool depth visible on UV plane"),
+        ],
+        "flow": ["Enrol", "Quote", "Match", "Fill", "Mirror"],
+        "integrations": [
+            "korechain",
+            "korevault",
+            "koreledger",
+            "sentinel",
+            "omniview",
+            "koreid",
+            "lick",
+        ],
+        "metrics": [
+            ("Match latency", "≤ 2 s p99", "block-finality bound"),
+            ("Pool creation quorum", "≥ 4-of-6", "governance signers"),
+            ("Sanctions pass-rate", "≥ 99.9%", "pre-fill screening"),
+        ],
+    },
+    "nostromanagement": {
+        "name": "NostroManagement",
+        "tagline": "Sovereign nostro / vostro governance with drift tolerance and quorum funding",
+        "classification": "Core Platform · Treasury Ops",
+        "reference": "KN-WP-038",
+        "pillars": [
+            ("Per-Correspondent Ledger", "One slice per nostro / vostro pair"),
+            ("Drift Envelope", "Tolerance bands per corridor and currency"),
+            ("Quorum Funding", "No unilateral top-up or sweep"),
+            ("MT-900/910 Reconciliation", "Deterministic match against SWIFT"),
+            ("Forecast Engine", "Intraday liquidity projection"),
+            ("KoreChain Anchored", "Every funding event anchored"),
+        ],
+        "flow": ["Observe", "Forecast", "Authorise", "Fund", "Reconcile"],
+        "integrations": [
+            "koreledger",
+            "koreswiftnet",
+            "korevault",
+            "railsync",
+            "sentinel",
+            "omniview",
+            "korereconcile",
+        ],
+        "metrics": [
+            ("Drift tolerance", "≤ 0.25%", "per currency / corridor"),
+            ("Forecast accuracy", "≥ 97%", "24-hour horizon"),
+            ("Reconciliation match", "≥ 99.9%", "MT-900/910 vs ledger"),
+        ],
+    },
+    "corridormanagement": {
+        "name": "CorridorManagement",
+        "tagline": "Sovereign corridor lifecycle — admission, quorum, posture, retirement",
+        "classification": "Core Platform · Corridor Governance",
+        "reference": "KN-WP-039",
+        "pillars": [
+            ("Corridor Charter", "Quorum-signed charter per corridor"),
+            ("Capability Matrix", "Rails, currencies, hours, limits"),
+            ("Posture Gate", "Normal · Throttled · Paused · Retired"),
+            ("Sentinel Binding", "Corridor-scoped escalation ladders"),
+            ("Kore Society Cooperative", "Governance decisions land on-chain"),
+            ("Attestation Pack", "Per-corridor regulator handover"),
+        ],
+        "flow": ["Charter", "Admit", "Operate", "Re-attest", "Retire"],
+        "integrations": [
+            "korenation",
+            "koreid",
+            "sentinel",
+            "regulatorygateway",
+            "korenet-api",
+            "koreaudit",
+            "lick",
+        ],
+        "metrics": [
+            ("Corridor admission quorum", "≥ 5-of-7", "sovereign signers"),
+            ("Re-attestation cadence", "≤ 180 days", "per corridor"),
+            ("Posture-change latency", "≤ 30 s", "from signal to effect"),
+        ],
+    },
+    "unifiedaccountview": {
+        "name": "UnifiedAccountView",
+        "tagline": "Cross-rail account aggregation with canonical APO posture",
+        "classification": "Core Platform · Visibility",
+        "reference": "KN-WP-040",
+        "pillars": [
+            ("Cross-Rail Aggregation", "One view across every rail"),
+            ("APO-Posture Overlay", "Every slice carries APO state"),
+            ("UETR-Linked History", "Full posting lineage per slice"),
+            ("Entitlement-Scoped Reads", "KoreID-gated access"),
+            ("Regulator Lens", "Counterparty redaction overlays"),
+            ("Drift Badge", "Live drift indicator per slice"),
+        ],
+        "flow": ["Assemble", "Overlay", "Redact", "Serve", "Attest"],
+        "integrations": [
+            "korevault",
+            "koreledger",
+            "railsync",
+            "omniview",
+            "koreid",
+            "sentinel",
+            "regulatorygateway",
+        ],
+        "metrics": [
+            ("Read latency p99", "≤ 150 ms", "assembled view"),
+            ("Posture freshness", "≤ 2 s", "from UV plane"),
+            ("Entitlement hit-rate", "100%", "no ungated read"),
+        ],
+    },
+    "regulatorygateway": {
+        "name": "RegulatoryGateway",
+        "tagline": "Regulator handover — signed, sealed, timestamped packs on entitled channels",
+        "classification": "Core Platform · Regulator Interface",
+        "reference": "KN-WP-041",
+        "pillars": [
+            ("Entitled Channels", "Regulator-scoped, quorum-provisioned"),
+            ("Pack Composer", "Canonical ISO 27037 evidence envelope"),
+            ("LICK Seal", "Every pack signed by sovereign quorum"),
+            ("KoreChain Proof", "Every handover anchored on-chain"),
+            ("Watermarked Delivery", "Per-regulator watermark overlay"),
+            ("Receipt of Record", "Regulator-acknowledgement receipt"),
+        ],
+        "flow": ["Request", "Compose", "Seal", "Deliver", "Receipt"],
+        "integrations": [
+            "koreaudit",
+            "korereconcile",
+            "koreledger",
+            "korechain",
+            "koreid",
+            "sentinel",
+            "lick",
+        ],
+        "metrics": [
+            ("Handover SLA p95", "≤ 72 h", "from request to delivery"),
+            ("Pack integrity", "100%", "canonical hash reproducible"),
+            ("Receipt collection", "≥ 99.5%", "within 30 days"),
+        ],
+    },
 }
 
 
@@ -324,6 +469,12 @@ ORDER_EXTRA: list[str] = [
     "blockchainmonitor",
     "deadmanswitch",
     "koreaudit",
+    # Tier A batch 2
+    "koredex",
+    "nostromanagement",
+    "corridormanagement",
+    "unifiedaccountview",
+    "regulatorygateway",
 ]
 
 
@@ -661,6 +812,173 @@ surface). Its availability requirement is absolute: a platform event
 that cannot be recorded by KoreAudit is, by policy, an event that must
 be rolled back or held. No module is permitted to proceed past an
 audit-write failure.
+""",
+    "koredex": """\
+KoreDex is the sovereign decentralised exchange of the Kore Nation. It
+is the on-chain venue where sovereign-grade counterparties quote, match
+and settle digital-asset trades against the same ledger and the same
+governance discipline that every other module in the ecosystem is held
+to. It is explicitly not a permissionless exchange: every pool is
+created under a quorum-signed charter recorded on KoreChain, every
+counterparty is entitlement-attested by KoreID, every order passes a
+Sentinel sanctions gate before it is eligible to fill, and every fill
+mirrors to KoreLedger as a dual-entry posting the instant the block
+containing the match is final.
+
+The match engine is KoreChain-native. Orders are submitted as signed
+transactions to the validator mesh, matched deterministically by the
+protocol's priority rules, and the resulting fills are recorded in the
+same block as the corresponding pool-state transitions. Because the
+mesh is quorum-governed and the protocol is deterministic, the
+match-evidence a counterparty receives is reproducible by any
+authorised observer from the anchored block alone — the trade record
+and the settlement record are the same record. KoreDex does not
+custody assets; the pools are on-chain positions backed by KoreVault
+slices whose APO state is a pre-condition for order eligibility, so a
+counterparty that advances past DEPENDABLE into SPENDABLE is the
+counterparty whose order is legal to fill.
+
+KoreDex interacts with KoreVault (collateral posture), KoreLedger
+(post-fill dual-entry posting), Sentinel (sanctions and surveillance
+gates), OmniView (pool-depth publication on the UV plane),
+KoreNation (corridor governance for pool admission) and KoreID
+(counterparty attestation). The venue is explicitly positioned under
+Kore Society Sovereign DAO Cooperative governance — pool creation,
+parameter changes and emergency halts all require a sovereign quorum
+— so operational control of the venue is structurally distinct from
+the counterparties who trade on it.
+""",
+    "nostromanagement": """\
+NostroManagement is the sovereign nostro and vostro governance module
+of the Kore Nation. For every correspondent relationship the platform
+maintains — every nostro (our account with them), every vostro (their
+account with us) — NostroManagement holds the per-pair ledger slice,
+the drift envelope that that pair is expected to remain within, the
+quorum-signed authority required to fund or sweep the slice, and the
+intraday liquidity forecast that drives the funding schedule. It is
+the module that translates the platform's corridor-level liquidity
+doctrine into per-correspondent operational actions, and it is the
+module against which every MT-900, MT-910 and camt.054 notification
+from a correspondent is reconciled.
+
+No nostro slice can be funded or swept by a unilateral operator
+action. Funding envelopes are quorum-signed, they carry a canonical
+UETR that will appear both on the outbound payment instruction and on
+the corresponding posting in KoreLedger, and they are subject to the
+same Sentinel clearance gate that any other platform-outbound payment
+must pass. The forecast engine projects the next 24 hours of required
+liquidity per currency per correspondent from the orchestrator's
+commitment book, the reconciliation engine's break-linked compensations
+and the corridor's expected inbound credits, and that projection is
+what the funding envelope authorises against — there is no ad-hoc
+funding path.
+
+NostroManagement is paired with KoreLedger (authoritative slice),
+KoreSwiftNet (MT-900/910 ingest), KoreVault (APO posture on nostro
+slices), RailSync (UV-layer parity between correspondent statements
+and ledger), Sentinel (funding-gate clearance) and KoreReconcile
+(break workflow on drift-envelope breaches). Its operational SLOs are
+keyed to drift tolerance, forecast accuracy and match rate — the
+three metrics a correspondent relationship is judged on.
+""",
+    "corridormanagement": """\
+CorridorManagement is the sovereign corridor-lifecycle module of the
+Kore Nation. A corridor is the platform's canonical unit of cross-
+border capability: it names the currencies involved, the rails
+permitted (SWIFT, RTGS, on-chain, card), the operating hours, the
+per-transaction and per-day limits, the Sentinel escalation ladder
+that applies, the regulatory footing on each side and the charter of
+sovereign signers under which the corridor operates.
+CorridorManagement holds the charter, the posture (Normal · Throttled
+· Paused · Retired), the capability matrix and the re-attestation
+cadence for every corridor the platform serves.
+
+No corridor exists outside a quorum-signed charter. Admission of a
+new corridor requires a sovereign multi-signer envelope recorded on
+KoreChain, with every sovereign signer's KoreID, Bond of Honour
+posture and governance role explicit in the envelope. Posture
+transitions — from Normal to Throttled on a rising Sentinel signal,
+from Throttled to Paused on a regulator instruction, from Paused to
+Retired on a sovereign decision — are likewise quorum-signed and
+anchored, so there is never an ambiguous period in which a corridor's
+operational posture is unclear. Re-attestation is required at least
+every 180 days; corridors that lapse their re-attestation window auto-
+throttle until the window is refreshed.
+
+CorridorManagement is paired with KoreNation (Kore Society Sovereign
+DAO Cooperative governance), KoreID (signer attestation),
+RegulatoryGateway (regulator-facing posture disclosure), Sentinel
+(posture signals), KoreAudit (per-corridor evidence envelopes),
+KoreNet.API (corridor-scoped ingress control) and LICK (envelope
+signing). Its authority is architectural: a module operating outside
+a corridor's current posture is, by contract, not allowed to route
+traffic through that corridor, and the ingress layer enforces the
+constraint before the request ever reaches orchestration.
+""",
+    "unifiedaccountview": """\
+UnifiedAccountView is the sovereign cross-rail account-aggregation
+module of the Kore Nation. For every account-holder the platform
+serves — retail, institutional, sovereign operator, correspondent —
+UnifiedAccountView produces a single consolidated view of every
+balance that holder is entitled to see, across every rail, with a
+canonical APO posture overlay per slice and a UETR-linked lineage
+from the view back to every posting that produced the current state.
+It is the visibility surface the application layer consumes; it is
+explicitly not an authoritative balance — authority still resides
+with KoreLedger.
+
+Every read through UnifiedAccountView is KoreID-entitlement gated.
+Counterparty redaction overlays are applied per corridor and per
+regulator lens, so the same underlying posting can be served to the
+account-holder with full detail, to a correspondent with partial
+redaction, and to a regulator with the mandated transparency — all
+from the same anchored source. The APO posture overlay is taken
+directly from the RailSync Universal Visibility plane with sub-two-
+second freshness, and a slice that is not in a posting-eligible state
+is displayed with a drift badge that reflects the exact reason
+(awaiting anchor confirmation, Sentinel hold, corridor throttle,
+pending reconciliation resolution).
+
+UnifiedAccountView is paired with KoreVault (slice catalogue),
+KoreLedger (authoritative balance source), RailSync (APO overlay),
+OmniView (UV plane), KoreID (entitlement), Sentinel (clearance
+posture) and RegulatoryGateway (regulator-lens composition). The
+module is read-only by design; it can surface a break, it can
+escalate a clearance anomaly, but it cannot post, hold or release
+— those authorities remain with the modules that own them.
+""",
+    "regulatorygateway": """\
+RegulatoryGateway is the sovereign regulator-interface module of the
+Kore Nation. It is the single channel through which the platform
+delivers regulator-requested evidence packs, sanctions attestations,
+corridor posture disclosures, supply attestations and incident
+records. Every regulator — national central bank, prudential
+supervisor, financial-intelligence unit, cross-border
+memorandum-of-understanding counterpart — operates on an entitled
+channel that is quorum-provisioned, that is scoped to the exact
+evidence classes the regulator is authorised to receive, and that
+carries a per-regulator watermark the pack will render under.
+
+No evidence leaves the platform except through a RegulatoryGateway
+pack. A pack is composed by the Pack Composer from the underlying
+source modules (KoreAudit for event records, KoreReconcile for
+break-resolution attestations, KoreLedger for posting evidence,
+Stablecoin for supply attestations, CorridorManagement for posture
+disclosures), it is sealed by a sovereign quorum envelope, its hash
+is anchored on KoreChain and its delivery record — including the
+regulator-acknowledgement receipt when one is returned — is retained
+by KoreAudit under the regulatory-class retention schedule. A pack
+that cannot be delivered within its SLA window escalates
+automatically, with the platform's position surfaced to governance
+before the window lapses.
+
+RegulatoryGateway is paired with KoreAudit (primary source),
+KoreReconcile (reconciliation evidence), KoreLedger (posting
+evidence), KoreChain (anchor proof), KoreID (quorum-signer identity),
+Sentinel (incident escalation) and LICK (envelope sealing). It is
+operated under the Kore Society Sovereign DAO Cooperative's
+regulator-relations mandate, with the Sovereign Operator accountable
+for pack integrity and delivery SLAs.
 """,
 }
 
@@ -1472,6 +1790,286 @@ ARCHITECTURE_EXTRA: dict[str, list[tuple[str, str, str]]] = {
             "audit-material evidence.",
         ),
     ],
+    "koredex": [
+        (
+            "PoolCharterRegistry",
+            "Quorum-signed pool charter store.",
+            "Every trading pool is admitted through a sovereign "
+            "multi-signer charter recorded here and anchored on "
+            "KoreChain. Pool parameters (fee band, sanctions tier, "
+            "eligibility filter, allowed corridors) are fields of the "
+            "charter — a change requires a new envelope, never an "
+            "in-place edit.",
+        ),
+        (
+            "OrderAttestor",
+            "Pre-fill eligibility and signature attestor.",
+            "Validates the LICK envelope on every order, resolves the "
+            "counterparty's KoreID entitlement for the pool, confirms "
+            "APO-slice eligibility from the RailSync UV plane and "
+            "stamps the order with a pre-fill attestation that the "
+            "match engine will accept.",
+        ),
+        (
+            "MatchEngine",
+            "KoreChain-native deterministic matcher.",
+            "Matches orders on the validator mesh using the protocol's "
+            "deterministic priority rules. Match output and the "
+            "resulting pool-state transition are committed in the same "
+            "block; match evidence is reproducible by any authorised "
+            "observer from the anchored block alone.",
+        ),
+        (
+            "SanctionsGate",
+            "Pre-fill Sentinel clearance binding.",
+            "Injects a Sentinel clearance token into every order "
+            "before it is eligible to fill. The token is time-bound "
+            "and tier-bound; a token that expires or degrades between "
+            "submission and fill halts the order at the match engine.",
+        ),
+        (
+            "FillMirror",
+            "Post-fill KoreLedger posting dispatcher.",
+            "Mirrors every fill to KoreLedger as a dual-entry posting "
+            "the instant the block carrying the match is final. The "
+            "posting carries the block hash, the order hash and the "
+            "fill hash as evidence; a fill that cannot be posted halts "
+            "further matching in the affected pool.",
+        ),
+        (
+            "DepthPublisher",
+            "OmniView UV-plane pool-depth feed.",
+            "Publishes per-pool depth, last-fill and drift observation "
+            "to the Universal Visibility plane at sub-second cadence "
+            "so OmniView, UnifiedAccountView and regulator lenses can "
+            "present a consistent view without polling the chain.",
+        ),
+        (
+            "GovernanceHook",
+            "Kore Society DAO parameter-change surface.",
+            "Accepts quorum-signed parameter changes (fee bands, "
+            "halts, pool retirement) and applies them in the next "
+            "block. Emergency halts land within one block; routine "
+            "changes land at the scheduled epoch boundary.",
+        ),
+    ],
+    "nostromanagement": [
+        (
+            "NostroSliceCatalog",
+            "Per-correspondent slice catalogue.",
+            "Holds one KoreLedger slice per nostro/vostro pair, one "
+            "per currency, with the correspondent's BIC/LEI, the "
+            "drift envelope, the contractual floor/ceiling and the "
+            "rebalancing preference. The catalogue is the authoritative "
+            "surface for every correspondent relationship.",
+        ),
+        (
+            "DriftMonitor",
+            "Continuous drift-against-envelope monitor.",
+            "Computes drift against the envelope on every posting and "
+            "every MT-900/910/camt.054 ingest. A breach opens a "
+            "structured break in KoreReconcile and drives a Sentinel "
+            "posture escalation bound to the corridor the slice "
+            "serves.",
+        ),
+        (
+            "FundingEnvelopeOrchestrator",
+            "Quorum-signed funding / sweep authority.",
+            "Composes the funding or sweep instruction, collects the "
+            "quorum envelope, binds the UETR that will ride both the "
+            "outbound payment instruction and the ledger posting, and "
+            "dispatches through KoreOrchestrator under Sentinel "
+            "clearance.",
+        ),
+        (
+            "ForecastEngine",
+            "Intraday liquidity forecaster.",
+            "Projects the next 24 hours of required liquidity per "
+            "correspondent per currency from the orchestrator's "
+            "commitment book, reconciliation compensations and the "
+            "corridor's expected inbound credits. Forecasts are "
+            "refreshed every 15 minutes and per funding-envelope "
+            "dispatch.",
+        ),
+        (
+            "StatementReconciler",
+            "MT-900/910/camt.054 ingest and match.",
+            "Receives per-correspondent notifications, deterministically "
+            "matches against the slice's posting stream and escalates "
+            "breaks — missing notification, unexpected notification, "
+            "amount or value-date mismatch — to the break workflow.",
+        ),
+        (
+            "AnchorPublisher",
+            "Per-slice daily attestation anchor.",
+            "Anchors a signed digest of each slice's daily state on "
+            "KoreChain so that the correspondent and any authorised "
+            "observer can independently verify the platform's view of "
+            "the relationship from an external root.",
+        ),
+    ],
+    "corridormanagement": [
+        (
+            "CorridorCharter",
+            "Quorum-signed corridor charter.",
+            "The authoritative definition of a corridor: currencies, "
+            "rails, hours, limits, Sentinel ladder, regulatory footing "
+            "and sovereign signers. Every charter is anchored on "
+            "KoreChain at admission and at every re-attestation.",
+        ),
+        (
+            "CapabilityMatrix",
+            "Per-corridor capability surface.",
+            "The live machine-readable capability matrix (rails "
+            "enabled, currencies routed, per-transaction limits, "
+            "per-day caps, operating hours, Sentinel clearance tier "
+            "required) that the ingress layer consults on every "
+            "inbound request.",
+        ),
+        (
+            "PostureController",
+            "Posture state machine — Normal → Retired.",
+            "Accepts quorum-signed posture transitions (Normal, "
+            "Throttled, Paused, Retired), publishes the new posture "
+            "to all dependent modules within 30 seconds and retains "
+            "the transition envelope for audit and regulator "
+            "handover.",
+        ),
+        (
+            "ReattestationScheduler",
+            "180-day re-attestation driver.",
+            "Tracks the re-attestation window for every corridor and "
+            "auto-throttles corridors whose window has lapsed. A "
+            "refreshed charter resumes the corridor to its prior "
+            "posture without requiring a full re-admission.",
+        ),
+        (
+            "IngressBinding",
+            "KoreNet.API corridor-scope enforcer.",
+            "Binds ingress requests to the corridor's current posture "
+            "and capability matrix before orchestration accepts them. "
+            "A request mis-matching the corridor's posture is rejected "
+            "with a structured diagnostic at the gateway — no module "
+            "downstream sees mis-postured traffic.",
+        ),
+        (
+            "GovernanceGate",
+            "Kore Society DAO admission / retirement surface.",
+            "The sovereign governance surface where corridor admission, "
+            "retirement and exceptional posture transitions are "
+            "decided. Every decision is recorded as a LICK-quorum "
+            "envelope and anchored on KoreChain.",
+        ),
+    ],
+    "unifiedaccountview": [
+        (
+            "ViewComposer",
+            "Per-request consolidated view composer.",
+            "On every authorised read, resolves the account-holder's "
+            "slice set from KoreVault, pulls the authoritative balance "
+            "from KoreLedger, overlays APO posture from RailSync and "
+            "stitches the response under the caller's entitlement "
+            "scope.",
+        ),
+        (
+            "EntitlementGate",
+            "KoreID entitlement enforcer.",
+            "Resolves the caller's KoreID, entitlements and active "
+            "lens (holder, counterparty, regulator) and enforces the "
+            "scope on every field returned. An unscoped field is, by "
+            "contract, never serialised.",
+        ),
+        (
+            "RedactionOverlay",
+            "Per-lens redaction composer.",
+            "Applies the lens-specific redaction policy (counterparty "
+            "amount bucketing, regulator transparency window, holder "
+            "full detail) at serialisation time so the same backing "
+            "posting can be rendered differently for different callers "
+            "without maintaining duplicate state.",
+        ),
+        (
+            "LineageResolver",
+            "UETR-linked posting-lineage resolver.",
+            "For a slice balance, walks the UETR-linked posting "
+            "lineage back to its anchored source — genesis anchor, "
+            "corridor charter, correspondent funding, reconciliation "
+            "compensation — so a caller can prove the balance from "
+            "the root chain of evidence.",
+        ),
+        (
+            "PostureFreshnessMonitor",
+            "UV-plane freshness enforcer.",
+            "Tracks the RailSync UV feed's freshness and degrades the "
+            "view to a drift-badge state (not stale-balance) whenever "
+            "freshness exceeds the two-second envelope. Callers never "
+            "see a balance they cannot rely on without the drift "
+            "badge.",
+        ),
+        (
+            "RegulatorLens",
+            "Regulator-scoped view composer.",
+            "Composes the regulator-lens view from the same backing "
+            "data with the mandated transparency window, watermarks "
+            "the render with the regulator's channel watermark and "
+            "hands the composition to RegulatoryGateway for delivery.",
+        ),
+    ],
+    "regulatorygateway": [
+        (
+            "ChannelRegistry",
+            "Entitled-channel catalogue.",
+            "The authoritative catalogue of regulator channels: "
+            "regulator identity, evidence classes authorised, delivery "
+            "endpoint, watermark scheme, retention class and the "
+            "quorum signers who provisioned the channel. Every "
+            "channel is anchored on KoreChain at provisioning.",
+        ),
+        (
+            "PackComposer",
+            "Canonical evidence-pack composer.",
+            "Composes evidence packs from KoreAudit (events), "
+            "KoreReconcile (break-resolution), KoreLedger (posting "
+            "evidence), Stablecoin (supply attestations) and "
+            "CorridorManagement (posture disclosure). The pack is "
+            "deterministic — the same inputs produce the same "
+            "canonical hash.",
+        ),
+        (
+            "LickSealer",
+            "Quorum-envelope sealer.",
+            "Collects the sovereign quorum envelope over the pack's "
+            "canonical hash. An unsealed pack cannot be delivered; a "
+            "pack whose seal fails quorum replay is not eligible for "
+            "delivery.",
+        ),
+        (
+            "WatermarkRenderer",
+            "Per-regulator watermark overlay.",
+            "Applies the regulator channel's watermark scheme to the "
+            "human-readable render of the pack. Watermarks are "
+            "channel-bound — a pack rendered for one regulator "
+            "cannot be structurally mistaken for a pack rendered for "
+            "another.",
+        ),
+        (
+            "DeliveryOrchestrator",
+            "Channel-specific delivery dispatcher.",
+            "Dispatches the sealed pack through the regulator's "
+            "channel (TLS endpoint, SFTP drop, sovereign mail-pouch), "
+            "retries under channel-specific policy and captures the "
+            "regulator-acknowledgement receipt when one is returned.",
+        ),
+        (
+            "ReceiptRegistry",
+            "Delivery and acknowledgement ledger.",
+            "Retains the delivery record — pack hash, channel, "
+            "dispatch time, receipt if any — under the regulatory "
+            "retention class managed by KoreAudit. The registry is "
+            "the authoritative surface for internal compliance "
+            "review and for downstream regulator queries.",
+        ),
+    ],
 }
 
 
@@ -2004,6 +2602,255 @@ SECURITY_EXTRA: dict[str, dict] = {
             ("SOX Section 404", "Internal control evidence"),
         ],
     },
+    "koredex": {
+        "threats": [
+            (
+                "Tampering",
+                "Unauthorised pool parameter change",
+                "Pool parameters live only in the quorum-signed charter and are anchored on KoreChain; an out-of-band change fails signature replay at admission.",
+            ),
+            (
+                "Spoofing",
+                "Forged order from an unentitled counterparty",
+                "LICK envelope + KoreID entitlement resolved by OrderAttestor; unsigned or mis-entitled orders rejected pre-match.",
+            ),
+            (
+                "Information Disclosure",
+                "Pre-trade depth leakage to unentitled callers",
+                "DepthPublisher feeds are scoped on the UV plane by lens; counterparty views are aggregated, regulator views full.",
+            ),
+            (
+                "Denial of Service",
+                "Order-flood targeting a pool",
+                "Per-counterparty token-bucket at the attestor, per-pool rate limit at the match engine, Sentinel throttle on sustained abuse.",
+            ),
+            (
+                "Elevation of Privilege",
+                "Administrative match bypass",
+                "Architectural — matches are produced only by the KoreChain-native protocol; there is no administrative match path.",
+            ),
+            (
+                "Repudiation",
+                "Counterparty denies placing a filled order",
+                "LICK-signed order and block-anchored fill preserve signer identity, cert hash and canonical body hash indefinitely.",
+            ),
+            (
+                "Tampering",
+                "Post-fill posting suppression",
+                "FillMirror halts further matching in a pool where a fill cannot be posted; no match can outrun its ledger posting.",
+            ),
+        ],
+        "crypto": [
+            "HMAC-SHA256 LICK envelopes on every order and charter envelope",
+            "BLS threshold signatures on sovereign-quorum parameter changes",
+            "SHA-256 block anchors on KoreChain carrying match and pool-state transitions",
+            "X.509 counterparty certificates from KoreID PKI with short validity",
+        ],
+        "regulatory": [
+            ("MiCA Art. 68-70", "Trading-platform authorisation and governance"),
+            ("IOSCO PFMI", "Principles for financial market infrastructures"),
+            ("FATF R.15", "Virtual asset service provider obligations"),
+            ("ESMA MiFID II RTS 7", "Organisational requirements for trading venues"),
+            ("ISO 20022", "Post-trade posting messages"),
+        ],
+    },
+    "nostromanagement": {
+        "threats": [
+            (
+                "Tampering",
+                "Unauthorised funding or sweep",
+                "Funding envelopes are quorum-signed, UETR-bound and Sentinel-cleared; no unilateral actor path exists.",
+            ),
+            (
+                "Information Disclosure",
+                "Leakage of correspondent balance detail",
+                "Per-correspondent entitlement at read; counterparty redaction applied by lens; regulator lens composed only via RegulatoryGateway.",
+            ),
+            (
+                "Spoofing",
+                "Forged MT-900/910 notification",
+                "StatementReconciler validates SWIFT RMA/MRA relationships and BIC-origin before match; unexpected origins open a structured break.",
+            ),
+            (
+                "Denial of Service",
+                "Forecast engine overload during intraday stress",
+                "Forecast is computed on a dedicated scale-set with per-corridor partitioning; degradation falls back to the last committed forecast rather than rejection.",
+            ),
+            (
+                "Repudiation",
+                "Operator denies approving a funding envelope",
+                "LICK envelopes preserve every signer's KoreID, cert hash and canonical body hash; quorum replay is anchored on KoreChain.",
+            ),
+            (
+                "Tampering",
+                "Drift-envelope tolerance alteration",
+                "Drift envelopes are governance-signed fields on the slice; changes require quorum, themselves hash-chained and anchored.",
+            ),
+        ],
+        "crypto": [
+            "HMAC-SHA256 LICK envelopes on funding, sweep and drift-envelope changes",
+            "SHA-256 hash chain on the per-slice posting stream",
+            "BLS threshold signatures on quorum-signed sovereign funding decisions",
+            "TLS 1.3 with mutual authentication on the correspondent reconciliation channel",
+        ],
+        "regulatory": [
+            ("Basel III LCR", "Liquidity coverage ratio and HQLA posture"),
+            ("Basel III NSFR", "Net stable funding ratio"),
+            ("CPMI-IOSCO PFMI Principle 7", "Liquidity risk in payment systems"),
+            ("FATF R.16", "Wire-transfer originator and beneficiary information"),
+            ("ISO 20022 camt.054", "Bank-to-customer debit/credit notification"),
+        ],
+    },
+    "corridormanagement": {
+        "threats": [
+            (
+                "Tampering",
+                "Out-of-charter corridor operation",
+                "IngressBinding enforces the live capability matrix at the gateway; out-of-charter traffic is rejected before orchestration.",
+            ),
+            (
+                "Elevation of Privilege",
+                "Unauthorised posture transition",
+                "PostureController accepts only quorum-signed transitions; no operator path exists.",
+            ),
+            (
+                "Denial of Service",
+                "Signal-storm forcing posture thrash",
+                "Posture transitions carry a hysteresis window and a per-corridor minimum dwell time; Sentinel coordinates signal aggregation.",
+            ),
+            (
+                "Repudiation",
+                "Signer denies authorising a posture change",
+                "LICK envelopes preserve signer KoreID, cert hash and canonical body hash; every transition is anchored on KoreChain.",
+            ),
+            (
+                "Information Disclosure",
+                "Leakage of regulator-confidential posture detail",
+                "Per-regulator channel scope enforced by RegulatoryGateway; corridor posture disclosed at the transparency window mandated by the channel charter.",
+            ),
+            (
+                "Tampering",
+                "Lapsed corridor continuing to route",
+                "ReattestationScheduler auto-throttles corridors whose 180-day window lapses; routing is blocked at ingress until a refreshed charter lands.",
+            ),
+        ],
+        "crypto": [
+            "HMAC-SHA256 LICK envelopes on charter admission and posture transitions",
+            "BLS threshold signatures on sovereign-quorum admission and retirement decisions",
+            "SHA-256 anchors on KoreChain carrying charter, re-attestation and posture envelopes",
+            "TLS 1.3 with mutual authentication on the KoreNet.API ingress channel",
+        ],
+        "regulatory": [
+            ("CPMI-IOSCO PFMI Principle 2", "Governance arrangements"),
+            ("FATF R.16", "Cross-border wire-transfer obligations"),
+            ("Basel III Principle 14", "Cross-border exposure management"),
+            ("EU PSD2", "Authorisation and operational conduct"),
+            ("ISO 22301", "Business-continuity and operational resilience"),
+        ],
+    },
+    "unifiedaccountview": {
+        "threats": [
+            (
+                "Information Disclosure",
+                "Balance leakage to an unentitled caller",
+                "EntitlementGate resolves KoreID on every read; unscoped fields are never serialised; redaction overlay applies at the serialiser.",
+            ),
+            (
+                "Tampering",
+                "Stale balance passed off as live",
+                "PostureFreshnessMonitor attaches a drift badge when the UV feed exceeds the two-second envelope; callers cannot mistake stale data for live.",
+            ),
+            (
+                "Spoofing",
+                "Forged bearer on a view request",
+                "KoreID attestation + mTLS on every request; bearer tokens are short-lived and anchored to the caller's KoreID.",
+            ),
+            (
+                "Elevation of Privilege",
+                "Writes attempted through the view surface",
+                "Architectural — the module is read-only; there is no write path at runtime.",
+            ),
+            (
+                "Denial of Service",
+                "View saturation during market open",
+                "Per-caller rate limit + read-through cache scoped by entitlement + KEDA scaling on queue depth; caches are lens-bound.",
+            ),
+            (
+                "Repudiation",
+                "Caller denies having received a balance view",
+                "Every rendered view is hashed and recorded against the caller's KoreID in KoreAudit under the view-evidence retention class.",
+            ),
+        ],
+        "crypto": [
+            "TLS 1.3 with mutual authentication on every read",
+            "JWT access tokens signed by KoreID with short validity and entitlement claims",
+            "HMAC-SHA256 LICK envelopes on every rendered view hash recorded to KoreAudit",
+            "SHA-256 canonical hash of the rendered view pinned to the caller's KoreID",
+        ],
+        "regulatory": [
+            ("GDPR / POPIA Art. 5", "Data minimisation and purpose limitation"),
+            ("PCI DSS v4.0 Req. 3", "Protect stored account data"),
+            ("SOC 2 Type II", "Access-control and monitoring discipline"),
+            ("ISO 27001 A.9", "Access control"),
+            ("FATF R.16", "Beneficiary information completeness on regulator views"),
+        ],
+    },
+    "regulatorygateway": {
+        "threats": [
+            (
+                "Tampering",
+                "Pack alteration in transit",
+                "Packs are canonical-hashed, LICK-sealed and KoreChain-anchored; a hash mismatch at the receiving end is immediately verifiable.",
+            ),
+            (
+                "Spoofing",
+                "Forged regulator-acknowledgement receipt",
+                "Receipts are bound to the channel's quorum-provisioned keying material and validated against the ChannelRegistry before ingestion.",
+            ),
+            (
+                "Information Disclosure",
+                "Evidence delivered to the wrong regulator channel",
+                "ChannelRegistry scopes every pack to its authorised evidence classes; per-channel watermark prevents cross-channel confusion even if a pack leaks.",
+            ),
+            (
+                "Repudiation",
+                "Regulator denies receipt of a pack",
+                "Delivery record carries dispatch hash, channel, timestamp and, where returned, the regulator-acknowledgement receipt; all anchored on KoreChain.",
+            ),
+            (
+                "Elevation of Privilege",
+                "Out-of-channel delivery attempt",
+                "Delivery orchestrator accepts only channels present in the registry with valid quorum provisioning; out-of-registry channels fail pre-flight.",
+            ),
+            (
+                "Denial of Service",
+                "Pack composer saturation during an incident surge",
+                "Composer is scaled by KEDA on pack-queue depth, packs are prioritised by regulatory SLA and escalation fires before the SLA window lapses.",
+            ),
+        ],
+        "crypto": [
+            "HMAC-SHA256 LICK envelopes on every pack seal",
+            "BLS threshold signatures on sovereign-quorum channel provisioning",
+            "SHA-256 canonical hash on the composed pack anchored on KoreChain",
+            "TLS 1.3 with mutual authentication on every regulator channel endpoint",
+        ],
+        "regulatory": [
+            (
+                "FATF R.9-11",
+                "Record keeping and information sharing with competent authorities",
+            ),
+            (
+                "GDPR / POPIA Art. 6(1)(c)",
+                "Processing for compliance with legal obligations",
+            ),
+            (
+                "CPMI-IOSCO PFMI Principle 23",
+                "Disclosure of rules, key procedures and market data",
+            ),
+            ("SOC 2 Type II", "Reporting-channel integrity"),
+            ("ISO 27001 A.18", "Compliance with legal and contractual requirements"),
+        ],
+    },
 }
 
 
@@ -2504,6 +3351,220 @@ OPERATIONS_EXTRA: dict[str, dict] = {
                 "DR mirror integrity attestations",
                 "Cross-region independent anchor feed",
             ),
+        ],
+    },
+    "koredex": {
+        "slo": [
+            ("Order acceptance p99", "≤ 150 ms", "submit-to-attestor"),
+            ("Match latency p99", "≤ 2 s", "block-finality bound"),
+            ("Fill-to-posting latency p99", "≤ 1 s", "fill-to-KoreLedger"),
+            ("Sanctions pass-rate", "≥ 99.9%", "pre-fill clearance success"),
+            ("Pool availability", "99.95%", "trading hours"),
+        ],
+        "runbooks": [
+            (
+                "Pool halt on CRIT signal",
+                "PostureController halts the pool within one block; depth feed flags HALTED; counterparty notifications dispatched via OmniView.",
+            ),
+            (
+                "Match engine lag",
+                "Scale validator-adjacent attestor pods, drain the matcher queue, pause order acceptance if the 2s p99 budget is breached for more than 60s.",
+            ),
+            (
+                "Charter parameter change",
+                "Collect quorum envelope, anchor on KoreChain, publish to the matcher at the next epoch boundary; emergency halts land within one block.",
+            ),
+            (
+                "Sanctions clearance outage",
+                "Pool halts automatically via SanctionsGate fail-closed; orders in flight are rolled back; resumption requires Sentinel green signal.",
+            ),
+        ],
+        "observability": [
+            "KorePulse signals: `dex.order.accepted`, `dex.order.denied`, `dex.match.committed`, `dex.fill.mirrored`, `dex.pool.halted`.",
+            "Metrics: `order_attest_latency_ms`, `match_latency_ms`, `fill_post_latency_ms`, `pool_depth_usd`, `sanctions_pass_rate`.",
+            "Per-order UETR + counterparty KoreID + charter id in structured logs.",
+            "Traces: submit → attest → match → fill → mirror.",
+            "Dashboards: DEX Health, Pool Depth, Match Latency, Sanctions Pass-Rate.",
+        ],
+        "evidence": [
+            ("Per-order LICK envelope", "Counterparty signature + entitlement proof"),
+            ("Per-fill block anchor", "KoreChain block hash + fill hash"),
+            ("Per-pool charter envelope", "Quorum signers + parameter set"),
+            ("Per-halt posture transition", "LICK-sealed governance envelope"),
+        ],
+    },
+    "nostromanagement": {
+        "slo": [
+            ("Funding dispatch p99", "≤ 5 min", "envelope-to-rail"),
+            ("Statement match rate", "≥ 99.5%", "MT-900/910/camt.054 auto-match"),
+            ("Drift breach detection p99", "≤ 30 s", "breach-to-break"),
+            ("Forecast refresh cadence", "≤ 15 min", "intraday projection"),
+            ("Slice availability", "99.95%", "correspondent-hour window"),
+        ],
+        "runbooks": [
+            (
+                "Drift-envelope breach",
+                "DriftMonitor opens a break in KoreReconcile, Sentinel posture on the corridor steps up, FundingEnvelopeOrchestrator drafts a corrective envelope for quorum approval.",
+            ),
+            (
+                "Missing correspondent notification",
+                "StatementReconciler flags the gap after the expected-arrival window lapses; corridor operator is paged; fallback is MT-199 enquiry to the correspondent.",
+            ),
+            (
+                "Forecast divergence",
+                "Divergence above the configured threshold pauses auto-funding and escalates to governance; manual envelope composition remains available under quorum.",
+            ),
+            (
+                "Nostro anchor failure",
+                "Per-slice daily anchor failure escalates to KoreChain operations; slice continues under extended audit scrutiny until anchor recovers.",
+            ),
+        ],
+        "observability": [
+            "KorePulse signals: `nostro.funding.dispatched`, `nostro.statement.matched`, `nostro.drift.breached`, `nostro.forecast.refreshed`.",
+            "Metrics: `funding_latency_ms`, `statement_match_rate`, `drift_bps`, `forecast_err_bps`.",
+            "Per-slice BIC + LEI + currency + corridor in structured logs.",
+            "Traces: envelope → Sentinel → rail → statement → reconcile.",
+            "Dashboards: Nostro Health, Drift Posture, Forecast Accuracy, Statement Match.",
+        ],
+        "evidence": [
+            ("Per-funding quorum envelope", "Signers + UETR + Sentinel clearance"),
+            ("Per-slice daily anchor", "KoreChain-anchored state digest"),
+            ("Per-break resolution", "KoreReconcile compensation posting"),
+            ("Per-corridor drift report", "Regulatory delivery via RegulatoryGateway"),
+        ],
+    },
+    "corridormanagement": {
+        "slo": [
+            ("Posture propagation p99", "≤ 30 s", "transition-to-ingress"),
+            ("Capability matrix freshness", "≤ 5 s", "matrix-at-ingress"),
+            ("Re-attestation detection", "≤ 1 day", "lapsed window to auto-throttle"),
+            (
+                "Charter admission throughput",
+                "≥ 1 corridor / hour",
+                "sovereign-quorum cadence",
+            ),
+            ("Corridor availability", "99.99%", "Normal-posture window"),
+        ],
+        "runbooks": [
+            (
+                "Emergency posture transition",
+                "PostureController accepts the quorum envelope, publishes within one block, updates the live capability matrix and notifies downstream modules within the 30s budget.",
+            ),
+            (
+                "Lapsed re-attestation",
+                "ReattestationScheduler auto-throttles the corridor; governance is paged; a refreshed charter envelope restores the prior posture on admission.",
+            ),
+            (
+                "Regulator posture disclosure",
+                "PackComposer produces a corridor-posture pack through RegulatoryGateway on the regulator's entitled channel within the disclosure SLA.",
+            ),
+            (
+                "Charter retirement",
+                "PostureController transitions Normal → Retired through an intermediate Paused window; ingress is blocked at Retired; residual obligations drain through the orchestrator's corridor runoff path.",
+            ),
+        ],
+        "observability": [
+            "KorePulse signals: `corridor.charter.admitted`, `corridor.posture.transitioned`, `corridor.reattestation.refreshed`, `corridor.ingress.rejected`.",
+            "Metrics: `posture_propagation_ms`, `matrix_freshness_ms`, `reattestation_lag_days`, `ingress_reject_rate`.",
+            "Per-corridor id + currency pair + posture in structured logs.",
+            "Traces: charter → anchor → matrix → ingress.",
+            "Dashboards: Corridor Posture, Re-attestation Window, Ingress Rejection, Governance Queue.",
+        ],
+        "evidence": [
+            ("Per-charter quorum envelope", "Sovereign signers + parameter set"),
+            ("Per-transition LICK envelope", "Signer identity + transition reason"),
+            ("Per-corridor anchor digest", "KoreChain charter + re-attestation hash"),
+            ("Per-regulator posture pack", "Delivered via RegulatoryGateway"),
+        ],
+    },
+    "unifiedaccountview": {
+        "slo": [
+            ("View compose p99", "≤ 250 ms", "request-to-render"),
+            ("UV freshness p99", "≤ 2 s", "posting-to-view"),
+            (
+                "Entitlement-enforcement integrity",
+                "100%",
+                "no unscoped field serialised",
+            ),
+            ("Lineage resolve p95", "≤ 500 ms", "slice-to-root"),
+            ("View availability", "99.95%", "read window"),
+        ],
+        "runbooks": [
+            (
+                "UV-plane staleness",
+                "PostureFreshnessMonitor attaches a drift badge; entitled operators see the underlying RailSync health; callers continue to receive views with the badge until freshness recovers.",
+            ),
+            (
+                "Entitlement resolver outage",
+                "ViewComposer fails closed; callers receive a structured diagnostic; no partial views are served. KoreID operations is paged.",
+            ),
+            (
+                "Read-saturation event",
+                "Per-caller token-bucket tightens; the lens-scoped cache is extended; read-side KEDA scaling lifts composer replicas.",
+            ),
+            (
+                "Regulator lens composition",
+                "RegulatorLens composes the lens-scoped render, watermarks by channel and hands off to RegulatoryGateway; the hash of the rendered view is anchored for the caller's audit.",
+            ),
+        ],
+        "observability": [
+            "KorePulse signals: `uav.view.rendered`, `uav.view.denied`, `uav.freshness.degraded`, `uav.lineage.resolved`.",
+            "Metrics: `compose_latency_ms`, `uv_freshness_ms`, `cache_hit_rate`, `lineage_depth`.",
+            "Per-call KoreID + lens + account-slice scope in structured logs.",
+            "Traces: request → entitlement → compose → redact → serialise.",
+            "Dashboards: View Health, UV Freshness, Entitlement Denials, Lens Coverage.",
+        ],
+        "evidence": [
+            ("Per-view rendered-hash record", "KoreID + lens + canonical hash"),
+            ("Per-denial structured record", "Entitlement gap + policy reason"),
+            (
+                "Per-regulator-lens render",
+                "Watermarked and delivered via RegulatoryGateway",
+            ),
+            ("Per-lineage resolve trace", "UETR-walk anchored to root"),
+        ],
+    },
+    "regulatorygateway": {
+        "slo": [
+            ("Pack compose p99", "≤ 10 min", "trigger-to-seal"),
+            ("Delivery-success rate", "≥ 99.9%", "sealed packs delivered"),
+            ("Regulator acknowledgement latency p95", "≤ 24 h", "dispatch-to-receipt"),
+            ("Receipt-registry integrity", "100%", "no lost receipt"),
+            ("Channel availability", "99.99%", "entitled channel uptime"),
+        ],
+        "runbooks": [
+            (
+                "SLA-window escalation",
+                "A pack that cannot be delivered within its SLA escalates to governance; the regulator is notified of the delay; remediation proceeds under the channel's exception protocol.",
+            ),
+            (
+                "Sealing failure",
+                "LickSealer fails closed; pack is held; signing-quorum refresh is paged; delivery is only resumed once a clean seal lands.",
+            ),
+            (
+                "Channel provisioning / rotation",
+                "ChannelRegistry admits a quorum-signed channel envelope, rotates keying material without break, anchors the new channel on KoreChain.",
+            ),
+            (
+                "Rejected acknowledgement",
+                "A regulator-rejected acknowledgement opens an incident; the pack is recomposed from source modules and re-delivered; the rejection envelope is preserved in the registry.",
+            ),
+        ],
+        "observability": [
+            "KorePulse signals: `reg.pack.composed`, `reg.pack.sealed`, `reg.pack.delivered`, `reg.pack.acknowledged`, `reg.pack.rejected`.",
+            "Metrics: `compose_latency_ms`, `seal_latency_ms`, `delivery_latency_ms`, `ack_latency_s`, `ack_success_rate`.",
+            "Per-pack channel id + pack hash + regulator id in structured logs.",
+            "Traces: source-modules → compose → seal → render → dispatch → ack.",
+            "Dashboards: Regulator SLA Window, Delivery Health, Channel Posture, Receipt Registry.",
+        ],
+        "evidence": [
+            ("Per-pack canonical hash", "Deterministic composition record"),
+            ("Per-pack LICK seal", "Sovereign-quorum envelope"),
+            (
+                "Per-channel provisioning envelope",
+                "Regulator identity + key material anchor",
+            ),
+            ("Per-delivery receipt", "Dispatch hash + regulator acknowledgement"),
         ],
     },
 }
@@ -3076,6 +4137,240 @@ Authorization: Bearer <koreid-governance-token>
 """,
         ),
     ],
+    "koredex": [
+        (
+            "Order submission (gRPC)",
+            "proto",
+            """rpc SubmitOrder(OrderEnvelope) returns (OrderReceipt);
+
+message OrderEnvelope {
+  string uetr = 1;              // canonical UETR
+  string pool_id = 2;           // charter-admitted pool
+  string side = 3;              // BID | ASK
+  string quantity = 4;
+  string limit_price = 5;
+  string counterparty_koreid = 6;
+  bytes  lick_envelope = 7;     // HMAC-SHA256 signature
+}
+
+message OrderReceipt {
+  string order_hash = 1;
+  google.protobuf.Timestamp accepted_at = 2;
+  string sanctions_token = 3;   // Sentinel clearance, time-bound
+}
+""",
+        ),
+        (
+            "Pool-depth subscription (JSON over KorePulse)",
+            "json",
+            """{
+  "signal": "dex.depth.snapshot",
+  "pool_id": "pool_ZAR_KRC",
+  "depth": {
+    "bids": [["1.0421", "250000"], ["1.0420", "180000"]],
+    "asks": [["1.0425", "140000"], ["1.0426", "220000"]]
+  },
+  "anchored_block": "0x7f2a…",
+  "observed_at": "2026-04-19T13:30:00Z"
+}
+""",
+        ),
+        (
+            "Pool halt (quorum CLI)",
+            "bash",
+            """koredex halt-pool \\
+    --pool pool_ZAR_KRC \\
+    --reason "sanctions-feed-degraded" \\
+    --quorum @/etc/kore/dao/quorum.yaml \\
+    --anchor korechain
+""",
+        ),
+    ],
+    "nostromanagement": [
+        (
+            "Funding envelope dispatch (gRPC)",
+            "proto",
+            """rpc DispatchFundingEnvelope(FundingEnvelope) returns (FundingReceipt);
+
+message FundingEnvelope {
+  string uetr = 1;
+  string slice_id = 2;          // nostro/vostro slice
+  string correspondent_bic = 3;
+  string currency = 4;
+  string amount = 5;            // ISO 20022 decimal
+  string direction = 6;         // FUND | SWEEP
+  repeated Signer signers = 7;  // quorum signers
+  bytes  lick_envelope = 8;
+}
+""",
+        ),
+        (
+            "Statement ingest (camt.054 over AS2)",
+            "json",
+            """{
+  "ingest_channel": "camt.054",
+  "sender_bic": "DEUTDEFFXXX",
+  "receiver_bic": "KOREZAJJXXX",
+  "slice_id": "slice_nostro_DEUT_EUR",
+  "statement_ref": "S2026041912345",
+  "entries": [
+    {"booking_dt": "2026-04-19", "amount": "250000.00", "ccy": "EUR",
+     "debit_credit": "CRDT", "uetr": "4d7f1c…", "remittance": "VOL ZAR funding"}
+  ]
+}
+""",
+        ),
+        (
+            "Drift report (CLI)",
+            "bash",
+            """nostromgmt drift-report \\
+    --slice slice_nostro_DEUT_EUR \\
+    --window 24h \\
+    --out /var/evidence/nostro/drift-20260419.json
+""",
+        ),
+    ],
+    "corridormanagement": [
+        (
+            "Corridor posture transition (gRPC)",
+            "proto",
+            """rpc TransitionPosture(PostureTransition) returns (PostureReceipt);
+
+message PostureTransition {
+  string corridor_id = 1;
+  string from_posture = 2;      // NORMAL | THROTTLED | PAUSED | RETIRED
+  string to_posture = 3;
+  string reason = 4;
+  repeated Signer quorum = 5;
+  bytes  lick_envelope = 6;
+}
+""",
+        ),
+        (
+            "Capability matrix lookup (JSON)",
+            "json",
+            """GET /v1/corridor/{corridor_id}/capability
+Authorization: Bearer <koreid-ingress-token>
+
+{
+  "corridor_id": "ZAR-EUR",
+  "posture": "NORMAL",
+  "rails_enabled": ["swift", "rtgs", "korechain"],
+  "per_tx_limit_ccy": "EUR", "per_tx_limit_amt": "1000000.00",
+  "per_day_limit_amt": "25000000.00",
+  "sentinel_tier_required": "T2",
+  "operating_hours": "05:00-22:00 UTC",
+  "reattestation_due": "2026-09-17T00:00:00Z"
+}
+""",
+        ),
+        (
+            "Charter admission (quorum CLI)",
+            "bash",
+            """corridormgmt admit-charter \\
+    --file /etc/kore/charters/ZAR-EUR.yaml \\
+    --quorum @/etc/kore/dao/sovereign-quorum.yaml \\
+    --anchor korechain
+""",
+        ),
+    ],
+    "unifiedaccountview": [
+        (
+            "View compose (gRPC)",
+            "proto",
+            """rpc ComposeView(ViewRequest) returns (ViewResponse);
+
+message ViewRequest {
+  string koreid = 1;
+  string lens = 2;              // HOLDER | COUNTERPARTY | REGULATOR
+  string account_id = 3;
+  google.protobuf.Timestamp as_of = 4;
+  repeated string scope = 5;    // slice-ids requested
+}
+
+message ViewResponse {
+  repeated SliceView slices = 1;
+  string uv_freshness = 2;      // millis
+  bytes  view_hash = 3;         // canonical render hash
+  string drift_badge = 4;       // OK | DEGRADED | HELD
+}
+""",
+        ),
+        (
+            "Regulator-lens render (JSON)",
+            "json",
+            """POST /v1/view/regulator
+Authorization: Bearer <koreid-regulator-token>
+
+{
+  "regulator_channel": "SARB.SupervisoryReporting",
+  "account_id": "acct_01HQY7K2...",
+  "transparency_window": "P90D",
+  "watermark": "SARB-FSCA-2026-Q2"
+}
+""",
+        ),
+        (
+            "Lineage resolve (CLI)",
+            "bash",
+            """uav resolve-lineage \\
+    --slice slice_01HQY7K2... \\
+    --uetr 4d7f1c... \\
+    --out /var/evidence/uav/lineage.json
+""",
+        ),
+    ],
+    "regulatorygateway": [
+        (
+            "Evidence pack compose (gRPC)",
+            "proto",
+            """rpc ComposeEvidencePack(PackRequest) returns (PackReceipt);
+
+message PackRequest {
+  string channel_id = 1;
+  string regulator_id = 2;
+  string pack_class = 3;        // POSTING | SANCTIONS | SUPPLY | POSTURE | INCIDENT
+  google.protobuf.Timestamp window_from = 4;
+  google.protobuf.Timestamp window_to = 5;
+  repeated string scope = 6;    // corridor / slice / module filters
+  repeated Signer quorum = 7;
+}
+
+message PackReceipt {
+  string pack_hash = 1;
+  string sealed_at = 2;
+  string anchor_block = 3;      // KoreChain block carrying the pack anchor
+}
+""",
+        ),
+        (
+            "Channel provisioning (JSON)",
+            "json",
+            """POST /v1/regulator/channel
+Authorization: Bearer <koreid-governance-token>
+
+{
+  "regulator_id": "SARB",
+  "channel_kind": "TLS-MUTUAL-AUTH",
+  "endpoint": "https://reg.sarb.gov.za/intake",
+  "evidence_classes": ["POSTING", "SANCTIONS", "POSTURE"],
+  "watermark_scheme": "SARB-FSCA-2026",
+  "retention_class": "REGULATORY_7Y",
+  "quorum_signers": ["kid:gov_a", "kid:gov_b", "kid:gov_c"]
+}
+""",
+        ),
+        (
+            "Pack delivery (CLI)",
+            "bash",
+            """reggateway deliver-pack \\
+    --pack-hash 0x4c9b... \\
+    --channel SARB.SupervisoryReporting \\
+    --await-ack 24h \\
+    --report /var/evidence/reggateway/delivery.json
+""",
+        ),
+    ],
 }
 
 
@@ -3246,6 +4541,89 @@ ADJACENCY_EXTRA: dict[str, dict[str, list[tuple[str, str]]]] = {
             ("quest", "Operator audit-query surface"),
         ],
     },
+    "koredex": {
+        "upstream": [
+            ("korechain", "Validator mesh carries orders and matches"),
+            ("korevault", "APO slice posture for order eligibility"),
+            ("koreid", "Counterparty entitlement and signature attestation"),
+            ("sentinel", "Sanctions + surveillance pre-fill gate"),
+            ("lick", "LICK envelope signing and verification"),
+            ("korenation", "DAO admission of pool charters"),
+        ],
+        "downstream": [
+            ("koreledger", "Post-fill dual-entry posting"),
+            ("omniview", "UV-plane depth publication"),
+            ("unifiedaccountview", "Holder-lens fill rendering"),
+            ("regulatorygateway", "Pool-activity disclosure"),
+            ("koreaudit", "Order, fill and halt evidence"),
+        ],
+    },
+    "nostromanagement": {
+        "upstream": [
+            ("koreledger", "Authoritative per-slice balance"),
+            ("koreswiftnet", "MT-900/910 ingest"),
+            ("koreiso20022", "camt.054 ingest"),
+            ("koreorchestrator", "Commitment book for forecast input"),
+            ("koreid", "Quorum signer attestation"),
+            ("korenet-api", "Operator entry surface"),
+        ],
+        "downstream": [
+            ("korereconcile", "Drift-breach break workflow"),
+            ("sentinel", "Corridor-bound posture escalation"),
+            ("railsync", "UV-parity of correspondent statements"),
+            ("regulatorygateway", "Nostro-exposure regulator disclosure"),
+            ("koreaudit", "Funding and drift evidence"),
+        ],
+    },
+    "corridormanagement": {
+        "upstream": [
+            ("korenation", "DAO admission decisions"),
+            ("koreid", "Sovereign-signer identity"),
+            ("sentinel", "Signal aggregation driving posture"),
+            ("lick", "Envelope sealing for charters and transitions"),
+            ("korechain", "Charter and transition anchors"),
+        ],
+        "downstream": [
+            ("korenet-api", "Ingress binding and posture enforcement"),
+            ("koreorchestrator", "Saga-scope constrained by live matrix"),
+            ("regulatorygateway", "Corridor-posture disclosure"),
+            ("railsync", "Corridor-scoped APO visibility"),
+            ("koreaudit", "Charter / transition / re-attestation evidence"),
+        ],
+    },
+    "unifiedaccountview": {
+        "upstream": [
+            ("koreledger", "Authoritative balance"),
+            ("korevault", "Slice catalogue"),
+            ("railsync", "APO posture overlay"),
+            ("koreid", "Entitlement and lens resolution"),
+            ("sentinel", "Clearance-posture flags"),
+            ("koreaudit", "View-evidence retention"),
+        ],
+        "downstream": [
+            ("omniview", "Cross-platform composite views"),
+            ("koredex", "Counterparty eligibility rendering"),
+            ("regulatorygateway", "Regulator-lens pack composition"),
+            ("korenet-api", "Authenticated read surface"),
+        ],
+    },
+    "regulatorygateway": {
+        "upstream": [
+            ("koreaudit", "Primary evidence source"),
+            ("korereconcile", "Reconciliation attestation"),
+            ("koreledger", "Posting evidence"),
+            ("stablecoin", "Supply attestations"),
+            ("corridormanagement", "Posture disclosure"),
+            ("koreid", "Quorum-signer attestation"),
+            ("lick", "Pack seal"),
+        ],
+        "downstream": [
+            ("sentinel", "Incident escalation when SLA windows lapse"),
+            ("omniview", "Regulator-pack disclosure badges"),
+            ("koreaudit", "Delivery and receipt record retention"),
+            ("korechain", "Pack-hash anchor"),
+        ],
+    },
 }
 
 
@@ -3333,6 +4711,46 @@ DEPLOYMENT_EXTRA: dict[str, dict[str, str]] = {
         "image": "kmsacr.azurecr.io/koreaudit:<sha>",
         "replicas": "8 collector / 8 store / 4 anchor / 4 handover",
         "resources": "4 vCPU / 8Gi per store replica; persistent volume per shard",
+    },
+    "koredex": {
+        "target": "AKS cluster `akskoreneet` — koredex namespace",
+        "namespace": "koredex-prod",
+        "runtime": ".NET 10 (`KoreDex.Module.csproj`) + KoreChain validator-adjacent sidecar",
+        "image": "kmsacr.azurecr.io/koredex:<sha>",
+        "replicas": "6 attestor / 6 matcher-adjacent / 4 mirror / 4 depth-publisher",
+        "resources": "4 vCPU / 8Gi per attestor; 8 vCPU / 16Gi per matcher-adjacent replica",
+    },
+    "nostromanagement": {
+        "target": "AKS cluster `akskoreneet` — nostromanagement namespace",
+        "namespace": "nostromgmt-prod",
+        "runtime": ".NET 10 (`KoreNet.NostroManagement.Module.csproj`)",
+        "image": "kmsacr.azurecr.io/nostromanagement:<sha>",
+        "replicas": "4 orchestrator / 4 drift / 4 forecast / 4 reconciler / 2 anchor",
+        "resources": "2 vCPU / 4Gi per replica; dedicated scale-set for forecast engine",
+    },
+    "corridormanagement": {
+        "target": "AKS cluster `akskoreneet` — corridormanagement namespace",
+        "namespace": "corridormgmt-prod",
+        "runtime": ".NET 10 (`KoreNet.CorridorManagement.Module.csproj`)",
+        "image": "kmsacr.azurecr.io/corridormanagement:<sha>",
+        "replicas": "4 posture-controller / 4 matrix / 2 reattestation / 2 governance-hook",
+        "resources": "2 vCPU / 4Gi per replica; matrix replica uses read-through cache of 16Gi",
+    },
+    "unifiedaccountview": {
+        "target": "AKS cluster `akskoreneet` — unifiedaccountview namespace",
+        "namespace": "uav-prod",
+        "runtime": ".NET 10 (`KoreNet.UnifiedAccountView.Module.csproj`) + gRPC",
+        "image": "kmsacr.azurecr.io/unifiedaccountview:<sha>",
+        "replicas": "8 composer / 4 entitlement-gate / 4 lineage-resolver / 4 regulator-lens",
+        "resources": "4 vCPU / 8Gi per composer; lens replicas provisioned with regulator-scope quota",
+    },
+    "regulatorygateway": {
+        "target": "AKS cluster `akskoreneet` — regulatorygateway namespace",
+        "namespace": "reggateway-prod",
+        "runtime": ".NET 10 (`KoreNet.RegulatoryGateway.Module.csproj`)",
+        "image": "kmsacr.azurecr.io/regulatorygateway:<sha>",
+        "replicas": "4 composer / 4 sealer / 4 delivery / 2 receipt / 2 channel-registry",
+        "resources": "4 vCPU / 8Gi per composer; dedicated HSM-backed pod for sealer",
     },
 }
 
@@ -3663,6 +5081,166 @@ RISK_REGISTER_EXTRA: dict[str, list[tuple[str, str, str, str]]] = {
             "Lag-envelope alert + primary pause on breach; residual Low.",
         ),
     ],
+    "koredex": [
+        (
+            "RR-DEX-01",
+            "Unauthorised pool parameter change",
+            "Catastrophic",
+            "Parameters bound only to quorum-signed charter anchored on KoreChain; residual Low.",
+        ),
+        (
+            "RR-DEX-02",
+            "Sanctions-clearance bypass at match",
+            "Catastrophic",
+            "SanctionsGate fail-closed; per-order token bound at fill; residual Low.",
+        ),
+        (
+            "RR-DEX-03",
+            "Match-engine lag breaching 2s p99",
+            "High",
+            "Validator-adjacent scale-set + Sentinel throttle on sustained breach; residual Medium.",
+        ),
+        (
+            "RR-DEX-04",
+            "Post-fill posting failure leaving fills unmirrored",
+            "High",
+            "FillMirror halts pool matching until KoreLedger posting recovers; residual Low.",
+        ),
+        (
+            "RR-DEX-05",
+            "Pool-depth leakage to unentitled caller",
+            "Medium",
+            "UV-plane lens scoping + counterparty aggregation; residual Low.",
+        ),
+    ],
+    "nostromanagement": [
+        (
+            "RR-NST-01",
+            "Unauthorised funding or sweep",
+            "Catastrophic",
+            "Quorum-envelope + UETR binding + Sentinel clearance; residual Low.",
+        ),
+        (
+            "RR-NST-02",
+            "Drift-envelope silent drift",
+            "High",
+            "Continuous DriftMonitor + KoreReconcile break on breach; residual Low.",
+        ),
+        (
+            "RR-NST-03",
+            "Missing MT-900/910 reconciliation",
+            "High",
+            "Expected-arrival window + MT-199 enquiry fallback; residual Medium.",
+        ),
+        (
+            "RR-NST-04",
+            "Intraday forecast divergence",
+            "Medium",
+            "Auto-pause on threshold + governance escalation; residual Low.",
+        ),
+        (
+            "RR-NST-05",
+            "Nostro daily-anchor failure",
+            "Medium",
+            "Escalation to KoreChain operations + extended audit posture; residual Low.",
+        ),
+    ],
+    "corridormanagement": [
+        (
+            "RR-COR-01",
+            "Out-of-charter traffic at ingress",
+            "Catastrophic",
+            "IngressBinding enforces live matrix at gateway; residual Low.",
+        ),
+        (
+            "RR-COR-02",
+            "Lapsed re-attestation operating in Normal",
+            "High",
+            "ReattestationScheduler auto-throttles at window lapse; residual Low.",
+        ),
+        (
+            "RR-COR-03",
+            "Posture-transition storm under signal flood",
+            "High",
+            "Hysteresis window + per-corridor minimum dwell time; residual Medium.",
+        ),
+        (
+            "RR-COR-04",
+            "Unauthorised posture transition",
+            "Catastrophic",
+            "Architectural — PostureController accepts only quorum-signed transitions; residual Low.",
+        ),
+        (
+            "RR-COR-05",
+            "Charter-retirement residual obligation leak",
+            "Medium",
+            "Paused intermediate state + corridor runoff path via orchestrator; residual Low.",
+        ),
+    ],
+    "unifiedaccountview": [
+        (
+            "RR-UAV-01",
+            "Balance leakage to unentitled caller",
+            "Catastrophic",
+            "EntitlementGate + per-lens serialiser redaction; residual Low.",
+        ),
+        (
+            "RR-UAV-02",
+            "Stale balance served without drift badge",
+            "High",
+            "PostureFreshnessMonitor pinned to 2s envelope; residual Low.",
+        ),
+        (
+            "RR-UAV-03",
+            "Read saturation during market open",
+            "Medium",
+            "Per-caller token-bucket + lens-bound cache + KEDA scale; residual Low.",
+        ),
+        (
+            "RR-UAV-04",
+            "Regulator-lens mis-scope to another regulator",
+            "High",
+            "RegulatorLens channel-binding + RegulatoryGateway scope check; residual Low.",
+        ),
+        (
+            "RR-UAV-05",
+            "View-evidence retention gap",
+            "Medium",
+            "Rendered-view hash anchored to KoreID in KoreAudit; residual Low.",
+        ),
+    ],
+    "regulatorygateway": [
+        (
+            "RR-RGW-01",
+            "Evidence delivered on wrong channel",
+            "Catastrophic",
+            "ChannelRegistry per-channel evidence-class scope + watermark; residual Low.",
+        ),
+        (
+            "RR-RGW-02",
+            "SLA-window lapse on regulator pack",
+            "High",
+            "SLA-bound escalation before window close + governance notification; residual Medium.",
+        ),
+        (
+            "RR-RGW-03",
+            "Seal failure on composed pack",
+            "High",
+            "LickSealer fail-closed + signing-quorum refresh path; residual Low.",
+        ),
+        (
+            "RR-RGW-04",
+            "Regulator acknowledgement rejection",
+            "High",
+            "Automatic pack recomposition + regulator liaison workflow; residual Medium.",
+        ),
+        (
+            "RR-RGW-05",
+            "Channel-key rotation error",
+            "Medium",
+            "Quorum-signed rotation envelope + KoreChain anchor; residual Low.",
+        ),
+    ],
 }
 
 
@@ -3759,5 +5337,64 @@ REFERENCES_EXTRA: dict[str, list[str]] = {
         "SOX Section 404 — Internal control evidence",
         "NIST FIPS 180-4 — SHA-256",
         "KoreNet internal: `KoreAudit.Module/*` (collector, hash-store, retention, anchor-publisher, handover composer)",
+    ],
+    "koredex": [
+        "MiCA Regulation (EU) 2023/1114 Articles 68-70 — Trading-platform authorisation",
+        "IOSCO Principles for Financial Market Infrastructures (PFMI)",
+        "FATF Recommendation 15 — Virtual asset service providers",
+        "ESMA MiFID II RTS 7 — Organisational requirements for trading venues",
+        "ISO 20022 pacs.002.001.14 — Financial institution credit-transfer status",
+        "IETF RFC 9380 — BLS signatures",
+        "NIST FIPS 180-4 — SHA-256",
+        "KoreNet internal: `KoreDex.Module/*` (attestor, match-sidecar, fill-mirror, depth-publisher, governance hook)",
+        "KoreNet internal: `KoreLedger.Module/Services/KoreLedgerService.cs` — post-fill dual-entry posting",
+    ],
+    "nostromanagement": [
+        "Basel III — Liquidity Coverage Ratio",
+        "Basel III — Net Stable Funding Ratio",
+        "CPMI-IOSCO PFMI Principle 7 — Liquidity risk",
+        "FATF Recommendation 16 — Wire transfers",
+        "ISO 20022 camt.053.001.10 — Account statement",
+        "ISO 20022 camt.054.001.10 — Bank-to-customer debit/credit notification",
+        "SWIFT MT-900 — Debit confirmation",
+        "SWIFT MT-910 — Credit confirmation",
+        "NIST FIPS 180-4 — SHA-256",
+        "KoreNet internal: `KoreNet.NostroManagement.Module/*` (orchestrator, drift-monitor, forecast, reconciler, anchor)",
+    ],
+    "corridormanagement": [
+        "CPMI-IOSCO PFMI Principle 2 — Governance",
+        "CPMI-IOSCO PFMI Principle 3 — Framework for comprehensive management of risks",
+        "FATF Recommendation 16 — Wire-transfer originator / beneficiary information",
+        "Basel III Principle 14 — Cross-border exposure management",
+        "EU PSD2 Directive (EU) 2015/2366 — Authorisation and operational conduct",
+        "ISO 22301 — Business continuity and operational resilience",
+        "NIST FIPS 180-4 — SHA-256",
+        "IETF RFC 9380 — BLS signatures",
+        "KoreNet internal: `KoreNet.CorridorManagement.Module/*` (posture-controller, matrix, reattestation, governance-hook)",
+        "KoreNet internal: `KoreNet.API/*` — corridor-scoped ingress binding",
+    ],
+    "unifiedaccountview": [
+        "GDPR Article 5 — Principles relating to processing of personal data",
+        "POPIA (RSA) Condition 3 — Purpose specification",
+        "PCI DSS v4.0 Requirement 3 — Protect stored account data",
+        "SOC 2 Type II — Access-control and monitoring discipline",
+        "ISO 27001 Annex A.9 — Access control",
+        "FATF Recommendation 16 — Beneficiary information on regulator views",
+        "IETF RFC 9562 — Universally unique identifiers (UUIDv4, UETR)",
+        "NIST FIPS 180-4 — SHA-256",
+        "KoreNet internal: `KoreNet.UnifiedAccountView.Module/*` (composer, entitlement-gate, lineage-resolver, regulator-lens, posture-monitor)",
+        "KoreNet internal: `RailSync.Module/*` — Universal Visibility plane",
+    ],
+    "regulatorygateway": [
+        "FATF Recommendations 9-11 — Record keeping and information sharing",
+        "GDPR Article 6(1)(c) — Processing for compliance with legal obligations",
+        "CPMI-IOSCO PFMI Principle 23 — Disclosure of rules, key procedures and market data",
+        "SOC 2 Type II — Reporting-channel integrity",
+        "ISO 27001 Annex A.18 — Compliance with legal and contractual requirements",
+        "SWIFT FIN Security Guidelines — Regulator channel provisioning",
+        "IETF RFC 9380 — BLS signatures",
+        "NIST FIPS 180-4 — SHA-256",
+        "KoreNet internal: `KoreNet.RegulatoryGateway.Module/*` (channel-registry, pack-composer, lick-sealer, watermark-renderer, delivery-orchestrator, receipt-registry)",
+        "KoreNet internal: `KoreAudit.Module/*` — primary evidence source for pack composition",
     ],
 }
