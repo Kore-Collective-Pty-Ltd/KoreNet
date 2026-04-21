@@ -143,6 +143,66 @@ describe("Hardening — PoF registry + LedgerSync + KoreVault", function () {
         statsAfterComplete.synced + statsAfterComplete.failed + statsAfterComplete.pending
       ).to.equal(statsAfterComplete.total);
     });
+
+    it("batchSynchronization does not underflow when it re-initiates a Failed entry after maxSyncAttempts is raised", async () => {
+      // Regression test for Devin Review finding: batchSynchronization is the
+      // second retry path (alongside emergencySync) that can transition a
+      // Failed entry back to InProgress via _initiateSynchronization. If the
+      // counter restoration only lives in emergencySync, then raising
+      // maxSyncAttempts via updateSyncConfig after an entry has reached Failed
+      // and re-running batchSynchronization will leave failedEntries=1 and
+      // pendingEntries=0. The subsequent completeSynchronization decrements
+      // pendingEntries → 0.8.x underflow revert → entry permanently bricked.
+      // Centralizing the Failed→Pending counter restoration inside
+      // _initiateSynchronization closes this path for every caller.
+      const F = await ethers.getContractFactory("LedgerSynchronizationSystem");
+      const sys = await F.deploy("BOG-core", "https://core");
+      await sys.waitForDeployment();
+      const BANK_SYSTEM_ROLE = await sys.BANK_SYSTEM_ROLE();
+      const SYNC_OPERATOR_ROLE = await sys.SYNC_OPERATOR_ROLE();
+
+      await sys.configureBankSystem("BOG-core", "https://core", ethers.id("auth"), 1, 60);
+      // Start with maxSyncAttempts=1 so one failure immediately moves the entry to Failed.
+      await sys.updateSyncConfig(1, 300, 100, false);
+      await sys.grantRole(BANK_SYSTEM_ROLE, admin.address);
+      await sys.grantRole(SYNC_OPERATOR_ROLE, admin.address);
+
+      const tx = await sys.createLedgerEntry(
+        ethers.id("0xbatch"), admin.address, 0, ethers.parseEther("1"), "USD", "", true
+      );
+      const receipt = await tx.wait();
+      const entryId = receipt.logs
+        .map((l) => { try { return sys.interface.parseLog(l); } catch { return null; } })
+        .find((e) => e && e.name === "LedgerEntryCreated").args.entryId;
+
+      await sys.initiateSynchronization(entryId);
+      await sys.markSyncFailed(entryId, "initial failure");
+      let e = await sys.ledgerEntries(entryId);
+      expect(e.syncState).to.equal(3n); // Failed
+      let stats = await sys.getSyncStatistics();
+      expect(stats.pending).to.equal(0n);
+      expect(stats.failed).to.equal(1n);
+
+      // Operator raises maxSyncAttempts so Failed entries become eligible for retry.
+      await sys.updateSyncConfig(5, 300, 100, false);
+
+      // Batch picks up the Failed entry via the Failed-branch eligibility check
+      // and calls _initiateSynchronization. This must restore the counters.
+      await sys.batchSynchronization();
+      stats = await sys.getSyncStatistics();
+      expect(stats.pending).to.equal(1n);
+      expect(stats.failed).to.equal(0n);
+      e = await sys.ledgerEntries(entryId);
+      expect(e.syncState).to.equal(1n); // InProgress
+
+      // Complete must not underflow.
+      await sys.completeSynchronization(entryId, "SWIFT-BATCH-RETRY", ethers.id("bankhash-batch"));
+      stats = await sys.getSyncStatistics();
+      expect(stats.pending).to.equal(0n);
+      expect(stats.synced).to.equal(1n);
+      expect(stats.failed).to.equal(0n);
+      expect(stats.synced + stats.failed + stats.pending).to.equal(stats.total);
+    });
   });
 
   describe("KoreVault quantum sig", () => {
