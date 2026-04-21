@@ -79,7 +79,7 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
             uetr = req.Uetr, messageId, nodeDeskId = req.NodeDeskId, lick
         });
 
-        using var client = _http.CreateClient("pasa");
+        var client = _http.CreateClient("pasa");
         using var submit = new HttpRequestMessage(HttpMethod.Post, _submitEndpoint)
         {
             Content = new StringContent(pacs008, Encoding.UTF8, "application/xml")
