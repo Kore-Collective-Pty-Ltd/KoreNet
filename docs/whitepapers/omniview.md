@@ -263,7 +263,7 @@ The production footprint of OmniView is specified below. This is the operational
 | Target cluster | AKS cluster `akskoreneet` — omniview namespace |
 | Namespace | omniview-prod |
 | Runtime | .NET 10 + Fabric.Data collectors |
-| Container image | kmsacr.azurecr.io/omniview:<sha> |
+| Container image | kmsacr.azurecr.io/omniview:v1.0.0-g386de061f90d |
 | Replica topology | 5 tier-collectors + 4 union + 2 drift-computer |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 

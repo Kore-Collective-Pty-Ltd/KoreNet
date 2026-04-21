@@ -487,7 +487,7 @@ shape:
 ```
 {
   "credential_id": "kn-acad-cred-2026-000137",
-  "holder_kore_id": "kid_2E3…",
+  "holder_kore_id": "kid_2E3F7A9B1C4D8E5F",
   "track": "CT",
   "level": "Practitioner",
   "scope": {
@@ -499,15 +499,19 @@ shape:
   "issued_at": "2026-04-19T13:14:00Z",
   "valid_until": "2027-10-19T13:14:00Z",
   "reattest_at": "2027-01-19T13:14:00Z",
-  "exam_envelope_hash": "sha256:…",
+  "exam_envelope_hash": "sha256:a3f7b2c8e1d4f9a6b5c2e8d1f4a7b9c3e6d5f8a1b4c7e2d9f3a6b8c1e4f7d5a2",
   "board_quorum": {
-    "signatures": ["kid_SA1:…", "kid_SA2:…", "kid_SA3:…"],
+    "signatures": [
+      "kid_SA1:MEQCIG8fP3nL2vQ7tYx9jK4mR1sWeDhB5cZy0uA3pN6qH8bC",
+      "kid_SA2:MEUCIQDj7kR2mX9vP8wT1nB4cY5sAe0hF3zK6pL9qR2uW5dN",
+      "kid_SA3:MEUCIE1pK9oX4mQ3nB7vP2wR8sT5uC6yH0zA9jL4kN1eF7gD"
+    ],
     "minute_ref": "kn-acad-min-2026-000044"
   },
-  "lick_signature": "…",
+  "lick_signature": "lick-hs256:k3nNetAcad2026_a7f3c8e2b1d9f4a6c5e8b2d7f1a9c4e6b8d3f5a2c9e7b1d4",
   "kore_chain_anchor": {
-    "tx_id": "0x…",
-    "merkle_proof": "…",
+    "tx_id": "0x7f2a1c8b4e6d9f0a3c5b7e2d4f6a8b1c5e9d0f7a2b4c6e8d1f3a5b7c9e0d2f4",
+    "merkle_proof": "c4e8b2d7f1a9c4e6b8d3f5a2c9e7b1d4a7f3c8e2b1d9f4a6c5e8b2d7f1a9c4e6",
     "block_height": 7_432_118
   }
 }

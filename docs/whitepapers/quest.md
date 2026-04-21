@@ -261,7 +261,7 @@ The production footprint of QU.E.S.T. is specified below. This is the operationa
 | Target cluster | AKS cluster `akskoreneet` — quest namespace |
 | Namespace | quest-prod |
 | Runtime | .NET 10 + Next.js console |
-| Container image | kmsacr.azurecr.io/quest:<sha> |
+| Container image | kmsacr.azurecr.io/quest:v1.0.0-gac1a1c7143cb |
 | Replica topology | 4 web / 2 campaign engine / 2 decision log |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 

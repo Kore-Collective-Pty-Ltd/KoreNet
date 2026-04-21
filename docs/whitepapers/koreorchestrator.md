@@ -284,7 +284,7 @@ The production footprint of KoreOrchestrator is specified below. This is the ope
 | Target cluster | AKS cluster `akskoreneet` — orchestrator namespace |
 | Namespace | orchestrator-prod |
 | Runtime | .NET 10 + Fabric.Data persistence + Azure Service Bus |
-| Container image | kmsacr.azurecr.io/koreorchestrator:<sha> |
+| Container image | kmsacr.azurecr.io/koreorchestrator:v1.0.0-g752125fd6775 |
 | Replica topology | 12 coordinators + 6 saga workers |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 
