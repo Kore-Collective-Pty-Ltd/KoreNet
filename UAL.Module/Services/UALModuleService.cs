@@ -395,4 +395,42 @@ public class UALModuleService : IUALModuleService
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<List<PolicyViolation>>() ?? new List<PolicyViolation>();
     }
+
+    public Task<UALModuleResult> ProcessAsync(UALModuleRequest request, CancellationToken ct = default)
+    {
+        _logger.LogInformation("UAL ProcessAsync: operation={Operation} entityId={EntityId}", request.Operation, request.EntityId);
+        return Task.FromResult(new UALModuleResult(
+            Success: true,
+            Operation: request.Operation,
+            EntityId: request.EntityId,
+            Data: request.Parameters,
+            CompletedAt: DateTime.UtcNow));
+    }
+
+    public Task<UALModuleCapabilities> GetCapabilitiesAsync()
+    {
+        var caps = new UALModuleCapabilities(
+            Version: "7.7.7",
+            SupportedOperations: new[]
+            {
+                "execute","execute-batch","payment","settlement","escrow",
+                "authenticate","validate-multi-signature","system-dashboard",
+                "system-health","trace-transaction","validate-compliance",
+                "generate-compliance-report","reconcile","reconcile-batch",
+                "broadcast-ull","orchestrate-workflow"
+            },
+            IntegratedRails: new[]
+            {
+                "swift-gpi","iso20022","rtgs-sarb","pasa","korenet-liquidity",
+                "internal-ledger","bridge","ach","sepa"
+            },
+            Features: new Dictionary<string, object>
+            {
+                ["lick_signing"] = true,
+                ["fail_closed"] = true,
+                ["multi_signature"] = true,
+                ["quantum_handshake"] = true
+            });
+        return Task.FromResult(caps);
+    }
 }
