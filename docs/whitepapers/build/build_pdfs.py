@@ -37,15 +37,24 @@ sys.path.insert(0, str(BUILD_DIR))
 from infographic import render_infographic  # type: ignore  # noqa: E402
 from modules import MODULES as _MODULES_BASE, ORDER as _ORDER_BASE  # type: ignore  # noqa: E402
 from content.extras import MODULES_EXTRA, ORDER_EXTRA  # type: ignore  # noqa: E402
+from content.extras_b3 import MODULES_B3, ORDER_B3  # type: ignore  # noqa: E402
 
-_module_collisions = set(_MODULES_BASE) & set(MODULES_EXTRA)
+_module_collisions = (
+    (set(_MODULES_BASE) & set(MODULES_EXTRA))
+    | (set(_MODULES_BASE) & set(MODULES_B3))
+    | (set(MODULES_EXTRA) & set(MODULES_B3))
+)
 if _module_collisions:
     raise RuntimeError(
-        f"MODULES_EXTRA contains keys that collide with the base MODULES dict: "
+        f"MODULES dicts collide across base / extra / b3: "
         f"{sorted(_module_collisions)}"
     )
-MODULES = {**_MODULES_BASE, **MODULES_EXTRA}
-ORDER = list(_ORDER_BASE) + [s for s in ORDER_EXTRA if s not in _ORDER_BASE]
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3}
+ORDER = (
+    list(_ORDER_BASE)
+    + [s for s in ORDER_EXTRA if s not in _ORDER_BASE]
+    + [s for s in ORDER_B3 if s not in _ORDER_BASE and s not in ORDER_EXTRA]
+)
 from template import (  # type: ignore  # noqa: E402
     build_header_footer,
     extract_title_and_abstract,
