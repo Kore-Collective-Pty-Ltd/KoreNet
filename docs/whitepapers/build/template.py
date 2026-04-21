@@ -42,7 +42,54 @@ def markdown_to_html(text: str) -> str:
     rendered = md.markdown(
         body_md, extensions=["tables", "fenced_code", "toc", "attr_list", "sane_lists"]
     )
-    return rendered
+    return _wrap_sections(rendered)
+
+
+def _wrap_sections(rendered_html: str) -> str:
+    """Wrap each H2-delimited block in a .paper-section container so the
+    print engine tries to keep the section on a single page (break-inside:
+    avoid). Sections that exceed one page overflow naturally; that is the
+    intended "where possible" behaviour. H3 sub-sections inside are wrapped
+    in .paper-subsection for finer-grained cohesion — h3 + its immediate
+    following paragraph / list / table will stay glued together where the
+    engine can satisfy it.
+    """
+    # Split at H2 boundaries, preserving the H2 tag with its trailing block.
+    parts = re.split(r"(?=<h2[\s>])", rendered_html)
+    out: list[str] = []
+    for part in parts:
+        if not part.strip():
+            continue
+        if not part.lstrip().startswith("<h2"):
+            # Preamble (anything before the first h2) — leave as-is.
+            out.append(part)
+            continue
+        wrapped = _wrap_subsections(part)
+        out.append(f'<section class="paper-section">{wrapped}</section>')
+    return "".join(out)
+
+
+def _wrap_subsections(section_html: str) -> str:
+    """Within a section, wrap h3-delimited blocks in .paper-subsection so
+    each sub-heading stays attached to at least its first content block."""
+    # Find the end of the opening h2 so we don't wrap the h2 itself.
+    h2_match = re.match(r"(?is)\s*<h2[^>]*>.*?</h2>\s*", section_html)
+    if not h2_match:
+        return section_html
+    head = section_html[: h2_match.end()]
+    tail = section_html[h2_match.end() :]
+    if "<h3" not in tail:
+        return head + tail
+    parts = re.split(r"(?=<h3[\s>])", tail)
+    out: list[str] = [head]
+    for part in parts:
+        if not part.strip():
+            continue
+        if part.lstrip().startswith("<h3"):
+            out.append(f'<div class="paper-subsection">{part}</div>')
+        else:
+            out.append(part)
+    return "".join(out)
 
 
 def extract_title_and_abstract(text: str, fallback_name: str) -> tuple[str, str]:
@@ -486,6 +533,45 @@ h1,h2,h3,h4 {
 .content > h2 + pre,
 .content > h2 + blockquote {
   break-before: avoid;
+}
+
+/* ------------------------------------------------------------------
+ * Section-cohesion.
+ *
+ * Every H2-delimited section is wrapped in .paper-section by
+ * markdown_to_html(), and every H3-delimited sub-section is wrapped
+ * in .paper-subsection. The print engine tries to keep each wrapper
+ * on a single page (break-inside: avoid). Sections that genuinely
+ * exceed one page break naturally — that is the intended
+ * "where possible" behaviour.
+ *
+ * `orphans` and `widows` are set high to prevent 1-2 line stragglers.
+ * ------------------------------------------------------------------ */
+.paper-section {
+  page-break-inside: avoid;
+  break-inside: avoid;
+  /* Give the engine a bit of air between sections. */
+  margin: 0 0 4mm 0;
+}
+.paper-section > h2 {
+  /* Never leave the H2 dangling at the bottom of a page. */
+  page-break-after: avoid;
+  break-after: avoid;
+  page-break-before: auto;
+  break-before: auto;
+}
+.paper-subsection {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.paper-subsection > h3 {
+  page-break-after: avoid;
+  break-after: avoid;
+}
+.content p,
+.content li {
+  orphans: 3;
+  widows: 3;
 }
 """
 
