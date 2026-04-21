@@ -5,12 +5,13 @@ Using direct IP address 4.236.240.87 to bypass DNS issues
 Corrected Tron USDT transfer with proper hex formatting
 """
 
-import os
-import requests
-import json
 import hashlib
+import json
+import os
 import time
 from datetime import datetime, timezone
+
+import requests
 
 TRON_API_KEY = "327ef4c2-2683-4fc0-aa1b-556236e67101"
 KORENET_DIRECT_IP = "4.236.240.87"
@@ -20,7 +21,7 @@ KCSA_VAULT_ADDRESS = "41a614f803b6fd780986a42c78ec9c7f77e6ded13c"
 
 def get_superadmin_token():
     """Get the superadmin JWT token"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     return token
 
 
@@ -79,7 +80,7 @@ def execute_corrected_tron_usdt_transfer():
 
         if response.status_code == 200:
             tx_data = response.json()
-            print(f"   Response: {json.dumps(tx_data, indent=2)}")
+            print(f"   Response: {json.dumps(tx_data, indent=2, default=str)}")
 
             if tx_data.get("result", {}).get("result"):
                 transaction = tx_data.get("transaction", {})

@@ -3,9 +3,9 @@
 Payment Tracer: 18M ZAR Standard Bank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
 
-Transaction: TXN-20260412080655-2E8932A7
-UETR: 9fb00858-9a80-44c3-af5b-78586e4359e6
-KoreID: KORE-TXN-69DB529F-279F
+Transaction: TXN-20260416080119-B527A995
+UETR: dfcf7f8f-d31c-4f72-bdd4-95313509afc1
+KoreID: KORE-TXN-69E09752-DF2C
 """
 
 import json
@@ -23,21 +23,24 @@ import jwt as pyjwt
 # ── Configuration ──────────────────────────────────────────────────────────
 API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
+# Set KORENET_SKIP_TLS_VERIFY=1 when the api.korenet.cloud SSL cert is not in
+# the local CA bundle (e.g. CI runners, sandboxed environments).
+TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
-# Transaction identifiers from the production execution (2026-04-12 08:06 UTC)
+# Transaction identifiers from the production execution (2026-04-16 08:01 UTC)
 TXN = {
-    "transaction_id": "TXN-20260412080655-2E8932A7",
-    "kore_id": "KORE-TXN-69DB529F-279F",
-    "uetr": "9fb00858-9a80-44c3-af5b-78586e4359e6",
-    "ten": "TEN-20260412-080655-2C90BFBC",
-    "trn": "PAY-20260412-2BFEA016",
-    "escrow_id": "ESC-20260412080655-8B5146CF",
-    "release_id": "REL-1775981215",
-    "settlement_id": "SYNC-feb9afb530446a875ebde5c84c0a7cdf",
-    "broadcast_id": "ULL-D697B8CD-78BC-4372-8E04-0AB6DF060746",
-    "monitoring_id": "MON-20260412080655-8ADFCEB5",
-    "sentinel_trace_id": "SEN-F2D077404A50",
-    "operation_id": "ed69e053-ced8-4b0e-b0b8-27522f202878",
+    "transaction_id": "TXN-20260416080119-B527A995",
+    "kore_id": "KORE-TXN-69E09752-DF2C",
+    "uetr": "dfcf7f8f-d31c-4f72-bdd4-95313509afc1",
+    "ten": "TEN-20260416-080119-F4BBAA4B",
+    "trn": "PAY-20260416-C467B26D",
+    "escrow_id": "ESC-20260416080119-769A477B",
+    "release_id": "REL-1776326493",
+    "settlement_id": "SET-1776326495",
+    "broadcast_id": "ULL-B8FC5054-2DBC-4356-A834-45D7CBE29A48",
+    "monitoring_id": "MON-20260416080119-12BA3484",
+    "sentinel_trace_id": "SEN-0E024B303CC7",
+    "operation_id": "05e39903-9ae4-48cb-b589-efcf2442373c",
     "amount": 18000000.00,
     "currency": "ZAR",
     "source_account": "05100727463",
@@ -46,11 +49,11 @@ TXN = {
     "beneficiary_account": "070319634",
     "beneficiary_bank": "Standard Bank of South Africa Limited",
     "beneficiary_swift": "SBZAZAJJ",
-    "executed_at": "2026-04-12T08:06:55.240000+00:00",
-    "completed_at": "2026-04-12T08:06:59.073977+00:00",
-    "blockchain_anchor_escrow": "3834a8f73dcf06135770c1b43199a1ade63f7d21ab477a198d732723811be79a",
-    "blockchain_anchor_release": "a60e64ce3727d464e7d018120ee614df3f217cc50d31e38ae89e5c7649edb2b0",
-    "ull_anchor_hash": "f354c7434f56961d8b19d2f0475cae27468879a4e31e5a9f135d9cc71e4e3aa9",
+    "executed_at": "2026-04-16T08:01:32.996769+00:00",
+    "completed_at": "2026-04-16T08:01:36.265138+00:00",
+    "blockchain_anchor_escrow": "f44e7bb50502b561b9f751db8c5b6eee08520d72bc21e4d5947d9ed49db3c287",
+    "blockchain_anchor_release": "b865067cd1d9aa3961e15838dd795d35845758412a47ff855e2da47c7d36ec71",
+    "ull_anchor_hash": "7e13ee893f97ea264d0bd8ef8291d6cd08a1533113550f91041d9c9ce2da29d3",
 }
 
 logging.basicConfig(
@@ -62,7 +65,7 @@ logger = logging.getLogger("payment-tracer")
 
 # ── Auth helpers ───────────────────────────────────────────────────────────
 def get_jwt_token():
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         raise RuntimeError("JWT_SECRET environment variable not set")
     return pyjwt.encode(
@@ -80,7 +83,7 @@ def get_jwt_token():
 
 
 def get_lick_headers(payload_dict):
-    hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+    hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if not hmac_key:
         raise RuntimeError("KORE_LICK_HMAC_KEY environment variable not set")
     hmac_key = hmac_key.encode()
@@ -111,7 +114,7 @@ def make_api_call(endpoint, payload, label):
             data=body_json,
             headers=headers,
             timeout=TIMEOUT,
-            verify=True,
+            verify=TLS_VERIFY,
         )
         if resp.status_code in (200, 201, 202):
             data = resp.json()
@@ -351,7 +354,13 @@ def trace_uv_visibility():
 
 
 def trace_escrow_verify():
-    """Trace 9: Verify escrow contract exists on chain (read-only GET)."""
+    """Trace 9: Verify escrow contract exists on chain (read-only GET).
+
+    Note: The /global-payment-escrow/verify/{escrowId} endpoint may return
+    HTTP 500 due to a server-side DI resolution failure. If this persists,
+    consider falling back to /postpaymentreport/health as a service-level
+    health check (less specific but confirms escrow subsystem is running).
+    """
     logger.info("TRACE 9: Escrow Contract Verification")
     escrow_id = TXN["escrow_id"]
     token = get_jwt_token()
@@ -364,7 +373,7 @@ def trace_escrow_verify():
             f"{API_BASE_URL}/global-payment-escrow/verify/{escrow_id}",
             headers=headers,
             timeout=TIMEOUT,
-            verify=True,
+            verify=TLS_VERIFY,
         )
         if resp.status_code in (200, 201, 202):
             data = resp.json()

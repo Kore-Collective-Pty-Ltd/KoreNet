@@ -9,7 +9,7 @@ import uuid
 import hashlib
 import random
 import string
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -45,7 +45,7 @@ def hash_data(data):
     return hashlib.sha256(data.encode()).hexdigest()
 
 # Payment details
-timestamp = datetime.utcnow()
+timestamp = datetime.now(timezone.utc)
 payment = {
     'kore_id': generate_koreid(),
     'uetr': generate_uetr(),

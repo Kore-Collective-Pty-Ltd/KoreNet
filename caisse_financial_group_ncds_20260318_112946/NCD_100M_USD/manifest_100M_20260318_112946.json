@@ -7,6 +7,7 @@
     "ncd_id": "CFG-NCD-100MUSD-5Y-20260318-D838798A",
     "isin": "CA2252429329",
     "cusip": "225242932",
+    "cins": "C25242931",
     "coreledger_isin": "CLBK202603182FCC18",
     "instrument_kore_id": "KORE-NCD-9878EFE7-E3F4",
     "principal": 100000000.0,
@@ -23,6 +24,7 @@
   "registrations": {
     "isin": "CA2252429329",
     "cusip": "225242932",
+    "cins": "C25242931",
     "clearstream": "CLR-CFG-NCD-100MUSD-5Y-20260318-D838798A",
     "euroclear": "EUR-CFG-NCD-100MUSD-5Y-20260318-D838798A",
     "binance_ref": "BNB-CFG-NCD-100MUSD-5Y-20260318-D838798A",
@@ -69,7 +71,9 @@
     "validation": {
       "isin_valid": true,
       "check_digit": "9",
-      "country_code": "CA"
+      "country_code": "CA",
+      "cins_valid": true,
+      "cins_cusip_cross_reference": true
     },
     "blockchain_anchor": "eaffbab647b953a7c92e3620ae749857fe253f63937030788d772186e014aa09",
     "additional_data": {
@@ -87,8 +91,13 @@
       "escrow_id": "KESF-CFG-20260318-dbe7d900",
       "immediately_callable": true,
       "immediately_puttable": true,
-      "coupon_rate": "Zero Coupon"
-    }
+      "coupon_rate": "Zero Coupon",
+      "cins": "C25242931",
+      "cins_status": "REGISTERED"
+    },
+    "cins": "C25242931",
+    "cins_status": "REGISTERED",
+    "cins_numbering_agency": "Standard & Poor's CUSIP Service Bureau"
   },
   "documents": [
     {
@@ -219,5 +228,16 @@
       "role": "Legal Notarization"
     }
   ],
-  "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260318_112946/Caisse_Financial_Group_100M_USD_NCD_Full_Pack.pdf"
+  "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260318_112946/Caisse_Financial_Group_100M_USD_NCD_Full_Pack.pdf",
+  "custodial_depository": {
+    "custodian": "Caisse Assiniboine Credit Union",
+    "custodian_swift": "CASNCA22XXX",
+    "custodian_address": "200 Main Street, Winnipeg, Manitoba R3C 1A8, Canada",
+    "custodian_jurisdiction": "Canada",
+    "custodian_regulator": "Credit Union Deposit Guarantee Corporation of Manitoba (CUDGC)",
+    "custodian_type": "CREDIT_UNION",
+    "custodian_membership": "Canadian Credit Union Association (CCUA)",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }

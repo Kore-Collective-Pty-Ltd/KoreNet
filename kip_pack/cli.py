@@ -1,6 +1,6 @@
 import argparse
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from .pack_builder import PaymentContext, build_kip_pack
 
 
@@ -8,11 +8,11 @@ def _ctx_from_args(args) -> PaymentContext:
     return PaymentContext(
         pid=args.pid,
         uetr=args.uetr,
-        trn=getattr(args, "trn", "TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")),
+        trn=getattr(args, "trn", "TRN" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")),
         amount=float(args.amount),
         ccy=args.ccy,
         value_date=datetime.strptime(
-            getattr(args, "value_date", datetime.utcnow().strftime("%Y-%m-%d")),
+            getattr(args, "value_date", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
             "%Y-%m-%d",
         ),
         sender_bank_bic=args.sender_bic,
@@ -56,24 +56,24 @@ def main():
 
     p_gen = sub.add_parser("generate", parents=[common])
     p_gen.add_argument(
-        "--trn", default="TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        "--trn", default="TRN" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     )
-    p_gen.add_argument("--value-date", default=datetime.utcnow().strftime("%Y-%m-%d"))
+    p_gen.add_argument("--value-date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
 
     p_ppr = sub.add_parser("postpaymentreport", parents=[common])
     p_ppr.add_argument(
-        "--trn", default="TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        "--trn", default="TRN" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     )
-    p_ppr.add_argument("--value-date", default=datetime.utcnow().strftime("%Y-%m-%d"))
+    p_ppr.add_argument("--value-date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
 
     args = root.parse_args()
     if not args.cmd:
         args.cmd = "generate"
         args.trn = getattr(
-            args, "trn", "TRN" + datetime.utcnow().strftime("%Y%m%d%H%M%S")
+            args, "trn", "TRN" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
         )
         args.value_date = getattr(
-            args, "value_date", datetime.utcnow().strftime("%Y-%m-%d")
+            args, "value_date", datetime.now(timezone.utc).strftime("%Y-%m-%d")
         )
 
     ctx = _ctx_from_args(args)

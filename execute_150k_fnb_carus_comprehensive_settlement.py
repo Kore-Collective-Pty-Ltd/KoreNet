@@ -15,32 +15,33 @@ Follows comprehensive settlement workflow:
 6. Comprehensive PDF documentation with traces and notarized release notes
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import sys
 import time
-import hashlib
-import hmac
-import base64
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, List, Any
+from typing import Any, Dict, List
+
 import requests
-from requests.exceptions import RequestException
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,
@@ -55,8 +56,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_BEARER = os.getenv("JWT_BEARER")
-JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 PAYMENT_CONFIG = {
     "beneficiary_name": "Carus Investments",
@@ -96,7 +97,7 @@ def generate_production_jwt_token():
             logger.info("✅ Using JWT_BEARER from environment")
             return JWT_BEARER
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         payload = {
             "sub": "devin-ai-integration",
@@ -992,6 +993,46 @@ def generate_comprehensive_pdf_documentation(transaction_data):
     return filename
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 if __name__ == "__main__":
     logger.info("🚀 Starting 150K ZAR Payment to FNB Carus Investments")
     logger.info("=" * 80)
@@ -1016,3 +1057,16 @@ if __name__ == "__main__":
 
         logger.error(traceback.format_exc())
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

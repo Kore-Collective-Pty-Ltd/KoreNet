@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
@@ -29,17 +30,18 @@ namespace KoreNet.JPM.LedgerOracle.Services
             _logger = logger;
         }
 
-        public async Task<LedgerEntryResponse> GetLedgerEntry(LedgerEntryRequest request, ServerCallContext context)
+        public async Task<LedgerEntryResponse> GetLedgerEntry(GrpcLedgerEntryRequest request, ServerCallContext context)
         {
             _logger.LogInformation("gRPC GetLedgerEntry called for {TransactionId}", request.TransactionId);
             
-            var entry = await _ledgerService.GetLedgerEntryAsync(request.TransactionId, context.CancellationToken);
+            var entries = await _ledgerService.GetEntriesByTransactionAsync(request.TransactionId, context.CancellationToken);
+            var entry = entries.FirstOrDefault();
             
             return new LedgerEntryResponse
             {
                 Success = entry != null,
                 TransactionId = request.TransactionId,
-                Status = entry?.Status ?? "NOT_FOUND"
+                Status = entry != null ? entry.Status.ToString() : "NOT_FOUND"
             };
         }
 
@@ -53,7 +55,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             {
                 Success = state != null,
                 TransactionId = request.TransactionId,
-                CurrentState = state?.CurrentState ?? "UNKNOWN"
+                CurrentState = state != null ? state.CurrentState.ToString() : "UNKNOWN"
             };
         }
 
@@ -103,7 +105,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
     }
 
     // Request/Response DTOs for gRPC
-    public class LedgerEntryRequest { public string TransactionId { get; set; } = string.Empty; }
+    public class GrpcLedgerEntryRequest { public string TransactionId { get; set; } = string.Empty; }
     public class LedgerEntryResponse { public bool Success { get; set; } public string TransactionId { get; set; } = string.Empty; public string Status { get; set; } = string.Empty; }
     
     public class APOStateRequest { public string TransactionId { get; set; } = string.Empty; }

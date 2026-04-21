@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "mlg-anomaly-hunt.fullname" . }}
-  labels:
-    {{- include "mlg-anomaly-hunt.labels" . | nindent 4 }}
+  labels: {{ include "mlg-anomaly-hunt.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
       targetPort: grpc
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "mlg-anomaly-hunt.selectorLabels" . | nindent 4 }}
+  selector: {{ include "mlg-anomaly-hunt.selectorLabels" . | nindent 4 }}

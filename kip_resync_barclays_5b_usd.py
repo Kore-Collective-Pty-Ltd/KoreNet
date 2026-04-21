@@ -86,7 +86,11 @@ class Barclays5BKIPResyncWorkflow:
 
     def get_lick_auth_headers(self):
         timestamp = str(int(time.time()))
-        secret_key = os.environ.get("JWT_SECRET", "korenet-production-secret-key")
+        secret_key = os.environ.get("JWT_SECRET")
+        if not secret_key:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required."
+            )
 
         body_hash = hashlib.sha256(
             json.dumps(self.transfer_config).encode()

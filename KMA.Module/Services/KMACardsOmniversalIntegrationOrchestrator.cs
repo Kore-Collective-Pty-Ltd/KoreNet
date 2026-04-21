@@ -104,7 +104,7 @@ namespace KMA.Module.Services
         private const string VERSION = "7.7.7";
         private const string ORCHESTRATION_STATE = "KMA_CARDS_OMNIVERSAL_INTEGRATION";
         private const string ORCHESTRATION_LEVEL = "PARALLEL_80_REPEAT_5_OMNIVERSAL_FINAL_STATE";
-        private const int DEFAULT_PARALLEL_CONCURRENCY = 80;
+        private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
         private const int DEFAULT_EXECUTION_ROUNDS = 5;
 
         #region All Component Definitions

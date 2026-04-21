@@ -10,7 +10,7 @@ import json
 import requests
 import hmac
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 import time
 
@@ -24,7 +24,7 @@ KORENET_API_URL = "https://api.korenet.cloud/api/v1"
 # LICK HMAC Key from env.production
 LICK_HMAC_KEY = "STANDARD-LICK-HMAC-KEY-2024-PRODUCTION"
 
-TIMESTAMP = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-2500BTC-SOHAR-{TIMESTAMP}"
 
 

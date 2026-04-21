@@ -3,8 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "sentinel-live-monitor.fullname" . }}
-  labels:
-    {{- include "sentinel-live-monitor.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-live-monitor.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

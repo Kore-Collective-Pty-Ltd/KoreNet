@@ -5674,7 +5674,7 @@
     {
       "file": "DUAL_VALIDATION_SYSTEM_README.md",
       "keyword": "production",
-      "snippet": "S certificates for mutual TLS  ### Configuration  Set environment variables for production endpoints:  ```bash export KORE_LEDGER_ENDPOINT=\"https://api.korenet.io/ledger\""
+      "snippet": "S certificates for mutual TLS  ### Configuration  Set environment variables for production endpoints:  ```bash export KORE_LEDGER_ENDPOINT=\"https://api.korenet.cloud/ledger\""
     },
     {
       "file": "KoreNet_Settlement_Report_2500M_USD_Manuel_Portes_Medina_Dominican_Republic.md",
@@ -8929,7 +8929,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": ".k8s.io/v1 kind: Ingress metadata:   name: korenet-ingress   namespace: korenet-production spec:   rules:   - host: api.korenet.com     http:       paths:       - path: /"
+      "snippet": ".k8s.io/v1 kind: Ingress metadata:   name: korenet-ingress   namespace: korenet-production spec:   rules:   - host: api.korenet.cloud     http:       paths:       - path: /"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -9079,7 +9079,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": " Team**: devops@korenet.com - **Emergency Hotline**: +1-XXX-XXX-XXXX  ---  ## \u2705 PRODUCTION DEPLOYMENT STATUS - LIVE  **Deployment Status**: \u2705 **COMPLETE AND LIVE**   **La"
+      "snippet": " Team**: devops@korenet.cloud - **Emergency Hotline**: +1-XXX-XXX-XXXX  ---  ## \u2705 PRODUCTION DEPLOYMENT STATUS - LIVE  **Deployment Status**: \u2705 **COMPLETE AND LIVE**   **La"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -34139,7 +34139,7 @@
     {
       "file": "execute_all_3_transfers_via_grpc_fabric.py",
       "keyword": "production",
-      "snippet": "on3 \"\"\" Execute All 3 Production Transfers via gRPC Fabric NO SIMULATION CODE - Production Only via fabric.korenet.com:443  Transfers: 1. 5M EUR Sohar Bank \u2192 Kings Queens"
+      "snippet": "on3 \"\"\" Execute All 3 Production Transfers via gRPC Fabric NO SIMULATION CODE - Production Only via fabric.korenet.cloud:443  Transfers: 1. 5M EUR Sohar Bank \u2192 Kings Queens"
     },
     {
       "file": "execute_all_3_transfers_via_grpc_fabric.py",
@@ -42584,7 +42584,7 @@
     {
       "file": "execute_250k_gbp_blackstone_transfer_fixed.py",
       "keyword": "production",
-      "snippet": "ajdY8ciLYg\",     )      KORE_LICK_HMAC_KEY = (         \"KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED\"     )      FQDN = \"fabric.korenet.com\"  "
+      "snippet": "ajdY8ciLYg\",     )      KORE_LICK_HMAC_KEY = (         \"KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED\"     )      FQDN = \"fabric.korenet.cloud\"  "
     },
     {
       "file": "enhanced_pdf_regeneration_log.txt",
@@ -49609,47 +49609,47 @@
     {
       "file": "api/openapi/rrr-api.yaml",
       "keyword": "production",
-      "snippet": "@korenet.com  servers:   - url: https://rrr.korenet.com/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.com/api/v4     description: Back"
+      "snippet": "@korenet.cloud  servers:   - url: https://rrr.korenet.cloud/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.cloud/api/v4     description: Back"
     },
     {
       "file": "api/openapi/korepay-api.yaml",
       "keyword": "production",
-      "snippet": "port@korepay.com  servers:   - url: https://api.korepay.com/v8     description: Production KorePay server   - url: https://sandbox.korepay.com/v8     description: Sandbox"
+      "snippet": "port@korepay.korenet.cloud  servers:   - url: https://api.korepay.korenet.cloud/v8     description: Production KorePay server   - url: https://sandbox.korepay.korenet.cloud/v8     description: Sandbox"
     },
     {
       "file": "api/openapi/sentinel-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://sentinel.korenet.com/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.com/api/v4     de"
+      "snippet": "net.com  servers:   - url: https://sentinel.korenet.cloud/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.cloud/api/v4     de"
     },
     {
       "file": "api/openapi/korenet-api.yaml",
       "keyword": "production",
-      "snippet": "enet.com/license  servers:   - url: https://api.korenet.com/v1     description: Production server   - url: https://staging-api.korenet.com/v1     description: Staging ser"
+      "snippet": "enet.com/license  servers:   - url: https://api.korenet.cloud/v1     description: Production server   - url: https://staging-api.korenet.cloud/v1     description: Staging ser"
     },
     {
       "file": "api/openapi/paylockx-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://paylockx.korenet.com/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.com/api/v3     descri"
+      "snippet": "net.com  servers:   - url: https://paylockx.korenet.cloud/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.cloud/api/v3     descri"
     },
     {
       "file": "api/openapi/korepayx-api.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "api/openapi/treasury-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://treasury.korenet.com/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.com/api/v6     descri"
+      "snippet": "net.com  servers:   - url: https://treasury.korenet.cloud/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.cloud/api/v6     descri"
     },
     {
       "file": "api/openapi/ledger-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://ledger.korenet.com/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.com/api/v5     descriptio"
+      "snippet": "renet.com  servers:   - url: https://ledger.korenet.cloud/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.cloud/api/v5     descriptio"
     },
     {
       "file": "api/openapi/korenow-api.yaml",
       "keyword": "production",
-      "snippet": "port@korenow.com  servers:   - url: https://api.korenow.com/v1     description: Production server   - url: https://staging.korenow.com/v1     description: Staging server "
+      "snippet": "port@korenow.korenet.cloud  servers:   - url: https://api.korenow.korenet.cloud/v1     description: Production server   - url: https://staging.korenow.korenet.cloud/v1     description: Staging server "
     },
     {
       "file": "api/openapi/openbanking-quantum-api.yaml",
@@ -49659,27 +49659,27 @@
     {
       "file": "api/openapi/settlement-api.yaml",
       "keyword": "production",
-      "snippet": "t.com  servers:   - url: https://settlement.korenet.com/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.com/api/v4     de"
+      "snippet": "t.com  servers:   - url: https://settlement.korenet.cloud/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.cloud/api/v4     de"
     },
     {
       "file": "api/openapi/vaults-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://vaults.korenet.com/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.com/api/v3     descriptio"
+      "snippet": "renet.com  servers:   - url: https://vaults.korenet.cloud/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.cloud/api/v3     descriptio"
     },
     {
       "file": "api/openapi/sahara-sands-api.yaml",
       "keyword": "production",
-      "snippet": ".com  servers:   - url: https://saharasands.korenet.com/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.com/api/v3     desc"
+      "snippet": ".com  servers:   - url: https://saharasands.korenet.cloud/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.cloud/api/v3     desc"
     },
     {
       "file": "api/openapi/trace-api.yaml",
       "keyword": "production",
-      "snippet": "orenet.com  servers:   - url: https://trace.korenet.com/api/v4     description: Production trace server   - url: https://staging-trace.korenet.com/api/v4     description:"
+      "snippet": "orenet.com  servers:   - url: https://trace.korenet.cloud/api/v4     description: Production trace server   - url: https://staging-trace.korenet.cloud/api/v4     description:"
     },
     {
       "file": "api/openapi/korepayx/01-main-spec.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "api/korenow/main.py",
@@ -52584,7 +52584,7 @@
     {
       "file": "manifests/modules/workflow-orchestrator/configmap.yaml",
       "keyword": "production",
-      "snippet": "ig   namespace: default   labels:     app: workflow-orchestrator     component: production-workflow data:   # API Configuration   api.base_url: \"https://api.kore.network\""
+      "snippet": "ig   namespace: default   labels:     app: workflow-orchestrator     component: production-workflow data:   # API Configuration   api.base_url: \"https://api.kore.korenet.cloud\""
     },
     {
       "file": "manifests/modules/koretunnel-module/deployment.yaml",
@@ -59404,7 +59404,7 @@
     {
       "file": "k8s/namespace.yaml",
       "keyword": "production",
-      "snippet": "tabase Service namespace\"     contact: \"database@korenet.com\"     environment: \"production\" --- apiVersion: v1 kind: ResourceQuota metadata:   name: korenet-database-quot"
+      "snippet": "tabase Service namespace\"     contact: \"database@korenet.cloud\"     environment: \"production\" --- apiVersion: v1 kind: ResourceQuota metadata:   name: korenet-database-quot"
     },
     {
       "file": "k8s/korenet-api-deployment.yaml",
@@ -60669,17 +60669,17 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/rrr-api.yaml",
       "keyword": "production",
-      "snippet": "@korenet.com  servers:   - url: https://rrr.korenet.com/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.com/api/v4     description: Back"
+      "snippet": "@korenet.cloud  servers:   - url: https://rrr.korenet.cloud/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.cloud/api/v4     description: Back"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/korepay-api.yaml",
       "keyword": "production",
-      "snippet": "port@korepay.com  servers:   - url: https://api.korepay.com/v8     description: Production KorePay server   - url: https://sandbox.korepay.com/v8     description: Sandbox"
+      "snippet": "port@korepay.korenet.cloud  servers:   - url: https://api.korepay.korenet.cloud/v8     description: Production KorePay server   - url: https://sandbox.korepay.korenet.cloud/v8     description: Sandbox"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/sentinel-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://sentinel.korenet.com/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.com/api/v4     de"
+      "snippet": "net.com  servers:   - url: https://sentinel.korenet.cloud/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.cloud/api/v4     de"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/KoreNet-OpenBanking-API-v1-swagger.json",
@@ -60689,32 +60689,32 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/korenet-api.yaml",
       "keyword": "production",
-      "snippet": "enet.com/license  servers:   - url: https://api.korenet.com/v1     description: Production server   - url: https://staging-api.korenet.com/v1     description: Staging ser"
+      "snippet": "enet.com/license  servers:   - url: https://api.korenet.cloud/v1     description: Production server   - url: https://staging-api.korenet.cloud/v1     description: Staging ser"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/paylockx-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://paylockx.korenet.com/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.com/api/v3     descri"
+      "snippet": "net.com  servers:   - url: https://paylockx.korenet.cloud/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.cloud/api/v3     descri"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/korepayx-api.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/treasury-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://treasury.korenet.com/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.com/api/v6     descri"
+      "snippet": "net.com  servers:   - url: https://treasury.korenet.cloud/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.cloud/api/v6     descri"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/ledger-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://ledger.korenet.com/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.com/api/v5     descriptio"
+      "snippet": "renet.com  servers:   - url: https://ledger.korenet.cloud/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.cloud/api/v5     descriptio"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/korenow-api.yaml",
       "keyword": "production",
-      "snippet": "port@korenow.com  servers:   - url: https://api.korenow.com/v1     description: Production server   - url: https://staging.korenow.com/v1     description: Staging server "
+      "snippet": "port@korenow.korenet.cloud  servers:   - url: https://api.korenow.korenet.cloud/v1     description: Production server   - url: https://staging.korenow.korenet.cloud/v1     description: Staging server "
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/openbanking-quantum-api.yaml",
@@ -60724,12 +60724,12 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/settlement-api.yaml",
       "keyword": "production",
-      "snippet": "t.com  servers:   - url: https://settlement.korenet.com/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.com/api/v4     de"
+      "snippet": "t.com  servers:   - url: https://settlement.korenet.cloud/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.cloud/api/v4     de"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/vaults-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://vaults.korenet.com/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.com/api/v3     descriptio"
+      "snippet": "renet.com  servers:   - url: https://vaults.korenet.cloud/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.cloud/api/v3     descriptio"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/API_INDEX.md",
@@ -60759,12 +60759,12 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/sahara-sands-api.yaml",
       "keyword": "production",
-      "snippet": ".com  servers:   - url: https://saharasands.korenet.com/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.com/api/v3     desc"
+      "snippet": ".com  servers:   - url: https://saharasands.korenet.cloud/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.cloud/api/v3     desc"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/trace-api.yaml",
       "keyword": "production",
-      "snippet": "orenet.com  servers:   - url: https://trace.korenet.com/api/v4     description: Production trace server   - url: https://staging-trace.korenet.com/api/v4     description:"
+      "snippet": "orenet.com  servers:   - url: https://trace.korenet.cloud/api/v4     description: Production trace server   - url: https://staging-trace.korenet.cloud/api/v4     description:"
     },
     {
       "file": "currency_cloud_100eur_production_20251206_144832/execution_results_CC-EUR-PROD-20251206144832-CD95BB20.json",
@@ -60939,7 +60939,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015921.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015921.json",
@@ -60949,7 +60949,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015921.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
@@ -60969,7 +60969,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
@@ -60979,7 +60979,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.txt",
@@ -61004,7 +61004,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.json",
@@ -61014,7 +61014,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.txt",
@@ -61054,7 +61054,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015932.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015932.json",
@@ -61064,7 +61064,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015932.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "asset_reclamation_2025_10_20/ASSET_RECLAMATION_COMPREHENSIVE_DOCUMENTATION.md",

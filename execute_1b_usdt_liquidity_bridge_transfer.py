@@ -4,15 +4,17 @@ Execute 1B USDT Liquidity Bridge Transfer - Working JWT Secret Implementation
 This script uses the proven working JWT secret from successful transfers
 """
 
-import jwt
-import time
-import requests
-import json
-import hashlib
 import base64
-from datetime import datetime
+import hashlib
+import json
+import os
+import time
+from datetime import datetime, timezone
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+import jwt
+import requests
+
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -33,8 +35,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "liquidity-bridge-usdt-transfer",
         "role": "superadmin",
         "permissions": [
@@ -81,7 +83,7 @@ def generate_korenet_jwt_token():
     return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 
-def check_api_health():
+def check_api_health(*args, **kwargs):
     """Check if the API is accessible"""
     try:
         response = requests.get(f"{API_BASE_URL}/health", timeout=10)
@@ -241,7 +243,7 @@ def bridge_address_to_liquidity_bridge():
 
 if __name__ == "__main__":
     print("🎯 1B USDT LIQUIDITY BRIDGE TRANSFER EXECUTION")
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     success = execute_1b_usdt_transfer()
@@ -252,4 +254,4 @@ if __name__ == "__main__":
     else:
         print("💥 1B USDT TRANSFER FAILED!")
 
-    print(f"⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")

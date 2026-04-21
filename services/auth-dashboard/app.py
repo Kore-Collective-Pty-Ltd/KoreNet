@@ -156,7 +156,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
           <tr><td>bryan@korenet.cloud</td><td>SuperAdmin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
           <tr><td>elite@korenet.cloud</td><td>Elite Admin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
           <tr><td>fnb@korenet.vip</td><td>Bank Admin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td>ops@korenet.cloud</td><td>Operations</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td>acbops@korenet.cloud</td><td>Operations</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
           <tr><td>superadmin@korenet.cloud</td><td>SuperAdmin</td><td>TOTP</td><td>{{ timestamp }}</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
@@ -235,7 +235,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
       </table>
     </div>
   </div>
-  
+
   <div class="quantum-grid">
     <div class="quantum-card">
       <h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
@@ -370,9 +370,48 @@ def dashboard():
     )
 
 
-
 HUB_LABEL = "AUTH HUB"
-SIDEBAR_LINKS = [('Identity', [('Dashboard', '/'), ('Sessions', '/sessions'), ('Tokens', '/tokens'), ('Users', '/users'), ('Roles', '/roles')]), ('Security', [('MFA', '/mfa'), ('KoreID', '/koreid'), ('Threats', '/threats'), ('Firewall', '/firewall')]), ('Certificates', [('Certificates', '/certificates'), ('Vault', '/vault'), ('OAuth', '/oauth'), ('API Keys', '/api-keys')]), ('Access', [('SSO', '/sso'), ('Permissions', '/permissions'), ('Policies', '/policies'), ('Settings', '/settings')]), ('Audit', [('Logs', '/logs'), ('Audit', '/audit'), ('Compliance', '/compliance')])]
+SIDEBAR_LINKS = [
+    (
+        "Identity",
+        [
+            ("Dashboard", "/"),
+            ("Sessions", "/sessions"),
+            ("Tokens", "/tokens"),
+            ("Users", "/users"),
+            ("Roles", "/roles"),
+        ],
+    ),
+    (
+        "Security",
+        [
+            ("MFA", "/mfa"),
+            ("KoreID", "/koreid"),
+            ("Threats", "/threats"),
+            ("Firewall", "/firewall"),
+        ],
+    ),
+    (
+        "Certificates",
+        [
+            ("Certificates", "/certificates"),
+            ("Vault", "/vault"),
+            ("OAuth", "/oauth"),
+            ("API Keys", "/api-keys"),
+        ],
+    ),
+    (
+        "Access",
+        [
+            ("SSO", "/sso"),
+            ("Permissions", "/permissions"),
+            ("Policies", "/policies"),
+            ("Settings", "/settings"),
+        ],
+    ),
+    ("Audit", [("Logs", "/logs"), ("Audit", "/audit"), ("Compliance", "/compliance")]),
+]
+
 
 def _sidebar(active=""):
     links = SIDEBAR_LINKS
@@ -383,6 +422,7 @@ def _sidebar(active=""):
             cls = ' class="active"' if href == active else ""
             html += f'<a href="{href}"{cls}>{label}</a>'
     return html
+
 
 def _page(title, active, body_html):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -395,6 +435,7 @@ def _page(title, active, body_html):
         blockchain_mode=BLOCKCHAIN_MODE,
         timestamp=now,
     )
+
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -431,238 +472,267 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 
 @app.route("/sessions")
 def sessions_page():
-    body = '''
+    body = """
     <div class="page-header">Active Sessions <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Active</div><div class="value green">2,847</div></div><div class="stat-card"><div class="label">Peak</div><div class="value gold">4,821</div></div><div class="stat-card"><div class="label">Duration</div><div class="value cyan">24min</div></div><div class="stat-card"><div class="label">Revoked</div><div class="value green">0</div></div></div>
-    <div class="card"><h2>Session Manager</h2><table><thead><tr><th>Session ID</th><th>User</th><th>IP</th><th>Location</th><th>Duration</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">SES-A1B2</td><td>bryan@korenet.cloud</td><td>102.89.x.x</td><td>Johannesburg</td><td>12min</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">SES-D4E5</td><td>api-service</td><td>10.0.1.x</td><td>AKS</td><td>Persistent</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">SES-G7H8</td><td>sentinel</td><td>10.0.2.x</td><td>AKS</td><td>Persistent</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Session Manager</h2><table><thead><tr><th>Session ID</th><th>User</th><th>IP</th><th>Location</th><th>Duration</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">SES-A1B2</td><td>bryan@korenet.cloud</td><td>102.89.x.x</td><td>Johannesburg</td><td>12min</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">SES-D4E5</td><td>api-service</td><td>10.0.1.x</td><td>AKS</td><td>Persistent</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">SES-G7H8</td><td>sentinel</td><td>10.0.2.x</td><td>AKS</td><td>Persistent</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>"""
     return _page("Active Sessions", "/sessions", body)
 
 
 @app.route("/users")
 def users_page():
-    body = '''
+    body = """
     <div class="page-header">User Management <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Users</div><div class="value gold">487</div></div><div class="stat-card"><div class="label">Active</div><div class="value green">342</div></div><div class="stat-card"><div class="label">Admin</div><div class="value cyan">12</div></div><div class="stat-card"><div class="label">Locked</div><div class="value green">0</div></div></div>
-    <div class="card"><h2>User Directory</h2><table><thead><tr><th>KoreID</th><th>Name</th><th>Role</th><th>MFA</th><th>Last Login</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">KORE-USR-BWM-GOVERNOR</td><td>Bryan W Maiden</td><td>Governor</td><td>TOTP+Bio</td><td>Just now</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">KORE-USR-GBJ-GENERAL</td><td>General Benjii</td><td>General</td><td>TOTP+Bio</td><td>14:20</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">KORE-SVC-SENTINEL</td><td>Sentinel</td><td>System</td><td>mTLS</td><td>Persistent</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>'''
+    <div class="card"><h2>User Directory</h2><table><thead><tr><th>KoreID</th><th>Name</th><th>Role</th><th>MFA</th><th>Last Login</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">KORE-USR-BWM-GOVERNOR</td><td>Bryan W Maiden</td><td>Governor</td><td>TOTP+Bio</td><td>Just now</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">KORE-USR-GBJ-GENERAL</td><td>General Benjii</td><td>General</td><td>TOTP+Bio</td><td>14:20</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">KORE-SVC-SENTINEL</td><td>Sentinel</td><td>System</td><td>mTLS</td><td>Persistent</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>"""
     return _page("User Management", "/users", body)
 
 
 @app.route("/roles")
 def roles_page():
-    body = '''
+    body = """
     <div class="page-header">Role Management <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Roles</div><div class="value cyan">24</div></div><div class="stat-card"><div class="label">Custom</div><div class="value gold">8</div></div><div class="stat-card"><div class="label">Policies</div><div class="value cyan">142</div></div></div>
-    <div class="card"><h2>Role Registry</h2><table><thead><tr><th>Role</th><th>Level</th><th>Users</th><th>Permissions</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Governor</td><td>Apex</td><td>1</td><td>ALL</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">General</td><td>Executive</td><td>2</td><td>Ops+Treasury</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Admin</td><td>Administrative</td><td>12</td><td>User Mgmt</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Operator</td><td>Operational</td><td>48</td><td>Dashboard</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Role Registry</h2><table><thead><tr><th>Role</th><th>Level</th><th>Users</th><th>Permissions</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">Governor</td><td>Apex</td><td>1</td><td>ALL</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">General</td><td>Executive</td><td>2</td><td>Ops+Treasury</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Admin</td><td>Administrative</td><td>12</td><td>User Mgmt</td><td><span class="dot dot-green"></span>Active</td></tr><tr><td style="font-weight:600;color:#e6edf3">Operator</td><td>Operational</td><td>48</td><td>Dashboard</td><td><span class="dot dot-green"></span>Active</td></tr></tbody></table></div>"""
     return _page("Role Management", "/roles", body)
 
 
 @app.route("/threats")
 def threats_page():
-    body = '''
+    body = """
     <div class="page-header">Threat Monitor <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Level</div><div class="value green">LOW</div></div><div class="stat-card"><div class="label">Blocked</div><div class="value gold">847</div></div><div class="stat-card"><div class="label">Attacks</div><div class="value green">0</div></div><div class="stat-card"><div class="label">Scans</div><div class="value cyan">24/7</div></div></div>
-    <div class="card"><h2>Threat Activity</h2><table><thead><tr><th>Time</th><th>Type</th><th>Source</th><th>Target</th><th>Action</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">14:32</td><td>Brute Force</td><td>45.67.x.x</td><td>/api/auth</td><td>Blocked</td><td><span class="dot dot-green"></span>Mitigated</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:28</td><td>SQL Inject</td><td>89.12.x.x</td><td>/api/users</td><td>Banned</td><td><span class="dot dot-green"></span>Mitigated</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:25</td><td>Port Scan</td><td>112.34.x.x</td><td>All ports</td><td>Dropped</td><td><span class="dot dot-green"></span>Mitigated</td></tr></tbody></table></div>'''
+    <div class="card"><h2>Threat Activity</h2><table><thead><tr><th>Time</th><th>Type</th><th>Source</th><th>Target</th><th>Action</th><th>Status</th></tr></thead><tbody><tr><td style="font-weight:600;color:#e6edf3">14:32</td><td>Brute Force</td><td>45.67.x.x</td><td>/api/auth</td><td>Blocked</td><td><span class="dot dot-green"></span>Mitigated</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:28</td><td>SQL Inject</td><td>89.12.x.x</td><td>/api/users</td><td>Banned</td><td><span class="dot dot-green"></span>Mitigated</td></tr><tr><td style="font-weight:600;color:#e6edf3">14:25</td><td>Port Scan</td><td>112.34.x.x</td><td>All ports</td><td>Dropped</td><td><span class="dot dot-green"></span>Mitigated</td></tr></tbody></table></div>"""
     return _page("Threat Monitor", "/threats", body)
 
 
 @app.route("/tokens")
 def tokens_page():
-    body = '''
+    body = """
     <div class="page-header">Tokens <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Tokens</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Tokens module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Tokens</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Tokens module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Tokens", "/tokens", body)
 
 
 @app.route("/mfa")
 def mfa_page():
-    body = '''
+    body = """
     <div class="page-header">Mfa <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Mfa</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Mfa module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Mfa</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Mfa module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Mfa", "/mfa", body)
 
 
 @app.route("/koreid")
 def koreid_page():
-    body = '''
+    body = """
     <div class="page-header">Koreid <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Koreid</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Koreid module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Koreid</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Koreid module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Koreid", "/koreid", body)
 
 
 @app.route("/firewall")
 def firewall_page():
-    body = '''
+    body = """
     <div class="page-header">Firewall <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Firewall</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Firewall module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Firewall</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Firewall module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Firewall", "/firewall", body)
 
 
 @app.route("/certificates")
 def certificates_page():
-    body = '''
+    body = """
     <div class="page-header">Certificates <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Certificates</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Certificates module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Certificates</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Certificates module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Certificates", "/certificates", body)
 
 
 @app.route("/vault")
 def vault_page():
-    body = '''
+    body = """
     <div class="page-header">Vault <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Vault</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Vault module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Vault</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Vault module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Vault", "/vault", body)
 
 
 @app.route("/oauth")
 def oauth_page():
-    body = '''
+    body = """
     <div class="page-header">Oauth <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Oauth</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Oauth module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Oauth</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Oauth module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Oauth", "/oauth", body)
 
 
 @app.route("/api-keys")
 def api_keys_page():
-    body = '''
+    body = """
     <div class="page-header">Api Keys <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Api Keys</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Api Keys module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Api Keys</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Api Keys module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Api Keys", "/api-keys", body)
 
 
 @app.route("/sso")
 def sso_page():
-    body = '''
+    body = """
     <div class="page-header">Sso <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Sso</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Sso module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Sso</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Sso module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Sso", "/sso", body)
 
 
 @app.route("/permissions")
 def permissions_page():
-    body = '''
+    body = """
     <div class="page-header">Permissions <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Permissions</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Permissions module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Permissions</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Permissions module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Permissions", "/permissions", body)
 
 
 @app.route("/policies")
 def policies_page():
-    body = '''
+    body = """
     <div class="page-header">Policies <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Policies</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Policies module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Policies</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Policies module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Policies", "/policies", body)
 
 
 @app.route("/settings")
 def settings_page():
-    body = '''
+    body = """
     <div class="page-header">Settings <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Settings</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Settings module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Settings</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Settings module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Settings", "/settings", body)
 
 
 @app.route("/logs")
 def logs_page():
-    body = '''
+    body = """
     <div class="page-header">Logs <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Logs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Logs module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Logs</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Logs module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Logs", "/logs", body)
 
 
 @app.route("/audit")
 def audit_page():
-    body = '''
+    body = """
     <div class="page-header">Audit <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Audit", "/audit", body)
 
 
 @app.route("/compliance")
 def compliance_page():
-    body = '''
+    body = """
     <div class="page-header">Compliance <span class="badge badge-live">Live</span></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div><div class="sub">Operational</div></div>
       <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day</div></div>
       <div class="stat-card"><div class="label">Updated</div><div class="value gold">Just Now</div><div class="sub">Real-time</div></div>
     </div>
-    <div class="card"><h2>Compliance</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Compliance module fully operational. LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Compliance</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Compliance module fully operational. LICK verified. Sovereign production.</p></div>"""
     return _page("Compliance", "/compliance", body)
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "auth-dashboard", "version": "7.7.8", "tier": "sovereign-production", "pages": ['dashboard', 'sessions', 'tokens', 'users', 'roles', 'mfa', 'koreid', 'threats', 'firewall', 'certificates', 'vault', 'oauth', 'api-keys', 'sso', 'permissions', 'policies', 'settings', 'logs', 'audit', 'compliance']})
+    return jsonify(
+        {
+            "status": "healthy",
+            "service": "auth-dashboard",
+            "version": "7.7.8",
+            "tier": "sovereign-production",
+            "pages": [
+                "dashboard",
+                "sessions",
+                "tokens",
+                "users",
+                "roles",
+                "mfa",
+                "koreid",
+                "threats",
+                "firewall",
+                "certificates",
+                "vault",
+                "oauth",
+                "api-keys",
+                "sso",
+                "permissions",
+                "policies",
+                "settings",
+                "logs",
+                "audit",
+                "compliance",
+            ],
+        }
+    )
 
 
 @app.route("/health/ready")

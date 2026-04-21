@@ -11,7 +11,7 @@ import sys
 import json
 import time
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 logging.basicConfig(
@@ -319,7 +319,7 @@ class ProductionDeployer:
 
     def generate_deployment_summary(self, success: bool):
         """Generate deployment summary"""
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         summary = {
             "deployment_info": {

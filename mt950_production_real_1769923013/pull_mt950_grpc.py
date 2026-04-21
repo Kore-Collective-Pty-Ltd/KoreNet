@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 # Configuration
 GRPC_ENDPOINT = "localhost:50051"
-LICK_KEY = os.environ.get("LICK_KEY", "")
+LICK_KEY = os.environ.get("LICK_KEY")
 OUTPUT_DIR = os.environ.get("OUTPUT_DIR", ".")
 GRPCURL = "/home/ubuntu/grpcurl"
 

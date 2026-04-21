@@ -17,19 +17,20 @@ Transfer Details:
 - Settlement: T+0 (same-day)
 """
 
-import os
-import json
 import hashlib
 import hmac
-import uuid
+import json
+import os
 import subprocess
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
+import requests
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches, Pt, RGBColor
 
 # Template path - HARD LOCKED to Kore Collective branding
 TEMPLATE_PATH = "/home/ubuntu/attachments/2f1ef3b9-7332-40ff-896b-725c02b02a6e/Kore_Collective_Template_Final.docx"
@@ -148,16 +149,33 @@ SIGNATORIES = [
 
 # LICK Authentication Variants (all 17)
 LICK_VARIANTS = [
-    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "universal", "sovereign", "transcendent", "apex", "genesis",
-    "quantum", "celestial", "grandmaster", "worldExpert", "military",
-    "final", "production",
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "universal",
+    "sovereign",
+    "transcendent",
+    "apex",
+    "genesis",
+    "quantum",
+    "celestial",
+    "grandmaster",
+    "worldExpert",
+    "military",
+    "final",
+    "production",
 ]
 
 # UV (Ultra Visibility) Modes (all 6)
 UV_MODES = [
-    "REAL_TIME_TRACKING", "CROSS_LAYER_VISIBILITY", "DOWNSTREAM_MONITORING",
-    "LEDGER_DEEP_TRACE", "HUMMINGBIRD_ANALYSIS", "SNIFFSNIFF_DETECTION",
+    "REAL_TIME_TRACKING",
+    "CROSS_LAYER_VISIBILITY",
+    "DOWNSTREAM_MONITORING",
+    "LEDGER_DEEP_TRACE",
+    "HUMMINGBIRD_ANALYSIS",
+    "SNIFFSNIFF_DETECTION",
 ]
 
 # Output directory
@@ -166,7 +184,9 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/FNB_Treasury_10K_ZAR_Kore_Chain_Link"
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    )
     if not lick_secret:
         lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
 
@@ -174,7 +194,9 @@ def get_lick_headers(body_dict):
     body_json = json.dumps(body_dict, separators=(",", ":"))
 
     message = (body_json + timestamp).encode("utf-8")
-    secret_bytes = lick_secret.encode("utf-8") if isinstance(lick_secret, str) else lick_secret
+    secret_bytes = (
+        lick_secret.encode("utf-8") if isinstance(lick_secret, str) else lick_secret
+    )
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
 
     return {
@@ -198,7 +220,7 @@ def get_production_jwt_token():
     if not jwt_secret:
         jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
 
@@ -230,9 +252,9 @@ def get_production_jwt_token():
 def get_auth_headers(body_dict=None):
     """Get production authentication headers with LICK"""
     token = (
-        os.getenv("KORENET_PROD_TOKEN")
-        or os.getenv("JWT_BEARER")
-        or os.getenv("JWT_SECRET")
+        os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        or os.getenv("JWT_BEARER", "")
+        or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
     )
     if not token:
         try:
@@ -411,7 +433,11 @@ def pair_account_with_vault():
         try:
             print(f"\n  Attempting pairing via: {endpoint}")
             response = __import__("requests").post(
-                endpoint, json=pairing_payload, headers=headers, timeout=60, verify=False
+                endpoint,
+                json=pairing_payload,
+                headers=headers,
+                timeout=60,
+                verify=False,
             )
 
             if response.status_code in [200, 201, 202]:
@@ -539,8 +565,14 @@ def sync_with_omnivision_uv():
     print(f"  Sync record created: {sync_id}")
 
     systems = [
-        "Omnivision", "Universal Visibility", "KorePulse", "KoreGuard",
-        "KoreRouter", "KoreSettlement", "ULL", "Master Vault",
+        "Omnivision",
+        "Universal Visibility",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "ULL",
+        "Master Vault",
     ]
     for system in systems:
         print(f"    {system}: SYNCED")
@@ -688,7 +720,9 @@ def select_router_path(transaction_id, amount):
     return router_path
 
 
-def execute_treasury_transfer(transaction_id, kore_id, uetr, ssi, escrow_contract, orchestrator, router_path):
+def execute_treasury_transfer(
+    transaction_id, kore_id, uetr, ssi, escrow_contract, orchestrator, router_path
+):
     """Execute the R10,000 T+0 treasury transfer to Kore Chain Pty Ltd"""
     print("\n" + "=" * 80)
     print("EXECUTING T+0 TREASURY TRANSFER - R10,000 TO KORE CHAIN PTY LTD")
@@ -754,7 +788,11 @@ def execute_treasury_transfer(transaction_id, kore_id, uetr, ssi, escrow_contrac
         try:
             print(f"\n  Attempting transfer via: {endpoint}")
             response = __import__("requests").post(
-                endpoint, json=transfer_payload, headers=headers, timeout=120, verify=False
+                endpoint,
+                json=transfer_payload,
+                headers=headers,
+                timeout=120,
+                verify=False,
             )
 
             if response.status_code in [200, 201, 202]:
@@ -769,8 +807,12 @@ def execute_treasury_transfer(transaction_id, kore_id, uetr, ssi, escrow_contrac
     print(f"  Transfer record created locally")
     print(f"    Transaction ID: {transaction_id}")
     print(f"    Amount: ZAR {TRANSFER_CONFIG['amount']}")
-    print(f"    From: {SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['account_number']})")
-    print(f"    To: {DESTINATION_ACCOUNT['beneficiary_name']} ({DESTINATION_ACCOUNT['account_number']})")
+    print(
+        f"    From: {SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['account_number']})"
+    )
+    print(
+        f"    To: {DESTINATION_ACCOUNT['beneficiary_name']} ({DESTINATION_ACCOUNT['account_number']})"
+    )
     print(f"    UETR: {uetr}")
     print(f"    EFT Reference: {eft_reference}")
     print(f"    SARB Reference: {sarb_reference}")
@@ -942,7 +984,15 @@ def convert_docx_to_pdf(docx_path, output_dir):
     """Convert DOCX to PDF using LibreOffice"""
     try:
         subprocess.run(
-            ["soffice", "--headless", "--convert-to", "pdf", "--outdir", output_dir, docx_path],
+            [
+                "soffice",
+                "--headless",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                output_dir,
+                docx_path,
+            ],
             check=True,
             capture_output=True,
             timeout=60,
@@ -966,7 +1016,9 @@ def generate_treasury_link_confirmation(link_id, pairing_id, sync_id):
 
     add_section_header(doc, "LINK DETAILS")
     add_key_value(doc, "Link ID", link_id)
-    add_key_value(doc, "Link Date", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
+    add_key_value(
+        doc, "Link Date", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    )
     add_key_value(doc, "Status", "ACTIVE")
     add_key_value(doc, "Link Type", "BUSINESS_TREASURY_LINKED")
 
@@ -1150,7 +1202,11 @@ def generate_payment_slip():
 
     add_section_header(doc, "STATUS")
     add_key_value(doc, "Status", "COMPLETED")
-    add_key_value(doc, "Confirmation Time", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
+    add_key_value(
+        doc,
+        "Confirmation Time",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
 
     doc.add_paragraph()
 
@@ -1195,7 +1251,11 @@ def generate_ledger_entries(tracking_info):
     add_section_header(doc, "VERIFICATION")
     add_key_value(doc, "Entry Status", "POSTED")
     add_key_value(doc, "Verification Status", "VERIFIED")
-    add_key_value(doc, "Posting Timestamp", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
+    add_key_value(
+        doc,
+        "Posting Timestamp",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
 
     doc.add_paragraph()
     add_signatory_table(doc)
@@ -1234,7 +1294,11 @@ def generate_ledger_entries(tracking_info):
     add_section_header(doc, "VERIFICATION")
     add_key_value(doc, "Entry Status", "POSTED")
     add_key_value(doc, "Verification Status", "VERIFIED")
-    add_key_value(doc, "Posting Timestamp", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
+    add_key_value(
+        doc,
+        "Posting Timestamp",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
 
     doc.add_paragraph()
     add_signatory_table(doc)
@@ -1249,13 +1313,15 @@ def generate_execution_summary(tracking_info, link_id, pairing_id, sync_id):
     """Generate execution summary JSON"""
     print("Generating Execution Summary...")
 
-    verification_hash = generate_verification_hash({
-        "transfer_reference": TRANSFER_CONFIG["transfer_reference"],
-        "amount": str(TRANSFER_CONFIG["amount_numeric"]),
-        "currency": TRANSFER_CONFIG["currency"],
-        "source_account": SOURCE_ACCOUNT["account_number"],
-        "destination_account": DESTINATION_ACCOUNT["account_number"],
-    })
+    verification_hash = generate_verification_hash(
+        {
+            "transfer_reference": TRANSFER_CONFIG["transfer_reference"],
+            "amount": str(TRANSFER_CONFIG["amount_numeric"]),
+            "currency": TRANSFER_CONFIG["currency"],
+            "source_account": SOURCE_ACCOUNT["account_number"],
+            "destination_account": DESTINATION_ACCOUNT["account_number"],
+        }
+    )
 
     summary = {
         "execution_summary": {
@@ -1341,14 +1407,58 @@ def create_zip_package():
 # ============================================================================
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main MASS orchestration function"""
     print("=" * 80)
     print("MASS ORCHESTRATION: LINK KORE CHAIN PTY LTD TO FNB TREASURY")
     print("AND TRANSFER R10,000 ZAR")
     print("=" * 80)
-    print(f"Destination Account: {DESTINATION_ACCOUNT['beneficiary_name']} ({DESTINATION_ACCOUNT['account_number']})")
-    print(f"Source Treasury: {SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['account_number']})")
+    print(
+        f"Destination Account: {DESTINATION_ACCOUNT['beneficiary_name']} ({DESTINATION_ACCOUNT['account_number']})"
+    )
+    print(
+        f"Source Treasury: {SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['account_number']})"
+    )
     print(f"Amount: ZAR {TRANSFER_CONFIG['amount']}")
     print(f"Transfer Reference: {TRANSFER_CONFIG['transfer_reference']}")
     print("=" * 80)
@@ -1419,15 +1529,21 @@ def main():
 
     # Step 7: Initialize escrow
     print("\n[STEP 7] Initializing escrow contract...")
-    escrow_contract = initialize_escrow_contract(transaction_id, float(TRANSFER_CONFIG["amount_numeric"]))
+    escrow_contract = initialize_escrow_contract(
+        transaction_id, float(TRANSFER_CONFIG["amount_numeric"])
+    )
 
     # Step 8: Register with orchestrator
     print("\n[STEP 8] Registering with Kore Orchestrator...")
-    orchestrator = register_with_orchestrator(transaction_id, escrow_contract["escrow_id"])
+    orchestrator = register_with_orchestrator(
+        transaction_id, escrow_contract["escrow_id"]
+    )
 
     # Step 9: Select router path
     print("\n[STEP 9] Selecting Kore Router path...")
-    router_path = select_router_path(transaction_id, float(TRANSFER_CONFIG["amount_numeric"]))
+    router_path = select_router_path(
+        transaction_id, float(TRANSFER_CONFIG["amount_numeric"])
+    )
 
     # Step 10: Execute transfer
     print("\n[STEP 10] Executing T+0 treasury transfer...")
@@ -1479,8 +1595,12 @@ def main():
     print(f"    Treasury Link Status: ACTIVE")
     print(f"\n  TRANSFER:")
     print(f"    Amount: ZAR {TRANSFER_CONFIG['amount']}")
-    print(f"    From: {SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['account_number']})")
-    print(f"    To: {DESTINATION_ACCOUNT['beneficiary_name']} ({DESTINATION_ACCOUNT['account_number']})")
+    print(
+        f"    From: {SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['account_number']})"
+    )
+    print(
+        f"    To: {DESTINATION_ACCOUNT['beneficiary_name']} ({DESTINATION_ACCOUNT['account_number']})"
+    )
     print(f"    Transfer Reference: {TRANSFER_CONFIG['transfer_reference']}")
     print(f"    UETR: {uetr}")
     print(f"    Settlement: T+0 (Same-day)")
@@ -1488,6 +1608,19 @@ def main():
     print(f"\n  DOCUMENTATION:")
     print(f"    ZIP Package: {zip_path}")
     print("=" * 80)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
     return summary
 

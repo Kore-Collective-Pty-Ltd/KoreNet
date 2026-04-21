@@ -65,7 +65,7 @@ if not os.getenv("ENVIRONMENT"):
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # LICK HMAC Key (from environment variable or Azure Key Vault)
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")  # Fallback key from environment
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")  # Fallback key from environment
 
 # Emirates Islamic Bank Configuration
 EMIRATES_CORPORATE_CONFIG = {

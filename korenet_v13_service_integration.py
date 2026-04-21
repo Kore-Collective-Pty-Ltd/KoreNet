@@ -9,7 +9,7 @@ import glob
 import json
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
@@ -94,7 +94,7 @@ def _scan_local_payments(limit: int = 200) -> list:
                 "vault_id": item.get("vault_id") or item.get("vaultId"),
                 "receiving_bank_code": item.get("receiving_bank_code") or item.get("swift_code"),
                 "receiving_bank_name": item.get("receiving_bank_name") or item.get("bank"),
-                "created_at": item.get("created_at") or item.get("timestamp") or datetime.utcnow().isoformat(),
+                "created_at": item.get("created_at") or item.get("timestamp") or datetime.now(timezone.utc).isoformat(),
                 "settled_at": item.get("settled_at"),
                 "posted_at": item.get("posted_at") or item.get("timestamp"),
                 "beneficiary_account": (

@@ -12,11 +12,11 @@ import sys
 import json
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-API_TOKEN = os.getenv("KORENET_API_TOKEN", "")
+API_TOKEN = os.getenv("KORENET_API_TOKEN")
 
 
 class SwiftComplianceDemo:
@@ -340,7 +340,7 @@ class SwiftComplianceDemo:
                 print(f"      Error: {result['error']}")
 
         print("\n" + "=" * 80)
-        print(f"  Demonstration completed at {datetime.utcnow().isoformat()}Z")
+        print(f"  Demonstration completed at {datetime.now(timezone.utc).isoformat()}Z")
         print("=" * 80 + "\n")
 
     def run_full_demo(self):

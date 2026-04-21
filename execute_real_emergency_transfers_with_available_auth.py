@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS: 150,000 EUR to Luke + 150,000 USD to Lara
 Using Available Authentication: JWT_BEARER + Azure Service Principal
@@ -13,8 +13,8 @@ import uuid
 import requests
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-AZURE_SP = os.getenv("Azure_Service_Principal", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
+AZURE_SP = os.getenv("Azure_Service_Principal")
 
 
 def execute_luke_eur_transfer():

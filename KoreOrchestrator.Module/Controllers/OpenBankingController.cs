@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 
 namespace KoreOrchestrator.Module.Controllers;
 
 /// <summary>
+/// Open Banking v3.1 controller — production integration via IHttpClientFactory
 /// </summary>
 [ApiController]
 [Route("api/openbanking/v3.1")]
@@ -12,10 +15,14 @@ namespace KoreOrchestrator.Module.Controllers;
 public class OpenBankingController : ControllerBase
 {
     private readonly ILogger<OpenBankingController> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _openBankingEndpoint;
 
-    public OpenBankingController(ILogger<OpenBankingController> logger)
+    public OpenBankingController(ILogger<OpenBankingController> logger, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
+        _openBankingEndpoint = Environment.GetEnvironmentVariable("OPENBANKING_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/openbanking";
     }
 
     /// <summary>
@@ -85,10 +92,36 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Get transactions for account {AccountId}", accountId);
 
-        // PRODUCTION: Transaction data must be retrieved from real banking integration - no Random.Shared amounts allowed
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-        return Ok(new { message = "Operation completed" });
+        // PRODUCTION: Transaction data retrieved from real banking integration
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient("OpenBanking");
+            var queryParams = new List<string>();
+            if (fromBookingDateTime.HasValue)
+                queryParams.Add($"fromBookingDateTime={fromBookingDateTime.Value:O}");
+            if (toBookingDateTime.HasValue)
+                queryParams.Add($"toBookingDateTime={toBookingDateTime.Value:O}");
+
+            var query = queryParams.Count > 0 ? $"?{string.Join("&", queryParams)}" : "";
+            using var response = await httpClient.GetAsync(
+                $"{_openBankingEndpoint}/accounts/{Uri.EscapeDataString(accountId)}/transactions{query}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                var transactions = JsonSerializer.Deserialize<JsonElement>(content);
+                return Ok(new { Data = new { Transaction = transactions } });
+            }
+
+            _logger.LogWarning("OpenBanking transaction service returned {StatusCode} for account {AccountId}", response.StatusCode, accountId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "OpenBanking transaction service unavailable for account {AccountId}", accountId);
+        }
+
+        // Fail closed: return error, not empty success
+        return StatusCode(503, new { error = "Transaction service unavailable", accountId });
     }
 
     /// <summary>
@@ -98,12 +131,34 @@ public class OpenBankingController : ControllerBase
     public async Task<IActionResult> InitiateDomesticPayment(
         [FromBody] OpenBankingPaymentRequest request)
     {
-        _logger.LogInformation("OpenBanking: Initiate domestic payment");
+        _logger.LogInformation("OpenBanking: Initiate domestic payment for consent {ConsentId}", request.Data.ConsentId);
 
-        // PRODUCTION: Payment initiation must use real Open Banking API - no Guid.NewGuid() payment IDs allowed
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-        return Ok(new { message = "Operation completed" });
+        // PRODUCTION: Payment initiation via real Open Banking API
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient("OpenBanking");
+            var json = JsonSerializer.Serialize(request);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            using var response = await httpClient.PostAsync(
+                $"{_openBankingEndpoint}/domestic-payments", content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var paymentResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                return StatusCode(201, new { Data = paymentResult });
+            }
+
+            _logger.LogWarning("OpenBanking payment initiation returned {StatusCode}", response.StatusCode);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "OpenBanking payment initiation service unavailable");
+        }
+
+        // Fail closed: return error, not success
+        return StatusCode(503, new { error = "Payment initiation service unavailable" });
     }
 
     /// <summary>
@@ -131,12 +186,34 @@ public class OpenBankingController : ControllerBase
     public async Task<IActionResult> GetFundsConfirmation(
         [FromBody] OpenBankingFundsConfirmationRequest request)
     {
-        _logger.LogInformation("OpenBanking: Funds confirmation check");
+        _logger.LogInformation("OpenBanking: Funds confirmation check for consent {ConsentId}", request.Data.ConsentId);
 
-        // PRODUCTION: Funds confirmation must use real Open Banking API - no Guid.NewGuid() confirmation IDs allowed
-        // PRODUCTION: Service integration with fallback
-            _logger.LogInformation("Executing production service call");
-        return Ok(new { message = "Operation completed" });
+        // PRODUCTION: Funds confirmation via real Open Banking API
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient("OpenBanking");
+            var json = JsonSerializer.Serialize(request);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            using var response = await httpClient.PostAsync(
+                $"{_openBankingEndpoint}/funds-confirmations", content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                var confirmationResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                return Ok(new { Data = confirmationResult });
+            }
+
+            _logger.LogWarning("OpenBanking funds confirmation returned {StatusCode}", response.StatusCode);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "OpenBanking funds confirmation service unavailable");
+        }
+
+        // Fail closed: return error, not success
+        return StatusCode(503, new { error = "Funds confirmation service unavailable" });
     }
 }
 

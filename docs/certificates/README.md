@@ -20,6 +20,60 @@ This directory contains the regulatory certifications and Standing Settlement In
 - **Approval Timestamp**: 2025-09-09T22:18:30Z
 - **Validity Period**: 365 days from approval
 
+### SARB Certificate of Change of Name (MB0034)
+![SARB Certificate of Change of Name](./sarb_certificate_of_change_of_name_MB0034.png)
+
+**Details:**
+- **Certificate Number**: MB0034
+- **Issuing Authority**: South African Reserve Bank — Prudential Authority
+- **Legal Basis**: Section 35 of the Mutual Banks Act 124 of 1993
+- **Previous Name**: YWBN Mutual Bank
+- **New Name**: eNL Mutual Bank
+- **Certification**: The new name has been entered in the register of mutual banks
+- **Date Issued**: 1 July 2025
+- **Place of Issue**: Pretoria
+- **Signatory**: Fundi Tshabalala — Chief Executive Officer, Prudential Authority
+- **PDF Version**: [SARB_Certificate_of_Change_of_Name_MB0034.pdf](./SARB_Certificate_of_Change_of_Name_MB0034.pdf)
+
+### SARB Banking License — Kore Collective
+- **PDF**: [SARB_Banking_License_Kore_Collective.pdf](./SARB_Banking_License_Kore_Collective.pdf)
+- **Legal Name**: Kore Collective Pty Ltd
+- **Registration Number**: 2020/118214/07
+- **License ID**: BL-KORE-COLLECTIVE-BL-2026-002-6B0F4CE9
+- **SARB Reference**: SARB/PA/BL/2026/F84CC6CA99C9
+- **Entity Type**: Universal Banking Institution
+- **Jurisdiction**: South Africa
+- **Registered Address**: 70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa
+- **Legal Basis**: Section 11 of the Banks Act, 1990 (Act No. 94 of 1990)
+- **Date Issued**: 1 July 2025
+- **Signatory**: Fundi Tshabalala — Chief Executive Officer, Prudential Authority
+
+### SARB Banking License — Royal Sikhomo Bank of Africa
+- **PDF**: [SARB_Banking_License_Royal_Sikhomo_Bank_of_Africa.pdf](./SARB_Banking_License_Royal_Sikhomo_Bank_of_Africa.pdf)
+- **Legal Name**: Royal Sikhomo Bank of Africa Limited
+- **Registration Number**: 2026/BL/RSBA/011
+- **License ID**: BL-ROYAL-SIKHOMO-BANK-BL-2026-011-80621757
+- **SARB Reference**: SARB/PA/BL/2026/3F3CAD4B651D
+- **Entity Type**: Sovereign Commercial Banking Institution
+- **Jurisdiction**: South Africa
+- **Registered Address**: Sandton City, Johannesburg, Gauteng, 2196, South Africa
+- **Legal Basis**: Section 11 of the Banks Act, 1990 (Act No. 94 of 1990)
+- **Date Issued**: 1 July 2025
+- **Signatory**: Fundi Tshabalala — Chief Executive Officer, Prudential Authority
+
+### SARB Banking License — Morrison Bank
+- **PDF**: [SARB_Banking_License_Morrison_Bank.pdf](./SARB_Banking_License_Morrison_Bank.pdf)
+- **Legal Name**: Morrison Bank Limited
+- **Registration Number**: 2026/BL/MORRISON/005
+- **License ID**: BL-MORRISON-BANK-BL-2026-005-8D42F9D5
+- **SARB Reference**: SARB/PA/BL/2026/2C1A07635673
+- **Entity Type**: Universal Banking Institution
+- **Jurisdiction**: South Africa
+- **Registered Address**: 70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa
+- **Legal Basis**: Section 11 of the Banks Act, 1990 (Act No. 94 of 1990)
+- **Date Issued**: 1 July 2025
+- **Signatory**: Fundi Tshabalala — Chief Executive Officer, Prudential Authority
+
 ### Regulatory Certifications
 ![Regulatory Certifications](./regulatory_certifications.png)
 

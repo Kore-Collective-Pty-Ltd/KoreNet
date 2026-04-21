@@ -17,7 +17,7 @@ digital signatures, and compliance certification.
 import os
 import hashlib
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -77,7 +77,7 @@ def ensure_output_dir():
 
 def generate_kore_id(entity_type="doc"):
     """Generate KoreID for document tracking"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_prefix = now.strftime('%d%m%y')
     unique_id = uuid.uuid4().hex[:16].upper()
     return f"KORE-{entity_type.upper()}-{date_prefix}-{unique_id[:8]}"
@@ -159,7 +159,7 @@ def get_styles():
 def create_letterhead(story, styles, doc_title, doc_date=None):
     """Create Kore Collective letterhead"""
     if doc_date is None:
-        doc_date = datetime.utcnow()
+        doc_date = datetime.now(timezone.utc)
     
     # Header
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['KoreHeader']))
@@ -185,7 +185,7 @@ def create_signature_block(story, styles, doc_id):
     sig_data = [["Signatory", "Role", "Signature Hash", "Status"]]
     
     for signatory in KRPT_SIGNATORIES:
-        sig_hash = generate_signature_hash(f"{doc_id}:{signatory}:{datetime.utcnow().isoformat()}")
+        sig_hash = generate_signature_hash(f"{doc_id}:{signatory}:{datetime.now(timezone.utc).isoformat()}")
         sig_data.append([signatory, "Authorized Signatory", f"SIG-{sig_hash}", "VERIFIED"])
     
     sig_table = Table(sig_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1*inch])
@@ -203,7 +203,7 @@ def create_signature_block(story, styles, doc_id):
     
     story.append(Spacer(1, 10))
     story.append(Paragraph(f"Document ID: {doc_id}", styles['KoreSmall']))
-    story.append(Paragraph(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['KoreSmall']))
+    story.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['KoreSmall']))
     story.append(Paragraph("Blockchain Anchored | LICK Authenticated | Tamper Protected", styles['KoreSmall']))
 
 
@@ -458,10 +458,10 @@ def generate_proof_of_payment():
     story.append(Paragraph("TRANSACTION DETAILS", styles['KoreSectionHeader']))
     
     txn_data = [
-        ["Transaction Reference:", f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-0001"],
+        ["Transaction Reference:", f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-0001"],
         ["UETR:", uetr],
-        ["Transaction Date:", datetime.utcnow().strftime('%d %B %Y')],
-        ["Value Date:", datetime.utcnow().strftime('%d %B %Y')],
+        ["Transaction Date:", datetime.now(timezone.utc).strftime('%d %B %Y')],
+        ["Value Date:", datetime.now(timezone.utc).strftime('%d %B %Y')],
         ["Transaction Type:", "Vault to Account Transfer"],
         ["Settlement Mode:", "T+0 (Immediate)"],
         ["Status:", "COMPLETED"],
@@ -554,10 +554,10 @@ def generate_proof_of_payment():
     
     compliance_data = [
         ["Check", "Status", "Reference"],
-        ["AML Screening", "PASSED", f"AML-{datetime.utcnow().strftime('%Y%m%d')}-001"],
-        ["KYC Verification", "VERIFIED", f"KYC-{datetime.utcnow().strftime('%Y%m%d')}-001"],
-        ["Sanctions Check", "CLEARED", f"OFAC-{datetime.utcnow().strftime('%Y%m%d')}-001"],
-        ["FATF Travel Rule", "COMPLIANT", f"FATF-{datetime.utcnow().strftime('%Y%m%d')}-001"],
+        ["AML Screening", "PASSED", f"AML-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
+        ["KYC Verification", "VERIFIED", f"KYC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
+        ["Sanctions Check", "CLEARED", f"OFAC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
+        ["FATF Travel Rule", "COMPLIANT", f"FATF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
     ]
     
     compliance_table = Table(compliance_data, colWidths=[2*inch, 2*inch, 2.5*inch])
@@ -586,7 +586,7 @@ def generate_vault_certificate():
     print("Generating Vault Certificate...")
     
     doc_id = generate_kore_id("VLT")
-    vault_id = f"VAULT-SOV-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    vault_id = f"VAULT-SOV-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     filename = os.path.join(OUTPUT_DIR, "kore_collective_vault_certificate.pdf")
     doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
     styles = get_styles()
@@ -604,7 +604,7 @@ def generate_vault_certificate():
         ["Registration Number:", REGISTRATION_NUMBER],
         ["Jurisdiction:", COUNTRY],
         ["Status:", "ACTIVE"],
-        ["Created:", datetime.utcnow().strftime('%d %B %Y %H:%M:%S UTC')],
+        ["Created:", datetime.now(timezone.utc).strftime('%d %B %Y %H:%M:%S UTC')],
     ]
     
     vault_table = Table(vault_data, colWidths=[2*inch, 4*inch])
@@ -722,7 +722,7 @@ def generate_stanbic_vault_certificate():
     print("Generating Stanbic Vault Certificate...")
     
     doc_id = generate_kore_id("STB")
-    vault_id = f"VAULT-STANBIC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    vault_id = f"VAULT-STANBIC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     filename = os.path.join(OUTPUT_DIR, "stanbic_vault_certificate.pdf")
     doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
     styles = get_styles()
@@ -852,7 +852,7 @@ def main():
     print("="*80)
     print(f"Entity: {ENTITY_NAME}")
     print(f"Registration: {REGISTRATION_NUMBER}")
-    print(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("="*80 + "\n")
     
     ensure_output_dir()

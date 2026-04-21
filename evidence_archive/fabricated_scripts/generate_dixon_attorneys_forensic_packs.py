@@ -9,6 +9,7 @@ Generate Comprehensive Forensic Packs for Dixon Attorneys
 import os
 import json
 import datetime
+from datetime import timezone
 import hashlib
 from pathlib import Path
 from reportlab.lib.pagesizes import A4
@@ -334,7 +335,7 @@ class DixonAttorneysForensicPackGenerator:
         
         story.append(Paragraph("DIGITAL SIGNATURES & NOTARIZATION", styles['SectionHeader']))
         
-        timestamp = datetime.datetime.utcnow()
+        timestamp = datetime.datetime.now(timezone.utc)
         cert_hash = hashlib.sha256(f"DIXON-FORENSIC-{self.timestamp}".encode()).hexdigest()[:32]
         
         signatures = [

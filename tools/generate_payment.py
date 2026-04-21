@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Generate a local payment instruction (JSON + simple ISO20022 pain.001 XML) for review.
 
-This tool validates basic IBAN and BIC formats and writes files to disk. It does not perform any network IO or send funds.
+This tool validates basic IBAN and BIC formats and writes files to disk.
 """
 import argparse
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def validate_iban(iban: str) -> bool:
-    # Very small IBAN sanity check: country code + digits/letters and length 15-34
     if not isinstance(iban, str):
         return False
     iban = iban.replace(" ", "")
@@ -26,53 +25,52 @@ def validate_bic(bic: str) -> bool:
 
 
 def build_pain001(payment: dict) -> str:
-    # Build a very small pain.001-like XML for human review. Not compliant for production.
-    now = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     xml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">',
         "  <CstmrCdtTrfInitn>",
         "    <GrpHdr>",
-        f'      <MsgId>{payment.get("id")}</MsgId>',
+        f'      <MsgId>{payment["id"]}</MsgId>',
         f"      <CreDtTm>{now}</CreDtTm>",
-        f"      <NbOfTxs>1</NbOfTxs>",
-        f'      <CtrlSum>{payment.get("amount"):.2f}</CtrlSum>',
+        "      <NbOfTxs>1</NbOfTxs>",
+        f'      <CtrlSum>{payment["amount"]:.2f}</CtrlSum>',
         "    </GrpHdr>",
         "    <PmtInf>",
-        f'      <PmtInfId>{payment.get("id")}-1</PmtInfId>',
+        f'      <PmtInfId>{payment["id"]}-1</PmtInfId>',
         "      <PmtMtd>TRF</PmtMtd>",
         "      <BtchBookg>false</BtchBookg>",
         "      <NbOfTxs>1</NbOfTxs>",
-        f'      <CtrlSum>{payment.get("amount"):.2f}</CtrlSum>',
+        f'      <CtrlSum>{payment["amount"]:.2f}</CtrlSum>',
         "      <PmtTpInf>",
         "        <SvcLvl><Cd>SEPA</Cd></SvcLvl>",
         "      </PmtTpInf>",
-        "      <ReqdExctnDt>" + datetime.utcnow().date().isoformat() + "</ReqdExctnDt>",
+        "      <ReqdExctnDt>" + datetime.now(timezone.utc).date().isoformat() + "</ReqdExctnDt>",
         "      <Dbtr>",
-        f'        <Nm>{payment.get("debtor_name","")}</Nm>',
+        f'        <Nm>{payment["debtor_name"]}</Nm>',
         "      </Dbtr>",
         "      <DbtrAcct>",
-        f'        <Id><IBAN>{payment.get("debtor_iban","")}</IBAN></Id>',
+        f'        <Id><IBAN>{payment["debtor_iban"]}</IBAN></Id>',
         "      </DbtrAcct>",
         "      <DrctDbtTxInf/>",
         "      <CdtTrfTxInf>",
         "        <PmtId>",
-        f'          <EndToEndId>{payment.get("reference","")}</EndToEndId>',
+        f'          <EndToEndId>{payment["reference"]}</EndToEndId>',
         "        </PmtId>",
         "        <Amt>",
-        f'          <InstdAmt Ccy="{payment.get("currency")}">{payment.get("amount"):.2f}</InstdAmt>',
+        f'          <InstdAmt Ccy="{payment["currency"]}">{payment["amount"]:.2f}</InstdAmt>',
         "        </Amt>",
         "        <CdtrAgt>",
-        f'          <FinInstnId><BIC>{payment.get("bic","")}</BIC></FinInstnId>',
+        f'          <FinInstnId><BIC>{payment["bic"]}</BIC></FinInstnId>',
         "        </CdtrAgt>",
         "        <Cdtr>",
-        f'          <Nm>{payment.get("beneficiary_name","")}</Nm>',
+        f'          <Nm>{payment["beneficiary_name"]}</Nm>',
         "        </Cdtr>",
         "        <CdtrAcct>",
-        f'          <Id><IBAN>{payment.get("beneficiary_iban","")}</IBAN></Id>',
+        f'          <Id><IBAN>{payment["beneficiary_iban"]}</IBAN></Id>',
         "        </CdtrAcct>",
         "        <RmtInf>",
-        f'          <Ustrd>{payment.get("reference","")}</Ustrd>',
+        f'          <Ustrd>{payment["reference"]}</Ustrd>',
         "        </RmtInf>",
         "      </CdtTrfTxInf>",
         "    </PmtInf>",
@@ -85,16 +83,16 @@ def build_pain001(payment: dict) -> str:
 def generate_instruction(output_dir: str, payment: dict) -> dict:
     os.makedirs(output_dir, exist_ok=True)
     instruction = {
-        "id": payment.get("id"),
-        "amount": payment.get("amount"),
-        "currency": payment.get("currency"),
-        "debtor_name": payment.get("debtor_name"),
-        "debtor_iban": payment.get("debtor_iban"),
-        "beneficiary_name": payment.get("beneficiary_name"),
-        "beneficiary_iban": payment.get("beneficiary_iban"),
-        "bic": payment.get("bic"),
-        "beneficiary_address": payment.get("beneficiary_address"),
-        "reference": payment.get("reference"),
+        "id": payment["id"],
+        "amount": payment["amount"],
+        "currency": payment["currency"],
+        "debtor_name": payment["debtor_name"],
+        "debtor_iban": payment["debtor_iban"],
+        "beneficiary_name": payment["beneficiary_name"],
+        "beneficiary_iban": payment["beneficiary_iban"],
+        "bic": payment["bic"],
+        "beneficiary_address": payment.get("beneficiary_address", ""),
+        "reference": payment.get("reference", ""),
         "notes": payment.get("notes", ""),
     }
 
@@ -137,7 +135,7 @@ def main():
         raise SystemExit("IBAN appears invalid")
 
     instr = {
-        "id": f"PI-{int(datetime.utcnow().timestamp())}",
+        "id": f"PI-{int(datetime.now(timezone.utc).timestamp())}",
         "amount": args.amount,
         "currency": args.currency,
         "debtor_name": args.debtor_name,

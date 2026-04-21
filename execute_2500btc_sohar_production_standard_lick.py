@@ -4,14 +4,15 @@ Execute 2500 BTC transfer from Sohar Bank vault to Bryan's address
 Using Standard LICK authentication with timestamp validation fix
 Production mode - real blockchain transfer
 """
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
 import uuid
 from datetime import datetime
+
 import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
@@ -34,7 +35,9 @@ def get_lick_secret():
     except Exception as e:
         print(f"Error fetching LICK secret from Key Vault: {e}")
         # Fallback to environment variable
-        return os.getenv("KORE_LICK_HMAC_KEY")
+        return os.getenv(
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        )
 
 
 def generate_standard_lick_signature(payload_dict, timestamp, secret_key):

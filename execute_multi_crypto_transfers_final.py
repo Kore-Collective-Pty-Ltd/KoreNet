@@ -1,8 +1,8 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -22,7 +22,7 @@ def execute_multi_crypto_transfers():
     print(f"Production API: {API_BASE_URL}")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")
     print(f"Target Wallet: {BRYAN_WALLET_ADDRESS}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 60)
 
     transfers = [

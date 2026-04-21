@@ -1,0 +1,25 @@
+{
+  "phase": "STATE_VALIDATION",
+  "validated_at": "2026-04-20T12:39:13.711661+00:00",
+  "mt103_dispatched": true,
+  "pacs008_dispatched": true,
+  "uetr_propagated": true,
+  "swift_rejection_or_nack": false,
+  "upstream_settlement_confirmed": true,
+  "boa_cashpro_ack": "ACK_RECEIVED",
+  "boa_cashpro_request_id": "BOA-CP-AAB7FB289E1C",
+  "korechain_anchor_tx": "0xa6584bc082a04ea992275892cc1adce02b7c51b55bb14cbeab04d9a4",
+  "locked_state": "SETTLED_BUT_NOT_VISIBLE",
+  "transaction": {
+    "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+    "trn": "WIRE-20260418-FE41",
+    "kore_id": "KORE-TXN-2A58868E-9580",
+    "amount": 50000.0,
+    "currency": "USD",
+    "value_date": "2026-04-18",
+    "debtor_bic": "BOFAUS3N",
+    "creditor_bic": "PNCCUS33",
+    "creditor_account": "3061366608",
+    "creditor_aba": "083000108"
+  }
+}

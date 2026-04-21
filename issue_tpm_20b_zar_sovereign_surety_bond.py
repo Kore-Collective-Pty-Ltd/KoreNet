@@ -19,6 +19,7 @@ Reference: Kore Collective Pty Ltd (2020/118214/07)
 
 import json
 import datetime
+from datetime import timezone
 import time
 import uuid
 import hashlib
@@ -176,7 +177,7 @@ class TPMSovereignSuretyBondIssuer:
 
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
 
         self.bond_amount = Decimal("20000000000.00")
         self.currency = "ZAR"
@@ -1435,7 +1436,7 @@ def main():
     print("TIGER PLANT MINING PTY LTD - R20B ZAR SOVEREIGN SURETY BOND ISSUANCE")
     print("=" * 80)
 
-    timestamp_str = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
     # ===== CREATE BOND =====
     bond_issuer = TPMSovereignSuretyBondIssuer()
@@ -1477,7 +1478,7 @@ def main():
 
     # ===== SAVE PRODUCTION RECORD =====
     production_record = {
-        "execution_timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "instrument": {
             "type": "SOVEREIGN_SURETY_BOND",
             "bond_id": bond_issuer.bond_id,

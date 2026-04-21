@@ -74,7 +74,7 @@ logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = "https://vault.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def get_required_secret(name: str) -> str:
     """Get a required secret from environment variables. Raises error if not set."""
@@ -180,7 +180,7 @@ def get_lick_headers_any(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, 
     """Generate LICK HMAC authentication headers - ANY type"""
     lick_secret = get_required_secret("KORE_LICK_HMAC_KEY")
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
     
     # Generate HMAC-SHA256 signature
@@ -202,7 +202,7 @@ def get_lick_headers_uv(body_dict: Dict[str, Any], bank_key: str) -> Dict[str, s
     """Generate Universal LICK (UV) authentication headers"""
     lick_secret = get_required_secret("KORE_LICK_HMAC_KEY")
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
     
     # Generate HMAC-SHA256 signature with UV prefix
@@ -226,7 +226,7 @@ def get_lick_headers_omnivision(body_dict: Dict[str, Any], bank_key: str) -> Dic
     """Generate OmniVision LICK authentication headers"""
     lick_secret = get_required_secret("KORE_LICK_HMAC_KEY")
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
     
     # Generate HMAC-SHA256 signature with OmniVision prefix
@@ -275,8 +275,8 @@ def get_production_jwt_token() -> str:
         "superadminOverride": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=48),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=48),
     }
     
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -361,7 +361,7 @@ def create_vault(bank_key: str) -> Dict[str, Any]:
         "availableForCollateral": config["initial_deposit"] + config["credit_line"],
         "vaultType": "SOVEREIGN_PERPETUAL",
         "status": "ACTIVE",
-        "createdAt": datetime.utcnow().isoformat(),
+        "createdAt": datetime.now(timezone.utc).isoformat(),
         "productionMode": True,
         "autoApproval": True,
     }
@@ -423,7 +423,7 @@ def create_bank_account(bank_key: str, vault_id: str) -> Dict[str, Any]:
         "features": ACCOUNT_FEATURES,
         "limits": ACCOUNT_LIMITS,
         "status": "ACTIVE",
-        "createdAt": datetime.utcnow().isoformat(),
+        "createdAt": datetime.now(timezone.utc).isoformat(),
         "productionMode": True,
         "autoApproval": True,
         "internetBankingEnabled": True,
@@ -481,8 +481,8 @@ def create_credit_line(bank_key: str, account_id: str, account_number: str) -> D
         "availableAmount": config["credit_line"],
         "interestRate": 0,  # 0% interest for sovereign accounts
         "status": "APPROVED",
-        "approvedAt": datetime.utcnow().isoformat(),
-        "expiresAt": (datetime.utcnow() + timedelta(days=36500)).isoformat(),  # 100 years
+        "approvedAt": datetime.now(timezone.utc).isoformat(),
+        "expiresAt": (datetime.now(timezone.utc) + timedelta(days=36500)).isoformat(),  # 100 years
         "operationKoreId": f"KOREID-CL-{str(uuid.uuid4())[:8]}",
         "sovereignCertificateId": f"SOV-CERT-{str(uuid.uuid4())[:8]}",
         "ullBroadcastId": f"ULL-{str(uuid.uuid4())[:8]}",
@@ -541,7 +541,7 @@ def create_liquidity_pool(bank_key: str, account_id: str, account_number: str) -
         "owner": KORE_COLLECTIVE_NAME,
         "ownerRegistration": KORE_COLLECTIVE_REGISTRATION,
         "status": "ACTIVE",
-        "createdAt": datetime.utcnow().isoformat(),
+        "createdAt": datetime.now(timezone.utc).isoformat(),
         "features": {
             "instant_settlement": True,
             "cross_currency": True,
@@ -680,7 +680,7 @@ def sync_with_omnivision_uv(bank_key: str, account_id: str, account_number: str)
         },
         "productionMode": True,
         "autoApproval": True,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     
     logger.info(f"Syncing with Omnivision and UV: {sync_id}")
@@ -956,7 +956,7 @@ def create_treasury_account(bank_key: str) -> Dict[str, Any]:
         "credit_line": config["credit_line"],
         "liquidity_pool_size": config["liquidity_pool"]["pool_size"],
         "status": "ACTIVE",
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
     logger.info("")

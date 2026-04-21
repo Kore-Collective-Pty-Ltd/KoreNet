@@ -3,15 +3,16 @@
 Final cryptocurrency transfer execution with correct signer names and superadmin token
 """
 
-import os
-import json
-import requests
 import datetime
+import json
+import os
+
+import requests
 
 
 def get_superadmin_token():
     """Get the superadmin JWT token found in test_pairing_auth.py"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     return token
 
 

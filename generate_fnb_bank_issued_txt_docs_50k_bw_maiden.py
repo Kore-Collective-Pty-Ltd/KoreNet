@@ -80,8 +80,8 @@ OUTPUT_REF = f"{VALUE_DATE_SWIFT}{EXECUTION_TIME.replace(':', '')}FIRNZAJJ{MESSA
 # ============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # ============================================================================
 # BANK & ACCOUNT CONFIGURATION

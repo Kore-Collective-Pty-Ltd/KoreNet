@@ -15,7 +15,7 @@ def test_production_pairing():
     """Test production API pairing endpoint with env token"""
 
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_BEARER_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_BEARER_TOKEN')}",
         "Content-Type": "application/json",
     }
 

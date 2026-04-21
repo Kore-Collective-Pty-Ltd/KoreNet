@@ -8,7 +8,7 @@ import asyncio
 import logging
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, asdict
 from enum import Enum
@@ -36,7 +36,7 @@ class WorkflowStatus(Enum):
 class WorkflowConfig:
     """Production workflow configuration"""
 
-    api_base_url: str = os.getenv("KORENET_API_BASE_URL", "https://api.kore.network")
+    api_base_url: str = os.getenv("KORENET_API_BASE_URL", "https://api.kore.korenet.cloud")
     api_version: str = os.getenv("KORENET_API_VERSION", "v7.7.7")
     max_concurrent_workflows: int = int(os.getenv("MAX_CONCURRENT_WORKFLOWS", "10"))
     workflow_timeout: int = int(os.getenv("WORKFLOW_TIMEOUT_SECONDS", "300"))
@@ -83,7 +83,7 @@ class WorkflowResult:
 
     def __post_init__(self):
         if self.timestamp is None:
-            self.timestamp = datetime.utcnow().isoformat()
+            self.timestamp = datetime.now(timezone.utc).isoformat()
 
 
 class KoreNetAPIClient:
@@ -177,7 +177,7 @@ class KoreNetAPIClient:
             payload = {
                 "message_type": "MT103",
                 "transaction_reference": transfer.transfer_id,
-                "value_date": datetime.utcnow().strftime("%Y%m%d"),
+                "value_date": datetime.now(timezone.utc).strftime("%Y%m%d"),
                 "currency": transfer.currency,
                 "amount": transfer.amount,
                 "ordering_customer": transfer.from_account,
@@ -221,7 +221,7 @@ class KoreNetAPIClient:
                 "amount": transfer.amount,
                 "currency": transfer.currency,
                 "status": transfer_result.get("status", "unknown"),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "metadata": {
                     "workflow_type": "comprehensive_release",
                     "priority": transfer.priority,
@@ -267,7 +267,7 @@ class WorkflowOrchestrator:
     ) -> WorkflowResult:
         """Execute comprehensive release workflow for multiple transfers"""
         workflow_id = str(uuid.uuid4())
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
 
         workflow_result = WorkflowResult(
             workflow_id=workflow_id,
@@ -322,7 +322,7 @@ class WorkflowOrchestrator:
                         workflow_result.transfer_results.append(result)
 
                 # Calculate execution time
-                end_time = datetime.utcnow()
+                end_time = datetime.now(timezone.utc)
                 workflow_result.execution_time_seconds = (
                     end_time - start_time
                 ).total_seconds()
@@ -343,7 +343,7 @@ class WorkflowOrchestrator:
             logger.error(f"Workflow {workflow_id} failed: {str(e)}")
             workflow_result.status = WorkflowStatus.FAILED
             workflow_result.error_details = [str(e)]
-            end_time = datetime.utcnow()
+            end_time = datetime.now(timezone.utc)
             workflow_result.execution_time_seconds = (
                 end_time - start_time
             ).total_seconds()
@@ -403,7 +403,7 @@ class WorkflowOrchestrator:
                 "vault_result": vault_result,
                 "swift_result": swift_result,
                 "ull_result": ull_result,
-                "completed_at": datetime.utcnow().isoformat(),
+                "completed_at": datetime.now(timezone.utc).isoformat(),
             }
 
         except Exception as e:

@@ -66,7 +66,7 @@ def create_header(canvas, doc):
     canvas.rect(0, 0, A4[0], 30, fill=1)
     canvas.setFillColor(colors.white)
     canvas.setFont("Helvetica", 8)
-    canvas.drawCentredString(A4[0]/2, 12, "CONFIDENTIAL - KoreNet Operations | corporate@korecollective.com | +27 73 8555959")
+    canvas.drawCentredString(A4[0]/2, 12, "CONFIDENTIAL - KoreNet Operations | corporate@korecollective.korenet.cloud | +27 73 8555959")
     
     canvas.restoreState()
 

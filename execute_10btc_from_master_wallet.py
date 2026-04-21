@@ -9,7 +9,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -17,18 +17,20 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 FROM_VAULT_ID = "MASTER-WALLET-PROD-20250923"
 TO_ADDRESS = "bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne"
 AMOUNT_BTC = 10.0
-KORE_ID = f"KORE-MASTER-10BTC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+KORE_ID = f"KORE-MASTER-10BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 print(f"=== 10 BTC Transfer from Master Wallet ===")
 print(f"From Vault: {FROM_VAULT_ID}")
 print(f"To Address: {TO_ADDRESS}")
 print(f"Amount: {AMOUNT_BTC} BTC")
 print(f"KoreID: {KORE_ID}")
-print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print()
 
 # Get JWT token
-jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+    "JWT_BEARER", ""
+)
 if not jwt_token:
     print("ERROR: No JWT token found in environment")
     sys.exit(1)

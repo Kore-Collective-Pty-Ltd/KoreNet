@@ -3,12 +3,13 @@
 Execute Entry-to-Entry Reset for KoreNet System
 """
 
-import os
-import json
 import hashlib
-import requests
+import json
+import os
+from datetime import datetime, timedelta, timezone
+
 import jwt
-from datetime import datetime, timedelta
+import requests
 
 
 def get_production_jwt_token():
@@ -17,7 +18,7 @@ def get_production_jwt_token():
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
 
@@ -37,8 +38,8 @@ def get_production_jwt_token():
         "wise_integration": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=2),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=2),
     }
 
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -51,7 +52,7 @@ def execute_entry_to_entry_reset():
     print("=" * 80)
     print("KORENET ENTRY-TO-ENTRY RESET WORKFLOW")
     print("=" * 80)
-    print(f"Reset Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Reset Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     try:

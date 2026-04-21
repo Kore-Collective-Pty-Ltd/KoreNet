@@ -7,6 +7,7 @@ Military-grade orchestration dashboard
 
 import json
 import datetime
+from datetime import timezone
 from typing import Dict, List, Any
 from dataclasses import dataclass, asdict
 
@@ -56,7 +57,7 @@ class ITTDashboard:
     def __init__(self):
         self.transfers: Dict[str, Dict[str, Any]] = {}
         self.dashboard_id = (
-            f"DASHBOARD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+            f"DASHBOARD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         )
 
     def register_transfer(self, transfer_data: Dict[str, Any]):
@@ -155,7 +156,7 @@ class ITTDashboard:
             blockchain_confirmations_avg=avg_confirmations,
             swift_transmission_success_rate=swift_success_rate,
             monitoring_events_total=0,  # Would aggregate from monitoring system
-            last_updated=datetime.datetime.utcnow().isoformat() + "Z",
+            last_updated=datetime.datetime.now(timezone.utc).isoformat() + "Z",
         )
 
     def get_transfer_card(self, itt_id: str) -> TransferDashboardCard:

@@ -1,9 +1,18 @@
-import os, sys, json, time, pathlib, stat, subprocess
-from typing import Dict, Any, Optional
-import hmac, hashlib, base64
+import base64
+import hashlib
+import hmac
+import json
+import os
+import pathlib
+import stat
+import subprocess
+import sys
+import time
+import urllib.request
+from typing import Any, Dict, Optional
+
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
-import urllib.request
 
 
 def b64url(b: bytes) -> str:
@@ -16,7 +25,7 @@ def gen_token(secret: str, exp_seconds: int = 24 * 3600) -> str:
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "sub": "ops@korenet.cloud",
+        "sub": "acbops@korenet.cloud",
         "role": "superadmin",
         "permissions": [
             "admin:access",
@@ -34,14 +43,26 @@ def gen_token(secret: str, exp_seconds: int = 24 * 3600) -> str:
     }
     head = b64url(json.dumps(header, separators=(",", ":")).encode())
     body = b64url(json.dumps(payload, separators=(",", ":")).encode())
-    sig = hmac.new(secret.encode(), f"{head}.{body}".encode(), hashlib.sha256).digest()
+    sig = hmac.new(
+        secret.encode(),
+        f"{head}.{body}".encode(),
+        hashlib.sha256,
+    ).digest()
     return f"{head}.{body}.{b64url(sig)}"
 
 
-def http_get(url: str, headers: Optional[Dict[str, str]] = None, timeout=30) -> bytes:
+def http_get(
+    url: str,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: int = 15,
+) -> bytes:
     req = urllib.request.Request(url, headers=headers or {})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+        code = resp.getcode()
+        data = resp.read()
+        if code not in (200, 201, 202):
+            raise RuntimeError(f"GET {url} failed: {code} {data[:500]}")
+        return data
 
 
 def write_json(path: str, data: Any):
@@ -51,77 +72,61 @@ def write_json(path: str, data: Any):
 
 
 def main():
-    sp_env = os.environ.get("Azure_Service_Principal")
-    if not sp_env:
-        print("ERR Azure_Service_Principal not set", file=sys.stderr)
-        sys.exit(3)
-    try:
-        sp = json.loads(sp_env)
-        tenant = sp["tenantId"]
-        client_id = sp["clientId"]
-        client_secret = sp["clientSecret"]
-    except Exception as e:
-        print(f"ERR parse SP: {e}", file=sys.stderr)
-        sys.exit(4)
+    sp_env = os.environ["Azure_Service_Principal"]
+    sp = json.loads(sp_env)
+    tenant = sp["tenantId"]
+    client_id = sp["clientId"]
+    client_secret = sp["clientSecret"]
 
     cred = ClientSecretCredential(
-        tenant_id=tenant, client_id=client_id, client_secret=client_secret
+        tenant_id=tenant,
+        client_id=client_id,
+        client_secret=client_secret,
     )
-    kv = SecretClient(vault_url="https://koreconfigsa.vault.azure.net", credential=cred)
+    kv = SecretClient(
+        vault_url="https://koreconfigsa.vault.azure.net",
+        credential=cred,
+    )
     jwts = kv.get_secret("jwt-secret").value
+    if not jwts:
+        raise RuntimeError("jwt-secret is empty in Key Vault")
     tok = gen_token(jwts, 24 * 3600)
 
     os.environ["KORENET_PROD_TOKEN"] = tok
 
-    try:
-        health = http_get("https://api.korenet.cloud/health", timeout=20)
-        print("HEALTH_OK")
-    except Exception as e:
-        print(f"HEALTH_ERR {e}", file=sys.stderr)
+    health = http_get("https://api.korenet.cloud/health", timeout=15)
+    print("HEALTH_OK")
 
-    info = None
-    try:
-        info_raw = http_get(
-            "https://api.korenet.cloud/api/info",
-            headers={"Authorization": f"Bearer {tok}"},
-            timeout=30,
-        )
-        try:
-            info = json.loads(info_raw.decode() or "{}")
-        except Exception:
-            info = {"raw": info_raw.decode(errors="ignore")}
-        write_json("/tmp/korenet_info.json", info)
-        print("INFO_OK")
-    except Exception as e:
-        print(f"INFO_ERR {e}", file=sys.stderr)
+    info_raw = http_get(
+        "https://api.korenet.cloud/api/info",
+        headers={"Authorization": f"Bearer {tok}"},
+        timeout=15,
+    )
+    info = json.loads(info_raw.decode())
+    write_json("/tmp/korenet_info.json", info)
+    print("INFO_OK")
 
+    v_raw = http_get(
+        "https://api.korenet.cloud/api/vault/all",
+        headers={"Authorization": f"Bearer {tok}"},
+        timeout=15,
+    )
+    v_json = json.loads(v_raw.decode())
     vault_path = "/tmp/vault_all.json"
-    try:
-        v_raw = http_get(
-            "https://api.korenet.cloud/api/vault/all",
-            headers={"Authorization": f"Bearer {tok}"},
-            timeout=120,
-        )
-        try:
-            v_json = json.loads(v_raw.decode() or "[]")
-        except Exception:
-            v_json = {"raw": v_raw.decode(errors="ignore")}
-        write_json(vault_path, v_json)
-        print("VAULT_OK")
-    except Exception as e:
-        print(f"VAULT_ERR {e}", file=sys.stderr)
-        vault_path = ""
+    write_json(vault_path, v_json)
+    print("VAULT_OK")
 
-    if vault_path and pathlib.Path(vault_path).exists():
-        try:
-            out = subprocess.check_output(
-                [sys.executable, "tools/find_holdings.py", vault_path],
-                stderr=subprocess.STDOUT,
-                timeout=60,
-            )
-            print(out.decode(errors="ignore"))
-        except Exception as e:
-            print(f"PARSE_ERR {e}", file=sys.stderr)
+    if pathlib.Path(vault_path).exists():
+        out = subprocess.check_output(
+            [
+                sys.executable,
+                "tools/find_holdings.py",
+                vault_path,
+            ],
+            stderr=subprocess.STDOUT,
+            timeout=60,
+        )
+        print(out.decode(errors="ignore"))
 
     token_file = pathlib.Path("/tmp/korenet_token.txt")
     token_file.write_text(tok)

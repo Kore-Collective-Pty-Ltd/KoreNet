@@ -6,10 +6,10 @@ Issue KoreOne Global Black Card (MasterCard) for Bryan W Maiden
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = "https://korecard.korenet.cloud"
-JWT_TOKEN = os.getenv("JWT_TOKEN", os.getenv("KORENET_PROD_TOKEN", ""))
+JWT_TOKEN = os.getenv("JWT_TOKEN", os.getenv("KORENET_PROD_TOKEN"))
 
 KOREONE_BLACK_PRODUCT_ID = "KOREONE-GLOBAL-BLACK-SERIES"
 
@@ -39,7 +39,7 @@ def issue_physical_card(recipient_name, recipient_email, token):
             "cardProduct": "KoreOne Global Black",
             "holderEmail": recipient_email,
             "issuedBy": "KoreNet Production System",
-            "issuedAt": datetime.utcnow().isoformat(),
+            "issuedAt": datetime.now(timezone.utc).isoformat(),
             "productionMode": "true",
             "network": "MasterCard"
         }
@@ -72,7 +72,7 @@ def main():
         print(f"   Status: {card_data['status']}")
         
         # Save result
-        output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/bryan_maiden_card_issuance_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        output_file = f"/home/ubuntu/repos/KoreNet/docs/cards/bryan_maiden_card_issuance_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, 'w') as f:
             json.dump(result, f, indent=2)
         

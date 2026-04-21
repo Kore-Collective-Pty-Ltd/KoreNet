@@ -18,7 +18,7 @@ Branch: Village Mall Bugolobi
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -132,7 +132,7 @@ def execute_uganda_rtgs_with_vault(vault_id):
 
     print(f"Transfer Method: Legacy Crypto Transfer with Bank Conversion")
 
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     print("=" * 60)
 
@@ -262,7 +262,7 @@ def generate_transfer_confirmation(result, request, vault_id):
     confirmation = {
         "transfer_confirmation": {
             "transfer_id": result.get("transferId"),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "status": result.get("status"),
             "transfer_type": "VAULT_CREATION_AND_UGANDA_RTGS",
             "api_endpoint": "LOCAL_KORENET_PAYLOCKX_VAULT",
@@ -289,7 +289,7 @@ def generate_transfer_confirmation(result, request, vault_id):
                 "method": "PAYLOCKX_VAULT_TO_BANK_RTGS",
                 "swift_message_type": "MT103",
                 "reference": request["reference"],
-                "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+                "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
                 "blockchain_tx_id": result.get("blockchainTxId", "N/A"),
             },
@@ -303,7 +303,7 @@ def generate_transfer_confirmation(result, request, vault_id):
         }
     }
 
-    filename = f"uganda_rtgs_vault_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"uganda_rtgs_vault_transfer_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
     with open(filename, "w") as f:
 
@@ -503,7 +503,7 @@ def execute_uganda_rtgs_with_vault(vault_id):
 
     print(f"Transfer Method: Legacy Crypto Transfer with Bank Conversion")
 
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     print("=" * 60)
 
@@ -633,7 +633,7 @@ def generate_transfer_confirmation(result, request, vault_id):
     confirmation = {
         "transfer_confirmation": {
             "transfer_id": result.get("transferId"),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "status": result.get("status"),
             "transfer_type": "VAULT_CREATION_AND_UGANDA_RTGS",
             "api_endpoint": "LOCAL_KORENET_PAYLOCKX_VAULT",
@@ -660,7 +660,7 @@ def generate_transfer_confirmation(result, request, vault_id):
                 "method": "PAYLOCKX_VAULT_TO_BANK_RTGS",
                 "swift_message_type": "MT103",
                 "reference": request["reference"],
-                "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+                "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
                 "blockchain_tx_id": result.get("blockchainTxId", "N/A"),
             },
@@ -674,7 +674,7 @@ def generate_transfer_confirmation(result, request, vault_id):
         }
     }
 
-    filename = f"uganda_rtgs_vault_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"uganda_rtgs_vault_transfer_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
     with open(filename, "w") as f:
 

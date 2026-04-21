@@ -19,12 +19,12 @@
         },
         "EmailFallback": {
           "Enabled": true,
-          "DefaultRecipient": "ops@korenet.cloud",
+          "DefaultRecipient": "acbops@korenet.cloud",
           "Channels": {
-            "Ops": "ops@korenet.cloud",
+            "Ops": "acbops@korenet.cloud",
             "GBCC": "gbcc-ops@korenet.cloud",
             "Alerts": "sentinel-ops@korenet.cloud",
-            "Payments": "ops@korenet.cloud",
+            "Payments": "acbops@korenet.cloud",
             "Settlement": "treasury-oversight@korenet.cloud",
             "Compliance": "compliance@korenet.cloud"
           }

@@ -41,7 +41,7 @@ class ForensicDossierGenerator:
 
     def __init__(self):
         self.base_url = "https://api.korenet.cloud"
-        _token = os.getenv("KORENET_PROD_TOKEN", "")
+        _token = os.getenv("KORENET_PROD_TOKEN")
         if not _token:
             raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
         self.auth_headers = {

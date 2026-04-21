@@ -16,7 +16,7 @@ Includes all required documentation per user notes:
 """
 
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
@@ -71,7 +71,7 @@ def add_footer(canvas, doc):
     canvas.drawString(30*mm, 15*mm, "CONFIDENTIAL - KoreNet Financial Services")
     
     canvas.drawCentredString(A4[0]/2, 10*mm, 
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     
     canvas.restoreState()
 
@@ -778,7 +778,7 @@ Timestamp: {TIMESTAMP}<br/>
 Status: VALID<br/>
 <br/>
 <b>2. Kore Society Sovereign DAO Cooperative</b><br/>
-Email: dao@koresociety.org<br/>
+Email: dao@koresociety.korenet.cloud<br/>
 Signature Hash: {BLOCKCHAIN_HASH[16:48]}<br/>
 Timestamp: {TIMESTAMP}<br/>
 Status: VALID<br/>
@@ -896,7 +896,7 @@ Legal Authority<br/>
 <br/>
 <br/>
 <b>KoreNet Financial Services</b><br/>
-{datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
+{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
 </para>
 """
     

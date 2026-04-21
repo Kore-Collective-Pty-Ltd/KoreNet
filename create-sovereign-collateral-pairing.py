@@ -13,7 +13,7 @@ def get_auth_token():
     """Get authentication token for production"""
     login_data = {
         "email": os.getenv("KORENET_EMAIL", "eddy@korenet.vip"),
-        "password": os.getenv("KORENET_PASSWORD", ""),
+        "password": os.getenv("KORENET_PASSWORD"),
     }
 
     try:
@@ -31,7 +31,7 @@ def get_auth_token():
 
             vip_login_data = {
                 "email": "eddy@korenet.vip",
-                "password": os.getenv("KORENET_VIP_PASSWORD", ""),
+                "password": os.getenv("KORENET_VIP_PASSWORD"),
                 "loginType": "vip",
             }
 

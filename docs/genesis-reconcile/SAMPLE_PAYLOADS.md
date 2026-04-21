@@ -33,7 +33,7 @@ Use this payload to run a dry run reconciliation that generates a plan and repor
     "requireHumanAck": false,
     "notifyOps": true,
     "opsDestinations": {
-      "emails": ["ops@korenet.cloud"],
+      "emails": ["acbops@korenet.cloud"],
       "teamsChannel": "https://outlook.office.com/webhook/korenet-ops",
       "webhookUrls": []
     },
@@ -71,7 +71,7 @@ Use this payload to run an execute reconciliation that requires human acknowledg
     "requireHumanAck": true,
     "notifyOps": true,
     "opsDestinations": {
-      "emails": ["ops@korenet.cloud", "bryan@korenet.cloud"],
+      "emails": ["acbops@korenet.cloud", "bryan@korenet.cloud"],
       "teamsChannel": "https://outlook.office.com/webhook/korenet-ops",
       "webhookUrls": ["https://api.korenet.cloud/ops/webhook"]
     },
@@ -105,7 +105,7 @@ Use this payload to run an execute reconciliation that requires human acknowledg
     "requireHumanAck": true,
     "notifyOps": true,
     "opsDestinations": {
-      "emails": ["ops@korenet.cloud"],
+      "emails": ["acbops@korenet.cloud"],
       "teamsChannel": "",
       "webhookUrls": []
     },
@@ -140,7 +140,7 @@ Use this payload to run an execute reconciliation that requires human acknowledg
     "requireHumanAck": false,
     "notifyOps": true,
     "opsDestinations": {
-      "emails": ["ops@korenet.cloud"],
+      "emails": ["acbops@korenet.cloud"],
       "teamsChannel": "",
       "webhookUrls": []
     },
@@ -174,7 +174,7 @@ Use this payload to run an execute reconciliation that requires human acknowledg
     "requireHumanAck": true,
     "notifyOps": true,
     "opsDestinations": {
-      "emails": ["ops@korenet.cloud", "bryan@korenet.cloud"],
+      "emails": ["acbops@korenet.cloud", "bryan@korenet.cloud"],
       "teamsChannel": "https://outlook.office.com/webhook/korenet-ops",
       "webhookUrls": ["https://api.korenet.cloud/ops/webhook"]
     },

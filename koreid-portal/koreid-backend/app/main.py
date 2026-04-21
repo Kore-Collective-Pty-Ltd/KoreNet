@@ -27,7 +27,7 @@ app.add_middleware(
 )
 
 DATA_DIR = Path(__file__).parent / "data"
-SUPERADMIN_TOKEN = os.environ.get("KOREID_SUPERADMIN_TOKEN", "")
+SUPERADMIN_TOKEN = os.environ.get("KOREID_SUPERADMIN_TOKEN")
 
 TRANSACTIONS: dict = {}
 

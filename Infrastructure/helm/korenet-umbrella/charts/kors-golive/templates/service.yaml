@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "kors-golive.fullname" . }}
-  labels:
-    {{- include "kors-golive.labels" . | nindent 4 }}
+  labels: {{ include "kors-golive.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -11,5 +10,4 @@ spec:
       targetPort: http
       protocol: TCP
       name: http
-  selector:
-    {{- include "kors-golive.selectorLabels" . | nindent 4 }}
+  selector: {{ include "kors-golive.selectorLabels" . | nindent 4 }}

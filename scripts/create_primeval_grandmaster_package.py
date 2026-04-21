@@ -22,6 +22,7 @@ import json
 import shutil
 import zipfile
 import datetime
+from datetime import timezone
 from pathlib import Path
 
 
@@ -31,7 +32,7 @@ class PrimevalGrandmasterPackageCreator:
     def __init__(self, repo_root: str, output_dir: str):
         self.repo_root = Path(repo_root)
         self.output_dir = Path(output_dir)
-        self.package_name = f"korenet_primeval_grandmaster_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+        self.package_name = f"korenet_primeval_grandmaster_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
         self.package_dir = self.output_dir / self.package_name
         self.version = "7.7.7"
 
@@ -171,7 +172,7 @@ class PrimevalGrandmasterPackageCreator:
 
         harmonization_map = {
             "version": self.version,
-            "generatedAt": datetime.datetime.utcnow().isoformat(),
+            "generatedAt": datetime.datetime.now(timezone.utc).isoformat(),
             "keyVault": {
                 "name": "korenet-kv",
                 "resourceGroup": "korenetprod",
@@ -719,7 +720,7 @@ Proprietary - Kore Collective Pty Ltd
         manifest = {
             "name": "JPM Primeval Source Codex Grandmaster Package",
             "version": self.version,
-            "createdAt": datetime.datetime.utcnow().isoformat(),
+            "createdAt": datetime.datetime.now(timezone.utc).isoformat(),
             "organization": {
                 "name": "Kore Collective Pty Ltd",
                 "registrationNumber": "2020/118214/07"

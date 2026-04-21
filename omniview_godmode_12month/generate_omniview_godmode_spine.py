@@ -23,7 +23,7 @@ import os
 import glob
 import hashlib
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -32,7 +32,7 @@ import csv
 # Configuration
 KORENET_ROOT = "/home/ubuntu/repos/KoreNet"
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/omniview_godmode_12month"
-TWELVE_MONTHS_AGO = datetime.utcnow() - timedelta(days=365)
+TWELVE_MONTHS_AGO = datetime.now(timezone.utc) - timedelta(days=365)
 
 @dataclass
 class TransactionRecord:
@@ -64,7 +64,7 @@ class TransactionRecord:
     vault_id: Optional[str] = None
     escrow_address: Optional[str] = None
     blockchain_anchor: Optional[str] = None
-    timestamp: str = field(default_factory=lambda: datetime.utcnow().isoformat())
+    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     metadata: Dict[str, Any] = field(default_factory=dict)
     # Global Release with UV/LICK fields
     global_release_state: str = "RELEASED"  # RELEASED, HELD, PENDING_RELEASE
@@ -214,7 +214,7 @@ class OmniViewGodModeExtractor:
         uetr = self._find_value(data, ['uetr', 'UETR', 'document_metadata.uetr', 
                                       'swift_messaging.uetr']) or str(uuid.uuid4())
         trn = self._find_value(data, ['trn', 'TRN', 'document_metadata.trn',
-                                     'swift_messaging.trn']) or f"TRN-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+                                     'swift_messaging.trn']) or f"TRN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         kore_id = self._find_value(data, ['kore_id', 'koreId', 'document_metadata.kore_id']) or ""
         
         # Extract amount and currency
@@ -384,7 +384,7 @@ class OmniViewGodModeExtractor:
         
         # Get timestamp
         timestamp = self._find_value(data, ['timestamp', 'document_metadata.generation_timestamp',
-                                           'creation_timestamp', 'timestamps.initiated']) or datetime.utcnow().isoformat()
+                                           'creation_timestamp', 'timestamps.initiated']) or datetime.now(timezone.utc).isoformat()
         
         # Extract Global Release with UV/LICK authentication data
         lick_signature = self._find_value(data, [
@@ -547,7 +547,7 @@ class OmniViewGodModeExtractor:
                 "lick_authenticated": has_lick,
                 "uv_authenticated": has_uv,
                 "multi_sig_authenticated": has_signatories,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
         }
         
@@ -567,7 +567,7 @@ class OmniViewGodModeExtractor:
             beneficiary_account=beneficiary_account,
             beneficiary_bank=beneficiary_bank,
             beneficiary_swift=beneficiary_swift,
-            value_date=self._find_value(data, ['value_date', 'settlement_date']) or datetime.utcnow().strftime('%Y-%m-%d'),
+            value_date=self._find_value(data, ['value_date', 'settlement_date']) or datetime.now(timezone.utc).strftime('%Y-%m-%d'),
             settlement_status=settlement_status,
             visibility_status=visibility_status,
             apo_state=apo_state,
@@ -636,7 +636,7 @@ class OmniViewGodModeExtractor:
             action_type=action_type,
             amount=float(amount) if amount else 0.0,
             currency=currency,
-            timestamp=self._find_value(data, ['timestamp', 'document_metadata.generation_timestamp']) or datetime.utcnow().isoformat(),
+            timestamp=self._find_value(data, ['timestamp', 'document_metadata.generation_timestamp']) or datetime.now(timezone.utc).isoformat(),
             status="COMPLETED",
             lick_signature=self._find_value(data, ['lick_authentication.signature', 
                                                   'credit_line_broadcast.lick_authentication.signature']),
@@ -664,7 +664,7 @@ class OmniViewGodModeExtractor:
             credit_amount=float(self._find_value(data, ['credit_amount', 'amount']) or 0),
             balance=float(self._find_value(data, ['balance']) or 0),
             transaction_ref=self._find_value(data, ['transaction_ref', 'reference']) or "",
-            value_date=self._find_value(data, ['value_date']) or datetime.utcnow().strftime('%Y-%m-%d'),
+            value_date=self._find_value(data, ['value_date']) or datetime.now(timezone.utc).strftime('%Y-%m-%d'),
             status="RECONCILED",
             reconciled=True
         )
@@ -752,12 +752,12 @@ class OmniViewGodModeExtractor:
         """Generate KoreLedger 12-month visibility JSON"""
         return {
             "report_type": "KORELDGER_12MONTH_VISIBILITY",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "version": "7.7.7",
             "tier": "OMNIVIEW_LV_GOD_MODE",
             "period": {
                 "start": TWELVE_MONTHS_AGO.isoformat(),
-                "end": datetime.utcnow().isoformat()
+                "end": datetime.now(timezone.utc).isoformat()
             },
             "summary": {
                 "total_transactions": len(self.transactions),
@@ -790,12 +790,12 @@ class OmniViewGodModeExtractor:
                 
         return {
             "report_type": "GLOBAL_NOSTRO_12MONTH_MAP",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "version": "7.7.7",
             "tier": "OMNIVIEW_LV_GOD_MODE",
             "period": {
                 "start": TWELVE_MONTHS_AGO.isoformat(),
-                "end": datetime.utcnow().isoformat()
+                "end": datetime.now(timezone.utc).isoformat()
             },
             "nostro_accounts_by_bank": nostro_by_bank,
             "total_banks": len(nostro_by_bank),
@@ -815,12 +815,12 @@ class OmniViewGodModeExtractor:
             
         return {
             "report_type": "SWIFT_GPI_12MONTH_LATTICE",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "version": "7.7.7",
             "tier": "OMNIVIEW_LV_GOD_MODE",
             "period": {
                 "start": TWELVE_MONTHS_AGO.isoformat(),
-                "end": datetime.utcnow().isoformat()
+                "end": datetime.now(timezone.utc).isoformat()
             },
             "gpi_chains": gpi_by_uetr,
             "total_uetrs": len(gpi_by_uetr),
@@ -870,7 +870,7 @@ class OmniViewGodModeExtractor:
         """Generate summary table of all transactions with Global Release UV/LICK statistics"""
         return {
             "report_type": "OMNIVIEW_GODMODE_SUMMARY_TABLE",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "version": "7.7.7",
             "tier": "OMNIVIEW_LV_GOD_MODE",
             "total_transactions": len(self.transactions),
@@ -958,7 +958,7 @@ class OmniViewGodModeExtractor:
         return {
             "event_type": "KRPT.SOVEREIGN.VISIBILITY.12MONTH.GODMODE",
             "event_id": f"KRPT-SOV-{uuid.uuid4().hex[:16].upper()}",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "version": "7.7.7",
             "tier": "OMNIVIEW_LV_GOD_MODE",
             "authority": "SOVEREIGN",
@@ -982,7 +982,7 @@ class OmniViewGodModeExtractor:
             "global_release_resync": {
                 "applied": True,
                 "blankets_lifted": blankets_lifted,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "message": f"Global release resync complete - {blankets_lifted} blanket holds lifted with valid LICK/UV authentication"
             },
             "broadcast_targets": [
@@ -996,7 +996,7 @@ class OmniViewGodModeExtractor:
                 "Internal Compliance Repo"
             ],
             "status": "SYNCHRONIZED",
-            "lick_signature": hashlib.sha256(f"KRPT-SOV-RESYNC-{datetime.utcnow().isoformat()}".encode()).hexdigest()
+            "lick_signature": hashlib.sha256(f"KRPT-SOV-RESYNC-{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
         }
         
     def run(self) -> None:

@@ -54,8 +54,10 @@ def get_jwt_and_lick():
 
         return loader_fn()
     except Exception:
-        jwt = os.getenv("KORENET_PROD_TOKEN", "")
-        lick = os.getenv("KORE_LICK_HMAC_KEY", "")
+        jwt = os.getenv("KORENET_PROD_TOKEN")
+        lick = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         return jwt, lick
 
 
@@ -113,7 +115,6 @@ def main():
     endpoints = [
         ("4.236.240.87:80", ["-plaintext"]),
         ("fabric.korenet.cloud:443", []),
-        ("fabric.korenet.com:443", []),
     ]
     tried = []
     for method in method_candidates:

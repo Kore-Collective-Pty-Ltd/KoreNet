@@ -4,13 +4,19 @@ Coordinates cross-module integration across the entire KoreNet ecosystem
 """
 
 import asyncio
+import hashlib
+import hmac
 import json
 import logging
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
-from datetime import datetime
+import os
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
 import aiohttp
 import grpc
+
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -44,7 +50,8 @@ class KoreNetOrchestrator:
     """
     Universal orchestrator for KoreNet ecosystem
     Integrates: Router, Oracle, Settlement, Universal Symbolic, Passport One,
-    KoreNow, E2E, Escrow Smart Contracts, ML Models, and AI Personas
+    KoreNow, E2E, Escrow Smart Contracts, ML Models, AI Personas,
+    KoreBridge, KoreTunnel, Sentinel, LICK Signing, and ULL Broadcast
     """
 
     def __init__(self):
@@ -100,6 +107,11 @@ class KoreNetOrchestrator:
             "governance": ModuleEndpoint(
                 "governance", "https://governance.korenet.cloud", 50062
             ),
+            "sentinel": ModuleEndpoint(
+                "sentinel", "https://sentinel.korenet.cloud", 50063
+            ),
+            "lick": ModuleEndpoint("lick-signing", "https://lick.korenet.cloud", 50064),
+            "ull": ModuleEndpoint("ull", "https://ull.korenet.cloud", 50065),
         }
 
     async def __aenter__(self):
@@ -122,16 +134,24 @@ class KoreNetOrchestrator:
 
         results = {
             "transaction_id": context.transaction_id,
-            "orchestration_start": datetime.utcnow().isoformat(),
+            "orchestration_start": datetime.now(timezone.utc).isoformat(),
             "phases": {},
         }
 
         try:
             results["phases"]["routing"] = await self._phase_routing(context)
 
+            results["phases"]["sentinel"] = await self._phase_sentinel(context)
+
+            results["phases"]["lick_signing"] = await self._phase_lick_signing(context)
+
             results["phases"]["symbolic"] = await self._phase_symbolic(context)
 
             results["phases"]["korenow"] = await self._phase_korenow(context)
+
+            results["phases"]["bridge_tunnel"] = await self._phase_bridge_tunnel(
+                context
+            )
 
             results["phases"]["e2e"] = await self._phase_e2e_workflow(context)
 
@@ -141,9 +161,13 @@ class KoreNetOrchestrator:
 
             results["phases"]["settlement"] = await self._phase_settlement(context)
 
+            results["phases"]["ull_broadcast"] = await self._phase_ull_broadcast(
+                context
+            )
+
             results["phases"]["validation"] = await self._phase_validation(context)
 
-            results["orchestration_end"] = datetime.utcnow().isoformat()
+            results["orchestration_end"] = datetime.now(timezone.utc).isoformat()
             results["status"] = "SUCCESS"
 
         except Exception as e:
@@ -175,7 +199,7 @@ class KoreNetOrchestrator:
                 if not isinstance(oracle_result, Exception)
                 else {"error": str(oracle_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_symbolic(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -200,7 +224,7 @@ class KoreNetOrchestrator:
                 if not isinstance(passport_result, Exception)
                 else {"error": str(passport_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_korenow(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -213,7 +237,7 @@ class KoreNetOrchestrator:
             "korenow_processing": (
                 result if not isinstance(result, Exception) else {"error": str(result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_e2e_workflow(
@@ -234,7 +258,7 @@ class KoreNetOrchestrator:
             result = await step
             results.append(result)
 
-        return {"workflow_steps": results, "timestamp": datetime.utcnow().isoformat()}
+        return {"workflow_steps": results, "timestamp": datetime.now(timezone.utc).isoformat()}
 
     async def _phase_escrow(self, context: OrchestrationContext) -> Dict[str, Any]:
         """Phase 5: Escrow Smart Contract Deployment"""
@@ -244,7 +268,7 @@ class KoreNetOrchestrator:
 
         return {
             "contract_deployment": escrow_result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_ml_ai(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -269,7 +293,7 @@ class KoreNetOrchestrator:
                 if not isinstance(ai_result, Exception)
                 else {"error": str(ai_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_settlement(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -280,7 +304,7 @@ class KoreNetOrchestrator:
 
         return {
             "settlement": settlement_result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_validation(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -323,7 +347,7 @@ class KoreNetOrchestrator:
                 if not isinstance(results[4], Exception)
                 else {"error": str(results[4])}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _call_router(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -578,6 +602,225 @@ class KoreNetOrchestrator:
         ) as response:
             return await response.json()
 
+    # ------------------------------------------------------------------
+    # Phase: Sentinel trace & risk analysis
+    # ------------------------------------------------------------------
+    async def _phase_sentinel(self, context: OrchestrationContext) -> Dict[str, Any]:
+        """Phase: Sentinel risk analysis and trace verification."""
+        logger.info("Phase: Sentinel Risk Analysis")
+        endpoint = self.modules["sentinel"]
+
+        risk_task = self._sentinel_risk_assess(context, endpoint)
+        trace_task = self._sentinel_trace_verify(context, endpoint)
+
+        risk_result, trace_result = await asyncio.gather(
+            risk_task, trace_task, return_exceptions=True
+        )
+
+        return {
+            "risk_assessment": (
+                risk_result
+                if not isinstance(risk_result, Exception)
+                else {"error": str(risk_result)}
+            ),
+            "trace_verification": (
+                trace_result
+                if not isinstance(trace_result, Exception)
+                else {"error": str(trace_result)}
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+    async def _sentinel_risk_assess(
+        self,
+        context: OrchestrationContext,
+        endpoint: ModuleEndpoint,
+    ) -> Dict[str, Any]:
+        """Sentinel AI risk assessment."""
+        async with self.session.post(
+            f"{endpoint.url}/risk/assess",
+            json={
+                "transaction_id": context.transaction_id,
+                "amount": context.amount,
+                "currency": context.currency,
+                "metadata": context.metadata,
+            },
+            headers={"x-sentinel-trace": context.transaction_id},
+        ) as response:
+            return await response.json()
+
+    async def _sentinel_trace_verify(
+        self,
+        context: OrchestrationContext,
+        endpoint: ModuleEndpoint,
+    ) -> Dict[str, Any]:
+        """Sentinel trace verification for end-to-end auditing."""
+        async with self.session.post(
+            f"{endpoint.url}/trace/verify",
+            json={
+                "transaction_id": context.transaction_id,
+                "uetr": context.uetr,
+                "itt_id": context.itt_id,
+            },
+            headers={"x-sentinel-trace": context.transaction_id},
+        ) as response:
+            return await response.json()
+
+    # ------------------------------------------------------------------
+    # Phase: LICK signing
+    # ------------------------------------------------------------------
+    async def _phase_lick_signing(
+        self, context: OrchestrationContext
+    ) -> Dict[str, Any]:
+        """Phase: LICK HMAC-SHA256 signing for transaction integrity."""
+        logger.info("Phase: LICK Signing")
+        endpoint = self.modules["lick"]
+
+        payload = json.dumps(
+            {
+                "transaction_id": context.transaction_id,
+                "uetr": context.uetr,
+                "amount": context.amount,
+                "currency": context.currency,
+                "timestamp": context.timestamp.isoformat(),
+            },
+            sort_keys=True,
+        )
+
+        key = LICK_HMAC_KEY.encode("utf-8") if LICK_HMAC_KEY else b"korenet-default"
+        local_signature = hmac.new(
+            key, payload.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+
+        try:
+            async with self.session.post(
+                f"{endpoint.url}/sign",
+                json={
+                    "payload": payload,
+                    "local_signature": local_signature,
+                    "transaction_id": context.transaction_id,
+                },
+                headers={"x-sentinel-trace": context.transaction_id},
+            ) as response:
+                remote_result = await response.json()
+        except Exception as e:
+            remote_result = {"error": str(e), "fallback": "local_only"}
+
+        return {
+            "local_signature": local_signature,
+            "remote_signing": remote_result,
+            "payload_hash": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+    # ------------------------------------------------------------------
+    # Phase: KoreBridge + KoreTunnel integration
+    # ------------------------------------------------------------------
+    async def _phase_bridge_tunnel(
+        self, context: OrchestrationContext
+    ) -> Dict[str, Any]:
+        """Phase: KoreBridge cross-corridor bridging and KoreTunnel secure tunnelling."""
+        logger.info("Phase: KoreBridge & KoreTunnel Integration")
+
+        bridge_task = self._call_korebridge(context)
+        tunnel_task = self._call_koretunnel(context)
+
+        bridge_result, tunnel_result = await asyncio.gather(
+            bridge_task, tunnel_task, return_exceptions=True
+        )
+
+        return {
+            "korebridge": (
+                bridge_result
+                if not isinstance(bridge_result, Exception)
+                else {"error": str(bridge_result)}
+            ),
+            "koretunnel": (
+                tunnel_result
+                if not isinstance(tunnel_result, Exception)
+                else {"error": str(tunnel_result)}
+            ),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+    async def _call_korebridge(self, context: OrchestrationContext) -> Dict[str, Any]:
+        """Call KoreBridge for cross-corridor bridging."""
+        endpoint = self.modules["korebridge"]
+        async with self.session.post(
+            f"{endpoint.url}/bridge",
+            json={
+                "transaction_id": context.transaction_id,
+                "amount": context.amount,
+                "currency": context.currency,
+                "uetr": context.uetr,
+                "corridor": context.metadata.get("corridor", "default"),
+            },
+            headers={"x-sentinel-trace": context.transaction_id},
+        ) as response:
+            return await response.json()
+
+    async def _call_koretunnel(self, context: OrchestrationContext) -> Dict[str, Any]:
+        """Call KoreTunnel for secure tunnelled transfer."""
+        endpoint = self.modules["koretunnel"]
+        async with self.session.post(
+            f"{endpoint.url}/tunnel/establish",
+            json={
+                "transaction_id": context.transaction_id,
+                "uetr": context.uetr,
+                "destination": context.metadata.get("destination", ""),
+                "encryption": "AES-256-GCM",
+            },
+            headers={"x-sentinel-trace": context.transaction_id},
+        ) as response:
+            return await response.json()
+
+    # ------------------------------------------------------------------
+    # Phase: ULL Broadcast post-settlement
+    # ------------------------------------------------------------------
+    async def _phase_ull_broadcast(
+        self, context: OrchestrationContext
+    ) -> Dict[str, Any]:
+        """Phase: Universal Liquidity Ledger broadcast after settlement."""
+        logger.info("Phase: ULL Broadcast")
+        endpoint = self.modules["ull"]
+
+        try:
+            async with self.session.post(
+                f"{endpoint.url}/broadcast",
+                json={
+                    "transaction_id": context.transaction_id,
+                    "uetr": context.uetr,
+                    "amount": context.amount,
+                    "currency": context.currency,
+                    "status": "SETTLED",
+                    "settlement_mode": context.metadata.get("settlement_mode", "T+0"),
+                },
+                headers={"x-sentinel-trace": context.transaction_id},
+            ) as response:
+                broadcast_result = await response.json()
+        except Exception as e:
+            broadcast_result = {"error": str(e)}
+
+        sync_result: Dict[str, Any] = {}
+        try:
+            async with self.session.post(
+                f"{endpoint.url}/sync",
+                json={
+                    "transaction_id": context.transaction_id,
+                    "targets": ["master_vault", "ull", "balkc"],
+                },
+                headers={"x-sentinel-trace": context.transaction_id},
+            ) as response:
+                sync_result = await response.json()
+        except Exception as e:
+            sync_result = {"error": str(e)}
+
+        return {
+            "broadcast": broadcast_result,
+            "ledger_sync": sync_result,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
 
 async def main():
     """Main orchestration entry point"""
@@ -588,7 +831,7 @@ async def main():
         amount=1000000.00,
         currency="USD",
         status="INITIATED",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(timezone.utc),
         metadata={
             "parties": ["sender", "receiver"],
             "conditions": {"settlement_mode": "T+0"},

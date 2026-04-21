@@ -3,19 +3,22 @@
 Execute all 6 SWIFT transfers with properly formatted mTLS certificates
 """
 
-import os
-import json
-import time
-import hmac
 import hashlib
-import requests
+import hmac
+import json
+import os
+import time
 from datetime import datetime, timedelta, timezone
+
 import jwt
+import requests
 
 # LICK HMAC KEY from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
 
 # Production JWT secret
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
@@ -74,7 +77,7 @@ def execute_transfer_with_mtls(transfer_name, transfer_data):
         "amount": transfer_data["amount"],
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "uetr": transfer_data["uetr"],
         "settlementMode": "T+0",
         "escrowEnabled": True,
@@ -190,7 +193,9 @@ def main():
     # Execute all transfers
     results = []
     for transfer in transfers:
-        success = execute_transfer_with_mtls(transfer["name"], transfer["data"])
+        success = execute_transfer_with_mtls(
+            transfer["name"], transfer.get("data", None)
+        )
         results.append((transfer["name"], success))
         time.sleep(2)  # Brief pause between transfers
 

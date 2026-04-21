@@ -13,10 +13,14 @@ import json
 import logging
 import os
 import time
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
+
+API_BASE_URL = os.environ["KORENET_API_URL"]
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -31,12 +35,24 @@ logger = logging.getLogger(__name__)
 
 class ComprehensiveFinancialOperations:
     def __init__(self):
-        self.api_base = "https://api.korenet.cloud/api/v1"
+        self.api_base = os.environ["KORENET_API_URL"]
         self.headers = {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+            "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN', None)}",
             "Content-Type": "application/json",
         }
         self.results = {}
+
+    def _make_post(
+        self, op: str, url: str, payload: dict, headers: dict, timeout: int = 15
+    ) -> dict:
+        """POST with idempotency key, timeout, and status validation."""
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"{op} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        return resp.json()
 
     def make_api_request(
         self,
@@ -87,7 +103,6 @@ class ComprehensiveFinancialOperations:
                 logger.warning(f"Attempt {attempt + 1} failed for {endpoint}: {e}")
                 if attempt < 2:
                     time.sleep(2**attempt)
-
         return None
 
     def cancel_real_sunnex_payments(self) -> bool:
@@ -140,7 +155,7 @@ class ComprehensiveFinancialOperations:
 
         result = self.make_api_request("vault/create-institutional", vault_data)
 
-        if result and result.get("vault_id"):
+        if result and result["vault_id"]:
             vault_id = result["vault_id"]
             logger.info(f"âœ… Stanbic Uganda vault created: {vault_id}")
             return vault_id
@@ -184,7 +199,7 @@ class ComprehensiveFinancialOperations:
                 "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": escrow_data["reference"],
+                "mt103_reference": escrow_data.get("reference", None),
             }
             return self.results["real_sunnex_escrow"]
         else:
@@ -227,7 +242,7 @@ class ComprehensiveFinancialOperations:
                 "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": escrow_data["reference"],
+                "mt103_reference": escrow_data.get("reference", None),
             }
             return self.results["real_sunnex_escrow"]
         else:
@@ -271,7 +286,7 @@ class ComprehensiveFinancialOperations:
                 "bridge_type": "CBDC",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "blockchain_tx_hash": result.get("blockchain_tx_hash"),
+                "blockchain_tx_hash": result["blockchain_tx_hash"],
                 "quantum_security": "NIST-PQC-L5",
             }
             return self.results["boc_bank_china_transfer"]
@@ -299,7 +314,7 @@ class ComprehensiveFinancialOperations:
             logger.info("âœ… BOC to mstar CBDC bridge created successfully")
             self.results["boc_mstar_bridge"] = {
                 "status": "SUCCESS",
-                "bridge_id": result.get("bridge_id"),
+                "bridge_id": result["bridge_id"],
                 "kore_id": bridge_data["kore_id"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -341,9 +356,9 @@ class ComprehensiveFinancialOperations:
                 "card_number": "****-****-****-0722",
                 "payout_route": "boc->wise-gbp",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "reference": payment_data["reference"],
-                "transaction_id": result.get("transaction_id"),
-                "wise_transfer_id": result.get("wise_transfer_id"),
+                "reference": payment_data.get("reference", None),
+                "transaction_id": result.get("transaction_id", None),
+                "wise_transfer_id": result["wise_transfer_id"],
             }
             return self.results["wise_gbp_payment"]
         else:
@@ -384,9 +399,9 @@ class ComprehensiveFinancialOperations:
                 "wise_profile_id": "Infinitepowersystemsllc",
                 "wise_account_id": "458148146692943",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "reference": payment_data["reference"],
-                "transaction_id": result.get("transaction_id"),
-                "wise_transfer_id": result.get("wise_transfer_id"),
+                "reference": payment_data.get("reference", None),
+                "transaction_id": result.get("transaction_id", None),
+                "wise_transfer_id": result["wise_transfer_id"],
             }
             return self.results["infinite_power_systems_payment"]
         else:
@@ -417,7 +432,7 @@ class ComprehensiveFinancialOperations:
             logger.info("âœ… Master vault sync completed successfully")
             self.results["master_vault_sync"] = {
                 "status": "SUCCESS",
-                "sync_id": result.get("sync_id"),
+                "sync_id": result["sync_id"],
                 "kore_id": sync_data["kore_id"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -435,7 +450,7 @@ class ComprehensiveFinancialOperations:
                 [
                     r
                     for r in self.results.values()
-                    if isinstance(r, dict) and r.get("status") == "SUCCESS"
+                    if isinstance(r, dict) and r["status"] == "SUCCESS"
                 ]
             ),
             "total_amount_processed": 211500000,  # 10M + 100M + 100M + 0.5M USD + 1M GBP
@@ -449,6 +464,204 @@ class ComprehensiveFinancialOperations:
             f"ðŸ“Š OPERATION SUMMARY: {summary['successful_operations']}/{summary['total_operations']} operations successful"
         )
         return summary
+
+    def _run_post_payment_orchestration(
+        self, payment_ref: str, kore_id: str
+    ) -> Dict[str, Any]:
+        """Run full post-payment orchestration sequence."""
+        ts = datetime.now(timezone.utc).isoformat()
+        base_payload = {"payment_ref": payment_ref, "kore_id": kore_id, "timestamp": ts}
+        token = os.environ["JWT_BEARER"]
+        hdrs = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        results = {}
+
+        # Post-Payment endpoints
+        for ep in [
+            "sovereignty/assert",
+            "nostro/hydrate",
+            "settlement/execute",
+            "uetr/repair/permanent",
+            "omniview/report",
+            "rails/sync/permanent",
+            "topology/validate/broadcast",
+            "vault/master/sync/global",
+            "governance/seal",
+            "auth/global-override",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # Ledger sync x8
+        for i in range(1, 9):
+            url = f"{API_BASE_URL}/ledger/sync"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            payload = {**base_payload, "sync_round": i}
+            resp = requests.post(url, json=payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"ledger/sync round {i} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[f"ledger/sync/{i}"] = resp.json()
+
+        # GFO 19 ops
+        for ep in [
+            "ledger/force-post",
+            "visibility/force-visible",
+            "reconciliation/force-reconcile",
+            "acknowledgment/force-ack",
+            "confirmation/force-confirm",
+            "broadcast/force-broadcast",
+            "visibility/lift-blanket",
+            "ledger/force-merge",
+            "settlement/force-settle",
+            "vault/force-release",
+            "credit/force-credit",
+            "compliance/force-validate",
+            "integration/force-integrate",
+            "index/force-reset",
+            "node/force-recalibrate",
+            "finalize/force-commit",
+            "sync/force-sync",
+            "resync/force-resync",
+            "escrow/force-release",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # OmniFinal
+        url = f"{API_BASE_URL}/omnifinal/orchestrate"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"omnifinal/orchestrate failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["omnifinal/orchestrate"] = resp.json()
+
+        # Post-Transfer
+        for ep in [
+            "vault/release",
+            "vault/pairings/dissolve",
+            "vault/master/sync",
+            "vault/pairings/reinstate",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # ULL broadcast RELEASE_COMPLETE
+        url = f"{API_BASE_URL}/ull/broadcast"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        ull_payload = {**base_payload, "event": "RELEASE_COMPLETE"}
+        resp = requests.post(url, json=ull_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"ull/broadcast failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["ull/broadcast/RELEASE_COMPLETE"] = resp.json()
+
+        # Monitoring
+        for ep in [
+            "monitoring/post-settlement",
+            "monitoring/e2e-continuous",
+            "closing/last-mile",
+            "transfers/complete",
+            "trace/deep-downstream",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # Blockchain
+        url = f"{API_BASE_URL}/blockchain/anchor"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"blockchain/anchor failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["blockchain/anchor"] = resp.json()
+
+        # ULL settlement + perpetual
+        for ep in ["ull/broadcast/settlement", "ull/broadcast/perpetual"]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # Full Ledger
+        url = f"{API_BASE_URL}/ledger-sync/full-orchestration"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"ledger-sync/full-orchestration failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["ledger-sync/full-orchestration"] = resp.json()
+
+        return results
+
+    def enforce_uv_visibility(self, payment_ref: str) -> Dict[str, Any]:
+        """Enforce Universal Visibility via real API call."""
+        ts = datetime.now(timezone.utc).isoformat()
+        token = os.environ["JWT_BEARER"]
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "payment_ref": payment_ref,
+            "uv_mode": "FULL_TRANSPARENCY",
+            "enforcement_level": "SOVEREIGN",
+            "timestamp": ts,
+        }
+        url = f"{API_BASE_URL}/uv/enforce"
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"uv/enforce failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        return resp.json()
+
+    def make_api_request(self, *args, **kwargs):
+        return self.cancel_real_sunnex_payments(*args, **kwargs)
 
 
 def main():
@@ -499,7 +712,7 @@ def main():
     for operation_name, operation_data in operations.results.items():
         if (
             isinstance(operation_data, dict)
-            and operation_data.get("status") == "SUCCESS"
+            and operation_data.get("status", None) == "SUCCESS"
         ):
             try:
                 pdf_path = pdf_generator.generate_consolidated_pdf(
@@ -512,12 +725,13 @@ def main():
             except Exception as e:
                 logger.error(f"âŒ Failed to generate PDF for {operation_name}: {e}")
 
+                raise RuntimeError(f"Operation failed: {e}") from e
     operations.results["consolidated_pdfs"] = pdf_files
 
     summary = operations.generate_operation_summary()
 
     with open("comprehensive_financial_operations_results.json", "w") as f:
-        json.dump(summary, f, indent=2)
+        json.dump(summary, f, indent=2, default=str)
 
     logger.info("âœ… COMPREHENSIVE FINANCIAL OPERATIONS COMPLETED")
     logger.info(

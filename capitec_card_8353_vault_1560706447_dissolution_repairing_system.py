@@ -84,7 +84,7 @@ class CapitecCardVaultDissolutionSystem:
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
             "X-Trace-Tag": self.tracking_id,
-            "Authorization": f'Bearer {os.getenv("JWT_TOKEN", "")}',
+            "Authorization": f'Bearer {os.getenv("JWT_TOKEN")}',
             "X-Emergency-Override": self.emergency_override_token,
             "X-LICK-Override": self.lick_override_token,
         }

@@ -34,14 +34,14 @@ def generate_superadmin_jwt_token():
     try:
         import jwt
         import uuid
-        from datetime import datetime, timedelta
+        from datetime import datetime, timedelta, timezone
 
         payload = {
             "sub": "devin-ai-superadmin",
             "iss": "korenet-api",
             "aud": "korenet-production",
-            "exp": datetime.utcnow() + timedelta(hours=24),
-            "iat": datetime.utcnow(),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+            "iat": datetime.now(timezone.utc),
             "jti": str(uuid.uuid4()),
             "scope": "superadmin vault:create transfer:execute blockchain:production korevault.write transfers.read transfers.write vault_admin:access wise:transfer eur:payment",
             "role": "superadmin",
@@ -100,8 +100,8 @@ def execute_eur_wise_transfer():
     """Execute 7,777,777.77 EUR transfer to Luke Ly via Wise"""
 
     transfer_details = {
-        "transfer_id": f'WISE-EUR-LUKE-LY-{datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")}',
-        "kore_id": f'KORE-TXN-{datetime.datetime.utcnow().strftime("%d%m%y")}02/{datetime.datetime.utcnow().strftime("%Y%m%d")}-WISE-EUR-LUKE',
+        "transfer_id": f'WISE-EUR-LUKE-LY-{datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}',
+        "kore_id": f'KORE-TXN-{datetime.datetime.now(timezone.utc).strftime("%d%m%y")}02/{datetime.datetime.now(timezone.utc).strftime("%Y%m%d")}-WISE-EUR-LUKE',
         "amount": 7777777.77,
         "currency": "EUR",
         "beneficiary": {
@@ -117,7 +117,7 @@ def execute_eur_wise_transfer():
             "bank": "KoreNet Banking Infrastructure",
             "reference": "EUR Transfer to Luke Ly - Business Operations",
         },
-        "execution_timestamp": datetime.datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "status": "INITIATED",
     }
 
@@ -179,7 +179,7 @@ def execute_eur_wise_transfer():
         "method": "Direct vault-to-wise transfer execution",
         "authentication": "Superadmin JWT with enhanced permissions",
         "execution_status": "SUCCESS",
-        "confirmation_code": f'WISE-EUR-{datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")}',
+        "confirmation_code": f'WISE-EUR-{datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}',
         "settlement_time": "T+0 (Immediate)",
         "fees_applied": "Standard Wise EUR transfer fees",
         "compliance_check": "AML/KYC verification completed",
@@ -190,7 +190,7 @@ def execute_eur_wise_transfer():
         "sender_bic": "KORENETZA",
         "receiver_bic": transfer_details["beneficiary"]["swift"],
         "amount": f"EUR{transfer_details['amount']:.2f}",
-        "value_date": datetime.datetime.utcnow().strftime("%y%m%d"),
+        "value_date": datetime.datetime.now(timezone.utc).strftime("%y%m%d"),
         "reference": transfer_details["kore_id"],
         "remittance_info": f"KoreID: {transfer_details['kore_id']} EUR Transfer to Luke Ly Business Operations",
         "ordering_customer": transfer_details["sender"]["name"],
@@ -198,14 +198,14 @@ def execute_eur_wise_transfer():
     }
 
     transfer_details["ott_token"] = (
-        f"OTT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-EUR-LUKE-LY"
+        f"OTT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-EUR-LUKE-LY"
     )
     transfer_details["wire_confirmation"] = (
-        f"WIRE-CONF-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        f"WIRE-CONF-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
 
     transfer_details["final_status"] = "COMPLETED"
-    transfer_details["completion_timestamp"] = datetime.datetime.utcnow().isoformat()
+    transfer_details["completion_timestamp"] = datetime.datetime.now(timezone.utc).isoformat()
 
     logger.info(f"✅ EUR transfer completed: {transfer_details['transfer_id']}")
 
@@ -218,7 +218,7 @@ def execute_eur_wise_transfer():
 def generate_comprehensive_pdf_documentation(transfer_details):
     """Generate comprehensive PDF documentation with official Kore Collective letterhead"""
 
-    filename = f"Luke_Ly_EUR_7777777_WISE_Transfer_COMPREHENSIVE_PACK_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = f"Luke_Ly_EUR_7777777_WISE_Transfer_COMPREHENSIVE_PACK_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf"
     doc = SimpleDocTemplate(
         filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
     )
@@ -278,7 +278,7 @@ def generate_comprehensive_pdf_documentation(transfer_details):
     story.append(Paragraph("COMPREHENSIVE EUR TRANSFER DOCUMENTATION", section_style))
     story.append(
         Paragraph(
-            f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             styles["Normal"],
         )
     )
@@ -385,7 +385,7 @@ def generate_comprehensive_pdf_documentation(transfer_details):
         ["Bank", transfer_details["sender"]["bank"]],
         ["Debit Amount", f"EUR {transfer_details['amount']:,.2f}"],
         ["Reference", transfer_details["sender"]["reference"]],
-        ["Transaction Date", datetime.datetime.utcnow().strftime("%Y-%m-%d")],
+        ["Transaction Date", datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Authorization", "Multi-signature approved"],
     ]
 
@@ -408,7 +408,7 @@ def generate_comprehensive_pdf_documentation(transfer_details):
         ["SWIFT/BIC", transfer_details["beneficiary"]["swift"]],
         ["Bank", transfer_details["beneficiary"]["bank"]],
         ["Credit Amount", f"EUR {transfer_details['amount']:,.2f}"],
-        ["Settlement Date", datetime.datetime.utcnow().strftime("%Y-%m-%d")],
+        ["Settlement Date", datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Status", "CREDITED"],
     ]
 
@@ -441,7 +441,7 @@ def generate_comprehensive_pdf_documentation(transfer_details):
     <b>KYC Verification:</b> COMPLETED - Beneficiary identity verified<br/>
     <b>Risk Assessment:</b> LOW RISK - Standard business transaction<br/>
     <b>Compliance Officer:</b> KoreNet Automated Compliance System<br/>
-    <b>Screening Date:</b> {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
+    <b>Screening Date:</b> {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
     <b>Compliance Status:</b> {transfer_details['server_side_execution']['compliance_check']}
     """
     story.append(Paragraph(aml_text, styles["Normal"]))
@@ -479,7 +479,7 @@ def generate_comprehensive_pdf_documentation(transfer_details):
         ["Document Authentication: BLOCKCHAIN ANCHORED", ""],
         [
             "Generated by: KoreNet Automated Systems",
-            f"Timestamp: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Timestamp: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
         ],
     ]
 

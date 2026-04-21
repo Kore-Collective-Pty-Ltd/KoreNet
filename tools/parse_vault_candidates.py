@@ -1,13 +1,11 @@
-import json, sys
+import json
+import sys
 
 
 def bal(v):
     for k in ("availableBalance", "available_balance", "balance"):
         if k in v:
-            try:
-                return float(v[k])
-            except:
-                pass
+            return float(v[k])
     return 0.0
 
 

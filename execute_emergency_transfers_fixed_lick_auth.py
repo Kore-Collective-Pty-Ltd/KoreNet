@@ -186,7 +186,7 @@ def execute_emergency_transfers_fixed_lick():
                         transfer_successful = True
                     else:
                         print(
-                            f"⚠️ {transfer['name']} returned mock execution (amount: {amount}, status: {status})"
+                            f"⚠️ {transfer['name']} returned empty execution (amount: {amount}, status: {status})"
                         )
                 elif response.status_code == 401:
                     print(

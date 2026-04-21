@@ -2,8 +2,8 @@
   "batch_certificate": {
     "batch_id": "KORE-TBILL-GS-20260325-25B",
     "instrument_type": "TREASURY_BILL",
-    "isin": "ZAKN2TBILL57",
-    "cusip": "KN2TBILL5",
+    "isin": "ZA38141GKN30",
+    "cusip": "38141GKN3",
     "total_bills": 1,
     "denomination": 25000000000,
     "total_value": 25000000000,
@@ -26,15 +26,18 @@
       "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN2TBIL"
     },
     "holder": {
-      "name": "Goldman Sachs Group, Inc.",
-      "jurisdiction": "United States of America",
-      "lei": "784F5XWPLTWKTBV3E584",
-      "swift_bic": "GABORUSGXXX",
-      "registered_address": "200 West Street, New York, NY 10282, USA"
+      "name": "Empresa Durese, S.A.",
+      "jurisdiction": "Spain",
+      "lei": "959800EDSA2026041800",
+      "swift_bic": "EDURSAESXXX",
+      "registered_address": "Paseo de la Castellana 259, 28046 Madrid, Spain",
+      "registration_number": "CIF A-28000001",
+      "country_code": "ES"
     },
     "blockchain_anchor": "67fe653a22a83a91429471f73f1c9718be171cd3a54f23a6214233f63c5988be",
     "batch_uetr": "fac909e5-f16c-5c65-a77f-119f14209b67",
-    "status": "ISSUED"
+    "status": "ISSUED",
+    "cins": "S3814GK29"
   },
   "bills": [
     {
@@ -42,5 +45,17 @@
       "bill_id": "KORE-TBILL-GS-001-20260325",
       "uetr": "4184ddca-6a54-5d67-8a26-4a0dea6dbe3c"
     }
-  ]
+  ],
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }

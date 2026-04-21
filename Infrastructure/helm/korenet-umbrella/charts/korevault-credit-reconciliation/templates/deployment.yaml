@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korevault-credit-reconciliation.fullname" . }}
-  labels:
-    {{- include "korevault-credit-reconciliation.labels" . | nindent 4 }}
+  labels: {{ include "korevault-credit-reconciliation.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "korevault-credit-reconciliation.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korevault-credit-reconciliation.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "korevault-credit-reconciliation.selectorLabels" . | nindent 8 }}
+      labels: {{ include "korevault-credit-reconciliation.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -46,6 +43,21 @@ spec:
           value: {{ .value | default "" | quote }}
           {{- end }}
         {{- end }}
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

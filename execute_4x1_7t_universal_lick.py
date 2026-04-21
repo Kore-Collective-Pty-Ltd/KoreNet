@@ -5,16 +5,17 @@ Implements the exact Universal LICK signature format from LickKeyService.cs line
 signaturePayload = payload|timestamp|nonce|signerId
 """
 
-import requests
-import json
-import hmac
+import base64
 import hashlib
+import hmac
+import json
+import logging
+import os
 import time
 import uuid
-import os
-import base64
 from datetime import datetime, timezone
-import logging
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"

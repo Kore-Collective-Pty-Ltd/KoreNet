@@ -3,7 +3,7 @@
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -101,7 +101,7 @@ def generate_funding_confirmation_pdf(
     print("\nðŸ“„ Generating PDF Confirmation")
     print("=" * 50)
 
-    timestamp = datetime.utcnow()
+    timestamp = datetime.now(timezone.utc)
     filename = f"WISE_CARD_FUNDING_CONFIRMATION_{funding_id}_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
     filepath = os.path.join(os.getcwd(), filename)
 
@@ -310,7 +310,7 @@ def main():
     """Main execution function"""
     print("ðŸš€ WISE CARD 100M FUNDING & PDF GENERATION")
     print("=" * 60)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Operation: Fund Wise card with 100M EUR + Generate PDF")
     print(f"Cardholder: {CARD_DETAILS['cardholderName']}")
     print(f"Card: ****{CARD_DETAILS['cardNumber'][-4:]}")

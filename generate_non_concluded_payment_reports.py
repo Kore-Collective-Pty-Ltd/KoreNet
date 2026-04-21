@@ -7,7 +7,7 @@ Creates individual PDF/DOCX/JSON/CSV reports for each payment not on beneficiary
 import os
 import sys
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
@@ -28,7 +28,7 @@ def payment_to_context(payment: Dict[str, Any]) -> PaymentContext:
     amount = float(payment.get("amount", 0))
     currency = payment.get("currency", "USD")
 
-    uetr = f"UETR-{payment_id}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    uetr = f"UETR-{payment_id}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     trn = f"TRN-{payment_id}"
 
     beneficiary_name = payment.get(
@@ -60,7 +60,7 @@ def payment_to_context(payment: Dict[str, Any]) -> PaymentContext:
         trn=trn,
         amount=amount,
         ccy=currency,
-        value_date=datetime.utcnow(),
+        value_date=datetime.now(timezone.utc),
         sender_bank_bic=sender_bic,
         receiver_bank_bic=receiver_bic,
         ordering_customer=ordering_customer,
@@ -83,7 +83,7 @@ def generate_kip_reports(
     os.makedirs(output_dir, exist_ok=True)
 
     results = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "total_payments": len(payments),
         "reports_generated": 0,
         "reports_failed": 0,
@@ -142,7 +142,7 @@ def generate_kip_reports(
 
     index_file = os.path.join(
         output_dir,
-        f"non_concluded_reports_index_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json",
+        f"non_concluded_reports_index_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
     )
     with open(index_file, "w") as f:
         json.dump(results, f, indent=2)
