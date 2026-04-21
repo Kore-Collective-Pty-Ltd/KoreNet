@@ -342,11 +342,11 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
 
                 processed++;
 
-                try this.initiateSynchronization(entryId) {
-                    successful++;
-                } catch {
-                    failed++;
-                }
+                // Call the internal function directly instead of via `this.`
+                // to avoid msg.sender becoming the contract address (which
+                // does not hold SYNC_OPERATOR_ROLE).
+                _initiateSynchronization(entryId);
+                successful++;
             }
         }
 
