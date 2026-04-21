@@ -203,6 +203,68 @@ describe("Hardening — PoF registry + LedgerSync + KoreVault", function () {
       expect(stats.failed).to.equal(0n);
       expect(stats.synced + stats.failed + stats.pending).to.equal(stats.total);
     });
+
+    it("emergencySync resets an InProgress entry so _initiateSynchronization does not revert", async () => {
+      // Regression test for Devin Review finding: after centralizing the
+      // Failed→InProgress counter restoration inside _initiateSynchronization,
+      // emergencySync stopped unconditionally writing entry.syncState = Pending.
+      // _initiateSynchronization's require only allows Pending/Failed/Retrying
+      // — an InProgress entry (e.g. stuck because the off-chain bank integrator
+      // hung mid-sync) would therefore revert "Invalid sync state", defeating
+      // the entire purpose of emergencySync. The fix adds an InProgress→Pending
+      // state reset alongside the Completed→Pending branch.
+      const F = await ethers.getContractFactory("LedgerSynchronizationSystem");
+      const sys = await F.deploy("BOG-core", "https://core");
+      await sys.waitForDeployment();
+      const BANK_SYSTEM_ROLE = await sys.BANK_SYSTEM_ROLE();
+      const SYNC_OPERATOR_ROLE = await sys.SYNC_OPERATOR_ROLE();
+      const EMERGENCY_ROLE = await sys.EMERGENCY_ROLE();
+
+      await sys.configureBankSystem("BOG-core", "https://core", ethers.id("auth"), 1, 60);
+      await sys.grantRole(BANK_SYSTEM_ROLE, admin.address);
+      await sys.grantRole(SYNC_OPERATOR_ROLE, admin.address);
+      await sys.grantRole(EMERGENCY_ROLE, admin.address);
+
+      const tx = await sys.createLedgerEntry(
+        ethers.id("0xstuck"), admin.address, 0, ethers.parseEther("1"), "USD", "", true
+      );
+      const receipt = await tx.wait();
+      const entryId = receipt.logs
+        .map((l) => { try { return sys.interface.parseLog(l); } catch { return null; } })
+        .find((e) => e && e.name === "LedgerEntryCreated").args.entryId;
+
+      // Move the entry to InProgress and leave it stuck there (no completion,
+      // no failure) — simulates a hung bank integrator.
+      await sys.initiateSynchronization(entryId);
+      let e = await sys.ledgerEntries(entryId);
+      expect(e.syncState).to.equal(1n); // InProgress
+      let stats = await sys.getSyncStatistics();
+      expect(stats.pending).to.equal(1n);
+      expect(stats.synced).to.equal(0n);
+      expect(stats.failed).to.equal(0n);
+
+      // emergencySync on an InProgress entry must succeed, not revert with
+      // "Invalid sync state".
+      await sys.emergencySync(entryId, "bank integrator hung");
+      e = await sys.ledgerEntries(entryId);
+      expect(e.syncState).to.equal(1n); // InProgress again (re-initiated)
+      expect(e.syncAttempts).to.equal(1n); // reset to 0, then ++ in _initiateSynchronization
+
+      // Counters must stay consistent: still one pending, nothing synced/failed.
+      stats = await sys.getSyncStatistics();
+      expect(stats.pending).to.equal(1n);
+      expect(stats.synced).to.equal(0n);
+      expect(stats.failed).to.equal(0n);
+      expect(stats.synced + stats.failed + stats.pending).to.equal(stats.total);
+
+      // Follow-up completion succeeds with correct counter flow.
+      await sys.completeSynchronization(entryId, "SWIFT-EMG", ethers.id("bankhash-emg"));
+      stats = await sys.getSyncStatistics();
+      expect(stats.pending).to.equal(0n);
+      expect(stats.synced).to.equal(1n);
+      expect(stats.failed).to.equal(0n);
+      expect(stats.synced + stats.failed + stats.pending).to.equal(stats.total);
+    });
   });
 
   describe("KoreVault quantum sig", () => {
