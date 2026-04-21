@@ -111,7 +111,7 @@ public sealed class LinearTicketService : ILinearTicketService
                 variables = new { input },
             }),
         };
-        httpRequest.Headers.Authorization = new AuthenticationHeaderValue(apiKey);
+        httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
         try
         {
