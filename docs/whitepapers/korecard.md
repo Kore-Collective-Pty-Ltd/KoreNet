@@ -265,7 +265,7 @@ The production footprint of KoreCard is specified below. This is the operational
 | Target cluster | AKS cluster `akskoreneet` — CDE namespace (network-isolated) |
 | Namespace | korecard-cde-prod |
 | Runtime | .NET 10 + CMS + tokenisation vault + scheme connectors |
-| Container image | kmsacr.azurecr.io/korecard:<sha> |
+| Container image | kmsacr.azurecr.io/korecard:v1.0.0-g01a667c39b4d |
 | Replica topology | 8 authorisation / 4 clearing / 4 disputes |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; PCI-DSS network policy |
 

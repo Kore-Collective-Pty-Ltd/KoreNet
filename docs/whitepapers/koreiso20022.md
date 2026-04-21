@@ -267,7 +267,7 @@ The production footprint of KoreISO20022 is specified below. This is the operati
 | Target cluster | AKS cluster `akskoreneet` — koreiso20022 namespace |
 | Namespace | koreiso20022-prod |
 | Runtime | .NET 10 + CBPR+ schema store + business-rule engine |
-| Container image | kmsacr.azurecr.io/koreiso20022:<sha> |
+| Container image | kmsacr.azurecr.io/koreiso20022:v1.0.0-gfca9ca4eea76 |
 | Replica topology | 8 validator / 4 composer / 4 attestor / 4 renderer |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; HPA on validation throughput |
 

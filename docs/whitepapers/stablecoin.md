@@ -72,7 +72,7 @@ Stablecoin carries the weight of the platform along the following doctrinal pill
 | Owned surface | Reserves-Anchored, Multi-Chain Mint, Quorum-Signed Mint/Burn, Redemption Corridor, Sanctions Gate, Omnivision Anchored |
 | Primary flow | Authorise → Mint → Circulate → Redeem → Attest |
 | Upstream dependencies (authoritative sources) | KoreVault, KoreID, Sentinel, LICK, KoreNet.API |
-| Downstream consumers (authoritative sinks) | KoreBridge, KoreChain, BlockchainMonitor, OmniView, regulatorygateway, KoreAudit |
+| Downstream consumers (authoritative sinks) | KoreBridge, KoreChain, BlockchainMonitor, OmniView, RegulatoryGateway, KoreAudit |
 | Regulatory classification | MiCA (EU), FATF Rec. 15, OFAC 31 CFR |
 
 **Stablecoin is not** any of the following:
@@ -290,7 +290,7 @@ The production footprint of Stablecoin is specified below. This is the operation
 | Target cluster | AKS cluster `akskoreneet` — stablecoin namespace |
 | Namespace | stablecoin-prod |
 | Runtime | .NET 10 (`Stablecoin.Module.csproj`) + chain clients |
-| Container image | kmsacr.azurecr.io/stablecoin:<sha> |
+| Container image | kmsacr.azurecr.io/stablecoin:v1.0.0-gbd4969fd3b1d |
 | Replica topology | 4 issuer / 4 redeemer / 2 attestor / 2 reconciler |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; HSM session affinity for quorum signing |
 
@@ -318,7 +318,7 @@ Stablecoin holds explicit adjacencies to other Kore Nation modules. Each adjacen
 | KoreChain | Supply-event anchor feed |
 | BlockchainMonitor | Circulating-supply observations |
 | OmniView | Supply drift publication |
-| regulatorygateway | Reserve attestation delivery |
+| RegulatoryGateway | Reserve attestation delivery |
 | KoreAudit | Supply-event evidence ingest |
 
 ## 9a. Concept Catalogue

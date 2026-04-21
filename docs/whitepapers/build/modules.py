@@ -163,7 +163,7 @@ MODULES: dict[str, dict] = {
             "KoreChain",
         ],
         "metrics": [
-            ("Canonical States", "13", "CREATED … FROZEN"),
+            ("Canonical States", "13", "CREATED → FROZEN"),
             ("Shadow Window", "24–72 h", "phase-A validation"),
             ("Runtime", ".NET 10", "Sentinel.Module"),
         ],

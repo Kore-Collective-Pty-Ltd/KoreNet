@@ -285,7 +285,7 @@ The production footprint of KoreID is specified below. This is the operational t
 | Target cluster | AKS cluster `akskoreneet` — koreid namespace |
 | Namespace | koreid-prod |
 | Runtime | ASP.NET Core 10 + Azure Dedicated HSM attach |
-| Container image | kmsacr.azurecr.io/koreid-pki:<sha> |
+| Container image | kmsacr.azurecr.io/koreid-pki:v1.0.0-g40bfb30883c3 |
 | Replica topology | 6 responders / 4 issuers / 4 entitlement evaluators |
 | Resource footprint (per replica) | 2 vCPU / 2Gi per replica; HSM session affinity |
 
