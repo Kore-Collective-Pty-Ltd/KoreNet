@@ -54,38 +54,94 @@ from content.extras import (  # noqa: E402
     REFERENCES_EXTRA,
 )
 
-# Merge base pack (existing 26 modules) with Tier-A extras so a single
-# markdown-stitching pipeline serves every whitepaper.
+# Auto-discover parallel-worker content packs under content/workers/w*.py.
+# Each worker file is authored on its own git branch (devin/modules-wNN);
+# the parent merge step collects 20 branches and the union of their w*.py
+# files is imported here. Merge order is lexical so rendering is
+# deterministic regardless of which branches landed first.
+import importlib  # noqa: E402
+import pkgutil  # noqa: E402
+
+_WORKER_MODULES: dict[str, dict[str, dict]] = {
+    "MODULES": {},
+    "DOCTRINE": {},
+    "ARCHITECTURE": {},
+    "SECURITY": {},
+    "OPERATIONS": {},
+    "INTERFACES": {},
+    "ADJACENCY": {},
+    "DEPLOYMENT": {},
+    "RISK_REGISTER": {},
+    "REFERENCES": {},
+}
+_WORKERS_PKG_PATH = ROOT / "content" / "workers"
+if _WORKERS_PKG_PATH.is_dir():
+    for _info in sorted(pkgutil.iter_modules([str(_WORKERS_PKG_PATH)])):
+        if not _info.name.startswith("w") or _info.name == "__init__":
+            continue
+        _wmod = importlib.import_module(f"content.workers.{_info.name}")
+        _suffix = "_" + _info.name.upper()  # e.g. _W01
+        for _family in _WORKER_MODULES:
+            _attr = _family + _suffix  # e.g. MODULES_W01
+            if hasattr(_wmod, _attr):
+                _payload = getattr(_wmod, _attr)
+                _collisions = set(_WORKER_MODULES[_family]) & set(_payload)
+                if _collisions:
+                    raise RuntimeError(
+                        f"Worker {_info.name} {_family} collides with another "
+                        f"worker on keys: {sorted(_collisions)}"
+                    )
+                _WORKER_MODULES[_family].update(_payload)
+
+# Merge base pack (existing 26 modules) with Tier-A extras + worker packs so
+# a single markdown-stitching pipeline serves every whitepaper.
 _EXTRA_DICTS = [
-    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA),
-    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA),
-    ("ARCHITECTURE_EXTRA", _ARCH_BASE, ARCHITECTURE_EXTRA),
-    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA),
-    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA),
-    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA),
-    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA),
-    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA),
-    ("RISK_REGISTER_EXTRA", _RR_BASE, RISK_REGISTER_EXTRA),
-    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA),
+    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA, _WORKER_MODULES["MODULES"]),
+    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA, _WORKER_MODULES["DOCTRINE"]),
+    (
+        "ARCHITECTURE_EXTRA",
+        _ARCH_BASE,
+        ARCHITECTURE_EXTRA,
+        _WORKER_MODULES["ARCHITECTURE"],
+    ),
+    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA, _WORKER_MODULES["SECURITY"]),
+    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA, _WORKER_MODULES["OPERATIONS"]),
+    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA, _WORKER_MODULES["INTERFACES"]),
+    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA, _WORKER_MODULES["ADJACENCY"]),
+    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA, _WORKER_MODULES["DEPLOYMENT"]),
+    (
+        "RISK_REGISTER_EXTRA",
+        _RR_BASE,
+        RISK_REGISTER_EXTRA,
+        _WORKER_MODULES["RISK_REGISTER"],
+    ),
+    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA, _WORKER_MODULES["REFERENCES"]),
 ]
-for _name, _base, _extra in _EXTRA_DICTS:
-    _collisions = set(_base) & set(_extra)
-    if _collisions:
+for _name, _base, _extra, _workers in _EXTRA_DICTS:
+    _be_col = set(_base) & set(_extra)
+    if _be_col:
+        raise RuntimeError(f"{_name} collides with base dict keys: {sorted(_be_col)}")
+    _bw_col = set(_base) & set(_workers)
+    if _bw_col:
         raise RuntimeError(
-            f"{_name} contains keys that collide with the base dict: "
-            f"{sorted(_collisions)}"
+            f"{_name} worker pack collides with base dict keys: {sorted(_bw_col)}"
+        )
+    _ew_col = set(_extra) & set(_workers)
+    if _ew_col:
+        raise RuntimeError(
+            f"{_name} worker pack collides with extras.py keys: {sorted(_ew_col)}"
         )
 
-MODULES = {**_MODULES_BASE, **MODULES_EXTRA}
-DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA}
-ARCHITECTURE = {**_ARCH_BASE, **ARCHITECTURE_EXTRA}
-SECURITY = {**_SEC_BASE, **SECURITY_EXTRA}
-OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA}
-INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA}
-ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA}
-DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA}
-RISK_REGISTER = {**_RR_BASE, **RISK_REGISTER_EXTRA}
-REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA}
+MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **_WORKER_MODULES["MODULES"]}
+DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA, **_WORKER_MODULES["DOCTRINE"]}
+ARCHITECTURE = {**_ARCH_BASE, **ARCHITECTURE_EXTRA, **_WORKER_MODULES["ARCHITECTURE"]}
+SECURITY = {**_SEC_BASE, **SECURITY_EXTRA, **_WORKER_MODULES["SECURITY"]}
+OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA, **_WORKER_MODULES["OPERATIONS"]}
+INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA, **_WORKER_MODULES["INTERFACES"]}
+ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA, **_WORKER_MODULES["ADJACENCY"]}
+DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA, **_WORKER_MODULES["DEPLOYMENT"]}
+RISK_REGISTER = {**_RR_BASE, **RISK_REGISTER_EXTRA, **_WORKER_MODULES["RISK_REGISTER"]}
+REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA, **_WORKER_MODULES["REFERENCES"]}
 
 
 # ---------------------------------------------------------------------------
