@@ -38,7 +38,7 @@ public class ApiOptions
 public class FabricOptions
 {
     public string GrpcEndpoint { get; set; } = "fabric-grpc.korenet-prod.svc.cluster.local:50051";
-    public string ExternalGrpcEndpoint { get; set; } = "fabric.korenet.com:443";
+    public string ExternalGrpcEndpoint { get; set; } = "fabric.korenet.cloud:443";
     public bool UseTls { get; set; } = true;
     public int TimeoutSeconds { get; set; } = 60;
 }

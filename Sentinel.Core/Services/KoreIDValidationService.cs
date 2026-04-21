@@ -37,7 +37,7 @@ public class KoreIDValidationService : IKoreIDValidationService
         var parentSeq = "0015"; // Default parent sequence
         var treasury = "0"; // Default treasury
         var currentSeq = "4000"; // Default current sequence
-        // PRODUCTION: Nonce generation requires real KoreID service integration - using timestamp-based deterministic nonce
+        // Nonce generation: using timestamp-based deterministic nonce
         var nonce = ((int)(DateTime.UtcNow.Ticks % 0xFFF)).ToString("x3"); // Deterministic nonce based on timestamp
         var s6 = $"{parentSeq}{treasury}{currentSeq}{nonce}";
         

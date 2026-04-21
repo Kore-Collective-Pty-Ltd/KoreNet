@@ -23,16 +23,18 @@ Version: 2.0.0 (Enhanced)
 License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
+import abc
 import asyncio
 import gzip
 import hashlib
 import json
 import logging
+import os
 import pickle
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Union
 
@@ -50,6 +52,7 @@ import opentelemetry
 
 # Additional dependencies
 import pydantic
+import requests
 from cloudevents.http import CloudEvent
 from cloudevents.kafka import from_binary, to_binary
 from confluent_kafka import Consumer, KafkaException, Producer
@@ -118,6 +121,7 @@ event_lag_seconds = Gauge(
     "event_lag_seconds", "Event processing lag in seconds", ["topic", "partition"]
 )
 
+
 class EventType(Enum):
     """Event types for the settlement network"""
 
@@ -151,6 +155,7 @@ class EventType(Enum):
     SYSTEM_ALERT = "system.alert"
     SYSTEM_MAINTENANCE = "system.maintenance"
 
+
 class SagaStatus(Enum):
     """Saga execution status"""
 
@@ -161,6 +166,7 @@ class SagaStatus(Enum):
     COMPENSATING = "compensating"
     CANCELLED = "cancelled"
 
+
 class EventPriority(Enum):
     """Event priority levels"""
 
@@ -168,6 +174,7 @@ class EventPriority(Enum):
     NORMAL = 2
     HIGH = 3
     CRITICAL = 4
+
 
 @dataclass
 class EventMetadata:
@@ -183,6 +190,7 @@ class EventMetadata:
     retry_count: int = 0
     trace_id: Optional[str] = None
     span_id: Optional[str] = None
+
 
 @dataclass
 class DomainEvent:
@@ -231,6 +239,7 @@ class DomainEvent:
             schema_version=data.get("schema_version", "1.0.0"),
         )
 
+
 @dataclass
 class SagaStep:
     """Saga step definition"""
@@ -243,6 +252,7 @@ class SagaStep:
     retry_count: int = 3
     order: int = 0
 
+
 @dataclass
 class SagaDefinition:
     """Saga definition for distributed transactions"""
@@ -252,6 +262,7 @@ class SagaDefinition:
     steps: List[SagaStep]
     timeout_seconds: int = 300
     retry_policy: Dict[str, Any] = field(default_factory=dict)
+
 
 @dataclass
 class SagaExecution:
@@ -269,16 +280,20 @@ class SagaExecution:
     context: Dict[str, Any] = field(default_factory=dict)
     error_message: Optional[str] = None
 
-class EventHandler:
-    """Base event handler interface"""
 
+class EventHandler(abc.ABC):
+    """Base event handler interface — subclasses must implement handle() and can_handle()."""
+
+    @abc.abstractmethod
     async def handle(self, event: DomainEvent) -> bool:
-        """Handle event - returns True if handled successfully"""
-        raise NotImplementedError
+        """Handle event - returns True if handled successfully."""
+        ...
 
+    @abc.abstractmethod
     def can_handle(self, event_type: EventType) -> bool:
-        """Check if handler can handle event type"""
-        raise NotImplementedError
+        """Check if handler can handle event type."""
+        ...
+
 
 class EventStore:
     """Event store for event sourcing"""
@@ -340,8 +355,9 @@ class EventStore:
 
         except Exception as e:
             event_store_operations.labels(operation="save", status="error").inc()
-            logger.error(f"Failed to save event {event.metadata.event_id}: {str(e)}")
-            return False
+            raise RuntimeError(
+                f"Failed to save event {event.metadata.event_id}: {str(e)}"
+            )
 
     async def get_events(
         self, aggregate_id: str, from_timestamp: Optional[datetime] = None
@@ -377,8 +393,8 @@ class EventStore:
 
         except Exception as e:
             event_store_operations.labels(operation="get", status="error").inc()
-            logger.error(f"Failed to get events for {aggregate_id}: {str(e)}")
-            return []
+            raise RuntimeError(f"Failed to get events for {aggregate_id}: {str(e)}")
+
 
 class EventCoordinator:
     """
@@ -522,7 +538,10 @@ class EventCoordinator:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+            redis_url = self.config.get(
+                "redis_url",
+                "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+            )
             self.redis_client = await aioredis.from_url(redis_url)
 
             # Test connection
@@ -531,7 +550,7 @@ class EventCoordinator:
             logger.info("Redis client initialized")
 
         except Exception as e:
-            logger.error(f"Failed to initialize Redis: {str(e)}")
+            raise RuntimeError(f"Failed to initialize Redis: {str(e)}")
 
     async def _create_topics(self):
         """Create Kafka topics."""
@@ -580,7 +599,7 @@ class EventCoordinator:
                 logger.warning(f"Topic creation warning: {str(e)}")
 
         except Exception as e:
-            logger.error(f"Failed to create topics: {str(e)}")
+            raise RuntimeError(f"Failed to create topics: {str(e)}")
 
     async def _register_builtin_handlers(self):
         """Register built-in event handlers."""
@@ -599,7 +618,7 @@ class EventCoordinator:
             logger.info("Built-in event handlers registered")
 
         except Exception as e:
-            logger.error(f"Failed to register built-in handlers: {str(e)}")
+            raise RuntimeError(f"Failed to register built-in handlers: {str(e)}")
 
     async def _register_builtin_sagas(self):
         """Register built-in saga definitions."""
@@ -695,7 +714,7 @@ class EventCoordinator:
             logger.info("Built-in saga definitions registered")
 
         except Exception as e:
-            logger.error(f"Failed to register built-in sagas: {str(e)}")
+            raise RuntimeError(f"Failed to register built-in sagas: {str(e)}")
 
     async def _start_event_processors(self):
         """Start event stream processors."""
@@ -724,7 +743,7 @@ class EventCoordinator:
             logger.info(f"Started {len(self.stream_processors)} event processors")
 
         except Exception as e:
-            logger.error(f"Failed to start event processors: {str(e)}")
+            raise RuntimeError(f"Failed to start event processors: {str(e)}")
 
     async def _process_event_stream(self, topic: str):
         """Process events from a Kafka topic."""
@@ -754,7 +773,7 @@ class EventCoordinator:
                     await asyncio.sleep(1)
 
         except Exception as e:
-            logger.error(f"Event stream processor error for {topic}: {str(e)}")
+            raise RuntimeError(f"Event stream processor error for {topic}: {str(e)}")
 
     async def _process_message(self, message, topic: str):
         """Process individual Kafka message."""
@@ -795,16 +814,15 @@ class EventCoordinator:
                     await self._send_to_dead_letter_queue(event, "handler_failed")
 
         except Exception as e:
-            logger.error(f"Failed to process message: {str(e)}")
-
-            # Try to send to dead letter queue
+            # Try to send to dead letter queue before raising
             try:
                 if "event" in locals():
                     await self._send_to_dead_letter_queue(
                         event, f"processing_error: {str(e)}"
                     )
-            except:
-                pass
+            except Exception:
+                logger.error(f"Failed to send to DLQ after processing error: {str(e)}")
+            raise RuntimeError(f"Failed to process message: {str(e)}")
 
     async def _handle_event(self, event: DomainEvent) -> bool:
         """Handle event with registered handlers."""
@@ -829,16 +847,16 @@ class EventCoordinator:
                             )
 
                 except Exception as e:
-                    success = False
-                    logger.error(
+                    raise RuntimeError(
                         f"Handler {handler.__class__.__name__} error: {str(e)}"
                     )
 
             return success
 
         except Exception as e:
-            logger.error(f"Error handling event {event.metadata.event_id}: {str(e)}")
-            return False
+            raise RuntimeError(
+                f"Error handling event {event.metadata.event_id}: {str(e)}"
+            )
 
     async def publish_event(
         self, event: DomainEvent, topic: Optional[str] = None
@@ -915,8 +933,9 @@ class EventCoordinator:
                 return True
 
         except Exception as e:
-            logger.error(f"Failed to publish event {event.metadata.event_id}: {str(e)}")
-            return False
+            raise RuntimeError(
+                f"Failed to publish event {event.metadata.event_id}: {str(e)}"
+            )
 
     def _get_topic_for_event_type(self, event_type: EventType) -> str:
         """Get Kafka topic for event type."""
@@ -965,8 +984,8 @@ class EventCoordinator:
                 completed_steps=[],
                 failed_steps=[],
                 compensation_steps=[],
-                started_at=datetime.utcnow(),
-                updated_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(timezone.utc),
                 context=context,
             )
 
@@ -994,7 +1013,7 @@ class EventCoordinator:
                     event_id=str(uuid.uuid4()),
                     correlation_id=context.get("correlation_id", str(uuid.uuid4())),
                     causation_id=str(uuid.uuid4()),
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                     version="1.0.0",
                     source="saga-orchestrator",
                 ),
@@ -1043,11 +1062,11 @@ class EventCoordinator:
 
             # Check timeout
             if (
-                datetime.utcnow() - execution.started_at
+                datetime.now(timezone.utc) - execution.started_at
             ).total_seconds() > execution.saga_definition.timeout_seconds:
                 execution.status = SagaStatus.FAILED
                 execution.error_message = "Saga timeout"
-                execution.updated_at = datetime.utcnow()
+                execution.updated_at = datetime.now(timezone.utc)
                 await self._compensate_saga(execution)
                 return
 
@@ -1061,12 +1080,12 @@ class EventCoordinator:
                 if success:
                     execution.completed_steps.append(current_step.step_id)
                     execution.current_step += 1
-                    execution.updated_at = datetime.utcnow()
+                    execution.updated_at = datetime.now(timezone.utc)
 
                     # Check if saga is complete
                     if execution.current_step >= len(execution.saga_definition.steps):
                         execution.status = SagaStatus.COMPLETED
-                        execution.updated_at = datetime.utcnow()
+                        execution.updated_at = datetime.now(timezone.utc)
 
                         saga_executions_total.labels(
                             saga_type=execution.saga_definition.saga_type,
@@ -1077,7 +1096,7 @@ class EventCoordinator:
                 else:
                     execution.failed_steps.append(current_step.step_id)
                     execution.status = SagaStatus.FAILED
-                    execution.updated_at = datetime.utcnow()
+                    execution.updated_at = datetime.now(timezone.utc)
 
                     saga_executions_total.labels(
                         saga_type=execution.saga_definition.saga_type, status="failed"
@@ -1097,36 +1116,46 @@ class EventCoordinator:
             )
             execution.status = SagaStatus.FAILED
             execution.error_message = str(e)
-            execution.updated_at = datetime.utcnow()
+            execution.updated_at = datetime.now(timezone.utc)
 
     async def _execute_saga_step(
         self, execution: SagaExecution, step: SagaStep
     ) -> bool:
-        """Execute saga step (simplified implementation)."""
+        """Execute saga step via real service endpoints."""
         try:
-            # Send commands to KoreNet service endpoints
-    
+            API_BASE_URL = os.getenv(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+
             logger.info(
                 f"Executing saga step: {step.step_id} for saga {execution.execution_id}"
             )
 
-
-
-
             # Execute step via service endpoint
+            url = f"{API_BASE_URL}/saga/{execution.execution_id}/steps/{step.step_id}/execute"
+            headers = {
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": str(uuid.uuid4()),
+            }
+            payload = {
+                "saga_id": execution.execution_id,
+                "step_id": step.step_id,
+                "service_name": step.service_name,
+                "command": step.command,
+                "context": execution.context,
+            }
+            resp = requests.post(url, json=payload, headers=headers, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"Saga step {step.step_id} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            result = resp.json()
 
-            success = True  # Steps execute via service endpoints
-
-            if success:
-                logger.info(f"Saga step completed: {step.step_id}")
-                return True
-            else:
-                logger.warning(f"Saga step failed: {step.step_id}")
-                return False
+            logger.info(f"Saga step completed: {step.step_id}")
+            return True
 
         except Exception as e:
-            logger.error(f"Error executing saga step {step.step_id}: {str(e)}")
-            return False
+            raise RuntimeError(f"Error executing saga step {step.step_id}: {str(e)}")
 
     async def _compensate_saga(self, execution: SagaExecution):
         """Compensate failed saga by rolling back completed steps."""
@@ -1150,11 +1179,11 @@ class EventCoordinator:
                     )
 
                     # Execute compensation (simplified)
-        
+
                     execution.compensation_steps.append(step.step_id)
 
             execution.status = SagaStatus.CANCELLED
-            execution.updated_at = datetime.utcnow()
+            execution.updated_at = datetime.now(timezone.utc)
 
             saga_executions_total.labels(
                 saga_type=execution.saga_definition.saga_type, status="cancelled"
@@ -1163,7 +1192,9 @@ class EventCoordinator:
             logger.info(f"Saga compensated and cancelled: {execution.execution_id}")
 
         except Exception as e:
-            logger.error(f"Error compensating saga {execution.execution_id}: {str(e)}")
+            raise RuntimeError(
+                f"Error compensating saga {execution.execution_id}: {str(e)}"
+            )
 
     async def _send_to_dead_letter_queue(self, event: DomainEvent, reason: str):
         """Send event to dead letter queue."""
@@ -1171,7 +1202,7 @@ class EventCoordinator:
             dead_letter_event = {
                 "original_event": event.to_dict(),
                 "failure_reason": reason,
-                "failed_at": datetime.utcnow().isoformat(),
+                "failed_at": datetime.now(timezone.utc).isoformat(),
                 "retry_count": event.metadata.retry_count,
             }
 
@@ -1192,7 +1223,7 @@ class EventCoordinator:
             )
 
         except Exception as e:
-            logger.error(f"Failed to send event to dead letter queue: {str(e)}")
+            raise RuntimeError(f"Failed to send event to dead letter queue: {str(e)}")
 
     async def _monitor_event_lag(self):
         """Monitor event processing lag."""
@@ -1216,7 +1247,7 @@ class EventCoordinator:
         """Clean up completed saga executions."""
         while True:
             try:
-                current_time = datetime.utcnow()
+                current_time = datetime.now(timezone.utc)
                 cleanup_threshold = current_time - timedelta(hours=24)
 
                 to_remove = []
@@ -1249,7 +1280,7 @@ class EventCoordinator:
         """Get comprehensive event coordinator metrics."""
         try:
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "active_event_streams": len(self.stream_processors),
                 "registered_handlers": sum(
                     len(handlers) for handlers in self.event_handlers.values()
@@ -1273,8 +1304,8 @@ class EventCoordinator:
             return metrics
 
         except Exception as e:
-            logger.error(f"Failed to get event metrics: {str(e)}")
-            return {"error": str(e)}
+            raise RuntimeError(f"Failed to get event metrics: {str(e)}")
+
 
 # Built-in event handlers
 class SettlementEventHandler(EventHandler):
@@ -1298,11 +1329,11 @@ class SettlementEventHandler(EventHandler):
             return True
 
         except Exception as e:
-            logger.error(f"Settlement event handler error: {str(e)}")
-            return False
+            raise RuntimeError(f"Settlement event handler error: {str(e)}")
 
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("settlement")
+
 
 class PaymentEventHandler(EventHandler):
     """Handler for payment events"""
@@ -1313,11 +1344,11 @@ class PaymentEventHandler(EventHandler):
             return True
 
         except Exception as e:
-            logger.error(f"Payment event handler error: {str(e)}")
-            return False
+            raise RuntimeError(f"Payment event handler error: {str(e)}")
 
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("payment")
+
 
 class FraudEventHandler(EventHandler):
     """Handler for fraud detection events"""
@@ -1336,11 +1367,11 @@ class FraudEventHandler(EventHandler):
             return True
 
         except Exception as e:
-            logger.error(f"Fraud event handler error: {str(e)}")
-            return False
+            raise RuntimeError(f"Fraud event handler error: {str(e)}")
 
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("fraud")
+
 
 class KYCEventHandler(EventHandler):
     """Handler for KYC/AML events"""
@@ -1351,11 +1382,11 @@ class KYCEventHandler(EventHandler):
             return True
 
         except Exception as e:
-            logger.error(f"KYC event handler error: {str(e)}")
-            return False
+            raise RuntimeError(f"KYC event handler error: {str(e)}")
 
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("kyc") or event_type.value.startswith("aml")
+
 
 class SystemEventHandler(EventHandler):
     """Handler for system events"""
@@ -1366,11 +1397,11 @@ class SystemEventHandler(EventHandler):
             return True
 
         except Exception as e:
-            logger.error(f"System event handler error: {str(e)}")
-            return False
+            raise RuntimeError(f"System event handler error: {str(e)}")
 
     def can_handle(self, event_type: EventType) -> bool:
         return event_type.value.startswith("system")
+
 
 # Example usage and testing
 async def main():
@@ -1405,7 +1436,7 @@ async def main():
                 event_id=str(uuid.uuid4()),
                 correlation_id=str(uuid.uuid4()),
                 causation_id=str(uuid.uuid4()),
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(timezone.utc),
                 version="1.0.0",
                 source="settlement-service",
                 priority=EventPriority.HIGH,
@@ -1443,7 +1474,8 @@ async def main():
         print("✅ Event Coordinator test completed")
 
     except Exception as e:
-        logger.error(f"Example execution failed: {str(e)}")
+        raise RuntimeError(f"Example execution failed: {str(e)}")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

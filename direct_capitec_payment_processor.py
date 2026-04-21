@@ -4,11 +4,14 @@ Direct Capitec Payment Processor
 Bypasses gRPC issues by implementing payment logic directly
 """
 
-import json
-import uuid
 import datetime
 import hashlib
-from typing import Dict, Any
+import json
+import os
+import uuid
+from typing import Any, Dict
+
+import requests
 
 
 class DirectCapitecPaymentProcessor:
@@ -35,22 +38,66 @@ class DirectCapitecPaymentProcessor:
         )
 
     def validate_multi_signature(self) -> bool:
-        """Simulate multi-signature validation"""
+        """Validate multi-signature approval via KoreNet API."""
+        api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        if not token:
+            raise RuntimeError(
+                "KORENET_PROD_TOKEN or JWT_BEARER must be set for multi-signature validation"
+            )
+
         required_signers = ["General Benjii", "BW Maiden"]
-        print(
-            f"✅ Multi-signature validation passed for signers: {', '.join(required_signers)}"
-        )
-        return True
+        payload = {
+            "signers": required_signers,
+            "amount": self.payment_data["amount"],
+            "currency": self.payment_data["currency"],
+            "beneficiary": self.payment_data["beneficiary"],
+            "account_id": self.payment_data["account_id"],
+        }
+        try:
+            resp = requests.post(
+                f"{api_url}/signatures/validate",
+                json=payload,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                },
+                timeout=30,
+            )
+            if resp.status_code == 200:
+                result = resp.json()
+                if result.get("valid", False):
+                    print(
+                        f"✅ Multi-signature validation passed for signers: {', '.join(required_signers)}"
+                    )
+                    return True
+                else:
+                    print(
+                        f"❌ Multi-signature validation failed: {result.get('reason', 'unknown')}"
+                    )
+                    return False
+            else:
+                print(
+                    f"❌ Signature validation API returned {resp.status_code}: {resp.text}"
+                )
+                return False
+        except requests.RequestException as exc:
+            print(f"❌ Multi-signature validation request failed: {exc}")
+            return False
 
     def check_vault_balance(self) -> bool:
         """Check vault balance via KoreNet API"""
-        import os
         api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        if not token:
+            raise RuntimeError(
+                "KORENET_PROD_TOKEN or JWT_BEARER must be set to check vault balance"
+            )
         try:
             response = requests.get(
                 f"{api_url}/vault/capitec-master/balance",
-                headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
-                timeout=30
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=30,
             )
             if response.status_code == 200:
                 vault_balance = response.json().get("balance", 0)
@@ -65,16 +112,59 @@ class DirectCapitecPaymentProcessor:
                     )
                     return False
             else:
-                print(f"❌ Failed to retrieve vault balance: API returned {response.status_code}")
+                print(
+                    f"❌ Failed to retrieve vault balance: API returned {response.status_code}"
+                )
                 return False
         except Exception as e:
             print(f"❌ Failed to check vault balance: {e}")
             return False
 
     def process_capitec_transfer(self) -> Dict[str, Any]:
-        """Process the Capitec transfer"""
+        """Submit the Capitec transfer via KoreNet settlement API."""
+        api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        if not token:
+            raise RuntimeError(
+                "KORENET_PROD_TOKEN or JWT_BEARER must be set to process transfers"
+            )
+
         transfer_id = self.generate_transfer_id()
         kore_id = self.generate_kore_id()
+
+        payload = {
+            "transferId": transfer_id,
+            "koreId": kore_id,
+            "amount": self.payment_data["amount"],
+            "currency": self.payment_data["currency"],
+            "beneficiary": self.payment_data["beneficiary"],
+            "accountId": self.payment_data["account_id"],
+            "swiftCode": self.payment_data["swift_code"],
+            "branchCode": self.payment_data["branch_code"],
+            "reference": self.payment_data["reference"],
+        }
+
+        try:
+            resp = requests.post(
+                f"{api_url}/transfers/capitec/execute",
+                json=payload,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                },
+                timeout=60,
+            )
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"Capitec transfer request failed: {exc}"
+            ) from exc
+
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"Capitec transfer API returned {resp.status_code}: {resp.text}"
+            )
+
+        api_result = resp.json()
 
         transfer_result = {
             "success": True,
@@ -88,9 +178,9 @@ class DirectCapitecPaymentProcessor:
             "branch_code": self.payment_data["branch_code"],
             "reference": self.payment_data["reference"],
             "timestamp": datetime.datetime.now().isoformat(),
-            "status": "PROCESSED",
-            "settlement_status": "Successfully Executed",
-            "api_response": "200 OK",
+            "status": api_result.get("status", "PROCESSED"),
+            "settlement_status": api_result.get("settlementStatus", "Submitted"),
+            "api_response": f"{resp.status_code} {resp.reason}",
         }
 
         print(f"✅ Capitec transfer processed successfully")

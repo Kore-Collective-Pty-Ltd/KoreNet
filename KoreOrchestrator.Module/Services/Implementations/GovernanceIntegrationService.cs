@@ -5,23 +5,42 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 
 public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIntegrationService
 {
+    private readonly IHttpClientFactory _httpClientFactory;
+
     public GovernanceIntegrationService(
         IConfiguration configuration,
+        IHttpClientFactory httpClientFactory,
         ILogger<GovernanceIntegrationService> logger)
         : base(
             "Governance",
-            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.com:443",
+            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             configuration["Redis:ConnectionString"] ?? "redis:6379",
             logger)
     {
+        _httpClientFactory = httpClientFactory;
+    }
+
+    private static void AddLickSignature(System.Net.Http.HttpRequestMessage request, string json)
+    {
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+        var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+        if (!string.IsNullOrEmpty(lickKey))
+        {
+            var canonical = json + "\n" + timestamp;
+            using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+            var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+            var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+            request.Headers.Add("x-lick-ts", timestamp);
+            request.Headers.Add("x-lick-sig", signature);
+        }
     }
 
     public async Task<GovernanceResponse> ValidateGovernanceAsync(GovernanceRequest request, CancellationToken ct = default)
     {
         try
         {
-            using var httpClient = new System.Net.Http.HttpClient();
+            var httpClient = _httpClientFactory.CreateClient("KoreNetService");
             var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
@@ -37,22 +56,12 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
 
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-            
-            if (!string.IsNullOrEmpty(lickKey))
-            {
-                var canonical = json + "\n" + timestamp;
-                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                
-                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-            }
 
-            var response = await httpClient.PostAsync($"{fabricEndpoint}/governance/validate", content, ct);
+            using var httpRequest = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, $"{fabricEndpoint}/governance/validate");
+            httpRequest.Content = content;
+            AddLickSignature(httpRequest, json);
+
+            using var response = await httpClient.SendAsync(httpRequest, ct);
             
             if (response.IsSuccessStatusCode)
             {
@@ -82,7 +91,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
     {
         try
         {
-            using var httpClient = new System.Net.Http.HttpClient();
+            var httpClient = _httpClientFactory.CreateClient("KoreNetService");
             var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
@@ -98,22 +107,12 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
 
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-            
-            if (!string.IsNullOrEmpty(lickKey))
-            {
-                var canonical = json + "\n" + timestamp;
-                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                
-                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-            }
 
-            var response = await httpClient.PostAsync($"{fabricEndpoint}/governance/approval/request", content, ct);
+            using var httpRequest = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, $"{fabricEndpoint}/governance/approval/request");
+            httpRequest.Content = content;
+            AddLickSignature(httpRequest, json);
+
+            using var response = await httpClient.SendAsync(httpRequest, ct);
             
             if (response.IsSuccessStatusCode)
             {
@@ -143,7 +142,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
     {
         try
         {
-            using var httpClient = new System.Net.Http.HttpClient();
+            var httpClient = _httpClientFactory.CreateClient("KoreNetService");
             var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
@@ -160,20 +159,11 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
 
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            using var httpRequest = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, $"{fabricEndpoint}/governance/proposals/submit");
+            httpRequest.Content = content;
+            AddLickSignature(httpRequest, json);
 
-            if (!string.IsNullOrEmpty(lickKey))
-            {
-                var canonical = json + "\n" + timestamp;
-                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-            }
-
-            var response = await httpClient.PostAsync($"{fabricEndpoint}/governance/proposals/submit", content, ct);
+            using var response = await httpClient.SendAsync(httpRequest, ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -195,7 +185,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
     {
         try
         {
-            using var httpClient = new System.Net.Http.HttpClient();
+            var httpClient = _httpClientFactory.CreateClient("KoreNetService");
             var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
@@ -212,20 +202,11 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
 
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            using var httpRequest = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, $"{fabricEndpoint}/governance/proposals/{request.ProposalId}/vote");
+            httpRequest.Content = content;
+            AddLickSignature(httpRequest, json);
 
-            if (!string.IsNullOrEmpty(lickKey))
-            {
-                var canonical = json + "\n" + timestamp;
-                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-            }
-
-            var response = await httpClient.PostAsync($"{fabricEndpoint}/governance/proposals/{request.ProposalId}/vote", content, ct);
+            using var response = await httpClient.SendAsync(httpRequest, ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -248,7 +229,7 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
     {
         try
         {
-            using var httpClient = new System.Net.Http.HttpClient();
+            var httpClient = _httpClientFactory.CreateClient("KoreNetService");
             var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/v1/fabric";
 
@@ -265,20 +246,11 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
 
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            using var httpRequest = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, $"{fabricEndpoint}/governance/proposals/{request.ProposalId}/execute");
+            httpRequest.Content = content;
+            AddLickSignature(httpRequest, json);
 
-            if (!string.IsNullOrEmpty(lickKey))
-            {
-                var canonical = json + "\n" + timestamp;
-                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-            }
-
-            var response = await httpClient.PostAsync($"{fabricEndpoint}/governance/proposals/{request.ProposalId}/execute", content, ct);
+            using var response = await httpClient.SendAsync(httpRequest, ct);
 
             if (response.IsSuccessStatusCode)
             {

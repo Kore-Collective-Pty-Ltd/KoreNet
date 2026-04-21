@@ -4,8 +4,7 @@ kind: Ingress
 metadata:
   name: {{ include "treasury.fullname" . }}
   namespace: {{ .Values.global.namespace | default "default" }}
-  labels:
-    {{- include "treasury.labels" . | nindent 4 }}
+  labels: {{ include "treasury.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -45,8 +44,7 @@ kind: Ingress
 metadata:
   name: {{ include "treasury.fullname" . }}-grpc
   namespace: {{ .Values.global.namespace | default "default" }}
-  labels:
-    {{- include "treasury.labels" . | nindent 4 }}
+  labels: {{ include "treasury.labels" . | nindent 4 }}
   {{- with .Values.grpcIngress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

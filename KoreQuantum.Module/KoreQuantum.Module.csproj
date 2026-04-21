@@ -33,11 +33,12 @@
 
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
   </ItemGroup>
 
   <ItemGroup>
     <Protobuf Include="Protos/korequantum.proto" GrpcServices="Server" />
   </ItemGroup>
-  
+
 </Project>

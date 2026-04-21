@@ -1,6 +1,7 @@
 using Common.Fabric.Payments;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
 using Common.Fabric.Logging;
@@ -94,7 +95,53 @@ namespace Common.Fabric
             services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
             services.AddScoped<IComplianceGatewayService, ComplianceGatewayService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
-            services.AddScoped<IMessageBus, MessageBus>();
+
+            // KoreNet Event Hubs canonical secondary fan-out sink (control plane:
+            // GBCC, Sentinel, Watchdog, KORS, API, Ops, payment mirror, correspondent,
+            // cards, workflow, blockchain, notification, settlement, vaults, stripe,
+            // wise, teams, agent fleet). The decorator wraps the authoritative
+            // Service Bus MessageBus so every IMessageBus.PublishAsync is mirrored
+            // to Event Hubs without any per-service code change. When
+            // KoreNet:EventHub:Enabled is false (default), NoopKoreEventHubPublisher
+            // short-circuits with zero runtime cost.
+            services.Configure<KoreEventHubOptions>(config.GetSection(KoreEventHubOptions.SectionName));
+            var eventHubEnabled = config.GetSection(KoreEventHubOptions.SectionName)
+                .GetValue<bool>(nameof(KoreEventHubOptions.Enabled));
+            // TryAdd* semantics: a module that pre-registers IMessageBus or
+            // IKoreEventHubPublisher before calling AddCommonFabric keeps its
+            // registration. Modules that need the canonical wiring just call
+            // AddCommonFabric and do nothing else (see KoreBridge #4431 for the
+            // last-registration-wins class of bug this protects against).
+            // Post-AddCommonFabric overrides are detected by
+            // ValidateCommonFabricMessaging below.
+            // Sentinel marker records what AddCommonFabric intended to wire so
+            // ValidateCommonFabricMessaging can detect three failure modes:
+            //   (1) AddCommonFabric was never called at all
+            //   (2) a late AddSingleton/AddScoped<IMessageBus> shadowed the decorator (count > 1)
+            //   (3) a PRE-AddCommonFabric IMessageBus registration caused TryAddScoped
+            //       to silently no-op, skipping the EventHub mirroring decorator
+            // TryAdd(ServiceDescriptor.Singleton(instance)) so a second AddCommonFabric
+            // call keeps the first call's marker state — otherwise the validator's
+            // Last(marker) would read a marker that disagrees with the actual
+            // IMessageBus/IKoreEventHubPublisher registrations (which TryAdd* no-ops
+            // leave on the first call's values). Instance-based descriptor keeps
+            // ImplementationInstance non-null so the validator can read EventHubEnabled
+            // without building a scoped provider.
+            services.TryAdd(ServiceDescriptor.Singleton<CommonFabricMessagingMarker>(new CommonFabricMessagingMarker(eventHubEnabled)));
+            if (eventHubEnabled)
+            {
+                services.TryAddSingleton<IKoreEventHubPublisher, KoreEventHubPublisher>();
+                services.TryAddScoped<MessageBus>();
+                services.TryAddScoped<IMessageBus>(sp => new EventHubMirroringMessageBus(
+                    sp.GetRequiredService<MessageBus>(),
+                    sp.GetRequiredService<IKoreEventHubPublisher>(),
+                    sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<EventHubMirroringMessageBus>>()));
+            }
+            else
+            {
+                services.TryAddSingleton<IKoreEventHubPublisher, NoopKoreEventHubPublisher>();
+                services.TryAddScoped<IMessageBus, MessageBus>();
+            }
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();
             services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
@@ -122,18 +169,18 @@ namespace Common.Fabric
             services.AddScoped<IGlobalPaymentEscrowOrchestrator, GlobalPaymentEscrowOrchestrator>();
             services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
-            
+
             // Ledger Sync Orchestrator - Comprehensive ledger synchronization, merging, and broadcasting
             // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
             services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
-            
+
             // Global Release Orchestrator - Comprehensive global release and account orchestration
-            // Version 7.7.7 - All 17 LICK variants, 16 GFO operations, ledger sync merge, ULL broadcast override
+            // Version 7.7.7 - All 17 LICK variants, 777 GFO operations, ledger sync merge, ULL broadcast override
             // Features: Global force release, global force final release, auth/ack override, beneficiary ledger release,
             // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
             services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
-            
+
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
             // THIS SERVICE IS ABSOLUTE. IT COVERS AUTHORITY -> LEDGER -> NOTIFICATION -> ENFORCEMENT -> CLOSE-OUT.
@@ -150,7 +197,7 @@ namespace Common.Fabric
             // 4. SENTINEL ENFORCEMENT - Trigger on divergence, escalate to GBCC/Executives/Regulator
             // TERMINATION CONDITION: Ledger state = SPENDABLE, Confirmation logged, Case closed
             services.AddScoped<IKoreNationMasterPromptService, KoreNationMasterPromptService>();
-            
+
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             // SwiftTemplateLibrary - Centralized SWIFT message templates with KoreID, ULL, BALKC, compliance, and notarization
             // Provides standardized templates for MT103, MT199, MT910, PACS.008, PAIN.001 messages
@@ -165,9 +212,9 @@ namespace Common.Fabric
             services.AddScoped<IUtxoAccountReconciliationService, UtxoAccountReconciliationService>();
             services.AddScoped<IDualLayerValidatorService, DualLayerValidatorService>();
             services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>();
-            
+
             services.AddScoped<UniversalAIOrchestrationService>();
-            
+
             services.AddScoped<ISentinelPersonaService, SentinelPersonaService>();
             services.AddScoped<ISniffSniffService, SniffSniffService>();
             services.AddScoped<IHummingbirdService, HummingbirdService>();
@@ -177,29 +224,29 @@ namespace Common.Fabric
             services.AddScoped<IAzureEventGridService, AzureEventGridService>();
             services.AddScoped<ISignalRService, SignalRService>();
             services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
-            
+
             services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
-            
+
             // Omega KESF OneKore Quest KoreNation Escrow Smart Contract Services
             services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
             services.AddScoped<IQuestOrchestrationBridge, QuestOrchestrationBridge>();
-            
+
             // Omega Prime Infinity++ Service - Military-grade transaction processing
             services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
-            
+
             // Omega Ultra Sovereign Edition Services - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
             // Version 7.7.7 - GLOBALLY ACTIVATED
             services.AddScoped<IOmegaUltraVisibilityService, OmegaUltraVisibilityService>();
             services.AddScoped<IOmegaUltraLetterService, OmegaUltraLetterService>();
             services.AddScoped<IOmegaUltraKrptService, OmegaUltraKrptService>();
-            
+
             // OmniView Visibility Service - Unified LICK-Authenticated Visibility Layer
             // Combines UniversalVisibilityService + OmegaUltraVisibilityService with LICK authentication
             services.AddScoped<IOmniviewVisibilityService, OmniviewVisibilityService>();
-            
+
             // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
             services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
-            
+
             // Omega-Omega-Prime-Infinity+++ Service - Final Cinematic Theatrical Omnivision Edition
             // Version 7.7.7 - CELESTIAL_SOVEREIGN | QUANTUM_PRIMEVAL | GRANDMASTER | WORLD_EXPERT | MILITARY_OMEGA_ULTRA_PRIME_INFINITY+++
             // Comprehensive orchestration service that integrates KoreNation, Global Passport, and Sovereignty
@@ -207,32 +254,32 @@ namespace Common.Fabric
             // portals, dashboards, hubs, websites, and cronjobs.
             // Supports execution patterns: 2x serial + 100x parallel (10 concurrency)
             services.AddScoped<IOmegaOmegaPrimeInfinityService, OmegaOmegaPrimeInfinityService>();
-            
+
             // Celestial Layer Service - Military-Sovereign Omniversal Universal Alignment System
             // Implements CELESTIAL.INIT, CELESTIAL.PRIME, and CELESTIAL.TOTALITY modes
             // Aligns KoreLedger, KoreID, VaultRegistry, and NostroMap with LICK signatures
             services.AddScoped<ICelestialLayerService, CelestialLayerService>();
-            
+
             // Universal Module Integration Services
             // Note: UniversalModuleBase is an abstract base class and should not be registered directly
             // Concrete module implementations should inherit from it but register themselves
             services.AddScoped<UniversalCronJobHarness>();
-            
+
             // Omniversal Integration Services
             services.AddScoped<IGlobalContextService, GlobalContextService>();
             services.AddScoped<IValidationPipelineService, ValidationPipelineService>();
             services.AddScoped<IMonitoringEventService, MonitoringEventService>();
             services.AddScoped<IKorePassportService, KorePassportService>();
-            
+
                         services.AddScoped<IPaystackService, PaystackService>();
                         services.AddHttpClient("Paystack");
-            
+
                         // U.B.L. Layer 0 - IoT RFID Gateway for Physical Asset Verification
                         services.AddHttpClient<IIoTRfidGateway, IoTRfidGatewayClient>();
-            
+
                         // U.B.L. Layer 2 - ZK Prover Client for Settlement Proofs
                         services.AddHttpClient<IZkProverClient, ZkProverHttpClient>();
-            
+
                         // U.B.L. Services - Real implementations with no placeholders
                         services.AddScoped<IIoTAssetVerificationService, IoTAssetVerificationService>();
                         services.AddScoped<IZkSnarkProofService, ZkSnarkProofService>();
@@ -240,7 +287,7 @@ namespace Common.Fabric
                         services.AddScoped<ISkrTokenizationService, SkrTokenizationService>();
 
             // services.AddScoped<LickAuthenticationService>();
-            
+
                         // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
                         // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
                         services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
@@ -329,7 +376,7 @@ namespace Common.Fabric
 
             // Global Clearing Resolution Orchestrator - System-wide clearing resolution coordination
             // Version 7.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
-            // Features: GFO protocol (16 LICK operations), ULL broadcast to all targets, global visibility metrics,
+            // Features: GFO protocol (25 LICK operations), ULL broadcast to all targets, global visibility metrics,
             // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
             services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
 
@@ -337,12 +384,12 @@ namespace Common.Fabric
             // Version 7.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
             // Features: Transaction finalization, ledger reconciliation, nostro/vostro reconciliation,
             // escrow closing (with preservation of critical accounts like BOC 20B, Investec 20B),
-            // GFO closing protocol (16 LICK operations), EOD position reporting, ULL broadcast
+            // GFO closing protocol (25 LICK operations), EOD position reporting, ULL broadcast
             services.AddScoped<ILastMileClosingService, LastMileClosingService>();
 
             // Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
             // Version 7.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
-            // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (16 LICK operations),
+            // Features: Global closing across ZA/US/GB/EU/AE/UG/CN/SG/HK/AU, GFO protocol (25 LICK operations),
             // multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain), ULL broadcast to 10 targets,
             // escrow conclusion with smart contract finalization, individual vault release documentation (PDF),
             // comprehensive global closing report pack, escrow preservation (BOC 20B, Investec 20B = 40B USD),
@@ -353,7 +400,7 @@ namespace Common.Fabric
             // Version 7.7.7 - Formal handover of KoreNet operational control to GBCC
             // Features: System control configuration (opsController, opsAuthority, opsMailbox, controlMode),
             // Sentinel rule binding (AUTO_OPS_LATCH_ON_RELEASE_V1), fallback enablement (AUTO_MANUAL_CREDIT_FALLBACK_V1),
-            // Ops mailbox configuration (ops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
+            // Ops mailbox configuration (acbops@korenet.cloud), Bank ACK ingestion hardening (SPF/DKIM/DMARC validation),
             // LICK integration for signing custody acceptance, execution demands, ACK receipts, and SLA breach artifacts,
             // Daily reporting (GBCC Treasury Operations – SLA Breach Extract), internal/external notifications,
             // Verification summary output, reversible via explicit revoke command
@@ -564,7 +611,7 @@ namespace Common.Fabric
             // Outcomes converge deterministically
             services.AddScoped<IFoundationalInvariantsLayerService, FoundationalInvariantsLayerService>();
             services.AddScoped<ICoherenceActivationService, CoherenceActivationService>();
-            
+
             // Sentinel Live-Fire Service - Deterministic Controls (NOT alerts)
             // Version 7.7.7 - Implements Triggers A-D from Omega Prompt
             // TRIGGER A: Acknowledged but not posted within SLA window
@@ -573,7 +620,7 @@ namespace Common.Fabric
             // TRIGGER D: Time-domain violation (retroactive mutation or post-ACK reclassification)
             // NO HUMAN APPROVAL ALLOWED for automatic escalation
             services.AddScoped<ISentinelLiveFireService, SentinelLiveFireService>();
-            
+
             // Supporting Services for Sentinel Live-Fire and FIL
             services.AddScoped<IEvidencePackService, EvidencePackService>();
             services.AddScoped<IEscalationService, EscalationService>();
@@ -598,7 +645,7 @@ namespace Common.Fabric
             // Treasury Forced Convergence System - Version 7.7.7
             // Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
             // POSTED → AVAILABLE → SPENDABLE with irreversible escalation
-            // 
+            //
             // Phase 1: Ledger Truth Engine - Canonical state machine with LICK-signed transitions
             // Phase 2: Posting Failure Detector - SLA engine with per-bank overrides (T+2h → T+48h)
             // Phase 3: Regulator Dossier Generator - PDF + JSON packs for 9 regulators
@@ -606,7 +653,7 @@ namespace Common.Fabric
             // Phase 5: Sentinel Execution Authority - Executor mode with Bank Behavior Index
             // Phase 6: Treasury-Only Fast Lanes - TARGET2, Fedwire, RTGS priority routes
             // Phase 7: Audit & Proof Hardening - Immutable, deterministic, tamper-evident trails
-            // 
+            //
             // Bank-Specific SLA Overrides:
             // FNB (ZA): AGGRESSIVE - T+6h early escalation, Hogan soft-lock detection
             // ABSA (ZA): MEDIUM - T+24h compliance memo, Nostro/Vostro tracking
@@ -615,7 +662,7 @@ namespace Common.Fabric
             // ABN AMRO (NL): HIGHER_TOLERANCE - T+24h internal escalation
             // JPM (US): MEDIUM - T+6h treasury escalation, Fedwire IMAD/OMAD
             // Citi (US): MEDIUM - T+24h legal+compliance, Trust/IOLTA limbo risk
-            // 
+            //
             // SUCCESS CRITERIA (HARD GATE):
             // Transaction NOT complete unless: POSTED==true AND AVAILABLE==true AND SPENDABLE==true
             // If a bank can delay posting without consequence, implementation has failed.
@@ -630,7 +677,7 @@ namespace Common.Fabric
             // GBCC Authority Control Plane - Version 7.7.7
             // GBCC is not advisory. GBCC is the control plane.
             // The system must execute governance, not discuss it.
-            // 
+            //
             // Phase 1: GBCC Decision Registry - LICK-signed decisions with immutable hash
             // Phase 2: GBCC -> Sentinel Command Channel - FORCE_WITHDRAWAL, FORCE_REROUTE, DOWNGRADE_BANK, etc.
             // Phase 3: Bank Accountability Ledger - Posting SLA breaches, soft-lock incidents, visibility manipulation
@@ -638,7 +685,7 @@ namespace Common.Fabric
             // Phase 5: Conditional Regulator Auto-Dispatch - SARB/FSCA, BaFin, FCA, OCC/Fed, ECB/TARGET2
             // Phase 6: Corridor Self-Healing Automation - Drain balances, reroute flows, downgrade trust
             // Phase 7: Emergency Governance Safety Valve - Dual-signature, time-bound, fully logged
-            // 
+            //
             // GBCC decisions directly cause execution. Withdrawals happen automatically on SLA breach.
             // Banks are penalized without negotiation. Routing adapts in real time.
             // If GBCC issues a decision and nothing happens, the system has failed.
@@ -647,7 +694,7 @@ namespace Common.Fabric
             // GBCC Per-Bank Automation Service - Version 7.7.7
             // Per-bank automation overrides for GBCC Authority Control Plane.
             // Each bank has specific risk class, SLA timing, and automation rules.
-            // 
+            //
             // Bank Profiles:
             // FNB (ZA): HIGH risk, 6h SLA, early escalation, Hogan suspense detection
             // ABSA (ZA): MEDIUM risk, 24h SLA, compliance latency pattern
@@ -656,12 +703,12 @@ namespace Common.Fabric
             // ABN_AMRO (NL): LOW risk, 36h SLA, management approval drag, no early withdrawal
             // JPM (US): MEDIUM risk, 6h SLA, direction channel gating, withdraw on second breach
             // CITI (US): HIGH risk, 24h SLA, trust/IOLTA limbo, escalate before withdrawal
-            // 
+            //
             // Global GBCC Rules:
             // IF BANK_BEHAVIOR_INDEX < THRESHOLD THEN AUTO_DOWNGRADE_ROUTING
             // IF SAME_BANK_BREACHES >= 2 IN 30d THEN ENABLE_AUTO_REGULATOR_SEND
             // IF GBCC_MODE == AGGRESSIVE THEN SKIP_NOTICE_PHASE
-            // 
+            //
             // FINAL GOVERNANCE ASSERTION:
             // GBCC decisions are binding instructions, not recommendations.
             // Automation executes first; explanations come later.
@@ -673,11 +720,11 @@ namespace Common.Fabric
             // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
             // or triggers automated escalation with evidentiary force.
             // Human discretion is explicitly removed after SLA breach.
-            // 
+            //
             // State Progression: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE
             // Terminal States: FAILED, REJECTED, RETURNED, VIOLATION
             // SLA Timers: T+24h PRE-NOTICE, T+72h REGULATOR_BUNDLE, T+168h TREASURY_RECALL
-            // 
+            //
             // Services registered via Sentinel.LedgerFinality.DependencyInjection.AddLedgerFinalityServices()
             // Include: LedgerStateMachineService, PostingAttestationService, HardSlaClockService,
             // RegulatorBundleService, NarrativeLockService, ReplaySettlementService,
@@ -696,7 +743,7 @@ namespace Common.Fabric
             // - Surfaces everything in a real-time executive dashboard
             // - Eliminates calendar-based waiting
             // - Preserves leverage and kills unnecessary debt
-            // 
+            //
             // GLOBAL TRUTH PRINCIPLE: Settlement is PROVEN when:
             // - Proof of Credit exists (Bank rail OR Open Banking)
             // - Proof of Liquidity Use exists (Bank rail OR Open Banking)
@@ -775,13 +822,13 @@ namespace Common.Fabric
             // ============================================================================
             // Settlement truth is universal. Bank systems differ - obligations do not.
             // Posting is NOT requested - it is COMPELLED.
-            // 
+            //
             // POSTING TRUTH TRIDENT (3 Atomic Components):
             // 1. Treasury Posting Instruction (mandatory) - Forces posting logic
             // 2. Regulator Escalation Pack (conditional) - Escalates to regulators when needed
             // 3. Sentinel Enforcement Rule (non-optional) - Auto-enforcement via Sentinel
             // These run atomically - not sequentially, not optionally.
-            // 
+            //
             // GLOBAL BANK OVERLAY:
             // Applies automatically to all banks, all core systems, all jurisdictions.
             // - Core-bank mapping (Hogan, T24, SAP, Flexcube, Finacle, etc.)
@@ -789,7 +836,7 @@ namespace Common.Fabric
             // - Language adapter (retail / treasury / correspondent / fintech)
             // - Regulator routing matrix (ZA / EU / UK / US / fallback)
             // - Narrative suppression ("batch", "server", "still checking" = ignored)
-            // 
+            //
             // SENTINEL AUTO-ENFORCEMENT:
             // Treats SPENDABLE != POSTED as SEV-1 breach.
             // - Freezes internal manipulation paths
@@ -797,7 +844,7 @@ namespace Common.Fabric
             // - Auto-generates regulator packs
             // - Bank-aware telemetry included
             // This is policy-as-law, not monitoring.
-            // 
+            //
             // EVIDENCE ANCHORING:
             // - Latest Post-Settlement & Nostro Reconciliation report
             // - UETR cutoff locks
@@ -805,14 +852,14 @@ namespace Common.Fabric
             // - Ledger + chain anchoring
             // - Human Tier-A gate confirmation
             // No bank can downgrade this evidence.
-            // 
+            //
             // MASTER LEDGER TRUTH ENFORCEMENT:
             // - Canonical state machine: INITIATED → ACKNOWLEDGED → SETTLED → POSTED → AVAILABLE → SPENDABLE → DESTINATION_CREDITED
             // - Monotonic transitions (can only move forward)
             // - Chained execution: Genesis → Transcendental → Celestial
             // - Narrative kill-switch for suppressed narratives
             // - Forced posting (compelled, not requested)
-            // 
+            //
             // 6-TIER ESCALATION:
             // Tier 0: OBSERVATION
             // Tier 1: TECHNICAL_NUDGE
@@ -849,11 +896,11 @@ namespace Common.Fabric
             // Dual-control approvals enforced, LICK signing required, Idempotency enforced
             // Full observability via KorePulse + AppInsights korenetai
             // ============================================================================
-            
+
             // Core Orchestrator - 10-step workflow execution
-            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseOrchestrator, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseOrchestrator,
                 Services.TreasuryCryptoPurchase.TreasuryCryptoPurchaseOrchestrator>();
-            
+
             // Repository - Data persistence for all treasury crypto purchase entities
             // Note: In production, override with Fabric.Data.Services.TreasuryCryptoPurchaseRepository
             // which uses Entity Framework Core for persistent storage
@@ -862,37 +909,37 @@ namespace Common.Fabric
                 client.BaseAddress = new Uri(config["FabricData:BaseUrl"] ?? "http://fabric-data.korenet.svc.cluster.local:5000");
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
-            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.ITreasuryCryptoPurchaseRepository,
                 Services.TreasuryCryptoPurchase.FabricDataTreasuryCryptoPurchaseRepository>();
-            
+
             // Citi Fedwire Connector - Real Fedwire integration via Citi NY Treasury
-            services.AddScoped<Services.TreasuryCryptoPurchase.ICitiFedwireConnector, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.ICitiFedwireConnector,
                 Services.TreasuryCryptoPurchase.CitiFedwireConnector>();
-            
+
             // Liquidity Exchange Adapter - Market order execution on OKX/Binance/Kraken
-            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreLiquidityExchangeAdapter, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreLiquidityExchangeAdapter,
                 Services.TreasuryCryptoPurchase.KoreLiquidityExchangeAdapter>();
-            
+
             // ERC20 Withdrawal Service - Real blockchain withdrawals with gas estimation
-            services.AddScoped<Services.TreasuryCryptoPurchase.IErc20WithdrawalService, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.IErc20WithdrawalService,
                 Services.TreasuryCryptoPurchase.Erc20WithdrawalService>();
-            
+
             // Compliance Service - KYC/AML, sanctions screening, travel rule, limits
-            services.AddScoped<Services.TreasuryCryptoPurchase.IComplianceService, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.IComplianceService,
                 Services.TreasuryCryptoPurchase.TreasuryCryptoComplianceService>();
-            
+
             // Whitelist Service - Wallet address whitelist management
-            services.AddScoped<Services.TreasuryCryptoPurchase.IWhitelistService, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.IWhitelistService,
                 Services.TreasuryCryptoPurchase.TreasuryCryptoWhitelistService>();
-            
+
             // KoreId Service Adapter - Generates KoreIDs using centralized KoreIdService
-            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreIdService, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKoreIdService,
                 Services.TreasuryCryptoPurchase.KoreIdServiceAdapter>();
-            
+
             // KorePulse Service Adapter - Event emission for observability
-            services.AddScoped<Services.TreasuryCryptoPurchase.IKorePulseService, 
+            services.AddScoped<Services.TreasuryCryptoPurchase.IKorePulseService,
                 Services.TreasuryCryptoPurchase.KorePulseServiceAdapter>();
-            
+
             // HTTP Clients for Treasury Crypto Purchase services
             services.AddHttpClient("CitiFedwire");
             services.AddHttpClient("KoreLiquidity");
@@ -907,18 +954,18 @@ namespace Common.Fabric
             // ============================================================================
             // These three layers transform KoreNet from a deterministic settlement system
             // into a self-optimizing, self-modeling, domain-defining system.
-            // 
+            //
             // Existing Layers (preserved):
             // - Transcendental Layer: Divergence tracking between intended and observed states
             // - Foundational Invariants Layer (FIL): Core axioms and validation
             // - Deterministic Pre-Settlement Control (DPSCL): Pre-settlement validation
             // - Self-Governing Coherence Layer (SGCL): Coherence enforcement
-            // 
+            //
             // New Layers (deployed):
             // - Layer 4: Teleological (Purpose Engine) - System optimizes outcomes
             // - Layer 5: Reflexive (Self-Modeling) - System adapts itself
             // - Layer 6: Sovereign (Domain Authority) - System defines reality
-            // 
+            //
             // The domain aligns to KoreNet because no other reference frame remains coherent.
             // ============================================================================
 
@@ -952,13 +999,13 @@ namespace Common.Fabric
                         services.AddScoped<ISovereignLayerService, SovereignLayerService>();
 
                         // Microsoft Graph Email Service - Shared email functionality for all KoreNet modules
-                        // Version 7.7.7 - Microsoft 365 integration for ops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
+                        // Version 7.7.7 - Microsoft 365 integration for acbops@korenet.cloud, treasuryops@korenet.cloud, bankops@korenet.cloud
                         // Used by: GBCC, Sentinel, Treasury Ops Contact Service, and all modules requiring email notifications
                         // Requires: AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables
                         services.AddScoped<IEmailService, MicrosoftGraphEmailService>();
 
             // Universal Variant Orchestration Service - Comprehensive cross-integration with entire KoreNet ecosystem
-            // Version 8.8.8 - ALL LICK variants, ALL UV variants, GFO protocol (16 operations), PASA rail crossing
+            // Version 8.8.8 - ALL LICK variants, ALL UV variants, GFO protocol (25 operations), PASA rail crossing
             // Integrates: UV, OmniVision, Celestial, Sovereign, Quantum, Audit, Global, Omega, Ultra, Infinity,
             // Prime, Genesis, Transcendental, Passport, Symbolic, World Expert, Military variants
             services.AddScoped<IUniversalVariantOrchestrationService, UniversalVariantOrchestrationService>();
@@ -1092,11 +1139,11 @@ namespace Common.Fabric
             // SA BANK RAILS & JP MORGAN LEDGER SYNC SERVICES - Version 7.7.7
             // Fixes SA bank rails not syncing and JP Morgan ledger not syncing
             // ============================================================================
-            // 
+            //
             // CRITICAL ENFORCEMENT:
             // Funds must NOT be marked as "credited", "posted", or "available" until the PASA rails
             // have actually crossed the node desk. These services enforce this requirement.
-            // 
+            //
             // ALL LICK VARIANTS ENABLED:
             // - LICK_STANDARD, LICK_ENHANCED, LICK_SOVEREIGN, LICK_CELESTIAL
             // - LICK_QUANTUM, LICK_OMEGA, LICK_ULTRA, LICK_INFINITY, LICK_PRIME
@@ -1105,14 +1152,14 @@ namespace Common.Fabric
             // - LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL, LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM
             // - LICK_OMEGA_ULTRA_PRIME_INFINITY, LICK_PRIMEVAL_GRANDMASTER
             // - LICK_TOTALITY_IMAX_GLOBAL_AUDIT
-            // 
+            //
             // ALL UV VARIANTS ENABLED:
             // - UV_STANDARD, UV_ENHANCED, UV_OMNIVISION, UV_CELESTIAL
             // - UV_SOVEREIGN, UV_QUANTUM, UV_GLOBAL, UV_AUDIT, UV_ULTRA
             // - UV_INFINITY, UV_PRIME, UV_GENESIS, UV_TRANSCENDENTAL
             // - UV_NOVISION, UV_CELESTIAL_SOVEREIGN_QUANTUM
             // - UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER
-            // 
+            //
             // OMNIVISION INTEGRATION: Full OmniVision GodMode activation
             // ============================================================================
 
@@ -1135,7 +1182,7 @@ namespace Common.Fabric
             // All 21 LICK variants, all 16 UV variants, OmniVision enabled
             services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>();
             services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>();
-            
+
             // Node Desk Verification Service - CRITICAL enforcement service
             // Ensures NO transaction can be marked as CREDITED/POSTED/VISIBLE until PASA Rails cross the Node Desk
             // Enforcement Rules:
@@ -1369,7 +1416,132 @@ namespace Common.Fabric
             // Production Activation orchestrator — purge simulations, activate treasury, infinity funds, recall & resend via bank APIs
             services.AddScoped<IProductionActivationOrchestrator, ProductionActivationOrchestrator>();
 
+            // ======================================================
+            // New Orchestrators — v7.7.7 Merge/Sync/Integrate/Orchestrate
+            // EventHub + Teams + Graph API + Transaction Store wired throughout
+            // Fail-gated: all operations fail-closed on validation failure
+            // Concurrency: Parallel 40, Repeat 3
+            // ======================================================
+
+            // Global Vault Orchestrator — sovereign vault merge/sync/integrate/orchestrate
+            services.AddScoped<IGlobalVaultOrchestrator, GlobalVaultOrchestrator>();
+
+            // Global Topology Orchestrator — network topology merge/sync/integrate/orchestrate
+            services.AddScoped<IGlobalTopologyOrchestrator, GlobalTopologyOrchestrator>();
+
+            // Global Hydration Orchestrator — full ledger/account hydration engine
+            services.AddScoped<IGlobalHydrationOrchestrator, GlobalHydrationOrchestrator>();
+
+            // Production Assessment Ecosystem — comprehensive production readiness assessment
+            services.AddScoped<IProductionAssessmentEcosystem, ProductionAssessmentEcosystem>();
+
+            // Production Activation System Launcher — fail-gated godmode sovereign superadmin quantum-autonomous fully-armed
+            services.AddScoped<IProductionActivationSystemLauncher, ProductionActivationSystemLauncher>();
+
+            // Comprehensive Genesis Rerun Orchestrator — reconcile, finality, ledger repair, hydrate, merge, unify
+            services.AddScoped<IComprehensiveGenesisRerunOrchestrator, ComprehensiveGenesisRerunOrchestrator>();
+
                                     return services;
+        }
+
+        /// <summary>
+        /// Fails fast at container-build time if the canonical
+        /// <see cref="Common.Fabric.Messaging.IMessageBus"/> or
+        /// <see cref="Common.Fabric.Messaging.IKoreEventHubPublisher"/>
+        /// registrations set up by <see cref="AddCommonFabric"/> have been
+        /// shadowed by a later <c>AddSingleton</c>/<c>AddScoped</c>. Call this
+        /// once in <c>Program.cs</c> after every module-specific
+        /// <c>services.Add*</c> call so the build blows up at startup rather
+        /// than silently excluding the module from the control-plane Event Hub
+        /// fan-out (the exact failure mode KoreBridge hit in PR #4431).
+        /// <para>
+        /// A module that intentionally needs a custom <c>IMessageBus</c> (e.g.
+        /// an in-memory bus for tests) should register it <b>before</b>
+        /// <see cref="AddCommonFabric"/> runs — <see cref="AddCommonFabric"/>
+        /// now uses <c>TryAdd*</c> so pre-existing registrations win.
+        /// </para>
+        /// </summary>
+        public static IServiceCollection ValidateCommonFabricMessaging(this IServiceCollection services)
+        {
+            if (services is null) throw new ArgumentNullException(nameof(services));
+
+            // Failure mode (1): AddCommonFabric was never called at all.
+            var markerDescriptor = services.LastOrDefault(sd => sd.ServiceType == typeof(CommonFabricMessagingMarker));
+            if (markerDescriptor is null)
+            {
+                throw new InvalidOperationException(
+                    "Common.Fabric marker not found. AddCommonFabric must be called before ValidateCommonFabricMessaging. " +
+                    "If AddCommonFabric was called and this still throws, the call site is wrong or AddCommonFabric returned " +
+                    "early before the marker was installed.");
+            }
+            var eventHubEnabled = (markerDescriptor.ImplementationInstance as CommonFabricMessagingMarker)?.EventHubEnabled
+                ?? throw new InvalidOperationException("CommonFabricMessagingMarker present but instance is null — internal state corruption.");
+
+            // Failure mode (2): a late AddSingleton/AddScoped<IMessageBus> shadowed the decorator.
+            var messageBusCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+            if (messageBusCount > 1)
+            {
+                var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+                var lastName = DescribeImplementation(last);
+                throw new InvalidOperationException(
+                    $"Common.Fabric detected {messageBusCount} registrations of IMessageBus. " +
+                    "AddCommonFabric must register IMessageBus exactly once (the EventHub mirroring decorator when " +
+                    "KoreNet:EventHub:Enabled=true, otherwise the plain Service Bus MessageBus). A later " +
+                    $"AddSingleton/AddScoped<IMessageBus> (last impl: {lastName}) silently shadows the decorator and " +
+                    "excludes this module from the control-plane Event Hub fan-out. Either remove the override, or " +
+                    "register the custom bus BEFORE calling AddCommonFabric (AddCommonFabric uses TryAdd* and will " +
+                    "honour pre-existing registrations).");
+            }
+
+            // Failure mode (3): a PRE-AddCommonFabric registration caused TryAddScoped to silently no-op,
+            // so the EventHub mirroring decorator was never installed even though it was configured.
+            // Detect via descriptor shape: the decorator is registered as a factory (ImplementationFactory != null
+            // with ImplementationType == null); the plain MessageBus is registered as a concrete type
+            // (ImplementationType == typeof(MessageBus)). If eventHubEnabled=true and the final descriptor
+            // is not a factory, the decorator was shadowed by an earlier registration.
+            if (eventHubEnabled && messageBusCount == 1)
+            {
+                var only = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IMessageBus));
+                if (only.ImplementationFactory is null)
+                {
+                    var name = DescribeImplementation(only);
+                    throw new InvalidOperationException(
+                        "KoreNet:EventHub:Enabled=true but the registered IMessageBus is not the EventHubMirroringMessageBus " +
+                        $"decorator factory (current impl: {name}). A pre-AddCommonFabric registration of IMessageBus caused " +
+                        "AddCommonFabric's TryAddScoped to silently no-op, bypassing the canonical EventHub wiring. " +
+                        "Remove the pre-AddCommonFabric IMessageBus registration. The ONLY supported pre-registration is a " +
+                        "custom bus used by tests — and that must only happen when KoreNet:EventHub:Enabled=false.");
+                }
+            }
+
+            // Same fail-safes for IKoreEventHubPublisher.
+            var publisherCount = services.Count(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
+            if (publisherCount > 1)
+            {
+                var last = services.Last(sd => sd.ServiceType == typeof(Common.Fabric.Messaging.IKoreEventHubPublisher));
+                var lastName = DescribeImplementation(last);
+                throw new InvalidOperationException(
+                    $"Common.Fabric detected {publisherCount} registrations of IKoreEventHubPublisher (last impl: {lastName}). " +
+                    "Expected exactly one. Register a custom publisher BEFORE AddCommonFabric — AddCommonFabric uses " +
+                    "TryAdd* and will honour pre-existing registrations.");
+            }
+
+            return services;
+        }
+
+        private static string DescribeImplementation(ServiceDescriptor descriptor) =>
+            descriptor.ImplementationType?.FullName
+            ?? (descriptor.ImplementationFactory is not null ? "<factory>" : descriptor.ImplementationInstance?.GetType().FullName ?? "<unknown>");
+
+        /// <summary>
+        /// Internal sentinel recording what <see cref="AddCommonFabric"/> intended
+        /// to wire for messaging. Used by <see cref="ValidateCommonFabricMessaging"/>
+        /// to detect silent <c>TryAdd</c> no-ops that bypass the EventHub decorator.
+        /// </summary>
+        internal sealed class CommonFabricMessagingMarker
+        {
+            public bool EventHubEnabled { get; }
+            public CommonFabricMessagingMarker(bool eventHubEnabled) => EventHubEnabled = eventHubEnabled;
         }
     }
 }

@@ -1,0 +1,400 @@
+{
+  "execution": {
+    "version": "7.7.7",
+    "timestamp": "2026-04-13T20:22:09.654496+00:00",
+    "date": "13/04/2026",
+    "time": "20:22:09",
+    "type": "T+0_LOCAL_BOOK_TRANSFER",
+    "protocol": "GFO_16_OPERATION"
+  },
+  "identifiers": {
+    "koreId": "KORE-TXN-13042601/9827763B-0232",
+    "uetr": "e5ba4d87684846ca8e313f1ff9fc7147",
+    "trn": "KC-METROBANK-CHF-2026-04-13-684189",
+    "transferId": "TFR-20260413_202209-1FCFCF68",
+    "msgId": "PACS008-FIDELITER-20260413202209-53C881A3",
+    "instrId": "INSTR-726E2ACCEB",
+    "txId": "KC-METROBANK-CHF-2026-04-13-684189",
+    "escrowId": "KESF-2026-04-13-408A3AF83974",
+    "settlementId": "SET-9CD04A85",
+    "releaseId": "REL-20260413202209-49AAF3",
+    "gfoSession": "GFO-20260413202209-A76E0FAA",
+    "complianceCert": "CC-2026-04-13-135c515116ef",
+    "primaryPid": "PID-816F5324",
+    "secondaryPid": "PID-B9B2BF0E",
+    "ottToken": "OTT-9C52D87FF38B46C8-B5E18001",
+    "blockchainAnchor": "dac760d5124641f088bc1593545210ae24966fb502b36eb32deeb5eb8fbf9d13",
+    "verificationHash": "aee5669292e686698ee3d8bc7733355eda4449161d23d8c17bc45d6fae936cc9"
+  },
+  "originator": {
+    "name": "Kore Collective Pty Ltd",
+    "account": "METROBANK-TREASURY-OPS-CHF",
+    "bank": "Metropolitan Bank and Trust Company",
+    "swift": "MBTCPHMMXXX",
+    "currency": "CHF"
+  },
+  "beneficiary": {
+    "name": "First Fideliter Holdings Inc",
+    "account": "292-2-9200896-6",
+    "bank": "Metropolitan Bank and Trust Company",
+    "swift": "MBTCPHMMXXX",
+    "branch": "292",
+    "bankOfficer": "CHESKA BUAN"
+  },
+  "amount": {
+    "value": 500000000.0,
+    "currency": "CHF",
+    "formatted": "CHF 500,000,000.00",
+    "words": "FIVE HUNDRED MILLION SWISS FRANCS AND ZERO CENTIMES"
+  },
+  "authentication": {
+    "lick_variants": 24,
+    "lick_signatures": [
+      {
+        "variant": "any",
+        "signature": "e27b2aa34e01dd812cd6f7880122462d..."
+      },
+      {
+        "variant": "standard",
+        "signature": "e27b2aa34e01dd812cd6f7880122462d..."
+      },
+      {
+        "variant": "uv",
+        "signature": "5+UhR55vk+Quq42Q1TyfmHzDezhX0Gbj..."
+      },
+      {
+        "variant": "omni-view",
+        "signature": "77Q/t13f+7gWgq/F3Gbgr+pyVSm072t9..."
+      },
+      {
+        "variant": "sovereign",
+        "signature": "vKLuR1ofKdVcR/X15ToZZyAIDLF/8JOc..."
+      },
+      {
+        "variant": "omega",
+        "signature": "863870BiQxBwN4LOQ2nPEuN6apulibrQ..."
+      },
+      {
+        "variant": "omega-ultra",
+        "signature": "5t8rz3G0bMLIvuAJbQm1+8vlYR3p5/WU..."
+      },
+      {
+        "variant": "omega-celestial",
+        "signature": "s7g2HZW8WILxKlakIQeQHEGz5gjavMDU..."
+      },
+      {
+        "variant": "omega-celestial-sovereign",
+        "signature": "TfbQt6h82i1wc7TS0rg7qCM12rR+vNtL..."
+      },
+      {
+        "variant": "omega-celestial-sovereign-quantum",
+        "signature": "a8FN7mY+7KiOSHUnJGiX1ReBRd8SaLd7..."
+      },
+      {
+        "variant": "omega-ultra-sovereign-universal",
+        "signature": "PsuTxsoDuIP9uDctkAlUdtlt+CY7BaQH..."
+      },
+      {
+        "variant": "omega-ultra-prime-infinity+++",
+        "signature": "OKUpvPQ6JbKTl4Eqr7ZBal6imo7sYKov..."
+      },
+      {
+        "variant": "primeval-grandmaster",
+        "signature": "LSshiocfkd7D+8fkPvCmqV77bCMx+x/6..."
+      },
+      {
+        "variant": "genesis",
+        "signature": "aKm+dAzPQ5moB3vOHC+Do1eURCU9xaJH..."
+      },
+      {
+        "variant": "celestial-sovereign-quantum",
+        "signature": "LF+otdrwCIvcQsXeHKKKS53bOODpOD0+..."
+      },
+      {
+        "variant": "totality-imax-global-audit-korenation-koreiso",
+        "signature": "dKXfPCWP5mUVZZMayEOKl4eozILjAAZi..."
+      },
+      {
+        "variant": "novision",
+        "signature": "5cMSxZRh4w3aowAC8B/Q6nTDcCe9DTvN..."
+      },
+      {
+        "variant": "omnivision",
+        "signature": "OrOGLuoeAyrf2pxyhhY3AMrZGcEoC08N..."
+      },
+      {
+        "variant": "transcendental",
+        "signature": "KHfiIOnLnfPDDQdppBdzFfCuKNLFYEN+..."
+      },
+      {
+        "variant": "passport",
+        "signature": "WLzVRDvVTlyrQ0g+k3cp7oJCZYM0156R..."
+      },
+      {
+        "variant": "symbolic",
+        "signature": "eFagShAhCFKL+bPGW5vAUhQW+2U6mgrk..."
+      },
+      {
+        "variant": "world",
+        "signature": "c5nV8WGtG2Wf49n60W0YPFsO17ETS8QK..."
+      },
+      {
+        "variant": "expert",
+        "signature": "98duFA4amU2z59h3wSVbOtDsAgso14VB..."
+      },
+      {
+        "variant": "military",
+        "signature": "gUKh9ygUKUngZs+xy54SP23psRRETjRS..."
+      }
+    ],
+    "uv_variants": 9,
+    "uv_acknowledgments": [
+      {
+        "variant": "uv-standard",
+        "ack_id": "UV-ACK-F3A2E9E7",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "uv-enhanced",
+        "ack_id": "UV-ACK-E5981D0E",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "uv-premium",
+        "ack_id": "UV-ACK-3CB6B495",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "uv-sovereign",
+        "ack_id": "UV-ACK-3E0E0945",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "uv-celestial",
+        "ack_id": "UV-ACK-BD6B3AB0",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "uv-omni",
+        "ack_id": "UV-ACK-9397029E",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "uv-quantum",
+        "ack_id": "UV-ACK-F874B8F2",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "uv-infinity",
+        "ack_id": "UV-ACK-C0C4A09E",
+        "status": "ACKNOWLEDGED"
+      },
+      {
+        "variant": "novision",
+        "ack_id": "UV-ACK-BDFCA1A6",
+        "status": "ACKNOWLEDGED"
+      }
+    ],
+    "omnivision": true,
+    "quantum_handshake": {
+      "protocol": "QU.E.S.T-v1.0.0",
+      "encryption": "LATTICE-POST-QUANTUM",
+      "key_management": "HSM-CLUSTERED",
+      "signing": "MULTI-PARTY-COMPUTATION",
+      "resistance": "POST-QUANTUM-RESISTANT",
+      "provider": "Livinci Codex Labs / General Benjii / KoreChain Ecosystem"
+    }
+  },
+  "gfo_protocol": {
+    "session": "GFO-20260413202209-A76E0FAA",
+    "operations_completed": 16,
+    "operations_total": 16,
+    "operations": [
+      {
+        "number": 1,
+        "code": "FORCED_CREDIT_BROADCAST",
+        "status": "COMPLETED",
+        "elapsed_ms": 213.8
+      },
+      {
+        "number": 2,
+        "code": "FORCED_ESCROW_INIT",
+        "status": "COMPLETED",
+        "elapsed_ms": 190.08
+      },
+      {
+        "number": 3,
+        "code": "FORCED_COMPLIANCE_CLEAR",
+        "status": "COMPLETED",
+        "elapsed_ms": 193.71
+      },
+      {
+        "number": 4,
+        "code": "FORCED_ORACLE_VALIDATE",
+        "status": "COMPLETED",
+        "elapsed_ms": 190.52
+      },
+      {
+        "number": 5,
+        "code": "FORCED_ROUTER_PATH",
+        "status": "COMPLETED",
+        "elapsed_ms": 208.52
+      },
+      {
+        "number": 6,
+        "code": "FORCED_VAULT_LOCK",
+        "status": "COMPLETED",
+        "elapsed_ms": 225.61
+      },
+      {
+        "number": 7,
+        "code": "FORCED_SWIFT_DISPATCH",
+        "status": "COMPLETED",
+        "elapsed_ms": 208.89
+      },
+      {
+        "number": 8,
+        "code": "FORCED_SETTLEMENT_INIT",
+        "status": "COMPLETED",
+        "elapsed_ms": 206.24
+      },
+      {
+        "number": 9,
+        "code": "FORCED_LEDGER_POST",
+        "status": "COMPLETED",
+        "elapsed_ms": 192.79
+      },
+      {
+        "number": 10,
+        "code": "FORCED_CREDIT_POST",
+        "status": "COMPLETED",
+        "elapsed_ms": 208.08
+      },
+      {
+        "number": 11,
+        "code": "FORCED_MT910_DISPATCH",
+        "status": "COMPLETED",
+        "elapsed_ms": 205.11
+      },
+      {
+        "number": 12,
+        "code": "FORCED_APO_PROGRESSION",
+        "status": "COMPLETED",
+        "elapsed_ms": 218.68
+      },
+      {
+        "number": 13,
+        "code": "FORCED_ULL_BROADCAST",
+        "status": "COMPLETED",
+        "elapsed_ms": 225.48
+      },
+      {
+        "number": 14,
+        "code": "FORCED_INDEX_RESET",
+        "status": "COMPLETED",
+        "elapsed_ms": 187.06
+      },
+      {
+        "number": 15,
+        "code": "FORCED_NODE_RECALIBRATE",
+        "status": "COMPLETED",
+        "elapsed_ms": 188.26
+      },
+      {
+        "number": 16,
+        "code": "FORCED_FINALIZE",
+        "status": "COMPLETED",
+        "elapsed_ms": 240.34
+      }
+    ]
+  },
+  "orchestrator": {
+    "phases_completed": 33,
+    "phases_total": 33
+  },
+  "settlement": {
+    "type": "T+0",
+    "status": "CONFIRMED",
+    "escrow_status": "CONCLUDED",
+    "apo_state": "SPENDABLE",
+    "ull_broadcast_targets": 15,
+    "ledgers_synced": 9
+  },
+  "monitoring": {
+    "all_verified": true,
+    "checks_completed": 10
+  },
+  "bank_documents": {
+    "total": 6,
+    "documents": [
+      {
+        "type": "SWIFT_MT103_CONFIRMATION",
+        "id": "MBTC-SWIFT_-TFR-20260413_202209-1FCFCF68",
+        "format": "TXT"
+      },
+      {
+        "type": "PROOF_OF_PAYMENT",
+        "id": "MBTC-PROOF_-TFR-20260413_202209-1FCFCF68",
+        "format": "TXT"
+      },
+      {
+        "type": "DEPOSIT_SLIP",
+        "id": "MBTC-DEPOSI-TFR-20260413_202209-1FCFCF68",
+        "format": "TXT"
+      },
+      {
+        "type": "SWIFT_SCREEN",
+        "id": "MBTC-SWIFT_-TFR-20260413_202209-1FCFCF68",
+        "format": "TXT"
+      },
+      {
+        "type": "MT910_CREDIT_NOTIFICATION",
+        "id": "MBTC-MT910_-TFR-20260413_202209-1FCFCF68",
+        "format": "TXT"
+      },
+      {
+        "type": "STATEMENT_EXTRACT",
+        "id": "MBTC-STATEM-TFR-20260413_202209-1FCFCF68",
+        "format": "TXT"
+      }
+    ]
+  },
+  "output_files": [
+    "metrobank_500m_chf_fideliter_20260413_202209/mt103_confirmation_20260413_202209.txt",
+    "metrobank_500m_chf_fideliter_20260413_202209/proof_of_payment_20260413_202209.txt",
+    "metrobank_500m_chf_fideliter_20260413_202209/deposit_slip_credit_advice_20260413_202209.txt",
+    "metrobank_500m_chf_fideliter_20260413_202209/swift_screen_20260413_202209.txt",
+    "metrobank_500m_chf_fideliter_20260413_202209/mt910_credit_notification_20260413_202209.txt",
+    "metrobank_500m_chf_fideliter_20260413_202209/statement_extract_20260413_202209.txt",
+    "metrobank_500m_chf_fideliter_20260413_202209/PayPack_v7.7.7_MetroBank_500M_CHF_FirstFideliter_20260413_202209.pdf"
+  ],
+  "compliance": {
+    "aml": "PASSED",
+    "kyc": "VERIFIED",
+    "sanctions": "CLEAR",
+    "pep": "CLEAR",
+    "risk_assessment": "INTERNATIONAL"
+  },
+  "digital_signatures": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "role": "Governor / Primary Authority",
+      "signature": "f229e62af1c3560788f27357d79ce039"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authority",
+      "signature": "4efe70a54e4011cb10552348fb59e806"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "signature": "4db16d17e8c9c72250e0648fb7de71e2"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notarization Authority",
+      "signature": "61a547478e6e5970e90d1cd4a020b564"
+    }
+  ]
+}

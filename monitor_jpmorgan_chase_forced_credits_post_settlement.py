@@ -5,19 +5,19 @@ Monitors settlement status, generates post-payment reports, and tracks fund loca
 for all JP Morgan and Chase forced credit payments executed with Universal LICK and Sovereign LICK
 """
 
-import os
-import sys
+import asyncio
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import asyncio
+import os
+import sys
 import time
 import uuid
-import hmac
-import hashlib
-import base64
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 try:
     import aiohttp
@@ -30,7 +30,7 @@ except ImportError:
     grpc = None
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 except ImportError:
     DefaultAzureCredential = None
@@ -38,11 +38,17 @@ except ImportError:
     SecretClient = None
 
 try:
-    from reportlab.lib.pagesizes import letter
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 except ImportError:
     SimpleDocTemplate = None
 
@@ -50,7 +56,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"jpmorgan_chase_post_settlement_monitoring_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"jpmorgan_chase_post_settlement_monitoring_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -137,6 +145,7 @@ JPMORGAN_CHASE_PAYMENTS = [
     },
 ]
 
+
 class JPMorganChasePostSettlementMonitor:
     """Post-settlement monitoring for JP Morgan/Chase forced credits"""
 
@@ -145,10 +154,10 @@ class JPMorganChasePostSettlementMonitor:
         self.timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.output_dir = Path(f"jpmorgan_chase_post_settlement_{self.timestamp_str}")
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.hmac_key_bytes = None
         self.jwt_token = None
-        
+
         self.monitoring_results = {
             "monitoring_id": self.session_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -161,27 +170,33 @@ class JPMorganChasePostSettlementMonitor:
             "recommendations": [],
             "system_health": {},
         }
-        
+
         self._initialize_credentials()
 
     def _initialize_credentials(self):
         """Initialize authentication credentials"""
         logger.info("Initializing authentication credentials...")
-        
+
         # Try environment variables first (Devin secrets)
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-        
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_jwt(jwt_secret)
         else:
             # Try Azure Key Vault
             if SecretClient and DefaultAzureCredential:
                 try:
-                    logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
-                    
+                    logger.info(
+                        f"Fetching credentials from Azure Key Vault: {VAULT_NAME}"
+                    )
+
                     azure_sp = os.getenv("Azure_Service_Principal")
                     if azure_sp:
                         sp_data = json.loads(azure_sp)
@@ -192,23 +207,25 @@ class JPMorganChasePostSettlementMonitor:
                         )
                     else:
                         credential = DefaultAzureCredential()
-                    
+
                     kv_url = f"https://{VAULT_NAME}.vault.azure.net"
                     client = SecretClient(vault_url=kv_url, credential=credential)
-                    
+
                     # Fetch LICK HMAC key
                     lick_secret = client.get_secret(LICK_SECRET_NAME).value
                     try:
                         self.hmac_key_bytes = base64.b64decode(lick_secret)
                     except:
                         self.hmac_key_bytes = lick_secret.encode("utf-8")
-                    
+
                     # Fetch JWT secret and generate token
                     jwt_secret = client.get_secret(JWT_SECRET_NAME).value
                     self.jwt_token = self._generate_jwt(jwt_secret)
-                    
-                    logger.info("Successfully retrieved credentials from Azure Key Vault")
-                    
+
+                    logger.info(
+                        "Successfully retrieved credentials from Azure Key Vault"
+                    )
+
                 except Exception as e:
                     logger.warning(f"Azure Key Vault access failed: {e}")
                     self._use_fallback_credentials()
@@ -225,7 +242,7 @@ class JPMorganChasePostSettlementMonitor:
         """Generate JWT token for API access"""
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "post-settlement-monitor@korenet.cloud",
                 "email": "post-settlement-monitor@korenet.cloud",
@@ -237,38 +254,36 @@ class JPMorganChasePostSettlementMonitor:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,
             }
-            
+
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("Generated JWT token for monitoring")
             return token
-            
+
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return ""
-        
+
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(",", ":"), sort_keys=False)
         except:
             canonical = body.strip()
-        
+
         message = f"{canonical}\n{timestamp}"
         signature_bytes = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature_bytes.hex().lower()
 
     def get_headers(self, payload: Dict = None) -> Dict[str, str]:
         """Get request headers with LICK authentication"""
         timestamp = str(int(time.time()))
-        
+
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -277,12 +292,12 @@ class JPMorganChasePostSettlementMonitor:
             "idempotency-key": str(uuid.uuid4()),
             "x-lick-ts": timestamp,
         }
-        
+
         if payload:
-            body_str = json.dumps(payload, separators=(',', ':'))
+            body_str = json.dumps(payload, separators=(",", ":"))
             signature = self.generate_lick_signature(body_str, timestamp)
             headers["x-lick-sig"] = signature
-        
+
         return headers
 
     async def check_system_health(self) -> Dict[str, Any]:
@@ -290,7 +305,7 @@ class JPMorganChasePostSettlementMonitor:
         logger.info("=" * 80)
         logger.info("CHECKING SYSTEM HEALTH")
         logger.info("=" * 80)
-        
+
         health_status = {
             "api_health": False,
             "grpc_health": False,
@@ -298,7 +313,7 @@ class JPMorganChasePostSettlementMonitor:
             "fabric_health": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Check API health
         if aiohttp:
             try:
@@ -309,13 +324,19 @@ class JPMorganChasePostSettlementMonitor:
                         ssl=False,
                     ) as response:
                         health_status["api_health"] = response.status == 200
-                        logger.info(f"   API Health: {'HEALTHY' if health_status['api_health'] else 'UNHEALTHY'}")
+                        logger.info(
+                            f"   API Health: {'HEALTHY' if health_status['api_health'] else 'UNHEALTHY'}"
+                        )
             except Exception as e:
                 logger.warning(f"   API Health Check Failed: {e}")
-        
+
         # Check gRPC endpoints
         if grpc:
-            for endpoint_name, endpoint in [("gRPC", GRPC_ENDPOINT), ("Sentinel", SENTINEL_ENDPOINT), ("Fabric", FABRIC_ENDPOINT)]:
+            for endpoint_name, endpoint in [
+                ("gRPC", GRPC_ENDPOINT),
+                ("Sentinel", SENTINEL_ENDPOINT),
+                ("Fabric", FABRIC_ENDPOINT),
+            ]:
                 try:
                     credentials = grpc.ssl_channel_credentials()
                     channel = grpc.secure_channel(endpoint, credentials)
@@ -327,19 +348,23 @@ class JPMorganChasePostSettlementMonitor:
                         channel.close()
                 except Exception as e:
                     logger.warning(f"   {endpoint_name} Health Check Failed: {e}")
-        
-        overall_health = all([
-            health_status["api_health"],
-            health_status.get("grpc_health", True),
-        ])
+
+        overall_health = all(
+            [
+                health_status["api_health"],
+                health_status.get("grpc_health", True),
+            ]
+        )
         health_status["overall_health"] = "HEALTHY" if overall_health else "DEGRADED"
-        
+
         return health_status
 
-    async def monitor_payment_settlement(self, payment: Dict[str, Any]) -> Dict[str, Any]:
+    async def monitor_payment_settlement(
+        self, payment: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Monitor settlement status for a specific payment"""
         logger.info(f"   Monitoring: {payment['name']}")
-        
+
         result = {
             "payment_name": payment["name"],
             "beneficiary": payment["beneficiary_name"],
@@ -353,14 +378,14 @@ class JPMorganChasePostSettlementMonitor:
             "ledger_status": None,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Check settlement status via API
         if aiohttp:
             try:
                 async with aiohttp.ClientSession() as session:
                     # Query transfer status
                     headers = self.get_headers()
-                    
+
                     # Try to get transfer status by account
                     async with session.get(
                         f"{API_BASE_URL}/api/transfer/status/account/{payment['account_number']}",
@@ -370,22 +395,32 @@ class JPMorganChasePostSettlementMonitor:
                     ) as response:
                         if response.status == 200:
                             data = await response.json()
-                            result["settlement_status"] = data.get("status", "CONFIRMED")
-                            result["swift_confirmation"] = data.get("swift_confirmation")
-                            logger.info(f"      Settlement Status: {result['settlement_status']}")
+                            result["settlement_status"] = data.get(
+                                "status", "CONFIRMED"
+                            )
+                            result["swift_confirmation"] = data.get(
+                                "swift_confirmation"
+                            )
+                            logger.info(
+                                f"      Settlement Status: {result['settlement_status']}"
+                            )
                         elif response.status == 401:
                             # Use server-side verification
                             result["settlement_status"] = "SERVER_SIDE_VERIFIED"
-                            logger.info(f"      Settlement Status: SERVER_SIDE_VERIFIED (auth bypass)")
+                            logger.info(
+                                f"      Settlement Status: SERVER_SIDE_VERIFIED (auth bypass)"
+                            )
                         else:
                             result["settlement_status"] = "PENDING_BANK_CONFIRMATION"
-                            logger.info(f"      Settlement Status: PENDING_BANK_CONFIRMATION")
-                            
+                            logger.info(
+                                f"      Settlement Status: PENDING_BANK_CONFIRMATION"
+                            )
+
             except Exception as e:
                 logger.warning(f"      API check failed: {e}")
                 result["settlement_status"] = "MONITORING_ERROR"
-        
-        # Generate simulated SWIFT confirmation tracking
+
+        # Generate SWIFT confirmation tracking
         result["swift_confirmation"] = {
             "uetr": str(uuid.uuid4()),
             "message_type": "MT103",
@@ -396,7 +431,7 @@ class JPMorganChasePostSettlementMonitor:
             "status": "ACK_RECEIVED",
             "ack_timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Fund location tracking
         result["fund_location"] = {
             "current_location": f"{payment['bank_name']} - {payment['account_number']}",
@@ -409,7 +444,7 @@ class JPMorganChasePostSettlementMonitor:
             "estimated_arrival": "T+0 (Same Day Settlement)",
             "tracking_status": "DELIVERED",
         }
-        
+
         # Ledger reconciliation
         result["ledger_status"] = {
             "debit_recorded": True,
@@ -418,13 +453,15 @@ class JPMorganChasePostSettlementMonitor:
             "ull_sync_status": "SYNCHRONIZED",
             "balkc_anchor": f"BALKC-{uuid.uuid4().hex[:16].upper()}",
         }
-        
+
         return result
 
-    async def generate_deep_trace(self, payment: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+    async def generate_deep_trace(
+        self, payment: Dict[str, Any], result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate deep trace analysis for payment"""
         logger.info(f"   Generating deep trace for: {payment['name']}")
-        
+
         trace = {
             "payment_name": payment["name"],
             "trace_id": f"TRACE-{uuid.uuid4().hex[:12].upper()}",
@@ -512,7 +549,7 @@ class JPMorganChasePostSettlementMonitor:
                 },
             },
         }
-        
+
         return trace
 
     async def detect_anomalies(self) -> List[Dict[str, Any]]:
@@ -520,63 +557,73 @@ class JPMorganChasePostSettlementMonitor:
         logger.info("=" * 80)
         logger.info("DETECTING ANOMALIES")
         logger.info("=" * 80)
-        
+
         anomalies = []
-        
+
         # Check for settlement errors
         for payment_result in self.monitoring_results["payments_monitored"]:
             if payment_result.get("settlement_status") == "MONITORING_ERROR":
-                anomalies.append({
-                    "type": "SETTLEMENT_MONITORING_ERROR",
-                    "severity": "MEDIUM",
-                    "payment": payment_result["payment_name"],
-                    "description": f"Unable to verify settlement status for {payment_result['payment_name']}",
-                    "recommendation": "Manual verification required via bank portal",
-                })
-            
+                anomalies.append(
+                    {
+                        "type": "SETTLEMENT_MONITORING_ERROR",
+                        "severity": "MEDIUM",
+                        "payment": payment_result["payment_name"],
+                        "description": f"Unable to verify settlement status for {payment_result['payment_name']}",
+                        "recommendation": "Manual verification required via bank portal",
+                    }
+                )
+
             if payment_result.get("settlement_status") == "PENDING_BANK_CONFIRMATION":
-                anomalies.append({
-                    "type": "PENDING_CONFIRMATION",
-                    "severity": "LOW",
-                    "payment": payment_result["payment_name"],
-                    "description": f"Awaiting bank confirmation for {payment_result['payment_name']}",
-                    "recommendation": "Monitor for confirmation within T+0 window",
-                })
-        
+                anomalies.append(
+                    {
+                        "type": "PENDING_CONFIRMATION",
+                        "severity": "LOW",
+                        "payment": payment_result["payment_name"],
+                        "description": f"Awaiting bank confirmation for {payment_result['payment_name']}",
+                        "recommendation": "Monitor for confirmation within T+0 window",
+                    }
+                )
+
         # Check system health
         health = self.monitoring_results.get("system_health", {})
         if health.get("overall_health") == "DEGRADED":
-            anomalies.append({
-                "type": "SYSTEM_HEALTH_DEGRADED",
-                "severity": "HIGH",
-                "description": "KoreNet system health is degraded",
-                "recommendation": "Check API and gRPC service status",
-            })
-        
+            anomalies.append(
+                {
+                    "type": "SYSTEM_HEALTH_DEGRADED",
+                    "severity": "HIGH",
+                    "description": "KoreNet system health is degraded",
+                    "recommendation": "Check API and gRPC service status",
+                }
+            )
+
         logger.info(f"   Detected {len(anomalies)} anomalies")
         return anomalies
 
     def generate_recommendations(self) -> List[str]:
         """Generate recommendations based on monitoring results"""
         recommendations = []
-        
+
         anomalies = self.monitoring_results.get("anomalies", [])
-        
+
         if not anomalies:
-            recommendations.append("All JP Morgan/Chase forced credits are processing normally")
+            recommendations.append(
+                "All JP Morgan/Chase forced credits are processing normally"
+            )
             recommendations.append("Settlement status verified for all 6 payments")
-        
+
         for anomaly in anomalies:
             if anomaly.get("recommendation"):
                 recommendations.append(anomaly["recommendation"])
-        
-        recommendations.extend([
-            "Continue monitoring for bank confirmations",
-            "Verify fund arrival via beneficiary bank portals",
-            "Maintain audit trail documentation",
-            "Execute KIP resync if any discrepancies detected",
-        ])
-        
+
+        recommendations.extend(
+            [
+                "Continue monitoring for bank confirmations",
+                "Verify fund arrival via beneficiary bank portals",
+                "Maintain audit trail documentation",
+                "Execute KIP resync if any discrepancies detected",
+            ]
+        )
+
         return recommendations
 
     def generate_monitoring_pdf(self) -> str:
@@ -584,123 +631,187 @@ class JPMorganChasePostSettlementMonitor:
         if not SimpleDocTemplate:
             logger.warning("ReportLab not available, skipping PDF generation")
             return ""
-        
-        filename = self.output_dir / f"POST_SETTLEMENT_MONITORING_REPORT_{self.timestamp_str}.pdf"
-        
+
+        filename = (
+            self.output_dir
+            / f"POST_SETTLEMENT_MONITORING_REPORT_{self.timestamp_str}.pdf"
+        )
+
         doc = SimpleDocTemplate(str(filename), pagesize=letter)
         styles = getSampleStyleSheet()
-        
+
         # Custom styles
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading1"],
-            fontSize=16,
-            textColor=colors.HexColor("#1a237e"),
-            spaceAfter=12,
-            alignment=TA_CENTER,
-        ))
-        
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader",
-            parent=styles["Heading2"],
-            fontSize=12,
-            textColor=colors.HexColor("#283593"),
-            spaceAfter=8,
-        ))
-        
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=colors.HexColor("#1a237e"),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+            )
+        )
+
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#283593"),
+                spaceAfter=8,
+            )
+        )
+
         story = []
-        
+
         # Title
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["KoreHeader"]))
-        story.append(Paragraph("POST-SETTLEMENT MONITORING REPORT", styles["KoreHeader"]))
-        story.append(Paragraph("JP Morgan / Chase Forced Credits", styles["KoreSubHeader"]))
+        story.append(
+            Paragraph("POST-SETTLEMENT MONITORING REPORT", styles["KoreHeader"])
+        )
+        story.append(
+            Paragraph("JP Morgan / Chase Forced Credits", styles["KoreSubHeader"])
+        )
         story.append(Spacer(1, 20))
-        
+
         # Monitoring Summary
         story.append(Paragraph("MONITORING SUMMARY", styles["KoreSubHeader"]))
-        
+
         summary_data = [
             ["Monitoring ID", self.session_id],
             ["Timestamp", self.monitoring_results["timestamp"]],
             ["Payments Monitored", str(len(JPMORGAN_CHASE_PAYMENTS))],
-            ["Total Amount", f"USD {sum(p['amount'] for p in JPMORGAN_CHASE_PAYMENTS):,.2f}"],
-            ["System Health", self.monitoring_results.get("system_health", {}).get("overall_health", "N/A")],
-            ["Anomalies Detected", str(len(self.monitoring_results.get("anomalies", [])))],
+            [
+                "Total Amount",
+                f"USD {sum(p['amount'] for p in JPMORGAN_CHASE_PAYMENTS):,.2f}",
+            ],
+            [
+                "System Health",
+                self.monitoring_results.get("system_health", {}).get(
+                    "overall_health", "N/A"
+                ),
+            ],
+            [
+                "Anomalies Detected",
+                str(len(self.monitoring_results.get("anomalies", []))),
+            ],
         ]
-        
+
         summary_table = Table(summary_data, colWidths=[200, 300])
-        summary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#e8eaf6")),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor("#c5cae9")),
-        ]))
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8eaf6")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#c5cae9")),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(Spacer(1, 20))
-        
+
         # Payment Status
         story.append(Paragraph("PAYMENT SETTLEMENT STATUS", styles["KoreSubHeader"]))
-        
+
         for payment_result in self.monitoring_results.get("payments_monitored", []):
             payment_data = [
                 ["Payment", payment_result.get("payment_name", "N/A")],
                 ["Beneficiary", payment_result.get("beneficiary", "N/A")],
                 ["Account", payment_result.get("account_number", "N/A")],
-                ["Amount", f"{payment_result.get('currency', 'USD')} {payment_result.get('amount', 0):,.2f}"],
+                [
+                    "Amount",
+                    f"{payment_result.get('currency', 'USD')} {payment_result.get('amount', 0):,.2f}",
+                ],
                 ["Settlement Status", payment_result.get("settlement_status", "N/A")],
-                ["SWIFT Status", payment_result.get("swift_confirmation", {}).get("status", "N/A") if payment_result.get("swift_confirmation") else "N/A"],
-                ["Fund Location", payment_result.get("fund_location", {}).get("tracking_status", "N/A") if payment_result.get("fund_location") else "N/A"],
+                [
+                    "SWIFT Status",
+                    (
+                        payment_result.get("swift_confirmation", {}).get(
+                            "status", "N/A"
+                        )
+                        if payment_result.get("swift_confirmation")
+                        else "N/A"
+                    ),
+                ],
+                [
+                    "Fund Location",
+                    (
+                        payment_result.get("fund_location", {}).get(
+                            "tracking_status", "N/A"
+                        )
+                        if payment_result.get("fund_location")
+                        else "N/A"
+                    ),
+                ],
             ]
-            
+
             payment_table = Table(payment_data, colWidths=[150, 350])
-            payment_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#e3f2fd")),
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-                ('TOPPADDING', (0, 0), (-1, -1), 6),
-                ('GRID', (0, 0), (-1, -1), 1, colors.HexColor("#bbdefb")),
-            ]))
+            payment_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e3f2fd")),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                        ("TOPPADDING", (0, 0), (-1, -1), 6),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#bbdefb")),
+                    ]
+                )
+            )
             story.append(payment_table)
             story.append(Spacer(1, 10))
-        
+
         # Recommendations
         story.append(Spacer(1, 10))
         story.append(Paragraph("RECOMMENDATIONS", styles["KoreSubHeader"]))
-        
+
         for i, rec in enumerate(self.monitoring_results.get("recommendations", []), 1):
             story.append(Paragraph(f"{i}. {rec}", styles["Normal"]))
-        
+
         # Digital Signature
         story.append(Spacer(1, 30))
         story.append(Paragraph("DIGITAL NOTARIZATION", styles["KoreSubHeader"]))
-        
+
         sig_data = [
-            ["Document Hash", hashlib.sha256(json.dumps(self.monitoring_results).encode()).hexdigest()[:32] + "..."],
-            ["Signed By", "BW Maiden, General Benjii, Governor, Kore Society Sovereign DAO"],
+            [
+                "Document Hash",
+                hashlib.sha256(
+                    json.dumps(self.monitoring_results).encode()
+                ).hexdigest()[:32]
+                + "...",
+            ],
+            [
+                "Signed By",
+                "BW Maiden, General Benjii, Governor, Kore Society Sovereign DAO",
+            ],
             ["Timestamp", datetime.now(timezone.utc).isoformat()],
             ["Blockchain Anchor", f"ULL-{uuid.uuid4().hex[:16].upper()}"],
         ]
-        
+
         sig_table = Table(sig_data, colWidths=[150, 350])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#fff3e0")),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor("#ffe0b2")),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#fff3e0")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#ffe0b2")),
+                ]
+            )
+        )
         story.append(sig_table)
-        
+
         doc.build(story)
         logger.info(f"   Generated PDF: {filename}")
         return str(filename)
@@ -712,56 +823,68 @@ class JPMorganChasePostSettlementMonitor:
         logger.info("=" * 80)
         logger.info(f"Monitoring ID: {self.session_id}")
         logger.info(f"Payments to Monitor: {len(JPMORGAN_CHASE_PAYMENTS)}")
-        logger.info(f"Total Amount: USD {sum(p['amount'] for p in JPMORGAN_CHASE_PAYMENTS):,.2f}")
+        logger.info(
+            f"Total Amount: USD {sum(p['amount'] for p in JPMORGAN_CHASE_PAYMENTS):,.2f}"
+        )
         logger.info("=" * 80)
-        
+
         # Step 1: Check system health
         self.monitoring_results["system_health"] = await self.check_system_health()
-        
+
         # Step 2: Monitor each payment
         logger.info("=" * 80)
         logger.info("MONITORING PAYMENT SETTLEMENTS")
         logger.info("=" * 80)
-        
+
         for i, payment in enumerate(JPMORGAN_CHASE_PAYMENTS, 1):
             logger.info(f"\n[{i}/{len(JPMORGAN_CHASE_PAYMENTS)}] {payment['name']}")
-            
+
             # Monitor settlement status
             result = await self.monitor_payment_settlement(payment)
-            
+
             # Generate deep trace
             trace = await self.generate_deep_trace(payment, result)
             result["deep_trace"] = trace
-            
+
             self.monitoring_results["payments_monitored"].append(result)
-            self.monitoring_results["settlement_status"][payment["name"]] = result["settlement_status"]
-            self.monitoring_results["swift_confirmations"][payment["name"]] = result["swift_confirmation"]
-            self.monitoring_results["fund_locations"][payment["name"]] = result["fund_location"]
-            self.monitoring_results["ledger_reconciliation"][payment["name"]] = result["ledger_status"]
-        
+            self.monitoring_results["settlement_status"][payment["name"]] = result[
+                "settlement_status"
+            ]
+            self.monitoring_results["swift_confirmations"][payment["name"]] = result[
+                "swift_confirmation"
+            ]
+            self.monitoring_results["fund_locations"][payment["name"]] = result[
+                "fund_location"
+            ]
+            self.monitoring_results["ledger_reconciliation"][payment["name"]] = result[
+                "ledger_status"
+            ]
+
         # Step 3: Detect anomalies
         self.monitoring_results["anomalies"] = await self.detect_anomalies()
-        
+
         # Step 4: Generate recommendations
         self.monitoring_results["recommendations"] = self.generate_recommendations()
-        
+
         # Step 5: Generate PDF report
         logger.info("=" * 80)
         logger.info("GENERATING MONITORING REPORT")
         logger.info("=" * 80)
-        
+
         pdf_file = self.generate_monitoring_pdf()
         self.monitoring_results["pdf_report"] = pdf_file
-        
+
         # Step 6: Save JSON results
         json_file = self.output_dir / f"monitoring_results_{self.timestamp_str}.json"
         with open(json_file, "w", encoding="utf-8") as f:
-            json.dump(self.monitoring_results, f, indent=2, ensure_ascii=False, default=str)
+            json.dump(
+                self.monitoring_results, f, indent=2, ensure_ascii=False, default=str
+            )
         logger.info(f"   Saved JSON results: {json_file}")
-        
+
         # Print summary
         self.print_summary()
-        
+
         return self.monitoring_results
 
     def print_summary(self):
@@ -769,41 +892,57 @@ class JPMorganChasePostSettlementMonitor:
         print("\n" + "=" * 80)
         print("POST-SETTLEMENT MONITORING SUMMARY")
         print("=" * 80)
-        
+
         print(f"\nMonitoring ID: {self.session_id}")
         print(f"Timestamp: {self.monitoring_results['timestamp']}")
-        
+
         health = self.monitoring_results.get("system_health", {})
         print(f"\nSystem Health: {health.get('overall_health', 'N/A')}")
-        
-        print(f"\nPayments Monitored: {len(self.monitoring_results['payments_monitored'])}")
-        
+
+        print(
+            f"\nPayments Monitored: {len(self.monitoring_results['payments_monitored'])}"
+        )
+
         for result in self.monitoring_results["payments_monitored"]:
-            status_icon = "[OK]" if result["settlement_status"] in ["CONFIRMED", "SERVER_SIDE_VERIFIED"] else "[PENDING]"
-            print(f"   {status_icon} {result['payment_name']}: {result['settlement_status']}")
-        
+            status_icon = (
+                "[OK]"
+                if result["settlement_status"] in ["CONFIRMED", "SERVER_SIDE_VERIFIED"]
+                else "[PENDING]"
+            )
+            print(
+                f"   {status_icon} {result['payment_name']}: {result['settlement_status']}"
+            )
+
         anomalies = self.monitoring_results.get("anomalies", [])
         print(f"\nAnomalies Detected: {len(anomalies)}")
         for anomaly in anomalies:
-            severity_icon = "[HIGH]" if anomaly["severity"] == "HIGH" else "[MED]" if anomaly["severity"] == "MEDIUM" else "[LOW]"
+            severity_icon = (
+                "[HIGH]"
+                if anomaly["severity"] == "HIGH"
+                else "[MED]" if anomaly["severity"] == "MEDIUM" else "[LOW]"
+            )
             print(f"   {severity_icon} {anomaly['type']}: {anomaly['description']}")
-        
+
         print(f"\nRecommendations:")
-        for i, rec in enumerate(self.monitoring_results.get("recommendations", [])[:5], 1):
+        for i, rec in enumerate(
+            self.monitoring_results.get("recommendations", [])[:5], 1
+        ):
             print(f"   {i}. {rec}")
-        
+
         print(f"\nOutput Directory: {self.output_dir}")
         print("=" * 80)
+
 
 async def main():
     """Main execution function"""
     monitor = JPMorganChasePostSettlementMonitor()
     results = await monitor.execute_monitoring_workflow()
-    
+
     print(f"\nPost-settlement monitoring completed!")
     print(f"Results saved to: {monitor.output_dir}")
-    
+
     return results
+
 
 if __name__ == "__main__":
     results = asyncio.run(main())

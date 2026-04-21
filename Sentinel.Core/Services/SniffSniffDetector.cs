@@ -37,7 +37,11 @@ public class SniffSniffDetector : ISniffSniffDetector
 
         if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - telemetry scanning requires real monitoring service integration");
+            var _idBytes = new byte[16];
+
+            RandomNumberGenerator.Fill(_idBytes);
+
+            var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             throw new InvalidOperationException(
                 "Telemetry scanning requires SniffSniffEndpoint to be configured. " +
                 "No simulation fallback allowed in production.");
@@ -78,7 +82,11 @@ public class SniffSniffDetector : ISniffSniffDetector
 
         if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - behavior analysis requires real monitoring service integration");
+            var _idBytes = new byte[16];
+
+            RandomNumberGenerator.Fill(_idBytes);
+
+            var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             throw new InvalidOperationException(
                 "Trigger behavior analysis requires SniffSniffEndpoint to be configured. " +
                 "No simulation fallback allowed in production.");
@@ -116,7 +124,11 @@ public class SniffSniffDetector : ISniffSniffDetector
 
         if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - trigger quarantine requires real monitoring service integration");
+            var _idBytes = new byte[16];
+
+            RandomNumberGenerator.Fill(_idBytes);
+
+            var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             throw new InvalidOperationException(
                 "Trigger quarantine requires SniffSniffEndpoint to be configured. " +
                 "No local-only quarantine allowed in production.");
@@ -162,7 +174,11 @@ public class SniffSniffDetector : ISniffSniffDetector
 
         if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - telemetry report generation requires real monitoring service integration");
+            var _idBytes = new byte[16];
+
+            RandomNumberGenerator.Fill(_idBytes);
+
+            var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             throw new InvalidOperationException(
                 "Telemetry report generation requires SniffSniffEndpoint to be configured. " +
                 "No simulation fallback allowed in production.");
@@ -215,7 +231,11 @@ public class SniffSniffDetector : ISniffSniffDetector
     {
         if (string.IsNullOrEmpty(_config.SniffSniffEndpoint))
         {
-            _logger.LogError("PRODUCTION: SniffSniffEndpoint not configured - active alerts retrieval requires real monitoring service integration");
+            var _idBytes = new byte[16];
+
+            RandomNumberGenerator.Fill(_idBytes);
+
+            var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             throw new InvalidOperationException(
                 "Active alerts retrieval requires SniffSniffEndpoint to be configured. " +
                 "No local-only alerts allowed in production.");

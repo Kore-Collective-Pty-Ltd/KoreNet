@@ -17,7 +17,7 @@ import base64
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:18080")
 LICK_HMAC_KEY = os.getenv("JWT_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
@@ -305,7 +305,7 @@ def step4_generate_documentation():
     
     doc = {
         "operationType": "CREDIT_LINE_BANK_ACTIVATION",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "creditLine": {
             "id": CREDIT_LINE_ID,
             "amount": AMOUNT,

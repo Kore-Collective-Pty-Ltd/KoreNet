@@ -47,7 +47,7 @@ CORS(
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 JWT_SECRET = os.getenv(
     "JWT_SECRET_KEY",
     os.getenv("JWT__SecretKey", "korenet-JWT-Secret-Key-2024-Production-Grade"),
@@ -65,7 +65,7 @@ AUTHORIZED_EMAILS = [
     "elite@korenet.cloud",
     "bryan@korenet.cloud",
     "superadmin@korenet.cloud",
-    "ops@korenet.cloud",
+    "acbops@korenet.cloud",
     "fnb@korenet.vip",
 ]
 

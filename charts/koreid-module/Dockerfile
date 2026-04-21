@@ -3,6 +3,8 @@ LABEL version="7.7.7"
 WORKDIR /src
 COPY ["KoreID.Module/KoreID.Module.csproj", "KoreID.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "KoreID.Module/KoreID.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreID.Module"

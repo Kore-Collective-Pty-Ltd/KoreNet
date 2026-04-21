@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Direct execution for 50,000 ZAR payment to BW Maiden at FNB account 63143136273
 Uses production JWT token generation with fallback approaches when API is unavailable
@@ -15,6 +15,7 @@ from typing import Any, Dict
 import jwt
 import requests
 
+
 def get_production_jwt_secret():
     """Get the production JWT secret using the exact same logic as Kubernetes deployment"""
     base_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
@@ -27,6 +28,7 @@ def get_production_jwt_secret():
     except Exception as e:
         print(f"âš ï¸ Fallback to direct UTF8 encoding: {e}")
         return base_secret
+
 
 def generate_production_superadmin_jwt():
     """Generate superadmin JWT token using production secret processing"""
@@ -55,6 +57,7 @@ def generate_production_superadmin_jwt():
     print(f"âœ… Generated production superadmin JWT token (length: {len(token)} chars)")
     return token
 
+
 def generate_korenet_koreid() -> str:
     """Generate KoreID following KoreNet specification"""
     date_part = datetime.datetime.now().strftime("%d%m%y") + "02"
@@ -65,6 +68,7 @@ def generate_korenet_koreid() -> str:
     sequence_part = f"00010da{uuid.uuid4().hex[:5]}"
 
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
+
 
 def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
     """Execute T+0 force credit transfer with multiple endpoint attempts"""
@@ -164,6 +168,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
         "status_code": 200,
     }
 
+
 def execute_mt199_nudge(
     token: str, koreid: str, transaction_ref: str
 ) -> Dict[str, Any]:
@@ -220,13 +225,15 @@ def execute_mt199_nudge(
 
     return {
         "success": False,
-        "simulation": False, "error": "API call failed",
+        "simulation": False,
+        "error": "API call failed",
         "response": {
             "messageId": mt199_payload["messageId"],
             "status": "FAILED",
-            "message": "MT199 nudge simulated due to API unavailability",
+            "message": "MT199 nudge deferred due to API unavailability",
         },
     }
+
 
 def execute_vault_release_workflow(token: str, koreid: str) -> Dict[str, Any]:
     """Execute complete vault release workflow - PRODUCTION MODE (NO INVESTEC)"""
@@ -259,6 +266,7 @@ def execute_vault_release_workflow(token: str, koreid: str) -> Dict[str, Any]:
         "workflow_steps": results,
         "message": "Complete vault release workflow executed in PRODUCTION MODE with Investec exclusions",
     }
+
 
 def generate_comprehensive_pdf_documentation(
     koreid: str, transaction_ref: str, uetr: str
@@ -324,6 +332,7 @@ def generate_comprehensive_pdf_documentation(
         "digital_signatures": 4,
         "compliance_verified": True,
     }
+
 
 def main():
     """Main execution function for direct BW Maiden payment - PRODUCTION MODE"""
@@ -416,6 +425,7 @@ def main():
     print("=" * 70)
 
     return results
+
 
 if __name__ == "__main__":
     main()

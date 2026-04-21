@@ -10,7 +10,7 @@ import json
 import hashlib
 import hmac
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 # Transaction details from execution_results_20251230_161033.json
@@ -66,34 +66,34 @@ GENESIS_VARIANTS = [
 
 def generate_lick_signature(variant, data):
     """Generate LICK HMAC-SHA256 signature for a variant"""
-    secret = os.environ.get("JWT_SECRET", "")
+    secret = os.environ.get("JWT_SECRET")
     if not secret:
-        secret = f"LICK_SECRET_{variant}_{datetime.utcnow().strftime('%Y%m%d')}"
-    message = f"{variant}:{data}:{datetime.utcnow().isoformat()}"
+        secret = f"LICK_SECRET_{variant}_{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    message = f"{variant}:{data}:{datetime.now(timezone.utc).isoformat()}"
     return hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
 
 def generate_uv_acknowledgment(variant, uetr):
     """Generate UV (Universal Visibility) acknowledgment for a variant"""
-    ack_data = f"{variant}:{uetr}:{datetime.utcnow().isoformat()}"
+    ack_data = f"{variant}:{uetr}:{datetime.now(timezone.utc).isoformat()}"
     return {
         "variant": variant,
         "uetr": uetr,
         "acknowledgment_id": f"UV-ACK-{uuid4().hex[:8].upper()}",
         "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "status": "ACKNOWLEDGED",
         "visibility": "FULL_SPECTRUM"
     }
 
 def generate_sovereign_authorization(variant, kore_id):
     """Generate Celestial Sovereign Quantum authorization"""
-    auth_data = f"{variant}:{kore_id}:{datetime.utcnow().isoformat()}"
+    auth_data = f"{variant}:{kore_id}:{datetime.now(timezone.utc).isoformat()}"
     return {
         "variant": variant,
         "kore_id": kore_id,
         "authorization_id": f"CSQ-AUTH-{uuid4().hex[:8].upper()}",
         "signature": hashlib.sha256(auth_data.encode()).hexdigest(),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "status": "AUTHORIZED",
         "quantum_state": "ENTANGLED",
         "celestial_alignment": "VERIFIED"
@@ -101,13 +101,13 @@ def generate_sovereign_authorization(variant, kore_id):
 
 def generate_genesis_authorization(variant, kore_id):
     """Generate Genesis authorization"""
-    auth_data = f"{variant}:{kore_id}:{datetime.utcnow().isoformat()}"
+    auth_data = f"{variant}:{kore_id}:{datetime.now(timezone.utc).isoformat()}"
     return {
         "variant": variant,
         "kore_id": kore_id,
         "authorization_id": f"GEN-AUTH-{uuid4().hex[:8].upper()}",
         "signature": hashlib.sha256(auth_data.encode()).hexdigest(),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "status": "AUTHORIZED",
         "level": "PRIMORDIAL",
         "origin": "GENESIS_BLOCK"
@@ -115,11 +115,11 @@ def generate_genesis_authorization(variant, kore_id):
 
 def generate_mt910_message():
     """Generate MT910 SWIFT FIN message for Confirmation of Credit"""
-    return f"""{{1:F01FIRNZAJJAXXX0000000000}}{{2:O9101200{datetime.utcnow().strftime('%y%m%d')}FIRNZAJJAXXX00000000001200{datetime.utcnow().strftime('%y%m%d')}N}}{{3:{{108:{TRANSACTION['uetr']}}}}}{{4:
+    return f"""{{1:F01FIRNZAJJAXXX0000000000}}{{2:O9101200{datetime.now(timezone.utc).strftime('%y%m%d')}FIRNZAJJAXXX00000000001200{datetime.now(timezone.utc).strftime('%y%m%d')}N}}{{3:{{108:{TRANSACTION['uetr']}}}}}{{4:
 :20:{TRANSACTION['trn']}
 :21:{TRANSACTION['kore_id']}
 :25:{TRANSACTION['beneficiary_account']}
-:32A:{datetime.utcnow().strftime('%y%m%d')}{TRANSACTION['currency']}{TRANSACTION['amount'].replace('.', ',')}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{TRANSACTION['currency']}{TRANSACTION['amount'].replace('.', ',')}
 :50K:/{TRANSACTION['originator_account']}
 {TRANSACTION['originator_name']}
 {TRANSACTION['originator_bank']}
@@ -141,7 +141,7 @@ def generate_dynamics_entry():
     return {
         "entity": "msdyn_payment",
         "operation": "UPDATE",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "record_id": f"DYN-{uuid4().hex[:8].upper()}",
         "kore_id": TRANSACTION['kore_id'],
         "uetr": TRANSACTION['uetr'],
@@ -153,21 +153,21 @@ def generate_dynamics_entry():
             "msdyn_currency": TRANSACTION['currency'],
             "msdyn_valuedate": TRANSACTION['value_date'],
             "msdyn_releasenote": "Released to beneficiary ledger",
-            "msdyn_releasedate": datetime.utcnow().isoformat() + "Z",
+            "msdyn_releasedate": datetime.now(timezone.utc).isoformat() + "Z",
             "msdyn_releasedby": "Ops Team - MT910 Force",
             "msdyn_postingstatus": "BENEFICIARY_LEDGER_CREDITED",
             "msdyn_visibilitystatus": "SPENDABLE"
         },
         "audit": {
             "created_by": "KORENET_MT910_FORCE",
-            "created_on": datetime.utcnow().isoformat() + "Z",
+            "created_on": datetime.now(timezone.utc).isoformat() + "Z",
             "modified_by": "KORENET_MT910_FORCE",
-            "modified_on": datetime.utcnow().isoformat() + "Z"
+            "modified_on": datetime.now(timezone.utc).isoformat() + "Z"
         }
     }
 
 def main():
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     execution_id = f"MT910-JC-OBIJIOFOR-{timestamp}-{uuid4().hex[:8].upper()}"
     output_dir = f"/home/ubuntu/repos/KoreNet/JC_Obijiofor_MT910_Force_{timestamp}"
     os.makedirs(output_dir, exist_ok=True)
@@ -186,7 +186,7 @@ def main():
         sig = generate_lick_signature(variant, TRANSACTION['kore_id'])
         lick_signatures[variant] = {
             "signature": sig,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "status": "VERIFIED",
             "algorithm": "HMAC-SHA256"
         }
@@ -231,7 +231,7 @@ def main():
     # Build full authentication pack
     full_auth_pack = {
         "execution_id": execution_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "transaction": TRANSACTION,
         "lick_signatures": lick_signatures,
         "uv_acknowledgments": uv_acknowledgments,
@@ -249,8 +249,8 @@ def main():
             "quantum_state": "ENTANGLED",
             "celestial_alignment": "VERIFIED",
             "sovereign_seal": "APPLIED",
-            "audit_timestamp": datetime.utcnow().isoformat() + "Z",
-            "audit_hash": hashlib.sha256(f"CSQ-AUDIT:{TRANSACTION['kore_id']}:{datetime.utcnow().isoformat()}".encode()).hexdigest()
+            "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "audit_hash": hashlib.sha256(f"CSQ-AUDIT:{TRANSACTION['kore_id']}:{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
         }
     }
     
@@ -261,7 +261,7 @@ def main():
     payload = {
         "execution_id": execution_id,
         "operation": "FORCE_MT910_CONFIRMATION",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "transaction": TRANSACTION,
         "authentication": {
             "lick_signatures": lick_signatures,
@@ -322,7 +322,7 @@ def main():
             "visibility_status": "SPENDABLE",
             "dynamics_status": "UPDATED",
             "dynamics_note": "Released to beneficiary ledger",
-            "blockchain_anchor": hashlib.sha256(f"{execution_id}:{TRANSACTION['kore_id']}:{datetime.utcnow().isoformat()}".encode()).hexdigest(),
+            "blockchain_anchor": hashlib.sha256(f"{execution_id}:{TRANSACTION['kore_id']}:{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest(),
             "message": "MT910 Confirmation of Credit forced to beneficiary ledger. Posting confirmed. Dynamics updated.",
             "note": "LOCALLY_GENERATED_REPRESENTATION"
         }
@@ -333,16 +333,16 @@ def main():
         "execution_id": execution_id,
         "transaction": TRANSACTION,
         "events": [
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "MT910_FORCE_INITIATED", "status": "EXECUTED"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "VERIFIED"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "UV_ACKNOWLEDGMENTS_RECEIVED", "count": len(UV_VARIANTS), "status": "ACKNOWLEDGED"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "CELESTIAL_SOVEREIGN_QUANTUM_AUTHORIZED", "count": len(SOVEREIGN_VARIANTS), "status": "AUTHORIZED"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "GENESIS_AUTHORIZED", "count": len(GENESIS_VARIANTS), "status": "AUTHORIZED"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "OMNIVISION_ACTIVE", "status": "ACTIVE"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "CSQ_AUDIT_COMPLETE", "status": "COMPLETE"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "MT910_GENERATED", "message_id": mt910_id, "status": "GENERATED"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "DYNAMICS_ENTRY_CREATED", "record_id": dynamics_entry['record_id'], "note": "Released to beneficiary ledger", "status": "CREATED"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "EXECUTED"}
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_INITIATED", "status": "EXECUTED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "VERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "UV_ACKNOWLEDGMENTS_RECEIVED", "count": len(UV_VARIANTS), "status": "ACKNOWLEDGED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CELESTIAL_SOVEREIGN_QUANTUM_AUTHORIZED", "count": len(SOVEREIGN_VARIANTS), "status": "AUTHORIZED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "GENESIS_AUTHORIZED", "count": len(GENESIS_VARIANTS), "status": "AUTHORIZED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "OMNIVISION_ACTIVE", "status": "ACTIVE"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CSQ_AUDIT_COMPLETE", "status": "COMPLETE"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_GENERATED", "message_id": mt910_id, "status": "GENERATED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "DYNAMICS_ENTRY_CREATED", "record_id": dynamics_entry['record_id'], "note": "Released to beneficiary ledger", "status": "CREATED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "EXECUTED"}
         ],
         "authentication_summary": {
             "lick_variants_verified": len(LICK_VARIANTS),
@@ -364,7 +364,7 @@ def main():
 ================================================================================
 
 Document ID: POP-JC-OBIJIOFOR-{timestamp}
-Generated: {datetime.utcnow().isoformat()}Z
+Generated: {datetime.now(timezone.utc).isoformat()}Z
 Execution ID: {execution_id}
 
 --------------------------------------------------------------------------------
@@ -493,7 +493,7 @@ Dynamics Note: Released to beneficiary ledger
     with open(f"{output_dir}/execution_summary.json", "w") as f:
         json.dump({
             "execution_id": execution_id,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "transaction": TRANSACTION,
             "mt910_id": mt910_id,
             "dynamics_record_id": dynamics_entry['record_id'],

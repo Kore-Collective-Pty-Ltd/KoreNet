@@ -60,7 +60,7 @@ def test_jwt_with_server_processing():
 
     korenet_jwt = os.getenv("KORENET_JWT_SECRET")
     secrets_to_test = [
-        ("Environment JWT_SECRET", os.environ.get("JWT_SECRET", "")),
+        ("Environment JWT_SECRET", os.environ.get("JWT_SECRET")),
         ("Server default fallback", "korenet-JWT-Secret-Key-2024-Production-Grade"),
         ("Azure Key Vault JWT", None),  # Will fetch from Azure
         ("Environment KORENET_JWT_SECRET", korenet_jwt),
@@ -262,7 +262,7 @@ def execute_emergency_transfers_with_working_jwt(method_info):
                     "status": result.get("status", "UNKNOWN"),
                     "amount": result.get("amount", 0),
                     "currency": payload["currency"],
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "endpoint_used": "nostro-transfer",
                     "auth_method": f"Fixed JWT - {method_name}",
                     "real_execution": True,

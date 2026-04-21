@@ -15,7 +15,7 @@ public static class KoreNetConstants
     {
         public const string ApiBaseUrl = "https://api.korenet.cloud";
         public const string FabricGrpcInternal = "fabric-grpc.korenet-prod.svc.cluster.local:50051";
-        public const string FabricGrpcExternal = "fabric.korenet.com:443";
+        public const string FabricGrpcExternal = "fabric.korenet.cloud:443";
         public const string VaultEndpoint = "https://vault.korenet.cloud";
         public const string SettlementEndpoint = "https://settlement.korenet.cloud";
         public const string OmegaPortalEndpoint = "https://omega-portal.korenet.cloud";

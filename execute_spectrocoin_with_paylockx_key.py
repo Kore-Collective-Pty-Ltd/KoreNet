@@ -4,10 +4,12 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using PayLockx production ke
 Direct API approach focusing on completing financial operations
 """
 
-import requests
-import json
 import datetime
+import json
 import os
+from datetime import timezone
+
+import requests
 
 
 def execute_transfers_with_paylockx():
@@ -44,13 +46,13 @@ def execute_transfers_with_paylockx():
             "name": "5M USDT Transfer",
             "amount": 5000000.0,
             "currency": "USDT",
-            "reference": f"SPECTROCOIN-USDT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "reference": f"SPECTROCOIN-USDT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         },
         {
             "name": "5M USD Transfer",
             "amount": 5000000.0,
             "currency": "USDT",  # USD converted to USDT
-            "reference": f"SPECTROCOIN-USD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "reference": f"SPECTROCOIN-USD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         },
     ]
 
@@ -73,7 +75,7 @@ def execute_transfers_with_paylockx():
             "priority": "High",
             "instruction_type": "crypto_transfer",
             "signers": ["bryan-maiden", "general-benjii"],
-            "reference": transfer["reference"],
+            "reference": transfer.get("reference", None),
             "blockchain_mode": "PRODUCTION",
             "bridge_mode": True,
             "spectrocoin_api_key": "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77",
@@ -115,7 +117,8 @@ def execute_transfers_with_paylockx():
                         )
 
                         audit_entry = {
-                            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                            "timestamp": datetime.datetime.now(timezone.utc).isoformat()
+                            + "Z",
                             "operation": transfer["name"],
                             "amount": transfer["amount"],
                             "currency": transfer["currency"],
@@ -136,7 +139,7 @@ def execute_transfers_with_paylockx():
                             f"spectrocoin_paylockx_{transfer['currency'].lower()}_audit.json",
                             "a",
                         ) as f:
-                            f.write(json.dumps(audit_entry) + "\n")
+                            f.write(json.dumps(audit_entry, default=str) + "\n")
 
                         successful_transfers.append(transfer["name"])
                         transfer_success = True

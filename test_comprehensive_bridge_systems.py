@@ -7,7 +7,7 @@ This test also validates TXID-UETR mapping and JSON-ISO20022 conversion
 import json
 import hashlib
 import hmac
-from datetime import datetime
+from datetime import datetime, timezone
 from dual_validator import DualValidator
 from audit_proof_generator import AuditProofGenerator
 from security_compliance import SecurityComplianceManager
@@ -510,7 +510,7 @@ def main():
     print("\n" + "=" * 80)
     print("COMPREHENSIVE TEST SUITE - KORENET DUAL VALIDATION & COMPLIANCE SYSTEM")
     print("=" * 80)
-    print(f"Test Started: {datetime.utcnow().isoformat()}")
+    print(f"Test Started: {datetime.now(timezone.utc).isoformat()}")
 
     tests = [
         ("TXID-UETR Mapping", test_txid_uetr_mapping),
@@ -544,7 +544,7 @@ def main():
 
     print("\n" + "=" * 80)
     print(f"TOTAL: {passed}/{total} tests passed")
-    print(f"Test Completed: {datetime.utcnow().isoformat()}")
+    print(f"Test Completed: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80 + "\n")
 
     if passed == total:

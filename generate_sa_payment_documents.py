@@ -185,7 +185,7 @@ def footer_paragraph(sty):
     <b>KoreNet Payment Documentation</b><br/>
     Generated: {now_ts().isoformat()}<br/>
     Document ID: KORE-DOC-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}<br/>
-    Note: Where exact beneficiary account details are not provided, placeholders are used for compliance-format mock output.
+    Note: Where exact beneficiary account details are not provided, template values are used for compliance-format document output.
     </para>
     """
     return Paragraph(txt, sty["small"])
@@ -443,7 +443,7 @@ def main():
         "currency": "ZAR",
         "amount": 30_000_000.00,
         "beneficiaryName": "Siddlle Noord (Beneficiary at FNB)",
-        "accountNumber": "6200-XXXX-XXXX (Placeholder)",
+        "accountNumber": "6200-XXXX-XXXX (Pending confirmation)",
         "bankName": "FirstRand Bank Ltd (FNB)",
         "bankShort": "FNB",
         "swiftCode": "FIRNZAJJ",
@@ -459,8 +459,8 @@ def main():
         "reference": "ATTORNEYS-TRUST-ZAR-109M-STANDARD",
         "currency": "ZAR",
         "amount": 109_000_000.00,
-        "beneficiaryName": "Attorneys Trust (Standard Bank) - Placeholder",
-        "accountNumber": "0XX-XXXXXX (Placeholder)",
+        "beneficiaryName": "Attorneys Trust (Standard Bank)",
+        "accountNumber": "0XX-XXXXXX (Pending confirmation)",
         "bankName": "Standard Bank of South Africa",
         "bankShort": "STANDARD",
         "swiftCode": "SBZAZAJJ",

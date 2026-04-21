@@ -104,6 +104,12 @@ keyVault:
     - objectName: "LICK-SIGNING-TOKEN"
       objectType: secret
       envVar: "LICK_SIGNING_TOKEN"
+    - objectName: "JWT-BEARER"
+      objectType: secret
+      envVar: "JWT_BEARER"
+    - objectName: "HSM-SIGNING-KEY-NAME"
+      objectType: secret
+      envVar: "HSM_SIGNING_KEY_NAME"
 
 istio:
   enabled: false
@@ -113,16 +119,10 @@ istio:
     host: umbrella.korenet.cloud
 
 # -----------------------------------------------------------------
-# Cluster: akskoreneet  |  Region: eastus  |  Single-cluster setup
-# Static IPs locked to MC_korenetprod_akskoreneet_eastus
+# ingress-nginx moved to regional values files (values-eastus.yaml,
+# values-southafricanorth.yaml) to avoid eastus-specific LB IP and
+# resource group annotation bleeding into other clusters.
 # -----------------------------------------------------------------
-
-ingress-nginx:
-  controller:
-    service:
-      loadBalancerIP: "172.191.98.135"
-      annotations:
-        service.beta.kubernetes.io/azure-load-balancer-resource-group: "MC_korenetprod_akskoreneet_eastus"
 
 global:
   environment: "production"
@@ -132,6 +132,8 @@ global:
   workloadIdentity:
     clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  azure:
+    clientSecret: "AiY8Q~K36goLV4VPEKcq-TbJY8geyOnRrt8v-czo"
   messageBus:
     connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
 

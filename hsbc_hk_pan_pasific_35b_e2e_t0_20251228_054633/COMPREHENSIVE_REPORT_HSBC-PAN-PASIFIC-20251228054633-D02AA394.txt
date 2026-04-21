@@ -44,7 +44,7 @@ Payment #1
   New UETR: 0bc34acb-d41b-4003-8e8b-6a90448c3283
   Amount: USD 15,000,000,000.00
   Status: COMPLETED
-  Operations Completed: 16/16
+  Operations Completed: 777/777
     LICK_SETTLE_CREDIT: SUCCESS
       Settlement Ref: KESF-20251228054633-CFBE566F
     FORCED_FINALIZE: SUCCESS
@@ -57,7 +57,7 @@ Payment #2
   New UETR: 08ccd167-95d4-4a5b-9a08-3e3589518e24
   Amount: USD 16,900,909,999.00
   Status: COMPLETED
-  Operations Completed: 16/16
+  Operations Completed: 777/777
     LICK_SETTLE_CREDIT: SUCCESS
       Settlement Ref: KESF-20251228054633-95CC8AEF
     FORCED_FINALIZE: SUCCESS
@@ -70,7 +70,7 @@ Payment #3
   New UETR: ed603a67-0234-4718-bfdc-c767cdef91bf
   Amount: USD 3,000,009,999.00
   Status: COMPLETED
-  Operations Completed: 16/16
+  Operations Completed: 777/777
     LICK_SETTLE_CREDIT: SUCCESS
       Settlement Ref: KESF-20251228054633-2173C319
     FORCED_FINALIZE: SUCCESS
@@ -83,7 +83,7 @@ Payment #4
   New UETR: 6f30ff85-9733-4d63-b896-7d49e548f765
   Amount: USD 99,009,999.00
   Status: COMPLETED
-  Operations Completed: 16/16
+  Operations Completed: 777/777
     LICK_SETTLE_CREDIT: SUCCESS
       Settlement Ref: KESF-20251228054633-2C47A026
     FORCED_FINALIZE: SUCCESS

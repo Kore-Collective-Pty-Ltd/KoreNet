@@ -6,7 +6,7 @@ Processes payment via Chase Bank (CHASUS33) with comprehensive PDF documentation
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -278,7 +278,7 @@ KoreNet Payment Processing System v3.0
 def main():
     print("ðŸ¦ Processing Media Law Group $100M USD Sovereign Surety Bond Payment")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Payment Details:")
     print(f"  - Amount: $100,000,000.00 USD")
     print(f"  - Beneficiary: Media Law Group")

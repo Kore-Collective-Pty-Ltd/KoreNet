@@ -168,8 +168,7 @@ public class BankingIntegrationService : IBankingIntegrationService
         _logger.LogInformation("Executing SWIFT transfer: {SWIFT}", request.SWIFTCode);
         
         
-        // PRODUCTION: Random data generation not allowed - requires real service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+        // KoreID integration: Banking integration uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";

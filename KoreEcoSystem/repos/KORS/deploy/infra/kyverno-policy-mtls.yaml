@@ -5,7 +5,7 @@ metadata:
   annotations:
     policies.kyverno.io/title: Require mTLS Policy Annotation
     policies.kyverno.io/description: >-
-      All KORS pods must have the kore.net/mtls-policy annotation set to "strict".
+      All KORS pods must have the kore.korenet.cloud/mtls-policy annotation set to "strict".
 spec:
   validationFailureAction: Enforce
   background: true
@@ -19,8 +19,8 @@ spec:
               namespaces:
                 - "kors-*"
       validate:
-        message: "Pod must have annotation kore.net/mtls-policy=strict"
+        message: "Pod must have annotation kore.korenet.cloud/mtls-policy=strict"
         pattern:
           metadata:
             annotations:
-              kore.net/mtls-policy: "strict"
+              kore.korenet.cloud/mtls-policy: "strict"

@@ -9,7 +9,7 @@ import os
 import glob
 import hashlib
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Data sources
@@ -43,7 +43,7 @@ def extract_transaction_data(filepath):
             "source_file": filepath,
             "filename": os.path.basename(filepath),
             "file_hash": hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16],
-            "imported_at": datetime.utcnow().isoformat(),
+            "imported_at": datetime.now(timezone.utc).isoformat(),
         }
         
         # Extract common transaction fields
@@ -137,7 +137,7 @@ def main():
     print("=" * 60)
     print("HISTORICAL DATA MIGRATION")
     print("=" * 60)
-    print(f"Started at: {datetime.utcnow().isoformat()}")
+    print(f"Started at: {datetime.now(timezone.utc).isoformat()}")
     print()
     
     # Collect all transactions
@@ -159,7 +159,7 @@ def main():
     # Save migration summary
     summary = {
         "migration_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "processed_files": processed_files,
         "valid_transactions": len(transactions),
         "errors": len(errors),

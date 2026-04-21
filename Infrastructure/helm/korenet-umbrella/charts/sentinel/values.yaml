@@ -152,7 +152,7 @@ env:
         name: korenet-secrets
         key: azure-client-secret
   - name: MicrosoftGraph__OpsMailbox
-    value: ops@korenet.cloud
+    value: acbops@korenet.cloud
   - name: MicrosoftGraph__TreasuryOpsMailbox
     value: acbliquidityops@korenet.cloud
   - name: MicrosoftGraph__BankOpsMailbox
@@ -346,18 +346,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-readinessProbe:
-  httpGet:
-    path: /health/ready
-    port: 8080
-  initialDelaySeconds: 10
-  periodSeconds: 5
+# No HTTP probes: the sentinel:7.7.7 image does not serve /health or
+# /health/ready on :8080 (connection refused). Real HTTP probes will
+# be added once the sentinel image exposes a canonical health endpoint.
+livenessProbe: {}
+readinessProbe: {}
 omniversalIntegration:
   enabled: true
   aiMl:

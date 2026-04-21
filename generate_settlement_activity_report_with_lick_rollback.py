@@ -15,11 +15,15 @@ def generate_production_jwt_token():
         token = os.environ.get("KORENET_PROD_TOKEN")
         if not token:
             print("Warning: KORENET_PROD_TOKEN not found in environment")
-            return "mock_jwt_token_for_settlement_monitoring"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] JWT_BEARER environment variable is required."
+            )
         return token
     except Exception as e:
         print(f"Error generating JWT token: {e}")
-        return "mock_jwt_token_for_settlement_monitoring"
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] JWT_BEARER environment variable is required."
+        )
 
 
 def generate_lick_signature():

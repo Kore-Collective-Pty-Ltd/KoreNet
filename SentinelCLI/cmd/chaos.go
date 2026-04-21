@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"log"
+	"os"
 
 	"github.com/korenet/sentinel-cli/pkg/triggers"
 	"github.com/korenet/sentinel-cli/pkg/vault"
@@ -18,10 +19,10 @@ The Trickster persona will orchestrate various failure scenarios to ensure
 your infrastructure can handle unexpected disruptions.`,
 	Example: `  # Network partition test for 5 minutes
   sentinel chaos -t network_partition -d 5m --target sentinel-api
-  
+
   # Pod failure test
   sentinel chaos -t pod_failure -d 2m --target web-frontend
-  
+
   # CPU stress test
   sentinel chaos -t cpu_stress -d 10m --target gpu-workloads`,
 	Run: runChaosTest,

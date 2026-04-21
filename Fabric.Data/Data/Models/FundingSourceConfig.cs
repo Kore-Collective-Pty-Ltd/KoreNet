@@ -4,69 +4,69 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fabric.Data.Data.Models
 {
-    [Table("funding_source_configs")]
+    [Table("FundingSourceConfigs")]
     public class FundingSourceConfig
     {
         [Key]
-        [Column("id")]
+        [Column("Id")]
         public string Id { get; set; }
 
         [Required]
-        [Column("pairing_id")]
+        [Column("PairingId")]
         public string PairingId { get; set; }
 
         [Required]
-        [Column("vault_id")]
+        [Column("VaultId")]
         public string VaultId { get; set; }
 
         [Required]
-        [Column("card_id")]
+        [Column("CardId")]
         public string CardId { get; set; }
 
-        [Column("is_primary")]
+        [Column("IsPrimary")]
         public bool IsPrimary { get; set; } = true;
 
-        [Column("auto_topup_enabled")]
+        [Column("AutoTopUpEnabled")]
         public bool AutoTopUpEnabled { get; set; } = true;
 
-        [Column("auto_topup_threshold")]
+        [Column("AutoTopUpThreshold")]
         public double? AutoTopUpThreshold { get; set; }
 
-        [Column("auto_topup_amount")]
+        [Column("AutoTopUpAmount")]
         public double? AutoTopUpAmount { get; set; }
 
         /// <summary>
         /// When true, the vault has no upper limit for auto top-up — funds flow from
         /// vault to card without a ceiling cap.
         /// </summary>
-        [Column("no_limit_topup")]
+        [Column("NoLimitTopUp")]
         public bool NoLimitTopUp { get; set; }
 
-        [Column("daily_topup_limit")]
+        [Column("DailyTopUpLimit")]
         public double? DailyTopUpLimit { get; set; }
 
-        [Column("monthly_topup_limit")]
+        [Column("MonthlyTopUpLimit")]
         public double? MonthlyTopUpLimit { get; set; }
 
-        [Column("funding_priority")]
+        [Column("FundingPriority")]
         public int FundingPriority { get; set; } = 1;
 
-        [Column("funding_mode")]
+        [Column("FundingMode")]
         public string FundingMode { get; set; } = "VAULT_PRIMARY";
 
-        [Column("settlement_type")]
+        [Column("SettlementType")]
         public string SettlementType { get; set; } = "T0_IMMEDIATE";
 
-        [Column("status")]
+        [Column("Status")]
         public string Status { get; set; } = "ACTIVE";
 
-        [Column("created_at")]
+        [Column("CreatedAt")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        [Column("last_modified")]
+        [Column("LastModified")]
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
 
-        [Column("audit_trail")]
+        [Column("AuditTrail")]
         public string AuditTrail { get; set; }
     }
 }

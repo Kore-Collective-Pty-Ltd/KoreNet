@@ -18,7 +18,7 @@ import logging
 from typing import Dict, Any, Optional, List, Tuple
 from dataclasses import dataclass, asdict
 from enum import Enum
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import xml.etree.ElementTree as ET
 import re
 from decimal import Decimal, InvalidOperation
@@ -131,7 +131,7 @@ class ISO20022Validator:
                 errors=[],
                 warnings=[],
                 validation_details={},
-                timestamp=datetime.utcnow().isoformat() + "Z"
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z"
             )
             
             # Extract message ID
@@ -168,7 +168,7 @@ class ISO20022Validator:
                 errors=[f"Validation error: {str(e)}"],
                 warnings=[],
                 validation_details={},
-                timestamp=datetime.utcnow().isoformat() + "Z"
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z"
             )
     
     def _extract_message_id(self, message_data: Dict[str, Any], message_type: str) -> str:

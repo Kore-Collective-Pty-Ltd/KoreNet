@@ -26,7 +26,7 @@ PERSONA_ENDPOINT = f"{API_BASE_URL}/persona"
 
 def get_auth_headers():
     """Get production authentication headers"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("SENTINEL_BEARER_TOKEN", ""))
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("SENTINEL_BEARER_TOKEN"))
     
     return {
         "Authorization": f"Bearer {token}" if token else "",

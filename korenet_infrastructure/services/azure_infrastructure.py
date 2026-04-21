@@ -144,14 +144,14 @@ class AzureInfrastructureManager:
         self._environment = AzureEnvironment(_env_lower) if _env_lower in [e.value for e in AzureEnvironment] else AzureEnvironment.DEV
         self._resource_group = resource_group
         self._location = location
-        self._key_vault_url = key_vault_url or os.environ.get("AZURE_KEY_VAULT_URL", "")
+        self._key_vault_url = key_vault_url or os.environ.get("AZURE_KEY_VAULT_URL")
         self._secrets_cache: Dict[str, KeyVaultSecret] = {}
         self._resources: Dict[str, AzureResource] = {}
         self._arm_templates: Dict[str, ARMTemplate] = {}
         self._health_checks: List[Dict[str, Any]] = []
         self._total_secret_fetches = 0
         self._total_deployments = 0
-        self._pg_connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+        self._pg_connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING")
         self._kv_client_initialized = False
 
         self._register_default_resources()
@@ -221,7 +221,7 @@ class AzureInfrastructureManager:
         self._total_secret_fetches += 1
 
         # Try environment variable fallback
-        env_value = os.environ.get(secret_name, "")
+        env_value = os.environ.get(secret_name)
         if env_value:
             secret = KeyVaultSecret(
                 name=secret_name,
@@ -498,7 +498,7 @@ class AzureInfrastructureManager:
 
             # Check Redis
             elif resource.resource_type == "Microsoft.Cache/Redis":
-                redis_url = os.environ.get("KORENET_REDIS_URL", "")
+                redis_url = os.environ.get("KORENET_REDIS_URL")
                 if redis_url:
                     resource.status = ResourceStatus.HEALTHY
                     check["status"] = "HEALTHY"

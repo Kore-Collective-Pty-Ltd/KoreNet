@@ -28,6 +28,7 @@ COUPON:       7.5% per annum (Fixed)
 +----------------+--------------------------------------------------+
 | ISIN           | ZAKN4TBILL71                                     |
 | CUSIP          | KN4TBILL7                                        |
+| CINS           | SKN4TBIL3                                        |
 | USI            | KORECOLLNCD20260325KN4TBIL                       |
 | ETR            | kore-tbill-20260325-5busd-bmo-kn4tbill           |
 | CoreLedger     | CLBK20260325KN4TBIL                              |
@@ -138,6 +139,7 @@ BINANCE REF:      BNC-TBILL-001-USD-KORE-KN4TBIL
   [REGISTERED] Bank of England Securities Database
   [REGISTERED] FCA Register
   [REGISTERED] OpenFIGI
+  [REGISTERED] S&P CINS Master File
 
 ALL DATABASES: SYNCED | SEARCHABLE | VISIBLE | CLAIMABLE | TRANSFERABLE
 
@@ -182,11 +184,15 @@ ISIN <-> CUSIP:     VALID
 ISIN <-> USI:       VALID
 ISIN <-> ETR:       VALID
 CUSIP <-> ETR:      VALID
+CINS <-> CUSIP:     VALID
+CINS <-> ISIN:      VALID
 ETR lowercase:      VALID
 ETR contains '-':   VALID
 CUSIP in ISIN:      VALID (chars 3-11)
 ISIN check digit:   1 (VALID)
 CUSIP check digit:  7 (VALID)
+CINS check digit:   3 (VALID)
+CINS country code:  S (South Africa)
 ALL CROSS-REFS:     VALID
 
 ================================================================================

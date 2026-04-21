@@ -4,13 +4,14 @@ Execute 4 x 1.7T EUR S2S IBAN transfers IN PARALLEL from Mahkota vault to UBS Sw
 Using auto-approval bypass to skip LICK authentication
 """
 
-import requests
 import json
-import uuid
-import time
-from datetime import datetime
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
@@ -207,7 +208,7 @@ def main():
         for r in successful:
             elapsed = r.get("elapsed_time", 0)
             print(
-                f"  Payment {r['payment_num']}: UETR={r['uetr']}, KoreID={r['kore_id']} ({elapsed:.2f}s)"
+                f"  Payment {r['payment_num']}: UETR={r.get('uetr', '')}, KoreID={r['kore_id']} ({elapsed:.2f}s)"
             )
         print()
 
@@ -222,7 +223,7 @@ def main():
         print()
 
     report = {
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "execution_mode": "PARALLEL",
         "total_payments": 4,
         "successful": len(successful),

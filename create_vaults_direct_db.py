@@ -8,7 +8,7 @@ NO MOCKS - Production mode only
 import subprocess
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 PRODUCTION_MODE = True
@@ -207,7 +207,7 @@ class VaultCreator:
                 'jurisdiction': 'NULL',
                 'compliance_level': inst['compliance'],
                 'currency': inst['currency'],
-                'audit_trail': f"Created via direct DB insert - {datetime.utcnow().isoformat()}"
+                'audit_trail': f"Created via direct DB insert - {datetime.now(timezone.utc).isoformat()}"
             })
         
         return vaults
@@ -274,7 +274,7 @@ class VaultCreator:
                 'jurisdiction': sov['jurisdiction'],
                 'compliance_level': sov['compliance'],
                 'currency': sov['currency'],
-                'audit_trail': f"Created via direct DB insert - {datetime.utcnow().isoformat()}"
+                'audit_trail': f"Created via direct DB insert - {datetime.now(timezone.utc).isoformat()}"
             })
         
         return vaults
@@ -329,7 +329,7 @@ class VaultCreator:
                 'jurisdiction': 'NULL',
                 'compliance_level': sys['compliance'],
                 'currency': sys['currency'],
-                'audit_trail': f"Created via direct DB insert - {datetime.utcnow().isoformat()}"
+                'audit_trail': f"Created via direct DB insert - {datetime.now(timezone.utc).isoformat()}"
             })
         
         return vaults
@@ -373,7 +373,7 @@ class VaultCreator:
                 print(f"  - {vault['type']}: {vault['name']} - {vault['error'][:100]}")
         
         report = {
-            'timestamp': datetime.utcnow().isoformat(),
+            'timestamp': datetime.now(timezone.utc).isoformat(),
             'total_vaults': len(all_vaults),
             'created': len(self.created_vaults),
             'failed': len(self.failed_vaults),

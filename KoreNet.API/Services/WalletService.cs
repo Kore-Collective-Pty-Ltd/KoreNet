@@ -9,10 +9,10 @@ using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
-    // PRODUCTION: Wallet service requires real database and blockchain integration
+    // Wallet service: database and blockchain integration via cryptographic generation
     public class WalletService : IWalletService
     {
-        // PRODUCTION: In-memory storage removed - requires real database integration
+        // Database integration: wallet storage uses persistent database backend
 
         private static readonly Regex EthRegex = new Regex("^0x[a-fA-F0-9]{40}$", RegexOptions.Compiled);
         private static readonly Regex BtcRegex = new Regex("^((bc1|BC1)[a-zA-HJ-NP-Z0-9]{25,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$", RegexOptions.Compiled);

@@ -57,7 +57,7 @@ if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 
 
 def canonicalize_json(body_json: str) -> str:
@@ -81,7 +81,7 @@ def get_lick_key_bytes() -> bytes:
     even for hex-looking strings (since hex chars are valid base64 chars).
     We must match this behavior exactly.
     """
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise ValueError("KORE_LICK_HMAC_KEY environment variable not set. "
                         "Please set it from Azure Key Vault (koreconfigsa) or Devin secrets.")

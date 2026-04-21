@@ -109,7 +109,7 @@ NEW_BENEFICIARY = {
     "country": "HONG KONG",
 }
 
-FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.com:443")
+FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
 AUTO_APPROVE = True  # Use auto approval for internal operations
 
@@ -741,6 +741,8 @@ class KIPReportGenerator:
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment or Azure Key Vault"""
     secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not secret:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if secret:
         logger.info("Using LICK HMAC secret from environment variable")
         return secret

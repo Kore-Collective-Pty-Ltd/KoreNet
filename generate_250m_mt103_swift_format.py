@@ -4,7 +4,7 @@ Generate SWIFT MT103 in the exact format provided by user
 For 250M USD Citibank to EIB Khadja payment
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch, mm
 from reportlab.pdfgen import canvas
@@ -36,7 +36,7 @@ BENEFICIARY_IBAN = "AE100340003708501517102"
 
 def generate_mt103_text():
     """Generate the raw MT103 message text"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     timestamp = now.strftime("%d/%m/%Y-%H:%M:%S")
     time_only = now.strftime("%H:%M:%S")
     date_only = now.strftime("%d/%m/%Y")
@@ -237,7 +237,7 @@ def generate_text_file(output_path):
     print(f"Text file generated: {output_path}")
 
 if __name__ == "__main__":
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     
     # Generate PDF
     pdf_path = f"/home/ubuntu/repos/KoreNet/Citibank_EIB_Khadja_250M_MT103_SWIFT_Format_{timestamp}.pdf"

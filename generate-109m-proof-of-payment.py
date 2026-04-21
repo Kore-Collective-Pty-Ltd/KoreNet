@@ -7,14 +7,14 @@ Using existing KoreNet payment documentation infrastructure
 import json
 import hashlib
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any
 
 
 class ProofOfPayment109M:
     def __init__(self):
         self.korenet_api_base = "https://api.korenet.cloud"
-        self.report_timestamp = datetime.utcnow()
+        self.report_timestamp = datetime.now(timezone.utc)
         self.amount = 109000000.00  # 109 Million
         self.currency = "USD"
 
@@ -26,7 +26,7 @@ class ProofOfPayment109M:
         id_type: str = "02",
     ) -> str:
         """Generate KoreID in official PDF specification format"""
-        utc_now = datetime.utcnow()
+        utc_now = datetime.now(timezone.utc)
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}{id_type}"
         s2 = hashlib.sha256(f"{vault_id}_{transaction_id}".encode()).hexdigest()[:8]
@@ -51,7 +51,7 @@ class ProofOfPayment109M:
         mt103_message = f"""
 :20:{transaction_data["transaction_id"][:16]}
 :23B:CRED
-:32A:{datetime.utcnow().strftime('%y%m%d')}{self.currency}{self.amount:.2f}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{self.currency}{self.amount:.2f}
 :50K:/KORENET VAULT SYSTEM
 KORE COLLECTIVE PTY LTD
 CAPE TOWN, SOUTH AFRICA

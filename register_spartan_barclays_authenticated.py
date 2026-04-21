@@ -4,13 +4,14 @@ Spartan Global Barclays Bank Account Registration with Full Authentication
 Uses JWT + LICK HMAC authentication for production registration
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import requests
 
@@ -24,9 +25,10 @@ AUTHORIZED_SIGNERS = ["Craig Ard", "Spartan Global Inc"]
 JURISDICTION = "Barclays"
 
 JWT_SECRET = os.getenv("JWT_SECRET_KEY", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 API_URL = "https://api.korenet.cloud/api/BankRegistration/register-bank-account"
+
 
 def generate_jwt_token():
     """Generate superadmin JWT token"""
@@ -36,40 +38,40 @@ def generate_jwt_token():
         "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24)
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
     }
-    
+
     token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
+
 
 def generate_lick_signature(payload_json, timestamp):
     """Generate LICK HMAC signature"""
     canonical = f"{payload_json}\n{timestamp}"
     signature = hmac.new(
-        LICK_HMAC_KEY.encode('utf-8'),
-        canonical.encode('utf-8'),
-        hashlib.sha256
+        LICK_HMAC_KEY.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
 
+
 def register_bank_account():
     """Register Spartan Global Barclays account with full authentication"""
-    
+
     print("=" * 70)
     print("Spartan Global Barclays Account Registration (Authenticated)")
     print("=" * 70)
-    
+
     if not JWT_SECRET or not LICK_HMAC_KEY:
         print("❌ ERROR: Missing required environment variables")
         print("   Please set: JWT_SECRET_KEY and KORE_LICK_HMAC_KEY")
         print("   Fetch from Azure Key Vault: koreconfigsa")
         return False
-    
+
     if IBAN == "PENDING-ASSIGNMENT" or ACCOUNT_NUMBER == "PENDING-ASSIGNMENT":
         print("⚠️  WARNING: Account number and IBAN are pending assignment by Barclays")
-        print("⚠️  Registration will proceed with placeholder values")
-    
+        print("⚠️  Registration will proceed with available values")
+
     print(f"Vault ID: {VAULT_ID}")
     print(f"Bank: {BANK_NAME}")
     print(f"SWIFT: {SWIFT_CODE}")
@@ -79,10 +81,10 @@ def register_bank_account():
     print(f"Authorized Signers: {', '.join(AUTHORIZED_SIGNERS)}")
     print(f"Jurisdiction: {JURISDICTION}")
     print("=" * 70)
-    
+
     jwt_token = generate_jwt_token()
     print("\n✓ Generated superadmin JWT token")
-    
+
     payload = {
         "vaultId": VAULT_ID,
         "bankName": BANK_NAME,
@@ -91,56 +93,61 @@ def register_bank_account():
         "iban": IBAN,
         "accountNumber": ACCOUNT_NUMBER,
         "authorizedSigners": AUTHORIZED_SIGNERS,
-        "jurisdiction": JURISDICTION
+        "jurisdiction": JURISDICTION,
     }
-    
+
     timestamp = str(int(time.time() * 1000))
-    payload_json = json.dumps(payload, separators=(',', ':'))
+    payload_json = json.dumps(payload, separators=(",", ":"))
     lick_signature = generate_lick_signature(payload_json, timestamp)
     print("✓ Generated LICK HMAC signature")
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "bank-registration/v1.0",
         "x-lick-ts": timestamp,
-        "x-lick-sig": lick_signature
+        "x-lick-sig": lick_signature,
     }
-    
+
     print(f"\n→ Calling API: {API_URL}")
     print(f"→ Payload: {json.dumps(payload, indent=2)}")
-    
+
     try:
         response = requests.post(API_URL, json=payload, headers=headers, timeout=30)
-        
+
         print(f"\n← Response Status: {response.status_code}")
         print(f"← Response Body: {response.text}")
-        
+
         if response.status_code == 200:
             result = response.json()
             print("\n✅ Bank account registration successful!")
             print(f"✅ Pairing ID: {result.get('pairingId', 'N/A')}")
-            
+
             output_file = "docs/kyc/spartan_global/bank_account_pairing_result.json"
-            with open(output_file, 'w') as f:
-                json.dump({
-                    "success": True,
-                    "timestamp": datetime.utcnow().isoformat(),
-                    "vault_id": VAULT_ID,
-                    "bank": BANK_NAME,
-                    "pairing_id": result.get('pairingId'),
-                    "response": result
-                }, f, indent=2)
+            with open(output_file, "w") as f:
+                json.dump(
+                    {
+                        "success": True,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "vault_id": VAULT_ID,
+                        "bank": BANK_NAME,
+                        "pairing_id": result.get("pairingId"),
+                        "response": result,
+                    },
+                    f,
+                    indent=2,
+                )
             print(f"✅ Result saved to: {output_file}")
-            
+
             return True
         else:
             print(f"\n❌ API request failed with status {response.status_code}")
             return False
-            
+
     except requests.exceptions.RequestException as e:
         print(f"\n❌ Request failed: {e}")
         return False
+
 
 if __name__ == "__main__":
     success = register_bank_account()

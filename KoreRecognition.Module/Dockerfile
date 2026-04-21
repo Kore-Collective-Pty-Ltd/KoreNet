@@ -10,6 +10,7 @@ WORKDIR /src
 COPY ["Sentinel.Module/Sentinel.Module.csproj", "Sentinel.Module/"]
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 RUN dotnet restore "Sentinel.Module/Sentinel.Module.csproj"

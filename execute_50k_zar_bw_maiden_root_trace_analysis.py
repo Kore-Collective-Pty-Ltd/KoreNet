@@ -5,13 +5,16 @@ Comprehensive trace analysis including SSI (Standing Settlement Instructions),
 routing details, compliance verification, and multi-level trace documentation
 """
 
-import os
-import json
-import uuid
 import datetime
 import hashlib
+import hmac
+import json
 import logging
-from typing import Dict, Any, List
+import os
+import uuid
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -109,7 +112,7 @@ Analysis Timestamp: {self.transfer_data['timestamp']}
 SECTION 1: TRANSACTION IDENTIFICATION
 Transfer ID: {self.transfer_data['transferId']}
 KoreID: {self.transfer_data['koreId']}
-UETR: {self.transfer_data['uetr']}
+UETR: {self.transfer_data.get("uetr", "")}
 Amount: {self.transfer_data['currency']} {self.transfer_data['amount']:,.2f}
 Settlement Mode: {self.transfer_data['settlementMode']}
 Classification: PROFESSIONAL_SERVICES_PAYMENT
@@ -122,12 +125,12 @@ Transaction Status:
 - Compliance Status: STANDARD_ENHANCED
 
 MT910 Credit Advice Status:
-- SARB MT910 Request: {self.mt910_details['sarbRequest']['status']}
+- SARB MT910 Request: {self.mt910_details['sarbRequest'].get("status", "unknown")}
   * Endpoint: {self.mt910_details['sarbRequest']['endpoint']}
   * LICK Auth: {self.mt910_details['sarbRequest']['lickAuthentication']}
   * Timestamp: {self.mt910_details['sarbRequest']['timestamp']}
   
-- FNB Settlement Instructions: {self.mt910_details['fnbRequest']['status']}
+- FNB Settlement Instructions: {self.mt910_details['fnbRequest'].get("status", "unknown")}
   * Endpoint: {self.mt910_details['fnbRequest']['endpoint']}
   * Actions: {', '.join(self.mt910_details['fnbRequest']['actions'])}
   * LICK Auth: {self.mt910_details['fnbRequest']['lickAuthentication']}
@@ -435,7 +438,7 @@ SARB MT910 Request (2025-10-04T23:07:46Z):
 - Headers Generated:
   * x-lick-ts: Unix timestamp
   * x-lick-sig: HMAC signature of body+timestamp
-  * x-sentinel-trace: {self.transfer_data['uetr']}
+  * x-sentinel-trace: {self.transfer_data.get("uetr", "")}
   * X-KoreNet-Source: korenet-sarb-mt910-request
   * X-Transaction-Priority: URGENT
 - Authentication Status: VERIFIED_CORRECT_GENERATION
@@ -449,7 +452,7 @@ FNB Settlement Instructions (2025-10-04T23:23:54Z):
 - LICK Headers Generated:
   * x-lick-ts: Unix timestamp
   * x-lick-sig: HMAC signature of body+timestamp
-  * x-sentinel-trace: {self.transfer_data['uetr']}
+  * x-sentinel-trace: {self.transfer_data.get("uetr", "")}
   * X-KoreNet-Source: korenet-fnb-settlement-request
   * X-Transaction-Priority: STANDARD
 - API Key Header: Authorization: Bearer {{api_key}}
@@ -639,10 +642,60 @@ END OF SSI REPORT
 
         result_file = f"bw_maiden_50k_zar_trace_documentation_results_{int(datetime.datetime.now().timestamp())}.json"
         with open(result_file, "w") as f:
-            json.dump(result, f, indent=2)
+            json.dump(result, f, indent=2, default=str)
 
         logger.info(f"✅ Documentation package complete: {result_file}")
         return result
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -671,3 +724,23 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    _obj = BWMaiden50KZARRootTraceAnalysis()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

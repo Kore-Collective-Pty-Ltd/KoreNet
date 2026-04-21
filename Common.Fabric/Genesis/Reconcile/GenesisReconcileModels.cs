@@ -127,7 +127,7 @@ namespace Common.Fabric.Genesis.Reconcile
     /// </summary>
     public class OpsDestinations
     {
-        public List<string> Emails { get; set; } = new() { "ops@korenet.cloud" };
+        public List<string> Emails { get; set; } = new() { "acbops@korenet.cloud" };
         public string? TeamsChannel { get; set; }
         public List<string>? WebhookUrls { get; set; }
     }

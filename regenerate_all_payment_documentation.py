@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import datetime
+from datetime import timezone
 from typing import Dict, Any, List
 import random
 
@@ -9,7 +10,7 @@ def generate_koreid(
     vault_id: str, transfer_id: str, currency: str = "USD", id_type: str = "02"
 ) -> str:
     """Generate KoreID in official PDF specification format"""
-    utc_now = datetime.datetime.utcnow()
+    utc_now = datetime.datetime.now(timezone.utc)
     date_prefix = utc_now.strftime("%d%m%y")
     s1 = f"{date_prefix}{id_type}"
 
@@ -61,7 +62,7 @@ def generate_corrected_payment_slip(transfer_data: Dict[str, Any]) -> Dict[str, 
     payment_slip = {
         "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
         "koreid": koreid,
-        "slip_id": f"SLIP_{int(datetime.datetime.utcnow().timestamp())}",
+        "slip_id": f"SLIP_{int(datetime.datetime.now(timezone.utc).timestamp())}",
         "transaction_id": f"BANK_XFER_{transfer_data.get('transferId', 'UNKNOWN')}",
         "from_details": {
             "vault": transfer_data.get("vaultId", ""),
@@ -77,8 +78,8 @@ def generate_corrected_payment_slip(transfer_data: Dict[str, Any]) -> Dict[str, 
         "transfer_details": {
             "amount": f"{transfer_data.get('amount', 0):,.2f} {currency}",
             "reference": transfer_data.get("reference", "KORENET VAULT TRANSFER"),
-            "date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
-            "time": datetime.datetime.utcnow().strftime("%H:%M:%S UTC"),
+            "date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "time": datetime.datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
             "status": "APPROVED",
             "validation": "PASSED",
             "transfer_type": "STRAIGHT_BANK_TRANSFER",
@@ -87,16 +88,16 @@ def generate_corrected_payment_slip(transfer_data: Dict[str, Any]) -> Dict[str, 
             "authorized_by": "bryan@korenet.cloud",
             "method": "MFA + Manual Approval",
             "token": "prod_korenet_auth_token_[secure_hash]",
-            "approval_ref": f"AUTH_{int(datetime.datetime.utcnow().timestamp())}",
+            "approval_ref": f"AUTH_{int(datetime.datetime.now(timezone.utc).timestamp())}",
         },
         "compliance": {
             "koreid_validation": "PASSED",
             "transfer_compliance": compliance_method,
             "fica_verified": "YES" if is_domestic else "N/A",
             "sars_tax_clearance": "Valid" if is_domestic else "N/A",
-            "audit_trail": f"Complete (Log ID: AUDIT_{int(datetime.datetime.utcnow().timestamp())})",
+            "audit_trail": f"Complete (Log ID: AUDIT_{int(datetime.datetime.now(timezone.utc).timestamp())})",
         },
-        "generated": datetime.datetime.utcnow().isoformat(),
+        "generated": datetime.datetime.now(timezone.utc).isoformat(),
         "vaulted": "koreid",
     }
 
@@ -120,7 +121,7 @@ def generate_corrected_mt103_trace(transfer_data: Dict[str, Any]) -> str:
     mt103_trace = f"""
 :20:{transfer_data.get('transferId', 'UNKNOWN')[:16]}
 :23B:CRED
-:32A:{datetime.datetime.utcnow().strftime('%y%m%d')}{currency}{transfer_data.get('amount', 0):.2f}
+:32A:{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}{currency}{transfer_data.get('amount', 0):.2f}
 :50K:/KORENET VAULT SYSTEM
 KORE COLLECTIVE PTY LTD
 CAPE TOWN, SOUTH AFRICA
@@ -176,7 +177,7 @@ def generate_corrected_bank_ledger(transfer_data: Dict[str, Any]) -> Dict[str, A
             "pdf_compliance": "VERIFIED",
         },
         "audit_trail": {
-            "created_at": datetime.datetime.utcnow().isoformat(),
+            "created_at": datetime.datetime.now(timezone.utc).isoformat(),
             "authorized_by": "Bryan Maiden",
             "system": "KoreNet Enterprise Vault",
             "compliance_status": "VERIFIED",
@@ -300,7 +301,7 @@ def regenerate_all_documentation():
     ]
 
     documentation = {
-        "generation_timestamp": datetime.datetime.utcnow().isoformat(),
+        "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "total_transfers": len(corrected_transfers),
         "documentation_type": "KORENET_PDF_COMPLIANT_PAYMENT_DOCUMENTATION",
         "koreid_format": "PDF_SPECIFICATION_34_CHARACTER",
@@ -319,7 +320,7 @@ def regenerate_all_documentation():
         }
         documentation["transfers"].append(transfer_docs)
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"korenet_pdf_compliant_payment_documentation_{timestamp}.json"
 
     with open(filename, "w") as f:

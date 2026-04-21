@@ -17,7 +17,7 @@ import json
 import hmac
 import hashlib
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 from generate_genuine_hsbc_account_confirmation import generate_lick_signature
@@ -44,13 +44,13 @@ def transfer_1t_gbp_to_premiere():
     account_number = "64704371"
     iban = "GB78HBUK40051664704371"
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
     txn_id = PRODUCTION_TXN_ID  # Locked production transaction ID
     uetr = PRODUCTION_UETR  # Locked production UETR (36 characters)
 
@@ -85,7 +85,7 @@ def transfer_1t_gbp_to_premiere():
     print(f"  New Balance: GBP {new_balance:,}.00")
     print(f"  LICK Signature: {lick_sig[:64]}...")
 
-    reg_id = f'REG-PROD-{datetime.utcnow().strftime("%Y%m%d%H%M%S")}'
+    reg_id = f'REG-PROD-{datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}'
     reg_payload = {
         "registrationId": reg_id,
         "vaultId": vault_id,
@@ -94,7 +94,7 @@ def transfer_1t_gbp_to_premiere():
         "iban": iban,
         "environment": "PRODUCTION",
         "status": "ACTIVE",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "operation": "REGISTER_PRODUCTION",
     }
 
@@ -106,14 +106,14 @@ def transfer_1t_gbp_to_premiere():
     print(f"  Status: ACTIVE")
     print(f"  LICK Signature: {reg_sig[:64]}...")
 
-    deploy_id = f'VCARD-DEPLOY-{datetime.utcnow().strftime("%Y%m%d%H%M%S")}'
+    deploy_id = f'VCARD-DEPLOY-{datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")}'
     deploy_payload = {
         "deploymentId": deploy_id,
         "vaultId": vault_id,
         "cardCount": 25,
         "environment": "PRODUCTION",
         "status": "DEPLOYED",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "operation": "DEPLOY_VIRTUAL_CARDS",
     }
 

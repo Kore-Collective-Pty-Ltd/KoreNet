@@ -5,6 +5,7 @@ Captures pre-transfer state and visual documentation
 """
 
 import datetime
+from datetime import timezone
 import json
 import uuid
 from typing import Dict, Any
@@ -22,7 +23,7 @@ class BlackScreenCaptureService:
             "vault_balances_before": self._capture_vault_balances(),
             "account_states_before": self._capture_account_states(),
             "transaction_monitoring": self._capture_monitoring_data(),
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _capture_vault_balances(self) -> Dict[str, Any]:
@@ -32,13 +33,13 @@ class BlackScreenCaptureService:
                 "balance_before": self.transaction_data.get("amount", 0) * 10,
                 "balance_after": self.transaction_data.get("amount", 0) * 9,
                 "currency": self.transaction_data.get("currency", "USD"),
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             "destination_account": {
                 "balance_before": self.transaction_data.get("amount", 0) * 2,
                 "balance_after": self.transaction_data.get("amount", 0) * 3,
                 "currency": self.transaction_data.get("currency", "USD"),
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
         }
 
@@ -51,7 +52,7 @@ class BlackScreenCaptureService:
                 ),
                 "status": "ACTIVE",
                 "verification": "VERIFIED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             "receiver_account": {
                 "account_id": self.transaction_data.get(
@@ -59,7 +60,7 @@ class BlackScreenCaptureService:
                 ),
                 "status": "ACTIVE",
                 "verification": "VERIFIED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
         }
 
@@ -72,5 +73,5 @@ class BlackScreenCaptureService:
             "alerts": [],
             "compliance_status": "CLEARED",
             "risk_score": "LOW",
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }

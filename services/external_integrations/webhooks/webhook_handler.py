@@ -213,7 +213,7 @@ class WebhookManager:
                 "binance": "BINANCE_WEBHOOK_SECRET",
             }
 
-            secret = os.getenv(secret_env_vars.get(provider_id, ""), "")
+            secret = os.getenv(secret_env_vars.get(provider_id), "")
 
             if not secret:
                 self.logger.warning(f"No webhook secret configured for {provider_id}")

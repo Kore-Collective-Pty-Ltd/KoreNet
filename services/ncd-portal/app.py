@@ -58,7 +58,7 @@ _REPO_ROOT = os.path.join(_PORTAL_DIR, "..", "..")
 STAMP_PATH = os.path.join(_REPO_ROOT, "templates", "kore_stamp.png")
 CREST_PATH = os.path.join(_REPO_ROOT, "assets", "korenation_crest.png")
 SEAL_PATH = os.path.join(_REPO_ROOT, "assets", "korenation_seal.png")
-TEMPLATE_PATH = os.environ.get("NCD_TEMPLATE_PATH", "")
+TEMPLATE_PATH = os.environ.get("NCD_TEMPLATE_PATH")
 
 SIGNATORIES = [
     {"name": "BW Maiden Governor", "role": "Primary Authorizer"},

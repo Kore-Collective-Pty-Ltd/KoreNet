@@ -2,17 +2,18 @@
 """
 Execute $2B USD Transfer - Try with LICK-KEY-SYSTEM
 """
-import os
-import json
-import requests
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
+import uuid
 from datetime import datetime, timezone
 
+import requests
+
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # LICK-KEY-SYSTEM from Azure Key Vault
 LICK_SYSTEM_KEY = "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="

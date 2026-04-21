@@ -56,7 +56,7 @@ namespace KoreCard.Module.Services
 
                 if (request.UpdatedSince.HasValue)
                 {
-                    query = query.Where(c => c.LastModified >= request.UpdatedSince.Value);
+                    query = query.Where(c => c.UpdatedAt >= request.UpdatedSince.Value);
                 }
 
                 var cardsToProcess = await query
@@ -91,7 +91,7 @@ namespace KoreCard.Module.Services
                                 var pairingId = _koreIdService.GeneratePairingKoreId();
                                 var newPairing = new CardVaultPairing
                                 {
-                                    Id = pairingId,
+                                    Id = Guid.NewGuid(),
                                     CardId = card.Id,
                                     VaultId = card.VaultId,
                                     IsPrimaryFunding = card.IsPrimaryFunding,
@@ -113,18 +113,16 @@ namespace KoreCard.Module.Services
                         {
                             detail.ActionsPerformed.Add($"MULTIPLE_PAIRINGS_DETECTED:{existingPairings.Count}");
 
-                            var activePairings = existingPairings.Where(p => p.PairingStatus == "ACTIVE").ToList();
+                            var activePairings = existingPairings.Where(p => p.Status == "ACTIVE").ToList();
                             if (activePairings.Count > 1)
                             {
                                 if (!request.DryRun)
                                 {
-                                    var primaryPairing = activePairings.OrderByDescending(p => p.PairedAt).First();
+                                    var primaryPairing = activePairings.OrderByDescending(p => p.CreatedAt).First();
                                     foreach (var duplicatePairing in activePairings.Where(p => p.Id != primaryPairing.Id))
                                     {
-                                        duplicatePairing.PairingStatus = "DISSOLVED";
-                                        duplicatePairing.DissolvedAt = DateTime.UtcNow;
-                                        duplicatePairing.DissolutionReason = "Duplicate pairing removed during global resync";
-                                        duplicatePairing.AuditTrail += $"\nDissolved during global resync at {DateTime.UtcNow}";
+                                        duplicatePairing.Status = "DISSOLVED";
+                                        duplicatePairing.UpdatedAt = DateTime.UtcNow;
                                         detail.ActionsPerformed.Add($"DISSOLVED_DUPLICATE:{duplicatePairing.Id}");
                                     }
                                     result.PairingsNormalized++;
@@ -138,14 +136,14 @@ namespace KoreCard.Module.Services
                         else
                         {
                             var pairing = existingPairings.First();
-                            if (pairing.PairingStatus != "ACTIVE")
+                            if (pairing.Status != "ACTIVE")
                             {
-                                detail.ActionsPerformed.Add($"INACTIVE_PAIRING:{pairing.PairingStatus}");
+                                detail.ActionsPerformed.Add($"INACTIVE_PAIRING:{pairing.Status}");
 
-                                if (!request.DryRun && card.IsActive)
+                                if (!request.DryRun && card.Status == "ACTIVE")
                                 {
-                                    pairing.PairingStatus = "ACTIVE";
-                                    pairing.AuditTrail += $"\nReactivated during global resync at {DateTime.UtcNow}";
+                                    pairing.Status = "ACTIVE";
+                                    pairing.UpdatedAt = DateTime.UtcNow;
                                     detail.ActionsPerformed.Add("REACTIVATED_PAIRING");
                                     result.PairingsReactivated++;
                                 }
@@ -172,22 +170,21 @@ namespace KoreCard.Module.Services
                             }
                         }
 
-                        if (card.IsActive && (!card.LedgerSyncEnabled || !card.BalanceSyncEnabled))
+                        if (card.Status == "ACTIVE" && (!card.LedgerSyncEnabled || !card.BalanceSyncEnabled))
                         {
-                            detail.ActionsPerformed.Add($"SYNC_DISABLED:Ledger={card.LedgerSyncEnabled},Balance={card.BalanceSyncEnabled}");
+                            detail.ActionsPerformed.Add($"SYNC_FLAGS_MISMATCH:Ledger={card.LedgerSyncEnabled},Balance={card.BalanceSyncEnabled}");
 
                             if (!request.DryRun)
                             {
                                 card.LedgerSyncEnabled = true;
                                 card.BalanceSyncEnabled = true;
-                                card.LastModified = DateTime.UtcNow;
-                                card.AuditTrail += $"\nSync flags re-enabled during global resync at {DateTime.UtcNow}";
-                                detail.ActionsPerformed.Add("RE_ENABLED_SYNC");
+                                card.UpdatedAt = DateTime.UtcNow;
+                                detail.ActionsPerformed.Add("SYNC_FLAGS_FIXED");
                                 result.SyncFlagsFixed++;
                             }
                             else
                             {
-                                detail.ActionsPerformed.Add("WOULD_RE_ENABLE_SYNC");
+                                detail.ActionsPerformed.Add("WOULD_FIX_SYNC_FLAGS");
                             }
                         }
 
@@ -315,7 +312,6 @@ namespace KoreCard.Module.Services
 
                         var needsStatusUpdate = load.TransactionStatus != "APPROVED";
                         var needsSettlementUpdate = load.SettlementStatus != "SETTLED";
-                        var needsBalanceUpdate = false;
 
                         var existingLoadTransactions = await _dbContext.CardTransactions
                             .Where(t => t.CardId == load.CardId && t.TransactionType == "LOAD" && t.TransactionStatus == "APPROVED" && t.Id != load.Id)
@@ -324,14 +320,10 @@ namespace KoreCard.Module.Services
                         var totalAppliedLoads = existingLoadTransactions.Sum(t => t.Amount);
                         var expectedBalance = totalAppliedLoads;
 
-                        if (Math.Abs(cardRecord.Balance - expectedBalance) < 0.01)
+                        var needsBalanceUpdate = cardRecord.Balance < expectedBalance + load.Amount;
+                        if (needsBalanceUpdate)
                         {
-                            needsBalanceUpdate = true;
-                            detail.ActionsPerformed.Add($"BALANCE_UPDATE_NEEDED:Current={cardRecord.Balance},Expected={expectedBalance + load.Amount}");
-                        }
-                        else
-                        {
-                            detail.ActionsPerformed.Add($"BALANCE_ALREADY_APPLIED:Current={cardRecord.Balance}");
+                            detail.ActionsPerformed.Add($"BALANCE_MISMATCH:Current={cardRecord.Balance},Expected={expectedBalance + load.Amount}");
                         }
 
                         if (!request.DryRun)
@@ -351,13 +343,13 @@ namespace KoreCard.Module.Services
 
                             if (needsBalanceUpdate)
                             {
-                                cardRecord.Balance += load.Amount;
-                                cardRecord.AvailableBalance += load.Amount;
-                                cardRecord.LastModified = DateTime.UtcNow;
-                                cardRecord.AuditTrail += $"\nForce released load {load.Id}: +{load.Amount} {load.Currency} at {DateTime.UtcNow}";
-                                detail.ActionsPerformed.Add($"BALANCE_APPLIED:+{load.Amount} {load.Currency}");
+                                cardRecord.Balance = expectedBalance + load.Amount;
+                                cardRecord.AvailableBalance = expectedBalance + load.Amount;
+                                detail.ActionsPerformed.Add($"BALANCE_ADJUSTED:{cardRecord.Balance}");
                                 result.BalancesAdjusted++;
                             }
+
+                            cardRecord.UpdatedAt = DateTime.UtcNow;
 
                             load.AuditTrail += $"\nForce released via admin maintenance at {DateTime.UtcNow}";
 
@@ -382,10 +374,6 @@ namespace KoreCard.Module.Services
                             if (needsSettlementUpdate)
                             {
                                 detail.ActionsPerformed.Add("WOULD_UPDATE_SETTLEMENT");
-                            }
-                            if (needsBalanceUpdate)
-                            {
-                                detail.ActionsPerformed.Add("WOULD_APPLY_BALANCE");
                             }
                         }
 

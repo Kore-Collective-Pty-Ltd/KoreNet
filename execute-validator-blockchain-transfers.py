@@ -9,7 +9,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -39,7 +39,7 @@ def execute_validator_tron_usdt_transfer():
             "toAddress": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
             "blockchain": "Tron",
             "transferType": "vault_to_wallet",
-            "description": f"KCSA Vault Transfer - Bryan/GeneralBenjii Authorization - {datetime.utcnow().isoformat()}Z",
+            "description": f"KCSA Vault Transfer - Bryan/GeneralBenjii Authorization - {datetime.now(timezone.utc).isoformat()}Z",
         }
 
         print(f"ðŸ“¡ Creating USDT transfer via validator...")
@@ -105,7 +105,7 @@ def execute_validator_btc_transfer():
             "toAddress": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
             "blockchain": "Bitcoin",
             "transferType": "vault_to_ovex",
-            "description": f"KCSA Vault Transfer - Bryan/GeneralBenjii Authorization - {datetime.utcnow().isoformat()}Z",
+            "description": f"KCSA Vault Transfer - Bryan/GeneralBenjii Authorization - {datetime.now(timezone.utc).isoformat()}Z",
         }
 
         print(f"ðŸ“¡ Creating Bitcoin transfer via validator...")
@@ -187,7 +187,7 @@ def main():
     print("âš ï¸  WARNING: This script executes REAL blockchain transactions")
     print("âš ï¸  Real funds will be transferred via native validator infrastructure")
     print("=" * 70)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")
     print("Transfers:")
     print("  1. 1000 USDT TRC20 â†’ TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")

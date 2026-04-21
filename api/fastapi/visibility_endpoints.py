@@ -5,7 +5,7 @@ Handles global visibility blanket lift operations with LICK authentication
 from fastapi import APIRouter, HTTPException, Header, status
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 import logging
 import hmac
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Visibility Management"])
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 visibility_operations_db = {}
 ull_broadcasts_db = {}
@@ -141,7 +141,7 @@ async def lift_payment_invisibility_blanket(
             detail="Bearer token required"
         )
     
-    operation_id = f"LIFT-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    operation_id = f"LIFT-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     visibility_operation = {
         "operation_id": operation_id,
@@ -154,8 +154,8 @@ async def lift_payment_invisibility_blanket(
         "status": "COMPLETED",
         "visibility": "restored",
         "spendability": "enabled",
-        "timestamp": datetime.utcnow().isoformat(),
-        "created_at": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
     visibility_operations_db[operation_id] = visibility_operation
@@ -169,7 +169,7 @@ async def lift_payment_invisibility_blanket(
         "visibility": "restored",
         "spendability": "enabled",
         "production_mode": request.production_mode,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -210,7 +210,7 @@ async def broadcast_to_ull_systems(
             detail="Bearer token required"
         )
     
-    broadcast_id = f"BROADCAST-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    broadcast_id = f"BROADCAST-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     broadcast_operation = {
         "broadcast_id": broadcast_id,
@@ -225,8 +225,8 @@ async def broadcast_to_ull_systems(
         "status": "COMPLETED",
         "systems_notified": request.target_systems,
         "sync_status": "completed",
-        "timestamp": datetime.utcnow().isoformat(),
-        "created_at": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
     ull_broadcasts_db[broadcast_id] = broadcast_operation
@@ -248,7 +248,7 @@ async def broadcast_to_ull_systems(
         "sync_status": "completed",
         "sync_mode": request.sync_mode,
         "validation_included": bool(request.validation_data),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -293,7 +293,7 @@ async def generate_kip_documentation_pack(
             detail="Bearer token required"
         )
     
-    doc_id = f"KIP-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    doc_id = f"KIP-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     sections_to_include = request.include_sections or [
         "transaction_core",
@@ -328,8 +328,8 @@ async def generate_kip_documentation_pack(
             "Release_Notes",
             "Digital_Notarization",
         ],
-        "timestamp": datetime.utcnow().isoformat(),
-        "created_at": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
     }
     
     kip_documentation_db[doc_id] = documentation_operation
@@ -353,7 +353,7 @@ async def generate_kip_documentation_pack(
         "format": request.format,
         "sections_included": sections_to_include,
         "documents_included": documentation_operation["documents_included"],
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -434,7 +434,7 @@ async def reset_payment(
                 detail="Bearer token required (or use auto_approval for internal operations)"
             )
     
-    reset_id = f"RESET-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    reset_id = f"RESET-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     reset_operations = []
     
@@ -465,7 +465,7 @@ async def reset_payment(
         "payment_reference": request.payment_reference,
         "operations_performed": reset_operations,
         "reset_complete": True,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -505,7 +505,7 @@ async def bulk_reset_payments(
                 detail="Bearer token required (or use auto_approval for internal operations)"
             )
     
-    bulk_reset_id = f"BULK-RESET-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    bulk_reset_id = f"BULK-RESET-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     results = []
     
@@ -545,5 +545,5 @@ async def bulk_reset_payments(
         "workflow_reference": request.workflow_reference,
         "payments_reset": len(request.payment_references),
         "results": results,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }

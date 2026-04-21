@@ -54,7 +54,7 @@ MULTI_SIG_THRESHOLD = 2
 def get_lick_signature(payload_str, timestamp):
     """Generate LICK HMAC signature for authentication"""
     try:
-        lick_key = os.getenv("LICK_HMAC_KEY", "")
+        lick_key = os.getenv("LICK_HMAC_KEY")
         if not lick_key:
             logger.warning("LICK_HMAC_KEY not found, using fallback")
             lick_key = "KoreNet-LICK-Universal-Key-2024"

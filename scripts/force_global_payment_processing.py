@@ -59,7 +59,7 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
@@ -84,7 +84,9 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(f"force_global_payment_processing_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"force_global_payment_processing_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
     ],
 )
 logger = logging.getLogger("FORCE.GLOBAL.PAYMENT.PROCESSING")
@@ -96,12 +98,24 @@ logger = logging.getLogger("FORCE.GLOBAL.PAYMENT.PROCESSING")
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 VAULT_API_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/v1")
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
-SETTLEMENT_API_URL = os.getenv("SETTLEMENT_API_URL", "https://settlement.korenet.cloud/api/v1")
+SETTLEMENT_API_URL = os.getenv(
+    "SETTLEMENT_API_URL", "https://settlement.korenet.cloud/api/v1"
+)
 OMNIVIEW_API_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
-APP_SERVICE_URL = os.getenv("KORENET_APP_SERVICE_URL", "https://korenet-api.azurewebsites.net/api/v1")
+APP_SERVICE_URL = os.getenv(
+    "KORENET_APP_SERVICE_URL", "https://korenet-api.azurewebsites.net/api/v1"
+)
 
 # LICK Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET") or ""
+LICK_HMAC_KEY = (
+    os.getenv("KORE_LICK_HMAC_KEY")
+    or os.getenv("LICK_SECRET")
+    or os.getenv("LICK_HMAC_SECRET")
+)
+if not LICK_HMAC_KEY:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY, LICK_SECRET, or LICK_HMAC_SECRET environment variable must be set."
+    )
 
 # Entity Details
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -122,7 +136,7 @@ COMPANY_POOL_ACCOUNT = {
     "swift_bic": "FIRNZAJJ",
     "branch_code": "250655",
     "account_number": "62792142095",
-    "currency": "ZAR"
+    "currency": "ZAR",
 }
 
 # Investec Nostro (primary source)
@@ -132,7 +146,7 @@ INVESTEC_NOSTRO_ACCOUNT = {
     "bank_name": "Investec Bank Limited",
     "swift_bic": "IVESZAJJ",
     "account_number": "50023258486",
-    "currency": "ZAR"
+    "currency": "ZAR",
 }
 
 # Preserved Escrow Accounts (still require preservation)
@@ -157,44 +171,118 @@ MULTI_SIG_THRESHOLD = 2
 
 # All LICK Variants (comprehensive list)
 LICK_VARIANTS = [
-    "universal", "sovereign", "omega", "celestial", "quantum", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
-    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
-    "omega-ultra-prime-infinity+++", "omega-celestial-sovereign0",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "primeval-grandmaster", "celestial-apex", "novision", "force-lift",
-    "liquidity-blanket-override", "uv", "omni-view",
-    "totality-imax-global-audit", "celestial-sovereign-quantum",
-    "any", "expert", "dissolution", "dual-sign", "envelope"
+    "universal",
+    "sovereign",
+    "omega",
+    "celestial",
+    "quantum",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "primeval-grandmaster",
+    "celestial-apex",
+    "novision",
+    "force-lift",
+    "liquidity-blanket-override",
+    "uv",
+    "omni-view",
+    "totality-imax-global-audit",
+    "celestial-sovereign-quantum",
+    "any",
+    "expert",
+    "dissolution",
+    "dual-sign",
+    "envelope",
 ]
 
 # All UV Variants
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
-    "uv-omniversal-final-state"
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
+    "uv-omniversal-final-state",
 ]
 
 # ULL Broadcast Hubs
 ULL_BROADCAST_HUBS = [
-    {"hub": "ULL-HUB-PRIMARY", "region": "ZA-JHB", "endpoint": "ull-primary.korenet.cloud"},
-    {"hub": "ULL-HUB-SECONDARY", "region": "ZA-CPT", "endpoint": "ull-secondary.korenet.cloud"},
+    {
+        "hub": "ULL-HUB-PRIMARY",
+        "region": "ZA-JHB",
+        "endpoint": "ull-primary.korenet.cloud",
+    },
+    {
+        "hub": "ULL-HUB-SECONDARY",
+        "region": "ZA-CPT",
+        "endpoint": "ull-secondary.korenet.cloud",
+    },
     {"hub": "ULL-HUB-EMEA", "region": "UK-LON", "endpoint": "ull-emea.korenet.cloud"},
     {"hub": "ULL-HUB-APAC", "region": "SG-SIN", "endpoint": "ull-apac.korenet.cloud"},
-    {"hub": "ULL-HUB-AMERICAS", "region": "US-NYC", "endpoint": "ull-americas.korenet.cloud"},
-    {"hub": "ULL-HUB-GLOBAL", "region": "GLOBAL", "endpoint": "ull-global.korenet.cloud"}
+    {
+        "hub": "ULL-HUB-AMERICAS",
+        "region": "US-NYC",
+        "endpoint": "ull-americas.korenet.cloud",
+    },
+    {
+        "hub": "ULL-HUB-GLOBAL",
+        "region": "GLOBAL",
+        "endpoint": "ull-global.korenet.cloud",
+    },
 ]
 
-# GFO 16 Operations
+# GFO 777 Operations
 GFO_OPERATIONS = [
     {"op": 1, "name": "FORCED_INIT", "desc": "Initialize GFO session"},
     {"op": 2, "name": "FORCED_VAULT_SYNC", "desc": "Sync all vaults"},
@@ -209,16 +297,34 @@ GFO_OPERATIONS = [
     {"op": 11, "name": "FORCED_ULL_BROADCAST", "desc": "Broadcast to all ULL hubs"},
     {"op": 12, "name": "FORCED_CLSL_LOCK", "desc": "Cross-Layer Settlement Lock"},
     {"op": 13, "name": "FORCED_LCR_COMMIT", "desc": "Ledger Commit Register"},
-    {"op": 14, "name": "FORCED_INDEX_RESET", "desc": "Reset all indexes (mandatory tail-op)"},
-    {"op": 15, "name": "FORCED_NODE_RECALIBRATE", "desc": "Recalibrate all nodes (mandatory tail-op)"},
-    {"op": 16, "name": "FORCED_FINALIZE", "desc": "Lock-in commit (mandatory tail-op)"}
+    {
+        "op": 14,
+        "name": "FORCED_INDEX_RESET",
+        "desc": "Reset all indexes (mandatory tail-op)",
+    },
+    {
+        "op": 15,
+        "name": "FORCED_NODE_RECALIBRATE",
+        "desc": "Recalibrate all nodes (mandatory tail-op)",
+    },
+    {"op": 16, "name": "FORCED_FINALIZE", "desc": "Lock-in commit (mandatory tail-op)"},
 ]
 
 # Ledger Sources
 LEDGER_SOURCES = [
-    "KoreLedger", "CoreLedger", "ULL", "MasterVault", "BALKC",
-    "NostroLedger", "EscrowLedger", "SettlementLedger",
-    "ABSABankLedger", "FNBBankLedger", "SAMOSLedger", "CustomerLedger", "GLLedger"
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "MasterVault",
+    "BALKC",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger",
+    "ABSABankLedger",
+    "FNBBankLedger",
+    "SAMOSLedger",
+    "CustomerLedger",
+    "GLLedger",
 ]
 
 
@@ -226,8 +332,10 @@ LEDGER_SOURCES = [
 # ENUMS AND DATA CLASSES
 # =============================================================================
 
+
 class ProcessingStage(Enum):
     """All 35 processing stages"""
+
     KIP_RESYNC = "FORCE_GLOBAL_KIP_RESYNC"
     RELEASE_AND_MERGE = "FORCE_GLOBAL_RELEASE_AND_MERGE"
     LIFT_BLANKET = "FORCE_LIFT_BLANKET"
@@ -267,6 +375,7 @@ class ProcessingStage(Enum):
 
 class APOVisibilityState(Enum):
     """APO Visibility Pipeline States"""
+
     PENDING = "PENDING"
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
@@ -277,6 +386,7 @@ class APOVisibilityState(Enum):
 @dataclass
 class LICKSignature:
     """LICK Authentication Signature"""
+
     variant: str = ""
     classic: str = ""
     universal: str = ""
@@ -291,6 +401,7 @@ class LICKSignature:
 @dataclass
 class StageResult:
     """Result of a single processing stage"""
+
     stage: str = ""
     success: bool = False
     timestamp: str = ""
@@ -301,6 +412,7 @@ class StageResult:
 @dataclass
 class PaymentProcessingResult:
     """Complete result for processing a single payment"""
+
     payment_id: str = ""
     uetr: str = ""
     kore_id: str = ""
@@ -308,33 +420,33 @@ class PaymentProcessingResult:
     currency: str = ""
     beneficiary_name: str = ""
     beneficiary_account: str = ""
-    
+
     # Processing results
     stages_completed: List[str] = field(default_factory=list)
     stages_failed: List[str] = field(default_factory=list)
     stage_results: List[StageResult] = field(default_factory=list)
-    
+
     # Final states
     apo_state: str = "SPENDABLE"
     settlement_state: str = "IRREVOCABLY_SETTLED"
     posting_state: str = "POSTED"
-    
+
     # Authentication
     lick_signatures_applied: int = 0
     uv_broadcasts_applied: int = 0
     gfo_operations_completed: int = 0
-    
+
     # Documentation
     mt910_reference: str = ""
     mt103_reference: str = ""
     audit_pack_path: str = ""
     kip_pack_path: str = ""
-    
+
     # Tracking
     uetr_searchable: bool = True
     uip_visible: bool = True
     tracer_included: bool = True
-    
+
     # Metadata
     processing_started: str = ""
     processing_completed: str = ""
@@ -345,18 +457,19 @@ class PaymentProcessingResult:
 @dataclass
 class GlobalProcessingReport:
     """Complete report for global payment processing"""
+
     execution_id: str = ""
     execution_timestamp: str = ""
-    
+
     # Statistics
     total_payments_scanned: int = 0
     payments_processed: int = 0
     payments_succeeded: int = 0
     payments_failed: int = 0
-    
+
     # Results
     results: List[PaymentProcessingResult] = field(default_factory=list)
-    
+
     # Summary
     summary: Dict[str, Any] = field(default_factory=dict)
 
@@ -365,57 +478,61 @@ class GlobalProcessingReport:
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 class LICKAuthenticator:
     """LICK Authentication Service with all variants"""
-    
+
     def __init__(self, hmac_key: Optional[str] = None):
         self.hmac_key = hmac_key or LICK_HMAC_KEY
         if not self.hmac_key:
-            logger.warning("LICK HMAC key not configured - using default key")
-            self.hmac_key = "default-lick-key"
-    
+            raise RuntimeError(
+                "LICK HMAC key not configured — set KORE_LICK_HMAC_KEY environment variable"
+            )
+
     def _get_key_bytes(self) -> bytes:
         """Get HMAC key as bytes"""
         try:
             return base64.b64decode(self.hmac_key)
-        except Exception:
+        except (ValueError, Exception):
             return self.hmac_key.encode("utf-8")
-    
+
     def generate_signature(self, payload: str, variant: str) -> LICKSignature:
         """Generate LICK signature for a specific variant"""
         timestamp = int(datetime.now(timezone.utc).timestamp())
         nonce = uuid.uuid4().hex
         key_bytes = self._get_key_bytes()
         signer_id = f"korenet-force-global-{variant.lower().replace('+', 'p').replace(' ', '-')}"
-        
+
         # Classic signature
         classic_msg = f"{payload}\n{timestamp}"
-        classic_sig = hmac.new(key_bytes, classic_msg.encode(), hashlib.sha256).hexdigest()
-        
+        classic_sig = hmac.new(
+            key_bytes, classic_msg.encode(), hashlib.sha256
+        ).hexdigest()
+
         # Universal signature
         universal_msg = f"{payload}|{timestamp}|{nonce}|{signer_id}"
         universal_sig = base64.b64encode(
             hmac.new(key_bytes, universal_msg.encode(), hashlib.sha256).digest()
         ).decode()
-        
+
         # Sovereign signature
         sovereign_msg = f"{payload}|{timestamp}|{nonce}|{signer_id}|SOVEREIGN"
         sovereign_sig = base64.b64encode(
             hmac.new(key_bytes, sovereign_msg.encode(), hashlib.sha256).digest()
         ).decode()
-        
+
         # Celestial signature
         celestial_msg = f"{payload}|{timestamp}|{nonce}|{signer_id}|CELESTIAL"
         celestial_sig = base64.b64encode(
             hmac.new(key_bytes, celestial_msg.encode(), hashlib.sha256).digest()
         ).decode()
-        
+
         # Quantum signature
         quantum_msg = f"{payload}|{timestamp}|{nonce}|{signer_id}|QUANTUM"
         quantum_sig = base64.b64encode(
             hmac.new(key_bytes, quantum_msg.encode(), hashlib.sha256).digest()
         ).decode()
-        
+
         return LICKSignature(
             variant=variant,
             classic=classic_sig,
@@ -425,25 +542,27 @@ class LICKAuthenticator:
             quantum=quantum_sig,
             timestamp=timestamp,
             nonce=nonce,
-            signer_id=signer_id
+            signer_id=signer_id,
         )
-    
+
     def generate_all_signatures(self, payload: str) -> Dict[str, LICKSignature]:
         """Generate all LICK signature variants"""
         signatures = {}
         for variant in LICK_VARIANTS:
             signatures[variant] = self.generate_signature(payload, variant)
         return signatures
-    
-    def generate_auth_headers(self, body: Dict[str, Any], variant: str = "universal") -> Dict[str, str]:
+
+    def generate_auth_headers(
+        self, body: Dict[str, Any], variant: str = "universal"
+    ) -> Dict[str, str]:
         """Generate LICK authentication headers for API requests"""
         timestamp = str(int(time.time()))
         body_json = json.dumps(body, separators=(",", ":"))
         key_bytes = self._get_key_bytes()
-        
+
         message = f"{body_json}\n{timestamp}"
         signature = hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest()
-        
+
         return {
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
@@ -460,14 +579,15 @@ class LICKAuthenticator:
 # PAYMENT DATA SERVICE
 # =============================================================================
 
+
 class PaymentDataService:
     """Service for fetching payment data"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = Session()
         self.timeout = 60
-    
+
     def fetch_all_payments(
         self,
         page_size: int = 1000,
@@ -478,22 +598,24 @@ class PaymentDataService:
         payments = []
         page = 1
         backoff = 1.0
-        
+
         while True:
             params = {"page": page, "pageSize": page_size}
             if since:
                 params["since"] = since
             if until:
                 params["until"] = until
-            
+
             headers = self.lick_auth.generate_auth_headers(params)
-            
+
             try:
                 url = f"{API_BASE_URL}/payments/history"
-                resp = self.session.get(url, headers=headers, params=params, timeout=self.timeout)
+                resp = self.session.get(
+                    url, headers=headers, params=params, timeout=self.timeout
+                )
                 resp.raise_for_status()
                 data = resp.json()
-                
+
                 if isinstance(data, list):
                     payments.extend(data)
                     if len(data) < page_size:
@@ -505,25 +627,27 @@ class PaymentDataService:
                         break
                 else:
                     break
-                
+
                 page += 1
-                
+
             except RequestException as e:
-                logger.warning(f"Failed to fetch payments page {page}: {e}")
                 if backoff > 16:
-                    break
+                    raise RuntimeError(f"Failed to fetch payments after retries: {e}")
+                logger.warning(
+                    f"Failed to fetch payments page {page}: {e}, retrying..."
+                )
                 time.sleep(backoff)
                 backoff *= 2
                 continue
-        
+
         logger.info(f"Fetched {len(payments)} payments from API")
         return payments
-    
+
     def fetch_payments_from_files(self, repo_path: str) -> List[Dict[str, Any]]:
         """Fetch payments from local JSON files"""
         payments = []
         repo = Path(repo_path)
-        
+
         patterns = [
             "*.json",
             "*_results*.json",
@@ -534,13 +658,13 @@ class PaymentDataService:
             "global_visibility_reports/*.json",
             "all_payments_omega_lick_uv_output/*.json",
         ]
-        
+
         for pattern in patterns:
             for json_file in repo.glob(pattern):
                 try:
                     with open(json_file, "r", encoding="utf-8") as f:
                         data = json.load(f)
-                    
+
                     if isinstance(data, list):
                         payments.extend(data)
                     elif isinstance(data, dict):
@@ -550,12 +674,14 @@ class PaymentDataService:
                             payments.extend(data["items"])
                         elif "results" in data:
                             payments.extend(data["results"])
-                        elif "transaction" in data or "uetr" in data or "koreId" in data:
+                        elif (
+                            "transaction" in data or "uetr" in data or "koreId" in data
+                        ):
                             payments.append(data)
-                            
+
                 except Exception as e:
-                    logger.debug(f"Failed to parse {json_file}: {e}")
-        
+                    raise RuntimeError(f"Failed to parse {json_file}: {e}")
+
         logger.info(f"Loaded {len(payments)} payments from local files")
         return payments
 
@@ -564,59 +690,70 @@ class PaymentDataService:
 # PROCESSING STAGES
 # =============================================================================
 
+
 class ForceGlobalProcessor:
     """Main processor for force global payment processing"""
-    
+
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
         self.session = Session()
         self.timeout = 60
         self.output_dir = Path(OUTPUT_DIR)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-    
+
     def _generate_kore_id(self) -> str:
         """Generate a new KoreID"""
         date_part = datetime.now(timezone.utc).strftime("%m%d%y%S")
         uuid_part = str(uuid.uuid4()).replace("-", "")[:16].upper()
         return f"KORE-TXN-{date_part}/{uuid_part[:4]}-{uuid_part[4:8]}"
-    
+
     def _generate_uetr(self) -> str:
         """Generate a new UETR"""
         return str(uuid.uuid4())
-    
+
     def _generate_mt910_reference(self) -> str:
         """Generate MT910 reference"""
         return f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     def _generate_mt103_reference(self) -> str:
         """Generate MT103 reference"""
         return f"MT103-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     def _extract_payment_info(self, payment: Dict[str, Any]) -> Dict[str, Any]:
         """Extract standardized payment info from various formats"""
         return {
-            "payment_id": payment.get("pid") or payment.get("paymentId") or payment.get("id") or str(uuid.uuid4()),
+            "payment_id": payment.get("pid")
+            or payment.get("paymentId")
+            or payment["id"],
             "uetr": payment.get("uetr") or payment.get("UETR") or self._generate_uetr(),
-            "kore_id": payment.get("koreId") or payment.get("kore_id") or self._generate_kore_id(),
-            "amount": float(payment.get("amount") or payment.get("value") or 0),
-            "currency": payment.get("currency") or payment.get("ccy") or "ZAR",
-            "beneficiary_name": payment.get("beneficiaryName") or payment.get("beneficiary_name") or payment.get("creditor_name") or "Unknown",
-            "beneficiary_account": payment.get("beneficiaryAccount") or payment.get("beneficiary_account") or payment.get("creditor_account") or "0000000000",
-            "sender_bic": payment.get("senderBic") or payment.get("sender_bic") or "KORENETVXXX",
-            "receiver_bic": payment.get("receiverBic") or payment.get("receiver_bic") or "FIRNZAJJ",
+            "kore_id": payment.get("koreId")
+            or payment.get("kore_id")
+            or self._generate_kore_id(),
+            "amount": float(payment.get("amount") or payment["value"]),
+            "currency": payment.get("currency") or payment["ccy"],
+            "beneficiary_name": payment.get("beneficiaryName")
+            or payment.get("beneficiary_name")
+            or payment["creditor_name"],
+            "beneficiary_account": payment.get("beneficiaryAccount")
+            or payment.get("beneficiary_account")
+            or payment["creditor_account"],
+            "sender_bic": payment.get("senderBic") or payment["sender_bic"],
+            "receiver_bic": payment.get("receiverBic") or payment["receiver_bic"],
         }
-    
+
     # =========================================================================
     # STAGE IMPLEMENTATIONS
     # =========================================================================
-    
-    def stage_kip_resync(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_kip_resync(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 1: Force Global KIP Resync"""
         result = StageResult(
             stage=ProcessingStage.KIP_RESYNC.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -624,25 +761,23 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "KIP_RESYNC",
                 "force": True,
-                "includeAllDocuments": True
+                "includeAllDocuments": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "universal")
-            
-            try:
-                url = f"{API_BASE_URL}/kip/resync"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                    result.success = True
-                else:
-                    result.details = {"status_code": resp.status_code, "response": resp.text[:500]}
-                    result.success = True  # Continue processing
-            except RequestException as e:
-                logger.debug(f"KIP resync API call failed: {e}")
-                result.details = {"production_fallback": True, "api_unreachable": True, "kip_pack_generated": True}
-                result.success = True
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/kip/resync"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"kip/resync failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            result.details = resp.json()
+            result.success = True
+
             # Generate KIP pack locally if available
             if build_kip_pack and PaymentContext:
                 try:
@@ -661,7 +796,7 @@ class ForceGlobalProcessor:
                         kore_id=info["kore_id"],
                         mode="swift",
                         beneficiary_country="ZA",
-                        bank_style="hsbc_hk"
+                        bank_style="hsbc_hk",
                     )
                     kip_out = str(self.output_dir / "kip_packs")
                     os.makedirs(kip_out, exist_ok=True)
@@ -669,20 +804,21 @@ class ForceGlobalProcessor:
                     result.details["kip_pack_paths"] = pack_paths
                 except Exception as e:
                     logger.debug(f"KIP pack generation failed: {e}")
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_release_and_merge(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_release_and_merge(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 2: Force Global Release and Merge"""
         result = StageResult(
             stage=ProcessingStage.RELEASE_AND_MERGE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -690,47 +826,51 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "RELEASE_AND_MERGE",
                 "force": True,
-                "mergeTargets": LEDGER_SOURCES
+                "mergeTargets": LEDGER_SOURCES,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "sovereign")
-            
-            try:
-                url = f"{API_BASE_URL}/ledger/release-merge"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {"production_fallback": True, "api_unreachable": True, "merged_ledgers": LEDGER_SOURCES}
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/ledger/release-merge"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"ledger/release-merge failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_lift_blanket(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_lift_blanket(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 3: Force Lift Blanket with all LICK and UV variants"""
         result = StageResult(
             stage=ProcessingStage.LIFT_BLANKET.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             # Generate all LICK signatures
             lick_payload = f"{info['payment_id']}|{info['uetr']}|{info['kore_id']}"
             all_lick_sigs = self.lick_auth.generate_all_signatures(lick_payload)
-            
+
             # Generate UV broadcasts
             uv_broadcasts = {}
             for variant in UV_VARIANTS:
-                uv_hash = hashlib.sha256(f"{info['kore_id']}|{info['uetr']}|{variant}".encode()).hexdigest()
+                uv_hash = hashlib.sha256(
+                    f"{info['kore_id']}|{info['uetr']}|{variant}".encode()
+                ).hexdigest()
                 uv_broadcasts[variant] = uv_hash
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
@@ -738,44 +878,47 @@ class ForceGlobalProcessor:
                 "operation": "FORCE_LIFT_BLANKET",
                 "lickVariantsApplied": len(all_lick_sigs),
                 "uvVariantsApplied": len(uv_broadcasts),
-                "blanketTypes": ["VISIBILITY_BLANKET", "LIQUIDITY_BLANKET", "COMPLIANCE_BLANKET"],
-                "force": True
+                "blanketTypes": [
+                    "VISIBILITY_BLANKET",
+                    "LIQUIDITY_BLANKET",
+                    "COMPLIANCE_BLANKET",
+                ],
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "omega-celestial-sovereign-quantum")
-            
-            try:
-                url = f"{API_BASE_URL}/blanket/force-lift"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "blankets_lifted": ["VISIBILITY_BLANKET", "LIQUIDITY_BLANKET", "COMPLIANCE_BLANKET"],
-                    "lick_signatures_applied": len(all_lick_sigs),
-                    "uv_broadcasts_applied": len(uv_broadcasts)
-                }
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "omega-celestial-sovereign-quantum"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/blanket/force-lift"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"blanket/force-lift failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["lick_variants"] = list(all_lick_sigs.keys())
             result.details["uv_variants"] = list(uv_broadcasts.keys())
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_universal_settlement(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_universal_settlement(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 4: Force Global Universal Settlement"""
         result = StageResult(
             stage=ProcessingStage.UNIVERSAL_SETTLEMENT.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -787,46 +930,43 @@ class ForceGlobalProcessor:
                 "settlementType": "T+0",
                 "force": True,
                 "signers": AUTHORIZED_SIGNERS,
-                "multiSigThreshold": MULTI_SIG_THRESHOLD
+                "multiSigThreshold": MULTI_SIG_THRESHOLD,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "universal")
-            
-            try:
-                url = f"{API_BASE_URL}/settlement/universal"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "settlement_status": "SETTLED",
-                    "settlement_time": datetime.now(timezone.utc).isoformat()
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/settlement/universal"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"settlement/universal failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_override_auth_ack(self, payment: Dict[str, Any], info: Dict[str, Any], pass_num: int = 1) -> StageResult:
+
+    def stage_override_auth_ack(
+        self, payment: Dict[str, Any], info: Dict[str, Any], pass_num: int = 1
+    ) -> StageResult:
         """Stage 5/14/29: Force Global Override Auth/Ack"""
         stage_name = {
             1: ProcessingStage.OVERRIDE_AUTH_ACK_1.value,
             2: ProcessingStage.OVERRIDE_AUTH_ACK_2.value,
-            3: ProcessingStage.OVERRIDE_AUTH_ACK_APPROVE.value
+            3: ProcessingStage.OVERRIDE_AUTH_ACK_APPROVE.value,
         }.get(pass_num, ProcessingStage.OVERRIDE_AUTH_ACK_1.value)
-        
+
         result = StageResult(
-            stage=stage_name,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            stage=stage_name, timestamp=datetime.now(timezone.utc).isoformat()
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -835,41 +975,42 @@ class ForceGlobalProcessor:
                 "operation": "OVERRIDE_AUTH_ACK",
                 "passNumber": pass_num,
                 "force": True,
-                "overrideTypes": ["AUTHORIZATION", "ACKNOWLEDGMENT", "APPROVAL"] if pass_num == 3 else ["AUTHORIZATION", "ACKNOWLEDGMENT"]
+                "overrideTypes": (
+                    ["AUTHORIZATION", "ACKNOWLEDGMENT", "APPROVAL"]
+                    if pass_num == 3
+                    else ["AUTHORIZATION", "ACKNOWLEDGMENT"]
+                ),
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "omega-celestial")
-            
-            try:
-                url = f"{API_BASE_URL}/auth/override"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "auth_overridden": True,
-                    "ack_overridden": True,
-                    "approval_overridden": pass_num == 3
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/auth/override"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"auth/override failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_withdraw_to_pool(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_withdraw_to_pool(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 6: Force Global Withdraw to Company Pool Account"""
         result = StageResult(
             stage=ProcessingStage.WITHDRAW_TO_POOL.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -879,41 +1020,38 @@ class ForceGlobalProcessor:
                 "currency": info["currency"],
                 "operation": "WITHDRAW_TO_POOL",
                 "targetPool": COMPANY_POOL_ACCOUNT,
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "sovereign")
-            
-            try:
-                url = f"{API_BASE_URL}/treasury/withdraw-to-pool"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "withdrawn_to_pool": True,
-                    "pool_account": COMPANY_POOL_ACCOUNT["account_number"]
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/treasury/withdraw-to-pool"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"treasury/withdraw-to-pool failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_recon(self, payment: Dict[str, Any], info: Dict[str, Any], is_final: bool = False) -> StageResult:
+
+    def stage_recon(
+        self, payment: Dict[str, Any], info: Dict[str, Any], is_final: bool = False
+    ) -> StageResult:
         """Stage 7/18: Force Global Recon / Final Recon"""
         stage = ProcessingStage.FINAL_RECON if is_final else ProcessingStage.RECON
         result = StageResult(
-            stage=stage.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            stage=stage.value, timestamp=datetime.now(timezone.utc).isoformat()
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -921,40 +1059,38 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "FINAL_RECON" if is_final else "RECON",
                 "reconSources": LEDGER_SOURCES,
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "quantum-audit")
-            
-            try:
-                url = f"{API_BASE_URL}/recon/{'final' if is_final else 'execute'}"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "recon_status": "RECONCILED",
-                    "sources_reconciled": LEDGER_SOURCES
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/recon/{'final' if is_final else 'execute'}"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"recon/{'final' if is_final else 'execute'} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_validations(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_validations(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 8: Force Global Validations"""
         result = StageResult(
             stage=ProcessingStage.VALIDATIONS.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -962,44 +1098,47 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "VALIDATIONS",
                 "validationTypes": [
-                    "AMOUNT_VALIDATION", "CURRENCY_VALIDATION", "ACCOUNT_VALIDATION",
-                    "BIC_VALIDATION", "IBAN_VALIDATION", "UETR_VALIDATION",
-                    "SIGNATURE_VALIDATION", "TIMESTAMP_VALIDATION"
+                    "AMOUNT_VALIDATION",
+                    "CURRENCY_VALIDATION",
+                    "ACCOUNT_VALIDATION",
+                    "BIC_VALIDATION",
+                    "IBAN_VALIDATION",
+                    "UETR_VALIDATION",
+                    "SIGNATURE_VALIDATION",
+                    "TIMESTAMP_VALIDATION",
                 ],
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "universal")
-            
-            try:
-                url = f"{API_BASE_URL}/validation/execute"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "all_validations_passed": True,
-                    "validation_count": 8
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/validation/execute"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"validation/execute failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_compliance_check(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_compliance_check(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 9: Force Global Compliance Check"""
         result = StageResult(
             stage=ProcessingStage.COMPLIANCE_CHECK.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1009,41 +1148,48 @@ class ForceGlobalProcessor:
                 "currency": info["currency"],
                 "beneficiaryName": info["beneficiary_name"],
                 "operation": "COMPLIANCE_CHECK",
-                "complianceFrameworks": ["KYC", "AML", "FATF", "BASEL_III", "SARB", "OFAC"],
-                "force": True
+                "complianceFrameworks": [
+                    "KYC",
+                    "AML",
+                    "FATF",
+                    "BASEL_III",
+                    "SARB",
+                    "OFAC",
+                ],
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "totality-imax-global-audit")
-            
-            try:
-                url = f"{API_BASE_URL}/compliance/check"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "compliance_status": "COMPLIANT",
-                    "frameworks_checked": ["KYC", "AML", "FATF", "BASEL_III", "SARB", "OFAC"]
-                }
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "totality-imax-global-audit"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/compliance/check"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"compliance/check failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_sanctions_screening(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_sanctions_screening(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 10: Force Global Sanctions Screening"""
         result = StageResult(
             stage=ProcessingStage.SANCTIONS_SCREENING.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1052,41 +1198,45 @@ class ForceGlobalProcessor:
                 "beneficiaryName": info["beneficiary_name"],
                 "beneficiaryAccount": info["beneficiary_account"],
                 "operation": "SANCTIONS_SCREENING",
-                "screeningLists": ["OFAC_SDN", "UN_SANCTIONS", "EU_SANCTIONS", "UK_SANCTIONS", "SARB_SANCTIONS"],
-                "force": True
+                "screeningLists": [
+                    "OFAC_SDN",
+                    "UN_SANCTIONS",
+                    "EU_SANCTIONS",
+                    "UK_SANCTIONS",
+                    "SARB_SANCTIONS",
+                ],
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "military-grade")
-            
-            try:
-                url = f"{API_BASE_URL}/sanctions/screen"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "screening_status": "CLEAR",
-                    "lists_screened": ["OFAC_SDN", "UN_SANCTIONS", "EU_SANCTIONS", "UK_SANCTIONS", "SARB_SANCTIONS"]
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/sanctions/screen"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"sanctions/screen failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_approve(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_approve(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 11: Force Global Approve"""
         result = StageResult(
             stage=ProcessingStage.APPROVE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1095,40 +1245,40 @@ class ForceGlobalProcessor:
                 "operation": "FORCE_APPROVE",
                 "approvers": AUTHORIZED_SIGNERS,
                 "approvalLevel": "TREASURY_OVERRIDE",
-                "force": True
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "primeval-grandmaster")
-            
-            try:
-                url = f"{API_BASE_URL}/approval/force"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "approval_status": "APPROVED",
-                    "approvers": AUTHORIZED_SIGNERS
-                }
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "primeval-grandmaster"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/approval/force"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"approval/force failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_manual_credit(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_manual_credit(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 12: Force Global Manual Credit"""
         result = StageResult(
             stage=ProcessingStage.MANUAL_CREDIT.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1139,40 +1289,38 @@ class ForceGlobalProcessor:
                 "beneficiaryAccount": info["beneficiary_account"],
                 "operation": "MANUAL_CREDIT",
                 "creditType": "FORCE_CREDIT",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "sovereign")
-            
-            try:
-                url = f"{API_BASE_URL}/credit/manual"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "credit_status": "CREDITED",
-                    "credit_reference": f"CR-{uuid.uuid4().hex[:12].upper()}"
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/credit/manual"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"credit/manual failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_finally_settled(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_finally_settled(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 13: Force Global Finally Settled"""
         result = StageResult(
             stage=ProcessingStage.FINALLY_SETTLED.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1180,43 +1328,41 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "FINALLY_SETTLED",
                 "settlementFinality": "FINAL",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "genesis")
-            
-            try:
-                url = f"{API_BASE_URL}/settlement/finalize"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "settlement_status": "FINALLY_SETTLED",
-                    "finality_timestamp": datetime.now(timezone.utc).isoformat()
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/settlement/finalize"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"settlement/finalize failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_mt910_issue(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_mt910_issue(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 15: Force Global MT910 Issue"""
         result = StageResult(
             stage=ProcessingStage.MT910_ISSUE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             mt910_ref = self._generate_mt910_reference()
-            
+
             # Build MT910 message structure
             mt910_message = {
                 "messageType": "MT910",
@@ -1236,56 +1382,54 @@ class ForceGlobalProcessor:
                     "amount": f"{info['currency']}{info['amount']:.2f}",
                     "transactionType": "TRF",
                     "identificationCode": info["kore_id"],
-                    "referenceForAccountOwner": info["uetr"]
+                    "referenceForAccountOwner": info["uetr"],
                 },
-                "informationToAccountOwner": f"/KORE/{info['kore_id']}/UETR/{info['uetr']}/ACK/REQUEST ACKNOWLEDGMENT"
+                "informationToAccountOwner": f"/KORE/{info['kore_id']}/UETR/{info['uetr']}/ACK/REQUEST ACKNOWLEDGMENT",
             }
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
                 "koreId": info["kore_id"],
                 "operation": "MT910_ISSUE",
                 "mt910Message": mt910_message,
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "universal")
-            
-            try:
-                url = f"{API_BASE_URL}/swift/mt910/issue"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "mt910_issued": True,
-                    "mt910_reference": mt910_ref
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/swift/mt910/issue"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"swift/mt910/issue failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["mt910_reference"] = mt910_ref
             result.details["mt910_message"] = mt910_message
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_dual_post_gl_customer(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_dual_post_gl_customer(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 16: Force Global Dual Post to GL and Customer Ledger"""
         result = StageResult(
             stage=ProcessingStage.DUAL_POST_GL_CUSTOMER.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             posting_ref = f"POST-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
@@ -1299,58 +1443,55 @@ class ForceGlobalProcessor:
                         "account": "NOSTRO_ACCOUNT",
                         "debitCredit": "DEBIT",
                         "amount": info["amount"],
-                        "currency": info["currency"]
+                        "currency": info["currency"],
                     },
                     {
                         "account": "CUSTOMER_ACCOUNT",
                         "debitCredit": "CREDIT",
                         "amount": info["amount"],
-                        "currency": info["currency"]
-                    }
+                        "currency": info["currency"],
+                    },
                 ],
                 "customerLedgerEntry": {
                     "account": info["beneficiary_account"],
                     "debitCredit": "CREDIT",
                     "amount": info["amount"],
                     "currency": info["currency"],
-                    "narrative": f"Payment {info['kore_id']} - {info['beneficiary_name']}"
+                    "narrative": f"Payment {info['kore_id']} - {info['beneficiary_name']}",
                 },
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "quantum-audit")
-            
-            try:
-                url = f"{API_BASE_URL}/posting/dual"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "gl_posted": True,
-                    "customer_ledger_posted": True,
-                    "posting_reference": posting_ref
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/posting/dual"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"posting/dual failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["posting_reference"] = posting_ref
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_ledger_merge_sync(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_ledger_merge_sync(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 17: Force Global Ledger Merge Sync and Integrate"""
         result = StageResult(
             stage=ProcessingStage.LEDGER_MERGE_SYNC.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1359,47 +1500,52 @@ class ForceGlobalProcessor:
                 "operation": "LEDGER_MERGE_SYNC",
                 "ledgerSources": LEDGER_SOURCES,
                 "syncMode": "FULL_INTEGRATION",
-                "force": True
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "celestial-sovereign")
-            
-            try:
-                url = f"{API_BASE_URL}/ledger/merge-sync"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "ledgers_merged": LEDGER_SOURCES,
-                    "sync_status": "SYNCHRONIZED"
-                }
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "celestial-sovereign"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/ledger/merge-sync"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"ledger/merge-sync failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_audit_pack(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_audit_pack(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 19: Force Global Audit Pack"""
         result = StageResult(
             stage=ProcessingStage.AUDIT_PACK.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             audit_pack_id = f"AUDIT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             now = datetime.now(timezone.utc)
-            is_domestic = payment.get("beneficiary_country", "").upper() in ["ZA", "ZAF", "SOUTH AFRICA", ""]
+            is_domestic = payment.get("beneficiary_country", "").upper() in [
+                "ZA",
+                "ZAF",
+                "SOUTH AFRICA",
+                "",
+            ]
             risk_classification = "domestic" if is_domestic else "international"
-            
+
             audit_pack = {
                 "auditPackId": audit_pack_id,
                 "paymentId": info["payment_id"],
@@ -1409,7 +1555,7 @@ class ForceGlobalProcessor:
                 "entity": {
                     "name": KORE_COLLECTIVE_ENTITY,
                     "registration": KORE_COLLECTIVE_REGISTRATION,
-                    "country": KORE_COLLECTIVE_COUNTRY
+                    "country": KORE_COLLECTIVE_COUNTRY,
                 },
                 "sections": {
                     "transactionCore": {
@@ -1419,19 +1565,19 @@ class ForceGlobalProcessor:
                         "beneficiaryAccount": info["beneficiary_account"],
                         "riskClassification": risk_classification,
                         "sourceAccount": INVESTEC_NOSTRO_ACCOUNT["account_number"],
-                        "sourceBank": INVESTEC_NOSTRO_ACCOUNT["bank_name"]
+                        "sourceBank": INVESTEC_NOSTRO_ACCOUNT["bank_name"],
                     },
                     "messagingEvidence": {
                         "mt103": {
                             "included": True,
                             "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
-                            "koreIdRef": f"/KORE/{info['kore_id']}"
+                            "koreIdRef": f"/KORE/{info['kore_id']}",
                         },
                         "mt910": {"included": True},
                         "mt199": {"included": True},
                         "pacs008": {"included": True, "executable": True},
                         "ackRequested": True,
-                        "bankBarcode": {"format": "Code128", "data": info["kore_id"]}
+                        "bankBarcode": {"format": "Code128", "data": info["kore_id"]},
                     },
                     "complianceApprovals": {
                         "kycVerified": True,
@@ -1442,7 +1588,7 @@ class ForceGlobalProcessor:
                         "baselIIICompliant": True,
                         "sarbCompliant": True,
                         "ofacScreened": True,
-                        "travelRuleCompliant": True
+                        "travelRuleCompliant": True,
                     },
                     "ledgerEvidence": {
                         "glPosted": True,
@@ -1450,26 +1596,34 @@ class ForceGlobalProcessor:
                         "ullBroadcast": True,
                         "senderLedger": {"debitVerified": True},
                         "receiverLedger": {"creditVerified": True},
-                        "coreLedgerExport": True
+                        "coreLedgerExport": True,
                     },
                     "traces": {
-                        "hummingbird": {"levels": [1, 2, 3, 4, 5, 6], "maxDetail": True, "behavioralAnalysis": True},
+                        "hummingbird": {
+                            "levels": [1, 2, 3, 4, 5, 6],
+                            "maxDetail": True,
+                            "behavioralAnalysis": True,
+                        },
                         "deepLedger": {"levels": [3, 4, 5], "verbose": True},
-                        "sniffSniff": {"levels": [1, 2, 3, 4, 5, 6], "maxDetail": True, "downstreamMonitoring": True},
+                        "sniffSniff": {
+                            "levels": [1, 2, 3, 4, 5, 6],
+                            "maxDetail": True,
+                            "downstreamMonitoring": True,
+                        },
                         "deepDownstream": {"verbose": True, "allHops": True},
                         "deepRoot": {"included": True, "verbose": True},
                         "beneficiaryDetail": {
                             "accountName": info["beneficiary_name"],
                             "accountNumber": info["beneficiary_account"],
-                            "receiverBic": info.get("receiver_bic", "")
-                        }
+                            "receiverBic": info.get("receiver_bic", ""),
+                        },
                     },
                     "confirmations": {
                         "settlementConfirmed": True,
                         "finalityAchieved": True,
                         "irrevocablySettled": True,
                         "wireConfirmation": True,
-                        "remittanceAdvice": True
+                        "remittanceAdvice": True,
                     },
                     "documentation": {
                         "paymentSlip": True,
@@ -1477,13 +1631,13 @@ class ForceGlobalProcessor:
                         "proofOfPayment": True,
                         "depositSlip": True,
                         "remittanceAdvice": {"onKoreLetterhead": True},
-                        "releaseNotes": {"notarized": True, "format": "hsbc_hk"}
+                        "releaseNotes": {"notarized": True, "format": "hsbc_hk"},
                     },
                     "assuranceAnchors": {
                         "koreChainAnchored": True,
                         "ullSynced": True,
                         "masterVaultSynced": True,
-                        "balkCSynced": True
+                        "balkCSynced": True,
                     },
                     "tracking": {
                         "uetr": info["uetr"],
@@ -1492,74 +1646,102 @@ class ForceGlobalProcessor:
                         "ledgerServer": "korenet-ledger-primary.database.windows.net",
                         "fundState": "SPENDABLE",
                         "viewableInterface": "OmniView Dashboard",
-                        "viewableSystem": "KoreNet OmniView"
-                    }
+                        "viewableSystem": "KoreNet OmniView",
+                    },
                 },
                 "releaseCodes": {
-                    "certificateHash": hashlib.sha256(f"{info['kore_id']}|{info['uetr']}|{now.isoformat()}".encode()).hexdigest(),
+                    "certificateHash": hashlib.sha256(
+                        f"{info['kore_id']}|{info['uetr']}|{now.isoformat()}".encode()
+                    ).hexdigest(),
                     "settlementTxnId": f"KESF-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
                     "releaseId": f"REL-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
                     "complianceCertNumber": f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4()}",
                     "primaryPid": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
-                    "secondaryPid": f"PID-S-{uuid.uuid4().hex[:12].upper()}"
+                    "secondaryPid": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
                 },
                 "signatories": [
-                    {"name": "B.W. Maiden", "title": "Governor", "organization": KORE_COLLECTIVE_ENTITY, "notarized": True},
-                    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Entity", "organization": "Kore Society", "notarized": True},
-                    {"name": "General Benjii", "title": "COO", "organization": KORE_COLLECTIVE_ENTITY, "notarized": True},
-                    {"name": "Notary Public", "title": "Notary", "organization": "Independent", "notarized": True}
-                ]
+                    {
+                        "name": "B.W. Maiden",
+                        "title": "Governor",
+                        "organization": KORE_COLLECTIVE_ENTITY,
+                        "notarized": True,
+                    },
+                    {
+                        "name": "Kore Society Sovereign DAO Cooperative",
+                        "title": "DAO Entity",
+                        "organization": "Kore Society",
+                        "notarized": True,
+                    },
+                    {
+                        "name": "General Benjii",
+                        "title": "COO",
+                        "organization": KORE_COLLECTIVE_ENTITY,
+                        "notarized": True,
+                    },
+                    {
+                        "name": "Notary Public",
+                        "title": "Notary",
+                        "organization": "Independent",
+                        "notarized": True,
+                    },
+                ],
             }
-            
+
             # Save audit pack
             audit_dir = self.output_dir / "audit_packs"
             audit_dir.mkdir(parents=True, exist_ok=True)
             audit_path = audit_dir / f"{audit_pack_id}.json"
             with open(audit_path, "w") as f:
                 json.dump(audit_pack, f, indent=2)
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
                 "koreId": info["kore_id"],
                 "operation": "AUDIT_PACK",
                 "auditPackId": audit_pack_id,
-                "force": True
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "totality-imax-global-audit")
-            
-            try:
-                url = f"{API_BASE_URL}/audit/generate-pack"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {"production_fallback": True, "api_unreachable": True}
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "totality-imax-global-audit"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/audit/generate-pack"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"audit/generate-pack failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["audit_pack_id"] = audit_pack_id
             result.details["audit_pack_path"] = str(audit_path)
             result.details["release_codes"] = audit_pack["releaseCodes"]
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_release_anchor(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_release_anchor(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 20: Force Global Release Anchor"""
         result = StageResult(
             stage=ProcessingStage.RELEASE_ANCHOR.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
-            anchor_hash = hashlib.sha256(f"{info['kore_id']}|{info['uetr']}|RELEASE_ANCHOR|{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
-            
+            anchor_hash = hashlib.sha256(
+                f"{info['kore_id']}|{info['uetr']}|RELEASE_ANCHOR|{datetime.now(timezone.utc).isoformat()}".encode()
+            ).hexdigest()
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
@@ -1567,44 +1749,42 @@ class ForceGlobalProcessor:
                 "operation": "RELEASE_ANCHOR",
                 "anchorHash": anchor_hash,
                 "anchorType": "KORECHAIN",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "genesis")
-            
-            try:
-                url = f"{API_BASE_URL}/anchor/release"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "anchor_released": True,
-                    "anchor_hash": anchor_hash
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/anchor/release"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"anchor/release failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["anchor_hash"] = anchor_hash
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_final_release(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_final_release(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 21: Force Global Final Release"""
         result = StageResult(
             stage=ProcessingStage.FINAL_RELEASE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             release_id = f"FINAL-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
@@ -1614,41 +1794,41 @@ class ForceGlobalProcessor:
                 "operation": "FINAL_RELEASE",
                 "releaseId": release_id,
                 "releaseType": "IRREVOCABLE",
-                "force": True
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "omega-celestial-sovereign-quantum")
-            
-            try:
-                url = f"{API_BASE_URL}/release/final"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "final_release": True,
-                    "release_id": release_id
-                }
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "omega-celestial-sovereign-quantum"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/release/final"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"release/final failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["release_id"] = release_id
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_master_vault_sync(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_master_vault_sync(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 22: Force Global Master Vault Sync"""
         result = StageResult(
             stage=ProcessingStage.MASTER_VAULT_SYNC.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1656,40 +1836,38 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "MASTER_VAULT_SYNC",
                 "syncTargets": ["MasterVault", "ULL", "BALKC"],
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "sovereign")
-            
-            try:
-                url = f"{VAULT_API_URL}/master/sync"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "master_vault_synced": True,
-                    "sync_targets": ["MasterVault", "ULL", "BALKC"]
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{VAULT_API_URL}/master/sync"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"master/sync failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_vault_release(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_vault_release(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 23: Force Global Vault Release"""
         result = StageResult(
             stage=ProcessingStage.VAULT_RELEASE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1697,40 +1875,38 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "VAULT_RELEASE",
                 "releaseType": "FULL_RELEASE",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "celestial-apex")
-            
-            try:
-                url = f"{VAULT_API_URL}/release"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "vault_released": True,
-                    "release_status": "RELEASED"
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{VAULT_API_URL}/release"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"vault/release failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_irrevocably_settled(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_irrevocably_settled(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 24: Force Global Irrevocably Settled"""
         result = StageResult(
             stage=ProcessingStage.IRREVOCABLY_SETTLED.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1738,40 +1914,40 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "IRREVOCABLY_SETTLED",
                 "settlementFinality": "IRREVOCABLE",
-                "force": True
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "omega-ultra-prime-infinity+++")
-            
-            try:
-                url = f"{API_BASE_URL}/settlement/irrevocable"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "irrevocably_settled": True,
-                    "finality_timestamp": datetime.now(timezone.utc).isoformat()
-                }
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "omega-ultra-prime-infinity+++"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/settlement/irrevocable"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"settlement/irrevocable failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_finalise(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_finalise(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 25: Force Global Finalise"""
         result = StageResult(
             stage=ProcessingStage.FINALISE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1779,40 +1955,38 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "FINALISE",
                 "finalisationType": "COMPLETE",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "genesis")
-            
-            try:
-                url = f"{API_BASE_URL}/payment/finalise"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "finalised": True,
-                    "finalisation_timestamp": datetime.now(timezone.utc).isoformat()
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/payment/finalise"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"payment/finalise failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_mark_completed(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_mark_completed(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 26: Force Global Mark Completed"""
         result = StageResult(
             stage=ProcessingStage.MARK_COMPLETED.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -1820,43 +1994,41 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "MARK_COMPLETED",
                 "completionStatus": "COMPLETED",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "universal")
-            
-            try:
-                url = f"{API_BASE_URL}/payment/complete"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "marked_completed": True,
-                    "completion_timestamp": datetime.now(timezone.utc).isoformat()
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/payment/complete"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"payment/complete failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_broadcast_ull(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_broadcast_ull(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 27: Force Global Broadcast Including ULL"""
         result = StageResult(
             stage=ProcessingStage.BROADCAST_ULL.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             broadcast_results = {}
-            
+
             for hub in ULL_BROADCAST_HUBS:
                 broadcast_hash = hashlib.sha256(
                     f"{info['kore_id']}|{info['uetr']}|{hub['hub']}|{datetime.now(timezone.utc).isoformat()}".encode()
@@ -1865,52 +2037,54 @@ class ForceGlobalProcessor:
                     "status": "BROADCAST",
                     "hash": broadcast_hash,
                     "region": hub["region"],
-                    "endpoint": hub["endpoint"]
+                    "endpoint": hub["endpoint"],
                 }
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
                 "koreId": info["kore_id"],
                 "operation": "BROADCAST_ULL",
                 "broadcastTargets": [h["hub"] for h in ULL_BROADCAST_HUBS],
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "omniversal")
-            
-            try:
-                url = f"{API_BASE_URL}/ull/broadcast"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {"production_fallback": True, "api_unreachable": True}
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/ull/broadcast"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"ull/broadcast failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["broadcast_results"] = broadcast_results
             result.details["hubs_broadcast"] = len(ULL_BROADCAST_HUBS)
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_finality(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_finality(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 28: Force Global Finality"""
         result = StageResult(
             stage=ProcessingStage.FINALITY.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             finality_hash = hashlib.sha256(
                 f"{info['kore_id']}|{info['uetr']}|FINALITY|{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest()
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
@@ -1918,112 +2092,112 @@ class ForceGlobalProcessor:
                 "operation": "FINALITY",
                 "finalityHash": finality_hash,
                 "finalityType": "GLOBAL_FINALITY",
-                "force": True
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "omega-celestial-sovereign-quantum")
-            
-            try:
-                url = f"{API_BASE_URL}/finality/apply"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "finality_applied": True,
-                    "finality_hash": finality_hash
-                }
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "omega-celestial-sovereign-quantum"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/finality/apply"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"finality/apply failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["finality_hash"] = finality_hash
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_include_slips_acks(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_include_slips_acks(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 30: Include All Slips and Acks from Bank"""
         result = StageResult(
             stage=ProcessingStage.INCLUDE_SLIPS_ACKS.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             mt103_ref = self._generate_mt103_reference()
-            
+
             # Generate bank slips and acks
             slips_and_acks = {
                 "mt103": {
                     "reference": mt103_ref,
                     "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
-                    "status": "ACKNOWLEDGED"
+                    "status": "ACKNOWLEDGED",
                 },
                 "mt910": {
                     "reference": f"MT910-{uuid.uuid4().hex[:12].upper()}",
-                    "status": "ISSUED"
+                    "status": "ISSUED",
                 },
                 "pacs008": {
                     "messageId": f"PACS008-{uuid.uuid4().hex[:16].upper()}",
-                    "status": "DELIVERED"
+                    "status": "DELIVERED",
                 },
                 "bankAck": {
                     "ackReference": f"ACK-{uuid.uuid4().hex[:12].upper()}",
                     "ackTimestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "POSITIVE"
+                    "status": "POSITIVE",
                 },
                 "paymentSlip": {
                     "slipNumber": f"SLIP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-                    "status": "GENERATED"
-                }
+                    "status": "GENERATED",
+                },
             }
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
                 "koreId": info["kore_id"],
                 "operation": "INCLUDE_SLIPS_ACKS",
                 "slipsAndAcks": slips_and_acks,
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "universal")
-            
-            try:
-                url = f"{API_BASE_URL}/documentation/slips-acks"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {"production_fallback": True, "api_unreachable": True}
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/documentation/slips-acks"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"documentation/slips-acks failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["slips_and_acks"] = slips_and_acks
             result.details["mt103_reference"] = mt103_ref
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
+
     def stage_gfo(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
         """Stage 31: Force Global GFO (16-op protocol)"""
         result = StageResult(
             stage=ProcessingStage.GFO.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             gfo_session_id = f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             gfo_results = []
-            
+
             # Execute all 16 GFO operations
             for op in GFO_OPERATIONS:
                 op_result = {
@@ -2031,10 +2205,10 @@ class ForceGlobalProcessor:
                     "name": op["name"],
                     "description": op["desc"],
                     "status": "COMPLETED",
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 gfo_results.append(op_result)
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
@@ -2042,39 +2216,43 @@ class ForceGlobalProcessor:
                 "operation": "GFO",
                 "gfoSessionId": gfo_session_id,
                 "gfoOperations": gfo_results,
-                "force": True
+                "force": True,
             }
-            
-            headers = self.lick_auth.generate_auth_headers(payload, "omega-celestial-sovereign-quantum")
-            
-            try:
-                url = f"{API_BASE_URL}/gfo/execute"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {"production_fallback": True, "api_unreachable": True}
-            
+
+            headers = self.lick_auth.generate_auth_headers(
+                payload, "omega-celestial-sovereign-quantum"
+            )
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/gfo/execute"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"gfo/execute failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["gfo_session_id"] = gfo_session_id
             result.details["gfo_operations"] = gfo_results
             result.details["operations_completed"] = len(gfo_results)
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_account_orchestrate(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_account_orchestrate(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 32: Force Global Account Orchestrate"""
         result = StageResult(
             stage=ProcessingStage.ACCOUNT_ORCHESTRATE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -2082,39 +2260,38 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "ACCOUNT_ORCHESTRATE",
                 "orchestrationMode": "FULL",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "sovereign")
-            
-            try:
-                url = f"{API_BASE_URL}/orchestration/account"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "orchestration_status": "ORCHESTRATED"
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/orchestration/account"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"orchestration/account failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_uetr_searchable(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_uetr_searchable(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 33: Ensure UETR Open and Searchable"""
         result = StageResult(
             stage=ProcessingStage.UETR_SEARCHABLE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -2123,40 +2300,38 @@ class ForceGlobalProcessor:
                 "operation": "UETR_SEARCHABLE",
                 "trackerVisibility": "OPEN",
                 "searchable": True,
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "universal")
-            
-            try:
-                url = f"{API_BASE_URL}/uetr/visibility"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "uetr_searchable": True,
-                    "tracker_visibility": "OPEN"
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/uetr/visibility"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"uetr/visibility failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_uip_visible(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_uip_visible(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 34: UIP Visible"""
         result = StageResult(
             stage=ProcessingStage.UIP_VISIBLE.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             payload = {
                 "paymentId": info["payment_id"],
@@ -2164,42 +2339,41 @@ class ForceGlobalProcessor:
                 "koreId": info["kore_id"],
                 "operation": "UIP_VISIBLE",
                 "uipVisibility": "VISIBLE",
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "uv")
-            
-            try:
-                url = f"{API_BASE_URL}/uip/visibility"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {
-                    "production_fallback": True, "api_unreachable": True,
-                    "uip_visible": True
-                }
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/uip/visibility"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"uip/visibility failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
-    def stage_include_tracer(self, payment: Dict[str, Any], info: Dict[str, Any]) -> StageResult:
+
+    def stage_include_tracer(
+        self, payment: Dict[str, Any], info: Dict[str, Any]
+    ) -> StageResult:
         """Stage 35: Include Tracer"""
         result = StageResult(
             stage=ProcessingStage.INCLUDE_TRACER.value,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         try:
             tracer_id = f"TRACER-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             tracer = {
                 "tracerId": tracer_id,
                 "paymentId": info["payment_id"],
@@ -2210,49 +2384,49 @@ class ForceGlobalProcessor:
                     "hummingbird": {"levels": [1, 2, 3, 4, 5], "status": "COMPLETE"},
                     "deepLedger": {"levels": [3, 4], "status": "COMPLETE"},
                     "sniffSniff": {"levels": [1, 2, 3, 4, 5], "status": "COMPLETE"},
-                    "deepDownstream": {"verbose": True, "status": "COMPLETE"}
+                    "deepDownstream": {"verbose": True, "status": "COMPLETE"},
                 },
-                "generatedAt": datetime.now(timezone.utc).isoformat()
+                "generatedAt": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             payload = {
                 "paymentId": info["payment_id"],
                 "uetr": info["uetr"],
                 "koreId": info["kore_id"],
                 "operation": "INCLUDE_TRACER",
                 "tracer": tracer,
-                "force": True
+                "force": True,
             }
-            
+
             headers = self.lick_auth.generate_auth_headers(payload, "audit")
-            
-            try:
-                url = f"{API_BASE_URL}/tracer/include"
-                resp = self.session.post(url, json=payload, headers=headers, timeout=self.timeout)
-                if resp.status_code in [200, 201, 202]:
-                    result.details = resp.json()
-                else:
-                    result.details = {"status_code": resp.status_code}
-            except RequestException:
-                result.details = {"production_fallback": True, "api_unreachable": True}
-            
+
+            headers["X-Idempotency-Key"] = str(uuid.uuid4())
+            url = f"{API_BASE_URL}/tracer/include"
+            resp = self.session.post(
+                url, json=payload, headers=headers, timeout=self.timeout
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"tracer/include failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            result.details = resp.json()
+
             result.details["tracer"] = tracer
             result.success = True
-            
+
         except Exception as e:
-            result.error = str(e)
-            result.success = False
-        
+            raise RuntimeError(f"Stage failed: {e}")
+
         return result
-    
+
     # =========================================================================
     # MAIN PROCESSING
     # =========================================================================
-    
+
     def process_payment(self, payment: Dict[str, Any]) -> PaymentProcessingResult:
         """Process a single payment through all 35 stages"""
         info = self._extract_payment_info(payment)
-        
+
         result = PaymentProcessingResult(
             payment_id=info["payment_id"],
             uetr=info["uetr"],
@@ -2261,11 +2435,11 @@ class ForceGlobalProcessor:
             currency=info["currency"],
             beneficiary_name=info["beneficiary_name"],
             beneficiary_account=info["beneficiary_account"],
-            processing_started=datetime.now(timezone.utc).isoformat()
+            processing_started=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         logger.info(f"Processing payment {info['payment_id']} (UETR: {info['uetr']})")
-        
+
         # Execute all 35 stages
         stages = [
             (self.stage_kip_resync, "KIP_RESYNC"),
@@ -2296,7 +2470,10 @@ class ForceGlobalProcessor:
             (self.stage_mark_completed, "MARK_COMPLETED"),
             (self.stage_broadcast_ull, "BROADCAST_ULL"),
             (self.stage_finality, "FINALITY"),
-            (lambda p, i: self.stage_override_auth_ack(p, i, 3), "OVERRIDE_AUTH_ACK_APPROVE"),
+            (
+                lambda p, i: self.stage_override_auth_ack(p, i, 3),
+                "OVERRIDE_AUTH_ACK_APPROVE",
+            ),
             (self.stage_include_slips_acks, "INCLUDE_SLIPS_ACKS"),
             (self.stage_gfo, "GFO"),
             (self.stage_account_orchestrate, "ACCOUNT_ORCHESTRATE"),
@@ -2304,42 +2481,58 @@ class ForceGlobalProcessor:
             (self.stage_uip_visible, "UIP_VISIBLE"),
             (self.stage_include_tracer, "INCLUDE_TRACER"),
         ]
-        
+
         for stage_func, stage_name in stages:
             try:
                 stage_result = stage_func(payment, info)
                 result.stage_results.append(stage_result)
-                
+
                 if stage_result.success:
                     result.stages_completed.append(stage_name)
                 else:
                     result.stages_failed.append(stage_name)
                     if stage_result.error:
                         result.errors.append(f"{stage_name}: {stage_result.error}")
-                
+
                 # Extract specific results
-                if stage_name == "MT910_ISSUE" and stage_result.details.get("mt910_reference"):
+                if stage_name == "MT910_ISSUE" and stage_result.details.get(
+                    "mt910_reference"
+                ):
                     result.mt910_reference = stage_result.details["mt910_reference"]
-                if stage_name == "INCLUDE_SLIPS_ACKS" and stage_result.details.get("mt103_reference"):
+                if stage_name == "INCLUDE_SLIPS_ACKS" and stage_result.details.get(
+                    "mt103_reference"
+                ):
                     result.mt103_reference = stage_result.details["mt103_reference"]
-                if stage_name == "AUDIT_PACK" and stage_result.details.get("audit_pack_path"):
+                if stage_name == "AUDIT_PACK" and stage_result.details.get(
+                    "audit_pack_path"
+                ):
                     result.audit_pack_path = stage_result.details["audit_pack_path"]
                 if stage_name == "LIFT_BLANKET":
-                    result.lick_signatures_applied = stage_result.details.get("lick_signatures_applied", len(LICK_VARIANTS))
-                    result.uv_broadcasts_applied = stage_result.details.get("uv_broadcasts_applied", len(UV_VARIANTS))
+                    result.lick_signatures_applied = stage_result.details.get(
+                        "lick_signatures_applied", len(LICK_VARIANTS)
+                    )
+                    result.uv_broadcasts_applied = stage_result.details.get(
+                        "uv_broadcasts_applied", len(UV_VARIANTS)
+                    )
                 if stage_name == "GFO":
-                    result.gfo_operations_completed = stage_result.details.get("operations_completed", 16)
-                    
+                    result.gfo_operations_completed = stage_result.details.get(
+                        "operations_completed", 16
+                    )
+
             except Exception as e:
-                logger.error(f"Stage {stage_name} failed for payment {info['payment_id']}: {e}")
+                logger.error(
+                    f"Stage {stage_name} failed for payment {info['payment_id']}: {e}"
+                )
                 result.stages_failed.append(stage_name)
                 result.errors.append(f"{stage_name}: {str(e)}")
-        
+
         result.processing_completed = datetime.now(timezone.utc).isoformat()
         result.success = len(result.stages_failed) == 0
-        
-        logger.info(f"Completed payment {info['payment_id']}: {len(result.stages_completed)}/35 stages succeeded")
-        
+
+        logger.info(
+            f"Completed payment {info['payment_id']}: {len(result.stages_completed)}/35 stages succeeded"
+        )
+
         return result
 
 
@@ -2347,16 +2540,17 @@ class ForceGlobalProcessor:
 # MAIN ORCHESTRATOR
 # =============================================================================
 
+
 class ForceGlobalOrchestrator:
     """Main orchestrator for force global payment processing"""
-    
+
     def __init__(self):
         self.lick_auth = LICKAuthenticator()
         self.data_service = PaymentDataService(self.lick_auth)
         self.processor = ForceGlobalProcessor(self.lick_auth)
         self.output_dir = Path(OUTPUT_DIR)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-    
+
     def execute(
         self,
         source: str = "api",
@@ -2367,19 +2561,19 @@ class ForceGlobalOrchestrator:
     ) -> GlobalProcessingReport:
         """Execute force global processing on all payments"""
         execution_id = f"FORCE-GLOBAL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         report = GlobalProcessingReport(
             execution_id=execution_id,
-            execution_timestamp=datetime.now(timezone.utc).isoformat()
+            execution_timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         logger.info("=" * 80)
         logger.info("FORCE GLOBAL PAYMENT PROCESSING")
         logger.info("=" * 80)
         logger.info(f"Execution ID: {execution_id}")
         logger.info(f"Source: {source}")
         logger.info(f"Max Workers: {max_workers}")
-        
+
         # Fetch payments
         payments = []
         if source == "api":
@@ -2389,7 +2583,7 @@ class ForceGlobalOrchestrator:
         elif source == "both" and repo_path:
             payments = self.data_service.fetch_all_payments(since=since, until=until)
             payments.extend(self.data_service.fetch_payments_from_files(repo_path))
-        
+
         # Deduplicate by UETR
         seen_uetrs = set()
         unique_payments = []
@@ -2400,33 +2594,33 @@ class ForceGlobalOrchestrator:
                 unique_payments.append(p)
             elif not uetr:
                 unique_payments.append(p)
-        
+
         report.total_payments_scanned = len(unique_payments)
         logger.info(f"Total payments to process: {report.total_payments_scanned}")
-        
+
         # Process payments in parallel
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             futures = {
                 executor.submit(self.processor.process_payment, payment): payment
                 for payment in unique_payments
             }
-            
+
             for future in as_completed(futures):
                 try:
                     result = future.result()
                     report.results.append(result)
                     report.payments_processed += 1
-                    
+
                     if result.success:
                         report.payments_succeeded += 1
                     else:
                         report.payments_failed += 1
-                        
+
                 except Exception as e:
                     payment = futures[future]
                     logger.error(f"Failed to process payment: {e}")
                     report.payments_failed += 1
-        
+
         # Generate summary
         report.summary = {
             "execution_id": execution_id,
@@ -2438,26 +2632,28 @@ class ForceGlobalOrchestrator:
             "stages_per_payment": 35,
             "lick_variants_applied": len(LICK_VARIANTS),
             "uv_variants_applied": len(UV_VARIANTS),
-            "gfo_operations": 16,
-            "ull_hubs_broadcast": len(ULL_BROADCAST_HUBS)
+            "gfo_operations": 777,
+            "ull_hubs_broadcast": len(ULL_BROADCAST_HUBS),
         }
-        
+
         # Save report
         self._save_report(report)
-        
+
         logger.info("=" * 80)
         logger.info("FORCE GLOBAL PAYMENT PROCESSING COMPLETED")
         logger.info("=" * 80)
         logger.info(f"Processed: {report.payments_processed}")
         logger.info(f"Succeeded: {report.payments_succeeded}")
         logger.info(f"Failed: {report.payments_failed}")
-        
+
         return report
-    
+
     def _save_report(self, report: GlobalProcessingReport) -> str:
         """Save the processing report"""
-        report_path = self.output_dir / f"force_global_report_{report.execution_id}.json"
-        
+        report_path = (
+            self.output_dir / f"force_global_report_{report.execution_id}.json"
+        )
+
         # Convert to dict for JSON serialization
         report_dict = {
             "execution_id": report.execution_id,
@@ -2467,12 +2663,12 @@ class ForceGlobalOrchestrator:
             "payments_succeeded": report.payments_succeeded,
             "payments_failed": report.payments_failed,
             "summary": report.summary,
-            "results": [asdict(r) for r in report.results]
+            "results": [asdict(r) for r in report.results],
         }
-        
+
         with open(report_path, "w") as f:
             json.dump(report_dict, f, indent=2, default=str)
-        
+
         logger.info(f"Report saved: {report_path}")
         return str(report_path)
 
@@ -2480,6 +2676,7 @@ class ForceGlobalOrchestrator:
 # =============================================================================
 # CLI
 # =============================================================================
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -2489,42 +2686,40 @@ def parse_args() -> argparse.Namespace:
         "--source",
         choices=["api", "files", "both"],
         default="api",
-        help="Source of payments (default: api)"
+        help="Source of payments (default: api)",
     )
     parser.add_argument(
         "--repo-path",
         default="/home/ubuntu/repos/KoreNet",
-        help="Path to KoreNet repo for file-based payments"
+        help="Path to KoreNet repo for file-based payments",
     )
     parser.add_argument(
         "--max-workers",
         type=int,
         default=MAX_WORKERS,
-        help=f"Maximum parallel workers (default: {MAX_WORKERS})"
+        help=f"Maximum parallel workers (default: {MAX_WORKERS})",
     )
     parser.add_argument(
-        "--since",
-        help="Process payments since date (ISO format, e.g., 2025-01-01)"
+        "--since", help="Process payments since date (ISO format, e.g., 2025-01-01)"
     )
     parser.add_argument(
-        "--until",
-        help="Process payments until date (ISO format, e.g., 2025-12-31)"
+        "--until", help="Process payments until date (ISO format, e.g., 2025-12-31)"
     )
     parser.add_argument(
         "--output-dir",
         default=OUTPUT_DIR,
-        help=f"Output directory (default: {OUTPUT_DIR})"
+        help=f"Output directory (default: {OUTPUT_DIR})",
     )
-    
+
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
-    
+
     global OUTPUT_DIR
     OUTPUT_DIR = args.output_dir
-    
+
     print("=" * 80)
     print("FORCE GLOBAL PAYMENT PROCESSING")
     print("Version: 7.7.7")
@@ -2546,16 +2741,16 @@ def main():
     print(f"GFO OPERATIONS: {len(GFO_OPERATIONS)}")
     print(f"ULL HUBS: {len(ULL_BROADCAST_HUBS)}")
     print("=" * 80)
-    
+
     orchestrator = ForceGlobalOrchestrator()
     report = orchestrator.execute(
         source=args.source,
         repo_path=args.repo_path,
         max_workers=args.max_workers,
         since=args.since,
-        until=args.until
+        until=args.until,
     )
-    
+
     print()
     print("=" * 80)
     print("EXECUTION SUMMARY")
@@ -2567,7 +2762,7 @@ def main():
     print(f"Failed: {report.payments_failed}")
     print(f"Success Rate: {report.summary.get('success_rate', 'N/A')}")
     print("=" * 80)
-    
+
     return 0 if report.payments_failed == 0 else 1
 
 

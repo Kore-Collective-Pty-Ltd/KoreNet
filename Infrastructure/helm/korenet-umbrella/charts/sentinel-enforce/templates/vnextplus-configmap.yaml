@@ -2,8 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "sentinel-enforce.fullname" . }}-vnextplus-rules
-  labels:
-    {{- include "sentinel-enforce.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-enforce.labels" . | nindent 4 }}
     app.kubernetes.io/component: vnextplus-enforcement
 data:
   # KoreNet vNext+++ Enforcement Rules Configuration

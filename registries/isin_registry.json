@@ -3131,7 +3131,7 @@
         "payment_frequency": "IMMEDIATELY_CALLABLE",
         "ncd_type": "CORPORATE_BALANCE_SHEET",
         "sector": "Blockchain Technology",
-        "website": "https://korechain.io"
+        "website": "https://korenet.cloud"
       }
     },
     "US1E83F97EB9": {
@@ -3167,7 +3167,7 @@
         "payment_frequency": "IMMEDIATELY_CALLABLE",
         "ncd_type": "CORPORATE_BALANCE_SHEET",
         "sector": "Financial Technology",
-        "website": "https://koreconx.com"
+        "website": "https://koreconx.korenet.cloud"
       }
     },
     "GB85D31A0714": {
@@ -3203,7 +3203,7 @@
         "payment_frequency": "IMMEDIATELY_CALLABLE",
         "ncd_type": "CORPORATE_BALANCE_SHEET",
         "sector": "Financial Technology",
-        "website": "https://korelynx.com"
+        "website": "https://korelynx.korenet.cloud"
       }
     },
     "USE6E5C02445": {
@@ -6840,7 +6840,7 @@
         "immediately_callable": true,
         "immediately_puttable": true,
         "coupon_rate": "5.00%",
-        "issuer_entity": "korechain.io"
+        "issuer_entity": "korenet.cloud"
       },
       "searchable_identifiers": {
         "cusip": ""
@@ -7028,7 +7028,7 @@
         "immediately_callable": true,
         "immediately_puttable": true,
         "coupon_rate": "5.00%",
-        "issuer_entity": "korechain.io"
+        "issuer_entity": "korenet.cloud"
       },
       "searchable_identifiers": {
         "cusip": ""

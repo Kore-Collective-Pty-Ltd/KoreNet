@@ -17,7 +17,7 @@ Includes all required documentation per user notes:
 """
 
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
@@ -95,7 +95,7 @@ def add_footer(canvas, doc):
     canvas.drawCentredString(
         A4[0] / 2,
         10 * mm,
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
     )
 
     canvas.restoreState()

@@ -13,7 +13,7 @@ import redis
 import pika
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
 # gRPC imports
@@ -130,7 +130,7 @@ class FabricChannelManager:
                 "target_service": target_service,
                 "function": function,
                 "args": args,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "request_id": str(uuid.uuid4()),
             }
 
@@ -173,7 +173,7 @@ class FabricChannelManager:
                 "event_type": event_type,
                 "event_data": event_data,
                 "source_service": "database-service",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "event_id": str(uuid.uuid4()),
             }
 

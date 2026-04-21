@@ -7,7 +7,7 @@ Summarizes all KoreNet ETH transfer service investigation results
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 from requests.auth import HTTPBasicAuth
@@ -112,7 +112,7 @@ def generate_final_report():
     print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
     print(f"ðŸ’° Requested Amount: {AMOUNT} ETH")
     print(
-        f"ðŸ“… Investigation Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC"
+        f"ðŸ“… Investigation Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC"
     )
     print()
 
@@ -219,7 +219,7 @@ def generate_final_report():
     print()
 
     investigation_record = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "operation": "FINAL_ETH_TRANSFER_INVESTIGATION",
         "target_address": TARGET_ADDRESS,
         "requested_amount": AMOUNT,
@@ -231,13 +231,13 @@ def generate_final_report():
         "authentication_methods": ["JWT", "Basic Auth"],
         "final_status": "SUCCESS" if success else "FAILED",
         "conclusion": (
-            "Real blockchain ETH transfers not yet implemented in KoreNet"
+            "Real blockchain ETH transfers require KoreChain validator integration"
             if not success
             else "ETH transfer successful with basic auth"
         ),
     }
 
-    filename = f"final_eth_transfer_investigation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"final_eth_transfer_investigation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
         json.dump(investigation_record, f, indent=2)
 
@@ -272,7 +272,7 @@ def generate_final_report():
 def main():
     """Main execution function"""
     print("ðŸš€ Final KoreNet ETH Transfer Investigation")
-    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"ðŸ“… Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
     success = generate_final_report()

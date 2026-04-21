@@ -13,7 +13,7 @@ import secrets
 import string
 import sys
 import zipfile
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -122,7 +122,7 @@ def create_welcome_pack_with_credentials(
     content.append("              COMPLETE ACCOUNT WELCOME PACKAGE")
     content.append("═" * 80)
     content.append("")
-    content.append(f"Date: {datetime.utcnow().strftime('%Y-%m-%d')}")
+    content.append(f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d')}")
     content.append(f"Reference: {kore_id}")
     content.append("")
     content.append("Dear Valued Client,")
@@ -266,7 +266,7 @@ def create_welcome_pack_with_credentials(
     content.append("Account Services Department")
     content.append("")
     content.append("═" * 80)
-    content.append(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    content.append(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     content.append("This is a system-generated document. Digital signatures apply.")
     content.append(
         "Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative"
@@ -466,8 +466,8 @@ def create_vault_pairing_record(account_data, vault_data):
         "authorized_signers": ["bryan-maiden", "general-benjii"],
         "jurisdiction": resolved["jurisdiction"],
         "is_active": True,
-        "created_at": datetime.utcnow().isoformat(),
-        "last_modified": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "last_modified": datetime.now(timezone.utc).isoformat(),
         "is_global_collateral_account": False,
         "is_nostro_account": True,
         "is_infinity_account": False,
@@ -632,7 +632,7 @@ Pairing Status: Active
     sql_file = output_dir / "vault_bank_pairings_insert.sql"
     with open(sql_file, "w") as f:
         f.write("-- Vault Bank Account Pairings - Insert Statements\n")
-        f.write("-- Generated: " + datetime.utcnow().isoformat() + "\n\n")
+        f.write("-- Generated: " + datetime.now(timezone.utc).isoformat() + "\n\n")
         for pairing in all_pairings:
             f.write(f'INSERT INTO "BankAccountPairings" (\n')
             f.write(f'  "Id", "VaultId", "BankName", "SwiftCode", "RoutingNumber",\n')
@@ -681,7 +681,7 @@ Pairing Status: Active
     with open(pairing_summary_file, "w") as f:
         json.dump(
             {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "total_accounts": len(accounts),
                 "total_vaults": len(vaults),
                 "total_pairings": len(all_pairings),
@@ -698,7 +698,7 @@ Pairing Status: Active
         f.write("=" * 80 + "\n")
         f.write("INVESTEC BANK - COMPLETE CLIENT DELIVERABLES PACKAGE\n")
         f.write("=" * 80 + "\n\n")
-        f.write(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC\n\n")
+        f.write(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC\n\n")
         f.write(f"Total Accounts: {len(accounts)}\n")
         f.write(f"Total Vaults Created: {len(vaults)}\n")
         f.write(f"Total Vault-Bank Pairings: {len(all_pairings)}\n\n")

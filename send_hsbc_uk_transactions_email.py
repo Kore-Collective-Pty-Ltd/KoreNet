@@ -4,13 +4,13 @@ Send bank-issued email from Investec (noreply@investec.co.za) to HSBC Hong Kong
 regarding 4 completed transactions with full documentation packs.
 """
 
+import base64
 import json
 import os
-import base64
-import requests
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+import requests
 
 # =============================================================================
 # AZURE SERVICE PRINCIPAL CONFIGURATION
@@ -22,11 +22,11 @@ try:
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
 
-AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
-FROM_EMAIL = "ops@korenet.cloud"
+FROM_EMAIL = "acbops@korenet.cloud"
 
 
 def get_graph_access_token() -> Optional[str]:
@@ -67,7 +67,9 @@ def send_email_via_graph(
 ) -> Dict[str, Any]:
     """Send email via Microsoft Graph API with optional attachments."""
     to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
-    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+    cc_recipients = [
+        {"emailAddress": {"address": email}} for email in (cc_emails or [])
+    ]
 
     email_message: Dict[str, Any] = {
         "message": {
@@ -94,10 +96,16 @@ def send_email_via_graph(
     }
 
     try:
-        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        response = requests.post(
+            graph_url, json=email_message, headers=headers, timeout=60
+        )
         if response.status_code == 202:
             return {"success": True, "status": 202}
-        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+        return {
+            "success": False,
+            "status": response.status_code,
+            "message": response.text[:500],
+        }
     except requests.RequestException as exc:
         return {"success": False, "status": 0, "message": str(exc)}
 
@@ -209,30 +217,30 @@ Transaction #{i}:
         <p style="margin: 5px 0; font-size: 14px;">100 Grayston Drive, Sandown, Sandton, 2196, South Africa</p>
         <p style="margin: 0; font-size: 12px;">Tel: +27 11 286 7000 | SWIFT: IVESZAJJ | FSP No. 60734</p>
     </div>
-    
+
     <div class="content">
-        <p><strong>Date:</strong> {datetime.utcnow().strftime('%d %B %Y')}</p>
+        <p><strong>Date:</strong> {datetime.now(timezone.utc).strftime('%d %B %Y')}</p>
         <p><strong>Reference:</strong> INV-HSBC-HK-2025-10-13</p>
         <p><strong>Classification:</strong> <span class="highlight">OFFICIAL - BANK CONFIDENTIAL</span></p>
-        
+
         <div class="section">
             <p>Dear HSBC Hong Kong Corporate Banking Team,</p>
-            
+
             <p>We are writing to formally notify you of <strong>four (4) high-value international transactions</strong> that have been executed by Investec Bank Limited and are being transmitted to HSBC Hong Kong accounts via SWIFT network.</p>
-            
+
             <p>This communication serves as official confirmation from Investec Bank Limited, acting as the originating financial institution for these transactions under our institutional vault operations program.</p>
         </div>
-        
+
         <div class="section">
             <div class="section-title">TRANSACTION SUMMARY</div>
-            
+
             <div class="amount-box">
                 TOTAL VALUE: €{total_eur:,.0f} EUR + £{total_gbp:,.0f} GBP
             </div>
-            
+
             {''.join([f'<div class="transaction-box">{tx}</div>' for tx in tx_summary])}
         </div>
-        
+
         <div class="section">
             <div class="section-title">COMPLIANCE & DOCUMENTATION</div>
             <p>All transactions have been processed in full compliance with:</p>
@@ -244,7 +252,7 @@ Transaction #{i}:
                 <li>SWIFT gpi standards for transparency and traceability</li>
             </ul>
         </div>
-        
+
         <div class="section">
             <div class="section-title">ATTACHED DOCUMENTATION</div>
             <p>Please find attached to this email the complete documentation package for each transaction, including:</p>
@@ -258,7 +266,7 @@ Transaction #{i}:
                 <li>Transaction Execution Results (JSON Format)</li>
             </ul>
         </div>
-        
+
         <div class="section">
             <div class="section-title">SETTLEMENT INSTRUCTIONS</div>
             <p><strong>Settlement Date:</strong> T+0 (Same Day Value)</p>
@@ -266,7 +274,7 @@ Transaction #{i}:
             <p><strong>Settlement Method:</strong> SWIFT MT103 via correspondent banking network</p>
             <p><strong>Charges:</strong> BEN (All charges borne by beneficiary)</p>
         </div>
-        
+
         <div class="section">
             <div class="section-title">ACTION REQUIRED</div>
             <p>Please acknowledge receipt of this notification and confirm the following:</p>
@@ -277,7 +285,7 @@ Transaction #{i}:
                 <li style="margin-bottom: 10px;">Estimated time for funds availability to beneficiary</li>
             </ol>
         </div>
-        
+
         <div class="section">
             <div class="section-title">CONTACT INFORMATION</div>
             <p><strong>For Transaction Queries:</strong><br>
@@ -285,34 +293,34 @@ Transaction #{i}:
             Email: corporate.ops@investec.co.za<br>
             Tel: +27 11 286 7000<br>
             24/7 Emergency Line: +27 11 286 7777</p>
-            
+
             <p><strong>For Compliance Queries:</strong><br>
             Investec Group Compliance<br>
             Email: compliance@investec.co.za<br>
             Tel: +27 11 286 7500</p>
         </div>
-        
+
         <div class="signature">
             <p><strong>Yours faithfully,</strong></p>
             <p><strong>INVESTEC BANK LIMITED</strong><br>
             Corporate & Institutional Banking Division<br>
             Authorized Signatory: Automated Banking System<br>
             <em>This is an automatically generated bank communication</em></p>
-            
-            <p style="margin-top: 20px;"><strong>Verification Code:</strong> INV-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}</p>
+
+            <p style="margin-top: 20px;"><strong>Verification Code:</strong> INV-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}</p>
         </div>
     </div>
-    
+
     <div class="footer">
         <p><strong>IMPORTANT NOTICE:</strong> This email and any attachments are confidential and intended solely for the addressee. If you are not the intended recipient, please notify the sender immediately and delete this email. Investec Bank Limited is an authorized financial services provider (FSP 60734) and registered credit provider (NCRCP 9).</p>
-        
+
         <p style="margin-top: 15px;"><strong>REGULATORY INFORMATION:</strong><br>
         Investec Bank Limited Reg No. 1969/004763/06<br>
         Investec Bank Limited is a licensed bank supervised by the South African Reserve Bank and the Prudential Authority<br>
         A member of the Investec Group</p>
-        
+
         <p style="margin-top: 15px; text-align: center; color: #999; font-size: 11px;">
-        © {datetime.utcnow().year} Investec Bank Limited. All rights reserved.<br>
+        © {datetime.now(timezone.utc).year} Investec Bank Limited. All rights reserved.<br>
         Please consider the environment before printing this email.
         </p>
     </div>
@@ -335,12 +343,14 @@ Transaction #{i}:
         if os.path.exists(pdf_file):
             with open(pdf_file, "rb") as f:
                 file_bytes = f.read()
-            graph_attachments.append({
-                "@odata.type": "#microsoft.graph.fileAttachment",
-                "name": os.path.basename(pdf_file),
-                "contentType": "application/pdf",
-                "contentBytes": base64.b64encode(file_bytes).decode("ascii"),
-            })
+            graph_attachments.append(
+                {
+                    "@odata.type": "#microsoft.graph.fileAttachment",
+                    "name": os.path.basename(pdf_file),
+                    "contentType": "application/pdf",
+                    "contentBytes": base64.b64encode(file_bytes).decode("ascii"),
+                }
+            )
             print(f"[+] Attached: {os.path.basename(pdf_file)}")
         else:
             print(f"[!] Warning: File not found: {pdf_file}")
@@ -349,12 +359,14 @@ Transaction #{i}:
     if os.path.exists(json_path):
         with open(json_path, "rb") as f:
             json_bytes = f.read()
-        graph_attachments.append({
-            "@odata.type": "#microsoft.graph.fileAttachment",
-            "name": "HSBC_UK_Transaction_Execution_Results.json",
-            "contentType": "application/json",
-            "contentBytes": base64.b64encode(json_bytes).decode("ascii"),
-        })
+        graph_attachments.append(
+            {
+                "@odata.type": "#microsoft.graph.fileAttachment",
+                "name": "HSBC_UK_Transaction_Execution_Results.json",
+                "contentType": "application/json",
+                "contentBytes": base64.b64encode(json_bytes).decode("ascii"),
+            }
+        )
         print("[+] Attached: HSBC_UK_Transaction_Execution_Results.json")
 
     print(f"\n{'='*80}")
@@ -386,7 +398,9 @@ if __name__ == "__main__":
         exit(1)
 
     print("[+] Sending email via Microsoft Graph API...")
-    result = send_email_via_graph(access_token, subject, html_body, to_emails, cc_emails, attachments)
+    result = send_email_via_graph(
+        access_token, subject, html_body, to_emails, cc_emails, attachments
+    )
 
     if result["success"]:
         print(f"\n[+] EMAIL SENT SUCCESSFULLY via Microsoft Graph API!")

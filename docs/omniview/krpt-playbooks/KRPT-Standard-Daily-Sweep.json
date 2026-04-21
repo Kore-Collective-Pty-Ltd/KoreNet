@@ -73,11 +73,11 @@
   "alerts": {
     "on_completion": {
       "teams_channel": "#omniview-daily",
-      "email_recipients": ["ops@korenet.cloud"]
+      "email_recipients": ["acbops@korenet.cloud"]
     },
     "on_failure": {
       "teams_channel": "#omniview-alerts",
-      "email_recipients": ["ops@korenet.cloud", "oncall@korenet.cloud"],
+      "email_recipients": ["acbops@korenet.cloud", "oncall@korenet.cloud"],
       "pagerduty": true
     },
     "thresholds": {

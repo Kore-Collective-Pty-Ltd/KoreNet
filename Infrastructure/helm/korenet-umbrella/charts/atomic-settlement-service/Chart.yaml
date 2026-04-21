@@ -1,0 +1,16 @@
+apiVersion: v2
+name: atomic-settlement-service
+description: KoreNet Atomic Settlement Service Helm Chart
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - atomic-settlement-service
+  - production
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

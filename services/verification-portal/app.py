@@ -4,7 +4,7 @@ import hmac
 import time
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 try:
     from orchestrator import (
@@ -2095,7 +2095,7 @@ def verify_lick():
         return jsonify(
             {
                 "valid": is_valid,
-                "verified": datetime.utcnow().isoformat() + "Z",
+                "verified": datetime.now(timezone.utc).isoformat() + "Z",
                 "timestamp": timestamp,
                 "payload_hash": hashlib.sha256(payload.encode()).hexdigest(),
                 "signature_match": is_valid,
@@ -2234,7 +2234,7 @@ def handle_action(action):
             "action": action,
             "reference": reference,
             "message": message,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
     )
 
@@ -2329,7 +2329,7 @@ def deep_root_trace():
             "trace_type": "deep_root",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "hops": [],
         }
 
@@ -2338,7 +2338,7 @@ def deep_root_trace():
                 {
                     "level": "L1",
                     "node": "KoreNet API Gateway",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "VERIFIED",
                     "details": "Initial transaction ingestion and validation",
                 }
@@ -2349,7 +2349,7 @@ def deep_root_trace():
                 {
                     "level": "L2",
                     "node": "Settlement Engine",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "PROCESSED",
                     "details": "Multi-party settlement orchestration",
                 }
@@ -2360,7 +2360,7 @@ def deep_root_trace():
                 {
                     "level": "L3",
                     "node": "Blockchain Anchor",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "ANCHORED",
                     "details": "Immutable ledger commitment",
                 }
@@ -2371,7 +2371,7 @@ def deep_root_trace():
                 {
                     "level": "L4",
                     "node": "Bank Network",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "TRANSMITTED",
                     "details": "SWIFT/RTGS network propagation",
                 }
@@ -2395,7 +2395,7 @@ def ledger_trace():
             "trace_type": "ledger",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "ledger_entries": [],
         }
 
@@ -2458,7 +2458,7 @@ def sniff_trace():
             "trace_type": "sniff",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "packets": [],
         }
 
@@ -2519,7 +2519,7 @@ def downstream_trace():
             "trace_type": "downstream",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "dependencies": [],
         }
 
@@ -2589,7 +2589,7 @@ def hummingbird_trace():
             "trace_type": "hummingbird",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "flight_path": [],
             "total_latency_ms": 0,
         }
@@ -2734,7 +2734,7 @@ def transaction_search():
                 "total_results": len(results),
                 "results": results,
                 "ai_powered": True,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -2768,13 +2768,13 @@ def transaction_history():
                         "latency_ms": 45,
                         "throughput": "HIGH",
                         "monitoring_status": "ACTIVE",
-                        "last_check": datetime.utcnow().isoformat(),
+                        "last_check": datetime.now(timezone.utc).isoformat(),
                     },
                     "koreid_validation": {
                         "identity_verified": True,
                         "biometric_match": True,
                         "risk_level": "LOW",
-                        "validation_timestamp": datetime.utcnow().isoformat(),
+                        "validation_timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 }
             )
@@ -2787,7 +2787,7 @@ def transaction_history():
                 "offset": offset,
                 "transactions": enriched_transactions,
                 "korepulse_enabled": True,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -2819,10 +2819,10 @@ def clone_transaction():
 
         cloned_txn = {
             **source_txn,
-            "reference": f"CLONE-{uuid.uuid4().hex[:8].upper()}-{datetime.utcnow().strftime('%Y%m%d')}",
+            "reference": f"CLONE-{uuid.uuid4().hex[:8].upper()}-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
             "status": "PENDING",
             "cloned_from": source_reference,
-            "clone_timestamp": datetime.utcnow().isoformat(),
+            "clone_timestamp": datetime.now(timezone.utc).isoformat(),
             **modifications,
         }
 
@@ -2857,7 +2857,7 @@ def clone_transaction():
                     "regulatory_approval": "AUTOMATED",
                     "risk_mitigation": "ACTIVE",
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -2879,7 +2879,7 @@ def payment_transfer():
         account_number = data.get("account_number")
 
         txn_id = (
-            f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+            f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         )
 
         validation_result = {
@@ -2952,7 +2952,7 @@ def payment_transfer():
                     "alert_threshold": "HIGH",
                     "real_time_tracking": True,
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -3045,7 +3045,7 @@ def crypto_transfer():
                     "kyc_status": "APPROVED",
                     "risk_level": "LOW",
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -3142,7 +3142,7 @@ def cross_level_orchestration():
                     "incident_response": "AUTOMATED",
                     "threat_intelligence": "REAL_TIME",
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:

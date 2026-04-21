@@ -29,13 +29,13 @@ info:
   version: 3.1.4
   contact:
     name: Sahara Sands Support
-    url: https://saharasands.korenet.com/support
-    email: support@saharasands.korenet.com
+    url: https://saharasands.korenet.cloud/support
+    email: support@saharasands.korenet.cloud
 
 servers:
-  - url: https://saharasands.korenet.com/api/v3
+  - url: https://saharasands.korenet.cloud/api/v3
     description: Production Sahara Sands server
-  - url: https://staging-sahara.korenet.com/api/v3
+  - url: https://staging-sahara.korenet.cloud/api/v3
     description: Staging environment
 
 security:

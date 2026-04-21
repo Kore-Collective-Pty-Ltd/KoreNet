@@ -8,6 +8,7 @@ Fix JWT authentication by exactly matching Program.cs logic and configuration
 
 import base64
 import datetime
+from datetime import timezone
 import hashlib
 import json
 import sys
@@ -114,9 +115,9 @@ def test_all_configuration_sources():
 
     # 'aud': config['audience'],
 
-    # 'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+    # 'exp': datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
 
-    # 'iat': datetime.datetime.utcnow(),
+    # 'iat': datetime.datetime.now(timezone.utc),
 
     # 'sub': 'bryan@korenet.cloud',  # Required for BunkerVaultController
 
@@ -213,9 +214,9 @@ def test_all_configuration_sources():
 
 # 'aud': 'api.korenet.cloud',
 
-# 'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+# 'exp': datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
 
-# 'iat': datetime.datetime.utcnow(),
+# 'iat': datetime.datetime.now(timezone.utc),
 
 # 'sub': user['sub'],
 
@@ -528,7 +529,7 @@ def test_all_configuration_sources():
 
 # "name": "Publish appsettings.json",
 
-# "secret": os.getenv("KORENET_JWT_SECRET", ""),
+# "secret": os.getenv("KORENET_JWT_SECRET"),
 
 # "issuer": "korenet.cloud",
 
@@ -568,9 +569,9 @@ def test_all_configuration_sources():
 
 # 'aud': config['audience'],
 
-# 'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+# 'exp': datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
 
-# 'iat': datetime.datetime.utcnow(),
+# 'iat': datetime.datetime.now(timezone.utc),
 
 # 'sub': 'bryan@korenet.cloud',  # Required for BunkerVaultController
 
@@ -639,7 +640,7 @@ def test_all_configuration_sources():
 
 # print("=" * 50)
 
-# secret = os.getenv("KORENET_JWT_SECRET", "")
+# secret = os.getenv("KORENET_JWT_SECRET")
 
 # key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
 
@@ -667,9 +668,9 @@ def test_all_configuration_sources():
 
 # 'aud': 'api.korenet.cloud',
 
-# 'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+# 'exp': datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
 
-# 'iat': datetime.datetime.utcnow(),
+# 'iat': datetime.datetime.now(timezone.utc),
 
 # 'sub': user['sub'],
 

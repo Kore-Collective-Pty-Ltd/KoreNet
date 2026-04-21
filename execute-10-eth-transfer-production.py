@@ -3,7 +3,7 @@
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -57,7 +57,7 @@ def execute_eth_transfer():
     print(
         "🔗 Executing 10 ETH transfer from KCSA vault to Binance wallet (PRODUCTION MODE)..."
     )
-    print(f"⏰ Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"⏰ Timestamp: {datetime.now(timezone.utc).isoformat()}")
 
     transfer_payload = {
         "Amount": 10.0,

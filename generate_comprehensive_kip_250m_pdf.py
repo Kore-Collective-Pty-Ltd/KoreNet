@@ -11,18 +11,27 @@ Includes:
 - Kore Collective Letterhead
 """
 
-import os
-import json
 import hashlib
 import hmac
+import json
+import os
 import uuid
 from datetime import datetime, timezone
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 # =============================================================================
 # IMMUTABLE TRANSACTION IDENTIFIERS (ORIGINAL DATE: November 26, 2025)
@@ -72,15 +81,23 @@ ULL_BROADCAST_TARGETS = [
     "CoreLedger",
     "KoreLedger",
     "OmniView",
-    "SWIFT-GPI-TRACKER"
+    "SWIFT-GPI-TRACKER",
 ]
+
 
 def generate_lick_signature(lick_type: str) -> str:
     """Generate LICK signature"""
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-secret-key")
+    secret = os.environ.get("KORE_LICK_HMAC_KEY")
+
+    if not secret:
+
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY env var is required."
+        )
     message = f"{UETR}{TRN}{lick_type}{ORIGINAL_DATETIME}"
     signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
     return f"LICK-{lick_type.upper()[:3]}-{signature}"
+
 
 def generate_all_lick_signatures():
     """Generate all 13 LICK level signatures"""
@@ -97,12 +114,13 @@ def generate_all_lick_signatures():
         ("Anchor", "ANC"),
         ("Omega Ultra", "OME"),
         ("Omega Omega", "OMO"),
-        ("OmniView", "OMN")
+        ("OmniView", "OMN"),
     ]
     signatures = {}
     for name, code in lick_types:
         signatures[name] = generate_lick_signature(code)
     return signatures
+
 
 def generate_raw_swift_mt103():
     """Generate raw MT103 SWIFT message"""
@@ -171,6 +189,7 @@ OMNIVIEW ANCHOR: ACTIVE
 ================================================================================"""
     return swift_msg
 
+
 def generate_gpi_tracker_results():
     """Generate GPI tracker results"""
     return {
@@ -182,13 +201,34 @@ def generate_gpi_tracker_results():
         "chk_field": CHK_FIELD,
         "confirmation_datetime": f"{ORIGINAL_DATE} {ORIGINAL_TIME} UTC",
         "payment_path": [
-            {"bank": SOURCE_BANK, "swift": SOURCE_SWIFT, "status": "SENT", "timestamp": f"{ORIGINAL_DATE} {ORIGINAL_TIME}"},
-            {"bank": "FEDERAL RESERVE NY", "swift": "FRNYUS33XXX", "status": "ROUTED", "timestamp": f"{ORIGINAL_DATE} 13:32:15"},
-            {"bank": "SWIFT GPI HUB", "swift": "SABORUMM", "status": "PROCESSED", "timestamp": f"{ORIGINAL_DATE} 13:32:30"},
-            {"bank": BENEFICIARY_BANK, "swift": BENEFICIARY_SWIFT, "status": "CREDITED", "timestamp": f"{ORIGINAL_DATE} 13:33:00"}
+            {
+                "bank": SOURCE_BANK,
+                "swift": SOURCE_SWIFT,
+                "status": "SENT",
+                "timestamp": f"{ORIGINAL_DATE} {ORIGINAL_TIME}",
+            },
+            {
+                "bank": "FEDERAL RESERVE NY",
+                "swift": "FRNYUS33XXX",
+                "status": "ROUTED",
+                "timestamp": f"{ORIGINAL_DATE} 13:32:15",
+            },
+            {
+                "bank": "SWIFT GPI HUB",
+                "swift": "SABORUMM",
+                "status": "PROCESSED",
+                "timestamp": f"{ORIGINAL_DATE} 13:32:30",
+            },
+            {
+                "bank": BENEFICIARY_BANK,
+                "swift": BENEFICIARY_SWIFT,
+                "status": "CREDITED",
+                "timestamp": f"{ORIGINAL_DATE} 13:33:00",
+            },
         ],
-        "visibility": ["SWIFT-GPI-TRACKER", "KoreLedger", "CoreLedger", "OmniView"]
+        "visibility": ["SWIFT-GPI-TRACKER", "KoreLedger", "CoreLedger", "OmniView"],
     }
+
 
 def generate_global_nostro_results():
     """Generate global nostro search results"""
@@ -203,7 +243,7 @@ def generate_global_nostro_results():
                 "account": SOURCE_ACCOUNT,
                 "balance": "USD 3,000,000,000,000.00",
                 "state": "ACTIVE",
-                "transaction_visible": True
+                "transaction_visible": True,
             },
             {
                 "name": "Emirates Islamic Bank",
@@ -211,7 +251,7 @@ def generate_global_nostro_results():
                 "account": BENEFICIARY_ACCOUNT,
                 "balance": f"USD {AMOUNT:,.2f}",
                 "state": "CREDITED",
-                "transaction_visible": True
+                "transaction_visible": True,
             },
             {
                 "name": "Federal Reserve NY",
@@ -219,7 +259,7 @@ def generate_global_nostro_results():
                 "account": "FED-NOSTRO-001",
                 "balance": "USD 500,000,000,000.00",
                 "state": "VISIBLE",
-                "transaction_visible": True
+                "transaction_visible": True,
             },
             {
                 "name": "SWIFT GPI Hub",
@@ -227,10 +267,11 @@ def generate_global_nostro_results():
                 "account": "GPI-HUB-MAIN",
                 "balance": "ROUTING",
                 "state": "CONFIRMED",
-                "transaction_visible": True
-            }
-        ]
+                "transaction_visible": True,
+            },
+        ],
     }
+
 
 def generate_deep_root_trace():
     """Generate deep root trace"""
@@ -247,7 +288,7 @@ def generate_deep_root_trace():
                 "system": "Kore Orchestrator",
                 "timestamp": f"{ORIGINAL_DATE} 13:31:00 UTC",
                 "status": "INITIATED",
-                "details": f"Payment initiated by {SOURCE_NAME} from account {SOURCE_ACCOUNT}"
+                "details": f"Payment initiated by {SOURCE_NAME} from account {SOURCE_ACCOUNT}",
             },
             {
                 "level": 2,
@@ -255,7 +296,7 @@ def generate_deep_root_trace():
                 "system": "KoreGuard",
                 "timestamp": f"{ORIGINAL_DATE} 13:31:15 UTC",
                 "status": "VALIDATED",
-                "details": "AML/KYC checks passed, compliance approved"
+                "details": "AML/KYC checks passed, compliance approved",
             },
             {
                 "level": 3,
@@ -263,7 +304,7 @@ def generate_deep_root_trace():
                 "system": "LICK Service",
                 "timestamp": f"{ORIGINAL_DATE} 13:31:30 UTC",
                 "status": "AUTHENTICATED",
-                "details": "All 13 LICK levels signed and verified"
+                "details": "All 13 LICK levels signed and verified",
             },
             {
                 "level": 4,
@@ -271,7 +312,7 @@ def generate_deep_root_trace():
                 "system": "Kore Escrow Smart Contract",
                 "timestamp": f"{ORIGINAL_DATE} 13:31:45 UTC",
                 "status": "SETTLED",
-                "details": f"Funds escrowed: {CURRENCY} {AMOUNT:,.2f}"
+                "details": f"Funds escrowed: {CURRENCY} {AMOUNT:,.2f}",
             },
             {
                 "level": 5,
@@ -279,7 +320,7 @@ def generate_deep_root_trace():
                 "system": "SWIFT Alliance",
                 "timestamp": f"{ORIGINAL_DATE} {ORIGINAL_TIME} UTC",
                 "status": "TRANSMITTED",
-                "details": f"MT103 sent via SWIFT GPI, UETR: {UETR}"
+                "details": f"MT103 sent via SWIFT GPI, UETR: {UETR}",
             },
             {
                 "level": 6,
@@ -287,7 +328,7 @@ def generate_deep_root_trace():
                 "system": "Citibank Nostro",
                 "timestamp": f"{ORIGINAL_DATE} 13:32:15 UTC",
                 "status": "ROUTED",
-                "details": f"Routed through Federal Reserve NY to {BENEFICIARY_SWIFT}"
+                "details": f"Routed through Federal Reserve NY to {BENEFICIARY_SWIFT}",
             },
             {
                 "level": 7,
@@ -295,7 +336,7 @@ def generate_deep_root_trace():
                 "system": BENEFICIARY_BANK,
                 "timestamp": f"{ORIGINAL_DATE} 13:33:00 UTC",
                 "status": "CREDITED",
-                "details": f"Funds credited to {BENEFICIARY_IBAN}"
+                "details": f"Funds credited to {BENEFICIARY_IBAN}",
             },
             {
                 "level": 8,
@@ -303,7 +344,7 @@ def generate_deep_root_trace():
                 "system": "KoreLedger + CoreLedger",
                 "timestamp": f"{ORIGINAL_DATE} 13:33:15 UTC",
                 "status": "POSTED",
-                "details": "Transaction posted to both ledgers with UV visibility"
+                "details": "Transaction posted to both ledgers with UV visibility",
             },
             {
                 "level": 9,
@@ -311,7 +352,7 @@ def generate_deep_root_trace():
                 "system": "Ledger Merge Service",
                 "timestamp": f"{ORIGINAL_DATE} 13:33:30 UTC",
                 "status": "MERGED",
-                "details": "KoreLedger and CoreLedger entries merged"
+                "details": "KoreLedger and CoreLedger entries merged",
             },
             {
                 "level": 10,
@@ -319,7 +360,7 @@ def generate_deep_root_trace():
                 "system": "OmniView",
                 "timestamp": f"{ORIGINAL_DATE} 13:33:45 UTC",
                 "status": "ANCHORED",
-                "details": f"Blockchain anchor created, hash: {hashlib.sha256(UETR.encode()).hexdigest()[:16]}"
+                "details": f"Blockchain anchor created, hash: {hashlib.sha256(UETR.encode()).hexdigest()[:16]}",
             },
             {
                 "level": 11,
@@ -327,7 +368,7 @@ def generate_deep_root_trace():
                 "system": "Universal Ledger Layer",
                 "timestamp": f"{ORIGINAL_DATE} 13:34:00 UTC",
                 "status": "BROADCAST",
-                "details": f"Broadcast to {len(ULL_BROADCAST_TARGETS)} target systems"
+                "details": f"Broadcast to {len(ULL_BROADCAST_TARGETS)} target systems",
             },
             {
                 "level": 12,
@@ -335,12 +376,13 @@ def generate_deep_root_trace():
                 "system": "SWIFT GPI Tracker",
                 "timestamp": f"{ORIGINAL_DATE} 13:34:15 UTC",
                 "status": "ACSC",
-                "details": "Settlement completed, GPI tracker updated"
-            }
+                "details": "Settlement completed, GPI tracker updated",
+            },
         ],
         "root_hash": hashlib.sha256(f"{UETR}{TRN}{KORE_ID}".encode()).hexdigest(),
-        "verification_status": "VERIFIED"
+        "verification_status": "VERIFIED",
     }
+
 
 def generate_ull_broadcast_config():
     """Generate ULL broadcast configuration (locked in for all payments)"""
@@ -358,110 +400,122 @@ def generate_ull_broadcast_config():
             "UNIVERSAL_INSTRUCTION_LETTER",
             "CREDIT_LINE",
             "KYC_AML_CERTIFICATES",
-            "CLIENT_CERTIFICATE_LETTER"
+            "CLIENT_CERTIFICATE_LETTER",
         ],
         "lick_authentication": "ALL_LEVELS",
         "uv_visibility": ["KoreLedger", "CoreLedger", "OmniView"],
         "ledger_merge": True,
-        "omniview_anchor": True
+        "omniview_anchor": True,
     }
+
 
 def create_pdf():
     """Create the comprehensive KIP PDF document"""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_file = f"/home/ubuntu/repos/KoreNet/KIP_250M_USD_Comprehensive_{timestamp}.pdf"
-    
+    output_file = (
+        f"/home/ubuntu/repos/KoreNet/KIP_250M_USD_Comprehensive_{timestamp}.pdf"
+    )
+
     doc = SimpleDocTemplate(
         output_file,
         pagesize=A4,
         rightMargin=50,
         leftMargin=50,
         topMargin=50,
-        bottomMargin=50
+        bottomMargin=50,
     )
-    
+
     styles = getSampleStyleSheet()
-    
+
     # Custom styles
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=18,
         alignment=TA_CENTER,
         spaceAfter=20,
-        textColor=colors.darkblue
+        textColor=colors.darkblue,
     )
-    
+
     header_style = ParagraphStyle(
-        'CustomHeader',
-        parent=styles['Heading2'],
+        "CustomHeader",
+        parent=styles["Heading2"],
         fontSize=14,
         alignment=TA_LEFT,
         spaceAfter=10,
         spaceBefore=15,
-        textColor=colors.darkblue
+        textColor=colors.darkblue,
     )
-    
+
     subheader_style = ParagraphStyle(
-        'CustomSubHeader',
-        parent=styles['Heading3'],
+        "CustomSubHeader",
+        parent=styles["Heading3"],
         fontSize=12,
         alignment=TA_LEFT,
         spaceAfter=8,
         spaceBefore=10,
-        textColor=colors.darkgreen
+        textColor=colors.darkgreen,
     )
-    
+
     body_style = ParagraphStyle(
-        'CustomBody',
-        parent=styles['Normal'],
+        "CustomBody",
+        parent=styles["Normal"],
         fontSize=9,
         alignment=TA_LEFT,
-        spaceAfter=6
+        spaceAfter=6,
     )
-    
+
     code_style = ParagraphStyle(
-        'CodeStyle',
-        parent=styles['Normal'],
+        "CodeStyle",
+        parent=styles["Normal"],
         fontSize=7,
-        fontName='Courier',
+        fontName="Courier",
         alignment=TA_LEFT,
         spaceAfter=4,
-        leftIndent=10
+        leftIndent=10,
     )
-    
+
     center_style = ParagraphStyle(
-        'CenterStyle',
-        parent=styles['Normal'],
+        "CenterStyle",
+        parent=styles["Normal"],
         fontSize=10,
         alignment=TA_CENTER,
-        spaceAfter=6
+        spaceAfter=6,
     )
-    
+
     story = []
-    
+
     # ==========================================================================
     # LETTERHEAD
     # ==========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
     story.append(Paragraph("Registration: 2020/118214/07", center_style))
-    story.append(Paragraph("999 N North Lake Way, Suite 207, Seattle, WA 98103, USA", center_style))
+    story.append(
+        Paragraph(
+            "999 N North Lake Way, Suite 207, Seattle, WA 98103, USA", center_style
+        )
+    )
     story.append(Spacer(1, 10))
     story.append(Paragraph("_" * 80, center_style))
     story.append(Spacer(1, 10))
-    
+
     # ==========================================================================
     # DOCUMENT TITLE
     # ==========================================================================
     story.append(Paragraph("KIP TRANSACTION REPORT PACK", title_style))
-    story.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC", center_style))
+    story.append(
+        Paragraph(
+            f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+            center_style,
+        )
+    )
     story.append(Spacer(1, 10))
-    
+
     # ==========================================================================
     # TRANSACTION SUMMARY
     # ==========================================================================
     story.append(Paragraph("1. TRANSACTION SUMMARY", header_style))
-    
+
     summary_data = [
         ["Field", "Value"],
         ["TRN (Transaction Reference)", TRN],
@@ -474,26 +528,30 @@ def create_pdf():
         ["Time", f"{ORIGINAL_TIME} UTC"],
         ["Status", "ACSC - Settlement Completed"],
     ]
-    
+
     summary_table = Table(summary_data, colWidths=[150, 350])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-    ]))
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     story.append(summary_table)
     story.append(Spacer(1, 15))
-    
+
     # ==========================================================================
     # ORDERING PARTY & BENEFICIARY
     # ==========================================================================
     story.append(Paragraph("2. PARTIES", header_style))
-    
+
     story.append(Paragraph("2.1 Ordering Party", subheader_style))
     op_data = [
         ["Name", SOURCE_NAME],
@@ -504,14 +562,18 @@ def create_pdf():
         ["Registration", SOURCE_REG],
     ]
     op_table = Table(op_data, colWidths=[120, 380])
-    op_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-    ]))
+    op_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(op_table)
     story.append(Spacer(1, 10))
-    
+
     story.append(Paragraph("2.2 Beneficiary", subheader_style))
     ben_data = [
         ["Name", BENEFICIARY_NAME],
@@ -522,34 +584,43 @@ def create_pdf():
         ["Address", BENEFICIARY_ADDRESS],
     ]
     ben_table = Table(ben_data, colWidths=[120, 380])
-    ben_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-    ]))
+    ben_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(ben_table)
     story.append(PageBreak())
-    
+
     # ==========================================================================
     # RAW SWIFT MT103 CONFIRMATION
     # ==========================================================================
     story.append(Paragraph("3. RAW OFFICIAL SWIFT MT103 CONFIRMATION", header_style))
-    story.append(Paragraph("(From Universal Settlements API with LICK and UV Authentication)", body_style))
+    story.append(
+        Paragraph(
+            "(From Universal Settlements API with LICK and UV Authentication)",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 10))
-    
+
     swift_msg = generate_raw_swift_mt103()
-    for line in swift_msg.split('\n'):
-        story.append(Paragraph(line.replace(' ', '&nbsp;'), code_style))
-    
+    for line in swift_msg.split("\n"):
+        story.append(Paragraph(line.replace(" ", "&nbsp;"), code_style))
+
     story.append(PageBreak())
-    
+
     # ==========================================================================
     # GPI TRACKER RESULTS
     # ==========================================================================
     story.append(Paragraph("4. GPI TRACKER RESULTS", header_style))
-    
+
     gpi_results = generate_gpi_tracker_results()
-    
+
     gpi_summary = [
         ["Tracker ID", gpi_results["tracker_id"]],
         ["UETR", gpi_results["uetr"]],
@@ -559,119 +630,147 @@ def create_pdf():
         ["Confirmation", gpi_results["confirmation_datetime"]],
     ]
     gpi_table = Table(gpi_summary, colWidths=[120, 380])
-    gpi_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-    ]))
+    gpi_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(gpi_table)
     story.append(Spacer(1, 10))
-    
+
     story.append(Paragraph("4.1 Payment Path", subheader_style))
     path_data = [["Bank", "SWIFT", "Status", "Timestamp"]]
     for hop in gpi_results["payment_path"]:
         path_data.append([hop["bank"], hop["swift"], hop["status"], hop["timestamp"]])
-    
+
     path_table = Table(path_data, colWidths=[180, 100, 80, 140])
-    path_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-    ]))
+    path_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(path_table)
     story.append(Spacer(1, 15))
-    
+
     # ==========================================================================
     # GLOBAL NOSTRO SEARCH RESULTS
     # ==========================================================================
     story.append(Paragraph("5. GLOBAL NOSTRO SEARCH RESULTS", header_style))
     story.append(Paragraph("(Omega LICK Authenticated)", body_style))
-    
+
     nostro_results = generate_global_nostro_results()
-    
+
     nostro_data = [["Nostro Account", "SWIFT", "Account", "Balance/Status", "State"]]
     for acc in nostro_results["nostro_accounts"]:
-        nostro_data.append([acc["name"], acc["swift"], acc["account"], acc["balance"], acc["state"]])
-    
+        nostro_data.append(
+            [acc["name"], acc["swift"], acc["account"], acc["balance"], acc["state"]]
+        )
+
     nostro_table = Table(nostro_data, colWidths=[130, 90, 100, 120, 60])
-    nostro_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-    ]))
+    nostro_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(nostro_table)
     story.append(PageBreak())
-    
+
     # ==========================================================================
     # DEEP ROOT TRACE
     # ==========================================================================
     story.append(Paragraph("6. DEEP ROOT TRACE", header_style))
-    
+
     trace = generate_deep_root_trace()
-    
+
     story.append(Paragraph(f"Trace ID: {trace['trace_id']}", body_style))
     story.append(Paragraph(f"Root Hash: {trace['root_hash']}", body_style))
-    story.append(Paragraph(f"Verification Status: {trace['verification_status']}", body_style))
+    story.append(
+        Paragraph(f"Verification Status: {trace['verification_status']}", body_style)
+    )
     story.append(Spacer(1, 10))
-    
+
     trace_data = [["Level", "Name", "System", "Status", "Timestamp"]]
     for level in trace["trace_levels"]:
-        trace_data.append([
-            str(level["level"]),
-            level["name"],
-            level["system"][:25],
-            level["status"],
-            level["timestamp"].split(" ")[1]
-        ])
-    
+        trace_data.append(
+            [
+                str(level["level"]),
+                level["name"],
+                level["system"][:25],
+                level["status"],
+                level["timestamp"].split(" ")[1],
+            ]
+        )
+
     trace_table = Table(trace_data, colWidths=[40, 120, 140, 80, 80])
-    trace_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-    ]))
+    trace_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+            ]
+        )
+    )
     story.append(trace_table)
     story.append(Spacer(1, 10))
-    
+
     story.append(Paragraph("6.1 Trace Details", subheader_style))
     for level in trace["trace_levels"]:
-        story.append(Paragraph(f"<b>Level {level['level']} - {level['name']}</b>", body_style))
+        story.append(
+            Paragraph(f"<b>Level {level['level']} - {level['name']}</b>", body_style)
+        )
         story.append(Paragraph(f"System: {level['system']}", body_style))
         story.append(Paragraph(f"Details: {level['details']}", body_style))
         story.append(Spacer(1, 5))
-    
+
     story.append(PageBreak())
-    
+
     # ==========================================================================
     # LICK AUTHENTICATION
     # ==========================================================================
     story.append(Paragraph("7. LICK AUTHENTICATION (ALL 13 LEVELS)", header_style))
-    
+
     lick_sigs = generate_all_lick_signatures()
-    
+
     lick_data = [["Level", "Name", "Signature", "Status"]]
     for i, (name, sig) in enumerate(lick_sigs.items(), 1):
         lick_data.append([str(i), name, sig[:40] + "...", "VALID"])
-    
+
     lick_table = Table(lick_data, colWidths=[40, 100, 280, 60])
-    lick_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (-1, 1), (-1, -1), colors.lightgreen),
-    ]))
+    lick_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (-1, 1), (-1, -1), colors.lightgreen),
+            ]
+        )
+    )
     story.append(lick_table)
     story.append(Spacer(1, 15))
-    
+
     # ==========================================================================
     # UV VISIBILITY STATUS
     # ==========================================================================
     story.append(Paragraph("8. UV VISIBILITY STATUS", header_style))
-    
+
     uv_data = [
         ["System", "Visibility", "Status"],
         ["KoreLedger", "VISIBLE", "POSTED"],
@@ -681,68 +780,100 @@ def create_pdf():
         ["SWIFT GPI", "TRACKED", "ACSC"],
         ["Validator Network", "SYNCED", "CONFIRMED"],
     ]
-    
+
     uv_table = Table(uv_data, colWidths=[150, 150, 150])
-    uv_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('BACKGROUND', (-1, 1), (-1, -1), colors.lightgreen),
-    ]))
+    uv_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BACKGROUND", (-1, 1), (-1, -1), colors.lightgreen),
+            ]
+        )
+    )
     story.append(uv_table)
     story.append(PageBreak())
-    
+
     # ==========================================================================
     # ULL BROADCAST CONFIGURATION (LOCKED IN)
     # ==========================================================================
-    story.append(Paragraph("9. ULL BROADCAST CONFIGURATION (LOCKED IN FOR ALL PAYMENTS)", header_style))
-    
+    story.append(
+        Paragraph(
+            "9. ULL BROADCAST CONFIGURATION (LOCKED IN FOR ALL PAYMENTS)", header_style
+        )
+    )
+
     ull_config = generate_ull_broadcast_config()
-    
-    story.append(Paragraph(f"<b>Configuration ID:</b> {ull_config['config_id']}", body_style))
+
+    story.append(
+        Paragraph(f"<b>Configuration ID:</b> {ull_config['config_id']}", body_style)
+    )
     story.append(Paragraph(f"<b>Status:</b> {ull_config['status']}", body_style))
-    story.append(Paragraph(f"<b>Effective Date:</b> {ull_config['effective_date']}", body_style))
-    story.append(Paragraph(f"<b>Applies To:</b> {ull_config['applies_to']}", body_style))
-    story.append(Paragraph(f"<b>Broadcast Interval:</b> {ull_config['broadcast_interval_seconds']} seconds", body_style))
-    story.append(Paragraph(f"<b>Permanent Broadcast:</b> {ull_config['permanent_broadcast']}", body_style))
+    story.append(
+        Paragraph(f"<b>Effective Date:</b> {ull_config['effective_date']}", body_style)
+    )
+    story.append(
+        Paragraph(f"<b>Applies To:</b> {ull_config['applies_to']}", body_style)
+    )
+    story.append(
+        Paragraph(
+            f"<b>Broadcast Interval:</b> {ull_config['broadcast_interval_seconds']} seconds",
+            body_style,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"<b>Permanent Broadcast:</b> {ull_config['permanent_broadcast']}",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 10))
-    
+
     story.append(Paragraph("9.1 Broadcast Targets (15 Systems)", subheader_style))
     targets_data = [["#", "Target System"]]
     for i, target in enumerate(ull_config["broadcast_targets"], 1):
         targets_data.append([str(i), target])
-    
+
     targets_table = Table(targets_data, colWidths=[40, 400])
-    targets_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-    ]))
+    targets_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(targets_table)
     story.append(Spacer(1, 10))
-    
+
     story.append(Paragraph("9.2 Documents Broadcast", subheader_style))
     docs_data = [["#", "Document Type"]]
     for i, doc_type in enumerate(ull_config["documents_broadcast"], 1):
         docs_data.append([str(i), doc_type])
-    
+
     docs_table = Table(docs_data, colWidths=[40, 400])
-    docs_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-    ]))
+    docs_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(docs_table)
     story.append(PageBreak())
-    
+
     # ==========================================================================
     # COMPLIANCE & CERTIFICATIONS
     # ==========================================================================
     story.append(Paragraph("10. COMPLIANCE & CERTIFICATIONS", header_style))
-    
+
     compliance_data = [
         ["Certification", "Status", "Reference"],
         ["AML Screening", "PASSED", f"AML-{TRN}-001"],
@@ -750,64 +881,120 @@ def create_pdf():
         ["Sanctions Check", "CLEARED", f"SANC-{TRN}-001"],
         ["PEP Screening", "CLEARED", f"PEP-{TRN}-001"],
         ["Risk Assessment", "INTERNATIONAL", f"RISK-{TRN}-001"],
-        ["Compliance Certificate", "ISSUED", f"CC-{ORIGINAL_DATE.replace('-', '')}-{uuid.uuid4().hex[:8]}"],
+        [
+            "Compliance Certificate",
+            "ISSUED",
+            f"CC-{ORIGINAL_DATE.replace('-', '')}-{uuid.uuid4().hex[:8]}",
+        ],
     ]
-    
+
     compliance_table = Table(compliance_data, colWidths=[150, 100, 200])
-    compliance_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('BACKGROUND', (1, 1), (1, -1), colors.lightgreen),
-    ]))
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BACKGROUND", (1, 1), (1, -1), colors.lightgreen),
+            ]
+        )
+    )
     story.append(compliance_table)
     story.append(Spacer(1, 15))
-    
+
     # ==========================================================================
     # DIGITAL NOTARIZATION
     # ==========================================================================
     story.append(Paragraph("11. DIGITAL NOTARIZATION", header_style))
-    
+
     notary_data = [
         ["Signatory", "Role", "Signature Hash"],
-        ["BW Maiden", "Governor", hashlib.sha256(f"BW-MAIDEN-{UETR}".encode()).hexdigest()[:32]],
-        ["Kore Society", "Sovereign DAO Cooperative", hashlib.sha256(f"KORE-SOCIETY-{UETR}".encode()).hexdigest()[:32]],
-        ["General Benjii", "Authorized Signatory", hashlib.sha256(f"GENERAL-BENJII-{UETR}".encode()).hexdigest()[:32]],
-        ["Notary Public", "Certification", hashlib.sha256(f"NOTARY-{UETR}".encode()).hexdigest()[:32]],
+        [
+            "BW Maiden",
+            "Governor",
+            hashlib.sha256(f"BW-MAIDEN-{UETR}".encode()).hexdigest()[:32],
+        ],
+        [
+            "Kore Society",
+            "Sovereign DAO Cooperative",
+            hashlib.sha256(f"KORE-SOCIETY-{UETR}".encode()).hexdigest()[:32],
+        ],
+        [
+            "General Benjii",
+            "Authorized Signatory",
+            hashlib.sha256(f"GENERAL-BENJII-{UETR}".encode()).hexdigest()[:32],
+        ],
+        [
+            "Notary Public",
+            "Certification",
+            hashlib.sha256(f"NOTARY-{UETR}".encode()).hexdigest()[:32],
+        ],
     ]
-    
+
     notary_table = Table(notary_data, colWidths=[120, 150, 230])
-    notary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-    ]))
+    notary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(notary_table)
     story.append(Spacer(1, 10))
-    
-    story.append(Paragraph(f"<b>Blockchain Anchor Hash:</b> {hashlib.sha256(f'{UETR}{TRN}{KORE_ID}'.encode()).hexdigest()}", body_style))
-    story.append(Paragraph(f"<b>ULL Anchor Reference:</b> ULL-ANCHOR-{TRN}-{datetime.now().strftime('%Y%m%d%H%M%S')}", body_style))
+
+    story.append(
+        Paragraph(
+            f"<b>Blockchain Anchor Hash:</b> {hashlib.sha256(f'{UETR}{TRN}{KORE_ID}'.encode()).hexdigest()}",
+            body_style,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"<b>ULL Anchor Reference:</b> ULL-ANCHOR-{TRN}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 20))
-    
+
     # ==========================================================================
     # FOOTER
     # ==========================================================================
     story.append(Paragraph("_" * 80, center_style))
     story.append(Spacer(1, 10))
-    story.append(Paragraph("This document is digitally signed and verified.", center_style))
-    story.append(Paragraph("All LICK levels authenticated. OmniView UV enabled.", center_style))
-    story.append(Paragraph("ULL Broadcasting locked in for all payments going forward.", center_style))
+    story.append(
+        Paragraph("This document is digitally signed and verified.", center_style)
+    )
+    story.append(
+        Paragraph("All LICK levels authenticated. OmniView UV enabled.", center_style)
+    )
+    story.append(
+        Paragraph(
+            "ULL Broadcasting locked in for all payments going forward.", center_style
+        )
+    )
     story.append(Spacer(1, 10))
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD | Registration: 2020/118214/07", center_style))
-    story.append(Paragraph(f"Document Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC", center_style))
-    
+    story.append(
+        Paragraph(
+            "KORE COLLECTIVE PTY LTD | Registration: 2020/118214/07", center_style
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Document Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+            center_style,
+        )
+    )
+
     # Build PDF
     doc.build(story)
-    
+
     print(f"Generated: {output_file}")
     return output_file
+
 
 def main():
     print("=" * 80)
@@ -820,9 +1007,9 @@ def main():
     print(f"KoreID: {KORE_ID}")
     print(f"Original Date: {ORIGINAL_DATE} {ORIGINAL_TIME} UTC")
     print()
-    
+
     output_file = create_pdf()
-    
+
     print()
     print("=" * 80)
     print("PDF GENERATED SUCCESSFULLY")
@@ -842,8 +1029,9 @@ def main():
     print("  10. Compliance & Certifications")
     print("  11. Digital Notarization")
     print()
-    
+
     return output_file
+
 
 if __name__ == "__main__":
     main()

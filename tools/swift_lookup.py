@@ -1,12 +1,13 @@
-import os, sys, json, urllib.parse, time
-import requests
+import json
+import os
 import re
+import sys
+import time
+import urllib.parse
 
-API_BASE = (
-    os.environ.get("KORE_VAULT_ENDPOINT")
-    or os.environ.get("KORENET_API_URL")
-    or "https://api.korenet.cloud"
-)
+import requests
+
+API_BASE = os.environ["KORENET_API_URL"]
 
 
 def _sanitize_token(raw: str) -> str:
@@ -25,25 +26,20 @@ def _sanitize_token(raw: str) -> str:
 
 
 def auth_header():
-    # prefer KORE_API_KEY
     tok = _sanitize_token(
-        os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN", "")
+        os.environ.get("KORE_API_KEY") or os.environ["KORENET_PROD_TOKEN"]
     )
-    return {"Authorization": f"Bearer {tok}"} if tok else {}
+    return {"Authorization": f"Bearer {tok}"}
 
 
-def try_get(url):
+def do_get(url):
     h = {"Accept": "application/json"}
     h.update(auth_header())
-    try:
-        r = requests.get(url, headers=h, timeout=60)
-        try:
-            data = r.json()
-        except Exception:
-            data = {"text": r.text}
-        return {"url": url, "status": r.status_code, "data": data}
-    except Exception as e:
-        return {"url": url, "status": 0, "error": str(e)}
+    r = requests.get(url, headers=h, timeout=15)
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"GET {url} failed: {r.status_code} {r.text[:500]}")
+    data = r.json()
+    return {"url": url, "status": r.status_code, "data": data}
 
 
 def build_urls(ids):
@@ -72,8 +68,13 @@ def main():
     urls = build_urls(ids)
     results = []
     for u in urls:
-        results.append(try_get(u))
-    out = {"ids": ids, "attempted": urls, "results": results, "ts": int(time.time())}
+        results.append(do_get(u))
+    out = {
+        "ids": ids,
+        "attempted": urls,
+        "results": results,
+        "ts": int(time.time()),
+    }
     with open(outp, "w") as f:
         json.dump(out, f, indent=2)
     print(outp)

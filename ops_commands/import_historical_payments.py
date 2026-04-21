@@ -19,7 +19,7 @@ import uuid
 import glob
 import logging
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 import psycopg2
 from psycopg2.extras import execute_values
@@ -207,10 +207,10 @@ def extract_payment_data(json_file):
     
     if 'metadata' in data:
         meta = data['metadata']
-        payment['created_at'] = meta.get('timestamp', datetime.utcnow().isoformat())
+        payment['created_at'] = meta.get('timestamp', datetime.now(timezone.utc).isoformat())
         payment['status'] = meta.get('compliance_status', 'COMPLETED')
     else:
-        payment['created_at'] = datetime.utcnow().isoformat()
+        payment['created_at'] = datetime.now(timezone.utc).isoformat()
         payment['status'] = 'COMPLETED'
     
     if '_APPROVED' in json_file:
@@ -262,8 +262,8 @@ def import_to_treasury_transfers(conn, payments, dry_run=False):
                 p.get('uetr'),
                 None,
                 None,
-                p.get('created_at', datetime.utcnow().isoformat()),
-                p.get('created_at', datetime.utcnow().isoformat()),
+                p.get('created_at', datetime.now(timezone.utc).isoformat()),
+                p.get('created_at', datetime.now(timezone.utc).isoformat()),
                 'historical_import'
             )
             
@@ -338,11 +338,11 @@ def import_to_vault_forced_credits(conn, payments, dry_run=False):
                 }),
                 'historical_import',
                 'NORMAL',
-                p.get('created_at', datetime.utcnow().isoformat()),
-                p.get('created_at', datetime.utcnow().isoformat()),
-                p.get('created_at', datetime.utcnow().isoformat()),
-                p.get('created_at', datetime.utcnow().isoformat()),
-                p.get('created_at', datetime.utcnow().isoformat()),
+                p.get('created_at', datetime.now(timezone.utc).isoformat()),
+                p.get('created_at', datetime.now(timezone.utc).isoformat()),
+                p.get('created_at', datetime.now(timezone.utc).isoformat()),
+                p.get('created_at', datetime.now(timezone.utc).isoformat()),
+                p.get('created_at', datetime.now(timezone.utc).isoformat()),
             )
             
             if dry_run:

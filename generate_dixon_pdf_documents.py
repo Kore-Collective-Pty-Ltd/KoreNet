@@ -7,7 +7,7 @@ Converts JSON profiles to formatted PDF documents with comprehensive sections
 import json
 import time
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.platypus import (
@@ -500,7 +500,7 @@ def main():
 
     summary_results = {
         "pdf_generation_operation": "DIXON_ATTORNEYS_PDF_DOCUMENTS",
-        "operation_timestamp": datetime.utcnow().isoformat() + "Z",
+        "operation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "generated_pdfs": generated_pdfs,
         "total_pdfs_generated": len(generated_pdfs),
         "pdf_features": {

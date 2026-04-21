@@ -54,11 +54,29 @@ async function main() {
     // PHASE 4: Deploy Escrow & Regulatory Contracts (Parallel)
     console.log("\nPHASE 4: Deploying Escrow & Regulatory Contracts (Parallel)");
     
-    const centralBankEscrow = await deployCentralBankEscrow(deployer);
-    deployedContracts.CentralBankEscrowSystem = centralBankEscrow;
+    const [centralBankEscrow, proofOfFunds, regulatorySystem] = await Promise.all([
+        deployCentralBankEscrow(deployer),
+        deployProofOfFundsRegistry(deployer),
+        deployRegulatoryRegistrationSystem(deployer)
+    ]);
     
-    // PHASE 5: Configuration
-    console.log("\nPHASE 5: Configuring Contracts");
+    deployedContracts.CentralBankEscrowSystem = centralBankEscrow;
+    deployedContracts.KoreNetProofOfFundsRegistry = proofOfFunds;
+    deployedContracts.RegulatoryRegistrationSystem = regulatorySystem;
+    
+    // PHASE 5: Deploy Banking & Sync Contracts (Parallel)
+    console.log("\nPHASE 5: Deploying Banking & Sync Contracts (Parallel)");
+    
+    const [absaNostro, ledgerSync] = await Promise.all([
+        deployABSANostroConnector(deployer),
+        deployLedgerSynchronizationSystem(deployer)
+    ]);
+    
+    deployedContracts.ABSANostroConnector = absaNostro;
+    deployedContracts.LedgerSynchronizationSystem = ledgerSync;
+    
+    // PHASE 6: Configuration
+    console.log("\nPHASE 6: Configuring Contracts");
     await configureContracts(deployer, deployedContracts);
     
     // Save Deployment Artifacts
@@ -170,6 +188,55 @@ async function deployCentralBankEscrow(deployer) {
     await contract.waitForDeployment();
     const address = await contract.getAddress();
     console.log("CentralBankEscrowSystem deployed at:", address);
+    return address;
+}
+
+async function deployProofOfFundsRegistry(deployer) {
+    console.log("Deploying KoreNetProofOfFundsRegistry...");
+    const Factory = await ethers.getContractFactory("KoreNetProofOfFundsRegistry");
+    const contract = await Factory.deploy();
+    await contract.waitForDeployment();
+    const address = await contract.getAddress();
+    console.log("KoreNetProofOfFundsRegistry deployed at:", address);
+    return address;
+}
+
+async function deployRegulatoryRegistrationSystem(deployer) {
+    console.log("Deploying RegulatoryRegistrationSystem...");
+    const Factory = await ethers.getContractFactory("RegulatoryRegistrationSystem");
+    const contract = await Factory.deploy();
+    await contract.waitForDeployment();
+    const address = await contract.getAddress();
+    console.log("RegulatoryRegistrationSystem deployed at:", address);
+    return address;
+}
+
+async function deployABSANostroConnector(deployer) {
+    console.log("Deploying ABSANostroConnector...");
+    const Factory = await ethers.getContractFactory("ABSANostroConnector");
+    const contract = await Factory.deploy(
+        "ABSA Bank Ghana",
+        "ABSAZAJJXXX",
+        "0012345678",
+        "KoreNet ABSA Nostro",
+        deployer.address
+    );
+    await contract.waitForDeployment();
+    const address = await contract.getAddress();
+    console.log("ABSANostroConnector deployed at:", address);
+    return address;
+}
+
+async function deployLedgerSynchronizationSystem(deployer) {
+    console.log("Deploying LedgerSynchronizationSystem...");
+    const Factory = await ethers.getContractFactory("LedgerSynchronizationSystem");
+    const contract = await Factory.deploy(
+        "KoreNet Ledger Sync",
+        "https://ledger.korenet.cloud"
+    );
+    await contract.waitForDeployment();
+    const address = await contract.getAddress();
+    console.log("LedgerSynchronizationSystem deployed at:", address);
     return address;
 }
 

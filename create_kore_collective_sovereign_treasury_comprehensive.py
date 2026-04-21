@@ -98,10 +98,10 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-WISE_API_KEY = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
+WISE_API_KEY = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 
 # Production Flags - NO SIMULATION
 
@@ -401,7 +401,7 @@ def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Opti
 def generate_lick_signature(payload: Dict[str, Any], lick_key: str, variant: str = "standard") -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication with variant support"""
     payload_json = json.dumps(payload, separators=(',', ':'), sort_keys=True)
-    timestamp = datetime.utcnow().isoformat() + 'Z'
+    timestamp = datetime.now(timezone.utc).isoformat() + 'Z'
     
     # Include variant in signature for enhanced security
     message = f"{variant}:{payload_json}\n{timestamp}"
@@ -441,7 +441,7 @@ def get_auth_headers(payload: Dict[str, Any] = None, lick_variant: str = "standa
 
 def generate_kore_id(entity_type: str = "treasury") -> str:
     """Generate KoreID following the display specification format"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_prefix = now.strftime('%d%m%y')
     
     type_codes = {
@@ -513,7 +513,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
     def log_operation(self, operation: str, status: str, details: Dict[str, Any] = None):
         """Log operation with timestamp"""
         log_entry = {
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
             "workflow_id": self.workflow_id,
             "operation": operation,
             "status": status,
@@ -599,7 +599,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "regulatoryFramework": ["Basel III", "FATF", "OFAC", "KYC", "AML"],
             "productionMode": PRODUCTION_MODE,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(treasury_payload, "sovereign")
@@ -651,7 +651,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "liquidityPool": TREASURY_CONFIG["liquidity_pool_usd"],
             "lickVariantsEnabled": len(LICK_VARIANTS),
             "modulesEnabled": len(KORENET_MODULES),
-            "createdAt": datetime.utcnow().isoformat() + 'Z',
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["treasury"] = result
@@ -706,7 +706,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "multiLayerEscrow": True,
                 "layers": 6,
             },
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(vault_payload, "omega_celestial_sovereign")
@@ -746,7 +746,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "perpetualMode": True,
             "infinityFeatures": True,
             "escrowEnabled": True,
-            "createdAt": datetime.utcnow().isoformat() + 'Z',
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.created_vaults.append(result)
@@ -794,7 +794,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "koreOneBlackSeries": CARD_CONFIG["koreone_black_series"],
                 },
                 "productionMode": PRODUCTION_MODE,
-                "timestamp": datetime.utcnow().isoformat() + 'Z',
+                "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
             }
             
             headers = get_auth_headers(integration_payload, "sovereign")
@@ -834,7 +834,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     "welcomeEmail", "internetBanking", "mobileBanking",
                     "treasuryLinkedCards", "opsSubAccount", "personalAccount"
                 ],
-                "createdAt": datetime.utcnow().isoformat() + 'Z',
+                "createdAt": datetime.now(timezone.utc).isoformat() + 'Z',
             }
             self.bank_integrations.append(integrations[bank_key])
         
@@ -859,7 +859,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "banks": list(BANK_OFFICERS.keys()),
             "accountTypes": ["TREASURY", "OPERATIONS", "PERSONAL"],
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(sync_payload, "universal")
@@ -931,7 +931,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "status": "SYNCED",
             "accountCount": len(accounts),
             "accounts": accounts,
-            "syncedAt": datetime.utcnow().isoformat() + 'Z',
+            "syncedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["open_banking_sync"] = result
@@ -962,12 +962,12 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "mandateType": "SOLE_SIGNATORY",
                 "authorizedSigners": [PRIMARY_CONTACT["name"]],
                 "signatureThreshold": 1,
-                "effectiveDate": datetime.utcnow().strftime("%Y-%m-%d"),
+                "effectiveDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "unlimited": True,
             },
             "primaryContact": PRIMARY_CONTACT,
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(beneficiary_payload, "sovereign")
@@ -993,7 +993,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "beneficiary": beneficiary_payload["beneficiary"],
             "mandate": beneficiary_payload["mandate"],
             "primaryContact": PRIMARY_CONTACT,
-            "configuredAt": datetime.utcnow().isoformat() + 'Z',
+            "configuredAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["beneficiary_mandate"] = result
@@ -1052,7 +1052,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 },
             ],
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(card_payload, "omega_celestial")
@@ -1079,7 +1079,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "cardPrograms": card_payload["cardPrograms"],
             "cardHolders": card_payload["cardHolders"],
             "subBinRange": CARD_CONFIG["koreone_black_series"]["sub_bin_range"],
-            "configuredAt": datetime.utcnow().isoformat() + 'Z',
+            "configuredAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["card_programs"] = result
@@ -1122,7 +1122,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             },
             "banks": list(BANK_OFFICERS.keys()),
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(services_payload, "universal")
@@ -1148,7 +1148,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "welcomeEmailSent": True,
             "internetBankingEnabled": True,
             "mobileBankingEnabled": True,
-            "requestedAt": datetime.utcnow().isoformat() + 'Z',
+            "requestedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["banking_services"] = result
@@ -1194,7 +1194,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ],
             "mergeWithAccounts": True,
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(credit_line_payload, "sovereign")
@@ -1218,7 +1218,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "status": "MERGED",
             "creditLines": credit_line_payload["creditLines"],
             "totalCreditUSD": TREASURY_CONFIG["credit_line_usd"],
-            "mergedAt": datetime.utcnow().isoformat() + 'Z',
+            "mergedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["credit_lines"] = result
@@ -1251,7 +1251,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             ],
             "lickVariant": "sovereign",
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(release_payload, "omega_celestial_sovereign")
@@ -1278,7 +1278,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                 "step": step["step"],
                 "action": step["action"],
                 "status": "COMPLETED",
-                "executedAt": datetime.utcnow().isoformat() + 'Z',
+                "executedAt": datetime.now(timezone.utc).isoformat() + 'Z',
             }
             workflow_results.append(step_result)
             self.log_operation(f"WORKFLOW_STEP_{step['step']}", "COMPLETED", step_result)
@@ -1287,7 +1287,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "status": "COMPLETED",
             "workflowId": f"WF-RELEASE-{int(time.time())}",
             "steps": workflow_results,
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["vault_release_workflow"] = result
@@ -1315,7 +1315,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             },
             "lickVariants": list(LICK_VARIANTS.keys()),
             "productionMode": PRODUCTION_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(sync_payload, "universal")
@@ -1341,7 +1341,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             broadcast_result = {
                 "target": target,
                 "status": "BROADCAST_COMPLETE",
-                "broadcastAt": datetime.utcnow().isoformat() + 'Z',
+                "broadcastAt": datetime.now(timezone.utc).isoformat() + 'Z',
             }
             broadcast_results.append(broadcast_result)
         
@@ -1352,7 +1352,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "masterVaultSynced": True,
             "ullBroadcast": True,
             "broadcastTargets": broadcast_results,
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["globalledger_sync"] = result
@@ -1385,7 +1385,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "lickVariants": list(LICK_VARIANTS.keys()),
             "productionMode": PRODUCTION_MODE,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z',
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         headers = get_auth_headers(deploy_payload, "omega_celestial_sovereign")
@@ -1412,7 +1412,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "componentsDeployed": deploy_payload["components"],
             "modulesEnabled": len(KORENET_MODULES),
             "lickVariantsEnabled": len(LICK_VARIANTS),
-            "deployedAt": datetime.utcnow().isoformat() + 'Z',
+            "deployedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["deployment"] = result
@@ -1443,7 +1443,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "results": self.results,
             "lickVariantsEnabled": list(LICK_VARIANTS.keys()),
             "modulesEnabled": list(KORENET_MODULES.keys()),
-            "generatedAt": datetime.utcnow().isoformat() + 'Z',
+            "generatedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         # Save JSON summary
@@ -1462,7 +1462,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "status": "GENERATED",
             "jsonFile": json_filename,
             "pdfFile": pdf_filename,
-            "generatedAt": datetime.utcnow().isoformat() + 'Z',
+            "generatedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
         
         self.results["documentation"] = result
@@ -1612,7 +1612,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             body_style
         ))
         elements.append(Spacer(1, 10))
-        elements.append(Paragraph(f"Generated: {datetime.utcnow().isoformat()} UTC", body_style))
+        elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()} UTC", body_style))
         elements.append(Paragraph(f"Workflow ID: {self.workflow_id}", body_style))
         
         # Digital Signatures
@@ -1704,7 +1704,7 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
             "lickVariantsEnabled": len(LICK_VARIANTS),
             "modulesEnabled": len(KORENET_MODULES),
             "results": self.results,
-            "completedAt": datetime.utcnow().isoformat() + 'Z',
+            "completedAt": datetime.now(timezone.utc).isoformat() + 'Z',
         }
 
 # =============================================================================

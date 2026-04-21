@@ -527,7 +527,7 @@ class WalletService {
                 ...baseMetadata,
                 userId: ethers.hexlify(ethers.randomBytes(16)),
                 username: `user_${Date.now()}`,
-                email: `user${Date.now()}@korenet.io`,
+                email: `user${Date.now()}@korenet.cloud`,
                 status: "active",
                 createdAt: timestamp
             },

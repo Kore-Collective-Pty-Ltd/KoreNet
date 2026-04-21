@@ -26,7 +26,7 @@ from typing import Any, Dict, Generator, List, Optional
 logger = logging.getLogger("KoreNet.PostgreSQL")
 
 # Connection string from Key Vault
-PG_CONNECTION_STRING = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+PG_CONNECTION_STRING = os.environ.get("KORENET_PG_CONNECTION_STRING")
 
 # Per-module database names
 DB_FABRIC = os.environ.get("KORENET_DB_FABRIC", "korenet_fabric")

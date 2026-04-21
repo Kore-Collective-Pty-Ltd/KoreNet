@@ -10,25 +10,28 @@ Executes all 767 payment transactions with:
 - Comprehensive KIP documentation generation
 """
 
-import json
-import time
-import os
-import requests
 import hashlib
 import hmac
-from datetime import datetime
-from typing import Dict, Any, List
+import json
+import os
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List
 from uuid import uuid4
+
+import requests
+
+results = {}
 
 
 class ComprehensivePaymentExecutor:
     def __init__(self):
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         self.bearer_token = os.environ.get(
-            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
         )
-        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
         self.workflow_reference = f"EXEC-ALL-767-{int(time.time())}"
         self.results = {
             "total_payments": 0,
@@ -55,7 +58,7 @@ class ComprehensivePaymentExecutor:
     def execute_payment_workflow(self, transaction: Dict[str, Any]) -> Dict[str, Any]:
         """
         Execute comprehensive payment workflow for a single transaction
-        
+
         Workflow steps:
         1. Initiate payment orchestration
         2. Execute escrow settlement T+0
@@ -87,28 +90,38 @@ class ComprehensivePaymentExecutor:
         }
 
         try:
-            orchestration_result = self._initiate_orchestration(kore_id, payment_ref, amount, currency)
-            result["orchestration_status"] = orchestration_result.get("status", "unknown")
+            orchestration_result = self._initiate_orchestration(
+                kore_id, payment_ref, amount, currency
+            )
+            result["orchestration_status"] = orchestration_result.get(
+                "status", "unknown"
+            )
 
-            escrow_result = self._execute_escrow_settlement(kore_id, payment_ref, amount, currency)
+            escrow_result = self._execute_escrow_settlement(
+                kore_id, payment_ref, amount, currency
+            )
             result["escrow_status"] = escrow_result.get("status", "unknown")
 
             ull_result = self._broadcast_to_ull(kore_id, payment_ref)
             result["ull_broadcast_status"] = ull_result.get("status", "unknown")
 
-            kip_result = self._generate_kip_documentation(kore_id, payment_ref, amount, currency)
+            kip_result = self._generate_kip_documentation(
+                kore_id, payment_ref, amount, currency
+            )
             result["kip_documentation_status"] = kip_result.get("status", "unknown")
 
             settlement_result = self._complete_settlement(kore_id, payment_ref)
             result["settlement_status"] = settlement_result.get("status", "unknown")
 
-            if all([
-                orchestration_result.get("status") == "success",
-                escrow_result.get("status") == "success",
-                ull_result.get("status") == "success",
-                kip_result.get("status") == "success",
-                settlement_result.get("status") == "success",
-            ]):
+            if all(
+                [
+                    orchestration_result.get("status") == "success",
+                    escrow_result.get("status") == "success",
+                    ull_result.get("status") == "success",
+                    kip_result.get("status") == "success",
+                    settlement_result.get("status") == "success",
+                ]
+            ):
                 result["status"] = "success"
                 print(f"✅ Payment {kore_id} executed successfully")
             else:
@@ -122,10 +135,12 @@ class ComprehensivePaymentExecutor:
 
         return result
 
-    def _initiate_orchestration(self, kore_id: str, payment_ref: str, amount: float, currency: str) -> Dict[str, Any]:
+    def _initiate_orchestration(
+        self, kore_id: str, payment_ref: str, amount: float, currency: str
+    ) -> Dict[str, Any]:
         """Initiate payment orchestration with KoreRouter and KoreOrchestrator"""
         try:
-            timestamp = datetime.utcnow().isoformat() + "Z"
+            timestamp = datetime.now(timezone.utc).isoformat() + "Z"
             payload_data = {
                 "operation": "initiate_orchestration",
                 "kore_id": kore_id,
@@ -164,10 +179,12 @@ class ComprehensivePaymentExecutor:
             print(f"❌ {error_msg}")
             return {"status": "failed", "error": error_msg}
 
-    def _execute_escrow_settlement(self, kore_id: str, payment_ref: str, amount: float, currency: str) -> Dict[str, Any]:
+    def _execute_escrow_settlement(
+        self, kore_id: str, payment_ref: str, amount: float, currency: str
+    ) -> Dict[str, Any]:
         """Execute escrow settlement T+0"""
         try:
-            timestamp = datetime.utcnow().isoformat() + "Z"
+            timestamp = datetime.now(timezone.utc).isoformat() + "Z"
             payload_data = {
                 "operation": "execute_escrow_settlement",
                 "kore_id": kore_id,
@@ -210,7 +227,7 @@ class ComprehensivePaymentExecutor:
     def _broadcast_to_ull(self, kore_id: str, payment_ref: str) -> Dict[str, Any]:
         """Broadcast payment to ULL systems with validation data"""
         try:
-            timestamp = datetime.utcnow().isoformat() + "Z"
+            timestamp = datetime.now(timezone.utc).isoformat() + "Z"
             payload_data = {
                 "operation": "broadcast_payment",
                 "kore_id": kore_id,
@@ -267,10 +284,12 @@ class ComprehensivePaymentExecutor:
             print(f"❌ {error_msg}")
             return {"status": "failed", "error": error_msg}
 
-    def _generate_kip_documentation(self, kore_id: str, payment_ref: str, amount: float, currency: str) -> Dict[str, Any]:
+    def _generate_kip_documentation(
+        self, kore_id: str, payment_ref: str, amount: float, currency: str
+    ) -> Dict[str, Any]:
         """Generate comprehensive KIP documentation"""
         try:
-            timestamp = datetime.utcnow().isoformat() + "Z"
+            timestamp = datetime.now(timezone.utc).isoformat() + "Z"
             payload_data = {
                 "operation": "generate_kip_pack",
                 "kore_id": kore_id,
@@ -323,7 +342,7 @@ class ComprehensivePaymentExecutor:
     def _complete_settlement(self, kore_id: str, payment_ref: str) -> Dict[str, Any]:
         """Complete settlement and enable post-settlement monitoring"""
         try:
-            timestamp = datetime.utcnow().isoformat() + "Z"
+            timestamp = datetime.now(timezone.utc).isoformat() + "Z"
             payload_data = {
                 "operation": "complete_settlement",
                 "kore_id": kore_id,

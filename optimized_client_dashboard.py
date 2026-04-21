@@ -254,7 +254,7 @@ class PerformanceOptimizedDashboard:
             async with aiohttp.ClientSession() as session:
                 async with session.get(
                     f"{api_url}/vault/{account_id}/balance",
-                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"},
                     timeout=aiohttp.ClientTimeout(total=30)
                 ) as response:
                     if response.status == 200:
@@ -268,7 +268,7 @@ class PerformanceOptimizedDashboard:
 
     def _get_fallback_balance(self, account_id: str) -> Dict[str, Any]:
         """Fallback balance data when API unavailable (non-production only)"""
-        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        _is_production = os.getenv("ENVIRONMENT").lower() == "production"
         if _is_production:
             raise RuntimeError("Cannot use fallback balance data in production")
         return {
@@ -294,7 +294,7 @@ class PerformanceOptimizedDashboard:
             async with aiohttp.ClientSession() as session:
                 async with session.get(
                     f"{api_url}/transactions/{account_id}?limit={limit}",
-                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"},
                     timeout=aiohttp.ClientTimeout(total=30)
                 ) as response:
                     if response.status == 200:
@@ -307,7 +307,7 @@ class PerformanceOptimizedDashboard:
 
     def _get_fallback_transactions(self, account_id: str, limit: int) -> Dict[str, Any]:
         """Fallback transaction data when API unavailable (non-production only)"""
-        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        _is_production = os.getenv("ENVIRONMENT").lower() == "production"
         if _is_production:
             raise RuntimeError("Cannot use fallback transaction data in production")
         transactions = []
@@ -338,7 +338,7 @@ class PerformanceOptimizedDashboard:
             async with aiohttp.ClientSession() as session:
                 async with session.get(
                     f"{api_url}/rates/exchange",
-                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"},
                     timeout=aiohttp.ClientTimeout(total=30)
                 ) as response:
                     if response.status == 200:
@@ -351,7 +351,7 @@ class PerformanceOptimizedDashboard:
 
     def _get_fallback_rates(self) -> Dict[str, Any]:
         """Fallback exchange rates when API unavailable (non-production only)"""
-        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        _is_production = os.getenv("ENVIRONMENT").lower() == "production"
         if _is_production:
             raise RuntimeError("Cannot use fallback exchange rates in production")
         return {
@@ -375,7 +375,7 @@ class PerformanceOptimizedDashboard:
             async with aiohttp.ClientSession() as session:
                 async with session.get(
                     f"{api_url}/health/status",
-                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                    headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"},
                     timeout=aiohttp.ClientTimeout(total=30)
                 ) as response:
                     if response.status == 200:
@@ -388,7 +388,7 @@ class PerformanceOptimizedDashboard:
 
     def _get_fallback_status(self) -> Dict[str, Any]:
         """Fallback system status when API unavailable (non-production only)"""
-        _is_production = os.getenv("ENVIRONMENT", "").lower() == "production"
+        _is_production = os.getenv("ENVIRONMENT").lower() == "production"
         if _is_production:
             raise RuntimeError("Cannot use fallback system status in production")
         return {

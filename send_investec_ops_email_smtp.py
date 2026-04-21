@@ -5,11 +5,12 @@ Send Investec Ops Email via Microsoft Graph API
 Uses Azure Service Principal for OAuth2 authentication.
 """
 
-import os
 import json
-import requests
+import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
+import requests
 
 # ============================================================================
 # CONFIGURATION
@@ -19,7 +20,7 @@ REFERENCE = "OPS-IB-ACT-20260119_061250"
 UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 
 # Email addresses
-FROM_EMAIL = "ops@korenet.cloud"
+FROM_EMAIL = "acbops@korenet.cloud"
 TO_EMAILS = ["treasury.ops@investec.co.za", "digital.banking@investec.co.za"]
 CC_EMAILS = ["jarrett.geldenhuys@investec.com"]
 
@@ -33,9 +34,9 @@ try:
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
 
-AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
 
 def get_graph_access_token() -> Optional[str]:
@@ -73,7 +74,9 @@ def send_email_via_graph(
 ) -> Dict[str, Any]:
     """Send email via Microsoft Graph API."""
     to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
-    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+    cc_recipients = [
+        {"emailAddress": {"address": email}} for email in (cc_emails or [])
+    ]
 
     email_message: Dict[str, Any] = {
         "message": {
@@ -93,21 +96,29 @@ def send_email_via_graph(
         "Content-Type": "application/json",
     }
     try:
-        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        response = requests.post(
+            graph_url, json=email_message, headers=headers, timeout=60
+        )
         if response.status_code == 202:
             return {"success": True, "status": 202}
-        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+        return {
+            "success": False,
+            "status": response.status_code,
+            "message": response.text[:500],
+        }
     except requests.RequestException as exc:
         return {"success": False, "status": 0, "message": str(exc)}
+
 
 # ============================================================================
 # EMAIL CONTENT
 # ============================================================================
 
+
 def get_email_body():
     """Generate HTML email body for Investec Ops."""
     current_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    
+
     return f"""<!DOCTYPE html>
 <html>
 <head>
@@ -133,26 +144,26 @@ def get_email_body():
         <h1>KORE COLLECTIVE PTY LTD</h1>
         <p>Treasury Operations | Sovereign Infrastructure</p>
     </div>
-    
+
     <div class="urgent-banner">
         URGENT REQUEST - IMMEDIATE ACTION REQUIRED
     </div>
-    
+
     <div class="content">
         <h2>Internet Banking & Customer-Facing Activation Request</h2>
-        
+
         <table>
             <tr><td><strong>Reference:</strong></td><td>{REFERENCE}</td></tr>
             <tr><td><strong>UETR:</strong></td><td>{UETR}</td></tr>
             <tr><td><strong>Date:</strong></td><td>{current_time}</td></tr>
             <tr><td><strong>Total Accounts:</strong></td><td>35 (29 Individual + 6 Company)</td></tr>
         </table>
-        
+
         <div class="section">
             <h3>Request Summary</h3>
             <p>We hereby formally request the <strong>URGENT</strong> activation of Internet Banking and all Customer-Facing features on ALL our accounts held at Investec Bank Limited.</p>
         </div>
-        
+
         <div class="section">
             <h3>Activation Requirements</h3>
             <ol>
@@ -168,7 +179,7 @@ def get_email_body():
                 <li>API Access - Open Banking API where applicable</li>
             </ol>
         </div>
-        
+
         <div class="section">
             <h3>Individual Accounts (29)</h3>
             <table class="account-list">
@@ -204,7 +215,7 @@ def get_email_body():
                 <tr><td>29</td><td>Jerome Malcolm Van Der Byl</td><td>1073668602</td><td>KORE-ENT-053C0DFE-15A5</td></tr>
             </table>
         </div>
-        
+
         <div class="section">
             <h3>Company Accounts (6)</h3>
             <table class="account-list">
@@ -217,7 +228,7 @@ def get_email_body():
                 <tr><td>6</td><td>Ambient</td><td>7799839834</td><td>KORE-ENT-02EA66B9-0DD9</td></tr>
             </table>
         </div>
-        
+
         <div class="section">
             <h3>SLA Requirements</h3>
             <table>
@@ -227,7 +238,7 @@ def get_email_body():
                 <tr><td><strong>Full Operational Status:</strong></td><td>Within 48 hours</td></tr>
             </table>
         </div>
-        
+
         <div class="section">
             <h3>Authentication</h3>
             <p>This request is authenticated with ALL LICK and UV authentication variants:</p>
@@ -247,7 +258,7 @@ def get_email_body():
                 <span class="auth-badge">+ 15 more variants</span>
             </p>
         </div>
-        
+
         <div class="section">
             <h3>Authorized Signatory</h3>
             <p><strong>Bryan Wayne Maiden</strong><br>
@@ -256,15 +267,15 @@ def get_email_body():
             Email: bryan@korecollective.co.za<br>
             Phone: +27 73 855 5959</p>
         </div>
-        
+
         <p>Please acknowledge receipt of this request and provide an estimated timeline for activation.</p>
-        
+
         <p>Kind regards,</p>
         <p><strong>Bryan Wayne Maiden</strong><br>
         Governor<br>
         Kore Collective Pty Ltd</p>
     </div>
-    
+
     <div class="footer">
         <p>LICK + UV AUTHENTICATED | Reference: {REFERENCE}</p>
         <p>Kore Collective Pty Ltd | Registration: 2020/118214/07 | Sovereign Treasury Infrastructure</p>
@@ -272,9 +283,11 @@ def get_email_body():
 </body>
 </html>"""
 
+
 # ============================================================================
 # MAIN EXECUTION
 # ============================================================================
+
 
 def main():
     print("=" * 70)
@@ -284,18 +297,18 @@ def main():
     print(f"UETR: {UETR}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 70)
-    
+
     subject = f"URGENT - Internet Banking & Customer-Facing Activation - 35 Accounts - Ref: {REFERENCE}"
     body_html = get_email_body()
-    
+
     print(f"\nFrom: {FROM_EMAIL}")
     print(f"To: {', '.join(TO_EMAILS)}")
     print(f"CC: {', '.join(CC_EMAILS)}")
     print(f"Subject: {subject}")
-    
+
     print("\n[+] Authenticating with Microsoft Graph API...")
     access_token = get_graph_access_token()
-    
+
     if not access_token:
         print("\n[!] Failed to obtain Graph API access token")
         print("[!] Ensure Azure_Service_Principal env var is configured")
@@ -303,19 +316,22 @@ def main():
         print("EXECUTION FAILED - No Graph API credentials")
         print("=" * 70)
         return
-    
+
     print("[+] Sending email via Microsoft Graph API...")
-    result = send_email_via_graph(access_token, subject, body_html, TO_EMAILS, CC_EMAILS)
-    
+    result = send_email_via_graph(
+        access_token, subject, body_html, TO_EMAILS, CC_EMAILS
+    )
+
     if result["success"]:
         print("\n[+] EMAIL SENT SUCCESSFULLY via Microsoft Graph API!")
     else:
         print(f"\n[!] Email send failed: {result['status']}")
         print(f"    Response: {result.get('message', '')}")
-    
+
     print("\n" + "=" * 70)
     print("EXECUTION COMPLETE")
     print("=" * 70)
+
 
 if __name__ == "__main__":
     main()

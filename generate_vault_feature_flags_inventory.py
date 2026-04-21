@@ -8,7 +8,7 @@ import os
 import sys
 import json
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 def execute_sql(sql: str) -> tuple[bool, str]:
@@ -46,7 +46,7 @@ def generate_inventory() -> Dict[str, Any]:
     print("KORENET VAULT FEATURE FLAGS INVENTORY")
     print("=" * 80)
     
-    timestamp = datetime.utcnow()
+    timestamp = datetime.now(timezone.utc)
     
     sql = """
     SELECT 
@@ -145,7 +145,7 @@ def save_inventory_report(inventory: Dict[str, Any]):
     """Save inventory report to files"""
     os.makedirs("artifacts/feature_flags", exist_ok=True)
     
-    timestamp_str = datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+    timestamp_str = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
     
     json_path = f"artifacts/feature_flags/vault_feature_flags_inventory_{timestamp_str}.json"
     with open(json_path, "w") as f:

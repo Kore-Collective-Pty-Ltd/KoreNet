@@ -701,7 +701,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             urls.Add($"{baseUrl}{txHash}");
         }
 
-        urls.Add($"https://explorer.korechain.io/tx/{txHash}");
+        urls.Add($"https://explorer.korenet.cloud/tx/{txHash}");
 
         return urls;
     }

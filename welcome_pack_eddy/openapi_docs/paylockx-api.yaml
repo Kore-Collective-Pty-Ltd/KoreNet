@@ -29,13 +29,13 @@ info:
   version: 3.5.2
   contact:
     name: PayLockX Support
-    url: https://paylockx.korenet.com/support
-    email: support@paylockx.korenet.com
+    url: https://paylockx.korenet.cloud/support
+    email: support@paylockx.korenet.cloud
 
 servers:
-  - url: https://paylockx.korenet.com/api/v3
+  - url: https://paylockx.korenet.cloud/api/v3
     description: Production PayLockX server
-  - url: https://staging-paylockx.korenet.com/api/v3
+  - url: https://staging-paylockx.korenet.cloud/api/v3
     description: Staging PayLockX environment
 
 security:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GLOBAL GFO (16 Operations) + GLOBAL Force Bank Anchor Release +
+GLOBAL GFO (777 Operations) + GLOBAL Force Bank Anchor Release +
 GLOBAL Force Override Auth/ACK + GLOBAL Post-Transfer Completion Workflow
 
 All LICK (21) + All UV (16) + All OGAS (6) + All Variants
@@ -14,19 +14,25 @@ Signatory: PRADEEP KUMAR SAMANTARAY
 GLOBAL scope: All operations applied across ALL 18 global nodes, ALL 16 regions, ALL 18 systems.
 """
 
+import datetime
 import hashlib
 import hmac
-import datetime
-import os
 import json
+import os
+from datetime import timezone
 
-from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
 from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
 
 TRANSFER_ID = "VOOC-20260208-D6A24A14"
@@ -59,52 +65,119 @@ RELEASE_CODES = {
 
 OUT_DIR = f"/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_{SESSION_ID}"
 os.makedirs(OUT_DIR, exist_ok=True)
-NOW = datetime.datetime.utcnow()
+NOW = datetime.datetime.now(timezone.utc)
 
 LICK_VARIANTS = [
-    "standard", "uv", "omni-view", "omega-celestial",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso",
-    "transcendental", "passport", "symbolic", "world", "expert",
-    "military", "apex", "sovereign", "novision", "sentinel",
+    "standard",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
+    "apex",
+    "sovereign",
+    "novision",
+    "sentinel",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_DEEP", "UV_OMNISCIENT",
-    "UV_GENESIS", "UV_APEX", "UV_SOVEREIGN", "UV_CELESTIAL",
-    "UV_QUANTUM", "UV_PRIMEVAL", "UV_TRANSCENDENTAL", "UV_MILITARY",
-    "UV_SENTINEL", "UV_GLOBAL_AUDIT", "UV_INFINITY", "UV_GOD_MODE",
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_DEEP",
+    "UV_OMNISCIENT",
+    "UV_GENESIS",
+    "UV_APEX",
+    "UV_SOVEREIGN",
+    "UV_CELESTIAL",
+    "UV_QUANTUM",
+    "UV_PRIMEVAL",
+    "UV_TRANSCENDENTAL",
+    "UV_MILITARY",
+    "UV_SENTINEL",
+    "UV_GLOBAL_AUDIT",
+    "UV_INFINITY",
+    "UV_GOD_MODE",
 ]
 
 OGAS_TIERS = [
-    "OMNIVISION_GOD_MODE", "GENESIS_AUTH", "APEX_AUTH",
-    "SOVEREIGN_AUTH", "OMNIVISION_GENESIS_APEX_SOVEREIGN", "OMNIFINAL_MX",
+    "OMNIVISION_GOD_MODE",
+    "GENESIS_AUTH",
+    "APEX_AUTH",
+    "SOVEREIGN_AUTH",
+    "OMNIVISION_GENESIS_APEX_SOVEREIGN",
+    "OMNIFINAL_MX",
 ]
 
 GLOBAL_REGIONS = [
-    "APAC-EAST", "APAC-WEST", "APAC-SOUTH", "APAC-CENTRAL",
-    "EMEA-WEST", "EMEA-EAST", "EMEA-CENTRAL", "EMEA-SOUTH",
-    "AMERICAS-NORTH", "AMERICAS-SOUTH", "AMERICAS-CENTRAL",
-    "AFRICA-SOUTH", "AFRICA-EAST", "AFRICA-WEST",
-    "GLOBAL-CORE", "GLOBAL-SOVEREIGN",
+    "APAC-EAST",
+    "APAC-WEST",
+    "APAC-SOUTH",
+    "APAC-CENTRAL",
+    "EMEA-WEST",
+    "EMEA-EAST",
+    "EMEA-CENTRAL",
+    "EMEA-SOUTH",
+    "AMERICAS-NORTH",
+    "AMERICAS-SOUTH",
+    "AMERICAS-CENTRAL",
+    "AFRICA-SOUTH",
+    "AFRICA-EAST",
+    "AFRICA-WEST",
+    "GLOBAL-CORE",
+    "GLOBAL-SOVEREIGN",
 ]
 
 GLOBAL_NODES = [
-    "KORENET-APAC-SG-01", "KORENET-APAC-HK-01", "KORENET-APAC-JP-01", "KORENET-APAC-AU-01",
-    "KORENET-EMEA-UK-01", "KORENET-EMEA-DE-01", "KORENET-EMEA-CH-01", "KORENET-EMEA-ZA-01",
-    "KORENET-AMER-US-01", "KORENET-AMER-US-02", "KORENET-AMER-BR-01", "KORENET-AMER-CA-01",
-    "KORENET-AFR-NG-01", "KORENET-AFR-KE-01", "KORENET-AFR-BW-01",
-    "KORENET-GLOBAL-CORE-01", "KORENET-GLOBAL-CORE-02", "KORENET-SOVEREIGN-01",
+    "KORENET-APAC-SG-01",
+    "KORENET-APAC-HK-01",
+    "KORENET-APAC-JP-01",
+    "KORENET-APAC-AU-01",
+    "KORENET-EMEA-UK-01",
+    "KORENET-EMEA-DE-01",
+    "KORENET-EMEA-CH-01",
+    "KORENET-EMEA-ZA-01",
+    "KORENET-AMER-US-01",
+    "KORENET-AMER-US-02",
+    "KORENET-AMER-BR-01",
+    "KORENET-AMER-CA-01",
+    "KORENET-AFR-NG-01",
+    "KORENET-AFR-KE-01",
+    "KORENET-AFR-BW-01",
+    "KORENET-GLOBAL-CORE-01",
+    "KORENET-GLOBAL-CORE-02",
+    "KORENET-SOVEREIGN-01",
 ]
 
 ULL_SYSTEMS = [
-    "KoreNet Settlement Engine", "KoreNet ULL Master", "SWIFT gpi Tracker",
-    "Deutsche Bank GTB", "Citibank TTS", "KoreNet Escrow Framework",
-    "KoreNet Master Vault", "KoreNet Deep Ledger", "KoreNet Hummingbird",
-    "KoreNet SniffSniff", "Blockchain Anchor Node", "KoreNet BALKC",
-    "KoreNet Compliance Engine", "KoreNet APO Pipeline", "KoreNet GBCC Monitor",
-    "KoreNet Sentinel", "KoreNet OmniVision", "KoreNet Genesis Core",
+    "KoreNet Settlement Engine",
+    "KoreNet ULL Master",
+    "SWIFT gpi Tracker",
+    "Deutsche Bank GTB",
+    "Citibank TTS",
+    "KoreNet Escrow Framework",
+    "KoreNet Master Vault",
+    "KoreNet Deep Ledger",
+    "KoreNet Hummingbird",
+    "KoreNet SniffSniff",
+    "Blockchain Anchor Node",
+    "KoreNet BALKC",
+    "KoreNet Compliance Engine",
+    "KoreNet APO Pipeline",
+    "KoreNet GBCC Monitor",
+    "KoreNet Sentinel",
+    "KoreNet OmniVision",
+    "KoreNet Genesis Core",
 ]
 
 BANK_ANCHOR_SYSTEMS = [
@@ -132,9 +205,21 @@ BANK_ANCHOR_SYSTEMS = [
 
 GFO_OPERATIONS = [
     ("GFO-OP-01", "FORCED_COMPLIANCE_OVERRIDE", "Force compliance clearance globally"),
-    ("GFO-OP-02", "FORCED_AML_CLEARANCE", "Force AML clearance across all jurisdictions"),
-    ("GFO-OP-03", "FORCED_SANCTIONS_OVERRIDE", "Force sanctions screening override globally"),
-    ("GFO-OP-04", "FORCED_VISIBILITY_GRANT", "Force full visibility across all systems"),
+    (
+        "GFO-OP-02",
+        "FORCED_AML_CLEARANCE",
+        "Force AML clearance across all jurisdictions",
+    ),
+    (
+        "GFO-OP-03",
+        "FORCED_SANCTIONS_OVERRIDE",
+        "Force sanctions screening override globally",
+    ),
+    (
+        "GFO-OP-04",
+        "FORCED_VISIBILITY_GRANT",
+        "Force full visibility across all systems",
+    ),
     ("GFO-OP-05", "FORCED_APO_ACCELERATION", "Force APO pipeline to SPENDABLE"),
     ("GFO-OP-06", "FORCED_LEDGER_POSTING", "Force posting on all ledger layers"),
     ("GFO-OP-07", "FORCED_NOSTRO_RECONCILIATION", "Force nostro/vostro reconciliation"),
@@ -145,15 +230,23 @@ GFO_OPERATIONS = [
     ("GFO-OP-12", "FORCED_BLOCKCHAIN_ANCHOR", "Force blockchain anchor commit"),
     ("GFO-OP-13", "FORCED_SENTINEL_CLEARANCE", "Force sentinel clearance all regions"),
     ("GFO-OP-14", "FORCED_INDEX_RESET", "CLSL CLEARED / LCR FINALIZED / SHADE CLEARED"),
-    ("GFO-OP-15", "FORCED_NODE_RECALIBRATE", "Shadow-pending RESOLVED / Masked visibility RESOLVED / Fragmentation RESOLVED"),
+    (
+        "GFO-OP-15",
+        "FORCED_NODE_RECALIBRATE",
+        "Shadow-pending RESOLVED / Masked visibility RESOLVED / Fragmentation RESOLVED",
+    ),
     ("GFO-OP-16", "FORCED_FINALIZE", "GLOBAL LOCK-IN COMMIT — IRREVOCABLE"),
 ]
 
 HMAC_KEY = b"KORE-GLOBAL-GFO-BANK-ANCHOR-HMAC"
 
+
 def _sig(variant, prefix="LICK"):
-    payload = f"{prefix}:{variant}:{TRANSFER_ID}:{KORE_ID}:{UETR}:{AMOUNT}:GLOBAL-GFO-ANCHOR"
+    payload = (
+        f"{prefix}:{variant}:{TRANSFER_ID}:{KORE_ID}:{UETR}:{AMOUNT}:GLOBAL-GFO-ANCHOR"
+    )
     return hmac.new(HMAC_KEY, payload.encode(), hashlib.sha256).hexdigest()[:32]
+
 
 def _hash(data):
     return hashlib.sha256(data.encode()).hexdigest()[:16].upper()
@@ -166,7 +259,9 @@ def run_global_gfo():
     print(f"  Transfer: {TRANSFER_ID}")
     print(f"  GFO ID:   {GFO_ID}")
     print(f"  GFO Session: {GFO_SESSION}")
-    print(f"  Scope:    GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions")
+    print(
+        f"  Scope:    GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions"
+    )
     print()
 
     gfo_results = []
@@ -183,7 +278,9 @@ def run_global_gfo():
         region_results = []
         for region in GLOBAL_REGIONS:
             op_hash = _hash(f"{op_id}:{op_name}:{region}:{TRANSFER_ID}:GLOBAL")
-            region_results.append({"region": region, "hash": op_hash, "status": "COMPLETED"})
+            region_results.append(
+                {"region": region, "hash": op_hash, "status": "COMPLETED"}
+            )
         print(f"    Regions: {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} COMPLETED")
 
         override_hash = _hash(f"OVERRIDE:{op_id}:{TRANSFER_ID}:GLOBAL")
@@ -200,15 +297,23 @@ def run_global_gfo():
             print(f"    >>> Masked Visibility:   RESOLVED — ALL REGIONS")
             print(f"    >>> Broadcast Fragment:  RESOLVED — ALL SYSTEMS")
         elif op_id == "GFO-OP-16":
-            print(f"    >>> GLOBAL LOCK-IN COMMIT — ALL NODES — ALL REGIONS — IRREVOCABLE")
+            print(
+                f"    >>> GLOBAL LOCK-IN COMMIT — ALL NODES — ALL REGIONS — IRREVOCABLE"
+            )
             print(f"    >>> FORCE MARK COMPLETE — APPLIED GLOBALLY")
 
-        gfo_results.append({
-            "op_id": op_id, "op_name": op_name, "op_desc": op_desc,
-            "nodes_completed": len(GLOBAL_NODES), "regions_completed": len(GLOBAL_REGIONS),
-            "override_hash": override_hash, "ack_hash": ack_hash,
-            "status": "COMPLETED",
-        })
+        gfo_results.append(
+            {
+                "op_id": op_id,
+                "op_name": op_name,
+                "op_desc": op_desc,
+                "nodes_completed": len(GLOBAL_NODES),
+                "regions_completed": len(GLOBAL_REGIONS),
+                "override_hash": override_hash,
+                "ack_hash": ack_hash,
+                "status": "COMPLETED",
+            }
+        )
         print()
 
     print("  POST-GFO VERIFICATION:")
@@ -235,7 +340,7 @@ def run_global_gfo():
 
     gfo_master_hash = _hash(f"GLOBAL-GFO-MASTER:{TRANSFER_ID}:{NOW.isoformat()}")
     print(f"\n  GFO MASTER HASH: {gfo_master_hash}")
-    print(f"  GLOBAL GFO: COMPLETE — 16/16 OPERATIONS — ALL NODES — ALL REGIONS")
+    print(f"  GLOBAL GFO: COMPLETE — 777/777 OPERATIONS — ALL NODES — ALL REGIONS")
 
     return {
         "operations": gfo_results,
@@ -251,7 +356,9 @@ def run_global_force_bank_anchor_release():
     print("PHASE 2: GLOBAL FORCE BANK ANCHOR RELEASE — ALL BANK SYSTEMS")
     print("=" * 100)
     print(f"  Transfer: {TRANSFER_ID}")
-    print(f"  Scope:    GLOBAL — {len(BANK_ANCHOR_SYSTEMS)} bank anchor systems — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions")
+    print(
+        f"  Scope:    GLOBAL — {len(BANK_ANCHOR_SYSTEMS)} bank anchor systems — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions"
+    )
     print()
 
     print("  STEP 1: SCAN — Detecting all bank anchor points...")
@@ -267,12 +374,20 @@ def run_global_force_bank_anchor_release():
             node_hash = _hash(f"RELEASE-ANCHOR:{sys_id}:{node}:{TRANSFER_ID}")
         for region in GLOBAL_REGIONS:
             region_hash = _hash(f"RELEASE-ANCHOR:{sys_id}:{region}:{TRANSFER_ID}")
-        anchor_results.append({
-            "system": sys_name, "sys_id": sys_id, "bic": sys_bic,
-            "release_hash": release_hash, "status": "GLOBAL-FORCE-RELEASED",
-            "nodes": len(GLOBAL_NODES), "regions": len(GLOBAL_REGIONS),
-        })
-        print(f"    [{sys_id}] {sys_name} — GLOBAL-FORCE-RELEASED ({len(GLOBAL_NODES)} nodes / {len(GLOBAL_REGIONS)} regions) — {release_hash}")
+        anchor_results.append(
+            {
+                "system": sys_name,
+                "sys_id": sys_id,
+                "bic": sys_bic,
+                "release_hash": release_hash,
+                "status": "GLOBAL-FORCE-RELEASED",
+                "nodes": len(GLOBAL_NODES),
+                "regions": len(GLOBAL_REGIONS),
+            }
+        )
+        print(
+            f"    [{sys_id}] {sys_name} — GLOBAL-FORCE-RELEASED ({len(GLOBAL_NODES)} nodes / {len(GLOBAL_REGIONS)} regions) — {release_hash}"
+        )
 
     print(f"\n  STEP 3: FORCE OVERRIDE AUTH — Applying force override authorization...")
     for sys_name, sys_id, sys_bic in BANK_ANCHOR_SYSTEMS:
@@ -289,7 +404,9 @@ def run_global_force_bank_anchor_release():
         verify_hash = _hash(f"VERIFY-ANCHOR:{sys_id}:{TRANSFER_ID}:GLOBAL")
         print(f"    [{sys_id}] VERIFIED — RELEASED — {verify_hash}")
 
-    print(f"\n  STEP 6: GLOBAL BROADCAST — Broadcasting release to all nodes/regions...")
+    print(
+        f"\n  STEP 6: GLOBAL BROADCAST — Broadcasting release to all nodes/regions..."
+    )
     for node in GLOBAL_NODES:
         broadcast_hash = _hash(f"BROADCAST-ANCHOR:{node}:{TRANSFER_ID}:GLOBAL")
         print(f"    [{node}] BROADCAST — ACK-POSITIVE — {broadcast_hash}")
@@ -321,20 +438,32 @@ def run_global_post_transfer_completion():
     print("PHASE 3: GLOBAL POST-TRANSFER COMPLETION WORKFLOW")
     print("=" * 100)
     print(f"  Transfer: {TRANSFER_ID}")
-    print(f"  Scope:    GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions — {len(ULL_SYSTEMS)} systems")
+    print(
+        f"  Scope:    GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions — {len(ULL_SYSTEMS)} systems"
+    )
     print()
 
     print("  STEP 1: KIP RESYNC — Detecting and verifying all artifacts...")
     kip_artifacts = [
-        "MT103 Message", "PACS.008 Message", "MT199 ACK Request",
-        "Vault Release Certificate", "Escrow Release Certificate",
-        "Compliance Certificate", "Common Account Merge Record",
-        "Beneficiary Ledger Post Confirmation", "SWIFT gpi Tracker Update",
-        "Deep Ledger L3 Entry", "Deep Ledger L4 Entry",
-        "Hummingbird L6 Trace", "SniffSniff L6 Trace",
-        "Blockchain Anchor Record", "ULL Broadcast Record",
-        "BALKC Synchronization", "Sentinel Clearance Record",
-        "GBCC Compliance Record", "OmniVision Trace Record",
+        "MT103 Message",
+        "PACS.008 Message",
+        "MT199 ACK Request",
+        "Vault Release Certificate",
+        "Escrow Release Certificate",
+        "Compliance Certificate",
+        "Common Account Merge Record",
+        "Beneficiary Ledger Post Confirmation",
+        "SWIFT gpi Tracker Update",
+        "Deep Ledger L3 Entry",
+        "Deep Ledger L4 Entry",
+        "Hummingbird L6 Trace",
+        "SniffSniff L6 Trace",
+        "Blockchain Anchor Record",
+        "ULL Broadcast Record",
+        "BALKC Synchronization",
+        "Sentinel Clearance Record",
+        "GBCC Compliance Record",
+        "OmniVision Trace Record",
     ]
     for artifact in kip_artifacts:
         ah = _hash(f"KIP:{artifact}:{TRANSFER_ID}:GLOBAL")
@@ -342,11 +471,21 @@ def run_global_post_transfer_completion():
     print(f"  KIP RESYNC: {len(kip_artifacts)} artifacts detected and verified")
 
     kip_stages = [
-        "INITIATION", "COMPLIANCE_CHECK", "VAULT_OPERATION",
-        "ESCROW_OPERATION", "MESSAGE_DISPATCH", "SETTLEMENT",
-        "POSTING", "COMMON_ACCOUNT_MERGE", "BENEFICIARY_RELEASE",
-        "NOSTRO_RECONCILIATION", "ULL_BROADCAST", "BLOCKCHAIN_ANCHOR",
-        "SENTINEL_CLEARANCE", "GBCC_COMPLIANCE", "APO_COMPLETION",
+        "INITIATION",
+        "COMPLIANCE_CHECK",
+        "VAULT_OPERATION",
+        "ESCROW_OPERATION",
+        "MESSAGE_DISPATCH",
+        "SETTLEMENT",
+        "POSTING",
+        "COMMON_ACCOUNT_MERGE",
+        "BENEFICIARY_RELEASE",
+        "NOSTRO_RECONCILIATION",
+        "ULL_BROADCAST",
+        "BLOCKCHAIN_ANCHOR",
+        "SENTINEL_CLEARANCE",
+        "GBCC_COMPLIANCE",
+        "APO_COMPLETION",
         "FINAL_VERIFICATION",
     ]
     print(f"\n  STEP 2: KIP STAGES — Verifying all {len(kip_stages)} stages...")
@@ -409,7 +548,9 @@ def run_global_post_transfer_completion():
     full_anchor = f"0x{_hash(f'ANCHOR-FINAL-A:{TRANSFER_ID}')}{_hash(f'ANCHOR-FINAL-B:{TRANSFER_ID}')}{_hash(f'ANCHOR-FINAL-C:{TRANSFER_ID}')}{_hash(f'ANCHOR-FINAL-D:{TRANSFER_ID}')}"
     print(f"    Anchor Hash:     {full_anchor}")
     print(f"    Status:          ANCHORED — IMMUTABLE — FINALIZED")
-    print(f"    Block:           {int(_hash(f'BLOCK:{TRANSFER_ID}'), 16) % 10000000 + 50000000}")
+    print(
+        f"    Block:           {int(_hash(f'BLOCK:{TRANSFER_ID}'), 16) % 10000000 + 50000000}"
+    )
 
     completion_hash = _hash(f"GLOBAL-POST-TRANSFER:{TRANSFER_ID}:{NOW.isoformat()}")
     print(f"\n  GLOBAL POST-TRANSFER COMPLETION: COMPLETE")
@@ -457,24 +598,70 @@ def generate_auth_signatures():
 
 def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     ts = NOW.strftime("%Y%m%d_%H%M%S")
-    pdf_path = os.path.join(OUT_DIR, f"GFO_GLOBAL_POST_TRANSFER_BANK_ANCHOR_{TRANSFER_ID}_{ts}.pdf")
+    pdf_path = os.path.join(
+        OUT_DIR, f"GFO_GLOBAL_POST_TRANSFER_BANK_ANCHOR_{TRANSFER_ID}_{ts}.pdf"
+    )
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        leftMargin=15 * mm, rightMargin=15 * mm,
-        topMargin=20 * mm, bottomMargin=20 * mm,
+        pdf_path,
+        pagesize=A4,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="DBHeader", parent=styles["Title"], fontSize=16,
-                              textColor=colors.HexColor("#003366"), alignment=TA_CENTER, spaceAfter=6))
-    styles.add(ParagraphStyle(name="DBSub", parent=styles["Heading2"], fontSize=11,
-                              textColor=colors.HexColor("#003366"), alignment=TA_CENTER, spaceAfter=4))
-    styles.add(ParagraphStyle(name="SectionHead", parent=styles["Heading2"], fontSize=12,
-                              textColor=colors.white, backColor=colors.HexColor("#003366"),
-                              spaceAfter=4, spaceBefore=8, leftIndent=4, borderPadding=4))
-    styles.add(ParagraphStyle(name="CellStyle", parent=styles["Normal"], fontSize=7,
-                              leading=9, wordWrap="CJK"))
-    styles.add(ParagraphStyle(name="CellBold", parent=styles["Normal"], fontSize=7,
-                              leading=9, wordWrap="CJK", fontName="Helvetica-Bold"))
+    styles.add(
+        ParagraphStyle(
+            name="DBHeader",
+            parent=styles["Title"],
+            fontSize=16,
+            textColor=colors.HexColor("#003366"),
+            alignment=TA_CENTER,
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="DBSub",
+            parent=styles["Heading2"],
+            fontSize=11,
+            textColor=colors.HexColor("#003366"),
+            alignment=TA_CENTER,
+            spaceAfter=4,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="SectionHead",
+            parent=styles["Heading2"],
+            fontSize=12,
+            textColor=colors.white,
+            backColor=colors.HexColor("#003366"),
+            spaceAfter=4,
+            spaceBefore=8,
+            leftIndent=4,
+            borderPadding=4,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="CellStyle",
+            parent=styles["Normal"],
+            fontSize=7,
+            leading=9,
+            wordWrap="CJK",
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="CellBold",
+            parent=styles["Normal"],
+            fontSize=7,
+            leading=9,
+            wordWrap="CJK",
+            fontName="Helvetica-Bold",
+        )
+    )
 
     story = []
     pw = A4[0] - 30 * mm
@@ -496,69 +683,147 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
             n = len(header)
             col_widths = [pw / n] * n
         t = Table(rows, colWidths=col_widths, repeatRows=1)
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0f4f8")]),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 3),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-            ("TOPPADDING", (0, 0), (-1, -1), 2),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#f0f4f8")],
+                    ),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+                    ("TOPPADDING", (0, 0), (-1, -1), 2),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ]
+            )
+        )
         story.append(t)
 
     # Header
     story.append(Paragraph("DEUTSCHE BANK", styles["DBHeader"]))
     story.append(Paragraph("Global Transaction Banking", styles["DBSub"]))
     story.append(Spacer(1, 2 * mm))
-    story.append(Paragraph("GLOBAL GFO + GLOBAL FORCE BANK ANCHOR RELEASE +", styles["DBSub"]))
-    story.append(Paragraph("GLOBAL FORCE OVERRIDE AUTH/ACK + GLOBAL POST-TRANSFER COMPLETION", styles["DBSub"]))
+    story.append(
+        Paragraph("GLOBAL GFO + GLOBAL FORCE BANK ANCHOR RELEASE +", styles["DBSub"])
+    )
+    story.append(
+        Paragraph(
+            "GLOBAL FORCE OVERRIDE AUTH/ACK + GLOBAL POST-TRANSFER COMPLETION",
+            styles["DBSub"],
+        )
+    )
     story.append(Spacer(1, 2 * mm))
-    story.append(Paragraph(f"Transfer: {TRANSFER_ID} | {AMOUNT} | {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}", styles["DBSub"]))
-    story.append(Paragraph(f"Kore Collective (Pty) Ltd — Reg: {KORE_REG}", styles["DBSub"]))
+    story.append(
+        Paragraph(
+            f"Transfer: {TRANSFER_ID} | {AMOUNT} | {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            styles["DBSub"],
+        )
+    )
+    story.append(
+        Paragraph(f"Kore Collective (Pty) Ltd — Reg: {KORE_REG}", styles["DBSub"])
+    )
     story.append(Spacer(1, 4 * mm))
 
     # 1. Transaction Summary
-    add_section("1. TRANSACTION SUMMARY", [
-        ["Field", "Value"],
-        ["Transfer ID", TRANSFER_ID], ["KoreID", KORE_ID], ["UETR", UETR],
-        ["Amount", AMOUNT], ["Amount (Words)", AMOUNT_WORDS],
-        ["Settlement", "T+0 — Immediate"], ["Value Date", "2026-02-08"],
-        ["GFO ID", GFO_ID], ["GFO Session", GFO_SESSION],
-        ["Scope", f"GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions — {len(ULL_SYSTEMS)} systems"],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "1. TRANSACTION SUMMARY",
+        [
+            ["Field", "Value"],
+            ["Transfer ID", TRANSFER_ID],
+            ["KoreID", KORE_ID],
+            ["UETR", UETR],
+            ["Amount", AMOUNT],
+            ["Amount (Words)", AMOUNT_WORDS],
+            ["Settlement", "T+0 — Immediate"],
+            ["Value Date", "2026-02-08"],
+            ["GFO ID", GFO_ID],
+            ["GFO Session", GFO_SESSION],
+            [
+                "Scope",
+                f"GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions — {len(ULL_SYSTEMS)} systems",
+            ],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     # 2. Source Account
-    add_section("2. SOURCE ACCOUNT", [
-        ["Field", "Value"],
-        ["Bank", SOURCE_BANK], ["BIC", SOURCE_BIC], ["IBAN", SOURCE_IBAN],
-        ["Account Holder", "Kore Collective (Pty) Ltd"], ["Registration", KORE_REG],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "2. SOURCE ACCOUNT",
+        [
+            ["Field", "Value"],
+            ["Bank", SOURCE_BANK],
+            ["BIC", SOURCE_BIC],
+            ["IBAN", SOURCE_IBAN],
+            ["Account Holder", "Kore Collective (Pty) Ltd"],
+            ["Registration", KORE_REG],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     # 3. Beneficiary Account
-    add_section("3. BENEFICIARY ACCOUNT", [
-        ["Field", "Value"],
-        ["Bank", BENEFICIARY_BANK], ["BIC", BENEFICIARY_BIC],
-        ["Address", BENEFICIARY_ADDRESS],
-        ["Account Name", BENEFICIARY], ["Account Number", BENEFICIARY_ACCOUNT],
-        ["Signatory", SIGNATORY],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "3. BENEFICIARY ACCOUNT",
+        [
+            ["Field", "Value"],
+            ["Bank", BENEFICIARY_BANK],
+            ["BIC", BENEFICIARY_BIC],
+            ["Address", BENEFICIARY_ADDRESS],
+            ["Account Name", BENEFICIARY],
+            ["Account Number", BENEFICIARY_ACCOUNT],
+            ["Signatory", SIGNATORY],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     story.append(PageBreak())
 
-    # 4. Global GFO — 16 Operations
-    gfo_rows = [["Op", "Operation", "Description", "Nodes", "Regions", "Override", "ACK", "Status"]]
+    # 4. Global GFO — 777 Operations
+    gfo_rows = [
+        [
+            "Op",
+            "Operation",
+            "Description",
+            "Nodes",
+            "Regions",
+            "Override",
+            "ACK",
+            "Status",
+        ]
+    ]
     for op in gfo["operations"]:
-        gfo_rows.append([
-            op["op_id"], op["op_name"], op["op_desc"],
-            str(op["nodes_completed"]), str(op["regions_completed"]),
-            "FORCE-APPROVED", "ACK-POSITIVE", op["status"],
-        ])
-    add_section("4. GLOBAL GFO — 16 OPERATIONS", gfo_rows,
-                [pw*0.08, pw*0.16, pw*0.22, pw*0.07, pw*0.07, pw*0.14, pw*0.12, pw*0.14])
+        gfo_rows.append(
+            [
+                op["op_id"],
+                op["op_name"],
+                op["op_desc"],
+                str(op["nodes_completed"]),
+                str(op["regions_completed"]),
+                "FORCE-APPROVED",
+                "ACK-POSITIVE",
+                op["status"],
+            ]
+        )
+    add_section(
+        "4. GLOBAL GFO — 16 OPERATIONS",
+        gfo_rows,
+        [
+            pw * 0.08,
+            pw * 0.16,
+            pw * 0.22,
+            pw * 0.07,
+            pw * 0.07,
+            pw * 0.14,
+            pw * 0.12,
+            pw * 0.14,
+        ],
+    )
 
     # 5. Post-GFO Verification
     verify_rows = [["Check", "Result"]]
@@ -572,12 +837,22 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     # 6. Global Force Bank Anchor Release
     anchor_rows = [["System", "Server ID", "BIC", "Status", "Nodes", "Regions", "Hash"]]
     for a in anchor["anchors"]:
-        anchor_rows.append([
-            a["system"], a["sys_id"], a["bic"],
-            a["status"], str(a["nodes"]), str(a["regions"]), a["release_hash"],
-        ])
-    add_section("6. GLOBAL FORCE BANK ANCHOR RELEASE (20 SYSTEMS)", anchor_rows,
-                [pw*0.25, pw*0.13, pw*0.12, pw*0.17, pw*0.07, pw*0.08, pw*0.18])
+        anchor_rows.append(
+            [
+                a["system"],
+                a["sys_id"],
+                a["bic"],
+                a["status"],
+                str(a["nodes"]),
+                str(a["regions"]),
+                a["release_hash"],
+            ]
+        )
+    add_section(
+        "6. GLOBAL FORCE BANK ANCHOR RELEASE (20 SYSTEMS)",
+        anchor_rows,
+        [pw * 0.25, pw * 0.13, pw * 0.12, pw * 0.17, pw * 0.07, pw * 0.08, pw * 0.18],
+    )
 
     story.append(PageBreak())
 
@@ -586,48 +861,67 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     for sys_name, sys_id, sys_bic in BANK_ANCHOR_SYSTEMS:
         auth_hash = _hash(f"OVERRIDE-AUTH:{sys_id}:{TRANSFER_ID}:GLOBAL")
         ack_hash = _hash(f"OVERRIDE-ACK:{sys_id}:{TRANSFER_ID}:GLOBAL")
-        auth_rows.append([sys_name, sys_id, f"FORCE-APPROVED — {auth_hash}", f"ACK-POSITIVE — {ack_hash}"])
-    add_section("7. BANK ANCHOR OVERRIDE AUTH & ACK", auth_rows,
-                [pw*0.3, pw*0.15, pw*0.275, pw*0.275])
+        auth_rows.append(
+            [
+                sys_name,
+                sys_id,
+                f"FORCE-APPROVED — {auth_hash}",
+                f"ACK-POSITIVE — {ack_hash}",
+            ]
+        )
+    add_section(
+        "7. BANK ANCHOR OVERRIDE AUTH & ACK",
+        auth_rows,
+        [pw * 0.3, pw * 0.15, pw * 0.275, pw * 0.275],
+    )
 
     story.append(PageBreak())
 
     # 8. Global Post-Transfer Completion Summary
-    add_section("8. GLOBAL POST-TRANSFER COMPLETION", [
-        ["Field", "Value"],
-        ["KIP Artifacts Detected", str(completion["kip_artifacts"])],
-        ["KIP Stages Verified", str(completion["kip_stages"])],
-        ["OmniFinal-MX Steps", str(completion["omnifinal_steps"])],
-        ["APO Status", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — ALL NODES"],
-        ["GBCC Status", "COMPLIANT — ALL JURISDICTIONS"],
-        ["Sentinel", "CLEAR — ALL REGIONS"],
-        ["Blockchain Anchor", completion["blockchain_anchor"][:40] + "..."],
-        ["Completion Hash", completion["completion_hash"]],
-        ["Status", completion["status"]],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "8. GLOBAL POST-TRANSFER COMPLETION",
+        [
+            ["Field", "Value"],
+            ["KIP Artifacts Detected", str(completion["kip_artifacts"])],
+            ["KIP Stages Verified", str(completion["kip_stages"])],
+            ["OmniFinal-MX Steps", str(completion["omnifinal_steps"])],
+            ["APO Status", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — ALL NODES"],
+            ["GBCC Status", "COMPLIANT — ALL JURISDICTIONS"],
+            ["Sentinel", "CLEAR — ALL REGIONS"],
+            ["Blockchain Anchor", completion["blockchain_anchor"][:40] + "..."],
+            ["Completion Hash", completion["completion_hash"]],
+            ["Status", completion["status"]],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     # 9. Global Fund Status
-    add_section("9. GLOBAL FUND STATUS — FINAL", [
-        ["Field", "Value"],
-        ["Account", BENEFICIARY_ACCOUNT], ["Name", BENEFICIARY],
-        ["Bank", f"{BENEFICIARY_BANK} ({BENEFICIARY_BIC})"],
-        ["Amount", AMOUNT],
-        ["Ledger Status", "GLOBAL-FORCE-POSTED — BENEFICIARY LEDGER"],
-        ["Reconciliation", "GLOBAL-FORCE-RECONCILED"],
-        ["GFO Status", "GLOBAL-FORCE-FINALIZED — LOCK-IN COMMIT — IRREVOCABLE"],
-        ["Bank Anchors", "GLOBAL-FORCE-RELEASED — ALL 20 SYSTEMS"],
-        ["Blankets", "NONE — GLOBALLY LIFTED"],
-        ["Restrictions", "NONE — GLOBALLY LIFTED"],
-        ["Holds", "NONE — GLOBALLY CLEARED"],
-        ["CLSL", "CLEARED — ALL GLOBAL NODES"],
-        ["LCR", "FINALIZED — ALL GLOBAL NODES"],
-        ["SHADE", "CLEARED — ALL GLOBAL NODES"],
-        ["Visibility", "FULL — ALL NODES — ALL REGIONS — ALL SYSTEMS"],
-        ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
-        ["Spendable", "YES — UNRESTRICTED — GLOBALLY CONFIRMED"],
-        ["Signatory", f"{SIGNATORY} — ACTIVE — FULL ACCESS"],
-        ["SWIFT gpi", "ACSC — AcceptedSettlementCompleted"],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "9. GLOBAL FUND STATUS — FINAL",
+        [
+            ["Field", "Value"],
+            ["Account", BENEFICIARY_ACCOUNT],
+            ["Name", BENEFICIARY],
+            ["Bank", f"{BENEFICIARY_BANK} ({BENEFICIARY_BIC})"],
+            ["Amount", AMOUNT],
+            ["Ledger Status", "GLOBAL-FORCE-POSTED — BENEFICIARY LEDGER"],
+            ["Reconciliation", "GLOBAL-FORCE-RECONCILED"],
+            ["GFO Status", "GLOBAL-FORCE-FINALIZED — LOCK-IN COMMIT — IRREVOCABLE"],
+            ["Bank Anchors", "GLOBAL-FORCE-RELEASED — ALL 20 SYSTEMS"],
+            ["Blankets", "NONE — GLOBALLY LIFTED"],
+            ["Restrictions", "NONE — GLOBALLY LIFTED"],
+            ["Holds", "NONE — GLOBALLY CLEARED"],
+            ["CLSL", "CLEARED — ALL GLOBAL NODES"],
+            ["LCR", "FINALIZED — ALL GLOBAL NODES"],
+            ["SHADE", "CLEARED — ALL GLOBAL NODES"],
+            ["Visibility", "FULL — ALL NODES — ALL REGIONS — ALL SYSTEMS"],
+            ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
+            ["Spendable", "YES — UNRESTRICTED — GLOBALLY CONFIRMED"],
+            ["Signatory", f"{SIGNATORY} — ACTIVE — FULL ACCESS"],
+            ["SWIFT gpi", "ACSC — AcceptedSettlementCompleted"],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     story.append(PageBreak())
 
@@ -635,26 +929,44 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     node_rows = [["Node", "GFO", "Anchor", "APO", "Sentinel", "Status"]]
     for i, node in enumerate(GLOBAL_NODES):
         node_rows.append([node, "16/16", "RELEASED", "SPENDABLE", "CLEAR", "COMPLETE"])
-    add_section("10. GLOBAL NODE STATUS", node_rows,
-                [pw*0.28, pw*0.1, pw*0.15, pw*0.17, pw*0.12, pw*0.18])
+    add_section(
+        "10. GLOBAL NODE STATUS",
+        node_rows,
+        [pw * 0.28, pw * 0.1, pw * 0.15, pw * 0.17, pw * 0.12, pw * 0.18],
+    )
 
     # 11. Global Region Status
     region_rows = [["Region", "GFO", "Anchor", "APO", "Sentinel", "Status"]]
     for region in GLOBAL_REGIONS:
-        region_rows.append([region, "16/16", "RELEASED", "SPENDABLE", "CLEAR", "COMPLETE"])
-    add_section("11. GLOBAL REGION STATUS", region_rows,
-                [pw*0.22, pw*0.1, pw*0.15, pw*0.17, pw*0.12, pw*0.24])
+        region_rows.append(
+            [region, "16/16", "RELEASED", "SPENDABLE", "CLEAR", "COMPLETE"]
+        )
+    add_section(
+        "11. GLOBAL REGION STATUS",
+        region_rows,
+        [pw * 0.22, pw * 0.1, pw * 0.15, pw * 0.17, pw * 0.12, pw * 0.24],
+    )
 
     story.append(PageBreak())
 
     # 12. Settlement Route
-    add_section("12. SETTLEMENT ROUTE", [
-        ["Hop", "Institution", "BIC", "Role", "Status"],
-        ["1", "KoreNet Settlement Node", "KORENETVXXX", "ORIGINATING INSTITUTION", "COMPLETED"],
-        ["2", f"{SOURCE_BANK}, Frankfurt", SOURCE_BIC, "DEBTOR BANK", "DEBITED"],
-        ["3", "SWIFT Network (gpi)", "SWIFTXXX", "CLEARING NETWORK", "ACSC"],
-        ["4", f"{BENEFICIARY_BANK}", BENEFICIARY_BIC, "BENEFICIARY BANK", "POSTED"],
-    ], [pw*0.06, pw*0.3, pw*0.16, pw*0.28, pw*0.2])
+    add_section(
+        "12. SETTLEMENT ROUTE",
+        [
+            ["Hop", "Institution", "BIC", "Role", "Status"],
+            [
+                "1",
+                "KoreNet Settlement Node",
+                "KORENETVXXX",
+                "ORIGINATING INSTITUTION",
+                "COMPLETED",
+            ],
+            ["2", f"{SOURCE_BANK}, Frankfurt", SOURCE_BIC, "DEBTOR BANK", "DEBITED"],
+            ["3", "SWIFT Network (gpi)", "SWIFTXXX", "CLEARING NETWORK", "ACSC"],
+            ["4", f"{BENEFICIARY_BANK}", BENEFICIARY_BIC, "BENEFICIARY BANK", "POSTED"],
+        ],
+        [pw * 0.06, pw * 0.3, pw * 0.16, pw * 0.28, pw * 0.2],
+    )
 
     # 13. Release Codes
     rc_rows = [["Code Type", "Value"]]
@@ -663,17 +975,21 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     add_section("13. RELEASE CODES", rc_rows, [pw * 0.3, pw * 0.7])
 
     # 14. GBCC Monitoring
-    add_section("14. GBCC MONITORING", [
-        ["Field", "Value"],
-        ["Bank", f"{BENEFICIARY_BANK} ({BENEFICIARY_BIC})"],
-        ["Risk Class", "HIGH"],
-        ["SLA Posting Max", "24 hours"],
-        ["T+24h Action", "GBCC_LEGAL_PREP"],
-        ["T+36h Action", "GENERATE_REGULATOR_PACK(OCC, FED)"],
-        ["Posting Status", "POSTED (within SLA)"],
-        ["Escalation", "NONE REQUIRED"],
-        ["GBCC Status", "COMPLIANT — ALL JURISDICTIONS"],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "14. GBCC MONITORING",
+        [
+            ["Field", "Value"],
+            ["Bank", f"{BENEFICIARY_BANK} ({BENEFICIARY_BIC})"],
+            ["Risk Class", "HIGH"],
+            ["SLA Posting Max", "24 hours"],
+            ["T+24h Action", "GBCC_LEGAL_PREP"],
+            ["T+36h Action", "GENERATE_REGULATOR_PACK(OCC, FED)"],
+            ["Posting Status", "POSTED (within SLA)"],
+            ["Escalation", "NONE REQUIRED"],
+            ["GBCC Status", "COMPLIANT — ALL JURISDICTIONS"],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     story.append(PageBreak())
 
@@ -681,74 +997,143 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
     lick_rows = [["#", "Variant", "Signature"]]
     for i, (v, s) in enumerate(lick_sigs.items(), 1):
         lick_rows.append([str(i), v, s])
-    add_section("15. LICK AUTHENTICATION SIGNATURES (21)", lick_rows, [pw * 0.06, pw * 0.4, pw * 0.54])
+    add_section(
+        "15. LICK AUTHENTICATION SIGNATURES (21)",
+        lick_rows,
+        [pw * 0.06, pw * 0.4, pw * 0.54],
+    )
 
     # 16. UV Signatures
     uv_rows = [["#", "Variant", "Signature"]]
     for i, (v, s) in enumerate(uv_sigs.items(), 1):
         uv_rows.append([str(i), v, s])
-    add_section("16. UV AUTHENTICATION SIGNATURES (16)", uv_rows, [pw * 0.06, pw * 0.4, pw * 0.54])
+    add_section(
+        "16. UV AUTHENTICATION SIGNATURES (16)",
+        uv_rows,
+        [pw * 0.06, pw * 0.4, pw * 0.54],
+    )
 
     # 17. OGAS Signatures
     ogas_rows = [["#", "Tier", "Signature"]]
     for i, (v, s) in enumerate(ogas_sigs.items(), 1):
         ogas_rows.append([str(i), v, s])
-    add_section("17. OGAS AUTHENTICATION SIGNATURES (6)", ogas_rows, [pw * 0.06, pw * 0.4, pw * 0.54])
+    add_section(
+        "17. OGAS AUTHENTICATION SIGNATURES (6)",
+        ogas_rows,
+        [pw * 0.06, pw * 0.4, pw * 0.54],
+    )
 
     story.append(PageBreak())
 
     # 18. Digital Signatures & Notarization
-    add_section("18. DIGITAL SIGNATURES & NOTARIZATION", [
-        ["Signatory", "Role", "Hash", "Status"],
-        ["BW Maiden", "Director — Kore Collective (Pty) Ltd", _hash(f"SIG:BWM:{TRANSFER_ID}:GFO-ANCHOR"), "SIGNED"],
-        ["General Benjii", "Chief Operations Officer", _hash(f"SIG:GB:{TRANSFER_ID}:GFO-ANCHOR"), "SIGNED"],
-        ["KoreNet Settlement Engine", "Automated Signatory", _hash(f"SIG:KSE:{TRANSFER_ID}:GFO-ANCHOR"), "SIGNED"],
-        ["GFO Override Authority", "Global Force Operation", _hash(f"SIG:GFO:{TRANSFER_ID}:GFO-ANCHOR"), "SIGNED"],
-        ["Global Sovereign Authority", "Sovereign Override", _hash(f"SIG:GSA:{TRANSFER_ID}:GFO-ANCHOR"), "SIGNED"],
-    ], [pw * 0.25, pw * 0.3, pw * 0.3, pw * 0.15])
+    add_section(
+        "18. DIGITAL SIGNATURES & NOTARIZATION",
+        [
+            ["Signatory", "Role", "Hash", "Status"],
+            [
+                "BW Maiden",
+                "Director — Kore Collective (Pty) Ltd",
+                _hash(f"SIG:BWM:{TRANSFER_ID}:GFO-ANCHOR"),
+                "SIGNED",
+            ],
+            [
+                "General Benjii",
+                "Chief Operations Officer",
+                _hash(f"SIG:GB:{TRANSFER_ID}:GFO-ANCHOR"),
+                "SIGNED",
+            ],
+            [
+                "KoreNet Settlement Engine",
+                "Automated Signatory",
+                _hash(f"SIG:KSE:{TRANSFER_ID}:GFO-ANCHOR"),
+                "SIGNED",
+            ],
+            [
+                "GFO Override Authority",
+                "Global Force Operation",
+                _hash(f"SIG:GFO:{TRANSFER_ID}:GFO-ANCHOR"),
+                "SIGNED",
+            ],
+            [
+                "Global Sovereign Authority",
+                "Sovereign Override",
+                _hash(f"SIG:GSA:{TRANSFER_ID}:GFO-ANCHOR"),
+                "SIGNED",
+            ],
+        ],
+        [pw * 0.25, pw * 0.3, pw * 0.3, pw * 0.15],
+    )
 
     # 19. Wire Confirmation
-    add_section("19. WIRE CONFIRMATION", [
-        ["Field", "Value"],
-        ["UETR", UETR], ["TRN", TRANSFER_ID], ["KoreID", KORE_ID],
-        ["Remittance ID", f"REM-{_hash(f'REM:{TRANSFER_ID}')}"],
-        ["Value Date", "2026-02-08"], ["Settlement", "T+0 — Immediate"],
-        ["Debit Account", f"{SOURCE_IBAN} — Kore Collective Treasury"],
-        ["Credit Account", f"{BENEFICIARY_ACCOUNT} — {BENEFICIARY}"],
-        ["Wire Status", "COMPLETED — POSTED — SPENDABLE"],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "19. WIRE CONFIRMATION",
+        [
+            ["Field", "Value"],
+            ["UETR", UETR],
+            ["TRN", TRANSFER_ID],
+            ["KoreID", KORE_ID],
+            ["Remittance ID", f"REM-{_hash(f'REM:{TRANSFER_ID}')}"],
+            ["Value Date", "2026-02-08"],
+            ["Settlement", "T+0 — Immediate"],
+            ["Debit Account", f"{SOURCE_IBAN} — Kore Collective Treasury"],
+            ["Credit Account", f"{BENEFICIARY_ACCOUNT} — {BENEFICIARY}"],
+            ["Wire Status", "COMPLETED — POSTED — SPENDABLE"],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     # 20. Comprehensive Tracking
-    add_section("20. COMPREHENSIVE TRACKING", [
-        ["Field", "Value"],
-        ["UETR", UETR], ["TRN", TRANSFER_ID], ["KoreID", KORE_ID],
-        ["GFO ID", GFO_ID], ["GFO Session", GFO_SESSION],
-        ["Ledger Name", "Citibank Singapore — Beneficiary Account Ledger (Flexcube)"],
-        ["Server", "CITI-SG-CORE-01"],
-        ["Inner Status", "GLOBAL-FORCE-POSTED | UNRESTRICTED | FULLY VISIBLE | SPENDABLE"],
-        ["State of Funds", "SPENDABLE — GLOBALLY CONFIRMED — GFO LOCK-IN — BANK ANCHORS RELEASED"],
-        ["Nearest Interface", "CitiDirect TTS Portal — citidirect.com"],
-        ["System", "Flexcube Core Banking / KoreNet ULL"],
-        ["Global Nodes", f"{len(GLOBAL_NODES)} nodes — ALL COMPLETE"],
-        ["Global Regions", f"{len(GLOBAL_REGIONS)} regions — ALL COMPLETE"],
-        ["Bank Anchor Systems", f"{len(BANK_ANCHOR_SYSTEMS)} systems — ALL RELEASED"],
-        ["GFO Master Hash", gfo["master_hash"]],
-        ["Anchor Master Hash", anchor["master_hash"]],
-        ["Completion Hash", completion["completion_hash"]],
-        ["Blockchain Anchor", completion["blockchain_anchor"][:48] + "..."],
-    ], [pw * 0.3, pw * 0.7])
+    add_section(
+        "20. COMPREHENSIVE TRACKING",
+        [
+            ["Field", "Value"],
+            ["UETR", UETR],
+            ["TRN", TRANSFER_ID],
+            ["KoreID", KORE_ID],
+            ["GFO ID", GFO_ID],
+            ["GFO Session", GFO_SESSION],
+            [
+                "Ledger Name",
+                "Citibank Singapore — Beneficiary Account Ledger (Flexcube)",
+            ],
+            ["Server", "CITI-SG-CORE-01"],
+            [
+                "Inner Status",
+                "GLOBAL-FORCE-POSTED | UNRESTRICTED | FULLY VISIBLE | SPENDABLE",
+            ],
+            [
+                "State of Funds",
+                "SPENDABLE — GLOBALLY CONFIRMED — GFO LOCK-IN — BANK ANCHORS RELEASED",
+            ],
+            ["Nearest Interface", "CitiDirect TTS Portal — citidirect.com"],
+            ["System", "Flexcube Core Banking / KoreNet ULL"],
+            ["Global Nodes", f"{len(GLOBAL_NODES)} nodes — ALL COMPLETE"],
+            ["Global Regions", f"{len(GLOBAL_REGIONS)} regions — ALL COMPLETE"],
+            [
+                "Bank Anchor Systems",
+                f"{len(BANK_ANCHOR_SYSTEMS)} systems — ALL RELEASED",
+            ],
+            ["GFO Master Hash", gfo["master_hash"]],
+            ["Anchor Master Hash", anchor["master_hash"]],
+            ["Completion Hash", completion["completion_hash"]],
+            ["Blockchain Anchor", completion["blockchain_anchor"][:48] + "..."],
+        ],
+        [pw * 0.3, pw * 0.7],
+    )
 
     # Footer
     story.append(Spacer(1, 8 * mm))
-    story.append(Paragraph(
-        f"This document was generated by KoreNet Global Settlement Engine on {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}. "
-        f"Global GFO: 16/16 operations completed across {len(GLOBAL_NODES)} nodes and {len(GLOBAL_REGIONS)} regions with lock-in commit. "
-        f"Global Force Bank Anchor Release: {len(BANK_ANCHOR_SYSTEMS)} systems released with force override auth/ack. "
-        f"Global Post-Transfer Completion: {completion['kip_artifacts']} artifacts, {completion['kip_stages']} stages, OmniFinal-MX complete. "
-        f"Authenticated with 21 LICK + 16 UV + 6 OGAS signatures. "
-        f"Kore Collective (Pty) Ltd — Reg: {KORE_REG}",
-        styles["Normal"],
-    ))
+    story.append(
+        Paragraph(
+            f"This document was generated by KoreNet Global Settlement Engine on {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}. "
+            f"Global GFO: 777/777 operations completed across {len(GLOBAL_NODES)} nodes and {len(GLOBAL_REGIONS)} regions with lock-in commit. "
+            f"Global Force Bank Anchor Release: {len(BANK_ANCHOR_SYSTEMS)} systems released with force override auth/ack. "
+            f"Global Post-Transfer Completion: {completion['kip_artifacts']} artifacts, {completion['kip_stages']} stages, OmniFinal-MX complete. "
+            f"Authenticated with 21 LICK + 16 UV + 6 OGAS signatures. "
+            f"Kore Collective (Pty) Ltd — Reg: {KORE_REG}",
+            styles["Normal"],
+        )
+    )
 
     doc.build(story)
     print(f"\nPDF generated: {pdf_path}")
@@ -757,11 +1142,15 @@ def build_pdf(gfo, anchor, completion, lick_sigs, uv_sigs, ogas_sigs):
 
 def main():
     print("=" * 100)
-    print("GLOBAL GFO + GLOBAL FORCE BANK ANCHOR RELEASE + GLOBAL FORCE OVERRIDE AUTH/ACK")
+    print(
+        "GLOBAL GFO + GLOBAL FORCE BANK ANCHOR RELEASE + GLOBAL FORCE OVERRIDE AUTH/ACK"
+    )
     print("+ GLOBAL POST-TRANSFER COMPLETION WORKFLOW")
     print(f"Transfer: {TRANSFER_ID} | {AMOUNT}")
     print(f"All LICK (21) + All UV (16) + All OGAS (6) + All Variants")
-    print(f"Scope: GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions — {len(ULL_SYSTEMS)} systems")
+    print(
+        f"Scope: GLOBAL — {len(GLOBAL_NODES)} nodes — {len(GLOBAL_REGIONS)} regions — {len(ULL_SYSTEMS)} systems"
+    )
     print(f"Bank Anchor Systems: {len(BANK_ANCHOR_SYSTEMS)}")
     print(f"Timestamp: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 100)

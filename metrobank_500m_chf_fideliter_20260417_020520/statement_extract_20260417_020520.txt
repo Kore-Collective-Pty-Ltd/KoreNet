@@ -1,0 +1,24 @@
+==============================================================================
+STATEMENT EXTRACT - BANK ISSUED
+==============================================================================
+
+BANK: Metropolitan Bank and Trust Company
+SWIFT: MBTCPHMMXXX
+STATEMENT DATE: 17/04/2026
+
+ACCOUNT: 292-2-9200896-6
+ACCOUNT NAME: First Fideliter Holdings Inc
+
+DATE       | REF                  | DESCRIPTION                      | CREDIT
+------------------------------------------------------------------------------
+17/04/2026 | KC-METROBANK-CHF-202 | INCOMING TRANSFER - CHF          | CHF 500,000,000.00
+           |                      | FROM: Kore Collective Pty Ltd
+           |                      | REF: Payment for purchase of securities
+           |                      | UETR: 561ed0f713c247ad89a0f0f2fa02cf88
+           |                      | STATUS: POSTED - SPENDABLE
+
+NOTES:
+- Funds received in CHF - No FX conversion applied
+- Beneficiary to provide FX/disposition instructions
+- Bank Officer: CHESKA BUAN
+==============================================================================

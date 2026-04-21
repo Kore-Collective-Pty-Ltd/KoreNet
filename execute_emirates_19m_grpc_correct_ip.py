@@ -3,15 +3,17 @@
 Execute Emirates 19M USD via gRPC using correct IP address 4.157.37.241
 """
 
-import os
-import sys
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
 import time
 import uuid
 from datetime import datetime
-import subprocess
+
+import requests
 
 # Payment Configuration
 AMOUNT = 19000000.00
@@ -112,7 +114,7 @@ metadata = [
     f"x-lick-ts:{timestamp}",
     f"x-lick-sig:{signature}",
     f"x-sentinel-trace:{str(uuid.uuid4())}",
-    f"authority:fabric.korenet.com",
+    f"authority:fabric.korenet.cloud",
     f"idempotency_key:{str(uuid.uuid4())}",
     f"audit_tags:org=KORE,env=prod,team=payments",
 ]
@@ -123,7 +125,7 @@ cmd = [
     body_json,
     *sum([["-H", m] for m in metadata], []),
     "-servername",
-    "fabric.korenet.com",
+    "fabric.korenet.cloud",
     "-format",
     "json",
     "-insecure",
@@ -195,3 +197,67 @@ except subprocess.TimeoutExpired:
 except Exception as e:
     print(f"✗ Error: {e}")
     sys.exit(1)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
