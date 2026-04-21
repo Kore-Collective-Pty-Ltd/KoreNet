@@ -103,7 +103,8 @@ Exit codes:
 | 0    | Dry-run wrote evidence successfully, or live dispatch returned 2xx.     |
 | 2    | `--live` requested but GBCC flag/token missing → no dispatch.           |
 | 3    | Local policy validation failed before gate evaluation.                  |
-| 4    | Live dispatch attempted and Logic App returned non-2xx.                 |
+| 4    | Live dispatch attempted and Logic App returned non-2xx or raised.       |
+| 5    | `--live` with GBCC gate open but no LICK HMAC secret in environment.    |
 
 ## Evidence
 
@@ -111,9 +112,66 @@ Every invocation writes to
 `$KORENET_EVIDENCE_ROOT/investec_100b_eur_ncd_kore_collective_<ts>/`
 (defaults to `$HOME/korenet_evidence/...`):
 
-- `manifest.json` — mode, gate decision, correlation id, response.
+- `manifest.json` — mode, gate decision, correlation id, response,
+  and the `eventBus` fan-out outcome (per topic).
 - `payload.json` — the Logic App instruction payload actually used.
 - `krpt_trigger.json` — the KRPT trigger wrapper.
+
+## Event bus fan-out + Teams + Linear ticketing
+
+Every state transition (`DRY_RUN`, `GATE_CLOSED`, `POLICY_FAIL`,
+`LICK_SECRET_MISSING`, `LIVE`, `LIVE_FAILED`) is published to the
+korenet Azure Service Bus topics so GBCC, Ops, and Treasury Ops all
+see the signal in one place. Publishing is **fail-soft** — a bus
+failure does not change the orchestrator's exit code; its outcome is
+recorded in `manifest.json` under `eventBus.deliveries`.
+
+| Topic                  | Audience     | Teams channel |
+| ---------------------- | ------------ | ------------- |
+| `gbcc-events`          | GBCC         | GBCC          |
+| `settlement-events`    | Treasury Ops | TreasuryOps   |
+| `control-plane-events` | Ops          | Ops           |
+
+The MS Teams bot (`MSTeamsNotification.Module`) subscribes to those
+topics and renders an Adaptive Card per event via
+`NcdIssuanceCardBuilder`. Each card carries three `Action.Submit`
+buttons:
+
+- **Log call with GBCC** → creates a Linear issue in the GBCC-Ops
+  team with the correlation id and evidence pack path.
+- **Log call with Ops** → Linear issue in the Ops team.
+- **Log call with Treasury Ops** → Linear issue in the Treasury-Ops
+  team.
+
+Each click routes through `ILinearTicketService.CreateNcdIssuanceTicketAsync`
+(`Common.Fabric/Tickets/LinearTicketService.cs`), which uses the bot
+identity held in `LINEAR_KORENET_TICKET_BOT_API_KEY` and resolves the
+Linear team id from `Linear:TeamIds:{audience}` (falling back to
+`Linear:TeamIds:Default`). The korenet Linear workspace currently has a
+single team, so all three audiences converge on the same team; issues
+are disambiguated by an audience label resolved from
+`Linear:LabelIds:{audience}` (`GBCC-Ops`, `Ops`, `Treasury-Ops`). The
+Linear issue URL is posted as a reply in the originating Teams thread
+so the channel remains the single pane of glass.
+
+Updates come back the other way via
+`KoreNet.API/Controllers/LinearWebhookController.cs`: Linear signs
+callbacks with `LINEAR_WEBHOOK_SIGNING_SECRET` (HMAC-SHA256); verified
+payloads are translated into a Teams reply on the original thread
+(e.g. "Issue KORE-123 updated: status now In Progress").
+
+Required configuration for the ticketing layer:
+
+| Env / config                              | Purpose                                                       |
+| ----------------------------------------- | ------------------------------------------------------------- |
+| `LINEAR_KORENET_TICKET_BOT_API_KEY`       | Linear API key for the korenet ticket bot identity.           |
+| `LINEAR_WEBHOOK_SIGNING_SECRET`           | HMAC secret used to authenticate Linear's webhook callbacks.  |
+| `Linear:TeamIds:gbcc` (app config)        | Linear team UUID for the GBCC-Ops queue.                      |
+| `Linear:TeamIds:ops` (app config)         | Linear team UUID for the Ops queue.                           |
+| `Linear:TeamIds:treasury-ops` (app config)| Linear team UUID for the Treasury-Ops queue.                  |
+| `MSTEAMS_TREASURY_OPS_WEBHOOK`            | Teams webhook for the Treasury Ops channel.                   |
+| `AZURE_SERVICEBUS_CONNECTION_STRING` or `KORENET_SERVICEBUS_CONNECTION_STRING` | Service Bus credentials for topic publishing. |
+| `KORENET_EVENT_BUS_DISABLED=1` (optional) | Hard kill-switch for bus publishing (air-gapped rehearsal).   |
 
 ## Safety boundary
 
