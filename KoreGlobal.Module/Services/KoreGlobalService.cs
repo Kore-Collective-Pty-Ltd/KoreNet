@@ -105,8 +105,8 @@ public class KoreGlobalService : IKoreGlobalService
     private static readonly ConcurrentDictionary<string, BroadcastStatus> _broadcastStore = new();
     private static readonly ConcurrentBag<BroadcastHistory> _broadcastHistory = new();
     private static readonly ConcurrentDictionary<string, SyncStatus> _syncStore = new();
-    private static readonly ConcurrentBag<SyncConflict> _syncConflicts = new();
-    private static readonly ConcurrentBag<GlobalAlert> _alertStore = new();
+    private static readonly ConcurrentDictionary<string, SyncConflict> _syncConflicts = new();
+    private static readonly ConcurrentDictionary<string, GlobalAlert> _alertStore = new();
     private static readonly ConcurrentDictionary<string, FeatureFlag> _flagStore = new(
         new Dictionary<string, FeatureFlag>
         {
@@ -277,20 +277,16 @@ public class KoreGlobalService : IKoreGlobalService
     }
 
     public Task<IEnumerable<SyncConflict>> GetSyncConflictsAsync()
-        => Task.FromResult<IEnumerable<SyncConflict>>(_syncConflicts.ToArray());
+        => Task.FromResult<IEnumerable<SyncConflict>>(_syncConflicts.Values.ToArray());
 
     public Task<bool> ResolveSyncConflictAsync(string conflictId, ConflictResolution resolution)
     {
-        var found = _syncConflicts.Any(c => c.ConflictId == conflictId);
-        if (found)
-        {
-            // ConcurrentBag does not support removal; rebuild without the resolved conflict
-            var remaining = _syncConflicts.Where(c => c.ConflictId != conflictId).ToArray();
-            while (_syncConflicts.TryTake(out _)) { }
-            foreach (var item in remaining) _syncConflicts.Add(item);
-        }
-        _logger.LogInformation("Resolved sync conflict {Id} with strategy {Strategy}", conflictId, resolution.Strategy);
-        return Task.FromResult(found);
+        var removed = _syncConflicts.TryRemove(conflictId, out _);
+        if (removed)
+            _logger.LogInformation("Resolved sync conflict {Id} with strategy {Strategy}", conflictId, resolution.Strategy);
+        else
+            _logger.LogWarning("Sync conflict {Id} not found; nothing resolved", conflictId);
+        return Task.FromResult(removed);
     }
 
     public Task<GlobalMetrics> GetGlobalMetricsAsync()
@@ -313,23 +309,20 @@ public class KoreGlobalService : IKoreGlobalService
     }
 
     public Task<IEnumerable<GlobalAlert>> GetActiveAlertsAsync()
-        => Task.FromResult<IEnumerable<GlobalAlert>>(_alertStore.Where(a => !a.IsAcknowledged).ToArray());
+        => Task.FromResult<IEnumerable<GlobalAlert>>(_alertStore.Values.Where(a => !a.IsAcknowledged).ToArray());
 
     public Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        var existing = _alertStore.FirstOrDefault(a => a.AlertId == alertId);
-        if (existing == null) return Task.FromResult(false);
-        // ConcurrentBag does not support in-place update; rebuild with the acknowledged alert
-        var snapshot = _alertStore.ToArray();
-        while (_alertStore.TryTake(out _)) { }
-        foreach (var a in snapshot)
+        // Atomic compare-and-replace loop keyed by AlertId; returns false when alertId is absent.
+        while (_alertStore.TryGetValue(alertId, out var current))
         {
-            if (a.AlertId == alertId)
-                _alertStore.Add(new GlobalAlert(a.AlertId, a.Type, a.Severity, a.Message, a.RegionId, a.CreatedAt, true));
-            else
-                _alertStore.Add(a);
+            if (current.IsAcknowledged)
+                return Task.FromResult(true);
+            var replacement = new GlobalAlert(current.AlertId, current.Type, current.Severity, current.Message, current.RegionId, current.CreatedAt, true);
+            if (_alertStore.TryUpdate(alertId, replacement, current))
+                return Task.FromResult(true);
         }
-        return Task.FromResult(true);
+        return Task.FromResult(false);
     }
 
     public Task<IEnumerable<FeatureFlag>> GetFeatureFlagsAsync()

@@ -1,15 +1,18 @@
 using KoreVirtualCardManager.Module.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreVirtualCardManager.Module.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/v1/cards")]
 public class VirtualCardController : ControllerBase
 {
     private readonly IVirtualCardService _svc;
     public VirtualCardController(IVirtualCardService svc) { _svc = svc; }
 
+    [AllowAnonymous]
     [HttpGet("health")]
     public async Task<IActionResult> Health() => Ok(await _svc.GetHealthAsync());
 
