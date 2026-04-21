@@ -48,6 +48,36 @@ public class UFGService : IUFGService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0L));
     }
+
+    public Task<GatewayResult> ProcessTransactionAsync(GatewayTransactionRequest request) => throw new NotImplementedException();
+    public Task<GatewayStatus> GetTransactionStatusAsync(string transactionId) => throw new NotImplementedException();
+    public Task<IEnumerable<GatewayTransaction>> GetTransactionHistoryAsync(TransactionQueryRequest query) => throw new NotImplementedException();
+    public Task<IEnumerable<PaymentRail>> GetAvailableRailsAsync(RailQueryRequest query) => throw new NotImplementedException();
+    public Task<PaymentRail> GetRailAsync(string railId) => throw new NotImplementedException();
+    public Task<RailStatus> GetRailStatusAsync(string railId) => throw new NotImplementedException();
+    public Task<RailSelection> SelectOptimalRailAsync(RailSelectionRequest request) => throw new NotImplementedException();
+    public Task<CurrencyConversion> ConvertCurrencyAsync(ConversionRequest request) => throw new NotImplementedException();
+    public Task<ExchangeRate> GetExchangeRateAsync(string fromCurrency, string toCurrency) => throw new NotImplementedException();
+    public Task<IEnumerable<ExchangeRate>> GetExchangeRatesAsync(string baseCurrency) => throw new NotImplementedException();
+    public Task<FXQuote> GetFXQuoteAsync(FXQuoteRequest request) => throw new NotImplementedException();
+    public Task<FXExecutionResult> ExecuteFXTradeAsync(FXExecutionRequest request) => throw new NotImplementedException();
+    public Task<CrossBorderResult> InitiateCrossBorderPaymentAsync(CrossBorderPaymentRequest request) => throw new NotImplementedException();
+    public Task<CrossBorderStatus> GetCrossBorderStatusAsync(string paymentId) => throw new NotImplementedException();
+    public Task<IEnumerable<CorrespondentBank>> GetCorrespondentBanksAsync(string currency, string country) => throw new NotImplementedException();
+    public Task<RoutingInfo> GetPaymentRoutingAsync(RoutingRequest request) => throw new NotImplementedException();
+    public Task<SettlementResult> InitiateSettlementAsync(SettlementRequest request) => throw new NotImplementedException();
+    public Task<SettlementStatus> GetSettlementStatusAsync(string settlementId) => throw new NotImplementedException();
+    public Task<IEnumerable<SettlementWindow>> GetSettlementWindowsAsync(string railId) => throw new NotImplementedException();
+    public Task<NetSettlementResult> CalculateNetSettlementAsync(NetSettlementRequest request) => throw new NotImplementedException();
+    public Task<ScreeningResult> ScreenTransactionAsync(ScreeningRequest request) => throw new NotImplementedException();
+    public Task<ComplianceCheck> CheckComplianceAsync(ComplianceCheckRequest request) => throw new NotImplementedException();
+    public Task<IEnumerable<ComplianceRule>> GetComplianceRulesAsync(string jurisdiction) => throw new NotImplementedException();
+    public Task<FeeCalculation> CalculateFeesAsync(FeeCalculationRequest request) => throw new NotImplementedException();
+    public Task<IEnumerable<FeeSchedule>> GetFeeSchedulesAsync(string railId) => throw new NotImplementedException();
+    public Task<FeeBreakdown> GetFeeBreakdownAsync(string transactionId) => throw new NotImplementedException();
+    public Task<GatewayReport> GenerateReportAsync(ReportRequest request) => throw new NotImplementedException();
+    public Task<GatewayMetrics> GetMetricsAsync(MetricsRequest request) => throw new NotImplementedException();
+    public Task<IEnumerable<GatewayAlert>> GetAlertsAsync(AlertQueryRequest query) => throw new NotImplementedException();
 }
