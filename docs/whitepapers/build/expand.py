@@ -65,81 +65,97 @@ from content.extras_b3 import (  # noqa: E402
     RISK_REGISTER_B3,
     REFERENCES_B3,
 )
-from content.extras_w02 import (  # noqa: E402
-    MODULES_W02,
-    DOCTRINE_W02,
-    ARCHITECTURE_W02,
-    SECURITY_W02,
-    OPERATIONS_W02,
-    INTERFACES_W02,
-    ADJACENCY_W02,
-    DEPLOYMENT_W02,
-    RISK_REGISTER_W02,
-    REFERENCES_W02,
+
+# Auto-discover parallel-10 worker extras modules (extras_w01..extras_w10 etc.).
+# Each worker contributes ten dicts with a ``_<SUFFIX>`` naming convention
+# (``MODULES_W03``, ``DOCTRINE_W03``, ...). We enumerate the content package
+# and collect each suffix's contributions so new workers drop in without
+# further edits to this file.
+import importlib  # noqa: E402
+import pkgutil  # noqa: E402
+import re  # noqa: E402
+
+import content as _content_pkg  # noqa: E402
+
+_WORKER_EXTRA_MODULES: list[tuple[str, object]] = []
+_worker_re = re.compile(r"^extras_w\d+$")
+for _info in pkgutil.iter_modules(_content_pkg.__path__):
+    if _worker_re.match(_info.name):
+        _WORKER_EXTRA_MODULES.append(
+            (_info.name, importlib.import_module(f"content.{_info.name}"))
+        )
+_WORKER_EXTRA_MODULES.sort(key=lambda pair: pair[0])
+
+_DICT_NAMES = (
+    "MODULES",
+    "DOCTRINE",
+    "ARCHITECTURE",
+    "SECURITY",
+    "OPERATIONS",
+    "INTERFACES",
+    "ADJACENCY",
+    "DEPLOYMENT",
+    "RISK_REGISTER",
+    "REFERENCES",
 )
 
+
+def _worker_dicts(base_name: str) -> list[tuple[str, dict]]:
+    """Return [(module_name, dict)] for every worker that exposes ``<BASE>_<SUFFIX>``."""
+    out: list[tuple[str, dict]] = []
+    for mod_name, mod in _WORKER_EXTRA_MODULES:
+        suffix = mod_name.split("_", 1)[1].upper()  # extras_w03 -> W03
+        attr = f"{base_name}_{suffix}"
+        if hasattr(mod, attr):
+            out.append((mod_name, getattr(mod, attr)))
+    return out
+
+
 # Merge base pack (existing 26 modules) with Tier-A extras (batches 1+2),
-# batch 3, and parallel-10 worker W02 so a single markdown-stitching
-# pipeline serves every whitepaper.
-_EXTRA_DICTS = [
-    ("MODULES_EXTRA", _MODULES_BASE, MODULES_EXTRA, MODULES_B3, MODULES_W02),
-    ("DOCTRINE_EXTRA", _DOCTRINE_BASE, DOCTRINE_EXTRA, DOCTRINE_B3, DOCTRINE_W02),
-    (
-        "ARCHITECTURE_EXTRA",
-        _ARCH_BASE,
-        ARCHITECTURE_EXTRA,
-        ARCHITECTURE_B3,
-        ARCHITECTURE_W02,
-    ),
-    ("SECURITY_EXTRA", _SEC_BASE, SECURITY_EXTRA, SECURITY_B3, SECURITY_W02),
-    ("OPERATIONS_EXTRA", _OPS_BASE, OPERATIONS_EXTRA, OPERATIONS_B3, OPERATIONS_W02),
-    ("INTERFACES_EXTRA", _IFACE_BASE, INTERFACES_EXTRA, INTERFACES_B3, INTERFACES_W02),
-    ("ADJACENCY_EXTRA", _ADJ_BASE, ADJACENCY_EXTRA, ADJACENCY_B3, ADJACENCY_W02),
-    ("DEPLOYMENT_EXTRA", _DEP_BASE, DEPLOYMENT_EXTRA, DEPLOYMENT_B3, DEPLOYMENT_W02),
-    (
-        "RISK_REGISTER_EXTRA",
-        _RR_BASE,
-        RISK_REGISTER_EXTRA,
-        RISK_REGISTER_B3,
-        RISK_REGISTER_W02,
-    ),
-    ("REFERENCES_EXTRA", _REF_BASE, REFERENCES_EXTRA, REFERENCES_B3, REFERENCES_W02),
+# batch 3, and every auto-discovered parallel-10 worker extras module so a
+# single markdown-stitching pipeline serves every whitepaper.
+_EXTRA_SOURCES = [
+    ("MODULES", _MODULES_BASE, MODULES_EXTRA, MODULES_B3),
+    ("DOCTRINE", _DOCTRINE_BASE, DOCTRINE_EXTRA, DOCTRINE_B3),
+    ("ARCHITECTURE", _ARCH_BASE, ARCHITECTURE_EXTRA, ARCHITECTURE_B3),
+    ("SECURITY", _SEC_BASE, SECURITY_EXTRA, SECURITY_B3),
+    ("OPERATIONS", _OPS_BASE, OPERATIONS_EXTRA, OPERATIONS_B3),
+    ("INTERFACES", _IFACE_BASE, INTERFACES_EXTRA, INTERFACES_B3),
+    ("ADJACENCY", _ADJ_BASE, ADJACENCY_EXTRA, ADJACENCY_B3),
+    ("DEPLOYMENT", _DEP_BASE, DEPLOYMENT_EXTRA, DEPLOYMENT_B3),
+    ("RISK_REGISTER", _RR_BASE, RISK_REGISTER_EXTRA, RISK_REGISTER_B3),
+    ("REFERENCES", _REF_BASE, REFERENCES_EXTRA, REFERENCES_B3),
 ]
-for _name, _base, _extra, _b3, _w02 in _EXTRA_DICTS:
-    _collisions = (
-        (set(_base) & set(_extra))
-        | (set(_base) & set(_b3))
-        | (set(_base) & set(_w02))
-        | (set(_extra) & set(_b3))
-        | (set(_extra) & set(_w02))
-        | (set(_b3) & set(_w02))
-    )
+_merged: dict[str, dict] = {}
+for _name, _base, _extra, _b3 in _EXTRA_SOURCES:
+    _worker_pairs = _worker_dicts(_name)
+    _named = [("base", _base), ("extras", _extra), ("extras_b3", _b3), *_worker_pairs]
+    _collisions: dict[str, set[str]] = {}
+    for _i in range(len(_named)):
+        for _j in range(_i + 1, len(_named)):
+            _overlap = set(_named[_i][1]) & set(_named[_j][1])
+            if _overlap:
+                _collisions[f"{_named[_i][0]} ∩ {_named[_j][0]}"] = _overlap
     if _collisions:
         raise RuntimeError(
-            f"{_name} contains keys that collide across base / extra / b3 / w02: "
-            f"{sorted(_collisions)}"
+            f"{_name} contains keys that collide across sources: "
+            + ", ".join(f"{k}={sorted(v)}" for k, v in sorted(_collisions.items()))
         )
+    _out: dict = {}
+    for _, _d in _named:
+        _out.update(_d)
+    _merged[_name] = _out
 
-MODULES = {**_MODULES_BASE, **MODULES_EXTRA, **MODULES_B3, **MODULES_W02}
-DOCTRINE = {**_DOCTRINE_BASE, **DOCTRINE_EXTRA, **DOCTRINE_B3, **DOCTRINE_W02}
-ARCHITECTURE = {
-    **_ARCH_BASE,
-    **ARCHITECTURE_EXTRA,
-    **ARCHITECTURE_B3,
-    **ARCHITECTURE_W02,
-}
-SECURITY = {**_SEC_BASE, **SECURITY_EXTRA, **SECURITY_B3, **SECURITY_W02}
-OPERATIONS = {**_OPS_BASE, **OPERATIONS_EXTRA, **OPERATIONS_B3, **OPERATIONS_W02}
-INTERFACES = {**_IFACE_BASE, **INTERFACES_EXTRA, **INTERFACES_B3, **INTERFACES_W02}
-ADJACENCY = {**_ADJ_BASE, **ADJACENCY_EXTRA, **ADJACENCY_B3, **ADJACENCY_W02}
-DEPLOYMENT = {**_DEP_BASE, **DEPLOYMENT_EXTRA, **DEPLOYMENT_B3, **DEPLOYMENT_W02}
-RISK_REGISTER = {
-    **_RR_BASE,
-    **RISK_REGISTER_EXTRA,
-    **RISK_REGISTER_B3,
-    **RISK_REGISTER_W02,
-}
-REFERENCES = {**_REF_BASE, **REFERENCES_EXTRA, **REFERENCES_B3, **REFERENCES_W02}
+MODULES = _merged["MODULES"]
+DOCTRINE = _merged["DOCTRINE"]
+ARCHITECTURE = _merged["ARCHITECTURE"]
+SECURITY = _merged["SECURITY"]
+OPERATIONS = _merged["OPERATIONS"]
+INTERFACES = _merged["INTERFACES"]
+ADJACENCY = _merged["ADJACENCY"]
+DEPLOYMENT = _merged["DEPLOYMENT"]
+RISK_REGISTER = _merged["RISK_REGISTER"]
+REFERENCES = _merged["REFERENCES"]
 
 
 # ---------------------------------------------------------------------------
