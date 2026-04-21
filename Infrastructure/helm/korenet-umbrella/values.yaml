@@ -478,6 +478,24 @@ flashmint:
   enabled: true
 paymentdiagnostics:
   enabled: true
+korepaymentmirror:
+  enabled: true
+payblockx:
+  enabled: true
+paylocksx:
+  enabled: true
+messagingrail-adapters:
+  enabled: true
+rails:
+  enabled: true
+banks:
+  enabled: true
+financialdataproviders:
+  enabled: true
+ifich:
+  enabled: true
+togglemanagement:
+  enabled: true
 governance:
   enabled: true
 governance-dashboard:
@@ -789,10 +807,6 @@ card:
 saharasands:
   enabled: true
 rrr:
-  enabled: true
-paylockx:
-  enabled: true
-payblockx:
   enabled: true
 korepay:
   enabled: true
