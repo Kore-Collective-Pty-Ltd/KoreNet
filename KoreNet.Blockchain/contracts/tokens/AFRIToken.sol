@@ -7,6 +7,8 @@ import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/structs/Checkpoints.sol";
+import "@openzeppelin/contracts/utils/math/SafeCast.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 
 /**
@@ -31,6 +33,9 @@ contract AFRIToken is
     ReentrancyGuard,
     AccessControl
 {
+    using Checkpoints for Checkpoints.Trace208;
+    using SafeCast for uint256;
+
     bytes32 public constant PAUSER_ROLE      = keccak256("PAUSER_ROLE");
     bytes32 public constant GOVERNOR_ROLE    = keccak256("GOVERNOR_ROLE");
     bytes32 public constant TREASURER_ROLE   = keccak256("TREASURER_ROLE");
@@ -56,6 +61,12 @@ contract AFRIToken is
         bool    exists;
     }
     mapping(address => Stake[]) private _stakes;
+
+    // Running total of staked AFRI per user, checkpointed at each stake/unstake
+    // so vote() can read a snapshotted balance at a proposal's timepoint
+    // (prevents stake-after-snapshot vote-weight manipulation).
+    mapping(address => Checkpoints.Trace208) private _stakedCheckpoints;
+    mapping(address => uint256) private _totalStaked;
 
     struct Proposal {
         string   description;
@@ -184,6 +195,7 @@ contract AFRIToken is
             exists:         true
         }));
         stakeIndex = _stakes[msg.sender].length - 1;
+        _pushStakedCheckpoint(msg.sender, _totalStaked[msg.sender] + amount);
         emit Staked(msg.sender, stakeIndex, amount, lockDays, apr);
     }
 
@@ -201,6 +213,7 @@ contract AFRIToken is
 
         // Clear before transfer to follow CEI
         delete _stakes[msg.sender][stakeIndex];
+        _pushStakedCheckpoint(msg.sender, _totalStaked[msg.sender] - principal);
 
         _transfer(address(this), msg.sender, principal + reward);
         emit Unstaked(msg.sender, stakeIndex, principal, reward);
@@ -214,11 +227,20 @@ contract AFRIToken is
         return _stakes[user][i];
     }
 
-    function totalStaked(address user) public view returns (uint256 total) {
-        uint256 n = _stakes[user].length;
-        for (uint256 i = 0; i < n; ++i) {
-            if (_stakes[user][i].exists) total += _stakes[user][i].amount;
-        }
+    function totalStaked(address user) public view returns (uint256) {
+        return _totalStaked[user];
+    }
+
+    /// @notice Staked balance of `user` at a past timepoint (CLOCK_MODE=timestamp).
+    /// @dev Used by `vote()` so that stake-after-snapshot does not inflate voting weight.
+    function totalStakedAt(address user, uint256 timepoint) public view returns (uint256) {
+        require(timepoint < block.timestamp, "AFRI: future lookup");
+        return _stakedCheckpoints[user].upperLookupRecent(uint48(timepoint));
+    }
+
+    function _pushStakedCheckpoint(address user, uint256 newTotal) internal {
+        _totalStaked[user] = newTotal;
+        _stakedCheckpoints[user].push(uint48(block.timestamp), newTotal.toUint208());
     }
 
     // --------------------------------------------------------------- DAO
@@ -231,7 +253,8 @@ contract AFRIToken is
         Proposal storage p = _proposals[id];
         p.description   = description;
         p.proposer      = msg.sender;
-        p.snapshotTimepoint = block.timestamp; // timestamp-based (CLOCK_MODE=timestamp)
+        // snapshot at t-1 so getPastVotes / totalStakedAt can always be queried
+        p.snapshotTimepoint = block.timestamp - 1;
         p.startTime     = block.timestamp;
         p.endTime       = block.timestamp + proposalVotingPeriod;
         emit ProposalCreated(id, msg.sender, description, p.endTime);
@@ -242,10 +265,13 @@ contract AFRIToken is
         if (block.timestamp < p.startTime || block.timestamp > p.endTime) revert ProposalNotActive();
         if (hasVoted[id][msg.sender]) revert AlreadyVoted();
 
-        // Voting weight = historical checkpointed votes + current staked amount.
+        // Voting weight = historical checkpointed votes + staked amount AT SNAPSHOT.
         // Staked balances are held by this contract so they must be added manually
-        // to avoid double-counting (the contract's own votes are not delegated).
-        uint256 w = getPastVotes(msg.sender, p.snapshotTimepoint) + totalStaked(msg.sender);
+        // (the contract's own votes are not delegated). We must read staked balance
+        // at p.snapshotTimepoint — NOT current — otherwise a voter could stake after
+        // snapshot to inflate their weight, then unstake after voting.
+        uint256 w = getPastVotes(msg.sender, p.snapshotTimepoint)
+            + totalStakedAt(msg.sender, p.snapshotTimepoint);
         require(w > 0, "AFRI: no weight");
 
         hasVoted[id][msg.sender] = true;
