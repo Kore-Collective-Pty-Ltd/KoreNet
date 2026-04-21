@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\KoreNet.VisibilityEngine.SA.Application\KoreNet.VisibilityEngine.SA.Application.csproj" />
     <ProjectReference Include="..\KoreNet.VisibilityEngine.SA.Infrastructure\KoreNet.VisibilityEngine.SA.Infrastructure.csproj" />
   </ItemGroup>
 
