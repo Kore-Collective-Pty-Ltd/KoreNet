@@ -13,7 +13,7 @@ import asyncio
 import logging
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 from .orchestrator import (
@@ -107,7 +107,7 @@ class HealthResponse(BaseModel):
 
 
 # Service startup time for health checks
-service_start_time = datetime.utcnow()
+service_start_time = datetime.now(timezone.utc)
 
 
 # Authentication dependency
@@ -127,20 +127,20 @@ async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(secur
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
     """Health check endpoint"""
-    uptime = (datetime.utcnow() - service_start_time).total_seconds()
+    uptime = (datetime.now(timezone.utc) - service_start_time).total_seconds()
     return HealthResponse(
         status="healthy",
         version="7.7.7",
         uptime_seconds=uptime,
         active_workflows=len(orchestrator.active_workflows),
-        timestamp=datetime.utcnow().isoformat(),
+        timestamp=datetime.now(timezone.utc).isoformat(),
     )
 
 
 @app.get("/ready")
 async def readiness_check():
     """Readiness check endpoint for Kubernetes"""
-    return {"status": "ready", "timestamp": datetime.utcnow().isoformat()}
+    return {"status": "ready", "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 @app.post("/workflow/execute", response_model=Dict[str, str])
@@ -347,7 +347,7 @@ async def get_metrics(auth_data: dict = Depends(verify_token)):
             ),
         },
         "amounts": {"total_processed": total_amount},
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -358,7 +358,7 @@ async def global_exception_handler(request, exc):
     return {
         "error": "Internal server error",
         "message": str(exc),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 

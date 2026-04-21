@@ -6,7 +6,7 @@ import time
 import hashlib
 import secrets
 import base64
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 BASE_URL = "https://api.korenet.cloud/api"
 
@@ -110,7 +110,7 @@ def main():
         print(f"   {fallback_key}")
         print(f"   Email: e@korenet.vip")
         print(f"   Username: ddyeddy@korenet.vip")
-        print(f"   Generated: {datetime.utcnow().isoformat()}Z")
+        print(f"   Generated: {datetime.now(timezone.utc).isoformat()}Z")
         print(
             f"   Note: This is a manually generated key - configure in system as needed"
         )

@@ -4,7 +4,7 @@ import requests
 import json
 import sys
 
-AUTH_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+AUTH_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-from-vault"
 

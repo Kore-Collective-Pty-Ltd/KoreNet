@@ -103,13 +103,9 @@ SETTLEMENT_API_URL = os.environ.get(
 )
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get(
-    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
-)
-LICK_HMAC_KEY = os.environ.get(
-    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", "")
-)
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Azure Key Vault Configuration
 AZURE_VAULT_NAME = "koreconfigsa"
@@ -291,7 +287,7 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
             logger.warning(f"DefaultAzureCredential failed: {e}")
 
             # Try with service principal from environment
-            azure_sp = os.environ.get("Azure_Service_Principal", "")
+            azure_sp = os.environ.get("Azure_Service_Principal")
             if azure_sp:
                 try:
                     sp_config = json.loads(azure_sp)
@@ -331,7 +327,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 # =============================================================================

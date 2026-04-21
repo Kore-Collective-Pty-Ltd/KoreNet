@@ -9,7 +9,7 @@ import os
 import sys
 import json
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
@@ -36,7 +36,7 @@ class VaultReconciliationService:
         self.strict_production = strict_production
         self.auth = KoreNetAuth()
         self.reconciliation_results: List[Dict[str, Any]] = []
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
 
         # Strict production mode enforced - no mocks allowed
 
@@ -50,7 +50,7 @@ class VaultReconciliationService:
         result = {
             "vaultId": vault_id,
             "vaultType": vault_type,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "changes": [],
             "errors": [],
             "status": "pending",

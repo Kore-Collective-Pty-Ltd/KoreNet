@@ -1,0 +1,10 @@
+using Prometheus;
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHealthChecks();
+var app = builder.Build();
+app.UseRouting();
+app.UseHttpMetrics();
+app.MapHealthChecks("/health");
+app.MapGet("/ready", () => Results.Ok(new { status = "ready", service = "prometheus", version = "7.7.7" }));
+app.MapMetrics();
+app.Run();

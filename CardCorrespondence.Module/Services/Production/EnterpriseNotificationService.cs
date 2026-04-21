@@ -35,7 +35,7 @@ public class MsGraphOptions
     public string TenantId { get; set; } = string.Empty;
     public string ClientId { get; set; } = string.Empty;
     public string ClientSecret { get; set; } = string.Empty;
-    public string SenderMailbox { get; set; } = "ops@korenet.cloud";
+    public string SenderMailbox { get; set; } = "acbops@korenet.cloud";
 }
 
 public class EnterpriseNotificationService
@@ -94,10 +94,10 @@ public class EnterpriseNotificationService
     public async Task<NotificationResult> SendSmsAsync(string toPhoneNumber, string message, string? notificationId = null)
     {
         notificationId ??= $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        
+
         try
         {
-            _logger.LogInformation("Sending SMS to {PhoneNumber} with notification ID {NotificationId}", 
+            _logger.LogInformation("Sending SMS to {PhoneNumber} with notification ID {NotificationId}",
                 MaskPhoneNumber(toPhoneNumber), notificationId);
 
             var messageResource = await MessageResource.CreateAsync(
@@ -126,7 +126,7 @@ public class EnterpriseNotificationService
                 CreatedAt = DateTime.UtcNow
             };
 
-            _logger.LogInformation("SMS sent successfully with SID {MessageSid} to {PhoneNumber}", 
+            _logger.LogInformation("SMS sent successfully with SID {MessageSid} to {PhoneNumber}",
                 messageResource.Sid, MaskPhoneNumber(toPhoneNumber));
 
             return result;
@@ -139,9 +139,9 @@ public class EnterpriseNotificationService
     }
 
     public async Task<NotificationResult> SendPushNotificationAsync(
-        string deviceToken, 
-        string title, 
-        string body, 
+        string deviceToken,
+        string title,
+        string body,
         Dictionary<string, string>? data = null,
         string? notificationId = null)
     {
@@ -219,9 +219,9 @@ public class EnterpriseNotificationService
     }
 
     public async Task<NotificationResult> SendEmailAsync(
-        string toEmail, 
-        string subject, 
-        string htmlContent, 
+        string toEmail,
+        string subject,
+        string htmlContent,
         string? plainTextContent = null,
         string? notificationId = null,
         CancellationToken cancellationToken = default)
@@ -230,7 +230,7 @@ public class EnterpriseNotificationService
 
         try
         {
-            _logger.LogInformation("Sending email via Microsoft Graph to {Email} with notification ID {NotificationId}", 
+            _logger.LogInformation("Sending email via Microsoft Graph to {Email} with notification ID {NotificationId}",
                 MaskEmail(toEmail), notificationId);
 
             var accessToken = await GetMsGraphAccessTokenAsync(cancellationToken);
@@ -273,7 +273,7 @@ public class EnterpriseNotificationService
                 CreatedAt = DateTime.UtcNow
             };
 
-            _logger.LogInformation("Email sent successfully via Microsoft Graph to {Email} with status {Status}", 
+            _logger.LogInformation("Email sent successfully via Microsoft Graph to {Email} with status {Status}",
                 MaskEmail(toEmail), response.StatusCode);
 
             return result;
@@ -302,7 +302,7 @@ public class EnterpriseNotificationService
         var idBytes = new byte[16];
         System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
         var notificationId = $"mcn-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
-        
+
         var results = new List<NotificationResult>();
 
         _logger.LogInformation("Sending multi-channel notification {NotificationId}", notificationId);

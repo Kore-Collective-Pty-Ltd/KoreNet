@@ -21,8 +21,8 @@ keywords:
 annotations:
   category: Financial Technology
   licenses: Proprietary
-  korenet.io/version: "7.7.7"
-  korenet.io/module-tag: "7.7.7"
+  korenet.cloud/version: "7.7.7"
+  korenet.cloud/module-tag: "7.7.7"
 
 dependencies:
   - name: payment-processor

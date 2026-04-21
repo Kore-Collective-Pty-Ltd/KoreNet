@@ -362,16 +362,16 @@ platformAccess:
   enabled: true
   platforms:
   - name: KoreChain.io
-    url: https://korechain.io
-    apiEndpoint: https://api.korechain.io
+    url: https://korenet.cloud
+    apiEndpoint: https://api.korenet.cloud
     features:
     - settlement
     - ledger_reconciliation
     - live_operations
     - fund_management
   - name: KoreConex
-    url: https://koreconex.com
-    apiEndpoint: https://api.koreconex.com
+    url: https://koreconex.korenet.cloud
+    apiEndpoint: https://api.koreconex.korenet.cloud
     features:
     - settlement
     - ledger_reconciliation

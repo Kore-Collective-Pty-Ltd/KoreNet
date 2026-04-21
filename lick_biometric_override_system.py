@@ -132,7 +132,7 @@ class LICKBiometricOverrideAuth:
         # Prepare headers
         headers = {
             "Content-Type": "application/json",
-            "Authorization": f'Bearer {os.getenv("JWT_TOKEN", "")}',
+            "Authorization": f'Bearer {os.getenv("JWT_TOKEN")}',
             "X-Emergency-Override": self.emergency_bypass_token,
             "X-Biometric-Override": "FORCE_REACTIVATION",
             "X-Security-Level": "EMERGENCY_SYSTEM_OVERRIDE",
@@ -235,7 +235,7 @@ class LICKBiometricOverrideAuth:
             "signatures": signatures,
             "headers": {
                 "Content-Type": "application/json",
-                "Authorization": f'Bearer {os.getenv("JWT_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("JWT_TOKEN")}',
                 "X-Emergency-Override": self.emergency_bypass_token,
                 "X-Biometric-Override": "FORCE_REACTIVATION",
                 "X-Security-Level": "EMERGENCY_SYSTEM_OVERRIDE",

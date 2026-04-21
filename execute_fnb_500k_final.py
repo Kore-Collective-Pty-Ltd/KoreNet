@@ -4,13 +4,13 @@ FINAL EXECUTION: R500,000 FNB Transfer to BW Maiden
 Using generated superadmin JWT token
 """
 
-import os
 import datetime
 import json
+import os
 
 import requests
 
-SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def execute_transfer():

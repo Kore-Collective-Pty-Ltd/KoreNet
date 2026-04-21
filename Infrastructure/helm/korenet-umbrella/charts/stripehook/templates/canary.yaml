@@ -4,8 +4,7 @@ kind: Canary
 metadata:
   name: {{ include "stripehook.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "stripehook.labels" . | nindent 4 }}
+  labels: {{ include "stripehook.labels" . | nindent 4 }}
 spec:
   targetRef:
     apiVersion: apps/v1

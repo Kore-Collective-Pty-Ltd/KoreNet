@@ -2,7 +2,7 @@
 
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -29,7 +29,7 @@ def execute_eth_transfer():
     print(f"   To Address: {transfer_payload['ToAddress']}")
     print(f"   Blockchain: {transfer_payload['Blockchain']}")
     print(f"   Transfer Type: {transfer_payload['TransferType']}")
-    print(f"   Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print()
 
     endpoints = [
@@ -87,7 +87,7 @@ def execute_eth_transfer():
                             "transfer_request": transfer_payload,
                             "transfer_result": result,
                             "endpoint_used": endpoint,
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         },
                         f,
                         indent=2,

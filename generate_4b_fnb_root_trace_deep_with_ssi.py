@@ -7,7 +7,7 @@ Comprehensive trace analysis including SSI (Standing Settlement Instructions) an
 import json
 import time
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 
 
@@ -63,7 +63,7 @@ class FNBRootTraceDeepAnalysis:
                 "transaction_type": "KIPA",
                 "aml_classification": "HIGH_VALUE_DOMESTIC",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def generate_root_trace_deep(self) -> Dict[str, Any]:
@@ -76,7 +76,7 @@ class FNBRootTraceDeepAnalysis:
                     "endpoint": "/api/v1/kip/payment/execute",
                     "authentication": "LICK_HMAC_SHA256",
                     "request_id": f"REQ-{int(time.time())}-4B-FNB",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "level_2_kip_processing": {
                     "kip_module": "KorePay Infrastructure Platform",
@@ -108,7 +108,7 @@ class FNBRootTraceDeepAnalysis:
                 "level_5_settlement": {
                     "settlement_engine": "SARB_RTGS_ENGINE",
                     "settlement_status": "COMPLETED",
-                    "settlement_time": datetime.utcnow().isoformat() + "Z",
+                    "settlement_time": datetime.now(timezone.utc).isoformat() + "Z",
                     "final_posting": "CONFIRMED",
                 },
             },
@@ -148,7 +148,7 @@ class FNBRootTraceDeepAnalysis:
             "mt103_details": {
                 "field_20": self.kip_reference,
                 "field_23b": "CRED",
-                "field_32a": f"{datetime.utcnow().strftime('%y%m%d')}{self.currency}{self.transfer_amount:,.2f}",
+                "field_32a": f"{datetime.now(timezone.utc).strftime('%y%m%d')}{self.currency}{self.transfer_amount:,.2f}",
                 "field_50k": f"/1051447178\nCAPITEC BANK LIMITED\nSTELLENBOSCH, SOUTH AFRICA",
                 "field_59": f"/{self.destination_account}\n{self.beneficiary_name}\nFIRST NATIONAL BANK\nHATFIELD, PRETORIA, SOUTH AFRICA",
                 "field_70": f"/RFB/{self.kip_reference}\n/INV/KIP PAYMENT TO BW MAIDEN\n/ACK/REQUEST ACKNOWLEDGMENT",
@@ -176,7 +176,7 @@ class FNBRootTraceDeepAnalysis:
                     "reference": self.kip_reference,
                 },
             },
-            "generation_timestamp": datetime.utcnow().isoformat() + "Z",
+            "generation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 

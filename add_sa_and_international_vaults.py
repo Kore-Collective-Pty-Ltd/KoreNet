@@ -14,7 +14,7 @@ import uuid
 import hmac
 import hashlib
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional, List
 import time
 
@@ -227,8 +227,8 @@ class VaultInventoryManager:
                     "institutional:create",
                     "sovereign:create"
                 ],
-                "exp": datetime.utcnow() + timedelta(hours=24),
-                "iat": datetime.utcnow(),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
                 "iss": "korenet-vault-inventory-manager"
             }
             
@@ -373,7 +373,7 @@ class VaultInventoryManager:
         print("\n" + "="*80)
         print("🌍 SA AND INTERNATIONAL BANK VAULT CREATION")
         print("="*80)
-        print(f"📅 Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"📅 Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print(f"🔒 Production Mode: {PRODUCTION_MODE}")
         print(f"🚫 Allow Mocks: {ALLOW_MOCKS}")
         print("="*80)
@@ -423,7 +423,7 @@ class VaultInventoryManager:
         os.makedirs(os.path.dirname(report_path), exist_ok=True)
         
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "production_mode": PRODUCTION_MODE,
             "total_created": len(self.created_vaults),
             "total_skipped": len(self.skipped_vaults),

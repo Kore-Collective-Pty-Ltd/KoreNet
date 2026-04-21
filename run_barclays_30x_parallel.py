@@ -3,20 +3,26 @@
 Run Barclays 10M GBP Treasury Transfer 30 times with 20 parallel workers.
 Each run gets unique UETR, KoreID, timestamps, and generates its own Pay Pack PDF.
 """
+import os
 import subprocess
 import sys
 import time
-import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from pathlib import Path
 from datetime import datetime, timezone
+from pathlib import Path
 
 TOTAL_RUNS = 30
-MAX_PARALLEL = 20
-SCRIPT = str(Path(__file__).resolve().parent / "execute_barclays_10m_gbp_inayat_gfo_t0_pay_pack.py")
+MAX_PARALLEL = 30
+SCRIPT = str(
+    Path(__file__).resolve().parent
+    / "execute_barclays_10m_gbp_inayat_gfo_t0_pay_pack.py"
+)
 PYTHON = sys.executable
 
-RESULTS_DIR = Path(__file__).resolve().parent / f"batch_30x_barclays_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+RESULTS_DIR = (
+    Path(__file__).resolve().parent
+    / f"batch_30x_barclays_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+)
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -104,7 +110,9 @@ def run_single(run_number: int) -> dict:
 
 def main():
     print("=" * 80)
-    print(f"BATCH EXECUTION: {TOTAL_RUNS} Barclays 10M GBP Transfers | {MAX_PARALLEL} parallel")
+    print(
+        f"BATCH EXECUTION: {TOTAL_RUNS} Barclays 10M GBP Transfers | {MAX_PARALLEL} parallel"
+    )
     print(f"Results dir: {RESULTS_DIR}")
     print(f"Started: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80)
@@ -124,10 +132,14 @@ def main():
                 results.append(result)
                 if result["status"] == "COMPLETED":
                     completed += 1
-                    print(f"  [OK]   Run {run_num:02d} | {result['duration']}s | UETR: {result['uetr'][:16]}...")
+                    print(
+                        f"  [OK]   Run {run_num:02d} | {result['duration']}s | UETR: {result['uetr'][:16]}..."
+                    )
                 else:
                     failed += 1
-                    print(f"  [FAIL] Run {run_num:02d} | {result['duration']}s | {result['status']}")
+                    print(
+                        f"  [FAIL] Run {run_num:02d} | {result['duration']}s | {result['status']}"
+                    )
             except Exception as e:
                 failed += 1
                 print(f"  [ERR]  Run {run_num:02d} | {e}")
@@ -137,6 +149,7 @@ def main():
     results.sort(key=lambda r: r.get("run", 0))
 
     import json
+
     summary = {
         "batch_id": f"BATCH-30x-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "total_runs": TOTAL_RUNS,

@@ -4,18 +4,19 @@ Final Transfer Execution Script - 5M USDT/USD to SpectroCoin + 250k GBP to Black
 Uses the PROVEN working JWT secret from successful 1B USDT transfers
 """
 
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
+import os
+import subprocess
+import sys
 import time
 import uuid
-import hmac
-import hashlib
-import base64
-import subprocess
-import requests
-import jwt
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = "https://api.korenet.cloud/api"
@@ -46,7 +47,7 @@ def generate_working_jwt_token():
         }
 
         token = jwt.encode(
-            payload, WORKING_JWT_SECRET.encode("utf-8"), algorithm="HS256"
+            payload, WORKING_JWT_SECRET or "fallback-key", algorithm="HS256"
         )
         print(f"✅ JWT Token generated using PROVEN working secret")
         print(f"🔑 Secret Length: {len(WORKING_JWT_SECRET)} characters")
@@ -310,7 +311,7 @@ def main():
             failed_transfers += 1
             print(f"❌ {transfer_name}: FAILED")
             if isinstance(result, dict) and "error" in result:
-                print(f"   📋 Error: {result['error'][:100]}...")
+                print(f"   📋 Error: {result.get('error', '')[:100]}...")
 
     print(f"\n📈 Results: {successful_transfers} successful, {failed_transfers} failed")
     print(

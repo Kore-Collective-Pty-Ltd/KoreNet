@@ -49,11 +49,11 @@ metadata:
 spec:
   tls:
   - hosts:
-    - api.korenet.com
-    - database-api.korenet.com
+    - api.korenet.cloud
+    - database-api.korenet.cloud
     secretName: database-service-tls
   rules:
-  - host: api.korenet.com
+  - host: api.korenet.cloud
     http:
       paths:
       - path: /korenet.database.DatabaseService
@@ -77,7 +77,7 @@ spec:
             name: database-service
             port:
               number: 9090
-  - host: database-api.korenet.com
+  - host: database-api.korenet.cloud
     http:
       paths:
       - path: /

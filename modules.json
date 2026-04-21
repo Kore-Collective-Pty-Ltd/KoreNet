@@ -1720,5 +1720,19 @@
     "dockerfile": "v13api/Dockerfile",
     "image": "korenetsacr.azurecr.io/v13api",
     "version": "7.7.7"
+  },
+  {
+    "name": "cards-portal",
+    "path": "portals/cards-portal",
+    "dockerfile": "portals/cards-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/cards-portal",
+    "version": "7.7.7"
+  },
+  {
+    "name": "card-pairing-portal",
+    "path": "portals/card-pairing-portal",
+    "dockerfile": "portals/card-pairing-portal/Dockerfile",
+    "image": "korenetsacr.azurecr.io/korenet/card-pairing-portal",
+    "version": "7.7.7"
   }
 ]

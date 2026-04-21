@@ -1,0 +1,259 @@
+"""
+UETR Search endpoints for engines_router.
+Compulsory SearchByUetr wired to EventBus, Graph API, Transaction Store.
+"""
+
+from typing import List, Optional
+
+from fastapi import APIRouter, HTTPException, Query
+
+from korenet_infrastructure.uetr_search import (
+    batch_search_by_uetr,
+    get_ledger_sync_status,
+    get_rail_sync_status,
+    get_uetr_sync_status,
+    get_uv_sync_status,
+    search_by_kore_id,
+    search_by_uetr,
+    validate_topology_sync,
+)
+
+uetr_search_router = APIRouter(prefix="/api/v1/uetr", tags=["UETR Search"])
+
+
+@uetr_search_router.get("/search/{uetr}")
+async def search_uetr(uetr: str, source: str = Query(default="engines_router")):
+    """Search by UETR - compulsory function across all KoreNet services."""
+    result = await search_by_uetr(uetr, source)
+    return result.to_dict()
+
+
+@uetr_search_router.get("/search/koreid/{kore_id}")
+async def search_kore_id(kore_id: str, source: str = Query(default="engines_router")):
+    """Search by KoreID with full cross-service integration."""
+    result = await search_by_kore_id(kore_id, source)
+    return result.to_dict()
+
+
+@uetr_search_router.post("/search/batch")
+async def batch_search(uetrs: List[str], source: str = Query(default="engines_router")):
+    """Batch UETR search across all integrated services."""
+    results = await batch_search_by_uetr(uetrs, source)
+    return [r.to_dict() for r in results]
+
+
+# --- Sync Status Endpoints ---
+
+
+@uetr_search_router.get("/sync/uetr/{service_name}")
+async def uetr_sync_status(service_name: str):
+    """Get UETR sync status for a service."""
+    status = await get_uetr_sync_status(service_name)
+    return status.to_dict()
+
+
+@uetr_search_router.get("/sync/uv/{service_name}")
+async def uv_sync_status(service_name: str):
+    """Get UV sync status for a service."""
+    return await get_uv_sync_status(service_name)
+
+
+@uetr_search_router.get("/sync/rail/{service_name}")
+async def rail_sync_status(service_name: str):
+    """Get rail sync status for a service."""
+    return await get_rail_sync_status(service_name)
+
+
+@uetr_search_router.get("/sync/ledger/{service_name}")
+async def ledger_sync_status(service_name: str):
+    """Get ledger sync status for a service."""
+    return await get_ledger_sync_status(service_name)
+
+
+# --- Validation Endpoints ---
+
+
+@uetr_search_router.get("/validate/topology/{service_name}")
+async def validate_topology(service_name: str):
+    """Validate topology sync across a service."""
+    return await validate_topology_sync(service_name)
+
+
+@uetr_search_router.get("/validate/all")
+async def validate_all_services():
+    """Validate topology sync across all KoreNet services."""
+    services = [
+        "KoreOracle",
+        "KorePulse",
+        "KoreValues",
+        "KoreID",
+        "KoreRouter",
+        "KoreNow",
+        "KoreOrchestrator",
+        "KorePay",
+        "KoreVault",
+        "KoreBridge",
+        "KoreCard",
+        "KoreExchange",
+        "KoreSettlement",
+        "KoreLedger",
+        "KoreMesh",
+        "Sentinel",
+        "Watchdog",
+        "KoreISO",
+        "Treasury",
+        "KORS",
+        "KoreNation",
+        "KoreTunnel",
+        "KoreGlobal",
+        "KoreAudit",
+        "KoreQuantum",
+        "KoreSafe",
+        "GlobalMesh",
+        "LICK",
+        "PaymentReconciliation",
+        "PaymentFinality",
+        "RailSync",
+        "KorePassport",
+        "KoreGuard",
+        "Escrow",
+        "ULL",
+        "KoreSwiftNet",
+        "SmartContracts",
+        "Stablecoin",
+        "OmniView",
+        "KoreOrch",
+        "FX",
+        "OnOffRamp",
+        "GSSC",
+        "PayBlockX",
+        "PayLocksX",
+        "Sahara",
+        "KorePayX",
+        "KoreTradeX",
+        "KoreDex",
+        "KoreNext",
+        "KoreTreasury",
+        "KoreOps",
+        "KoreChain",
+        "GBCC",
+        "SatelliteMesh",
+        "KoreReconcile",
+        "KoreRecognition",
+        "KESF",
+        "KoreMesh",
+        "SatelliteMesh",
+    ]
+    results = {}
+    for svc in services:
+        results[svc] = await validate_topology_sync(svc)
+    return results
+
+
+# --- Treasury / Nostro / Vostro / Vault / Ledgers / Queues UETR Search ---
+
+TREASURY_COMPONENTS = [
+    "treasury",
+    "nostro",
+    "vostro",
+    "vault",
+    "ledger",
+    "queue",
+    "nostro_account",
+    "vostro_account",
+    "treasury_account",
+    "ledger_account",
+    "queue_account",
+]
+
+
+@uetr_search_router.get("/treasury/{component}/search/{uetr}")
+async def treasury_component_search(component: str, uetr: str):
+    """Search by UETR in Treasury, Nostro, Vostro, Vault, Ledger, or Queue."""
+    if component not in TREASURY_COMPONENTS:
+        raise HTTPException(status_code=400, detail=f"Unknown component: {component}")
+    result = await search_by_uetr(uetr, f"treasury_{component}")
+    return result.to_dict()
+
+
+# --- Topology / Rails / Corridors / Toggles UETR Search ---
+
+TOPOLOGY_COMPONENTS = [
+    "topology_manager",
+    "rail_dispatcher",
+    "corridor_health",
+    "toggle_manager",
+    "rail_swift",
+    "rail_sepa",
+    "rail_fedwire",
+    "rail_ach",
+    "rail_rtgs",
+    "corridor_za_eu",
+    "corridor_za_us",
+    "corridor_za_uk",
+    "corridor_za_ae",
+    "corridor_global",
+]
+
+
+@uetr_search_router.get("/topology/{component}/search/{uetr}")
+async def topology_component_search(component: str, uetr: str):
+    """Search by UETR in topology components (rails, corridors, toggles)."""
+    if component not in TOPOLOGY_COMPONENTS:
+        raise HTTPException(
+            status_code=400, detail=f"Unknown topology component: {component}"
+        )
+    result = await search_by_uetr(uetr, f"topology_{component}")
+    return result.to_dict()
+
+
+# --- Financial Data Provider UETR Search ---
+
+FINANCIAL_PROVIDERS = [
+    "moodys",
+    "fitch",
+    "standard_and_poors",
+    "bloomberg",
+    "euroclear",
+    "clearstream",
+    "gpi_tracker",
+]
+
+
+@uetr_search_router.get("/provider/{provider}/search/{uetr}")
+async def provider_search(provider: str, uetr: str):
+    """Search by UETR via financial data provider."""
+    if provider not in FINANCIAL_PROVIDERS:
+        raise HTTPException(status_code=400, detail=f"Unknown provider: {provider}")
+    result = await search_by_uetr(uetr, f"provider_{provider}")
+    return result.to_dict()
+
+
+# --- Cross-Service Aggregated Search ---
+
+
+@uetr_search_router.get("/search/aggregated/{uetr}")
+async def aggregated_search(uetr: str):
+    """Aggregated UETR search across all services, providers, and components."""
+    sources = (
+        [
+            "engines_router",
+            "KoreOracle",
+            "KorePulse",
+            "KoreValues",
+            "KoreID",
+            "KoreRouter",
+            "KoreNow",
+            "KoreOrchestrator",
+            "KorePay",
+            "KoreVault",
+        ]
+        + [f"treasury_{c}" for c in TREASURY_COMPONENTS]
+        + [f"topology_{c}" for c in TOPOLOGY_COMPONENTS]
+        + [f"provider_{p}" for p in FINANCIAL_PROVIDERS]
+    )
+    results = {}
+    for source in sources:
+        result = await search_by_uetr(uetr, source)
+        results[source] = result.to_dict()
+    return {"uetr": uetr, "totalSources": len(sources), "results": results}

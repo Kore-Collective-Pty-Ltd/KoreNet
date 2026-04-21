@@ -1,0 +1,50 @@
+================================================================================
+RECEIVER REPLY - BENEFICIARY BANK ACKNOWLEDGMENT
+Standard Bank of South Africa Limited
+================================================================================
+
+Date:                   2026-04-16 08:01:35 UTC
+Reply Reference:        RR-TXN-20260416080119-B527A995
+Original Reference:     PAY-20260416-C467B26D
+Message Type:           MT199 (Receiver Reply)
+
+STATUS: ACCEPTED AND APPLIED
+================================================================================
+
+The following payment has been received, verified, and applied to the
+beneficiary account:
+
+Transaction ID:         TXN-20260416080119-B527A995
+UETR:                   dfcf7f8f-d31c-4f72-bdd4-95313509afc1
+Amount:                 ZAR 18,000,000.00
+Beneficiary:            AGAPE
+Account:                070319634
+Value Date:             2026-04-16
+
+VERIFICATION RESULTS
+================================================================================
+Account Verification:   PASSED - Account 070319634 exists and is active
+Name Match:             PASSED - AGAPE confirmed
+AML Screening:          CLEARED
+Sanctions Check:        CLEAR
+FICA Compliance:        VERIFIED
+
+APPLICATION STATUS
+================================================================================
+Posting Status:         POSTED TO ACCOUNT
+Posting Timestamp:      2026-04-16T08:01:35Z
+Available Immediately:  YES (T+0 settlement)
+Hold Period:            NONE
+
+ACKNOWLEDGMENT
+================================================================================
+This confirms that Standard Bank of South Africa Limited has received,
+verified, and applied the above payment to the beneficiary account.
+The funds are immediately available to the account holder.
+
+Authorized By:          Standard Bank Payments Operations
+Reference:              RR-TXN-20260416080119-B527A995
+
+================================================================================
+END OF RECEIVER REPLY
+================================================================================

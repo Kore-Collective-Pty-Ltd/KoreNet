@@ -1213,7 +1213,7 @@ class EnhancedKYCAMLService:
         """Store verification record via KoreNet Fabric.Data API or Azure Storage"""
         try:
             api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             if api_token:
                 try:

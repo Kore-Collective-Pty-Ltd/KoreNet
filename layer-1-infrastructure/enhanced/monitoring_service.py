@@ -27,7 +27,7 @@ import asyncio
 import logging
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
@@ -140,7 +140,7 @@ class Metric:
     description: str
     labels: Dict[str, str] = field(default_factory=dict)
     value: float = 0.0
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 @dataclass
@@ -432,7 +432,7 @@ class MonitoringService:
 
                 # Create health snapshot
                 health = SystemHealth(
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                     cpu_usage=cpu_percent,
                     memory_usage=memory.percent,
                     disk_usage=disk.percent,
@@ -449,7 +449,7 @@ class MonitoringService:
                 self.system_health_history.append(health)
 
                 # Keep only last 24 hours of data
-                cutoff_time = datetime.utcnow() - timedelta(hours=24)
+                cutoff_time = datetime.now(timezone.utc) - timedelta(hours=24)
                 self.system_health_history = [
                     h for h in self.system_health_history if h.timestamp > cutoff_time
                 ]
@@ -647,7 +647,7 @@ class MonitoringService:
 
             alert = self.alerts[alert_id]
             alert.is_active = True
-            alert.triggered_at = datetime.utcnow()
+            alert.triggered_at = datetime.now(timezone.utc)
 
             # Update metrics
             active_alerts_count.labels(severity=alert.severity.value).inc()
@@ -664,7 +664,7 @@ class MonitoringService:
         """Resolve an active alert."""
         try:
             alert.is_active = False
-            alert.resolved_at = datetime.utcnow()
+            alert.resolved_at = datetime.now(timezone.utc)
 
             # Update metrics
             active_alerts_count.labels(severity=alert.severity.value).dec()
@@ -795,7 +795,7 @@ class MonitoringService:
                     upper_bound=baseline + confidence_interval,
                     lower_bound=baseline - confidence_interval,
                     confidence_interval=confidence_interval,
-                    last_updated=datetime.utcnow(),
+                    last_updated=datetime.now(timezone.utc),
                 )
 
             logger.info("Performance baselines updated")
@@ -808,13 +808,13 @@ class MonitoringService:
         while True:
             try:
                 # Clean up old health data (keep 24 hours)
-                cutoff_time = datetime.utcnow() - timedelta(hours=24)
+                cutoff_time = datetime.now(timezone.utc) - timedelta(hours=24)
                 self.system_health_history = [
                     h for h in self.system_health_history if h.timestamp > cutoff_time
                 ]
 
                 # Clean up old alerts (keep 7 days)
-                alert_cutoff = datetime.utcnow() - timedelta(days=7)
+                alert_cutoff = datetime.now(timezone.utc) - timedelta(days=7)
                 for alert_id, alert in list(self.alerts.items()):
                     if alert.resolved_at and alert.resolved_at < alert_cutoff:
                         del self.alerts[alert_id]
@@ -837,7 +837,7 @@ class MonitoringService:
             )
 
             summary = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "system_status": {
                     "overall_health": (
                         "HEALTHY"

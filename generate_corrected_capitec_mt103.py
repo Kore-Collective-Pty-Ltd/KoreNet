@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 import datetime
+from datetime import timezone
 
 
 def generate_corrected_capitec_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 

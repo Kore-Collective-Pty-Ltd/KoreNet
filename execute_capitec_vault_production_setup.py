@@ -24,7 +24,7 @@ class CapitecVaultProductionSetup:
         self.control_center_url = os.getenv(
             "CONTROL_CENTER_URL", "https://control-center.korenet.cloud"
         )
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
         if not self.jwt_token:
             raise ValueError("KORENET_PROD_TOKEN environment variable is required")

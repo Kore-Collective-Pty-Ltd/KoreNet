@@ -4,15 +4,15 @@ Comprehensive KIP Resync for All KoreNet Payments
 Resyncs all payment records with KIP (KoreNet Interbank Protocol) documentation
 """
 
-import os
+import glob
 import json
+import os
+import sys
 import time
 import uuid
-import sys
-import glob
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 # Add current directory to Python path for KIP imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +24,7 @@ try:
 except ImportError:
     KIP_PACK_AVAILABLE = False
     print("⚠️  KIP pack builder not available - PRODUCTION ERROR mode")
+
 
 class KoreNetKIPResyncProcessor:
     """Comprehensive KIP resync processor for all KoreNet payments"""
@@ -474,7 +475,7 @@ class KoreNetKIPResyncProcessor:
                 print(f"❌ Failed to resync: {e}")
                 continue
 
-            # Add small delay to simulate processing
+            # Add small delay for rate limiting
             time.sleep(0.1)
 
         # Generate summary
@@ -498,6 +499,7 @@ class KoreNetKIPResyncProcessor:
 
         return True
 
+
 def main():
     """Main execution function"""
 
@@ -509,6 +511,7 @@ def main():
     else:
         print("\n❌ KIP resync failed")
         return False
+
 
 if __name__ == "__main__":
     success = main()

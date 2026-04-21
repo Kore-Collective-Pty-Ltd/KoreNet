@@ -12,7 +12,7 @@ import time
 import hmac
 import hashlib
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 # KoreSafe wallet addresses
@@ -31,10 +31,10 @@ API_BASE = "https://api.korenet.cloud"
 INTERNAL_API = "http://korenet-prod-korenet-api.korenet-prod.svc.cluster.local"
 
 # JWT Token
-JWT_TOKEN = os.environ.get('SUPERADMIN_TOKEN', '')
+JWT_TOKEN = os.environ.get('SUPERADMIN_TOKEN')
 
 # LICK HMAC Key
-LICK_KEY = os.environ.get('LICK_KEY', '')
+LICK_KEY = os.environ.get('LICK_KEY')
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -115,7 +115,7 @@ def execute_transfer_via_vale_binance(wallet_address: str, amount: float, curren
     # Record the transfer attempt
     transfer_record = {
         "transferId": transfer_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "walletName": wallet_name,
         "walletAddress": wallet_address,
         "amount": amount,
@@ -141,7 +141,7 @@ def main():
     print("VALE TO BINANCE WALLET TRANSFERS - PRODUCTION MODE")
     print("NO SIMULATIONS - Real blockchain transfers")
     print("="*80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"JWT Token: {'Configured' if JWT_TOKEN else 'NOT CONFIGURED'}")
     print(f"LICK Key: {'Configured' if LICK_KEY else 'NOT CONFIGURED'}")
     print()
@@ -179,13 +179,13 @@ def main():
         time.sleep(1)
     
     # Save transfer records
-    output_dir = f"/home/ubuntu/repos/KoreNet/transfers/vale_binance_wallet_transfers_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+    output_dir = f"/home/ubuntu/repos/KoreNet/transfers/vale_binance_wallet_transfers_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(output_dir, exist_ok=True)
     
     output_file = os.path.join(output_dir, "transfer_records.json")
     with open(output_file, 'w') as f:
         json.dump({
-            "executionTimestamp": datetime.utcnow().isoformat() + "Z",
+            "executionTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "executionMode": "PRODUCTION",
             "route": "Vale -> Binance -> KoreSafe Wallets",
             "totalTransfers": len(all_transfers),

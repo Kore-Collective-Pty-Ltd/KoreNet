@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 1M GBP payment to Zaheer Sheikh Wise account
 """

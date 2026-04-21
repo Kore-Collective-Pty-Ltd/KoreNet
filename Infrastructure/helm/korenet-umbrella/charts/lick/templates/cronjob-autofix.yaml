@@ -4,8 +4,7 @@ kind: CronJob
 metadata:
   name: {{ include "lick.fullname" . }}-autofix
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "lick.labels" . | nindent 4 }}
+  labels: {{ include "lick.labels" . | nindent 4 }}
     component: auto-recovery
 spec:
   schedule: {{ .Values.autoRecovery.schedule | quote }}
@@ -17,8 +16,7 @@ spec:
       backoffLimit: {{ .Values.autoRecovery.backoffLimit }}
       template:
         metadata:
-          labels:
-            {{- include "lick.labels" . | nindent 12 }}
+          labels: {{ include "lick.labels" . | nindent 12 }}
             component: auto-recovery
             job: autofix
         spec:

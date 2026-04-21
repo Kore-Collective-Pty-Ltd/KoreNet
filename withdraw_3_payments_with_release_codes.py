@@ -39,7 +39,7 @@ def execute_payment_withdrawals_with_release_codes(release_codes):
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-    jwt_token = os.getenv("JWT_BEARER", "")
+    jwt_token = os.getenv("JWT_BEARER")
 
     headers = {
         "Authorization": f"Bearer {jwt_token}",

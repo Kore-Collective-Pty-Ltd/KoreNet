@@ -22,7 +22,7 @@ import hashlib
 import base64
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -136,8 +136,8 @@ class WellsFargoVaultOrchestrator:
                     "institutional:create",
                     "bank:register"
                 ],
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24)
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24)
             }
             
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -301,7 +301,7 @@ class WellsFargoVaultOrchestrator:
         print("="*80)
         
         self.vault_id = f"WELLS-FARGO-INSTITUTIONAL-{uuid.uuid4().hex[:8].upper()}"
-        self.local_bank_id = f"WF-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        self.local_bank_id = f"WF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = str(uuid.uuid4())
         
         print(f"🆔 Vault ID: {self.vault_id}")
@@ -576,7 +576,7 @@ class WellsFargoVaultOrchestrator:
         print("📄 GENERATING INSTITUTIONAL VAULT CERTIFICATE")
         print("="*80)
         
-        timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         certificate_id = f"CERT-{uuid.uuid4().hex[:12].upper()}"
         
         certificate_content = f"""
@@ -709,7 +709,7 @@ deployment on the KoreNet Financial Infrastructure.
         print("📊 GENERATING VAULT SUMMARY REPORT")
         print("="*80)
         
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         
         summary = {
             "vault_creation_timestamp": timestamp,
@@ -768,7 +768,7 @@ deployment on the KoreNet Financial Infrastructure.
         print("   FULL SERVICE ORCHESTRATION | PRODUCTION DEPLOYMENT")
         print("="*80)
         
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         
         try:
             if not self.create_institutional_vault():
@@ -790,7 +790,7 @@ deployment on the KoreNet Financial Infrastructure.
             cert_file = self.generate_vault_certificate()
             summary_file = self.generate_summary_report()
             
-            end_time = datetime.utcnow()
+            end_time = datetime.now(timezone.utc)
             duration = (end_time - start_time).total_seconds()
             
             print("\n" + "="*80)

@@ -11,7 +11,7 @@ import os
 import sys
 import json
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
@@ -42,7 +42,7 @@ class AlphaOmegaMirrorSyncService:
         self.strict_production = strict_production
         self.auth = KoreNetAuth()
         self.sync_results: List[Dict[str, Any]] = []
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
         self.version = "7.7.7"
 
         if self.strict_production and ALLOW_MOCKS:
@@ -67,7 +67,7 @@ class AlphaOmegaMirrorSyncService:
         result = {
             "vaultId": vault_id,
             "vaultType": vault_type,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "syncKoreId": None,
             "genesisBlockHash": None,
             "sovereignFundMirrorHash": None,

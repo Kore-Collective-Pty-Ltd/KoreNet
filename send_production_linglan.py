@@ -3,15 +3,15 @@
 Production email send for LINGLAN GROUP LIMITED via Microsoft Graph API.
 Uses Azure Service Principal for OAuth2 authentication.
 """
-import os
-import json
 import base64
 import glob
-import requests
-from datetime import datetime, timezone
+import json
+import os
 import sys
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+import requests
 
 # =============================================================================
 # AZURE SERVICE PRINCIPAL CONFIGURATION
@@ -23,11 +23,11 @@ try:
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
 
-AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
-FROM_EMAIL = "ops@korenet.cloud"
+FROM_EMAIL = "acbops@korenet.cloud"
 
 
 def get_graph_access_token() -> Optional[str]:
@@ -66,7 +66,9 @@ def send_email_via_graph(
 ) -> Dict[str, Any]:
     """Send email via Microsoft Graph API with optional attachments."""
     to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
-    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+    cc_recipients = [
+        {"emailAddress": {"address": email}} for email in (cc_emails or [])
+    ]
 
     email_message: Dict[str, Any] = {
         "message": {
@@ -88,10 +90,16 @@ def send_email_via_graph(
         "Content-Type": "application/json",
     }
     try:
-        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        response = requests.post(
+            graph_url, json=email_message, headers=headers, timeout=60
+        )
         if response.status_code == 202:
             return {"success": True, "status": 202}
-        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+        return {
+            "success": False,
+            "status": response.status_code,
+            "message": response.text[:500],
+        }
     except requests.RequestException as exc:
         return {"success": False, "status": 0, "message": str(exc)}
 
@@ -145,15 +153,21 @@ jarrett.geldenhuys@investec.com
                 filename = os.path.basename(filepath)
                 with open(filepath, "rb") as f:
                     file_bytes = f.read()
-                content_type = "application/pdf" if filename.endswith(".pdf") else "application/octet-stream"
+                content_type = (
+                    "application/pdf"
+                    if filename.endswith(".pdf")
+                    else "application/octet-stream"
+                )
                 if filename.endswith(".jpg") or filename.endswith(".jpeg"):
                     content_type = "image/jpeg"
-                graph_attachments.append({
-                    "@odata.type": "#microsoft.graph.fileAttachment",
-                    "name": filename,
-                    "contentType": content_type,
-                    "contentBytes": base64.b64encode(file_bytes).decode("ascii"),
-                })
+                graph_attachments.append(
+                    {
+                        "@odata.type": "#microsoft.graph.fileAttachment",
+                        "name": filename,
+                        "contentType": content_type,
+                        "contentBytes": base64.b64encode(file_bytes).decode("ascii"),
+                    }
+                )
                 attached_count += 1
                 print(f"  [+] Attached: {filename}")
             except Exception as e:
@@ -176,7 +190,9 @@ jarrett.geldenhuys@investec.com
         return False
 
     print("[+] Sending email via Microsoft Graph API...")
-    result = send_email_via_graph(access_token, subject, body_text, to_addrs, cc_addrs, graph_attachments)
+    result = send_email_via_graph(
+        access_token, subject, body_text, to_addrs, cc_addrs, graph_attachments
+    )
 
     if result["success"]:
         print(f"\n[+] EMAIL SENT SUCCESSFULLY via Microsoft Graph API!")

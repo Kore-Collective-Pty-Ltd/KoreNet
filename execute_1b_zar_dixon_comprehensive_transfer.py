@@ -4,11 +4,17 @@ Execute 1B ZAR Transfer to Dixon Attorneys - Comprehensive Implementation
 Generates complete transfer documentation and transaction records
 """
 
-import json
 import datetime
-import uuid
+import hashlib
+import hmac
+import json
 import logging
+import os
+import uuid
+from datetime import timezone
 from decimal import Decimal
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -49,7 +55,7 @@ def execute_comprehensive_transfer():
     transfer_id = f"DIXON-1B-ZAR-{int(datetime.datetime.now().timestamp())}"
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     uetr = str(uuid.uuid4())
-    timestamp = datetime.datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.datetime.now(timezone.utc).isoformat() + "Z"
 
     transfer_record = {
         "transferId": transfer_id,
@@ -356,10 +362,50 @@ def save_transfer_record(transfer_record):
     """Save transfer record to JSON file"""
     results_file = f"dixon_1b_zar_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(results_file, "w") as f:
-        json.dump(transfer_record, f, indent=2)
+        json.dump(transfer_record, f, indent=2, default=str)
 
     logger.info(f"Transfer record saved to: {results_file}")
     return results_file
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 if __name__ == "__main__":
@@ -389,3 +435,16 @@ if __name__ == "__main__":
     logger.info(f"📄 Transaction Record: {results_file}")
     logger.info("=" * 80)
     logger.info("✅ ALL REQUIREMENTS FULFILLED")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

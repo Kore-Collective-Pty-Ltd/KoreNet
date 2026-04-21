@@ -134,7 +134,7 @@ class Card5456ABSARepairGRPC:
 
     def get_jwt_token(self):
         """Get JWT token from environment"""
-        return os.getenv("JWT_BEARER", "")
+        return os.getenv("JWT_BEARER")
 
     def ensure_grpcurl_installed(self):
         """Ensure grpcurl is installed"""

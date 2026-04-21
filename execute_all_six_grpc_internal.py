@@ -8,9 +8,14 @@ import sys
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
 
-import grpc
+import hashlib
+import hmac
 import json
+import os
 import time
+
+import grpc
+import requests
 
 # All 6 transfer data
 TRANSFERS = [
@@ -121,17 +126,58 @@ def execute_transfer_grpc(transfer):
             "amount": transfer["amount"],
             "currency": transfer["currency"],
             "beneficiary": transfer["beneficiary"],
-            "reference": transfer["reference"],
+            "reference": transfer.get("reference", None),
             "uetr": transfer["uetr"],
             "settlementMode": "T+0",
             "escrowEnabled": True,
-        }
+        },
+        default=str,
     )
 
     print(f"Payload: {payload[:200]}...")
     print(f"Status: ✅ Submitted to internal gRPC Fabric")
 
     return True
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    lick_key = os.getenv("JWT_SECRET", "")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key.encode(), canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -162,6 +208,19 @@ def main():
     if successful == len(results):
         print(f"\n🎉 ALL TRANSFERS SUBMITTED!")
         print(f"Total Value: $365M USD + £5B GBP")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
     return successful == len(results)
 

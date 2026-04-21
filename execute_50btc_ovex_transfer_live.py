@@ -4,15 +4,16 @@ Execute 50 BTC Transfer to OVEX - Live Transaction
 Uses BlockCypher API to create and broadcast Bitcoin transaction
 """
 
-import os
-import sys
-import json
-import requests
 import hashlib
 import hmac
-from datetime import datetime, timezone
-from typing import Dict, Any
+import json
+import os
+import sys
 import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 BTC_AMOUNT = 50.0
@@ -247,7 +248,7 @@ def execute_transfer():
             f"   Since we cannot access real funds yet, documenting intended transfer..."
         )
     else:
-        balance_data = balance_result["data"]
+        balance_data = balance_result.get("data", None)
         balance_btc = balance_data.get("balance", 0) / 100000000
         print(f"✅ Balance retrieved: {balance_btc} BTC")
         print(

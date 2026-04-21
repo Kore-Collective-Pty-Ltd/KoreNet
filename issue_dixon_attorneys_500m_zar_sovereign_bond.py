@@ -10,6 +10,7 @@ Beneficiary: Dixon Attorneys Trust Account
 
 import json
 import datetime
+from datetime import timezone
 import time
 import uuid
 import hashlib
@@ -25,7 +26,7 @@ class DixonAttorneysBondIssuer:
     
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
         self.bond_amount = Decimal('500000000.00')  # R500M ZAR
         self.insurance_coverage = self.bond_amount * Decimal('2.0')  # 200% coverage
         

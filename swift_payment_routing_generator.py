@@ -12,6 +12,7 @@ Converts Swift payment routing patterns to KoreNet-compatible MT103 messages
 import json
 
 import datetime
+from datetime import timezone
 
 import hashlib
 
@@ -57,7 +58,7 @@ def generate_korenet_koreid(
 ) -> str:
     """Generate KoreID in KoreNet PDF specification format"""
 
-    utc_now = datetime.datetime.utcnow()
+    utc_now = datetime.datetime.now(timezone.utc)
 
     date_prefix = utc_now.strftime("%d%m%y")
 
@@ -127,7 +128,7 @@ def generate_swift_routing_instruction() -> Dict[str, Any]:
     vault_id = "philippines-routing-vault-001"
 
     transfer_id = (
-        f"SWIFT_ROUTING_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+        f"SWIFT_ROUTING_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
     )
 
     koreid = generate_korenet_koreid(vault_id, transfer_id, transaction.currency, "02")
@@ -242,7 +243,7 @@ COMPLIANCE INFORMATION:
 
 
 
-DOCUMENT GENERATED ON: {datetime.datetime.utcnow()}
+DOCUMENT GENERATED ON: {datetime.datetime.now(timezone.utc)}
 
 """
 
@@ -288,7 +289,7 @@ def generate_korenet_mt103(
 
 :23E:INST/{transaction.purpose_code}
 
-:32A:{datetime.datetime.utcnow().strftime('%y%m%d')}{transaction.currency}{float(transaction.amount.replace(',', '')):.2f}
+:32A:{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}{transaction.currency}{float(transaction.amount.replace(',', '')):.2f}
 
 :50K:/KORENET VAULT SYSTEM
 
@@ -376,7 +377,7 @@ def generate_korenet_payment_slip(routing_data: Dict[str, Any]) -> Dict[str, Any
             "regulatory_approval": "PHILIPPINES_BSP_COMPLIANT",
             "korenet_compliance": "VERIFIED",
         },
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "generated_by": "KoreNet Swift Routing Integration",
     }
 
@@ -390,7 +391,7 @@ def save_routing_documentation(
 
     if filename is None:
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         filename = f"swift_routing_instruction_{timestamp}.txt"
 

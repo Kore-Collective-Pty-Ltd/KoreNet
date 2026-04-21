@@ -36,13 +36,13 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         {
             _logger.LogInformation("gRPC GetVisibilityStatus called for {TransactionId}", request.TransactionId);
             
-            var status = await _visibilityService.GetVisibilityStatusAsync(request.TransactionId, context.CancellationToken);
+            var report = await _reportService.GetReportAsync(request.TransactionId, context.CancellationToken);
             
             return new VisibilityStatusResponse
             {
-                Success = status != null,
+                Success = report.Success,
                 TransactionId = request.TransactionId,
-                Status = status?.Status ?? "UNKNOWN"
+                Status = report.Success ? "VISIBLE" : "UNKNOWN"
             };
         }
 
@@ -56,7 +56,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             {
                 Success = pipeline != null,
                 TransactionId = request.TransactionId,
-                CurrentState = pipeline?.CurrentState ?? "UNKNOWN"
+                CurrentState = pipeline?.Pipeline?.Stages?.Count > 0 ? "ACTIVE" : "UNKNOWN"
             };
         }
 
@@ -64,13 +64,13 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         {
             _logger.LogInformation("gRPC GetDeepTrace called for {TransactionId}", request.TransactionId);
             
-            var trace = await _traceService.GetDeepTraceAsync(request.TransactionId, context.CancellationToken);
+            var traces = await _traceService.GetAllTracesAsync(request.TransactionId, context.CancellationToken);
             
             return new DeepTraceResponse
             {
-                Success = trace != null,
+                Success = traces.Success,
                 TransactionId = request.TransactionId,
-                TraceId = trace?.TraceId ?? string.Empty
+                TraceId = request.TransactionId
             };
         }
 

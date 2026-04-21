@@ -31,7 +31,7 @@ export BITCOIN_RPC_PASSWORD="<rpc-password>"
 
 2. **execute_sarah_payments_fabric_grpc.py**
    - Uses gRPC Fabric service for fiat transfers
-   - Endpoint: fabric.korenet.com:443
+   - Endpoint: fabric.korenet.cloud:443
    - Methods: ExecuteWiseGbpTransfer, ExecuteTreasuryTransfer
 
 3. **execute_sarah_payments_final.py**
@@ -68,7 +68,7 @@ All credentials have been sanitized to use environment variables. Never commit f
 To execute these payments, infrastructure issues must be resolved:
 1. Fix LICK authentication signature validation
 2. Ensure api.korenet.cloud is accessible
-3. Fix fabric.korenet.com SSL/TLS configuration
+3. Fix fabric.korenet.cloud SSL/TLS configuration
 4. Complete Bitcoin Core sync and load wallet
 
 ## Additional Server-Side Scripts

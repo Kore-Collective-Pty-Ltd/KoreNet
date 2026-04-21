@@ -1,0 +1,298 @@
+syntax = "proto3";
+
+option csharp_namespace = "ExchangeLiquidity.Module.Protos";
+
+package exchangeliquidity;
+
+service ExchangeLiquidityService {
+  // Kraken Operations
+  rpc GetKrakenBalance (GetKrakenBalanceRequest) returns (GetKrakenBalanceResponse);
+  rpc WithdrawFromKraken (WithdrawFromKrakenRequest) returns (WithdrawFromKrakenResponse);
+  rpc GetKrakenLedger (GetKrakenLedgerRequest) returns (GetKrakenLedgerResponse);
+
+  // Bybit Operations
+  rpc GetBybitBalance (GetBybitBalanceRequest) returns (GetBybitBalanceResponse);
+  rpc PlaceBybitOrder (PlaceBybitOrderRequest) returns (PlaceBybitOrderResponse);
+  rpc GetBybitOrderStatus (GetBybitOrderStatusRequest) returns (GetBybitOrderStatusResponse);
+
+  // Tokenized Liquidity Operations
+  rpc TokenizeLiquidity (TokenizeLiquidityRequest) returns (TokenizeLiquidityResponse);
+  rpc SwapTokenizedLiquidity (SwapTokenizedLiquidityRequest) returns (SwapTokenizedLiquidityResponse);
+  rpc ConvertTokenizedWallet (ConvertTokenizedWalletRequest) returns (ConvertTokenizedWalletResponse);
+
+  // Order Fulfillment
+  rpc FulfillUsdtOrder (FulfillUsdtOrderRequest) returns (FulfillUsdtOrderResponse);
+  rpc FulfillBtcOrder (FulfillBtcOrderRequest) returns (FulfillBtcOrderResponse);
+
+  // Rate & Analytics
+  rpc GetExchangeRates (GetExchangeRatesRequest) returns (GetExchangeRatesResponse);
+  rpc GetLiquidityStatus (GetLiquidityStatusRequest) returns (GetLiquidityStatusResponse);
+
+  rpc GetHealthStatus (HealthRequest) returns (HealthResponse);
+}
+
+// Kraken Messages
+message GetKrakenBalanceRequest {
+  string asset = 1;
+}
+
+message GetKrakenBalanceResponse {
+  bool success = 1;
+  string asset = 2;
+  string available_balance = 3;
+  string locked_balance = 4;
+  string total_balance = 5;
+  int64 timestamp = 6;
+  string error_message = 7;
+}
+
+message WithdrawFromKrakenRequest {
+  string asset = 1;
+  string amount = 2;
+  string destination_address = 3;
+  string network = 4;
+  string lick_signature = 5;
+  int64 lick_timestamp = 6;
+}
+
+message WithdrawFromKrakenResponse {
+  bool success = 1;
+  string withdrawal_id = 2;
+  string tx_hash = 3;
+  string amount_withdrawn = 4;
+  string fee = 5;
+  string status = 6;
+  string error_message = 7;
+}
+
+message GetKrakenLedgerRequest {
+  string asset = 1;
+  string ledger_type = 2;
+  int32 limit = 3;
+}
+
+message GetKrakenLedgerResponse {
+  bool success = 1;
+  repeated KrakenLedgerEntry entries = 2;
+  int32 total_count = 3;
+  string error_message = 4;
+}
+
+message KrakenLedgerEntry {
+  string entry_id = 1;
+  string asset = 2;
+  string amount = 3;
+  string fee = 4;
+  string balance = 5;
+  string entry_type = 6;
+  int64 timestamp = 7;
+}
+
+// Bybit Messages
+message GetBybitBalanceRequest {
+  string coin = 1;
+  string account_type = 2;
+}
+
+message GetBybitBalanceResponse {
+  bool success = 1;
+  string coin = 2;
+  string available_balance = 3;
+  string wallet_balance = 4;
+  string unrealized_pnl = 5;
+  int64 timestamp = 6;
+  string error_message = 7;
+}
+
+message PlaceBybitOrderRequest {
+  string symbol = 1;
+  string side = 2;
+  string order_type = 3;
+  string quantity = 4;
+  string price = 5;
+  string time_in_force = 6;
+  string lick_signature = 7;
+  int64 lick_timestamp = 8;
+}
+
+message PlaceBybitOrderResponse {
+  bool success = 1;
+  string order_id = 2;
+  string order_link_id = 3;
+  string status = 4;
+  string filled_quantity = 5;
+  string average_price = 6;
+  string error_message = 7;
+}
+
+message GetBybitOrderStatusRequest {
+  string order_id = 1;
+  string symbol = 2;
+}
+
+message GetBybitOrderStatusResponse {
+  bool success = 1;
+  string order_id = 2;
+  string status = 3;
+  string filled_quantity = 4;
+  string remaining_quantity = 5;
+  string average_price = 6;
+  int64 updated_at = 7;
+  string error_message = 8;
+}
+
+// Tokenized Liquidity Messages
+message TokenizeLiquidityRequest {
+  string source_asset = 1;
+  string amount = 2;
+  string token_name = 3;
+  string vault_id = 4;
+  string lick_signature = 5;
+  int64 lick_timestamp = 6;
+}
+
+message TokenizeLiquidityResponse {
+  bool success = 1;
+  string token_id = 2;
+  string token_address = 3;
+  string amount_tokenized = 4;
+  string tx_hash = 5;
+  string error_message = 6;
+}
+
+message SwapTokenizedLiquidityRequest {
+  string source_token_id = 1;
+  string source_asset = 7;
+  string target_asset = 2;
+  string amount = 3;
+  string slippage_tolerance = 4;
+  string lick_signature = 5;
+  int64 lick_timestamp = 6;
+}
+
+message SwapTokenizedLiquidityResponse {
+  bool success = 1;
+  string swap_id = 2;
+  string amount_in = 3;
+  string amount_out = 4;
+  string effective_rate = 5;
+  string tx_hash = 6;
+  string error_message = 7;
+}
+
+message ConvertTokenizedWalletRequest {
+  string wallet_id = 1;
+  string source_coin = 6;
+  string target_coin = 2;
+  string amount = 3;
+  string lick_signature = 4;
+  int64 lick_timestamp = 5;
+}
+
+message ConvertTokenizedWalletResponse {
+  bool success = 1;
+  string conversion_id = 2;
+  string amount_converted = 3;
+  string target_amount = 4;
+  string effective_rate = 5;
+  string tx_hash = 6;
+  string error_message = 7;
+}
+
+// Order Fulfillment Messages
+message FulfillUsdtOrderRequest {
+  string order_id = 1;
+  string amount = 2;
+  string destination_address = 3;
+  string network = 4;
+  string source_exchange = 5;
+  string lick_signature = 6;
+  int64 lick_timestamp = 7;
+}
+
+message FulfillUsdtOrderResponse {
+  bool success = 1;
+  string fulfillment_id = 2;
+  string amount_fulfilled = 3;
+  string tx_hash = 4;
+  string source_exchange = 5;
+  string fee = 6;
+  string status = 7;
+  string error_message = 8;
+}
+
+message FulfillBtcOrderRequest {
+  string order_id = 1;
+  string amount = 2;
+  string destination_address = 3;
+  string source_exchange = 4;
+  string priority = 5;
+  string lick_signature = 6;
+  int64 lick_timestamp = 7;
+}
+
+message FulfillBtcOrderResponse {
+  bool success = 1;
+  string fulfillment_id = 2;
+  string amount_fulfilled = 3;
+  string tx_hash = 4;
+  string source_exchange = 5;
+  string fee = 6;
+  string confirmations_required = 7;
+  string status = 8;
+  string error_message = 9;
+}
+
+// Rate & Analytics Messages
+message GetExchangeRatesRequest {
+  string base_asset = 1;
+  string quote_asset = 2;
+  repeated string exchanges = 3;
+}
+
+message GetExchangeRatesResponse {
+  bool success = 1;
+  repeated ExchangeRate rates = 2;
+  string best_bid = 3;
+  string best_ask = 4;
+  string best_exchange = 5;
+  int64 timestamp = 6;
+}
+
+message ExchangeRate {
+  string exchange = 1;
+  string bid = 2;
+  string ask = 3;
+  string last = 4;
+  string volume_24h = 5;
+  int64 timestamp = 6;
+}
+
+message GetLiquidityStatusRequest {
+  string asset = 1;
+}
+
+message GetLiquidityStatusResponse {
+  bool success = 1;
+  string asset = 2;
+  string total_available = 3;
+  repeated ExchangeBalance exchange_balances = 4;
+  string tokenized_liquidity = 5;
+  int64 timestamp = 6;
+}
+
+message ExchangeBalance {
+  string exchange = 1;
+  string available = 2;
+  string locked = 3;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  string status = 1;
+  string version = 2;
+  string module = 3;
+  bool production_ready = 4;
+  int64 timestamp = 5;
+}

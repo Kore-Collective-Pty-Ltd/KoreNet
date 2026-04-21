@@ -277,8 +277,8 @@ k8s/
 4. **Network Connectivity**: Verify network policies and ingress rules
 
 ### Support Contacts
-- **Platform Team**: platform@korenet.com
-- **Database Team**: database@korenet.com
-- **DevOps Team**: devops@korenet.com
+- **Platform Team**: platform@korenet.cloud
+- **Database Team**: database@korenet.cloud
+- **DevOps Team**: devops@korenet.cloud
 
 For emergency issues, follow the incident response procedures in the runbook.

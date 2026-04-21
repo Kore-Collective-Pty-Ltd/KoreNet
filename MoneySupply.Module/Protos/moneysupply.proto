@@ -1,0 +1,208 @@
+syntax = "proto3";
+
+option csharp_namespace = "MoneySupply.Module.Protos";
+
+package moneysupply;
+
+service MoneySupplyService {
+  rpc GetLayerState (GetLayerStateRequest) returns (GetLayerStateResponse);
+  rpc GetAllLayerStates (GetAllLayerStatesRequest) returns (GetAllLayerStatesResponse);
+  rpc MintAtomicTokens (MintAtomicTokensRequest) returns (MintAtomicTokensResponse);
+  rpc BurnAtomicTokens (BurnAtomicTokensRequest) returns (BurnAtomicTokensResponse);
+  rpc TransferBetweenLayers (TransferBetweenLayersRequest) returns (TransferBetweenLayersResponse);
+  rpc ExecuteLiquiditySculpting (ExecuteLiquiditySculptingRequest) returns (ExecuteLiquiditySculptingResponse);
+  rpc GetVelocityMetrics (GetVelocityMetricsRequest) returns (GetVelocityMetricsResponse);
+  rpc GetMultiplierEffect (GetMultiplierEffectRequest) returns (GetMultiplierEffectResponse);
+  rpc ReconcileSupply (ReconcileSupplyRequest) returns (ReconcileSupplyResponse);
+  rpc GetHealthStatus (HealthRequest) returns (HealthResponse);
+}
+
+message GetLayerStateRequest {
+  string layer = 1;
+  string currency = 2;
+}
+
+message GetLayerStateResponse {
+  bool success = 1;
+  string layer = 2;
+  string total_supply = 3;
+  string circulating_supply = 4;
+  string reserved_supply = 5;
+  string velocity = 6;
+  string multiplier = 7;
+  string currency = 8;
+  int64 last_updated = 9;
+  string error_message = 10;
+}
+
+message GetAllLayerStatesRequest {
+  string currency = 1;
+}
+
+message GetAllLayerStatesResponse {
+  bool success = 1;
+  repeated LayerStateInfo layers = 2;
+  string aggregate_supply = 3;
+  string aggregate_velocity = 4;
+  int64 timestamp = 5;
+}
+
+message LayerStateInfo {
+  string layer = 1;
+  string total_supply = 2;
+  string circulating_supply = 3;
+  string reserved_supply = 4;
+  string velocity = 5;
+  string multiplier = 6;
+  string currency = 7;
+}
+
+message MintAtomicTokensRequest {
+  string layer = 1;
+  string amount = 2;
+  string currency = 3;
+  string recipient_vault = 4;
+  string authorization_id = 5;
+  string lick_signature = 6;
+  int64 lick_timestamp = 7;
+}
+
+message MintAtomicTokensResponse {
+  bool success = 1;
+  string mint_id = 2;
+  string amount_minted = 3;
+  string tx_hash = 4;
+  string new_total_supply = 5;
+  string error_message = 6;
+}
+
+message BurnAtomicTokensRequest {
+  string layer = 1;
+  string amount = 2;
+  string currency = 3;
+  string source_vault = 4;
+  string reason = 5;
+  string authorization_id = 6;
+  string lick_signature = 7;
+  int64 lick_timestamp = 8;
+}
+
+message BurnAtomicTokensResponse {
+  bool success = 1;
+  string burn_id = 2;
+  string amount_burned = 3;
+  string tx_hash = 4;
+  string new_total_supply = 5;
+  string error_message = 6;
+}
+
+message TransferBetweenLayersRequest {
+  string source_layer = 1;
+  string target_layer = 2;
+  string amount = 3;
+  string currency = 4;
+  string reason = 5;
+  string lick_signature = 6;
+  int64 lick_timestamp = 7;
+}
+
+message TransferBetweenLayersResponse {
+  bool success = 1;
+  string transfer_id = 2;
+  string amount_transferred = 3;
+  string tx_hash = 4;
+  string source_new_supply = 5;
+  string target_new_supply = 6;
+  string error_message = 7;
+}
+
+message ExecuteLiquiditySculptingRequest {
+  string target_layer = 1;
+  string sculpting_mode = 2;
+  string target_velocity = 3;
+  string currency = 4;
+  map<string, string> parameters = 5;
+  string lick_signature = 6;
+  int64 lick_timestamp = 7;
+}
+
+message ExecuteLiquiditySculptingResponse {
+  bool success = 1;
+  string sculpting_id = 2;
+  string mode = 3;
+  repeated SculptingAction actions_taken = 4;
+  string tx_hash = 5;
+  string error_message = 6;
+}
+
+message SculptingAction {
+  string action_type = 1;
+  string layer = 2;
+  string amount = 3;
+  string direction = 4;
+  string reason = 5;
+}
+
+message GetVelocityMetricsRequest {
+  string layer = 1;
+  string currency = 2;
+  string period = 3;
+}
+
+message GetVelocityMetricsResponse {
+  bool success = 1;
+  string layer = 2;
+  string current_velocity = 3;
+  string average_velocity = 4;
+  string peak_velocity = 5;
+  string period = 6;
+  int64 timestamp = 7;
+}
+
+message GetMultiplierEffectRequest {
+  string base_layer = 1;
+  string target_layer = 2;
+  string currency = 3;
+}
+
+message GetMultiplierEffectResponse {
+  bool success = 1;
+  string base_layer = 2;
+  string target_layer = 3;
+  string multiplier = 4;
+  string effective_supply_expansion = 5;
+  int64 calculated_at = 6;
+}
+
+message ReconcileSupplyRequest {
+  string currency = 1;
+  string lick_signature = 2;
+  int64 lick_timestamp = 3;
+}
+
+message ReconcileSupplyResponse {
+  bool success = 1;
+  string reconciliation_id = 2;
+  repeated LayerReconciliation layer_results = 3;
+  string aggregate_discrepancy = 4;
+  string tx_hash = 5;
+  string error_message = 6;
+}
+
+message LayerReconciliation {
+  string layer = 1;
+  string expected_supply = 2;
+  string actual_supply = 3;
+  string discrepancy = 4;
+  bool reconciled = 5;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  string status = 1;
+  string version = 2;
+  string module = 3;
+  bool production_ready = 4;
+  int64 timestamp = 5;
+}

@@ -7143,3 +7143,10 @@ __all__ = [
     "AfricaBankPAPSSOperator",
 ]
 from korenet_infrastructure.services.sadc_bank_bank_of_kigali import SADCBankBankOfKigali
+
+# Credit Rating Agency Integrations
+from korenet_infrastructure.services.fitch_ratings_connect import FitchRatingsConnect, FitchRating
+from korenet_infrastructure.services.sp_global_ratings_connect import SPGlobalRatingsConnect, SPGlobalRating
+from korenet_infrastructure.services.moodys_ratings_connect import MoodysRatingsConnect, MoodysRating
+from korenet_infrastructure.services.bloomberg_ratings_connect import BloombergRatingsConnect, BloombergRating
+from korenet_infrastructure.services.credit_rating_orchestrator import CreditRatingOrchestrator, KoreNetCreditProfile

@@ -10,12 +10,12 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 TRON_CONFIG = {
-    "api_key": os.getenv("TRON_API_KEY", ""),
+    "api_key": os.getenv("TRON_API_KEY"),
     "wallet_address": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-    "private_key": os.getenv("TRON_PRIVATE_KEY", ""),
+    "private_key": os.getenv("TRON_PRIVATE_KEY"),
     "mainnet_url": "https://api.trongrid.io",
     "usdt_contract": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
 }
@@ -26,7 +26,7 @@ if not TRON_CONFIG["api_key"]:
     raise RuntimeError("TRON_API_KEY environment variable is not set. Cannot proceed without a valid TronGrid API key.")
 
 OVEX_CONFIG = {
-    "jwt_token": os.getenv("OVEX_JWT_TOKEN", ""),
+    "jwt_token": os.getenv("OVEX_JWT_TOKEN"),
     "api_url": "https://api.ovex.io/v2",
 }
 
@@ -154,7 +154,7 @@ def execute_real_ovex_btc_transfer():
             "currency": "btc",
             "amount": "2.0",
             "address": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
-            "memo": f"KCSA Vault Transfer - Bryan/GeneralBenjii Authorization - {datetime.utcnow().isoformat()}Z",
+            "memo": f"KCSA Vault Transfer - Bryan/GeneralBenjii Authorization - {datetime.now(timezone.utc).isoformat()}Z",
         }
 
         print(f"📡 Creating Bitcoin withdrawal...")
@@ -204,7 +204,7 @@ def main():
     print("⚠️  WARNING: This script executes REAL blockchain transactions")
     # Real operation
     print("=" * 60)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")
     print("Transfers:")
     print("  1. 1000 USDT TRC20 → TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")

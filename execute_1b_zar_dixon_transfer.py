@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import uuid
+from datetime import timezone
 from decimal import Decimal
 
 import requests
@@ -35,7 +36,7 @@ DIXON_ATTORNEYS_DETAILS = {
 
 def get_jwt_token():
     """Get JWT token from environment"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         logger.error("KORENET_PROD_TOKEN not found in environment")
         return None
@@ -103,7 +104,7 @@ def execute_fnb_zar_transfer():
         "settlementMode": "T+0",
         "complianceReference": "DIXON-1B-ZAR-TRANSFER",
         "requestedBy": "bryan@korenet.cloud",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     headers = {
@@ -146,7 +147,7 @@ def execute_fnb_zar_transfer():
                     "koreId": kore_id,
                     "endpoint": endpoint,
                     "response": response.text,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
 
                 results_file = f"dixon_1b_zar_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -216,7 +217,7 @@ Compliance Information:
 - Regulatory Framework: SARB Compliant
 
 Digital Signature: KoreNet Transfer System
-Generated: {datetime.datetime.utcnow().isoformat()}Z
+Generated: {datetime.datetime.now(timezone.utc).isoformat()}Z
 """
 
     doc_file = f"dixon_1b_zar_transfer_documentation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"

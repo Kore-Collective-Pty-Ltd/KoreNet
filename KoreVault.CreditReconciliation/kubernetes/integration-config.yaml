@@ -7,22 +7,22 @@ data:
   ETH_PROVIDER: "https://mainnet.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161"
   BNB_PROVIDER: "https://bsc-dataseed1.binance.org/"
   BTC_PROVIDER: "https://blockstream.info/api"
-  
+
   KOREID_BASE_URL: "https://koreid.korenet.cloud"
   KORENATION_BASE_URL: "https://korenation.korenet.cloud"
   KORENOW_BASE_URL: "https://korenow.korenet.cloud"
   SENTINEL_BASE_URL: "https://sentinel.korenet.cloud"
   SNIFFSNIFF_BASE_URL: "https://sniffsniff.korenet.cloud"
   HUMMINGBIRD_BASE_URL: "https://hummingbird.korenet.cloud"
-  
+
   AZURE_EVENTGRID_ENDPOINT: "https://korenet-events.eastus-1.eventgrid.azure.net/api/events"
   AZURE_SIGNALR_HUB_NAME: "KoreVaultHub"
   AZURE_AI_FOUNDRY_PROJECT: "rth"
   AZURE_ML_WORKSPACE: "korenet-ml"
-  
+
   TEAMS_WEBHOOK_CHANNEL: "#korevault-alerts"
-  NOTIFICATION_EMAIL: "ops@korenet.cloud"
-  
+  NOTIFICATION_EMAIL: "acbops@korenet.cloud"
+
   AUTO_CREDIT_ENABLED: "true"
   REAL_TIME_MONITORING: "true"
   CROSS_MODULE_INTEGRATION: "true"
@@ -36,13 +36,13 @@ type: Opaque
 stringData:
   INFURA_PROJECT_ID: "9aa3d95b3bc440fa88ea12eaa4456161"
   INFURA_PROJECT_SECRET: ""
-  
+
   AZURE_EVENTGRID_KEY: ""
   AZURE_SIGNALR_CONNECTION_STRING: ""
   AZURE_AI_FOUNDRY_KEY: ""
-  
+
   TEAMS_WEBHOOK_URL: ""
   EMAIL_SMTP_PASSWORD: ""
-  
+
   KORENET_API_KEY: ""
   LICK_HMAC_KEY: ""

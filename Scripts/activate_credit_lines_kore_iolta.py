@@ -13,11 +13,11 @@ import base64
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def to_camel_case(snake_str):
     """Convert snake_case to camelCase"""
@@ -181,7 +181,7 @@ def activate_kore_collective_credit_line():
         "CorporateAccount": {
             "EntityName": "Kore Collective Pty Ltd",
             "TradingAs": "Kore Collective",
-            "Email": "corporate@korecollective.com",
+            "Email": "corporate@korecollective.korenet.cloud",
             "PhoneNumber": "+27 11 123 4567",
             "Address": {
                 "Street": "1 Sandton Drive",
@@ -203,13 +203,13 @@ def activate_kore_collective_credit_line():
         "BankerLevel": "Level25",
         "RelationshipManager": {
             "Name": "Senior Relationship Manager",
-            "Email": "rm@korecollective.com",
+            "Email": "rm@korecollective.korenet.cloud",
             "Phone": "+27 11 123 4567",
             "Level": "Level25"
         },
         "BankOfficer": {
             "Name": "Chief Banking Officer",
-            "Email": "cbo@korecollective.com",
+            "Email": "cbo@korecollective.korenet.cloud",
             "Phone": "+27 11 123 4567",
             "Level": "Level28"
         },
@@ -312,7 +312,7 @@ def main():
     print("CREDIT LINE ACTIVATION SYSTEM")
     print("Kore Collective Pty Ltd & IOLTA Account")
     print("="*80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"API Base URL: {API_BASE_URL}")
     
     if not BEARER_TOKEN:

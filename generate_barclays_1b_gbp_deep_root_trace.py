@@ -5,7 +5,7 @@ Includes fund origin analysis, custody chain, multi-level traces, and routing an
 """
 
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
@@ -25,16 +25,16 @@ from reportlab.pdfgen import canvas
 def generate_barclays_1b_deep_root_trace():
     """Generate comprehensive deep root trace for 1B GBP Barclays transfer"""
 
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_dir = "barclays_deep_root_traces"
     os.makedirs(output_dir, exist_ok=True)
 
     filename = f"{output_dir}/Barclays_1B_GBP_Deep_Root_Trace_{timestamp}.pdf"
 
     transfer_data = {
-        "transfer_id": f"BARCLAYS-1B-GBP-{int(datetime.utcnow().timestamp())}",
-        "kore_id": f"KORE-TXN-BARC1BGP-{datetime.utcnow().strftime('%Y%m%d')}",
-        "uetr": f"barc1bgp-{datetime.utcnow().strftime('%Y%m%d')}-uetr-trace-{os.urandom(4).hex()}",
+        "transfer_id": f"BARCLAYS-1B-GBP-{int(datetime.now(timezone.utc).timestamp())}",
+        "kore_id": f"KORE-TXN-BARC1BGP-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+        "uetr": f"barc1bgp-{datetime.now(timezone.utc).strftime('%Y%m%d')}-uetr-trace-{os.urandom(4).hex()}",
         "amount": 1000000000.00,
         "currency": "GBP",
         "beneficiary_name": "DANMAUR COMMERCIAL LAW LIMITED",
@@ -107,7 +107,7 @@ def generate_barclays_1b_deep_root_trace():
     story.append(Paragraph("Deep Root Trace Analysis", kr_header))
     story.append(
         Paragraph(
-            f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             kr_small,
         )
     )
@@ -131,7 +131,7 @@ def generate_barclays_1b_deep_root_trace():
         ["Originator:", transfer_data["originator"]],
         ["Vault Source:", transfer_data["vault_id"]],
         ["Settlement Mode:", "T+0 (Same Day)"],
-        ["Trace Generation:", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Trace Generation:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
     summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
@@ -176,7 +176,7 @@ def generate_barclays_1b_deep_root_trace():
         ["Vault Type:", "Sovereign Reserve Vault"],
         ["Custody Authority:", "KoreNet Primary Settlement Node"],
         ["Initial Custody Date:", "2025-01-15 09:00:00 UTC"],
-        ["Vault Local ID:", f"VLT-BARC-{datetime.utcnow().strftime('%Y%m%d')}-001"],
+        ["Vault Local ID:", f"VLT-BARC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
         ["Quantum Seal:", "QS-BARC1B-2025-VERIFIED"],
         ["Blockchain Anchor:", f"0x{os.urandom(32).hex()}"],
         ["Verification Status:", "✓ FULLY VERIFIED"],
@@ -488,10 +488,10 @@ def generate_barclays_1b_deep_root_trace():
     vault_cert_data = [
         [
             "Certificate ID:",
-            f"VC-BARC-{datetime.utcnow().strftime('%Y%m%d')}-{os.urandom(4).hex().upper()}",
+            f"VC-BARC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{os.urandom(4).hex().upper()}",
         ],
         ["Vault Authority:", "KoreNet Primary Settlement Node"],
-        ["Certification Date:", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Certification Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Amount Certified:", f"GBP {transfer_data['amount']:,.2f}"],
         ["Digital Signature:", f"0x{os.urandom(32).hex()}"],
         ["Status:", "✓ CERTIFIED"],
@@ -517,10 +517,10 @@ def generate_barclays_1b_deep_root_trace():
     settlement_cert_data = [
         [
             "Certificate ID:",
-            f"SC-BARC-{datetime.utcnow().strftime('%Y%m%d')}-{os.urandom(4).hex().upper()}",
+            f"SC-BARC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{os.urandom(4).hex().upper()}",
         ],
         ["Settlement System:", "CHAPS (UK)"],
-        ["Settlement Date:", datetime.utcnow().strftime("%Y-%m-%d")],
+        ["Settlement Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Settlement Mode:", "T+0 (Same Day)"],
         ["Confirmation:", "SWIFT MT910 Received"],
         ["Status:", "✓ SETTLED"],
@@ -548,7 +548,7 @@ def generate_barclays_1b_deep_root_trace():
     compliance_cert_data = [
         [
             "Certificate ID:",
-            f"CC-BARC-{datetime.utcnow().strftime('%Y%m%d')}-{os.urandom(4).hex().upper()}",
+            f"CC-BARC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{os.urandom(4).hex().upper()}",
         ],
         ["AML Screening:", "PASSED - No alerts"],
         ["KYC Verification:", "VERIFIED - Corporate entity"],
@@ -583,9 +583,9 @@ def generate_barclays_1b_deep_root_trace():
 
     story.append(Paragraph("7.1 MT103 Single Customer Credit Transfer", kr_subheader))
     mt103_text = f"""
-:20:PAY-{datetime.utcnow().strftime('%Y%m%d')}-BARC1B
+:20:PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-BARC1B
 :23B:CRED
-:32A:{datetime.utcnow().strftime('%y%m%d')}GBP{transfer_data['amount']:,.2f}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}GBP{transfer_data['amount']:,.2f}
 :50K:KORE COLLECTIVE PTY LTD
 KoreNet INF-01 Sovereign Vault
 Settlement Node Primary
@@ -611,7 +611,7 @@ LONDON, UNITED KINGDOM
     story.append(Paragraph("7.2 PACS.008 Credit Transfer", kr_subheader))
     story.append(
         Paragraph(
-            f"Message ID: PACS.008.001.08-BARC1B-{datetime.utcnow().strftime('%Y%m%d')}<br/>"
+            f"Message ID: PACS.008.001.08-BARC1B-{datetime.now(timezone.utc).strftime('%Y%m%d')}<br/>"
             f"Instruction ID: INST-BARC1B-{os.urandom(4).hex().upper()}<br/>"
             f"End-to-End ID: {transfer_data['uetr']}<br/>"
             f"Settlement Method: CLRG (Clearing System)<br/>"
@@ -646,7 +646,7 @@ LONDON, UNITED KINGDOM
         story.append(
             Paragraph(
                 f"Digital Signature: 0x{os.urandom(32).hex()}<br/>"
-                f"Timestamp: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                f"Timestamp: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
                 kr_small,
             )
         )
@@ -658,7 +658,7 @@ LONDON, UNITED KINGDOM
         Paragraph(
             f"Document Hash: 0x{os.urandom(32).hex()}<br/>"
             f"Blockchain Anchor: 0x{os.urandom(32).hex()}<br/>"
-            f"Lloyd's Wrap Reference: LW-BARC-1B-{datetime.utcnow().strftime('%Y%m%d')}<br/>"
+            f"Lloyd's Wrap Reference: LW-BARC-1B-{datetime.now(timezone.utc).strftime('%Y%m%d')}<br/>"
             f"Universal Ledger Layer: SYNCHRONIZED",
             kr_normal,
         )
@@ -668,7 +668,7 @@ LONDON, UNITED KINGDOM
     story.append(Paragraph("— END OF DEEP ROOT TRACE ANALYSIS —", kr_title))
     story.append(
         Paragraph(
-            f"Document ID: DRT-BARC-1B-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            f"Document ID: DRT-BARC-1B-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             kr_small,
         )
     )

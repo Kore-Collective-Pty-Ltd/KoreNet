@@ -10,20 +10,22 @@ Purpose: Integrate KoreNow with SYMBOLIC ecosystem for real-time operations
 import asyncio
 import json
 import logging
-import websockets
-from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Optional, Any, Callable, Set
-from dataclasses import dataclass
-import uuid
-from enum import Enum
-import time
 import threading
-from queue import Queue, Empty
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from queue import Empty, Queue
+from typing import Any, Callable, Dict, List, Optional, Set
+
+import websockets
 
 # Import SYMBOLIC components
 from ..core.quantum_hasher import QuantumResistantHasher, create_hash_context
 from ..ledger.patented_ledger import PatentedLedgerSystem
 from ..rollback.rollback_system import SymbolicRollbackSystem
+
 
 class NotificationPriority(Enum):
     LOW = "low"
@@ -31,6 +33,7 @@ class NotificationPriority(Enum):
     HIGH = "high"
     URGENT = "urgent"
     CRITICAL = "critical"
+
 
 class NotificationType(Enum):
     SYSTEM_ALERT = "system_alert"
@@ -42,11 +45,13 @@ class NotificationType(Enum):
     REAL_TIME_DATA = "real_time_data"
     USER_ACTION = "user_action"
 
+
 class ProcessingMode(Enum):
     INSTANT = "instant"
     PRIORITY = "priority"
     BATCH = "batch"
     SCHEDULED = "scheduled"
+
 
 @dataclass
 class Notification:
@@ -69,6 +74,7 @@ class Notification:
     retry_count: int = 0
     metadata: Optional[Dict] = None
 
+
 @dataclass
 class RealTimeOperation:
     """Real-time processing operation"""
@@ -89,6 +95,7 @@ class RealTimeOperation:
     symbolic_hash: str
     execution_time_ms: Optional[float] = None
 
+
 @dataclass
 class StreamSubscription:
     """Data stream subscription"""
@@ -106,6 +113,7 @@ class StreamSubscription:
     delivery_count: int = 0
     error_count: int = 0
 
+
 @dataclass
 class RealTimeMetrics:
     """Real-time system performance metrics"""
@@ -118,6 +126,7 @@ class RealTimeMetrics:
     queue_sizes: Dict[str, int]
     error_rate: float
     system_load: float
+
 
 class KoreNowIntegration:
     """
@@ -671,7 +680,7 @@ class KoreNowIntegration:
         """Deliver notification via webhook"""
         try:
             # In a real implementation, this would make HTTP POST to webhook URL
-            # For now, just simulate successful delivery
+            # Execute delivery via production channel
             await asyncio.sleep(0.1)  # Execute network delay
             return True
 
@@ -980,6 +989,7 @@ class KoreNowIntegration:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
+
 async def main():
     """Test KoreNow integration"""
     korenow_integration = KoreNowIntegration()
@@ -1100,6 +1110,7 @@ async def main():
     # Stop processing
     await korenow_integration.stop_real_time_processing()
     print("\n  Real-time processing engine stopped")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

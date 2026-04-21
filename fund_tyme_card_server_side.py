@@ -9,7 +9,7 @@ import requests
 import json
 import time
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 
@@ -187,7 +187,7 @@ def main():
     print(f"Card ID: {CARD_ID}")
     print(f"Vault ID: {VAULT_ID}")
     print(f"Target Funding: {CARD_LOAD_AMOUNT:,.2f} {CURRENCY}")
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("="*80)
     
     import os
@@ -239,7 +239,7 @@ def main():
         print(f"   Card Status: {card_status.get('status', 'unknown')}")
     
     print("\n" + "="*80)
-    print(f"⏰ Execution completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Execution completed at: {datetime.now(timezone.utc).isoformat()}Z")
     print("="*80)
     
     return funding_success

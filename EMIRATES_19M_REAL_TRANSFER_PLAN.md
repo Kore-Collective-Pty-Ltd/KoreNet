@@ -200,7 +200,7 @@ curl -I https://api.korenet.cloud/health
 **Solution**: Execute resync manually via gRPC:
 ```bash
 grpcurl -d '{"transferId": "TRF-xxx"}' \
-  fabric.korenet.com:443 \
+  fabric.korenet.cloud:443 \
   KIPService/ResyncTransfer
 ```
 
@@ -248,4 +248,4 @@ If transfer needs to be reversed:
 For issues or questions:
 - KoreNet Support: bryan@korenet.cloud
 - Emergency: bryan@korenet.cloud
-- Fabric gRPC: fabric.korenet.com:443
+- Fabric gRPC: fabric.korenet.cloud:443

@@ -94,7 +94,7 @@ Headers:
 
 Endpoints (try in order):
 - fabric.korenet.cloud:443 (TLS)
-- fabric.korenet.com:443 (TLS)
+- fabric.korenet.cloud:443 (TLS)
 - 4.236.240.87:80 (plaintext debug)
 
 Workflow:

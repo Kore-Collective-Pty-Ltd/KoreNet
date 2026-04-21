@@ -5,7 +5,7 @@ Generate PDF versions of Emirates KIP packs using the kip_pack module
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
 
@@ -98,7 +98,7 @@ def main():
     print("=" * 80)
 
     summary_output = {
-        "generation_timestamp": datetime.utcnow().isoformat() + "Z",
+        "generation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "source_summary": summary_file,
         "output_directory": output_dir,
         "total_pdfs": len(generated_pdfs),

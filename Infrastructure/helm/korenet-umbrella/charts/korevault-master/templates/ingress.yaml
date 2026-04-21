@@ -14,8 +14,7 @@ apiVersion: extensions/v1beta1
 kind: Ingress
 metadata:
   name: {{ $fullName }}
-  labels:
-    {{- include "korevault-master.labels" . | nindent 4 }}
+  labels: {{ include "korevault-master.labels" . | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"

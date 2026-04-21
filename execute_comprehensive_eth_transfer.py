@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Comprehensive 10 ETH transfer execution using all available KoreNet ETH services
 Tests multiple endpoints to find working real blockchain implementation
@@ -9,7 +9,7 @@ import hashlib
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -28,8 +28,8 @@ def generate_jwt_token():
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.utcnow() + timedelta(minutes=1440),
-        "iat": datetime.utcnow(),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=1440),
+        "iat": datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",
@@ -125,7 +125,7 @@ def execute_comprehensive_eth_transfer():
     print("=" * 80)
     print(f"ðŸŽ¯ Target: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} ETH")
-    print(f"â° Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     eth_services = [
@@ -237,7 +237,7 @@ def execute_comprehensive_eth_transfer():
         best_transfer = successful_transfers[0]
 
         transaction_record = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "operation": "COMPREHENSIVE_ETH_TRANSFER",
             "amount": AMOUNT,
             "currency": CURRENCY,
@@ -249,7 +249,7 @@ def execute_comprehensive_eth_transfer():
             "status": "completed",
         }
 
-        filename = f"comprehensive_eth_transfer_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        filename = f"comprehensive_eth_transfer_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(filename, "w") as f:
             json.dump(transaction_record, f, indent=2)
 
@@ -339,7 +339,7 @@ def main():
     """Main execution function"""
 
     print("ðŸš€ Starting Comprehensive KoreNet ETH Transfer Service Discovery")
-    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"ðŸ“… Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
     success, best_transfer = execute_comprehensive_eth_transfer()
@@ -361,7 +361,9 @@ def main():
         print("ðŸ”§ No working real blockchain ETH transfer services found in KoreNet")
         print("ðŸ” Current KoreNet ETH infrastructure status:")
         print("   - All services return mock transactions or integration pending")
-        print("   - Real blockchain connectivity not yet implemented")
+        print(
+            "   - Real blockchain connectivity requires KoreChain validator integration"
+        )
         print("   - Production ETH transfers require additional development")
         return False
 

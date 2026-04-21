@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import datetime
+from datetime import timezone
 from pathlib import Path
 
 TEMPLATE_PATH = (
@@ -34,16 +35,16 @@ def main():
     issuer = os.getenv("ISSUER", "Sentinel Ops")
     prepared_by = os.getenv("PREPARED_BY", "BW Maiden")
     prepared_stage = "Prepared for Signature & Execution"
-    issue_date = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%SZ")
+    issue_date = datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ")
     anchor_commit_id = os.getenv("ANCHOR_COMMIT_ID", "PENDING")
     escrows = os.getenv("ESCROWS", "Investec, Bank of China").split(",")
     paired_accounts = (
-        os.getenv("PAIRED_ACCOUNTS", "").split(",")
+        os.getenv("PAIRED_ACCOUNTS").split(",")
         if os.getenv("PAIRED_ACCOUNTS")
         else []
     )
     certificate_no = os.getenv(
-        "CERT_NO", f"{trn}-{int(datetime.datetime.utcnow().timestamp())}"
+        "CERT_NO", f"{trn}-{int(datetime.datetime.now(timezone.utc).timestamp())}"
     )
 
     t = load_template()
@@ -72,7 +73,7 @@ def main():
     out_dir = Path(__file__).resolve().parent.parent / "deliverables"
     md_path = (
         out_dir
-        / f"{trn}_LICK_Dissolution_Certificate_{datetime.datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.md"
+        / f"{trn}_LICK_Dissolution_Certificate_{datetime.datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.md"
     )
     write_file(md_path, filled)
 
@@ -97,7 +98,7 @@ def main():
     }
     json_path = (
         out_dir
-        / f"{trn}_LICK_Dissolution_Certificate_{datetime.datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.json"
+        / f"{trn}_LICK_Dissolution_Certificate_{datetime.datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
     )
     write_file(json_path, json.dumps(meta, indent=2))
     print(

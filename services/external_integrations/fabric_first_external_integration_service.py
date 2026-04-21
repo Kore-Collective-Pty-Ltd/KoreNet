@@ -70,9 +70,9 @@ class FabricFirstExternalIntegrationService:
             self.fabric_channel_manager,
             config={
                 "api_base_url": "https://api.vale.com/v1",
-                "api_key": os.getenv("VALE_API_KEY", ""),
-                "api_secret": os.getenv("VALE_API_SECRET", ""),
-                "merchant_id": os.getenv("VALE_MERCHANT_ID", ""),
+                "api_key": os.getenv("VALE_API_KEY"),
+                "api_secret": os.getenv("VALE_API_SECRET"),
+                "merchant_id": os.getenv("VALE_MERCHANT_ID"),
             },
         )
 

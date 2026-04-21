@@ -8,7 +8,7 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 BRYAN_BTC_ADDRESS = "bc1qsmeaxecyfhg07rqseaf764vrtn63uzu6gsmck5"
@@ -17,7 +17,7 @@ SOHAR_VAULT_ID = "sohar-bank-vault"
 FABRIC_API_URL = "https://fabric.korenet.cloud/api/v1"
 KORENET_API_URL = "https://api.korenet.cloud/api/v1"
 
-TIMESTAMP = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-2500BTC-SOHAR-{TIMESTAMP}"
 
 

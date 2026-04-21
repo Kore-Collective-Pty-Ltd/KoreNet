@@ -10,6 +10,7 @@ import logging
 import os
 import sys
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -39,7 +40,7 @@ logging.basicConfig(
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 EQUITY_UGANDA_ACCOUNT = {
     "bank_name": "EQUITY BANK UGANDA",
@@ -75,8 +76,9 @@ class EquityUganda10MExecutor:
             "sub": "devin-ai-equity-uganda-10m",
             "iss": "korenet-production",
             "aud": "korenet-api",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc)
+            + datetime.timedelta(minutes=1440),
+            "iat": datetime.datetime.now(timezone.utc),
             "scope": [
                 "vault:read",
                 "vault:write",
@@ -151,7 +153,7 @@ class EquityUganda10MExecutor:
 
     def generate_koreid_for_currency(self, currency, id_type="02"):
         """Generate KoreID in 34-character display format"""
-        utc_now = datetime.datetime.utcnow()
+        utc_now = datetime.datetime.now(timezone.utc)
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}{id_type}"
 
@@ -376,7 +378,7 @@ ACCOUNT WITHOUT DELAY"""
                     "amount": self.amount,
                     "currency": self.currency,
                     "status": "COMPLETED",
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 },
                 headers=self.headers,
                 timeout=30,
@@ -813,7 +815,7 @@ def main():
 
         execution_result = executor.execute_equity_uganda_transfer_with_mt199_nudge()
 
-        if execution_result["status"] == "SUCCESS":
+        if execution_result.get("status", None) == "SUCCESS":
             logging.info("=" * 80)
             doc_filename = executor.generate_comprehensive_documentation_pack(
                 execution_result

@@ -508,7 +508,7 @@ def generate_fund_tracing_procedure(output_dir):
     add_subsection_header(doc, "Escalation Contacts")
     add_key_value(doc, "BNY Mellon Treasury Ops (NY)", "treasury.ops@bnymellon.com")
     add_key_value(doc, "Pershing Settlements", "settlements@pershing.com")
-    add_key_value(doc, "Kore Collective Treasury", "treasury@korecollective.com")
+    add_key_value(doc, "Kore Collective Treasury", "treasury@korecollective.korenet.cloud")
     
     doc.add_page_break()
     

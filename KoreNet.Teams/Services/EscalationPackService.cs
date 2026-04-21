@@ -425,7 +425,7 @@ public sealed class EscalationPackService : IEscalationPackService
         sb.AppendLine("  - Contact details for follow-up");
         sb.AppendLine();
         sb.AppendLine("CONTACT:");
-        sb.AppendLine("  KoreNet Operations: ops@korenet.cloud");
+        sb.AppendLine("  KoreNet Operations: acbops@korenet.cloud");
         sb.AppendLine("  Treasury: treasury@korenet.cloud");
         sb.AppendLine();
         sb.AppendLine("================================================================================");

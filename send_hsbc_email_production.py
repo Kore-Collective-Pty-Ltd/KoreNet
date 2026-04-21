@@ -3,14 +3,14 @@
 Production email sender for HSBC Hong Kong EUR 35B transaction.
 Uses Microsoft Graph API via Azure Service Principal for email delivery.
 """
-import os
-import json
-import requests
 import base64
-from datetime import datetime, timezone
-import uuid
+import json
+import os
 import sys
+import uuid
+from datetime import datetime, timezone
 
+import requests
 
 # =============================================================================
 # AZURE SERVICE PRINCIPAL CONFIGURATION
@@ -22,16 +22,17 @@ try:
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
 
-AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
-FROM_EMAIL = "ops@korenet.cloud"
+FROM_EMAIL = "acbops@korenet.cloud"
 
 
 # =============================================================================
 # MICROSOFT GRAPH API
 # =============================================================================
+
 
 def get_graph_access_token():
     """Acquire OAuth2 access token from Azure AD for Microsoft Graph API."""
@@ -64,7 +65,9 @@ def get_graph_access_token():
 def send_email_via_graph(access_token, subject, html_body, to_emails, cc_emails=None):
     """Send email via Microsoft Graph API."""
     to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
-    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+    cc_recipients = [
+        {"emailAddress": {"address": email}} for email in (cc_emails or [])
+    ]
 
     email_message = {
         "message": {
@@ -88,10 +91,16 @@ def send_email_via_graph(access_token, subject, html_body, to_emails, cc_emails=
     }
 
     try:
-        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        response = requests.post(
+            graph_url, json=email_message, headers=headers, timeout=60
+        )
         if response.status_code == 202:
             return {"success": True, "status": 202}
-        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+        return {
+            "success": False,
+            "status": response.status_code,
+            "message": response.text[:500],
+        }
     except requests.RequestException as exc:
         return {"success": False, "status": 0, "message": str(exc)}
 
@@ -99,6 +108,7 @@ def send_email_via_graph(access_token, subject, html_body, to_emails, cc_emails=
 # =============================================================================
 # MAIN
 # =============================================================================
+
 
 def send_email():
     print("=" * 80)

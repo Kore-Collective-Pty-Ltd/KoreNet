@@ -6,7 +6,7 @@ Uses reportlab to create professional PDFs with Kore Collective letterhead
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
@@ -339,7 +339,7 @@ class BondPDFGenerator:
         story.append(Paragraph(f"Policy Authority: Lloyd's of London Syndicate {lloyd['lead_syndicate']}", self.styles['Registration']))
         story.append(Paragraph("Policy Administrator: KoreNet Insurance Authority", self.styles['Registration']))
         story.append(Spacer(1, 0.1*inch))
-        story.append(Paragraph(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC", self.styles['Registration']))
+        story.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC", self.styles['Registration']))
         
         doc.build(story, onFirstPage=self.add_footer_text, onLaterPages=self.add_footer_text)
         print(f"✅ Generated: {output_pdf}")

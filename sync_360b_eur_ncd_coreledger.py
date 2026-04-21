@@ -18,7 +18,9 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import logging
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 SESSION_ID = str(int(time.time()))
@@ -33,8 +35,10 @@ NCD_CONFIG = {
     "formatted_amount": "EUR 360,000,000,000.00",
     "issuer": "Kore Collective Pty Ltd",
     "issuer_registration": KORE_COLLECTIVE_REG_NO,
-    "maturity_date": (datetime.now(timezone.utc) + timedelta(days=365)).strftime('%Y-%m-%d'),
-    "issue_date": datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+    "maturity_date": (datetime.now(timezone.utc) + timedelta(days=365)).strftime(
+        "%Y-%m-%d"
+    ),
+    "issue_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "interest_rate": "4.25%",
     "interest_type": "Fixed",
     "payment_frequency": "Annual",
@@ -51,6 +55,7 @@ CORELEDGER_CONFIG = {
     "asset_registry": "CoreLedger Asset Registry",
 }
 
+
 class NCDCoreLedgerSync:
     """Sync 360B EUR NCD with CoreLedger"""
 
@@ -61,24 +66,30 @@ class NCDCoreLedgerSync:
         self.lick_signature = self._generate_lick_signature()
 
     def _get_hmac_key(self):
-        key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if key:
             try:
                 return bytes.fromhex(key)
             except ValueError:
-                return key.encode('utf-8')
+                return key.encode("utf-8")
         return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
 
     def _generate_lick_signature(self) -> str:
         message = f"NCD_CORELEDGER_SYNC_{SESSION_ID}_{self.timestamp.isoformat()}"
-        return hmac.new(self.hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().upper()
+        return (
+            hmac.new(self.hmac_key, message.encode("utf-8"), hashlib.sha256)
+            .hexdigest()
+            .upper()
+        )
 
     def sync_ncd_with_coreledger(self) -> dict:
         """Execute NCD sync with CoreLedger"""
         logger.info("=" * 80)
         logger.info("360B EUR NCD - CORELEDGER SYNC")
         logger.info("=" * 80)
-        
+
         sync_steps = [
             ("Validate NCD Instrument", self._validate_ncd),
             ("Register Asset on CoreLedger", self._register_asset),
@@ -88,20 +99,20 @@ class NCDCoreLedgerSync:
             ("Broadcast to ULL", self._broadcast_ull),
             ("Generate Confirmation", self._generate_confirmation),
         ]
-        
+
         results = []
         for step_name, step_func in sync_steps:
             logger.info(f"[NCD-CoreLedger] + {step_name}...")
             result = step_func()
             results.append({"step": step_name, "status": "SUCCESS", "details": result})
             logger.info(f"[NCD-CoreLedger] + {step_name}: SUCCESS")
-        
+
         confirmation = {
             "sync_metadata": {
                 "sync_id": self.sync_id,
                 "session_id": SESSION_ID,
                 "timestamp": self.timestamp.isoformat(),
-                "mode": "PRODUCTION"
+                "mode": "PRODUCTION",
             },
             "ncd_details": {
                 "ncd_id": NCD_CONFIG["ncd_id"],
@@ -133,24 +144,34 @@ class NCDCoreLedgerSync:
                 "lick_signature": self.lick_signature,
                 "lick_type": "UNIVERSAL",
                 "timestamp": SESSION_ID,
-                "status": "AUTHENTICATED"
+                "status": "AUTHENTICATED",
             },
             "ull_broadcast": {
                 "broadcast_id": f"ULL-NCD-{SESSION_ID}",
-                "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault", "CoreLedger"],
+                "targets": [
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "MasterVault",
+                    "CoreLedger",
+                ],
                 "broadcast_status": "COMPLETED",
-                "broadcast_at": self.timestamp.isoformat()
+                "broadcast_at": self.timestamp.isoformat(),
             },
             "blockchain_anchor": {
-                "hash": hashlib.sha256(f"{NCD_CONFIG['ncd_id']}_{self.timestamp.isoformat()}".encode()).hexdigest(),
+                "hash": hashlib.sha256(
+                    f"{NCD_CONFIG['ncd_id']}_{self.timestamp.isoformat()}".encode()
+                ).hexdigest(),
                 "network": "CoreLedger Enterprise",
                 "block_reference": f"BLK-{uuid.uuid4().hex[:16].upper()}",
-                "verification_url": f"https://explorer.coreledger.net/asset/{NCD_CONFIG['ncd_id']}"
+                "verification_url": f"https://explorer.coreledger.net/asset/{NCD_CONFIG['ncd_id']}",
             },
             "sync_operations": results,
-            "status": "SYNCED"
+            "status": "SYNCED",
         }
-        
+
         return confirmation
 
     def _validate_ncd(self) -> dict:
@@ -159,7 +180,7 @@ class NCDCoreLedgerSync:
             "principal": NCD_CONFIG["formatted_amount"],
             "issuer": NCD_CONFIG["issuer"],
             "validation_status": "VALID",
-            "compliance_check": "PASSED"
+            "compliance_check": "PASSED",
         }
 
     def _register_asset(self) -> dict:
@@ -168,7 +189,7 @@ class NCDCoreLedgerSync:
             "asset_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
             "asset_class": "FIXED_INCOME",
             "registration_status": "REGISTERED",
-            "registry": CORELEDGER_CONFIG["asset_registry"]
+            "registry": CORELEDGER_CONFIG["asset_registry"],
         }
 
     def _create_digital_twin(self) -> dict:
@@ -177,7 +198,7 @@ class NCDCoreLedgerSync:
             "twin_type": "FINANCIAL_INSTRUMENT",
             "linked_asset": NCD_CONFIG["ncd_id"],
             "creation_status": "CREATED",
-            "smart_contract": f"0x{hashlib.sha256(NCD_CONFIG['ncd_id'].encode()).hexdigest()[:40]}"
+            "smart_contract": f"0x{hashlib.sha256(NCD_CONFIG['ncd_id'].encode()).hexdigest()[:40]}",
         }
 
     def _apply_lick_auth(self) -> dict:
@@ -185,7 +206,7 @@ class NCDCoreLedgerSync:
             "lick_type": "UNIVERSAL",
             "signature": self.lick_signature[:32] + "...",
             "timestamp": SESSION_ID,
-            "status": "AUTHENTICATED"
+            "status": "AUTHENTICATED",
         }
 
     def _sync_asset_registry(self) -> dict:
@@ -194,15 +215,23 @@ class NCDCoreLedgerSync:
             "registry_name": CORELEDGER_CONFIG["asset_registry"],
             "entry_status": "ACTIVE",
             "isin": NCD_CONFIG["isin"],
-            "cusip": NCD_CONFIG["cusip"]
+            "cusip": NCD_CONFIG["cusip"],
         }
 
     def _broadcast_ull(self) -> dict:
         return {
             "broadcast_id": f"ULL-NCD-{SESSION_ID}",
             "targets_count": 7,
-            "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault", "CoreLedger"],
-            "broadcast_status": "COMPLETED"
+            "targets": [
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+                "MasterVault",
+                "CoreLedger",
+            ],
+            "broadcast_status": "COMPLETED",
         }
 
     def _generate_confirmation(self) -> dict:
@@ -210,23 +239,24 @@ class NCDCoreLedgerSync:
             "confirmation_id": f"CONF-NCD-CL-{SESSION_ID}",
             "sync_id": self.sync_id,
             "ncd_id": NCD_CONFIG["ncd_id"],
-            "status": "CONFIRMED"
+            "status": "CONFIRMED",
         }
+
 
 def main():
     logger.info("=" * 80)
     logger.info("360B EUR NCD - CORELEDGER SYNC")
     logger.info("=" * 80)
-    
+
     syncer = NCDCoreLedgerSync()
     confirmation = syncer.sync_ncd_with_coreledger()
-    
+
     conf_file = f"ncd_360b_eur_coreledger_sync_{SESSION_ID}.json"
     with open(conf_file, "w") as f:
         json.dump(confirmation, f, indent=2)
-    
+
     logger.info(f"Confirmation saved: {conf_file}")
-    
+
     print("\n" + "=" * 80)
     print("360B EUR NCD - CORELEDGER SYNC COMPLETE")
     print("=" * 80)
@@ -241,8 +271,9 @@ def main():
     print(f"ULL Broadcast: {confirmation['ull_broadcast']['broadcast_status']}")
     print(f"Blockchain Hash: {confirmation['blockchain_anchor']['hash'][:32]}...")
     print("=" * 80)
-    
+
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

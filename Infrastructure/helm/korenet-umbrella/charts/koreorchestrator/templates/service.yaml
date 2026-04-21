@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "koreorchestrator.fullname" . }}
-  labels:
-    {{- include "koreorchestrator.labels" . | nindent 4 }}
+  labels: {{ include "koreorchestrator.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
       targetPort: grpc
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "koreorchestrator.selectorLabels" . | nindent 4 }}
+  selector: {{ include "koreorchestrator.selectorLabels" . | nindent 4 }}

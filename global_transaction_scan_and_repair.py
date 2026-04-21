@@ -16,7 +16,7 @@ import sys
 import json
 import logging
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any, Optional, Set, Tuple
 from dataclasses import dataclass, asdict
 from enum import Enum
@@ -163,14 +163,14 @@ class KoreNetAPIClient:
             
             stub = database_service_pb2_grpc.DatabaseServiceStub(channel)
             
-            cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
+            cutoff = datetime.now(timezone.utc) - timedelta(hours=time_window_hours)
             
             request = database_service_pb2.ListTransactionsRequest(
                 page=1,
                 limit=1000,
                 status_filter="",
                 date_from=cutoff.isoformat(),
-                date_to=datetime.utcnow().isoformat()
+                date_to=datetime.now(timezone.utc).isoformat()
             )
             
             logger.info(f"Calling DatabaseService.ListTransactions with time window: {time_window_hours}h")
@@ -211,7 +211,7 @@ class KoreNetAPIClient:
     def get_transactions(self, time_window_hours: int) -> List[Dict[str, Any]]:
         """Fetch transactions from KoreLedger within time window (REST with gRPC fallback)"""
         try:
-            cutoff = datetime.utcnow() - timedelta(hours=time_window_hours)
+            cutoff = datetime.now(timezone.utc) - timedelta(hours=time_window_hours)
             params = {
                 'from_date': cutoff.isoformat(),
                 'include_metadata': 'true'
@@ -472,7 +472,7 @@ class GlobalTransactionRepairSystem:
                     receiving_bank_name=raw.get('receiving_bank_name'),
                     sending_bank_code=raw.get('sending_bank_code'),
                     vault_id=raw.get('vault_id'),
-                    created_at=datetime.fromisoformat(raw.get('created_at', datetime.utcnow().isoformat())),
+                    created_at=datetime.fromisoformat(raw.get('created_at', datetime.now(timezone.utc).isoformat())),
                     settled_at=datetime.fromisoformat(raw['settled_at']) if raw.get('settled_at') else None,
                     posted_at=datetime.fromisoformat(raw['posted_at']) if raw.get('posted_at') else None,
                     metadata=raw.get('metadata', {})
@@ -713,7 +713,7 @@ class GlobalTransactionRepairSystem:
     
     def generate_summary(self) -> Dict[str, Any]:
         """Step 10: Generate output summary"""
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
         
         summary = {
             'execution_timestamp': timestamp,
@@ -729,7 +729,7 @@ class GlobalTransactionRepairSystem:
             'results': [asdict(r) for r in self.results]
         }
         
-        output_file = f"transaction_repair_summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        output_file = f"transaction_repair_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, 'w') as f:
             json.dump(summary, f, indent=2, default=str)
         
@@ -766,7 +766,7 @@ def main():
     args = parser.parse_args()
     
     api_url = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
-    api_token = os.getenv('KORENET_API_TOKEN', os.getenv('JWT_BEARER', ''))
+    api_token = os.getenv('KORENET_API_TOKEN', os.getenv('JWT_BEARER'))
     
     if not api_token:
         logger.error("KORENET_API_TOKEN or JWT_BEARER environment variable required")

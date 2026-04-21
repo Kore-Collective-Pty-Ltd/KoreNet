@@ -60,7 +60,7 @@ NCD_ISIN = 'ZANCDABS3503'
 NCD_CERTIFICATE_NUMBER = 'NCD-ABSA-2025-350B-001'
 
 # LICK HMAC Key from environment
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 # All LICK Variants - Complete Set for Rollback Reversal
 ALL_LICK_VARIANTS = [

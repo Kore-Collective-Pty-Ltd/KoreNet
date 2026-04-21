@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+from datetime import timezone
 import os
 import sys
 import textwrap
@@ -294,7 +295,7 @@ def _generate_connector(bank: dict, output_dir: str, dry_run: bool) -> tuple[str
             ncd_amount: float = {vault_balance * 0.1:.1f}
             compliance_status: str = "CERTIFIED"
             created_at: str = field(
-                default_factory=lambda: datetime.datetime.utcnow().isoformat()
+                default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat()
             )
 
 
@@ -317,7 +318,7 @@ def _generate_connector(bank: dict, output_dir: str, dry_run: bool) -> tuple[str
                     "amount": amount,
                     "currency": currency,
                     "status": "COMPLETED",
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }}
                 self._transactions.append(txn)
                 return txn

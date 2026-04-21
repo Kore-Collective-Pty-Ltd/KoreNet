@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 
-import os
-import sys
-import json
+import base64
 import datetime
-import time
-import logging
-import uuid
 import hashlib
 import hmac
-import base64
+import json
+import logging
+import os
+import sys
+import time
+import uuid
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
 
 class DiscoveryBankLICKSigner:
     """
@@ -73,6 +74,10 @@ class DiscoveryBankLICKSigner:
                 "⚠️ Azure Key Vault access failed, checking environment variables..."
             )
             env_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not env_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if env_key:
                 logger.info("✅ LICK HMAC key retrieved from environment")
                 return env_key.encode("utf-8")
@@ -81,8 +86,9 @@ class DiscoveryBankLICKSigner:
 
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {str(e)}")
-            logger.warning("⚠️ Using fallback HMAC key for demonstration")
-            return b"fallback_hmac_key_for_discovery_bank_signing"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
 
     def generate_lick_signature(self, body_dict, hmac_key):
         """Generate LICK HMAC-SHA256 signature"""
@@ -327,6 +333,7 @@ Transfer Authorization: MULTI_SIGNATURE_READY
         logger.info(f"📄 Signature confirmation generated: {filename}")
         return filename
 
+
 def main():
     """Main execution function"""
     logger.info("🚀 DISCOVERY BANK LICK SIGNATURE PROCESS")
@@ -375,6 +382,7 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error during Discovery Bank LICK signature: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

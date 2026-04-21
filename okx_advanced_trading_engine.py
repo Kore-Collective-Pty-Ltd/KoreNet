@@ -25,7 +25,7 @@ import base64
 import requests
 import websocket
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass, asdict
 from enum import Enum
@@ -154,7 +154,7 @@ class OKXAdvancedTradingEngine:
 
     def _get_headers(self, method: str, path: str, body: str = "") -> Dict[str, str]:
         """Generate request headers with authentication"""
-        timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
         signature = self._sign_request(timestamp, method, path, body)
 
         return {

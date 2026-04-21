@@ -27,7 +27,9 @@ def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
     logger.info("🔐 Obtaining production authentication token...")
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    prod_token = os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    ) or os.getenv("JWT_BEARER", "")
     if prod_token and not prod_token.startswith("eyJ"):
         prod_token = None
 
@@ -469,7 +471,9 @@ def execute_kcsa_vault_comprehensive_release_workflow():
         logger.error(
             "❌ Failed to obtain authentication token. Proceeding with mock execution..."
         )
-        auth_token = "MOCK_TOKEN"
+        raise RuntimeError(
+            "Production enforcement: Authentication token generation failed. No mock tokens allowed in production."
+        )
 
     workflow_results["steps"]["fund_release"] = release_kcsa_vault_funds(
         auth_token, transfer_id
