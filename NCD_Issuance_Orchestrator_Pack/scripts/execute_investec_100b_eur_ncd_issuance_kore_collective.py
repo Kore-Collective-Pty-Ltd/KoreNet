@@ -173,16 +173,84 @@ def _load_yaml(path: Path) -> Dict[str, Any]:
     return docs[0]
 
 
+_CURRENCY_WORDS = {
+    "EUR": "Euros",
+    "USD": "United States Dollars",
+    "GBP": "Pounds Sterling",
+    "ZAR": "South African Rand",
+}
+
+_UNITS = [
+    "Zero",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
+]
+_TENS = [
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
+]
+
+
+def _int_to_words_under_thousand(n: int) -> str:
+    if n < 20:
+        return _UNITS[n]
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        return _TENS[tens] + (f" {_UNITS[ones]}" if ones else "")
+    hundreds, rem = divmod(n, 100)
+    head = f"{_UNITS[hundreds]} Hundred"
+    return head + (f" {_int_to_words_under_thousand(rem)}" if rem else "")
+
+
+def _int_to_words(n: int) -> str:
+    if n == 0:
+        return "Zero"
+    scales = [
+        (1_000_000_000_000, "Trillion"),
+        (1_000_000_000, "Billion"),
+        (1_000_000, "Million"),
+        (1_000, "Thousand"),
+    ]
+    parts = []
+    remainder = n
+    for scale, word in scales:
+        count, remainder = divmod(remainder, scale)
+        if count:
+            parts.append(f"{_int_to_words_under_thousand(count)} {word}")
+    if remainder:
+        parts.append(_int_to_words_under_thousand(remainder))
+    return " ".join(parts)
+
+
 def _format_amount(amount: int, currency: str) -> str:
-    words = {
-        1_000_000_000: "Billion",
-        1_000_000: "Million",
-        1_000: "Thousand",
-    }
-    for scale, word in words.items():
-        if amount >= scale and amount % scale == 0:
-            return f"{currency} {amount:,} ({amount // scale} {word} {currency})"
-    return f"{currency} {amount:,}"
+    currency_word = _CURRENCY_WORDS.get(currency, currency)
+    amount_words = _int_to_words(amount)
+    return f"{currency} {amount:,} ({amount_words} {currency_word})"
 
 
 def build_payload(now: datetime) -> Dict[str, Any]:
@@ -291,10 +359,14 @@ def lick_sign(body: str, secret: str) -> Tuple[str, str]:
     return ts, sig
 
 
-def build_headers(body_str: str, correlation_id: str, token: str) -> Dict[str, str]:
-    lick_secret = (
+def _resolve_lick_secret() -> str:
+    return (
         os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET") or ""
     )
+
+
+def build_headers(body_str: str, correlation_id: str, token: str) -> Dict[str, str]:
+    lick_secret = _resolve_lick_secret()
     headers = {
         "Content-Type": "application/json",
         "x-correlation-id": correlation_id,
@@ -318,11 +390,11 @@ def build_headers(body_str: str, correlation_id: str, token: str) -> Dict[str, s
 # ---------------------------------------------------------------------------
 
 
-def evidence_root() -> Path:
+def evidence_root(now: datetime) -> Path:
     base = os.environ.get("KORENET_EVIDENCE_ROOT") or str(
         Path.home() / "korenet_evidence"
     )
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    stamp = now.strftime("%Y%m%d_%H%M%S")
     out = Path(base) / f"investec_100b_eur_ncd_kore_collective_{stamp}"
     out.mkdir(parents=True, exist_ok=True)
     return out
@@ -438,7 +510,7 @@ def main(argv: Optional[list] = None) -> int:
     correlation_id = (
         f"{RECORD_ID}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"
     )
-    out_dir = evidence_root()
+    out_dir = evidence_root(now)
 
     payload = build_payload(now)
     krpt = _load_json(KRPT_PATH)
@@ -460,7 +532,15 @@ def main(argv: Optional[list] = None) -> int:
         return 3
 
     gate = evaluate_gbcc_gate()
-    requested_live = args.live and not args.dry_run
+    # argparse's mutually exclusive group already ensures --live and --dry-run
+    # cannot both be true, so `args.live` is sufficient.
+    requested_live = args.live
+
+    if requested_live and not _resolve_lick_secret():
+        raise RuntimeError(
+            "Live dispatch requires LICK HMAC signing. Set KORE_LICK_HMAC_KEY "
+            "or LICK_HMAC_SECRET before re-running with --live."
+        )
 
     if not requested_live:
         logger.info("DRY-RUN mode. %s", gate.reason)
