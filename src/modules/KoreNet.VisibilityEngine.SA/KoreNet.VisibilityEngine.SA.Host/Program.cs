@@ -1,3 +1,4 @@
+using KoreNet.VisibilityEngine.SA.Application;
 using KoreNet.VisibilityEngine.SA.Infrastructure;
 using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -6,6 +7,7 @@ using OpenTelemetry.Trace;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddVisibilityEngineSaInfrastructure(builder.Configuration);
+builder.Services.AddVisibilityEngineSaApplication();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
