@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 
 namespace KoreGlobal.Module.Services;
@@ -65,7 +66,7 @@ public class KoreGlobalService : IKoreGlobalService
 
     public Task<IEnumerable<RouteInfo>> GetRoutesAsync()
     {
-        return Task.FromResult<IEnumerable<RouteInfo>>(_routes);
+        return Task.FromResult<IEnumerable<RouteInfo>>(_routes.ToList());
     }
 
     private Task ProcessFlowAsync(string flow, string token, string postId)
@@ -75,47 +76,51 @@ public class KoreGlobalService : IKoreGlobalService
         return Task.CompletedTask;
     }
 
-    private static readonly Dictionary<string, GlobalConfig> _globalConfigStore = new()
-    {
-        ["current"] = new GlobalConfig(
-            "7.7.7",
-            new[] { "EU-WEST", "US-EAST", "APAC", "AFR-SA", "LATAM" },
-            new[] { "rtgs", "swift-gpi", "iso20022", "pasa-cross", "korenet-liquidity" },
-            new Dictionary<string, object>
-            {
-                ["settlement_mode"] = "T+0",
-                ["lick_enforcement"] = true,
-                ["fail_closed"] = true
-            },
-            DateTime.UtcNow)
-    };
+    private static readonly ConcurrentDictionary<string, GlobalConfig> _globalConfigStore = new(
+        new Dictionary<string, GlobalConfig>
+        {
+            ["current"] = new GlobalConfig(
+                "7.7.7",
+                new[] { "EU-WEST", "US-EAST", "APAC", "AFR-SA", "LATAM" },
+                new[] { "rtgs", "swift-gpi", "iso20022", "pasa-cross", "korenet-liquidity" },
+                new Dictionary<string, object>
+                {
+                    ["settlement_mode"] = "T+0",
+                    ["lick_enforcement"] = true,
+                    ["fail_closed"] = true
+                },
+                DateTime.UtcNow)
+        });
 
-    private static readonly Dictionary<string, RegionConfig> _regionConfigStore = new()
-    {
-        ["AFR-SA"] = new RegionConfig("AFR-SA", "South Africa", new[] { "ZA" }, "ZAR", "Africa/Johannesburg", true, new Dictionary<string, object>()),
-        ["EU-WEST"] = new RegionConfig("EU-WEST", "Western Europe", new[] { "DE", "FR", "NL", "IT", "ES" }, "EUR", "Europe/Berlin", true, new Dictionary<string, object>()),
-        ["US-EAST"] = new RegionConfig("US-EAST", "United States East", new[] { "US" }, "USD", "America/New_York", true, new Dictionary<string, object>()),
-        ["APAC"] = new RegionConfig("APAC", "Asia Pacific", new[] { "SG", "JP", "HK", "AU" }, "SGD", "Asia/Singapore", true, new Dictionary<string, object>()),
-        ["LATAM"] = new RegionConfig("LATAM", "Latin America", new[] { "BR", "MX", "AR" }, "USD", "America/Sao_Paulo", true, new Dictionary<string, object>())
-    };
+    private static readonly ConcurrentDictionary<string, RegionConfig> _regionConfigStore = new(
+        new Dictionary<string, RegionConfig>
+        {
+            ["AFR-SA"] = new RegionConfig("AFR-SA", "South Africa", new[] { "ZA" }, "ZAR", "Africa/Johannesburg", true, new Dictionary<string, object>()),
+            ["EU-WEST"] = new RegionConfig("EU-WEST", "Western Europe", new[] { "DE", "FR", "NL", "IT", "ES" }, "EUR", "Europe/Berlin", true, new Dictionary<string, object>()),
+            ["US-EAST"] = new RegionConfig("US-EAST", "United States East", new[] { "US" }, "USD", "America/New_York", true, new Dictionary<string, object>()),
+            ["APAC"] = new RegionConfig("APAC", "Asia Pacific", new[] { "SG", "JP", "HK", "AU" }, "SGD", "Asia/Singapore", true, new Dictionary<string, object>()),
+            ["LATAM"] = new RegionConfig("LATAM", "Latin America", new[] { "BR", "MX", "AR" }, "USD", "America/Sao_Paulo", true, new Dictionary<string, object>())
+        });
 
-    private static readonly Dictionary<string, BroadcastStatus> _broadcastStore = new();
-    private static readonly List<BroadcastHistory> _broadcastHistory = new();
-    private static readonly Dictionary<string, SyncStatus> _syncStore = new();
-    private static readonly List<SyncConflict> _syncConflicts = new();
-    private static readonly List<GlobalAlert> _alertStore = new();
-    private static readonly Dictionary<string, FeatureFlag> _flagStore = new()
-    {
-        ["f.lick-enforce"] = new FeatureFlag("f.lick-enforce", "LICK Enforcement", "Require LICK HMAC on all operations", true, new Dictionary<string, bool>(), DateTime.UtcNow),
-        ["f.quantum-handshake"] = new FeatureFlag("f.quantum-handshake", "Quantum Handshake", "Require quantum-safe handshake for vault ops", true, new Dictionary<string, bool>(), DateTime.UtcNow),
-        ["f.fail-closed"] = new FeatureFlag("f.fail-closed", "Fail Closed", "Halt on any validation error", true, new Dictionary<string, bool>(), DateTime.UtcNow)
-    };
-    private static readonly Dictionary<string, RateLimitConfig> _rateLimitStore = new()
-    {
-        ["korenet.api"] = new RateLimitConfig("korenet.api", 10000, 20000, true, new Dictionary<string, int>()),
-        ["rtgs-connector"] = new RateLimitConfig("rtgs-connector", 500, 1000, true, new Dictionary<string, int>()),
-        ["swift-connector"] = new RateLimitConfig("swift-connector", 500, 1000, true, new Dictionary<string, int>())
-    };
+    private static readonly ConcurrentDictionary<string, BroadcastStatus> _broadcastStore = new();
+    private static readonly ConcurrentBag<BroadcastHistory> _broadcastHistory = new();
+    private static readonly ConcurrentDictionary<string, SyncStatus> _syncStore = new();
+    private static readonly ConcurrentBag<SyncConflict> _syncConflicts = new();
+    private static readonly ConcurrentBag<GlobalAlert> _alertStore = new();
+    private static readonly ConcurrentDictionary<string, FeatureFlag> _flagStore = new(
+        new Dictionary<string, FeatureFlag>
+        {
+            ["f.lick-enforce"] = new FeatureFlag("f.lick-enforce", "LICK Enforcement", "Require LICK HMAC on all operations", true, new Dictionary<string, bool>(), DateTime.UtcNow),
+            ["f.quantum-handshake"] = new FeatureFlag("f.quantum-handshake", "Quantum Handshake", "Require quantum-safe handshake for vault ops", true, new Dictionary<string, bool>(), DateTime.UtcNow),
+            ["f.fail-closed"] = new FeatureFlag("f.fail-closed", "Fail Closed", "Halt on any validation error", true, new Dictionary<string, bool>(), DateTime.UtcNow)
+        });
+    private static readonly ConcurrentDictionary<string, RateLimitConfig> _rateLimitStore = new(
+        new Dictionary<string, RateLimitConfig>
+        {
+            ["korenet.api"] = new RateLimitConfig("korenet.api", 10000, 20000, true, new Dictionary<string, int>()),
+            ["rtgs-connector"] = new RateLimitConfig("rtgs-connector", 500, 1000, true, new Dictionary<string, int>()),
+            ["swift-connector"] = new RateLimitConfig("swift-connector", 500, 1000, true, new Dictionary<string, int>())
+        });
     private static long _totalRequests;
     private static long _totalBroadcasts;
 
@@ -148,7 +153,7 @@ public class KoreGlobalService : IKoreGlobalService
     }
 
     public Task<IEnumerable<RegionConfig>> GetRegionConfigsAsync()
-        => Task.FromResult<IEnumerable<RegionConfig>>(_regionConfigStore.Values.ToList());
+        => Task.FromResult<IEnumerable<RegionConfig>>(_regionConfigStore.Values.ToArray());
 
     public Task<RegionConfig> GetRegionConfigAsync(string regionId)
     {
@@ -248,7 +253,7 @@ public class KoreGlobalService : IKoreGlobalService
 
     public Task<IEnumerable<BroadcastHistory>> GetBroadcastHistoryAsync(BroadcastQueryRequest query)
     {
-        IEnumerable<BroadcastHistory> q = _broadcastHistory;
+        IEnumerable<BroadcastHistory> q = _broadcastHistory.ToArray();
         if (!string.IsNullOrEmpty(query.MessageType)) q = q.Where(h => h.MessageType == query.MessageType);
         if (query.From.HasValue) q = q.Where(h => h.Timestamp >= query.From);
         if (query.To.HasValue) q = q.Where(h => h.Timestamp <= query.To);
@@ -272,13 +277,20 @@ public class KoreGlobalService : IKoreGlobalService
     }
 
     public Task<IEnumerable<SyncConflict>> GetSyncConflictsAsync()
-        => Task.FromResult<IEnumerable<SyncConflict>>(_syncConflicts.ToList());
+        => Task.FromResult<IEnumerable<SyncConflict>>(_syncConflicts.ToArray());
 
     public Task<bool> ResolveSyncConflictAsync(string conflictId, ConflictResolution resolution)
     {
-        var removed = _syncConflicts.RemoveAll(c => c.ConflictId == conflictId);
+        var found = _syncConflicts.Any(c => c.ConflictId == conflictId);
+        if (found)
+        {
+            // ConcurrentBag does not support removal; rebuild without the resolved conflict
+            var remaining = _syncConflicts.Where(c => c.ConflictId != conflictId).ToArray();
+            while (_syncConflicts.TryTake(out _)) { }
+            foreach (var item in remaining) _syncConflicts.Add(item);
+        }
         _logger.LogInformation("Resolved sync conflict {Id} with strategy {Strategy}", conflictId, resolution.Strategy);
-        return Task.FromResult(removed > 0);
+        return Task.FromResult(found);
     }
 
     public Task<GlobalMetrics> GetGlobalMetricsAsync()
@@ -301,19 +313,27 @@ public class KoreGlobalService : IKoreGlobalService
     }
 
     public Task<IEnumerable<GlobalAlert>> GetActiveAlertsAsync()
-        => Task.FromResult<IEnumerable<GlobalAlert>>(_alertStore.Where(a => !a.IsAcknowledged).ToList());
+        => Task.FromResult<IEnumerable<GlobalAlert>>(_alertStore.Where(a => !a.IsAcknowledged).ToArray());
 
     public Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        var idx = _alertStore.FindIndex(a => a.AlertId == alertId);
-        if (idx < 0) return Task.FromResult(false);
-        var a = _alertStore[idx];
-        _alertStore[idx] = new GlobalAlert(a.AlertId, a.Type, a.Severity, a.Message, a.RegionId, a.CreatedAt, true);
+        var existing = _alertStore.FirstOrDefault(a => a.AlertId == alertId);
+        if (existing == null) return Task.FromResult(false);
+        // ConcurrentBag does not support in-place update; rebuild with the acknowledged alert
+        var snapshot = _alertStore.ToArray();
+        while (_alertStore.TryTake(out _)) { }
+        foreach (var a in snapshot)
+        {
+            if (a.AlertId == alertId)
+                _alertStore.Add(new GlobalAlert(a.AlertId, a.Type, a.Severity, a.Message, a.RegionId, a.CreatedAt, true));
+            else
+                _alertStore.Add(a);
+        }
         return Task.FromResult(true);
     }
 
     public Task<IEnumerable<FeatureFlag>> GetFeatureFlagsAsync()
-        => Task.FromResult<IEnumerable<FeatureFlag>>(_flagStore.Values.ToList());
+        => Task.FromResult<IEnumerable<FeatureFlag>>(_flagStore.Values.ToArray());
 
     public Task<FeatureFlag> GetFeatureFlagAsync(string flagId)
     {
