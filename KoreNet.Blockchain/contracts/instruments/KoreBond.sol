@@ -217,24 +217,37 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
 
     // Required overrides
     //
-    // On any transfer (excluding mint/burn), carry already-claimed coupon units from
-    // `from` to `to` so that the same units cannot be transferred and claimed again
-    // for the same period by a new holder. This is the fix for the double-claim
-    // attack where a user claims a coupon, transfers units to another address, and
-    // that address claims the coupon for the same units/period.
+    // Maintain the `couponClaimedUnits` counter on any movement that reduces
+    // `from`'s balance (both transfers and burns):
+    //
+    //   * Transfers (`from != 0 && to != 0`): carry already-claimed units
+    //     from `from` to `to`, so the same units cannot be transferred and
+    //     claimed again for the same period. Fixes the double-claim attack
+    //     where a user claims a coupon, transfers units to another address,
+    //     and that address claims the coupon for the same units/period.
+    //
+    //   * Burns (`from != 0 && to == 0`, e.g. `redeemPrincipal`): cap
+    //     `couponClaimedUnits[id][p][from]` at the post-burn balance without
+    //     carrying the excess anywhere. If we did not do this, a holder who
+    //     had claimed a coupon period on 10 units and then burned them to
+    //     redeem principal would retain a stale `claimed = 10` counter; if
+    //     they later received new un-claimed units of the same series from
+    //     another holder, `claimCoupon` would see `claimed >= balance` and
+    //     revert `AlreadyClaimed`, trapping the corresponding coupon escrow.
+    //
+    //   * Mints (`from == 0`): nothing to carry; `to`'s counter remains
+    //     bounded by its balance and will be reconciled on the next transfer.
     function _update(
         address from,
         address to,
         uint256[] memory ids,
         uint256[] memory values
     ) internal override(ERC1155, ERC1155Supply) whenNotPaused {
-        // Compute the effective post-transfer balance for `from` per id,
-        // aggregating across duplicate ids in the batch so that the carry
-        // calculation is correct even for safeBatchTransferFrom with repeated ids.
-        if (from != address(0) && to != address(0)) {
-            // First pass: accumulate total transferred value per id.
-            // Use a simple O(n²) dedup because batch sizes are small and
-            // bounded by gas; a mapping would require a separate storage slot.
+        if (from != address(0)) {
+            // First pass: accumulate total value moved off `from` per id so
+            // the claimed-unit adjustment is correct even for safeBatchTransferFrom
+            // or burnBatch with duplicate ids. Simple O(n²) dedup — batch sizes
+            // are small and bounded by the ERC-1155 gas model.
             uint256[] memory uniqueIds = new uint256[](ids.length);
             uint256[] memory totalValues = new uint256[](ids.length);
             uint256 uniqueCount = 0;
@@ -256,7 +269,7 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
                 }
             }
 
-            // Second pass: carry claimed units using the aggregated values.
+            // Second pass: reconcile `couponClaimedUnits` using the aggregated values.
             for (uint256 k = 0; k < uniqueCount; k++) {
                 uint256 id = uniqueIds[k];
                 uint256 value = totalValues[k];
@@ -271,7 +284,14 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
                     if (claimedFrom > balFromAfter) {
                         uint256 excess = claimedFrom - balFromAfter;
                         couponClaimedUnits[id][p][from] = balFromAfter;
-                        couponClaimedUnits[id][p][to]  += excess;
+                        if (to != address(0)) {
+                            // Transfer: the receiving address now owns units
+                            // that have already been paid for this period.
+                            couponClaimedUnits[id][p][to] += excess;
+                        }
+                        // Burn: excess is forfeited — the units no longer
+                        // exist, so retaining the counter on `from` would
+                        // only block legitimate future claims.
                     }
                 }
             }
