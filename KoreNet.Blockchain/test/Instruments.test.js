@@ -1,0 +1,159 @@
+const { expect } = require("chai");
+const { ethers } = require("hardhat");
+
+describe("Instruments — KoreBond / KoreUBI / KoreCard", function () {
+  let admin, alice, bob;
+  let currency; // KoreStable
+
+  beforeEach(async () => {
+    [admin, alice, bob] = await ethers.getSigners();
+    const K = await ethers.getContractFactory("KoreStable");
+    currency = await K.deploy(
+      "KoreUSD", "kUSD", 18,
+      ethers.parseEther("1000000"),
+      ethers.parseEther("100000000")
+    );
+    await currency.waitForDeployment();
+  });
+
+  // --------------------------------------------------------------- KoreBond
+  describe("KoreBond", () => {
+    it("issues series, pays quarterly coupon, redeems principal at maturity", async () => {
+      const B = await ethers.getContractFactory("KoreBond");
+      const bond = await B.deploy(admin.address, "ipfs://bond-metadata/{id}.json");
+      await bond.waitForDeployment();
+
+      const currencyAddr = await currency.getAddress();
+      const principal = ethers.parseEther("100"); // 100 kUSD / unit
+      const unitsToIssue = 10n;
+      const couponBps = 800n; // 8%
+      const intervals = 4;
+      const tenor = 365 * 24 * 3600;
+
+      const tx = await bond.issueSeries(
+        "XS-TEST",
+        "KoreNet Issuer",
+        currencyAddr,
+        alice.address,
+        unitsToIssue,
+        principal,
+        couponBps,
+        intervals,
+        tenor
+      );
+      await tx.wait();
+      const id = 1;
+      expect(await bond.balanceOf(alice.address, id)).to.equal(unitsToIssue);
+
+      // Fund coupon + principal escrows
+      const couponPerUnit = (principal * couponBps) / (10_000n * BigInt(intervals));
+      const totalCoupon = couponPerUnit * unitsToIssue * BigInt(intervals);
+      const totalPrincipal = principal * unitsToIssue;
+
+      await currency.approve(await bond.getAddress(), totalCoupon + totalPrincipal);
+      await bond.fundCoupon(id, totalCoupon);
+      await bond.fundPrincipal(id, totalPrincipal);
+
+      // Advance to period 1
+      await ethers.provider.send("evm_increaseTime", [tenor / intervals + 1]);
+      await ethers.provider.send("evm_mine", []);
+      const before1 = await currency.balanceOf(alice.address);
+      await bond.connect(alice).claimCoupon(id, 1);
+      const after1 = await currency.balanceOf(alice.address);
+      expect(after1 - before1).to.equal(couponPerUnit * unitsToIssue);
+
+      // Skip to maturity and redeem principal
+      await ethers.provider.send("evm_increaseTime", [tenor]);
+      await ethers.provider.send("evm_mine", []);
+      const beforeP = await currency.balanceOf(alice.address);
+      await bond.connect(alice).redeemPrincipal(id);
+      const afterP = await currency.balanceOf(alice.address);
+      expect(afterP - beforeP).to.equal(totalPrincipal);
+      expect(await bond.balanceOf(alice.address, id)).to.equal(0);
+    });
+
+    it("coupon double-claim reverts", async () => {
+      const B = await ethers.getContractFactory("KoreBond");
+      const bond = await B.deploy(admin.address, "ipfs://x");
+      await bond.waitForDeployment();
+      const currencyAddr = await currency.getAddress();
+      const tx = await bond.issueSeries(
+        "X", "Issuer", currencyAddr, alice.address, 1n, ethers.parseEther("10"), 500n, 2, 200
+      );
+      await tx.wait();
+      await currency.approve(await bond.getAddress(), ethers.parseEther("2000"));
+      await bond.fundCoupon(1, ethers.parseEther("1"));
+      await bond.fundPrincipal(1, ethers.parseEther("10"));
+
+      await ethers.provider.send("evm_increaseTime", [150]);
+      await ethers.provider.send("evm_mine", []);
+      await bond.connect(alice).claimCoupon(1, 1);
+      await expect(bond.connect(alice).claimCoupon(1, 1))
+        .to.be.revertedWithCustomError(bond, "AlreadyClaimed");
+    });
+  });
+
+  // --------------------------------------------------------------- KoreUBI
+  describe("KoreUBI", () => {
+    it("epoch-gated claim, fail-closed if pool empty", async () => {
+      const U = await ethers.getContractFactory("KoreUBI");
+      const epoch = 7 * 24 * 3600; // weekly
+      const ubi = await U.deploy(admin.address, await currency.getAddress(), epoch);
+      await ubi.waitForDeployment();
+
+      await ubi.register(alice.address, ethers.parseEther("50"), ethers.ZeroHash);
+
+      // Fund pool with 100 kUSD
+      await currency.approve(await ubi.getAddress(), ethers.parseEther("100"));
+      await ubi.fund(ethers.parseEther("100"));
+
+      // Advance into next epoch and claim
+      await ethers.provider.send("evm_increaseTime", [epoch + 1]);
+      await ethers.provider.send("evm_mine", []);
+      await ubi.connect(alice).claim();
+      expect(await currency.balanceOf(alice.address)).to.equal(ethers.parseEther("50"));
+
+      // Second claim same epoch rejected
+      await expect(ubi.connect(alice).claim())
+        .to.be.revertedWithCustomError(ubi, "AlreadyClaimed");
+
+      // Next epoch, pool only has 50 left -> claim succeeds then pool empty
+      await ethers.provider.send("evm_increaseTime", [epoch + 1]);
+      await ethers.provider.send("evm_mine", []);
+      await ubi.connect(alice).claim();
+      expect(await currency.balanceOf(alice.address)).to.equal(ethers.parseEther("100"));
+
+      await ethers.provider.send("evm_increaseTime", [epoch + 1]);
+      await ethers.provider.send("evm_mine", []);
+      await expect(ubi.connect(alice).claim())
+        .to.be.revertedWithCustomError(ubi, "InsufficientPool");
+    });
+  });
+
+  // --------------------------------------------------------------- KoreCard
+  describe("KoreCard", () => {
+    it("load / settle / daily-limit / unload round-trip", async () => {
+      const C = await ethers.getContractFactory("KoreCard");
+      const card = await C.deploy(admin.address, await currency.getAddress());
+      await card.waitForDeployment();
+
+      const cardId = ethers.keccak256(ethers.toUtf8Bytes("card-1"));
+      await card.registerCard(cardId, alice.address, ethers.parseEther("100")); // 100/day
+      await currency.approve(await card.getAddress(), ethers.parseEther("200"));
+      await card.load(cardId, ethers.parseEther("200"));
+
+      const ref = ethers.keccak256(ethers.toUtf8Bytes("txn-1"));
+      await card.settle(cardId, bob.address, ethers.parseEther("60"), ref);
+      expect(await currency.balanceOf(bob.address)).to.equal(ethers.parseEther("60"));
+
+      await expect(
+        card.settle(cardId, bob.address, ethers.parseEther("60"), ref)
+      ).to.be.revertedWithCustomError(card, "DailyLimitExceeded");
+
+      // holder can unload remaining balance
+      await card.connect(alice).unload(cardId, ethers.parseEther("40"));
+      const c2 = await card.cards(cardId);
+      expect(c2.balance).to.equal(ethers.parseEther("100"));
+    });
+  });
+});
