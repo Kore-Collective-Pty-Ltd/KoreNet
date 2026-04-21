@@ -282,7 +282,10 @@ public class KoreGlobalService : IKoreGlobalService
     public Task<bool> ResolveSyncConflictAsync(string conflictId, ConflictResolution resolution)
     {
         var removed = _syncConflicts.TryRemove(conflictId, out _);
-        _logger.LogInformation("Resolved sync conflict {Id} with strategy {Strategy}", conflictId, resolution.Strategy);
+        if (removed)
+            _logger.LogInformation("Resolved sync conflict {Id} with strategy {Strategy}", conflictId, resolution.Strategy);
+        else
+            _logger.LogWarning("Sync conflict {Id} not found; nothing resolved", conflictId);
         return Task.FromResult(removed);
     }
 
@@ -310,17 +313,16 @@ public class KoreGlobalService : IKoreGlobalService
 
     public Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        // Atomic compare-and-swap via AddOrUpdate keyed by AlertId; avoids drain-and-rebuild races.
-        var updated = false;
-        _alertStore.AddOrUpdate(
-            alertId,
-            _ => throw new KeyNotFoundException($"Alert not found: {alertId}"),
-            (_, existing) =>
-            {
-                updated = true;
-                return new GlobalAlert(existing.AlertId, existing.Type, existing.Severity, existing.Message, existing.RegionId, existing.CreatedAt, true);
-            });
-        return Task.FromResult(updated);
+        // Atomic compare-and-replace loop keyed by AlertId; returns false when alertId is absent.
+        while (_alertStore.TryGetValue(alertId, out var current))
+        {
+            if (current.IsAcknowledged)
+                return Task.FromResult(true);
+            var replacement = new GlobalAlert(current.AlertId, current.Type, current.Severity, current.Message, current.RegionId, current.CreatedAt, true);
+            if (_alertStore.TryUpdate(alertId, replacement, current))
+                return Task.FromResult(true);
+        }
+        return Task.FromResult(false);
     }
 
     public Task<IEnumerable<FeatureFlag>> GetFeatureFlagsAsync()
