@@ -738,7 +738,7 @@
           "Grpc.Net.ClientFactory": "[2.71.0, )",
           "HashiCorp.Vault": "[0.*, )",
           "JsonSchema.Net": "[5.*, )",
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
@@ -766,7 +766,9 @@
       "korenet.common": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )"
+          "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       }
     }
