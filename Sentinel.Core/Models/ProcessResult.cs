@@ -45,6 +45,9 @@ public class ProcessResult
         };
     }
 
+    public static ProcessResult Failure(string message, string? errorCode = null)
+        => Failed(message, errorCode);
+
     public static ProcessResult Rejected(string reason)
     {
         return new ProcessResult
