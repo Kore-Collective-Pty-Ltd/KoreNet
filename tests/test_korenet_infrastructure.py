@@ -3449,7 +3449,8 @@ class TestSWIFTCoverLeg:
         assert f"<UETR>{uetr}</UETR>" in cover["pacs009_cov"].content
 
     def test_mt202_cov_contains_field_58a_with_nostro(self):
-        """MT202 COV field :58A: identifies the beneficiary institution + nostro account."""
+        """MT202 COV field :58A: uses SWIFT FIN option A spec — party
+        identifier (account) on line 1 with leading '/', BIC on line 2."""
         connector = self._connector()
         cover = connector.generate_cover_leg(
             customer_uetr="uetr-genesis-01",
@@ -3460,8 +3461,13 @@ class TestSWIFTCoverLeg:
             nostro_account="INVESTEC-NOSTRO-MARJORIE-20B",
         )
         content = cover["mt202_cov"].content
-        assert ":58A:CABLZAJJ" in content
-        assert "/INVESTEC-NOSTRO-MARJORIE-20B" in content
+        # Per SWIFT User Handbook MT202 COV field 58a Option A:
+        #   Line 1: [/1!a][/34x]  — party identifier with leading '/'
+        #   Line 2: 4!a2!a2!c[3!c] — BIC of the beneficiary institution
+        assert ":58A:/INVESTEC-NOSTRO-MARJORIE-20B\nCABLZAJJ" in content
+        # Defensive: explicitly forbid the reversed ordering that previously
+        # shipped. If this ever regresses, the cover leg is malformed.
+        assert ":58A:CABLZAJJ\n/INVESTEC-NOSTRO-MARJORIE-20B" not in content
         assert ":32A:" in content
         assert "ZAR" in content
 
@@ -3579,10 +3585,15 @@ class TestRealGenesisCoverLeg:
             mt = f.read()
         with open(res["pacs009_cov"]["path"]) as f:
             mx = f.read()
-        assert ":58A:CABLZAJJ" in mt
-        assert SENDER_NOSTRO in mt
+        assert f":58A:/{SENDER_NOSTRO}\n{BENEFICIARY_BIC}" in mt
         assert "<SttlmMtd>COVE</SttlmMtd>" in mx
         assert uetr in mx
+        # pacs.009 COV with no explicit intermediary must not emit an
+        # orphan IntrmyAgt1Acct; instead the nostro is carried as
+        # DbtrAgtAcct per ISO 20022 pacs.009.001.08 rules.
+        assert "<IntrmyAgt1Acct>" not in mx
+        assert "<DbtrAgtAcct>" in mx
+        assert SENDER_NOSTRO in mx
 
 
 # ═══════════════════════════════════════════════════════════════════════
