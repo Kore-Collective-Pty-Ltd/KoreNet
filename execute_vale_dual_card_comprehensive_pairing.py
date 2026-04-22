@@ -139,7 +139,10 @@ class ValeVaultDualCardComprehensive:
                     "dissolved_count": result.get("dissolvedCount", 0),
                 }
             else:
-                print(f"⚠️ No previous pairings to remove or API unavailable")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ No previous pairings to remove or API unavailable")
+                )
                 self.log_operation(
                     "REMOVE_PREVIOUS_PAIRINGS",
                     "SKIPPED",

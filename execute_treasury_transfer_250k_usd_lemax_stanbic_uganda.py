@@ -197,9 +197,7 @@ class TreasuryTransferExecutor:
         logger.info("Fetching authentication secrets...")
 
         jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
-        lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not lick_secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

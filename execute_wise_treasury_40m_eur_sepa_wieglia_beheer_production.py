@@ -259,10 +259,10 @@ class WiseTreasury40MEURProductionExecutor:
         self.wise_api_token = WISE_API_TOKEN
         self.wise_profile_id = None  # Will be fetched from API
         self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("LICK_HMAC_SECRET")
         if not self.hmac_key:
-            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            self = os.getenv("JWT_SECRET", "")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = (
             f"WISE-40M-EUR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"

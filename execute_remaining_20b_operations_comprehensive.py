@@ -3,7 +3,7 @@
 Execute Remaining 20B Fund Release Operations - Comprehensive Implementation
 Handles all remaining 20B operations identified in the comprehensive analysis:
 - Deutsche Bank Nostro Operations: 500M ZAR
-- ABSA Institutional Transfers: 200M ZAR  
+- ABSA Institutional Transfers: 200M ZAR
 - Standard Bank Corporate Vault: 100M ZAR
 - Nedbank Sovereign Operations: 75M ZAR
 - BFJ Consulting 20M ZAR withdrawal
@@ -333,11 +333,11 @@ def generate_comprehensive_documentation(operation_results):
 
         story.append(Paragraph("EXECUTIVE SUMMARY", styles["Heading2"]))
         summary_text = f"""
-        This document provides comprehensive documentation for the execution of remaining 20B fund release operations 
-        totaling 895M ZAR across multiple financial institutions. All operations were executed with full compliance 
-        documentation, multi-signature validation, and comprehensive audit trails while preserving Investec and 
+        This document provides comprehensive documentation for the execution of remaining 20B fund release operations
+        totaling 895M ZAR across multiple financial institutions. All operations were executed with full compliance
+        documentation, multi-signature validation, and comprehensive audit trails while preserving Investec and
         Bank of China escrow exclusions.
-        
+
         Total Operations Executed: {len(operation_results)}
         Total Amount Released: 895,000,000 ZAR
         """
@@ -494,8 +494,9 @@ def main():
     ]
 
     if not test_api_connectivity():
-        logger.warning(
-            "⚠️ API connectivity issues detected - using server-side execution"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("⚠️ API connectivity issues detected - using server-side execution")
         )
 
     operation_results = []

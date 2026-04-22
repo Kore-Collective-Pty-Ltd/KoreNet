@@ -539,8 +539,8 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
 
     c.setFont("Helvetica", 8)
     c.setFillColor(colors.black)
-    call_text = """The Holder or Bearer may, at any time and at its sole discretion, demand immediate repayment ("Call") 
-of this Certificate. Upon receipt of a valid Call notice, the Issuer shall promptly pay the full principal 
+    call_text = """The Holder or Bearer may, at any time and at its sole discretion, demand immediate repayment ("Call")
+of this Certificate. Upon receipt of a valid Call notice, the Issuer shall promptly pay the full principal
 amount and any accrued interest in immediately available funds without delay."""
 
     line_y = y - 35
@@ -845,7 +845,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

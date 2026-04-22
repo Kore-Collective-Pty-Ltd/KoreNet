@@ -378,7 +378,7 @@ class KRPT11PairRepairExecutor:
             if not self.hmac_key_bytes:
                 hmac_key = os.getenv(
                     "KORE_LICK_HMAC_KEY",
-                    os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                    os.getenv("JWT_SECRET", ""),
                 )
                 if not hmac_key:
                     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

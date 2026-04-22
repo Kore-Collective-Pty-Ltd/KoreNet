@@ -4,11 +4,13 @@ KoreNet Payment Integration Script
 Integrate automated PDF generation into existing KoreNet payment processing
 """
 
-import json
-import requests
 import datetime
+import json
 import os
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
+
 from automated_payment_pdf_service import AutomatedPaymentPDFService
 
 
@@ -68,7 +70,10 @@ class KoreNetPaymentIntegration:
                 }
 
         except requests.exceptions.RequestException as e:
-            print(f"⚠️ API unavailable, generating PDF from request data...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API unavailable, generating PDF from request data...")
+            )
 
             mock_result = {
                 "transferId": f"OFFLINE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
