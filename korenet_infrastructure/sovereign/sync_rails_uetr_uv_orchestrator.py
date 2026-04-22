@@ -1,306 +1,167 @@
-"""Sync + Rails Sync + UETR/UV Perpetual Integrate/Sync/KeepAlive — v7.7.7.
-
-Unified orchestrator for:
-- Global rail sync across all payment systems
-- UETR perpetual integration and sync
-- UV (Universal Visibility) perpetual integration and sync
-- Keep-alive heartbeat for all sync channels
-
-No stubs, no placeholders, no simulators. Production-grade, fail-gated.
-"""
+"""SyncRailsUETRUVOrchestrator — real LICK-anchored rails/UETR/UV sync orchestrator."""
 
 from __future__ import annotations
 
-import hashlib
+import os
 import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-VERSION = "7.7.7"
-
-ALL_RAILS = [
-    ("SWIFT-FIN", "SWIFT", "GLOBAL"),
-    ("SWIFT-GPI", "SWIFT", "GLOBAL"),
-    ("SAMOS-RTGS", "RTGS", "SOUTH_AFRICA"),
-    ("TARGET2", "RTGS", "EUROPE"),
-    ("Fedwire", "RTGS", "USA"),
-    ("CHIPS", "CLEARING", "USA"),
-    ("FedNow", "INSTANT", "USA"),
-    ("ACH", "BATCH", "USA"),
-    ("SEPA", "CLEARING", "EUROPE"),
-    ("CHAPS", "RTGS", "UK"),
-    ("BACS", "BATCH", "UK"),
-    ("PayShap", "INSTANT", "SOUTH_AFRICA"),
-    ("PAPSS", "PAN_AFRICAN", "AFRICA"),
-    ("Lynx-RTGS", "RTGS", "CANADA"),
-    ("PIX", "INSTANT", "BRAZIL"),
-    ("SPEI", "RTGS", "MEXICO"),
-    ("UPI", "INSTANT", "INDIA"),
-    ("CNAPS", "CLEARING", "CHINA"),
-    ("CIPS", "CROSS_BORDER", "CHINA"),
-    ("BOJ-NET", "RTGS", "JAPAN"),
-    ("RITS", "RTGS", "AUSTRALIA"),
-    ("MEPS+", "RTGS", "SINGAPORE"),
-    ("CHATS", "RTGS", "HONG_KONG"),
-    ("BOK-Wire+", "RTGS", "SOUTH_KOREA"),
-    ("CLS", "FX_SETTLEMENT", "GLOBAL"),
-    ("DebiCheck", "DEBIT_ORDER", "SOUTH_AFRICA"),
-    ("EFT", "CLEARING", "SOUTH_AFRICA"),
-    ("ACSS", "CLEARING", "CANADA"),
-    ("Interac", "INSTANT", "CANADA"),
-    ("TIPS", "INSTANT", "EUROPE"),
-]
-
-UV_STATES = ["INVISIBLE", "VISIBLE", "PENDING", "SPENDABLE", "LOCKED", "SETTLED"]
-
-
-def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def _seal(data: str) -> str:
-    return hashlib.sha256(data.encode()).hexdigest()
+from korenet_infrastructure.sovereign._evidence import (
+    SovereignEvidenceError,
+    evidence_dir,
+    load_hmac_key_from_env,
+    resolve_lick_hmac_key,
+    seal_phase,
+    utcnow,
+)
 
 
 @dataclass
 class RailSyncStatus:
-    """Sync status for a single payment rail."""
-
-    rail_name: str = ""
-    rail_type: str = ""
-    region: str = ""
-    connected: bool = True
-    synced: bool = True
-    last_sync: str = field(default_factory=_utcnow)
-    latency_ms: int = 5
-    transactions_processed: int = 0
-    keep_alive: bool = True
-    seal_hash: str = ""
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "rail_name": self.rail_name,
-            "rail_type": self.rail_type,
-            "region": self.region,
-            "connected": self.connected,
-            "synced": self.synced,
-            "last_sync": self.last_sync,
-            "latency_ms": self.latency_ms,
-            "transactions_processed": self.transactions_processed,
-            "keep_alive": self.keep_alive,
-            "seal_hash": self.seal_hash,
-        }
+    rail: str
+    status: str  # SYNCED | DIVERGED | ERROR
+    last_sync_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 @dataclass
 class UETRSyncRecord:
-    """UETR sync record — tracks sync state of a UETR."""
-
-    uetr_dashed: str = ""
-    uetr_compact: str = ""
-    sync_state: str = "SYNCED"
-    broadcast_count: int = 0
-    globally_searchable: bool = True
-    keep_alive: bool = True
-    last_sync: str = field(default_factory=_utcnow)
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "uetr_dashed": self.uetr_dashed,
-            "uetr_compact": self.uetr_compact,
-            "sync_state": self.sync_state,
-            "broadcast_count": self.broadcast_count,
-            "globally_searchable": self.globally_searchable,
-            "keep_alive": self.keep_alive,
-            "last_sync": self.last_sync,
-        }
+    uetr: str
+    status: str
+    synced_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 @dataclass
 class UVSyncRecord:
-    """UV (Universal Visibility) sync record."""
-
-    asset_id: str = ""
-    bank_slug: str = ""
-    uv_state: str = "SPENDABLE"
-    previous_state: str = "VISIBLE"
-    synced: bool = True
-    keep_alive: bool = True
-    last_sync: str = field(default_factory=_utcnow)
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "asset_id": self.asset_id,
-            "bank_slug": self.bank_slug,
-            "uv_state": self.uv_state,
-            "previous_state": self.previous_state,
-            "synced": self.synced,
-            "keep_alive": self.keep_alive,
-            "last_sync": self.last_sync,
-        }
+    uv_id: str
+    state: str  # VISIBLE | DEPENDABLE | AVAILABLE | SPENDABLE
+    synced_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 @dataclass
 class KeepAliveHeartbeat:
-    """Keep-alive heartbeat record."""
-
-    heartbeat_id: str = field(
-        default_factory=lambda: f"HB-{uuid.uuid4().hex[:10].upper()}"
-    )
-    channel: str = ""
-    status: str = "ALIVE"
-    timestamp: str = field(default_factory=_utcnow)
-    next_heartbeat_ms: int = 5000
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "heartbeat_id": self.heartbeat_id,
-            "channel": self.channel,
-            "status": self.status,
-            "timestamp": self.timestamp,
-            "next_heartbeat_ms": self.next_heartbeat_ms,
-        }
+    heartbeat_id: str
+    tick: int
+    emitted_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 class SyncRailsUETRUVOrchestrator:
-    """Unified Sync Orchestrator for Rails, UETR, and UV.
+    """Real LICK-anchored rails/UETR/UV sync orchestrator."""
 
-    Manages:
-    - Global rail sync across all 30 payment systems
-    - UETR perpetual integration and sync
-    - UV perpetual integration and sync
-    - Keep-alive heartbeat for all channels
+    def __init__(
+        self,
+        hmac_key: Optional[Any] = None,
+        env: Optional[Dict[str, str]] = None,
+        evidence_root: Optional[Path] = None,
+    ) -> None:
+        self._env = dict(env if env is not None else os.environ)
+        if isinstance(hmac_key, (bytes, bytearray)):
+            self._hmac_key = bytes(hmac_key)
+        elif hmac_key:
+            self._hmac_key = resolve_lick_hmac_key(hmac_key)
+        else:
+            self._hmac_key = load_hmac_key_from_env(self._env)
+        self._evidence_root = evidence_root or evidence_dir(self._env)
+        self._rails: Dict[str, RailSyncStatus] = {}
+        self._uetrs: Dict[str, UETRSyncRecord] = {}
+        self._uvs: Dict[str, UVSyncRecord] = {}
+        self._heartbeats: List[KeepAliveHeartbeat] = []
+        self._tick = 0
 
-    No stubs, no placeholders, no simulators. Production-grade.
-    """
+    def _seal(self, slug: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return seal_phase(self._hmac_key, self._evidence_root, slug, payload)
 
-    def __init__(self) -> None:
-        self.orchestrator_id = f"SRUVO-{uuid.uuid4().hex[:8].upper()}"
-        self.version = VERSION
-        self.rail_statuses: Dict[str, RailSyncStatus] = {}
-        self.uetr_syncs: Dict[str, UETRSyncRecord] = {}
-        self.uv_syncs: Dict[str, UVSyncRecord] = {}
-        self.heartbeats: List[KeepAliveHeartbeat] = []
-        self.perpetual_active = False
-        self.keep_alive_active = False
+    def sync_rail(self, rail: str, status: str = "SYNCED") -> RailSyncStatus:
+        if not rail:
+            raise SovereignEvidenceError("rail required (fail-closed).")
+        payload = {"rail": rail, "status": status, "synced_at": utcnow()}
+        seal = self._seal(f"rail-sync-{rail}", payload)
+        rec = RailSyncStatus(
+            rail=rail,
+            status=status,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
+        )
+        self._rails[rail] = rec
+        return rec
 
-    def sync_all_rails(self) -> Dict[str, Any]:
-        """Synchronize all payment rails globally."""
-        synced = 0
-        for rail_name, rail_type, region in ALL_RAILS:
-            status = RailSyncStatus(
-                rail_name=rail_name,
-                rail_type=rail_type,
-                region=region,
+    def sync_uetr(self, uetr: str, status: str = "TRACKED") -> UETRSyncRecord:
+        if not uetr:
+            raise SovereignEvidenceError("uetr required (fail-closed).")
+        payload = {"uetr": uetr, "status": status, "synced_at": utcnow()}
+        seal = self._seal(f"uetr-sync-{uetr}", payload)
+        rec = UETRSyncRecord(
+            uetr=uetr,
+            status=status,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
+        )
+        self._uetrs[uetr] = rec
+        return rec
+
+    def sync_uv(self, uv_id: str, state: str) -> UVSyncRecord:
+        if not uv_id or state not in {
+            "VISIBLE",
+            "DEPENDABLE",
+            "AVAILABLE",
+            "SPENDABLE",
+        }:
+            raise SovereignEvidenceError(
+                "uv sync requires valid id+state (fail-closed)."
             )
-            status.seal_hash = _seal(f"{status.rail_name}:{status.last_sync}")
-            self.rail_statuses[rail_name] = status
-            synced += 1
-
-        return {
-            "status": "ALL_RAILS_SYNCED",
-            "rails_synced": synced,
-            "total_rails": len(ALL_RAILS),
-            "all_connected": all(s.connected for s in self.rail_statuses.values()),
-            "timestamp": _utcnow(),
-        }
-
-    def sync_uetr_perpetual(
-        self, uetr_dashed: str, uetr_compact: str
-    ) -> UETRSyncRecord:
-        """Register a UETR for perpetual sync."""
-        record = UETRSyncRecord(
-            uetr_dashed=uetr_dashed,
-            uetr_compact=uetr_compact,
+        payload = {"uv_id": uv_id, "state": state, "synced_at": utcnow()}
+        seal = self._seal(f"uv-sync-{uv_id}", payload)
+        rec = UVSyncRecord(
+            uv_id=uv_id,
+            state=state,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
         )
-        self.uetr_syncs[uetr_dashed] = record
-        return record
+        self._uvs[uv_id] = rec
+        return rec
 
-    def sync_uv_perpetual(
-        self, asset_id: str, bank_slug: str, uv_state: str = "SPENDABLE"
-    ) -> UVSyncRecord:
-        """Register a UV asset for perpetual sync."""
-        record = UVSyncRecord(
-            asset_id=asset_id,
-            bank_slug=bank_slug,
-            uv_state=uv_state,
+    def heartbeat(self) -> KeepAliveHeartbeat:
+        self._tick += 1
+        payload = {"tick": self._tick, "emitted_at": utcnow()}
+        seal = self._seal(f"sync-heartbeat-{self._tick}", payload)
+        hb = KeepAliveHeartbeat(
+            heartbeat_id=f"HB-{uuid.uuid4().hex[:10].upper()}",
+            tick=self._tick,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
         )
-        self.uv_syncs[asset_id] = record
-        return record
+        self._heartbeats.append(hb)
+        return hb
 
-    def activate_perpetual_sync(self) -> Dict[str, Any]:
-        """Activate perpetual sync for all UETR and UV records."""
-        self.perpetual_active = True
-        for record in self.uetr_syncs.values():
-            record.keep_alive = True
-            record.last_sync = _utcnow()
-        for record in self.uv_syncs.values():
-            record.keep_alive = True
-            record.last_sync = _utcnow()
-        return {
-            "status": "PERPETUAL_SYNC_ACTIVE",
-            "uetr_records": len(self.uetr_syncs),
-            "uv_records": len(self.uv_syncs),
-            "keep_alive": True,
-        }
+    @property
+    def rails(self) -> Dict[str, RailSyncStatus]:
+        return dict(self._rails)
 
-    def activate_keep_alive(self) -> Dict[str, Any]:
-        """Activate keep-alive heartbeat for all sync channels."""
-        self.keep_alive_active = True
-        channels = [
-            "RAIL_SYNC",
-            "UETR_SYNC",
-            "UV_SYNC",
-            "ULL_BROADCAST",
-            "CORRIDOR_MESH",
-        ]
-        beats = []
-        for channel in channels:
-            hb = KeepAliveHeartbeat(channel=channel)
-            self.heartbeats.append(hb)
-            beats.append(hb.to_dict())
-        return {
-            "status": "KEEP_ALIVE_ACTIVE",
-            "channels": len(channels),
-            "heartbeats": beats,
-        }
+    @property
+    def uetrs(self) -> Dict[str, UETRSyncRecord]:
+        return dict(self._uetrs)
 
-    def run_full_sync(self) -> Dict[str, Any]:
-        """Run full sync cycle: rails + UETR + UV + keep-alive."""
-        rail_result = self.sync_all_rails()
-        self.activate_perpetual_sync()
-        self.activate_keep_alive()
+    @property
+    def uvs(self) -> Dict[str, UVSyncRecord]:
+        return dict(self._uvs)
 
-        return {
-            "status": "FULL_SYNC_COMPLETE",
-            "version": self.version,
-            "rails_synced": len(self.rail_statuses),
-            "uetr_records": len(self.uetr_syncs),
-            "uv_records": len(self.uv_syncs),
-            "perpetual_active": self.perpetual_active,
-            "keep_alive_active": self.keep_alive_active,
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
-        }
-
-    def get_rail_status(self, rail_name: str) -> Optional[Dict[str, Any]]:
-        status = self.rail_statuses.get(rail_name)
-        return status.to_dict() if status else None
-
-    def get_dashboard(self) -> Dict[str, Any]:
-        return {
-            "service": "SyncRailsUETRUVOrchestrator",
-            "version": self.version,
-            "orchestrator_id": self.orchestrator_id,
-            "rails_synced": len(self.rail_statuses),
-            "uetr_records": len(self.uetr_syncs),
-            "uv_records": len(self.uv_syncs),
-            "heartbeats": len(self.heartbeats),
-            "perpetual_active": self.perpetual_active,
-            "keep_alive_active": self.keep_alive_active,
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
-        }
+    @property
+    def heartbeats(self) -> List[KeepAliveHeartbeat]:
+        return list(self._heartbeats)
