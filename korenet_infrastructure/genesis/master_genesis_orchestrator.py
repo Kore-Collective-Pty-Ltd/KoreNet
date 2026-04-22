@@ -60,8 +60,19 @@ Phase sequence (locked):
        ships on top of a hardened orchestrator surface, never on top of
        the old fabricated-tx-hash stubs.
 
-    9. Post-Genesis Verification (real: re-read all evidence, verify hashes,
-       verify LICK signatures chain).
+    9. KoreBridge Lock/Mint Bridge Genesis (real: PR-8)
+       -> korenet_infrastructure.bridges.lockmint_genesis_orchestrator
+       Instantiates a real :class:`LockMintRelayer` against the configured
+       ``EscrowVault`` (source chain) and ``LockMintBridge`` (destination
+       chain), verifies both contracts have non-empty bytecode, reads the
+       federation threshold on-chain, runs a live KoreOracle probe with
+       TWAP + MAD outlier rejection, scans both chains for pending
+       Locked / BurnForUnlock events, and — in FULL /
+       EXECUTE_WITH_HUMAN_GATE modes — submits real ``mintFromLock`` /
+       ``releaseFromBurn`` transactions with federation quorum signatures.
+
+    10. Post-Genesis Verification (real: re-read all evidence, verify hashes,
+        verify LICK signatures chain).
 
 Genesis Mode:
     RECONCILE                 — dry-run every phase, capture evidence, no bank call.
@@ -280,7 +291,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/9: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/10: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -358,7 +369,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/9: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/10: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -450,7 +461,7 @@ class MasterGenesisOrchestrator:
         name = "korebtc_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 3/9: KoreBTC Sovereign Signet Genesis (%s mode)",
+            "▶ Phase 3/10: KoreBTC Sovereign Signet Genesis (%s mode)",
             self.mode.value,
         )
         try:
@@ -521,7 +532,7 @@ class MasterGenesisOrchestrator:
         """
         name = "evm_chain_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/9: EVM Chain Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 4/10: EVM Chain Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -598,7 +609,7 @@ class MasterGenesisOrchestrator:
         name = "monetary_layer_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 5/9: New Monetary Layer Genesis (%s mode)", self.mode.value
+            "▶ Phase 5/10: New Monetary Layer Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -715,7 +726,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_module_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 6/9: Ecosystem Module Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 6/10: Ecosystem Module Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             try:
@@ -839,7 +850,9 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_mainnet_deploys"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 7/9: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
+        logger.info(
+            "▶ Phase 7/10: Ecosystem Mainnet Deploys (%s mode)", self.mode.value
+        )
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -926,7 +939,7 @@ class MasterGenesisOrchestrator:
 
     def run_phase_korebridge_readiness(self) -> PhaseResult:
         """
-        Phase 8/9 (PR-7): KoreBridge Readiness Audit.
+        Phase 8/10 (PR-7): KoreBridge Readiness Audit.
 
         Enforces fail-closed semantics on the KoreBridge.Module operator
         configuration. Before PR-7 the C# ``KoreBridgeService`` defaulted
@@ -942,7 +955,7 @@ class MasterGenesisOrchestrator:
         name = "korebridge_readiness"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 8/9: KoreBridge Readiness Audit (%s mode)", self.mode.value
+            "▶ Phase 8/10: KoreBridge Readiness Audit (%s mode)", self.mode.value
         )
 
         # BRIDGE_VALIDATOR_* are strictly required: the C# KoreBridgeService
@@ -1028,15 +1041,109 @@ class MasterGenesisOrchestrator:
             )
         )
 
+    def run_phase_korebridge_lockmint(self) -> PhaseResult:
+        """
+        Phase 9/10 (PR-8): KoreBridge Lock/Mint Bridge Genesis.
+
+        Instantiates a real :class:`LockMintRelayer` against the configured
+        ``EscrowVault`` (source chain) and ``LockMintBridge`` (destination
+        chain), verifies both contracts have non-empty bytecode, reads the
+        federation threshold on-chain, performs a live KoreOracle probe with
+        TWAP + MAD outlier rejection, and — in FULL / EXECUTE_WITH_HUMAN_GATE
+        modes — runs a real relayer tick.  RECONCILE mode scans both chains
+        for pending Locked/BurnForUnlock events but does NOT submit any
+        transactions.
+
+        Tier B — live on-chain reads, Tier A side-effects only in FULL mode.
+        """
+        name = "korebridge_lockmint"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info(
+            "▶ Phase 9/10: KoreBridge Lock/Mint Bridge Genesis (%s mode)",
+            self.mode.value,
+        )
+
+        mode_str = self.mode.value
+        if self.mode == GenesisMode.RECONCILE:
+            required_env = (
+                "KORE_RELAYER_SOURCE_RPC",
+                "KORE_RELAYER_DEST_RPC",
+                "KORE_RELAYER_VAULT_ADDRESS",
+                "KORE_RELAYER_BRIDGE_ADDRESS",
+                "KORE_RELAYER_SUBMITTER_KEY",
+                "KORE_RELAYER_FEDERATION_KEYS",
+                "KORE_ORACLE_ENDPOINT",
+                "KORE_ORACLE_API_KEY",
+                "LICK_HMAC_KEY",
+            )
+            missing = [k for k in required_env if not os.environ.get(k, "").strip()]
+            if missing:
+                return self._record(
+                    PhaseResult(
+                        name=name,
+                        status=PhaseStatus.COMPLETED,
+                        tier="B",
+                        started_at=started,
+                        finished_at=datetime.now(timezone.utc).isoformat(),
+                        evidence={
+                            "mode": "RECONCILE",
+                            "missing_env": missing,
+                            "note": (
+                                "Reconcile: KoreBridge lock/mint phase requires the "
+                                "listed env vars in FULL / EXECUTE_WITH_HUMAN_GATE."
+                            ),
+                        },
+                    )
+                )
+
+        try:
+            from korenet_infrastructure.bridges.lockmint_genesis_orchestrator import (
+                KoreBridgeLockMintPhase,
+            )
+
+            phase = KoreBridgeLockMintPhase(mode=mode_str)
+            evidence = phase.run()
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B" if self.mode == GenesisMode.RECONCILE else "A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "mode": evidence.mode,
+                        "source": evidence.source,
+                        "destination": evidence.destination,
+                        "federation": evidence.federation,
+                        "oracle": evidence.oracle,
+                        "dry_tick": evidence.dry_tick,
+                        "lick_anchor_sha256": evidence.lick_anchor.get(
+                            "canonical_sha256"
+                        ),
+                    },
+                )
+            )
+        except Exception as exc:  # noqa: BLE001 — fail-closed, record the error
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
     def run_phase_post_verification(self) -> PhaseResult:
         """
-        Phase 9: Re-hash every evidence artifact produced by prior phases and
+        Phase 10: Re-hash every evidence artifact produced by prior phases and
         validate LICK signatures. Fails closed if any evidence file is missing
         or its signature doesn't match.
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 9/9: Post-Genesis Verification")
+        logger.info("▶ Phase 10/10: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True
@@ -1085,6 +1192,7 @@ class MasterGenesisOrchestrator:
             self.run_phase_ecosystem_modules,
             self.run_phase_ecosystem_mainnet_deploys,
             self.run_phase_korebridge_readiness,
+            self.run_phase_korebridge_lockmint,
             self.run_phase_post_verification,
         ]
         for fn in phases:
