@@ -61,6 +61,27 @@ class BroadcastReconciliationError(Exception):
     """Raised when the orchestrator cannot be constructed (fail-closed)."""
 
 
+def resolve_lick_hmac_key(raw: str) -> bytes:
+    """Canonical LICK HMAC key resolution shared with ``MasterGenesisOrchestrator``.
+
+    Accepts: ``0x``-prefixed hex, raw hex, or arbitrary UTF-8.  Matches
+    :meth:`MasterGenesisOrchestrator._resolve_hmac_key` byte-for-byte so
+    any LICK signature produced here verifies with any signature produced
+    by the master, and vice versa.
+    """
+    stripped = (raw or "").strip()
+    if not stripped:
+        raise BroadcastReconciliationError(
+            "LICK_HMAC_KEY env var is required (fail-closed)."
+        )
+    if stripped.startswith("0x"):
+        return bytes.fromhex(stripped[2:])
+    try:
+        return bytes.fromhex(stripped)
+    except ValueError:
+        return stripped.encode("utf-8")
+
+
 @dataclass
 class ChainTick:
     chain: str
@@ -174,16 +195,21 @@ class BroadcastReconciliationOrchestrator:
         state_store: CursorStateStore,
         rpc_caller: Optional[RpcCaller] = None,
         max_blocks_per_tick: int = DEFAULT_MAX_BLOCKS_PER_TICK,
-        hmac_key: Optional[str] = None,
+        hmac_key: Optional[Any] = None,
         env: Optional[Dict[str, str]] = None,
     ) -> None:
         self._env = dict(env if env is not None else os.environ)
-        resolved_key = hmac_key or self._env.get("LICK_HMAC_KEY", "").strip()
-        if not resolved_key:
-            raise BroadcastReconciliationError(
-                "LICK_HMAC_KEY env var is required (fail-closed)."
-            )
-        self._hmac_key = resolved_key.encode("utf-8")
+        # Accept either a pre-resolved ``bytes`` key from the master
+        # orchestrator, or the raw LICK_HMAC_KEY string.  The string path
+        # runs through :func:`resolve_lick_hmac_key` so hex-encoded keys
+        # (``0x…``) decode the same way the master does — otherwise the
+        # two components would produce divergent HMAC signatures for the
+        # same LICK trust domain.
+        if isinstance(hmac_key, (bytes, bytearray)):
+            self._hmac_key = bytes(hmac_key)
+        else:
+            raw = hmac_key or self._env.get("LICK_HMAC_KEY", "")
+            self._hmac_key = resolve_lick_hmac_key(raw)
         self._state_store = state_store
         self._rpc = rpc_caller or _default_rpc_caller
         self._max_blocks = max(1, int(max_blocks_per_tick))
@@ -241,15 +267,19 @@ class BroadcastReconciliationOrchestrator:
         tick: ChainTick,
         cursor_before: int,
     ) -> None:
-        if (
-            tick.error is not None
-            or tick.head_block is None
-            or tick.bridge_address is None
-        ):
+        # When no bridge contract is configured for this chain we MUST
+        # NOT advance the persisted cursor.  If an operator later adds
+        # ``KOREBRIDGE_CONTRACT_<chain>``, we need the full backlog of
+        # ``Locked`` / ``BurnForUnlock`` events to remain scannable — a
+        # cursor that silently rolled forward to head would permanently
+        # skip every event emitted before the env var was set.
+        if tick.error is not None or tick.head_block is None:
             tick.cursor_before = cursor_before
-            tick.cursor_after = (
-                cursor_before if tick.head_block is None else tick.head_block
-            )
+            tick.cursor_after = cursor_before
+            return
+        if tick.bridge_address is None:
+            tick.cursor_before = cursor_before
+            tick.cursor_after = cursor_before
             return
         from_block = cursor_before + 1 if cursor_before > 0 else 0
         to_block = min(tick.head_block, from_block + self._max_blocks - 1)
