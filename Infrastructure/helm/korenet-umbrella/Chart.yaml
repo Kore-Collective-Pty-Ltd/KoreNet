@@ -45,6 +45,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/korechain-blockscout
   condition: korechain-blockscout.enabled
+- name: korebtc-node
+  version: 1.0.0
+  repository: file://./charts/korebtc-node
+  condition: korebtc-node.enabled
 - name: korebridge
   version: 7.7.7
   repository: file://./charts/korebridge
