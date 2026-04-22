@@ -186,10 +186,11 @@ public class UFGService : IUFGService
     public async Task<CurrencyConversion> ConvertCurrencyAsync(ConversionRequest request)
     {
         var rate = await GetExchangeRateAsync(request.FromCurrency, request.ToCurrency);
-        var toAmount = request.Amount * rate.Mid;
-        var fee = request.Amount * 0.001m; // 10 bps
+        var fee = request.Amount * 0.001m; // 10 bps deducted from source before conversion
+        var netSource = request.Amount - fee;
+        var toAmount = netSource * rate.Mid;
         return new CurrencyConversion(request.FromCurrency, request.ToCurrency, request.Amount,
-            decimal.Round(toAmount - fee, 6), rate.Mid, fee, DateTime.UtcNow);
+            decimal.Round(toAmount, 6), rate.Mid, fee, DateTime.UtcNow);
     }
 
     public Task<ExchangeRate> GetExchangeRateAsync(string fromCurrency, string toCurrency)

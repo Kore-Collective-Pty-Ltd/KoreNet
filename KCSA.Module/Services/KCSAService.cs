@@ -299,9 +299,9 @@ public class KCSAService : IKCSAService
     public Task<JurisdictionResult> RegisterJurisdictionAsync(JurisdictionRequest request)
     {
         var id = $"JUR-{request.Code.ToUpperInvariant()}";
-        if (_jurisdictions.ContainsKey(id))
+        var info = new JurisdictionInfo(id, request.Name, request.Code, request.Type, request.Rules, DateTime.UtcNow);
+        if (!_jurisdictions.TryAdd(id, info))
             return Task.FromResult(new JurisdictionResult(false, id, "Already registered"));
-        _jurisdictions[id] = new JurisdictionInfo(id, request.Name, request.Code, request.Type, request.Rules, DateTime.UtcNow);
         return Task.FromResult(new JurisdictionResult(true, id, null));
     }
 
