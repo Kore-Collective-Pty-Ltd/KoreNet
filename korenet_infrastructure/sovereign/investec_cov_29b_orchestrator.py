@@ -512,7 +512,7 @@ class InvestecCov29BOrchestrator:
                     self._env.get("KORENET_COV29B_LOGICAPP_TIMEOUT", "60")
                 ),
             )
-        except LogicAppDispatchError as exc:
+        except Exception as exc:
             path = self._write_outbox_pack(mt202, mx, status="FAILED")
             return (
                 "OUTBOX_LICK_SIGNED",

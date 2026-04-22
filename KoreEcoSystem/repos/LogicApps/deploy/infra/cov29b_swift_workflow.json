@@ -220,7 +220,7 @@
         "path": "/datasets/default/files",
         "queries": {
           "folderPath": "@parameters('saaSftpDirectory')",
-          "name": "@outputs('Compute_drop_filename')",
+          "name": "cov29b-@{triggerBody()?['uetr']}-@{triggerBody()?['leg']}.txt",
           "queryParametersSingleEncoded": true
         },
         "body": "@triggerBody()?['message']?['content']",
