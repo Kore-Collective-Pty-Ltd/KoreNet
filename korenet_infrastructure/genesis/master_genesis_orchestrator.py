@@ -1372,6 +1372,17 @@ class MasterGenesisOrchestrator:
                     error=str(exc),
                 )
             )
+        except Exception as exc:  # noqa: BLE001
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+            )
 
         error_count = tick.summary.get("ERROR", 0)
         divergence = (
