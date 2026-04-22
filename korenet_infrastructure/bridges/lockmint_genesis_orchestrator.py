@@ -411,8 +411,49 @@ class KoreBridgeLockMintPhase:
         logger.info("KoreBridge lock/mint phase evidence written → %s", out)
 
 
+def _redact_rpc_url(rpc: Any) -> Any:
+    """
+    Strip credentials / API keys from an RPC URL before it is written to
+    disk or propagated into evidence payloads.  Infura, Alchemy, QuickNode
+    etc. embed tokens in the URL path (e.g.
+    ``https://mainnet.infura.io/v3/<API_KEY>``) and the ``userinfo``
+    component (``https://<user>:<pass>@host/``).  Both are scrubbed here.
+    """
+    if not isinstance(rpc, str) or not rpc:
+        return rpc
+    try:
+        import urllib.parse as _up
+
+        parsed = _up.urlsplit(rpc)
+    except Exception:  # noqa: BLE001
+        return "[redacted]"
+    host = parsed.hostname or ""
+    if parsed.port:
+        host = f"{host}:{parsed.port}"
+    scheme = parsed.scheme or "https"
+    if not host:
+        return "[redacted]"
+    # Treat any non-trivial path as potentially key-bearing and redact it
+    # entirely; genesis evidence only needs the endpoint identity, not the
+    # auth path.
+    path = "/[redacted]" if parsed.path and parsed.path not in ("", "/") else ""
+    return f"{scheme}://{host}{path}"
+
+
 def _public_chain_info(cfg: Dict[str, Any]) -> Dict[str, Any]:
-    safe = {k: v for k, v in cfg.items() if k != "w3"}
+    """
+    Return a safe, evidence-ready projection of a chain config.  Strips the
+    live web3 handle and redacts any embedded credentials/API keys from the
+    RPC URL so that on-disk evidence packs cannot leak them.
+    """
+    safe: Dict[str, Any] = {}
+    for k, v in cfg.items():
+        if k == "w3":
+            continue
+        if k == "rpc":
+            safe[k] = _redact_rpc_url(v)
+        else:
+            safe[k] = v
     return safe
 
 
