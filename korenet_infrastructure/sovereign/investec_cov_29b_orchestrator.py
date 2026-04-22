@@ -491,28 +491,30 @@ def _load_swift_alliance_transmitter(
 class _SyncSwiftAllianceAdapter:  # pragma: no cover - integration-only path
     """Synchronous adapter around the async SWIFT Alliance connector.
 
-    Only exposes the two methods the orchestrator uses (``transmit_fin``
-    / ``transmit_mx``) and drives the underlying async ``connect`` +
-    ``send_message`` through :mod:`asyncio`.
+    Drives the underlying async ``connect`` + ``send_message`` on a
+    single persistent :mod:`asyncio` event loop so that background tasks
+    created by ``connect()`` (heartbeat + message-processing loops)
+    survive across subsequent ``send_message()`` calls.  Using
+    :func:`asyncio.run` per call would close the loop and cancel those
+    tasks, breaking acknowledgment delivery.
     """
 
     def __init__(self, connector: Any) -> None:
-        self._connector = connector
-        self._connected = False
-
-    def _ensure_connected(self) -> None:
         import asyncio
 
+        self._connector = connector
+        self._connected = False
+        self._loop = asyncio.new_event_loop()
+
+    def _ensure_connected(self) -> None:
         if not self._connected:
-            asyncio.run(self._connector.connect())
+            self._loop.run_until_complete(self._connector.connect())
             self._connected = True
 
     def transmit_fin(self, msg: SWIFTMessage) -> bool:
-        import asyncio
-
         self._ensure_connected()
         alliance_msg = _as_alliance_message(self._connector, msg)
-        return asyncio.run(self._connector.send_message(alliance_msg))
+        return self._loop.run_until_complete(self._connector.send_message(alliance_msg))
 
     def transmit_mx(self, msg: SWIFTMessage) -> bool:
         # MX envelope: some gateways require the pacs.009 to be wrapped in
@@ -520,6 +522,16 @@ class _SyncSwiftAllianceAdapter:  # pragma: no cover - integration-only path
         # content in .message_content; the gateway is responsible for BAH
         # wrapping.
         return self.transmit_fin(msg)
+
+    def close(self) -> None:
+        disconnect = getattr(self._connector, "disconnect", None)
+        try:
+            if self._connected and disconnect is not None:
+                self._loop.run_until_complete(disconnect())
+        finally:
+            self._connected = False
+            if not self._loop.is_closed():
+                self._loop.close()
 
 
 def _as_alliance_message(
