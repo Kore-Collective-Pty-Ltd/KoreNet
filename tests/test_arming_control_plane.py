@@ -10,9 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
-from unittest.mock import patch
 
-import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
