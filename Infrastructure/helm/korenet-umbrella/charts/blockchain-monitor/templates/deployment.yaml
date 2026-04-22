@@ -37,7 +37,18 @@ spec:
           containerPort: {{ .Values.service.grpc.targetPort }}
           protocol: TCP
         env:
+          # Operator-supplied extras from .Values.env (rendered FIRST
+          # so that Kubernetes last-one-wins semantics keep the critical
+          # secret-backed env vars below authoritative). Guarded on
+          # kindIs "slice" so an operator setting env: null or env: {}
+          # does not render an invalid YAML fragment into the list.
+          {{- if and .Values.env (kindIs "slice" .Values.env) }}
           {{- toYaml .Values.env | nindent 10 }}
+          {{- end }}
+          # Critical secret-backed env vars — always injected regardless
+          # of whether .Values.env is set by the operator. Rendered AFTER
+          # the operator block so they win the last-one-wins resolution
+          # and cannot be shadowed by plaintext values from values.yaml.
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:

@@ -30,9 +30,18 @@ the following critical env vars **non-overridable** from `.Values.env`:
 
 ```yaml
 env:
+  # Operator-supplied extras from .Values.env (rendered FIRST so that
+  # Kubernetes last-one-wins semantics keep the critical secret-backed
+  # env vars below authoritative).
+  {{- if and .Values.env (kindIs "slice" .Values.env) }}
+  {{- toYaml .Values.env | nindent 12 }}
+  {{- end }}
   # Critical secret-backed env vars — always injected regardless of
-  # whether .Values.env is set by the operator. This keeps the
-  # fail-closed C# services from starting with missing credentials.
+  # whether .Values.env is set by the operator. Rendered AFTER the
+  # operator block so they win the last-one-wins resolution and cannot
+  # be shadowed by plaintext values from the operator's values file.
+  # This keeps the fail-closed C# services from starting with missing
+  # or spoofed credentials.
   - name: SERVICEBUS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -44,10 +53,6 @@ env:
         name: korenet-secrets
         key: jwt-secret
   # ... rest of critical block ...
-  # Operator-supplied extras from .Values.env (optional).
-  {{- if and .Values.env (kindIs "slice" .Values.env) }}
-  {{- toYaml .Values.env | nindent 12 }}
-  {{- end }}
 ```
 
 Two invariants:
@@ -59,12 +64,14 @@ Two invariants:
    crash at startup with a misleading error (this was the root cause of
    the Batch B/C/D rollout regressions in late 2025).
 
-2. Operator extras from `.Values.env` are **appended AFTER** the critical
-   block. Kubernetes env-var precedence is last-one-wins, so this means
-   an operator CAN override a critical var by name in `.Values.env` if
-   they really need to (e.g., switching a test service to a stub
-   connection string). If you want a var to be strictly non-overridable,
-   append the operator block BEFORE the critical block instead.
+2. Operator extras from `.Values.env` are rendered **BEFORE** the critical
+   block. Kubernetes env-var precedence is last-one-wins, so rendering the
+   critical block LAST makes its entries authoritative: an operator who
+   supplies a `SERVICEBUS_CONNECTION_STRING` (or any other critical var) in
+   `.Values.env` cannot shadow the secret-backed entry. This is the
+   non-overridable contract declared in the TL;DR above. If a local test
+   ever needs to substitute a stub value for one of these vars, patch the
+   chart template directly — do not rely on values-file overrides.
 
 ## CSI (Azure Key Vault) vs inline `env.secretKeyRef`
 
@@ -133,8 +140,9 @@ It will fail the build if:
 - Any chart is missing `SERVICEBUS_CONNECTION_STRING` + `JWT__SecretKey`
   + `DATABASE_CONNECTION_STRING` from its inline env block (unless
   listed in `CSI_ONLY_ALLOWLIST`).
-- Any chart's `env:` block puts `.Values.env` BEFORE the critical block
-  (would let operator values shadow secret-backed ones unintentionally).
+- Any chart's `env:` block puts the critical block BEFORE `.Values.env`
+  (would let operator values in `.Values.env` shadow secret-backed ones
+  via Kubernetes last-one-wins resolution).
 
 ## Background
 
