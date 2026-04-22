@@ -81,7 +81,11 @@ public class OnOffRampService : IOnOffRampService
         var method = _methods.FirstOrDefault(m => m.MethodId == request.PaymentMethod || m.Type == request.PaymentMethod)
                      ?? _methods.First();
         var fee = Math.Max(method.FeeFixed + request.FiatAmount * method.FeePercent, method.FeeFixed);
-        var cryptoAmount = (request.FiatAmount - fee) / rate;
+        var netFiat = request.FiatAmount - fee;
+        if (netFiat <= 0m)
+            throw new InvalidOperationException(
+                $"FiatAmount {request.FiatAmount} does not cover minimum fee {fee}");
+        var cryptoAmount = netFiat / rate;
         var quoteId = $"ONRAMP-QT-{Guid.NewGuid():N}";
         var expires = DateTime.UtcNow.AddSeconds(60);
         _onRampQuotes[quoteId] = new OnRampQuoteInternal(quoteId, request.FiatCurrency, request.FiatAmount,
@@ -94,33 +98,48 @@ public class OnOffRampService : IOnOffRampService
     {
         // Atomically transition the quote from Used=false to Used=true via
         // a CAS loop against the ConcurrentDictionary. This guarantees only
-        // one caller ever passes the gate, even under concurrent requests
-        // sharing the same QuoteId.
+        // one caller ever passes the gate for a given QuoteId. Daily /
+        // monthly limit enforcement is a separate aggregate keyed on UserId;
+        // concurrent requests for the same UserId but different QuoteIds
+        // must not race on the check-then-update sequence. We coordinate
+        // the limit check and the limit mutation under a single lock on
+        // the per-user UserLimits object; the CAS then commits the quote,
+        // and a failed CAS reverts the limit update to keep the aggregate
+        // consistent.
         OnRampQuoteInternal q;
+        var userLimits = GetOrCreateLimits(request.UserId);
         while (true)
         {
             if (!_onRampQuotes.TryGetValue(request.QuoteId, out q!))
                 return new OnRampResult(false, null, "Rejected", null, "Quote not found");
             if (q.Used) return new OnRampResult(false, null, "Rejected", null, "Quote already used");
             if (DateTime.UtcNow > q.ExpiresAt) return new OnRampResult(false, null, "Rejected", null, "Quote expired");
-
-            var limits = GetOrCreateLimits(request.UserId);
-            if (q.FiatAmount > limits.PerTransactionLimit)
+            if (q.FiatAmount > userLimits.PerTransactionLimit)
                 return new OnRampResult(false, null, "Rejected", null, "Exceeds per-transaction limit");
-            if (limits.DailyUsed + q.FiatAmount > limits.DailyLimit)
-                return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
+
+            // Atomic check-and-update of the user aggregate. The CAS on the
+            // quote below may still fail (another thread committed the same
+            // QuoteId); in that case we roll the aggregate back before retry.
+            lock (userLimits)
+            {
+                if (userLimits.DailyUsed + q.FiatAmount > userLimits.DailyLimit)
+                    return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
+                userLimits.DailyUsed += q.FiatAmount;
+                userLimits.MonthlyUsed += q.FiatAmount;
+            }
 
             if (_onRampQuotes.TryUpdate(request.QuoteId, q with { Used = true }, q))
                 break;
-            // Another thread updated the entry — retry.
+
+            // CAS lost — another thread committed this QuoteId. Revert the
+            // aggregate to avoid double-counting and retry from the top.
+            lock (userLimits)
+            {
+                userLimits.DailyUsed -= q.FiatAmount;
+                userLimits.MonthlyUsed -= q.FiatAmount;
+            }
         }
 
-        var userLimits = GetOrCreateLimits(request.UserId);
-        lock (userLimits)
-        {
-            userLimits.DailyUsed += q.FiatAmount;
-            userLimits.MonthlyUsed += q.FiatAmount;
-        }
         var orderId = $"ONRAMP-ORD-{Guid.NewGuid():N}";
         var eta = DateTime.UtcNow.AddMinutes(5);
         _onRampOrders[orderId] = new OnRampOrderInternal(orderId, request.UserId, q, "Processing",
