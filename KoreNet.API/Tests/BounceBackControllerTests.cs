@@ -1,8 +1,12 @@
 using System;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using KoreNet.API.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -16,18 +20,35 @@ namespace KoreNet.API.Tests
     /// </summary>
     public class BounceBackControllerTests
     {
-        private static BounceBackController Build(
-            string? lickSig = "sig-abc",
-            string? lickTs = null,
-            string? bearer = null)
+        private const string TestLickKey = "test-lick-hmac-key-for-unit-tests";
+
+        private static IConfiguration TestConfig()
         {
-            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
+            return new ConfigurationBuilder()
+                .AddInMemoryCollection(new System.Collections.Generic.Dictionary<string, string?>
+                {
+                    ["KORE_LICK_HMAC_KEY"] = TestLickKey,
+                })
+                .Build();
+        }
+
+        private static BounceBackController Build(
+            string? lickSig = "__SIGN__",
+            string? lickTs = null,
+            string? bearer = null,
+            byte[]? body = null)
+        {
+            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance, TestConfig());
             var ctx = new DefaultHttpContext();
+            body ??= Array.Empty<byte>();
+            ctx.Request.Body = new MemoryStream(body) { Position = 0 };
+
             if (!string.IsNullOrEmpty(lickSig))
             {
-                ctx.Request.Headers["X-KoreNet-LICK-Signature"] = lickSig;
-                ctx.Request.Headers["X-KoreNet-LICK-Timestamp"] =
-                    lickTs ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var ts = lickTs ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                ctx.Request.Headers["X-KoreNet-LICK-Timestamp"] = ts;
+                var sig = lickSig == "__SIGN__" ? ComputeLickSig(TestLickKey, ts, body) : lickSig;
+                ctx.Request.Headers["X-KoreNet-LICK-Signature"] = sig;
             }
             if (!string.IsNullOrEmpty(bearer))
             {
@@ -35,6 +56,24 @@ namespace KoreNet.API.Tests
             }
             controller.ControllerContext = new ControllerContext { HttpContext = ctx };
             return controller;
+        }
+
+        private static string ComputeLickSig(string key, string ts, byte[] body)
+        {
+            var tsBytes = Encoding.UTF8.GetBytes(ts);
+            var msg = new byte[tsBytes.Length + 1 + body.Length];
+            Buffer.BlockCopy(tsBytes, 0, msg, 0, tsBytes.Length);
+            msg[tsBytes.Length] = (byte)'.';
+            Buffer.BlockCopy(body, 0, msg, tsBytes.Length + 1, body.Length);
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
+            return Convert.ToHexString(hmac.ComputeHash(msg)).ToLowerInvariant();
+        }
+
+        private static (JsonElement element, byte[] bytes) PayloadWithBytes(object obj)
+        {
+            var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(obj));
+            var element = JsonDocument.Parse(bytes).RootElement;
+            return (element, bytes);
         }
 
         private static JsonElement Payload(object obj) =>
@@ -144,11 +183,12 @@ namespace KoreNet.API.Tests
             // (abbreviated) for the timestamp. This test verifies the controller
             // also accepts x-lick-timestamp (full-word) as a fallback for the
             // timestamp header, preventing 401s if a caller uses the long form.
-            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
+            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance, TestConfig());
             var ctx = new DefaultHttpContext();
-            ctx.Request.Headers["x-lick-signature"] = "sig-xyz";
-            ctx.Request.Headers["x-lick-timestamp"] =
-                DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            ctx.Request.Body = new MemoryStream(Array.Empty<byte>()) { Position = 0 };
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            ctx.Request.Headers["x-lick-timestamp"] = ts;
+            ctx.Request.Headers["x-lick-signature"] = ComputeLickSig(TestLickKey, ts, Array.Empty<byte>());
             controller.ControllerContext = new ControllerContext { HttpContext = ctx };
 
             var result = controller.PaymentsSettle(Payload(new { uetr = "u-rail" }));
@@ -161,11 +201,12 @@ namespace KoreNet.API.Tests
             // submit_to_production_rail emits the LICK timestamp as seconds
             // (int(time.time())) rather than milliseconds. The controller
             // must normalize so legs don't 401 on that path.
-            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
+            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance, TestConfig());
             var ctx = new DefaultHttpContext();
-            ctx.Request.Headers["x-lick-signature"] = "sig-sec";
-            ctx.Request.Headers["x-lick-ts"] =
-                DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            ctx.Request.Body = new MemoryStream(Array.Empty<byte>()) { Position = 0 };
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            ctx.Request.Headers["x-lick-ts"] = ts;
+            ctx.Request.Headers["x-lick-signature"] = ComputeLickSig(TestLickKey, ts, Array.Empty<byte>());
             controller.ControllerContext = new ControllerContext { HttpContext = ctx };
 
             var result = controller.PaymentsSettle(Payload(new { uetr = "u-rail-sec" }));
@@ -175,8 +216,9 @@ namespace KoreNet.API.Tests
         [Fact]
         public void LickAuth_RejectsStaleSecondsTimestamp()
         {
-            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance);
+            var controller = new BounceBackController(NullLogger<BounceBackController>.Instance, TestConfig());
             var ctx = new DefaultHttpContext();
+            ctx.Request.Body = new MemoryStream(Array.Empty<byte>()) { Position = 0 };
             ctx.Request.Headers["x-lick-signature"] = "sig-stale-sec";
             ctx.Request.Headers["x-lick-ts"] =
                 DateTimeOffset.UtcNow.AddMinutes(-10).ToUnixTimeSeconds().ToString();
