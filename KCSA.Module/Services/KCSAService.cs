@@ -361,9 +361,12 @@ public class KCSAService : IKCSAService
 
     public Task<AuditTrail> GetAuditTrailAsync(string entityId, DateTime? from = null, DateTime? to = null)
     {
-        var entries = _entityAudit.TryGetValue(entityId, out var list)
-            ? list.AsEnumerable()
-            : Enumerable.Empty<AuditEntry>();
+        // Snapshot the per-entity audit list under the same lock AppendAudit
+        // uses. List<T> is not safe for concurrent read+write; iterating
+        // while another thread appends can throw InvalidOperationException
+        // or observe torn state during array resize.
+        var snapshot = SnapshotAudit(entityId);
+        IEnumerable<AuditEntry> entries = snapshot;
         if (from.HasValue) entries = entries.Where(e => e.Timestamp >= from.Value);
         if (to.HasValue) entries = entries.Where(e => e.Timestamp <= to.Value);
         var fromEff = from ?? DateTime.MinValue;
@@ -378,14 +381,22 @@ public class KCSAService : IKCSAService
         sb.AppendLine($"From={request.From:o} To={request.To:o} EntityId={request.EntityId ?? "*"}");
         sb.AppendLine($"Authorities={_authorities.Count} Jurisdictions={_jurisdictions.Count} Treaties={_treaties.Count}");
         sb.AppendLine($"Proposals={_proposals.Count} Signatures={_signatures.Count}");
-        if (request.EntityId is not null && _entityAudit.TryGetValue(request.EntityId, out var audit))
+        if (request.EntityId is not null)
         {
-            foreach (var e in audit.Where(x => x.Timestamp >= request.From && x.Timestamp <= request.To)
-                                   .OrderBy(x => x.Timestamp))
+            var snapshot = SnapshotAudit(request.EntityId);
+            foreach (var e in snapshot.Where(x => x.Timestamp >= request.From && x.Timestamp <= request.To)
+                                      .OrderBy(x => x.Timestamp))
                 sb.AppendLine($"{e.Timestamp:o} {e.Action} actor={e.ActorId} {e.Description}");
         }
         var content = Encoding.UTF8.GetBytes(sb.ToString());
         return Task.FromResult(new SovereignReport($"RPT-{Guid.NewGuid():N}", content, request.Format, DateTime.UtcNow));
+    }
+
+    private List<AuditEntry> SnapshotAudit(string entityId)
+    {
+        if (!_entityAudit.TryGetValue(entityId, out var list))
+            return new List<AuditEntry>();
+        lock (list) return list.ToList();
     }
 
     // ---------------- Helpers ----------------
