@@ -346,6 +346,40 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
+        public void LickAuth_VerifiesHmacOverNonEmptyBody()
+        {
+            // Ensures the HMAC is computed over {ts}.{rawBody} — not an empty
+            // body — so that the ReadBody() + EnableBuffering path is exercised.
+            var (element, bytes) = PayloadWithBytes(new
+            {
+                uetr = "body-hmac-test",
+                amount = "42000.00",
+                currency = "ZAR",
+            });
+            var c = Build(body: bytes);
+            var result = c.DispatchPacs004(element);
+            Assert.IsType<AcceptedResult>(result);
+        }
+
+        [Fact]
+        public void LickAuth_RejectsWrongSignatureForNonEmptyBody()
+        {
+            // A signature computed over an empty body must fail when the
+            // actual body is non-empty.
+            var (element, bytes) = PayloadWithBytes(new
+            {
+                uetr = "body-hmac-mismatch",
+                amount = "100.00",
+            });
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            // Compute sig over empty body — mismatch with actual bytes
+            var wrongSig = ComputeLickSig(TestLickKey, ts, Array.Empty<byte>());
+            var c = Build(lickSig: wrongSig, lickTs: ts, body: bytes);
+            var result = c.DispatchPacs004(element);
+            Assert.IsType<UnauthorizedObjectResult>(result);
+        }
+
+        [Fact]
         public void PaymentsSettle_EchoesToAccount()
         {
             // Production rail settlement must echo the target account so
