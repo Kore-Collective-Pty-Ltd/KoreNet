@@ -23,7 +23,13 @@ Phase sequence (locked):
        Renders genesis.json, connects to Besu RPC, verifies block 0, deploys
        11 ecosystem contracts via Hardhat, LICK-anchors proof.
 
-    4. Post-Genesis Verification (real: re-read all evidence, verify hashes,
+    4. Ecosystem Module Genesis (real)
+       -> korenet_infrastructure.modules.EcosystemModuleGenesisOrchestrator
+       ACB / AFRA / IFICH / LIFE + ProductActivationLauncher. Every module
+       emits a real hash-chained, LICK-signed evidence pack; the composite
+       envelope chains each sub-module state root.
+
+    5. Post-Genesis Verification (real: re-read all evidence, verify hashes,
        verify LICK signatures chain).
 
 Genesis Mode:
@@ -243,7 +249,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/4: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/5: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -321,7 +327,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/4: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/5: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -411,7 +417,7 @@ class MasterGenesisOrchestrator:
         """
         name = "evm_chain_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 3/4: EVM Chain Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 3/5: EVM Chain Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -465,15 +471,117 @@ class MasterGenesisOrchestrator:
                 )
             )
 
+    def run_phase_ecosystem_modules(self) -> PhaseResult:
+        """
+        Phase 4: Ecosystem Module Genesis.
+
+        Runs ACB → AFRA → IFICH → LIFE → ProductActivationLauncher via
+        ``korenet_infrastructure.modules.EcosystemModuleGenesisOrchestrator``.
+        Tier B (no bank call, no signed on-chain tx, but sovereign-critical
+        state is written); promotes to human-gated in EXECUTE_WITH_HUMAN_GATE
+        mode to give oversight one final ACK before products flip to LIVE.
+        """
+        name = "ecosystem_module_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 4/5: Ecosystem Module Genesis (%s mode)", self.mode.value)
+
+        if self.mode == GenesisMode.RECONCILE:
+            try:
+                from korenet_infrastructure.modules import (
+                    EcosystemModuleGenesisOrchestrator,
+                )
+
+                orch = EcosystemModuleGenesisOrchestrator()
+                proof = orch.execute()
+                return self._record(
+                    PhaseResult(
+                        name=name,
+                        status=PhaseStatus.COMPLETED,
+                        tier="B",
+                        started_at=started,
+                        finished_at=datetime.now(timezone.utc).isoformat(),
+                        evidence={
+                            "composite_state_root_sha256": proof[
+                                "composite_state_root_sha256"
+                            ],
+                            "lick_signature_sha256": proof["lick_signature_sha256"],
+                            "evidence_path": proof["evidence_path"],
+                            "sub_modules": proof["envelope"]["sub_modules"],
+                        },
+                    )
+                )
+            except Exception as exc:
+                logger.exception("Ecosystem module genesis failed (RECONCILE)")
+                return self._record(
+                    PhaseResult(
+                        name=name,
+                        status=PhaseStatus.FAILED,
+                        tier="B",
+                        started_at=started,
+                        finished_at=datetime.now(timezone.utc).isoformat(),
+                        error=str(exc),
+                    )
+                )
+
+        self._gate(
+            name,
+            tier="B",
+            evidence={
+                "sub_modules": [
+                    "acb",
+                    "afra",
+                    "ifich",
+                    "life",
+                    "product_activation_launcher",
+                ],
+            },
+        )
+        try:
+            from korenet_infrastructure.modules import (
+                EcosystemModuleGenesisOrchestrator,
+            )
+
+            orch = EcosystemModuleGenesisOrchestrator()
+            proof = orch.execute()
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "composite_state_root_sha256": proof[
+                            "composite_state_root_sha256"
+                        ],
+                        "lick_signature_sha256": proof["lick_signature_sha256"],
+                        "evidence_path": proof["evidence_path"],
+                        "sub_modules": proof["envelope"]["sub_modules"],
+                    },
+                )
+            )
+        except Exception as exc:
+            logger.exception("Ecosystem module genesis failed")
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
     def run_phase_post_verification(self) -> PhaseResult:
         """
-        Phase 4: Re-hash every evidence artifact produced by prior phases and
+        Phase 5: Re-hash every evidence artifact produced by prior phases and
         validate LICK signatures. Fails closed if any evidence file is missing
         or its signature doesn't match.
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/4: Post-Genesis Verification")
+        logger.info("▶ Phase 5/5: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True
@@ -517,6 +625,7 @@ class MasterGenesisOrchestrator:
             self.run_phase_swift_banking,
             self.run_phase_sovereign_treasury,
             self.run_phase_evm_chain,
+            self.run_phase_ecosystem_modules,
             self.run_phase_post_verification,
         ]
         for fn in phases:
