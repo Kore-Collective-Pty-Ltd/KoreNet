@@ -1,0 +1,214 @@
+{
+  "envelope": {
+    "arming_evidence": {
+      "run_id": "a9f1f7fd-7d85-47b9-902f-4b1f2fc6ff78",
+      "sha256": "a6f2a826d3c4aa5c09e215f1e95e4c4c6d9bf79bab1d9d79a59bdf4da8cfaa7d",
+      "signature": "b31193a6e16a8db06318b6adf888dec8201a52bb84f59b76b19629238507d021"
+    },
+    "autonomy": {
+      "gbcc_state": "ACTIVE",
+      "global_autonomy_state": "ACTIVE",
+      "is_fully_active": true,
+      "kors_state": "ACTIVE",
+      "sentinel_state": "ACTIVE"
+    },
+    "finished_at": "2026-04-22T21:42:55.231543+00:00",
+    "phases": [
+      {
+        "details": {
+          "overall_status": "OK",
+          "reason": "SOVEREIGN_DEPLOY_SKIP=true",
+          "skipped": true
+        },
+        "error": null,
+        "finished_at": "2026-04-22T21:35:54.923109+00:00",
+        "phase": "SOVEREIGN_DEPLOY",
+        "started_at": "2026-04-22T21:35:54.923083+00:00",
+        "status": "OK"
+      },
+      {
+        "details": {
+          "master_lick_algorithm": "HMAC-SHA256",
+          "master_lick_signature": "2e9cfc4a3d63bb1dc426072ff33671f1d76f5ece52e649b60f29d0121607f96a",
+          "mode": "FULL",
+          "overall_status": "OK",
+          "phases": [
+            {
+              "error": null,
+              "evidence_sha256": "93bdcb4aabf896b792ede13c29fe3c5b6fc2a05a9c42a761aa644b420f7bcdb2",
+              "finished_at": "2026-04-22T21:35:54.935889+00:00",
+              "name": "swift_banking_genesis",
+              "started_at": "2026-04-22T21:35:54.923684+00:00",
+              "status": "COMPLETED",
+              "tier": "A"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "13c75b8468f5dd9b3edf125128fa5216544ba1c862b1831616a52aa58b4dad9f",
+              "finished_at": "2026-04-22T21:35:55.262720+00:00",
+              "name": "sovereign_treasury_genesis",
+              "started_at": "2026-04-22T21:35:54.935942+00:00",
+              "status": "COMPLETED",
+              "tier": "B"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "4143d6498100db54192f19fa9a2870f9a2aa0c0758fa69f202f0d664ca02e59c",
+              "finished_at": "2026-04-22T21:35:56.291467+00:00",
+              "name": "korebtc_genesis",
+              "started_at": "2026-04-22T21:35:55.262753+00:00",
+              "status": "COMPLETED",
+              "tier": "A"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "f04121e9170d2260ac5b9bdc6456d1ef90ec4796ab1527220c2606f73342c1f0",
+              "finished_at": "2026-04-22T21:39:23.375264+00:00",
+              "name": "evm_chain_genesis",
+              "started_at": "2026-04-22T21:35:56.291493+00:00",
+              "status": "COMPLETED",
+              "tier": "A"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "8697b84a9eae9ce7d2102214ee6b46d4db4b697259c8a0e9c87020555aafcced",
+              "finished_at": "2026-04-22T21:42:53.079528+00:00",
+              "name": "monetary_layer_genesis",
+              "started_at": "2026-04-22T21:39:23.375351+00:00",
+              "status": "COMPLETED",
+              "tier": "A"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "65f4a510ee98da29afdf3c8c96d054a71071aa9deb6592e57cea4096aea46814",
+              "finished_at": "2026-04-22T21:42:53.243982+00:00",
+              "name": "ecosystem_module_genesis",
+              "started_at": "2026-04-22T21:42:53.079571+00:00",
+              "status": "COMPLETED",
+              "tier": "B"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "80690117dc64b0c6a6615ddf0ddc5c99992cdc44ed926a6761aaeda00898defb",
+              "finished_at": "2026-04-22T21:42:53.250181+00:00",
+              "name": "ecosystem_mainnet_deploys",
+              "started_at": "2026-04-22T21:42:53.244312+00:00",
+              "status": "COMPLETED",
+              "tier": "A"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "c158bb697c0972571c756a1e8c5a349e4dc32b3683cf8ae144bb45ab3b496dad",
+              "finished_at": "2026-04-22T21:42:53.250326+00:00",
+              "name": "korebridge_readiness",
+              "started_at": "2026-04-22T21:42:53.250228+00:00",
+              "status": "COMPLETED",
+              "tier": "C"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "fa6e48a5c4fe0d5f9127aa1b347683177eb61858b552bc0895f5f533afae7f36",
+              "finished_at": "2026-04-22T21:42:53.250462+00:00",
+              "name": "korebridge_lockmint",
+              "started_at": "2026-04-22T21:42:53.250401+00:00",
+              "status": "COMPLETED",
+              "tier": "B"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "bc084674c12fb41478d31e308b7d4eec517b54d3eeb46b5317cef297ee8d1b9c",
+              "finished_at": "2026-04-22T21:42:53.250705+00:00",
+              "name": "korebridge_consensus_probe",
+              "started_at": "2026-04-22T21:42:53.250552+00:00",
+              "status": "COMPLETED",
+              "tier": "B"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "6f21d0a0272f70eb0d088cb6e13d2b4c32bd18d975ed3e4bdaa31a39ba93cc33",
+              "finished_at": "2026-04-22T21:42:53.254613+00:00",
+              "name": "broadcast_reconciliation",
+              "started_at": "2026-04-22T21:42:53.250766+00:00",
+              "status": "COMPLETED",
+              "tier": "B"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "08317742b1656cddc293c6cd88db16fff5cafd4897edb5889c3307acd6cbbaaa",
+              "finished_at": "2026-04-22T21:42:53.258412+00:00",
+              "name": "global_ledger_sync",
+              "started_at": "2026-04-22T21:42:53.254678+00:00",
+              "status": "COMPLETED",
+              "tier": "B"
+            },
+            {
+              "error": null,
+              "evidence_sha256": "93c94f23d47cb0b655169befad79dd5f13967d45f14af1b59b91f87c47bbedb2",
+              "finished_at": "2026-04-22T21:42:53.259131+00:00",
+              "name": "post_genesis_verification",
+              "started_at": "2026-04-22T21:42:53.258429+00:00",
+              "status": "COMPLETED",
+              "tier": "C"
+            }
+          ],
+          "preconditions": {
+            "hydration_complete": true,
+            "krpt_listening_only": true,
+            "lick_validation_only": true,
+            "sentinel_armed": true
+          },
+          "timestamp_utc": "2026-04-22T21:42:53.259141+00:00"
+        },
+        "error": null,
+        "finished_at": "2026-04-22T21:42:53.260008+00:00",
+        "phase": "GENESIS",
+        "started_at": "2026-04-22T21:35:54.923118+00:00",
+        "status": "OK"
+      },
+      {
+        "details": {
+          "evidence_sha256": "a6f2a826d3c4aa5c09e215f1e95e4c4c6d9bf79bab1d9d79a59bdf4da8cfaa7d",
+          "overall_status": "OK",
+          "phase_counts": {
+            "FAILED": 0,
+            "OK": 3,
+            "SKIPPED": 0
+          },
+          "run_id": "a9f1f7fd-7d85-47b9-902f-4b1f2fc6ff78"
+        },
+        "error": null,
+        "finished_at": "2026-04-22T21:42:54.992050+00:00",
+        "phase": "ARMING",
+        "started_at": "2026-04-22T21:42:53.260024+00:00",
+        "status": "OK"
+      },
+      {
+        "details": {
+          "gbcc_state": "ACTIVE",
+          "global_autonomy_state": "ACTIVE",
+          "kors_state": "ACTIVE",
+          "sentinel_state": "ACTIVE"
+        },
+        "error": null,
+        "finished_at": "2026-04-22T21:42:55.231480+00:00",
+        "phase": "AUTONOMY_VERIFY",
+        "started_at": "2026-04-22T21:42:54.992064+00:00",
+        "status": "OK"
+      }
+    ],
+    "run_id": "67d8c2cb-4c7c-4866-8585-4f099fb9e7fb",
+    "started_at": "2026-04-22T21:35:54.923065+00:00",
+    "summary": {
+      "global_autonomy_is_fully_active": true,
+      "global_autonomy_state": "ACTIVE",
+      "overall_status": "OK",
+      "phase_counts": {
+        "FAILED": 0,
+        "OK": 4,
+        "SKIPPED": 0
+      }
+    }
+  },
+  "evidence_sha256": "75cbc1a9b1e50711be4a9620ddbe61b6a614fbc70225ac859d8b74b79fb1be0b",
+  "evidence_signature": "f8a4a0f1a44698d0aa26055e51f17cbd6f74facf5520ba1ee9834a96edfff305"
+}
