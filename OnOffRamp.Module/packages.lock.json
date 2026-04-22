@@ -43,6 +43,16 @@
           "Grpc.Tools": "2.67.0"
         }
       },
+      "Grpc.AspNetCore.HealthChecks": {
+        "type": "Direct",
+        "requested": "[2.69.0, )",
+        "resolved": "2.70.0",
+        "contentHash": "YUA2RxE1PZDFpWIOQ9j7Ro2xLd67GyPKa7IGdqDmM93sw43lxu2OLpCdvVAl7OpYq9AI729qw22O4trvctfDgA==",
+        "dependencies": {
+          "Grpc.AspNetCore.Server": "2.70.0",
+          "Grpc.HealthCheck": "2.70.0"
+        }
+      },
       "Grpc.AspNetCore.Server.Reflection": {
         "type": "Direct",
         "requested": "[2.67.0, )",
@@ -159,6 +169,19 @@
           "System.Memory.Data": "1.0.2"
         }
       },
+      "Azure.Messaging.EventHubs": {
+        "type": "Transitive",
+        "resolved": "5.11.5",
+        "contentHash": "y/jccDQmdBYMSyovJj6rgCVefKEpsnmepISKfD6FoR3oUbGdAwaHyvKcHnMpZQRvYcF7F2EFq6v9MrYQGtfLIw==",
+        "dependencies": {
+          "Azure.Core": "1.41.0",
+          "Azure.Core.Amqp": "1.3.1",
+          "Microsoft.Azure.Amqp": "2.6.7",
+          "Microsoft.Bcl.AsyncInterfaces": "1.1.1",
+          "System.Memory.Data": "1.0.2",
+          "System.Reflection.TypeExtensions": "4.7.0"
+        }
+      },
       "Azure.Messaging.ServiceBus": {
         "type": "Transitive",
         "resolved": "7.18.1",
@@ -186,10 +209,10 @@
       },
       "Grpc.AspNetCore.Server": {
         "type": "Transitive",
-        "resolved": "2.67.0",
-        "contentHash": "CDWB7GLhi4XN2Luw7gDbZQhGaMuMb9yDDwbBc9MMfmXFJvzALEK1hsbBaILzd8uDmX9E5VPMcqQ4mQyHvQ2HmA==",
+        "resolved": "2.70.0",
+        "contentHash": "9d6JuMLSxwOX4zERV7HBwq1XL8DD48a6FSoxD5dDXrCz/o0HqMXE2+lRcXHckOlz1JCesznW8XMMJdsU1FfY7w==",
         "dependencies": {
-          "Grpc.Net.Common": "2.67.0"
+          "Grpc.Net.Common": "2.70.0"
         }
       },
       "Grpc.AspNetCore.Server.ClientFactory": {
@@ -213,6 +236,15 @@
         "type": "Transitive",
         "resolved": "2.76.0",
         "contentHash": "cSxC2tdnFdXXuBgIn1pjc4YBx7LXTCp4M0qn+SMBS35VWZY+cEQYLWTBDDhdBH1HzU7BV+ncVZlniGQHMpRJKQ=="
+      },
+      "Grpc.HealthCheck": {
+        "type": "Transitive",
+        "resolved": "2.70.0",
+        "contentHash": "KSxh0CzfZBqBu1ai0iZ1mF81C2Yp9aSLyHoIH0udAcIlefzjXgzGtTqFBwbxYuAAfYYezaOkgS4kNkKJQaIZEg==",
+        "dependencies": {
+          "Google.Protobuf": "3.27.0",
+          "Grpc.Core.Api": "2.70.0"
+        }
       },
       "Grpc.Net.Client": {
         "type": "Transitive",
@@ -354,6 +386,14 @@
         "type": "Transitive",
         "resolved": "10.0.3",
         "contentHash": "lVABgJTyTUNE7Bi0bSu4dWHiCHIXEGzTh/kLh0N07IgU/tIKwTeBPp8tgV4x2iKj4h7iPLo8oXzyHmLDGtAE1g=="
+      },
+      "Microsoft.EntityFrameworkCore.Relational": {
+        "type": "Transitive",
+        "resolved": "10.0.3",
+        "contentHash": "Pmh60OK9neVr/M0FJwm9hlzm2bD4Kd65SID8E6SP5c90tExNgXwORrlEWl0oGU/ig9ifpNN4PSpIrnHNozlT5w==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "10.0.3"
+        }
       },
       "Microsoft.Extensions.ApiDescription.Server": {
         "type": "Transitive",
@@ -907,6 +947,11 @@
         "resolved": "6.0.1",
         "contentHash": "yliDgLh9S9Mcy5hBIdZmX6yphYIW3NH+3HN1kV1m7V1e0s7LNTw/tHNjJP4U9nSMEgl3w1TzYv/KA1Tg9NYy6w=="
       },
+      "System.Reflection.TypeExtensions": {
+        "type": "Transitive",
+        "resolved": "4.7.0",
+        "contentHash": "VybpaOQQhqE6siHppMktjfGBw1GCwvCqiufqmP8F1nj7fTUNtW35LOEt3UZTEsECfo+ELAl/9o9nJx3U91i7vA=="
+      },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
         "resolved": "6.0.0",
@@ -937,6 +982,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
+          "Azure.Messaging.EventHubs": "[5.11.5, )",
           "Azure.Messaging.ServiceBus": "[7.18.1, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
@@ -951,6 +997,7 @@
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.Graph": "[5.78.0, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "Npgsql": "[10.0.0, )",
@@ -983,6 +1030,18 @@
       },
       "korenet.common": {
         "type": "Project"
+      },
+      "korenet.messaging": {
+        "type": "Project",
+        "dependencies": {
+          "Azure.Messaging.ServiceBus": "[7.18.1, )",
+          "Google.Protobuf": "[3.28.3, )",
+          "Grpc.Net.Client": "[2.71.0, )",
+          "Microsoft.ApplicationInsights": "[2.22.0, )",
+          "Polly": "[8.2.0, )",
+          "Polly.Extensions": "[8.2.0, )",
+          "StackExchange.Redis": "[2.7.33, )"
+        }
       }
     }
   }

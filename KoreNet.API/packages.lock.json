@@ -2747,7 +2747,7 @@
           "Common.Fabric": "[1.0.0, )",
           "CoreBanking.Connectors.Module": "[1.0.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
-          "MessagingRail.Adapters.Module": "[1.0.0, )",
+          "MessagingRail.Adapters.Module": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.17.0, )",
           "Serilog.AspNetCore": "[8.*, )",
@@ -2780,7 +2780,8 @@
       "messagingrail.adapters.module": {
         "type": "Project",
         "dependencies": {
-          "Common.Fabric": "[1.0.0, )"
+          "Common.Fabric": "[1.0.0, )",
+          "Swashbuckle.AspNetCore": "[10.1.4, )"
         }
       },
       "msteamsnotification.module": {
