@@ -728,7 +728,8 @@
       "messagingrail.adapters.module": {
         "type": "Project",
         "dependencies": {
-          "Common.Fabric": "[1.0.0, )"
+          "Common.Fabric": "[1.0.0, )",
+          "Swashbuckle.AspNetCore": "[10.1.4, )"
         }
       }
     }
