@@ -65,30 +65,13 @@
               "description": "Run compliance checks on transactions"
             },
             {
-              "title": "rates",
-              "description": "Get current exchange & crypto rates"
-            },
-            {
-              "title": "history",
-              "description": "View transaction history"
-            },
-            {
               "title": "status",
               "description": "Get banking system status"
             },
             {
               "title": "help",
               "description": "Show available commands"
-            }
-          ]
-        },
-        {
-          "scopes": [
-            "team",
-            "personal",
-            "groupChat"
-          ],
-          "commands": [
+            },
             {
               "title": "eventbus",
               "description": "Query EventBus status and payment error routing"
