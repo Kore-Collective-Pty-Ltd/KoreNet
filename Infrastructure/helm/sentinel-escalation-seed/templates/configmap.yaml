@@ -16,7 +16,7 @@ metadata:
     korenet.io/post-mortem: "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/4518"
 data:
   sentinel.core.yaml: |
-{{ $.Files.Get "files/sentinel.core.yaml" | indent 4 }}
+{{ $.Files.Get "files/sentinel.core.yaml" | replace "bryan@korenet.cloud" ($.Values.krpt.regulatoryApprover | default "bryan@korenet.cloud") | indent 4 }}
   documents.yaml: |
 {{ $.Files.Get "files/documents.yaml" | indent 4 }}
   escalation_policy.yaml: |
