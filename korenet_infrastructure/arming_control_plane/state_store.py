@@ -26,6 +26,13 @@ from typing import Any, Dict, Mapping, Optional
 import psycopg
 from psycopg.types.json import Jsonb
 
+from korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator import (
+    SentinelGbccArmingConfigError,
+)
+from korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator import (
+    resolve_lick_hmac_key as _resolve_lick_hmac_key_canonical,
+)
+
 
 def _utcnow_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -102,7 +109,16 @@ class ArmingStateStore:
             raise RuntimeError("ArmingStateStore: hmac_key is required (fail-closed)")
         self._dsn = dsn
         self._hmac_key = bytes(hmac_key)
+        # ``_lock`` guards in-memory ``_components`` reads/writes; it is held
+        # only for brief snapshot operations so `/readyz` and read endpoints
+        # are never blocked by PG latency.
         self._lock = threading.RLock()
+        # ``_write_locks`` serializes concurrent ARM calls per-component so
+        # that the DB row and the in-memory snapshot stay consistent even
+        # while the main ``_lock`` is released during PG persist.
+        self._write_locks: Dict[str, threading.Lock] = {
+            name: threading.Lock() for name in self._COMPONENTS
+        }
         self._components: Dict[str, ComponentState] = {
             name: ComponentState(name=name) for name in self._COMPONENTS
         }
@@ -162,9 +178,18 @@ class ArmingStateStore:
     ) -> Dict[str, Any]:
         if component not in self._components:
             raise KeyError(f"unknown component: {component}")
-        with self._lock:
-            comp = self._components[component]
-            previous_state = comp.state
+
+        # Concurrent ARM calls for the same component are serialized by the
+        # per-component write lock.  Reads (and ARMs for OTHER components)
+        # proceed independently.  The shared ``_lock`` is only held for the
+        # brief in-memory snapshot / update windows — NEVER across PG I/O —
+        # so a slow or unreachable DB cannot block `/readyz`, `/state`, or
+        # `/governance/state`.
+        with self._write_locks[component]:
+            with self._lock:
+                comp = self._components[component]
+                previous_state = comp.state
+
             payload_sha = hashlib.sha256(_canonical_bytes(payload)).hexdigest()
             history_id = str(uuid.uuid4()).lower()
             armed_at = _utcnow_iso()
@@ -186,6 +211,7 @@ class ArmingStateStore:
                 self._hmac_key, envelope_canonical, hashlib.sha256
             ).hexdigest()
 
+            # PG persist happens OUTSIDE ``_lock`` — readers are not blocked.
             self._persist_transition(
                 component=component,
                 action="ARM",
@@ -204,21 +230,28 @@ class ArmingStateStore:
                 },
             )
 
-            comp.state = "ARMED"
-            comp.mode = mode
-            comp.armed_at = armed_at
-            comp.last_payload_sha256 = payload_sha
-            comp.history_id = history_id
-            comp.metadata = {
-                "request_signature": request_signature,
-                "actor": actor,
-            }
+            # Re-acquire ``_lock`` briefly to publish the new in-memory
+            # snapshot atomically.  Because the per-component write lock is
+            # still held, no other ARM for this component can have raced
+            # ahead of us in PG either.
+            with self._lock:
+                comp = self._components[component]
+                comp.state = "ARMED"
+                comp.mode = mode
+                comp.armed_at = armed_at
+                comp.last_payload_sha256 = payload_sha
+                comp.history_id = history_id
+                comp.metadata = {
+                    "request_signature": request_signature,
+                    "actor": actor,
+                }
+                snapshot = comp.snapshot()
 
             return {
                 "component": component,
-                "state": comp.state,
-                "mode": comp.mode,
-                "armed_at": comp.armed_at,
+                "state": snapshot["state"],
+                "mode": snapshot["mode"],
+                "armed_at": snapshot["armed_at"],
                 "history_id": history_id,
                 "envelope_sha256": envelope_sha,
                 "envelope_signature": envelope_sig,
@@ -315,15 +348,23 @@ class ArmingStateStore:
 
 
 def resolve_lick_hmac_key(raw: str) -> bytes:
-    raw = (raw or "").strip()
-    if not raw:
-        raise RuntimeError("LICK_HMAC_KEY is required (fail-closed)")
-    if raw.startswith("0x"):
-        raw = raw[2:]
+    """Resolve a LICK HMAC key string into raw bytes.
+
+    Delegates to the canonical implementation in
+    :mod:`korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator`
+    so that the client (orchestrator) and server (control plane) produce
+    byte-identical HMAC keys for the same input — including edge cases
+    like a ``0X`` (capital X) prefix or an odd-length non-hex string.
+
+    Any :class:`SentinelGbccArmingConfigError` from the canonical resolver
+    is re-raised as :class:`RuntimeError` so callers outside the arming
+    package don't need to import the more specific exception type.
+    """
+
     try:
-        return bytes.fromhex(raw)
-    except ValueError:
-        return raw.encode("utf-8")
+        return _resolve_lick_hmac_key_canonical(raw)
+    except SentinelGbccArmingConfigError as exc:
+        raise RuntimeError(str(exc)) from exc
 
 
 def build_pg_dsn_from_env(env: Optional[Mapping[str, str]] = None) -> str:
