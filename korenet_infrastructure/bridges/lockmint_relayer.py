@@ -172,6 +172,17 @@ _ABI_ESCROW_VAULT: List[Dict[str, Any]] = [
 _ABI_LOCKMINT_BRIDGE: List[Dict[str, Any]] = [
     {
         "type": "event",
+        "name": "AssetRegistered",
+        "anonymous": False,
+        "inputs": [
+            {"name": "assetKey", "type": "bytes32", "indexed": True},
+            {"name": "wrapped", "type": "address", "indexed": True},
+            {"name": "originChainId", "type": "uint256", "indexed": True},
+            {"name": "originToken", "type": "address", "indexed": False},
+        ],
+    },
+    {
+        "type": "event",
         "name": "BurnForUnlock",
         "anonymous": False,
         "inputs": [
@@ -781,7 +792,8 @@ class LockMintRelayer:
         ).call()
         reg = self._bridge.functions.registrations(key).call()
         wrapped, _chain, _token, enabled = reg
-        if int(wrapped, 16) == 0:
+        _ZERO_ADDRESS = "0x" + "0" * 40
+        if Web3.to_checksum_address(wrapped) == Web3.to_checksum_address(_ZERO_ADDRESS):
             raise RelayerError(
                 f"_resolve_registration: no wrapped asset registered for "
                 f"(origin={origin_chain_id}, token={origin_token}) on destination."
