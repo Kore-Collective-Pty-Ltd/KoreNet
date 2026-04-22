@@ -108,7 +108,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("KoreNet.MasterGenesis")
 
@@ -1570,7 +1570,7 @@ class MasterGenesisOrchestrator:
                 f"{pre.__dict__}. Fail-closed."
             )
 
-        phases: List[tuple] = [
+        phases: List[Tuple[str, Callable[[], PhaseResult]]] = [
             ("swift_banking", self.run_phase_swift_banking),
             ("sovereign_treasury", self.run_phase_sovereign_treasury),
             ("korebtc_genesis", self.run_phase_korebtc_genesis),
@@ -1585,19 +1585,24 @@ class MasterGenesisOrchestrator:
             ("global_ledger_sync", self.run_phase_global_ledger_sync),
             ("post_verification", self.run_phase_post_verification),
         ]
+        # Per-phase overrides are DE-ESCALATION ONLY: the master mode has already
+        # passed (or been exempted from) the precondition check above, so we
+        # refuse to silently escalate an individual phase to a stricter mode
+        # that would bypass those same preconditions or the Tier-A human gate.
+        # Specifically: RECONCILE → FULL and EXECUTE_WITH_HUMAN_GATE → FULL are
+        # both rejected. Allowed transitions are FULL → RECONCILE and
+        # EXECUTE_WITH_HUMAN_GATE → RECONCILE (phase-level skip of live
+        # infrastructure that is not yet provisioned). An unparseable or
+        # non-de-escalating override is logged and ignored; the master mode
+        # is used unchanged.
         for phase_name, fn in phases:
             override_env = f"GENESIS_MODE_OVERRIDE_{phase_name.upper()}"
             override_val = os.environ.get(override_env, "").strip().upper()
             saved_mode = self.mode
-            if override_val and override_val != self.mode.value:
+            effective_mode = saved_mode
+            if override_val and override_val != saved_mode.value:
                 try:
-                    self.mode = GenesisMode(override_val)
-                    logger.info(
-                        "Phase %s running with mode override %s (master=%s)",
-                        phase_name,
-                        self.mode.value,
-                        saved_mode.value,
-                    )
+                    candidate = GenesisMode(override_val)
                 except ValueError:
                     logger.warning(
                         "Invalid mode override %s=%s; keeping %s",
@@ -1605,6 +1610,30 @@ class MasterGenesisOrchestrator:
                         override_val,
                         saved_mode.value,
                     )
+                else:
+                    if candidate == GenesisMode.RECONCILE:
+                        effective_mode = candidate
+                        logger.info(
+                            "Phase %s de-escalated to RECONCILE via %s " "(master=%s)",
+                            phase_name,
+                            override_env,
+                            saved_mode.value,
+                        )
+                    else:
+                        logger.warning(
+                            "Refusing per-phase override %s=%s for phase %s: "
+                            "overrides may only de-escalate to RECONCILE; "
+                            "cannot escalate from %s to %s (would bypass "
+                            "preconditions and/or human gate). Keeping %s.",
+                            override_env,
+                            override_val,
+                            phase_name,
+                            saved_mode.value,
+                            candidate.value,
+                            saved_mode.value,
+                        )
+            if effective_mode != saved_mode:
+                self.mode = effective_mode
             try:
                 result = fn()
             finally:
