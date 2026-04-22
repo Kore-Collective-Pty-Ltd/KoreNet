@@ -362,6 +362,7 @@ class InvestecCov29BOrchestrator:
                 key=key,
                 ca=ca,
                 sender_bic=self._ordering_bic,
+                env=self._env,
             )
         except Exception as exc:  # pragma: no cover - handled via outbox
             logger.exception("Failed to initialise SWIFT Alliance transmitter: %s", exc)
@@ -373,16 +374,54 @@ class InvestecCov29BOrchestrator:
                 path,
             )
 
+        # Transmit FIN first, then MX.  If MT202 succeeds but pacs.009 fails
+        # we DO NOT rewrite both messages to the outbox (doing so would risk
+        # an operator re-sending the FIN from the outbox, duplicating the
+        # cover leg on the wire).  Instead we write a PARTIAL_TRANSMIT pack
+        # that contains only the leg that still needs transmission, plus the
+        # original UETR so SWIFT gpi dedup applies if it does get re-sent.
+        ok_mt = False
+        ok_mx = False
         try:
             ok_mt = transmitter.transmit_fin(mt202)
-            ok_mx = transmitter.transmit_mx(mx)
+            if ok_mt:
+                ok_mx = transmitter.transmit_mx(mx)
         except Exception as exc:
             logger.exception("COV-29B transmission raised: %s", exc)
+            if ok_mt and not ok_mx:
+                path = self._write_partial_transmit_pack(
+                    mt202, mx, status="PARTIAL_TRANSMIT_FIN_SENT_MX_RAISED"
+                )
+                return (
+                    "OUTBOX_LICK_SIGNED",
+                    "PARTIAL_TRANSMIT",
+                    (
+                        "MT202.COV transmitted OK but pacs.009.COV transmission "
+                        f"raised {exc!r}. FIN leg NOT re-queued to avoid double-send; "
+                        "MX leg queued for re-transmission under the same UETR."
+                    ),
+                    path,
+                )
             path = self._write_outbox_pack(mt202, mx, status="FAILED")
             return (
                 "OUTBOX_LICK_SIGNED",
                 "FAILED",
                 f"SWIFT Alliance transmission raised: {exc!r}",
+                path,
+            )
+
+        if ok_mt and not ok_mx:
+            path = self._write_partial_transmit_pack(
+                mt202, mx, status="PARTIAL_TRANSMIT_FIN_SENT_MX_REJECTED"
+            )
+            return (
+                "OUTBOX_LICK_SIGNED",
+                "PARTIAL_TRANSMIT",
+                (
+                    "MT202.COV transmitted OK but pacs.009.COV rejected by gateway. "
+                    "FIN leg NOT re-queued; MX leg queued for re-transmission under "
+                    "the same UETR."
+                ),
                 path,
             )
 
@@ -442,15 +481,78 @@ class InvestecCov29BOrchestrator:
         os.replace(tmp, out)
         return out
 
+    # ------------------------------------------------------------------ #
+    def _write_partial_transmit_pack(
+        self, mt202: SWIFTMessage, mx: SWIFTMessage, *, status: str
+    ) -> Path:
+        """Write a LICK-signed pack describing a partial-transmit scenario.
+
+        Emits ONLY the pacs.009 MX content for re-transmission under the
+        original UETR.  The MT202 FIN body is intentionally excluded from the
+        ``mx_retry`` block so an operator picking up the pack cannot
+        accidentally re-send the FIN leg; its ``message_id`` + ``sha256`` are
+        recorded in ``fin_confirmation`` for audit trace only.
+        """
+        pack = {
+            "amount": self._amount,
+            "beneficiary_institution_bic": self._beneficiary_bic,
+            "cover_reference": self._cover_reference,
+            "currency": self._currency,
+            "fin_confirmation": {
+                "message_id": mt202.message_id,
+                "sha256": mt202.content_hash,
+                "transmitted": True,
+            },
+            "mx_retry": {
+                "content": mx.content,
+                "message_id": mx.message_id,
+                "sha256": mx.content_hash,
+            },
+            "nostro_account": self._nostro,
+            "ordering_institution_bic": self._ordering_bic,
+            "outbox_status": status,
+            "submitted_at": utcnow(),
+            "uetr": self._customer_uetr,
+        }
+        sha = canonical_sha256(pack)
+        sig = lick_sign(self._hmac_key, sha, pack)
+        outbox_dir = self._evidence_root / "outbox"
+        outbox_dir.mkdir(parents=True, exist_ok=True)
+        out = outbox_dir / f"investec_cov_29b_partial_{self._customer_uetr}.json"
+        envelope = {
+            "canonical_sha256": sha,
+            "lick_signature_hex": sig,
+            "partial_transmit_pack": pack,
+        }
+        tmp = out.with_suffix(out.suffix + f".tmp-{uuid.uuid4().hex}")
+        tmp.write_text(canonical_json(envelope))
+        os.replace(tmp, out)
+        return out
+
 
 # --------------------------------------------------------------------------- #
 # Lazy loader for SWIFTAllianceConnector (cross-tree module, not importable   #
 # as a regular package because of hyphens in the path).                       #
 # --------------------------------------------------------------------------- #
 def _load_swift_alliance_transmitter(
-    *, host: str, cert: str, key: str, ca: str, sender_bic: str
+    *,
+    host: str,
+    cert: str,
+    key: str,
+    ca: str,
+    sender_bic: str,
+    env: Optional[Dict[str, str]] = None,
 ) -> Any:  # pragma: no cover - integration-only path
-    """Load the SAA/SNL transmitter and wrap it with a synchronous adapter."""
+    """Load the SAA/SNL transmitter and wrap it with a synchronous adapter.
+
+    ``env`` — optional dict used to resolve ``KORE_SWIFT_GATEWAY_PORT`` /
+    ``KORE_SWIFT_GATEWAY_USERNAME`` / ``KORE_SWIFT_GATEWAY_PASSWORD``.
+    Falls back to :data:`os.environ` when not provided so the loader can
+    still be called outside an orchestrator context.  Honouring the
+    injected env keeps test env isolation and keeps gateway creds consistent
+    with the HOST/CERT/KEY/CA that the caller already read from ``self._env``.
+    """
+    resolver = env if env is not None else os.environ
     module_path = (
         Path(__file__).resolve().parents[2]
         / "ITT-Transmission-Settlement-Escrow"
@@ -477,9 +579,9 @@ def _load_swift_alliance_transmitter(
     config = {
         "connection": {
             "host": host,
-            "port": int(os.environ.get("KORE_SWIFT_GATEWAY_PORT", "48002")),
-            "username": os.environ.get("KORE_SWIFT_GATEWAY_USERNAME", sender_bic),
-            "password": os.environ.get("KORE_SWIFT_GATEWAY_PASSWORD", ""),
+            "port": int(resolver.get("KORE_SWIFT_GATEWAY_PORT", "48002")),
+            "username": resolver.get("KORE_SWIFT_GATEWAY_USERNAME", sender_bic),
+            "password": resolver.get("KORE_SWIFT_GATEWAY_PASSWORD", ""),
             "certificate_path": cert,
             "private_key_path": key,
             "ca_cert_path": ca,
