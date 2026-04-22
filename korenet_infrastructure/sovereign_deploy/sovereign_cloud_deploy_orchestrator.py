@@ -278,7 +278,9 @@ class PhaseResult:
 class DeployResult:
     run_id: str
     cluster: str
+    region: str
     resource_group: str
+    subscription_id: str
     dns_zone: str
     started_at: str
     finished_at: str
@@ -292,7 +294,9 @@ class DeployResult:
         return {
             "run_id": self.run_id,
             "cluster": self.cluster,
+            "region": self.region,
             "resource_group": self.resource_group,
+            "subscription_id": self.subscription_id,
             "dns_zone": self.dns_zone,
             "started_at": self.started_at,
             "finished_at": self.finished_at,
@@ -1006,7 +1010,9 @@ class SovereignCloudDeployOrchestrator:
             return DeployResult(
                 run_id=run_id,
                 cluster=self._cluster,
+                region=self._region,
                 resource_group=self._resource_group,
+                subscription_id=self._subscription_id,
                 dns_zone=self._dns_zone,
                 started_at=started_at,
                 finished_at=finished_at,
@@ -1164,7 +1170,7 @@ class SovereignCloudDeployOrchestrator:
         if not failed:
             return DEPLOY_STATUS_OK, None
         summary = "; ".join(
-            f"{d.get('release') or d.get('fqdn') or d.get('endpoint') or d.get('check') or '?'}: "
+            f"{d.get('release') or d.get('fqdn') or d.get('endpoint') or d.get('persistent_volume') or d.get('check') or '?'}: "
             f"{d.get('error') or d.get('status_code') or d.get('exit_code') or 'failed'}"
             for d in failed[:5]
         )
