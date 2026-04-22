@@ -823,6 +823,12 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
                 "ValidateEconomic: RPC error on {Chain} for tx {Tx}.", chain, txHash);
             return false;
         }
+        catch (Exception ex) when (ex is OperationCanceledException or TaskCanceledException)
+        {
+            _logger.LogWarning(ex,
+                "ValidateEconomic: request cancelled on {Chain} for tx {Tx}.", chain, txHash);
+            return false;
+        }
     }
 
     /// <summary>
@@ -872,6 +878,12 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         {
             _logger.LogWarning(ex,
                 "ValidateConsensus: RPC error on {Chain} for tx {Tx}.", chain, txHash);
+            return false;
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or TaskCanceledException)
+        {
+            _logger.LogWarning(ex,
+                "ValidateConsensus: request cancelled on {Chain} for tx {Tx}.", chain, txHash);
             return false;
         }
     }
@@ -945,6 +957,17 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         catch (EvmJsonRpcException ex)
         {
             _logger.LogWarning(ex, "MonitorChain: RPC error on {Chain}.", chain);
+            return new ChainStatus(
+                Chain: chain,
+                IsHealthy: false,
+                BlockHeight: 0,
+                LastBlockTime: DateTimeOffset.MinValue,
+                PeerCount: 0,
+                SyncStatus: "RPC_ERROR");
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or TaskCanceledException)
+        {
+            _logger.LogWarning(ex, "MonitorChain: request cancelled on {Chain}.", chain);
             return new ChainStatus(
                 Chain: chain,
                 IsHealthy: false,

@@ -167,7 +167,7 @@ public sealed class EvmJsonRpcClient : IEvmJsonRpcClient
         object[] @params,
         CancellationToken ct)
     {
-        var client = _httpClientFactory.CreateClient(nameof(EvmJsonRpcClient));
+        using var client = _httpClientFactory.CreateClient(nameof(EvmJsonRpcClient));
         client.Timeout = _timeout;
 
         var payload = new Dictionary<string, object?>
@@ -194,7 +194,16 @@ public sealed class EvmJsonRpcClient : IEvmJsonRpcClient
                 throw new EvmJsonRpcException(
                     $"RPC {method} HTTP {(int)resp.StatusCode} {resp.ReasonPhrase}.");
 
-            var body = await resp.Content.ReadAsStringAsync(ct);
+            string body;
+            try
+            {
+                body = await resp.Content.ReadAsStringAsync(ct);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                throw new EvmJsonRpcException($"RPC {method} transport error reading body: {ex.Message}", ex);
+            }
+
             JsonDocument doc;
             try
             {
