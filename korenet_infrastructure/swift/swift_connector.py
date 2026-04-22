@@ -687,9 +687,13 @@ class SWIFTConnector(BankingRailConnector):
             BIC of the beneficiary institution (creditor bank).
         nostro_account
             Identifier of the debtor's nostro account held with the
-            correspondent (used for field :58A: on MT202 COV and for
-            <IntrmyAgt1Acct> on pacs.009 COV). For the KoreNet genesis this
-            is ``INVESTEC-NOSTRO-MARJORIE-20B``.
+            correspondent. Emitted on field :58A: line 1 (SWIFT FIN option A
+            party identifier) on MT202 COV. On pacs.009.001.08 COV it is
+            placed in ``<IntrmyAgt1Acct>`` when an intermediary BIC is
+            supplied, and in ``<DbtrAgtAcct>`` when no intermediary is
+            present (schema forbids ``IntrmyAgt1Acct`` without
+            ``IntrmyAgt1``). For the KoreNet genesis this is
+            ``INVESTEC-NOSTRO-MARJORIE-20B``.
         cover_reference
             Optional free-form reference placed in field :20: / InstrId.
         intermediary_bic
