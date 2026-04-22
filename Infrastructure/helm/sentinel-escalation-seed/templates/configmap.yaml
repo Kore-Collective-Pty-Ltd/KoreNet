@@ -28,5 +28,5 @@ data:
   dashboard.schema.json: |
 {{ $.Files.Get "files/dashboard.schema.json" | indent 4 }}
   krpt.triggers.yaml: |
-{{ $.Files.Get "files/krpt.triggers.yaml" | indent 4 }}
+{{ $.Files.Get "files/krpt.triggers.yaml" | replace "bryan@korenet.cloud" ($.Values.krpt.regulatoryApprover | default "bryan@korenet.cloud") | indent 4 }}
 {{- end }}

@@ -21,3 +21,11 @@ labels:
   app.kubernetes.io/managed-by: sentinel-escalation-seed
   korenet.io/authoritative-source: "true"
   korenet.io/replaces: sentinel-escalation-config
+
+# KRPT (KoreNet Risk and Policy Triggering) escalation config. The
+# Tier 5 regulatory submission authorization actor is strict-identity
+# by design (mode=SINGLE_STEP, allow_delegation=false per business
+# rules) but exposed as a Helm value so it can be updated without
+# editing files/krpt.triggers.yaml.
+krpt:
+  regulatoryApprover: "bryan@korenet.cloud"
