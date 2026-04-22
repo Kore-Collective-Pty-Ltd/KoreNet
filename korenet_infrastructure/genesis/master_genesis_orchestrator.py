@@ -258,7 +258,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/6: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/7: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -336,7 +336,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/6: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/7: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -419,6 +419,79 @@ class MasterGenesisOrchestrator:
                 )
             )
 
+    def run_phase_korebtc_genesis(self) -> PhaseResult:
+        """
+        Phase 2.5: KoreBTC sovereign Bitcoin-Core signet genesis.
+        Deterministic federation-gated signetchallenge derivation, real
+        bitcoin-core node verification, LICK-signed evidence pack.
+        """
+        name = "korebtc_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info(
+            "▶ Phase 3/7: KoreBTC Sovereign Signet Genesis (%s mode)",
+            self.mode.value,
+        )
+        try:
+            from korenet_infrastructure.korebtc import (
+                IS_REAL_IMPLEMENTATION as KOREBTC_REAL,
+            )
+            from korenet_infrastructure.korebtc import execute as korebtc_execute
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("KoreBTC orchestrator import failed")
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=f"import-failed: {exc}",
+                )
+            )
+        if not KOREBTC_REAL:
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error="korebtc.IS_REAL_IMPLEMENTATION is False — fail-closed",
+                )
+            )
+        try:
+            if self.mode != GenesisMode.RECONCILE:
+                self._gate(
+                    name,
+                    tier="A",
+                    evidence={"note": "KoreBTC signet genesis is Tier A"},
+                )
+            proof = korebtc_execute(mode=self.mode.value)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence=(
+                        proof.to_dict() if hasattr(proof, "to_dict") else dict(proof)
+                    ),
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("KoreBTC genesis failed")
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
     def run_phase_evm_chain(self) -> PhaseResult:
         """
         Phase 3: EVM chain genesis + ecosystem contract deploy.
@@ -426,7 +499,7 @@ class MasterGenesisOrchestrator:
         """
         name = "evm_chain_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 3/6: EVM Chain Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 4/7: EVM Chain Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -496,7 +569,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_module_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/6: Ecosystem Module Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 5/7: Ecosystem Module Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             try:
@@ -620,7 +693,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_mainnet_deploys"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 5/6: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
+        logger.info("▶ Phase 6/7: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -713,7 +786,7 @@ class MasterGenesisOrchestrator:
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 6/6: Post-Genesis Verification")
+        logger.info("▶ Phase 7/7: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True
@@ -756,6 +829,7 @@ class MasterGenesisOrchestrator:
         phases: List[Callable[[], PhaseResult]] = [
             self.run_phase_swift_banking,
             self.run_phase_sovereign_treasury,
+            self.run_phase_korebtc_genesis,
             self.run_phase_evm_chain,
             self.run_phase_ecosystem_modules,
             self.run_phase_ecosystem_mainnet_deploys,
