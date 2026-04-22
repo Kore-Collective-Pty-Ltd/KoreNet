@@ -8,7 +8,9 @@ const path = require("path");
  * writes the resulting addresses to deployments/ecosystem-<network>.json.
  *
  * Deployed contracts:
- *   Tokens:       AFRI, FUX, HELP, KoreCoin, KoreSilver, KoreSovereignCoin
+ *   Tokens:       AFRI, FUX, HELP, KoreCoin, KoreSilver, KoreSovereignCoin,
+ *                 KoreStable (kUSD), PaymentMirrorToken (PMIR)
+ *   Controllers:  KorePaymentMirror (wires PMIR as the on-chain mirror asset)
  *   Instruments:  KoreBond, KoreUBI, KoreCard
  *   Governance:   KoreTimelock, KoreDAO
  *
@@ -85,6 +87,24 @@ async function main() {
   })();
   const settlementAddr = await settlement.getAddress();
 
+  // --- Phase 2b: PaymentMirror controller + PaymentMirrorToken (PMIR) ---
+  // Deploy order: KorePaymentMirror first (needs a controller address for PMIR),
+  // then PMIR granting MIRROR_CONTROLLER_ROLE to the deployed controller.
+  const PaymentMirrorCtl = await ethers.getContractFactory("KorePaymentMirror");
+  const paymentMirrorCtl = await PaymentMirrorCtl.deploy(deployer.address);
+  await paymentMirrorCtl.waitForDeployment();
+  const paymentMirrorCtlAddr = await paymentMirrorCtl.getAddress();
+
+  const PMIR = await ethers.getContractFactory("PaymentMirrorToken");
+  // 10B hard cap; admin = deployer (operator multisig in prod), controller = KorePaymentMirror
+  const pmir = await PMIR.deploy(
+    deployer.address,
+    paymentMirrorCtlAddr,
+    ethers.parseEther("10000000000")
+  );
+  await pmir.waitForDeployment();
+  const pmirAddr = await pmir.getAddress();
+
   const [bond, ubi, card] = await Promise.all([
     (async () => {
       const F = await ethers.getContractFactory("KoreBond");
@@ -136,6 +156,10 @@ async function main() {
       KoreSilver:       koreAgAddr,
       KoreSovereign:    koreSovAddr,
       KoreStable_kUSD:  settlementAddr,
+      PMIR:             pmirAddr,
+    },
+    controllers: {
+      KorePaymentMirror: paymentMirrorCtlAddr,
     },
     instruments: {
       KoreBond:  await bond.getAddress(),
