@@ -299,9 +299,13 @@ class RealGenesisTransactionExecutor:
 
         The cover leg carries the SAME UETR as the customer leg (SWIFT gpi
         rule) and routes funds between correspondent banks via the debtor's
-        nostro account — field :58A: on MT202 COV and <IntrmyAgt1Acct>
-        on pacs.009 COV. For the KoreNet genesis the nostro is Standard
-        Bank's Investec nostro: ``INVESTEC-NOSTRO-MARJORIE-20B``.
+        nostro account — field :58A: line 1 on MT202 COV (SWIFT FIN option A
+        party identifier). On pacs.009.001.08 COV the nostro is placed in
+        ``<IntrmyAgt1Acct>`` when an intermediary BIC is supplied, and in
+        ``<DbtrAgtAcct>`` when no intermediary is present (ISO 20022 schema
+        forbids ``IntrmyAgt1Acct`` without ``IntrmyAgt1``). For the KoreNet
+        genesis the nostro is Standard Bank's Investec nostro:
+        ``INVESTEC-NOSTRO-MARJORIE-20B``.
         """
         cover = self._swift_connector.generate_cover_leg(
             customer_uetr=customer_uetr,
