@@ -263,12 +263,12 @@ class ComprehensiveRealGenesisOrchestrator:
         if self.mode not in (_RECONCILE, _FULL, _EXECUTE_WITH_HUMAN_GATE):
             raise ValueError(f"Unknown genesis mode: {mode!r}")
 
-        self.output_dir = (
+        base = (
             Path(output_dir)
             if output_dir
             else Path(os.environ.get("GENESIS_OUTPUT_DIR", "genesis_master_output"))
-            / "sovereign_treasury"
         )
+        self.output_dir = base / "sovereign_treasury"
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         # Real sub-systems (no stubs).
@@ -506,6 +506,24 @@ class ComprehensiveRealGenesisOrchestrator:
             len(self.postings),
             self.ledger_root_hash[:16],
         )
+        return result
+
+    # ── backward-compat alias ─────────────────────────────────────────
+    def run_full_genesis(self) -> Dict[str, Any]:
+        """Backward-compatible alias used by parallel_40_real_rails_runner,
+        real_rails_master_runner, and execute_full_sovereign_enforcement_v777.
+
+        Delegates to ``run()`` and maps the result to the legacy schema that
+        those callers expect (``total_phases``, ``pre_genesis_passed``, etc.).
+        """
+        result = self.run()
+        completed = result["status"] == "SOVEREIGN_TREASURY_GENESIS_COMPLETE"
+        result["total_phases"] = 18  # legacy count
+        result["pre_genesis_passed"] = completed
+        result["genesis_executed"] = completed
+        result["post_genesis_sealed"] = completed
+        result["finality_achieved"] = completed
+        result["all_passed"] = completed
         return result
 
     # ── evidence pack ──────────────────────────────────────────────────
