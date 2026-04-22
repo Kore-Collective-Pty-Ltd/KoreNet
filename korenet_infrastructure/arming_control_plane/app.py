@@ -143,6 +143,13 @@ def create_app(
 
     @app.middleware("http")
     async def _ensure_no_silent_failures(request: Request, call_next):
+        # Defense-in-depth only.  In modern Starlette (>=0.20), exceptions
+        # raised inside route handlers are converted to responses by the
+        # ExceptionMiddleware *before* they reach ``call_next`` here, so
+        # this block rarely fires for route-level errors — FastAPI's own
+        # handlers own that path.  It still catches exceptions raised by
+        # other middlewares or by Starlette internals, which is the only
+        # class of failure it's meant to net.
         try:
             response = await call_next(request)
             return response
@@ -270,12 +277,28 @@ def create_app(
 
 
 # Module-level entry for `uvicorn korenet_infrastructure.arming_control_plane.app:app`
-def _build_default_app() -> FastAPI:
-    return create_app()
+#
+# Construction is deferred so that importing the *module* (e.g.
+# ``from korenet_infrastructure.arming_control_plane import create_app``
+# via ``__init__.py``) does not require every env var to be set.
+# When uvicorn resolves ``…app:app`` it triggers ``__getattr__`` which
+# calls ``create_app()`` — at that point any missing env var raises
+# loudly with the exact config error in the pod logs instead of the
+# opaque ``TypeError: 'NoneType' object is not callable`` that the old
+# ``app = None`` fallback produced.
+#
+# Callers that need a factory-style construction (e.g. unit tests or
+# uvicorn's ``--factory`` flag) should call :func:`create_app` directly
+# instead of importing ``app``.
+
+_app: Optional[FastAPI] = None
 
 
-# Lazy app: only constructed when imported with all env present.
-try:
-    app = _build_default_app()  # type: ignore[assignment]
-except Exception:  # noqa: BLE001 — surfaced at startup, not import.
-    app = None  # type: ignore[assignment]
+def __getattr__(name: str):
+    """Lazy module-level attribute access for ``app``."""
+    global _app  # noqa: PLW0603
+    if name == "app":
+        if _app is None:
+            _app = create_app()
+        return _app
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
