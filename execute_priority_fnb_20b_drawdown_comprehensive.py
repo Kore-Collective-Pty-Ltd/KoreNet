@@ -448,7 +448,10 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ Fund release API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ Fund release API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "release_id": f"REL_{uuid.uuid4().hex[:8]}",

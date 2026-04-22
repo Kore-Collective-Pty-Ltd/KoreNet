@@ -59,9 +59,7 @@ logger = logging.getLogger(__name__)
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 
 # Global Operation Configuration
 GLOBAL_OPERATION_ID = "GLOBAL-FINAL-RELEASE-20251219205710-C7A6EC1D99CB"
@@ -835,15 +833,15 @@ Reference: BFC-{result.execution_id}
 CONFIRMATION REQUESTED
 --------------------------------------------------------------------------------
 
-This note requests confirmation of the following items related to the Bulk 
+This note requests confirmation of the following items related to the Bulk
 Finality Closure operation executed on {result.initiated_at[:10]}:
 
 1. APO STATUS CONFIRMATION
-   Please confirm that all transactions under Global Operation ID 
+   Please confirm that all transactions under Global Operation ID
    {result.global_operation_id} have APO status = POSTED | FINAL
 
 2. OPS CASE STATUS CONFIRMATION
-   Please confirm that all associated OPS cases have been CLOSED for the 
+   Please confirm that all associated OPS cases have been CLOSED for the
    following categories:
    - TREASURY_SETTLEMENT
    - INTRADAY_LIQUIDITY
@@ -898,7 +896,7 @@ The following {len(result.exceptions)} exception(s) require attention:
 """
         else:
             note += """
-No exceptions were raised during processing. All eligible transactions have been 
+No exceptions were raised during processing. All eligible transactions have been
 successfully advanced to FINAL | VISIBLE | WITHDRAWABLE state.
 
 """
@@ -919,7 +917,7 @@ Sovereign Controller: Bryan Wayne Maiden
 RESPONSE REQUIRED
 --------------------------------------------------------------------------------
 
-Please respond to this note with confirmation of items 1-3 above, or escalate 
+Please respond to this note with confirmation of items 1-3 above, or escalate
 any discrepancies to the Treasury Operations Supervisor.
 
 Response Deadline: {(datetime.now(timezone.utc) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')} UTC
@@ -1072,7 +1070,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

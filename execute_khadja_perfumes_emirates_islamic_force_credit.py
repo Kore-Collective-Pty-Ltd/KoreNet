@@ -160,9 +160,7 @@ class KhadjaPerfumesForcedCreditExecutor:
         """Initialize LICK HMAC key and JWT token"""
         logger.info("Initializing UV/LICK credentials...")
 
-        hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if hmac_key:
@@ -820,11 +818,11 @@ SOUTH AFRICA
         story.append(Spacer(1, 20))
 
         # Footer
-        footer_text = f"""This Bank Confirmation Certificate is an official document issued by Kore Collective Pty Ltd 
-        (Registration: {KORE_COLLECTIVE_REG}) confirming the successful execution and settlement of the above transfer 
-        to KHADIJA ISLAM PERFUME TRADING L.L.C at Emirates Islamic Bank. 
+        footer_text = f"""This Bank Confirmation Certificate is an official document issued by Kore Collective Pty Ltd
+        (Registration: {KORE_COLLECTIVE_REG}) confirming the successful execution and settlement of the above transfer
+        to KHADIJA ISLAM PERFUME TRADING L.L.C at Emirates Islamic Bank.
         This document is digitally signed and blockchain-anchored for verification purposes.
-        
+
         Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | KoreID: {kore_id}"""
 
         story.append(Paragraph(footer_text, self.styles["KoreSmall"]))

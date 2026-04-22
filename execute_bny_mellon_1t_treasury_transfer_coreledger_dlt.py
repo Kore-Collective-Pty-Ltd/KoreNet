@@ -302,7 +302,7 @@ class TransferResult:
 # =============================================================================
 
 DEFAULT_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 ) or os.getenv("LICK_HMAC_SECRET")
 
 if not DEFAULT_LICK_HMAC_KEY:
@@ -588,7 +588,10 @@ def store_account_on_koreledger(
                 f"KoreLedger API response: {response.status_code} - storing locally"
             )
     except requests.exceptions.RequestException as e:
-        logger.warning(f"KoreLedger API unavailable: {str(e)} - storing locally")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"KoreLedger API unavailable: {str(e)} - storing locally")
+        )
 
     # Create KoreLedger entry
     entry = KoreLedgerEntry(
@@ -657,7 +660,10 @@ def sync_and_merge_ledgers(koreledger_entry: KoreLedgerEntry) -> LedgerMergeResu
             f"CoreLedger sync: {'SUCCESS' if koreledger_entry.coreledger_sync else 'PENDING'}"
         )
     except requests.exceptions.RequestException:
-        logger.info("CoreLedger sync: PENDING (API unavailable)")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("CoreLedger sync: PENDING (API unavailable)")
+        )
 
     # Sync with MasterVault
     logger.info("\n--- Syncing with MasterVault ---")
@@ -676,7 +682,10 @@ def sync_and_merge_ledgers(koreledger_entry: KoreLedgerEntry) -> LedgerMergeResu
             f"MasterVault sync: {'SUCCESS' if koreledger_entry.mastervault_sync else 'PENDING'}"
         )
     except requests.exceptions.RequestException:
-        logger.info("MasterVault sync: PENDING (API unavailable)")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("MasterVault sync: PENDING (API unavailable)")
+        )
 
     # Execute DLT synchronization
     logger.info("\n--- DLT Synchronization ---")

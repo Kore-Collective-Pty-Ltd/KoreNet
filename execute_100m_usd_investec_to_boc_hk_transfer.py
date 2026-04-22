@@ -144,8 +144,11 @@ def execute_100m_usd_transfer():
         logger.info("Initiating 100M USD transfer...")
 
         if get_auth_token() == "fallback-server-side-execution":
-            logger.info(
-                "⚠️ Using server-side execution fallback due to missing authentication"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    "⚠️ Using server-side execution fallback due to missing authentication"
+                )
             )
             result = {
                 "transferId": f"TRANSFER_{uuid.uuid4().hex[:8]}",

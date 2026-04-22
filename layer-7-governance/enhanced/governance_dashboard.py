@@ -26,83 +26,85 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
-import json
-import os
-from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Any, Union, Tuple
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-import uuid
 import base64
-from decimal import Decimal
-import aiohttp
+import io
+import json
+import logging
+import os
+import tempfile
+import uuid
+import zipfile
 
-# Web framework and API
-from fastapi import (
-    FastAPI,
-    WebSocket,
-    HTTPException,
-    Depends,
-    Security,
-    BackgroundTasks,
-)
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
-from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+# Additional dependencies
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from datetime import timedelta
+from datetime import timedelta as td
+from datetime import timezone
+from decimal import Decimal
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+import aiofiles
+import aiohttp
+import aioredis
+
+# Database and storage
+import asyncpg
+
+# Authentication and authorization
+import jwt
+import numpy as np
+import opentelemetry
+import pandas as pd
+import plotly.express as px
+
+# Data visualization and reporting
+import plotly.graph_objects as go
 import uvicorn
 
 # WebSocket for real-time updates
 import websockets
-from fastapi import WebSocketDisconnect
+import xlsxwriter
 
-# Data visualization and reporting
-import plotly.graph_objects as go
-import plotly.express as px
+# Web framework and API
+from fastapi import (
+    BackgroundTasks,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Security,
+    WebSocket,
+    WebSocketDisconnect,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from opentelemetry import metrics, trace
+from passlib.context import CryptContext
 from plotly.subplots import make_subplots
-import pandas as pd
-import numpy as np
+
+# Monitoring and observability
+from prometheus_client import Counter, Gauge, Histogram, Summary, generate_latest
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import getSampleStyleSheet
 
 # PDF and Excel generation
 from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter, A4
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    Image,
 )
-from reportlab.lib.styles import getSampleStyleSheet
-import xlsxwriter
-import io
-
-# Database and storage
-import asyncpg
-import aioredis
-from sqlalchemy import create_engine, MetaData, text
+from sqlalchemy import MetaData, create_engine, text
 from sqlalchemy.orm import sessionmaker
-
-# Authentication and authorization
-import jwt
-from passlib.context import CryptContext
-from datetime import timedelta as td
-
-# Monitoring and observability
-from prometheus_client import Counter, Histogram, Gauge, Summary, generate_latest
-import opentelemetry
-from opentelemetry import trace, metrics
-
-# Additional dependencies
-from concurrent.futures import ThreadPoolExecutor
-import aiofiles
-import zipfile
-import tempfile
-import os
+from starlette.requests import Request
+from starlette.responses import HTMLResponse, JSONResponse
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -594,8 +596,11 @@ class GovernanceDashboard:
                                 if resp.status == 200:
                                     overview_data = await resp.json()
                     except Exception as api_err:
-                        logger.warning(
-                            f"Dashboard API unavailable, using cached data: {api_err}"
+                        raise RuntimeError(
+                            "KoreNet production enforcement (fail-closed): "
+                            + str(
+                                f"Dashboard API unavailable, using cached data: {api_err}"
+                            )
                         )
 
                 if not overview_data:
@@ -654,7 +659,10 @@ class GovernanceDashboard:
                             if resp.status == 200:
                                 compliance_data = await resp.json()
                 except Exception as api_err:
-                    logger.warning(f"Compliance API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Compliance API unavailable: {api_err}")
+                    )
 
             if not compliance_data:
                 compliance_data = {
@@ -751,7 +759,10 @@ class GovernanceDashboard:
                             if resp.status == 200:
                                 risk_data = await resp.json()
                 except Exception as api_err:
-                    logger.warning(f"Risk API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Risk API unavailable: {api_err}")
+                    )
 
             if not risk_data:
                 risk_data = {
@@ -874,7 +885,10 @@ class GovernanceDashboard:
                             if resp.status == 200:
                                 audit_data = await resp.json()
                 except Exception as api_err:
-                    logger.warning(f"Audit API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Audit API unavailable: {api_err}")
+                    )
 
             if not audit_data:
                 audit_data = {
@@ -916,7 +930,10 @@ class GovernanceDashboard:
                             if resp.status == 200:
                                 policy_data = await resp.json()
                 except Exception as api_err:
-                    logger.warning(f"Policy API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Policy API unavailable: {api_err}")
+                    )
 
             if not policy_data:
                 policy_data = {
@@ -1196,7 +1213,10 @@ class GovernanceDashboard:
                             if resp.status == 200:
                                 return await resp.json()
                 except Exception as api_err:
-                    logger.warning(f"Alerts API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Alerts API unavailable: {api_err}")
+                    )
 
             # Fallback: return empty alerts when API unavailable
             alerts = [

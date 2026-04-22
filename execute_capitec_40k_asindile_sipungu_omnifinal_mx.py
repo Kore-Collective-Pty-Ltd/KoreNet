@@ -297,7 +297,10 @@ def generate_lick_signature(
 ) -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     if not LICK_HMAC_KEY:
-        logger.warning("KORE_LICK_HMAC_KEY not set, using local execution mode")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("KORE_LICK_HMAC_KEY not set, using local execution mode")
+        )
         return "local-sig", str(int(time.time()))
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))

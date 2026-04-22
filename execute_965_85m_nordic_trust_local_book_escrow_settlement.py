@@ -116,7 +116,7 @@ class NordicTrustEscrowSettlement:
 
         self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", self.jwt_secret)
         if not self.lick_hmac_key:
-            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            self = os.getenv("JWT_SECRET", "")
 
         print("=" * 100)
         print("KORENET PRODUCTION LOCAL BOOK TRANSFER ESCROW SETTLEMENT")
@@ -1125,9 +1125,9 @@ class NordicTrustEscrowSettlement:
         story.append(
             Paragraph(
                 f"""
-        This certifies that the local book transfer escrow settlement with KoreID <b>{self.kore_id}</b> 
-        for the amount of <b>${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}</b> to 
-        <b>{ESCROW_CONFIG['beneficiary']['account_name']}</b> has been successfully completed 
+        This certifies that the local book transfer escrow settlement with KoreID <b>{self.kore_id}</b>
+        for the amount of <b>${ESCROW_CONFIG['amount']:,.2f} {ESCROW_CONFIG['currency']}</b> to
+        <b>{ESCROW_CONFIG['beneficiary']['account_name']}</b> has been successfully completed
         with full compliance, multi-signature authorization, and comprehensive documentation.
         <br/><br/>
         <b>Settlement Status:</b> COMPLETED<br/>

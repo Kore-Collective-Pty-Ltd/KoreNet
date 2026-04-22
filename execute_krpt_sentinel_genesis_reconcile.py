@@ -32,9 +32,7 @@ from requests.exceptions import RequestException
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 GENESIS_RECONCILE_ENDPOINT = f"{API_BASE_URL}/api/genesis/reconcile"
-LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 OUTPUT_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "genesis_reconcile_output"

@@ -311,17 +311,19 @@ class BWMaiden50KZarFNB:
         )
 
     def _initialize_credentials(self):
-        self.lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         self.jwt_secret = os.getenv("JWT_API_KEY")
         if not self.lick_secret:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
             logger.warning(
                 "Using fallback LICK secret - production should use Azure Key Vault"
             )
         if not self.jwt_secret:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
 
     def generate_lick_signature(
         self, payload: str, timestamp: str, variant: str = "standard"
@@ -2077,7 +2079,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

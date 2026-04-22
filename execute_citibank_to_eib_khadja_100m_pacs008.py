@@ -312,7 +312,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             if not self.lick_secret:
                 self.lick_secret = os.getenv(
                     "KORE_LICK_HMAC_KEY",
-                    os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                    os.getenv("JWT_SECRET", ""),
                 )
                 if not self.lick_secret:
                     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -1173,8 +1173,8 @@ Certificate Number: AML-CERT-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().h
 Certification Authority: KoreNet Compliance Division
 Regulatory Framework: UAE Central Bank AML/CFT Regulations, US FinCEN
 
-This is to certify that the following transaction has been screened and 
-cleared for Anti-Money Laundering (AML) and Counter-Terrorist Financing (CFT) 
+This is to certify that the following transaction has been screened and
+cleared for Anti-Money Laundering (AML) and Counter-Terrorist Financing (CFT)
 compliance:
 
 Transaction Details:
@@ -1204,11 +1204,11 @@ Approvals Log:
 - Primary Approver: General Benjii (Chief Compliance Officer)
   Approval Time: {self.timestamp.isoformat()}
   Approval Method: LICK Authenticated Digital Signature
-  
+
 - Secondary Approver: BW Maiden (Governor)
   Approval Time: {self.timestamp.isoformat()}
   Approval Method: LICK Authenticated Digital Signature
-  
+
 - System Authority: settlement.executor@korenet.vip
   Authorization: Superadmin Override Enabled
   Execution Mode: Server-Side Auto-Approval
@@ -1479,7 +1479,7 @@ LICK Digital Notarization:
 - Primary Notary: General Benjii (Chief Compliance Officer)
   Signature: LICK-{uuid.uuid4().hex[:16].upper()}
   Timestamp: {self.timestamp.isoformat()}
-  
+
 - Secondary Notary: BW Maiden (Governor)
   Signature: LICK-{uuid.uuid4().hex[:16].upper()}
   Timestamp: {self.timestamp.isoformat()}

@@ -17,10 +17,10 @@ import requests
 
 # LICK HMAC KEY from Azure Key Vault
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 )
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
 
 # Production JWT secret
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
