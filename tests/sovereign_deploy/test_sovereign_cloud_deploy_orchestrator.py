@@ -894,3 +894,121 @@ class TestRunShortCircuits:
         phases = {p.phase: p for p in result.phase_results}
         assert phases[DEPLOY_PHASE_DNS_RECONCILE].status == DEPLOY_STATUS_OK
         assert phases[DEPLOY_PHASE_DNS_RECONCILE].details == []
+
+
+class TestDeployResultCanonicalRoundTrip:
+    """PR-14 Devin Review BUG #1: DeployResult.to_canonical_dict() must
+    produce bytes byte-identical to the signed envelope so the HMAC
+    signature verifies round-trip from the DeployResult object alone."""
+
+    def test_to_canonical_dict_matches_signed_envelope_bytes(
+        self, tmp_path: Path
+    ) -> None:
+        env = _base_env(tmp_path)
+        fake = FakeSubprocess()
+        fake.on(
+            "kubectl get ns",
+            _completed(returncode=0, stdout="namespace/korenet-prod\n"),
+        )
+        fake.on("helm upgrade", _completed(returncode=0, stdout="deployed"))
+        fake.on("kubectl patch", _completed(returncode=0))
+        http = FakeHttp()
+        http.on(
+            "management.azure.com", {"status_code": 200, "body": b"{}", "headers": {}}
+        )
+        http.on("https://rpc.korenet.cloud/health", {"status_code": 200, "body": b"ok"})
+        orch = SovereignCloudDeployOrchestrator(
+            helm_releases=[_simple_release()],
+            dns_records=[
+                DnsRecord(
+                    fqdn="rpc.korenet.cloud", record_type="A", target="4.157.37.241"
+                )
+            ],
+            pvc_bindings=[
+                PvcBinding(
+                    persistent_volume_name="pv-chaindata",
+                    claim_name="korechain-besu-chaindata",
+                    namespace="korenet-prod",
+                )
+            ],
+            postflight_endpoints=["https://rpc.korenet.cloud/health"],
+            env=env,
+            clock=_fixed_clock_factory(),
+            subprocess_caller=fake,
+            http_caller=http,
+        )
+        result = orch.run()
+
+        canonical = _canonical_bytes(result.to_canonical_dict())
+        expected_digest = hashlib.sha256(canonical).hexdigest()
+        expected_sig = hmac.new(
+            resolve_lick_hmac_key(HEX_HMAC_KEY), canonical, hashlib.sha256
+        ).hexdigest()
+
+        assert expected_digest == result.evidence_sha256
+        assert expected_sig == result.evidence_signature
+
+    def test_to_canonical_dict_includes_region_and_subscription_id(
+        self, tmp_path: Path
+    ) -> None:
+        env = _base_env(tmp_path)
+        fake = FakeSubprocess()
+        fake.on(
+            "kubectl get ns",
+            _completed(returncode=0, stdout="namespace/korenet-prod\n"),
+        )
+        fake.on("helm upgrade", _completed(returncode=0))
+        http = FakeHttp()
+        orch = SovereignCloudDeployOrchestrator(
+            helm_releases=[_simple_release()],
+            env=env,
+            clock=_fixed_clock_factory(),
+            subprocess_caller=fake,
+            http_caller=http,
+        )
+        result = orch.run()
+        canonical_dict = result.to_canonical_dict()
+        assert canonical_dict["region"] == env["SOVEREIGN_DEPLOY_CLUSTER_REGION"]
+        assert (
+            canonical_dict["subscription_id"] == env["SOVEREIGN_DEPLOY_SUBSCRIPTION_ID"]
+        )
+
+
+class TestClassifyPhasePvcNaming:
+    """PR-14 Devin Review BUG #2: PVC reattach failures must surface the
+    persistent_volume name in the phase error summary, not ``?``."""
+
+    def test_pvc_failure_summary_names_persistent_volume(self, tmp_path: Path) -> None:
+        env = _base_env(tmp_path)
+        fake = FakeSubprocess()
+        fake.on(
+            "kubectl get ns",
+            _completed(returncode=0, stdout="namespace/korenet-prod\n"),
+        )
+        fake.on(
+            "kubectl patch",
+            _completed(returncode=1, stderr="PersistentVolume not found"),
+        )
+        http = FakeHttp()
+        orch = SovereignCloudDeployOrchestrator(
+            helm_releases=[_simple_release()],
+            pvc_bindings=[
+                PvcBinding(
+                    persistent_volume_name="pv-besu-chaindata",
+                    claim_name="korechain-besu-chaindata",
+                    namespace="korenet-prod",
+                )
+            ],
+            env=env,
+            clock=_fixed_clock_factory(),
+            subprocess_caller=fake,
+            http_caller=http,
+        )
+        result = orch.run()
+        pvc_phase = next(
+            p for p in result.phase_results if p.phase == DEPLOY_PHASE_PVC_REATTACH
+        )
+        assert pvc_phase.status == DEPLOY_STATUS_FAILED
+        assert pvc_phase.error is not None
+        assert "pv-besu-chaindata" in pvc_phase.error
+        assert "?" not in pvc_phase.error.split(":")[0]
