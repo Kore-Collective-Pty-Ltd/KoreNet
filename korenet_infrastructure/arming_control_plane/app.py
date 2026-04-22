@@ -278,16 +278,27 @@ def create_app(
 
 # Module-level entry for `uvicorn korenet_infrastructure.arming_control_plane.app:app`
 #
-# The app is constructed at import time so that ``uvicorn
-# korenet_infrastructure.arming_control_plane.app:app`` resolves the
-# FastAPI instance directly.  A previous revision caught construction
-# errors at import and silently set ``app = None``; this was a footgun
-# because uvicorn would then refuse to start with the opaque error
-# ``TypeError: 'NoneType' object is not callable`` with no indication of
-# which env var was missing.  We now fail loudly at import time so
-# operators see the exact config error in the pod logs.
+# Construction is deferred so that importing the *module* (e.g.
+# ``from korenet_infrastructure.arming_control_plane import create_app``
+# via ``__init__.py``) does not require every env var to be set.
+# When uvicorn resolves ``…app:app`` it triggers ``__getattr__`` which
+# calls ``create_app()`` — at that point any missing env var raises
+# loudly with the exact config error in the pod logs instead of the
+# opaque ``TypeError: 'NoneType' object is not callable`` that the old
+# ``app = None`` fallback produced.
 #
 # Callers that need a factory-style construction (e.g. unit tests or
 # uvicorn's ``--factory`` flag) should call :func:`create_app` directly
 # instead of importing ``app``.
-app: FastAPI = create_app()
+
+_app: Optional[FastAPI] = None
+
+
+def __getattr__(name: str):
+    """Lazy module-level attribute access for ``app``."""
+    global _app  # noqa: PLW0603
+    if name == "app":
+        if _app is None:
+            _app = create_app()
+        return _app
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
