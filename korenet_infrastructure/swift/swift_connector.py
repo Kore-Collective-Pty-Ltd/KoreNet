@@ -787,7 +787,9 @@ class SWIFTConnector(BankingRailConnector):
             :52A:  Ordering Institution
             :56A:  Intermediary Institution (optional)
             :57A:  Account With Institution (optional)
-            :58A:  Beneficiary Institution (+ line2 = /NOSTRO)
+            :58A:  Beneficiary Institution (line1 = /NOSTRO account
+                   identifier, line2 = BIC11 — per SWIFT FIN option A spec
+                   [/1!a][/34x]<CR>4!a2!a2!c[3!c])
             :72:   Sender to Receiver Information
             :50a:  Ordering Customer (from underlying MT103)
             :59a:  Beneficiary Customer (from underlying MT103)
@@ -815,8 +817,13 @@ class SWIFTConnector(BankingRailConnector):
         if intermediary_bic:
             content_lines.append(f":56A:{intermediary_bic}")
         content_lines.append(f":57A:{intermediary_bic or ordering_institution_bic}")
-        content_lines.append(f":58A:{beneficiary_institution_bic}")
-        content_lines.append(f"/{nostro_account}")
+        # Field :58A: (Beneficiary Institution) uses SWIFT FIN option A format:
+        #   Line 1: [/1!a][/34x]  — party identifier (account) with leading '/'
+        #   Line 2: 4!a2!a2!c[3!c] — BIC of the beneficiary institution
+        # See SWIFT User Handbook "Category 2 — Financial Institution Transfers",
+        # MT 202 COV, Field 58a Option A.
+        content_lines.append(f":58A:/{nostro_account}")
+        content_lines.append(beneficiary_institution_bic)
         content_lines.append(
             f":72:/ACC/{details_of_payment or 'Cover for underlying customer credit transfer'}"
         )
@@ -865,7 +872,15 @@ class SWIFTConnector(BankingRailConnector):
         vd = value_date or now.strftime("%Y-%m-%d")
         amt = f"{amount:.2f}"
 
+        # ISO 20022 pacs.009.001.08 schema rule: `IntrmyAgt1Acct` is the
+        # *account held with* `IntrmyAgt1` and can only appear when the
+        # intermediary agent itself is present. If no intermediary is
+        # supplied we instead surface the nostro as the Debtor Agent's
+        # settlement account (`DbtrAgtAcct`), which is the canonical place
+        # for the sender's correspondent-held account when there is no
+        # separate intermediary leg.
         intermediary_block = ""
+        dbtr_agt_acct_block = ""
         if intermediary_bic:
             intermediary_block = f"""      <IntrmyAgt1>
         <FinInstnId>
@@ -881,13 +896,13 @@ class SWIFTConnector(BankingRailConnector):
       </IntrmyAgt1Acct>
 """
         else:
-            intermediary_block = f"""      <IntrmyAgt1Acct>
+            dbtr_agt_acct_block = f"""      <DbtrAgtAcct>
         <Id>
           <Othr>
             <Id>{xml_escape(nostro_account)}</Id>
           </Othr>
         </Id>
-      </IntrmyAgt1Acct>
+      </DbtrAgtAcct>
 """
 
         content = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -935,7 +950,7 @@ class SWIFTConnector(BankingRailConnector):
           <BICFI>{xml_escape(ordering_institution_bic)}</BICFI>
         </FinInstnId>
       </DbtrAgt>
-      <Cdtr>
+{dbtr_agt_acct_block}      <Cdtr>
         <FinInstnId>
           <BICFI>{xml_escape(beneficiary_institution_bic)}</BICFI>
         </FinInstnId>
