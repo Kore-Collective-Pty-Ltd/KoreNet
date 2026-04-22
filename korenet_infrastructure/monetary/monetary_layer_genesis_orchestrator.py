@@ -533,13 +533,18 @@ class MonetaryLayerGenesisOrchestrator:
         network = self._hardhat_network()
         cmd = ["npx", "hardhat", "run", script, "--network", network]
         env = os.environ.copy()
-        env.setdefault("MONETARY_ADMIN_ADDRESS", self.admin_address)
-        env.setdefault("MONETARY_TREASURY_ADDRESS", self.treasury_address)
-        env.setdefault("MONETARY_ATTESTOR_ADDRESS", self.attestor_address)
-        env.setdefault("MONETARY_COLLAT_BPS", str(self.collateralization_bps))
+        # Constructor parameters must take precedence over ambient env vars —
+        # using setdefault() would silently let stale env values override what
+        # the caller passed to __init__, causing the Python-side verification
+        # (which uses self.admin_address etc.) to disagree with what Hardhat
+        # actually wrote on-chain.
+        env["MONETARY_ADMIN_ADDRESS"] = self.admin_address
+        env["MONETARY_TREASURY_ADDRESS"] = self.treasury_address
+        env["MONETARY_ATTESTOR_ADDRESS"] = self.attestor_address
+        env["MONETARY_COLLAT_BPS"] = str(self.collateralization_bps)
         # Hardhat reads the deployer key from its own config; we still pass
         # it through so the script is runnable in any environment.
-        env.setdefault("KORECHAIN_DEPLOYER_KEY", self._deployer_key)
+        env["KORECHAIN_DEPLOYER_KEY"] = self._deployer_key
 
         logger.info(
             "Running Hardhat monetary-layer deploy: %s (cwd=%s)",
