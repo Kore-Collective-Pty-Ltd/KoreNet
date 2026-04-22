@@ -250,7 +250,8 @@ contract LockMintBridge is AccessControl, Pausable, ReentrancyGuard {
 
     // ── burn (dest burn → origin unlock) ──────────────────────────────────
     /// @notice Burn wrapped asset to initiate a release on the origin chain.
-    ///         The user must hold and approve the wrapped asset to this bridge.
+    ///         The user must hold the wrapped asset; no approval is needed
+    ///         because the bridge burns directly from the caller via BRIDGE_ROLE.
     ///         Returns the monotonic burnId, which the relayer uses as input
     ///         to {EscrowVault.releaseDigest} on the origin chain.
     function burnForUnlock(

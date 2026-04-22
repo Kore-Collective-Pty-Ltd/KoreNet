@@ -60,9 +60,8 @@ contract WrappedAsset is ERC20, AccessControl {
         emit BridgeMint(to, amount);
     }
 
-    /// @notice Burn tokens held directly on the bridge (used during burn-for-unlock).
-    ///         The bridge MUST pull the user's tokens to itself before calling
-    ///         this so the accounting remains transparent on-chain.
+    /// @notice Burn tokens from the given address (used during burn-for-unlock).
+    ///         Only callable by the paired LockMintBridge (BRIDGE_ROLE).
     function bridgeBurn(address from, uint256 amount) external onlyRole(BRIDGE_ROLE) {
         _burn(from, amount);
         emit BridgeBurn(from, amount);
