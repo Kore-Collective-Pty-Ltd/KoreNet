@@ -27,4 +27,6 @@ data:
 {{ $.Files.Get "files/templates.yaml" | indent 4 }}
   dashboard.schema.json: |
 {{ $.Files.Get "files/dashboard.schema.json" | indent 4 }}
+  krpt.triggers.yaml: |
+{{ $.Files.Get "files/krpt.triggers.yaml" | indent 4 }}
 {{- end }}
