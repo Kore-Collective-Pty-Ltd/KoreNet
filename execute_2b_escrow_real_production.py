@@ -64,12 +64,10 @@ def get_jwt_token() -> str:
 
 def generate_lick_signature(payload: Dict[str, Any], timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    lick_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    )
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
     if not lick_secret:
         print("⚠️  WARNING: No LICK secret found, using default")
-        lick_secret = "korenet-lick-hmac-production-key-2024"
+        lick_secret = ""
 
     body_str = json.dumps(payload, separators=(",", ":"))
 

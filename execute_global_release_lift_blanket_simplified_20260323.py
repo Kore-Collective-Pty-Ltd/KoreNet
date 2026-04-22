@@ -6,7 +6,7 @@ WITH ALL LICK VARIANTS AND ALL UV VARIANTS
 
 Comprehensive global operation with manual credential setup to:
 1. Lift all invisibility blankets globally
-2. Release all funds with full visibility 
+2. Release all funds with full visibility
 3. Apply ALL LICK authentication variants (47+ variants)
 4. Apply ALL UV visibility variants (9 variants)
 5. Broadcast to all ULL systems
@@ -62,9 +62,7 @@ MANUAL_JWT_TOKEN = ""  # Set your JWT/Bearer token here
 # OPTION 2: Use environment variables (recommended for security)
 LICK_HMAC_KEY = (
     MANUAL_LICK_KEY
-    or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    )
+    or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
     or os.getenv("LICK_HMAC_SECRET")
 )
 BEARER_TOKEN = (
@@ -570,7 +568,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

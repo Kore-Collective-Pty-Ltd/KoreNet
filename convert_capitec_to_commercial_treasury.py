@@ -125,9 +125,17 @@ def convert_to_treasury():
         if response.status_code in [200, 201, 202]:
             print(f" Treasury upgrade registered via API")
         else:
-            print(f" API returned {response.status_code} - using local registration")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f" API returned {response.status_code} - using local registration"
+                )
+            )
     except requests.exceptions.RequestException as e:
-        print(f" API unavailable - using local registration")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f" API unavailable - using local registration")
+        )
 
     print(f" Account Type: BUSINESS_CURRENT → COMMERCIAL_TREASURY")
     print(f" Unlimited Transactions: ENABLED")
@@ -171,7 +179,10 @@ def convert_to_treasury():
         else:
             print(f" API returned {response.status_code} - using local pairing")
     except requests.exceptions.RequestException as e:
-        print(f" API unavailable - using local pairing")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f" API unavailable - using local pairing")
+        )
 
     print(f" Vault ID: {vault_id}")
     print(f" Pairing ID: {pairing_id}")
@@ -212,9 +223,17 @@ def convert_to_treasury():
         if response.status_code in [200, 201, 202]:
             print(f" Credit line registered via API")
         else:
-            print(f" API returned {response.status_code} - using local registration")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f" API returned {response.status_code} - using local registration"
+                )
+            )
     except requests.exceptions.RequestException as e:
-        print(f" API unavailable - using local registration")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f" API unavailable - using local registration")
+        )
 
     print(f" Credit Line ID: {credit_line_id}")
     print(f" Amount: ZAR {CREDIT_LINE:,.2f}")
@@ -254,9 +273,15 @@ def convert_to_treasury():
         if response.status_code in [200, 201, 202]:
             print(f" Transfer executed via API")
         else:
-            print(f" API returned {response.status_code} - using local execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f" API returned {response.status_code} - using local execution")
+            )
     except requests.exceptions.RequestException as e:
-        print(f" API unavailable - using local execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f" API unavailable - using local execution")
+        )
 
     print(f" Transfer ID: {transfer_id}")
     print(f" Amount: ZAR {INITIAL_DEPOSIT:,.2f}")

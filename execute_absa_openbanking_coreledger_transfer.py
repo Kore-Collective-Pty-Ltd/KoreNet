@@ -828,7 +828,10 @@ def get_source_account_from_coreledger() -> Tuple[bool, Dict]:
             continue
 
     # If API unavailable, use configured source account
-    print("\nCoreledger API unavailable - using configured source account")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str("\nCoreledger API unavailable - using configured source account")
+    )
     return True, {
         "account": SOURCE_ACCOUNT["accountNumber"],
         "accountName": SOURCE_ACCOUNT["accountName"],
@@ -961,7 +964,10 @@ def initiate_openbanking_payment(
             continue
 
     # If all endpoints fail, create local execution record
-    print("\nOpenBanking API unavailable - creating local payment record")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str("\nOpenBanking API unavailable - creating local payment record")
+    )
     return True, {
         "status": "PENDING_BANK_EXECUTION",
         "paymentId": kore_id,
@@ -1140,7 +1146,10 @@ def execute_settlement_via_universal_api(
             continue
 
     # If all endpoints fail, create local settlement record
-    print("\nSettlement API unavailable - creating local settlement record")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str("\nSettlement API unavailable - creating local settlement record")
+    )
     return True, {
         "status": "PENDING_SETTLEMENT",
         "settlementId": trn,
@@ -1963,7 +1972,7 @@ def generate_transfer_confirmation_pdf(
     uv_text = f"""
     This transfer has been registered with Universal Visibility (UV) for real-time tracking
     across all KoreNet systems including:<br/><br/>
-    
+
     - Omnivision (Real-time monitoring)<br/>
     - KorePulse (Transaction heartbeat)<br/>
     - KoreGuard (Security monitoring)<br/>
@@ -1971,7 +1980,7 @@ def generate_transfer_confirmation_pdf(
     - KoreSettlement (Settlement tracking)<br/>
     - ULL (Universal Ledger Layer)<br/>
     - Master Vault (Vault synchronization)<br/><br/>
-    
+
     <b>UV Tracking ID:</b> {uv_result.get('trackingId', f'UV-{kore_id}')}<br/>
     <b>Sync Status:</b> {uv_result.get('status', 'TRACKED')}
     """
@@ -2089,8 +2098,11 @@ def main():
         kore_id, uetr, trn, payment_result
     )
     if not success:
-        print(
-            "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+            )
         )
 
     # Merge results

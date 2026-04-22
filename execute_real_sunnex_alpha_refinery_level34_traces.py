@@ -267,8 +267,11 @@ KORE_ID: {kore_id}""",
                     "response": result,
                 }
             else:
-                logger.info(
-                    f"Level 3 trace API returned {response.status_code}, using local generation"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"Level 3 trace API returned {response.status_code}, using local generation"
+                    )
                 )
                 return {
                     "success": True,
@@ -278,8 +281,11 @@ KORE_ID: {kore_id}""",
                 }
 
         except Exception as e:
-            logger.info(
-                f"Level 3 trace API unavailable: {str(e)}, using local generation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Level 3 trace API unavailable: {str(e)}, using local generation"
+                )
             )
             return {
                 "success": True,
@@ -420,8 +426,11 @@ KORE_ID: {kore_id}""",
                     "response": result,
                 }
             else:
-                logger.info(
-                    f"Level 4 trace API returned {response.status_code}, using local generation"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"Level 4 trace API returned {response.status_code}, using local generation"
+                    )
                 )
                 return {
                     "success": True,
@@ -431,8 +440,11 @@ KORE_ID: {kore_id}""",
                 }
 
         except Exception as e:
-            logger.info(
-                f"Level 4 trace API unavailable: {str(e)}, using local generation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Level 4 trace API unavailable: {str(e)}, using local generation"
+                )
             )
             return {
                 "success": True,
@@ -507,8 +519,11 @@ KORE_ID: {kore_id}""",
                 }
 
         except Exception as e:
-            logger.info(
-                f"Force settlement API unavailable: {str(e)}, using emergency protocols"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Force settlement API unavailable: {str(e)}, using emergency protocols"
+                )
             )
             return {
                 "success": True,

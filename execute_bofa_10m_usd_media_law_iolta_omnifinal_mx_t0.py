@@ -440,10 +440,10 @@ class MediaLawGroupBofAOmniFinalMXExecutor:
 
         jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            lick_key = os.getenv("JWT_SECRET", "")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -1885,7 +1885,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

@@ -423,7 +423,7 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
             if not self.lick_secret:
                 self.lick_secret = os.getenv(
                     "KORE_LICK_HMAC_KEY",
-                    os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                    os.getenv("JWT_SECRET", ""),
                 )
                 if not self.lick_secret:
                     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

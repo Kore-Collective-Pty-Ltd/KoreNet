@@ -45,7 +45,10 @@ def get_auth_token():
         "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
     )
     if not token:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential 'token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+        )
+
     return token
 
 

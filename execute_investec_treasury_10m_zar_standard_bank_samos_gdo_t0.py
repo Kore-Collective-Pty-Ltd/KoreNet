@@ -568,7 +568,10 @@ class InvestecTreasuryToStandardBankSamosGDO:
                 ssi["status"] = api_ssi.get("status", ssi.get("status", "unknown"))
                 print(f"  SSI API: {resp.status_code} OK")
             else:
-                print(f"  SSI API: {resp.status_code} - proceeding with local SSI")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  SSI API: {resp.status_code} - proceeding with local SSI")
+                )
         except Exception as e:
             print(f"  SSI API: {e} - using local SSI")
 
