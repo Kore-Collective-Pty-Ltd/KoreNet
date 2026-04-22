@@ -1570,23 +1570,45 @@ class MasterGenesisOrchestrator:
                 f"{pre.__dict__}. Fail-closed."
             )
 
-        phases: List[Callable[[], PhaseResult]] = [
-            self.run_phase_swift_banking,
-            self.run_phase_sovereign_treasury,
-            self.run_phase_korebtc_genesis,
-            self.run_phase_evm_chain,
-            self.run_phase_monetary_layer,
-            self.run_phase_ecosystem_modules,
-            self.run_phase_ecosystem_mainnet_deploys,
-            self.run_phase_korebridge_readiness,
-            self.run_phase_korebridge_lockmint,
-            self.run_phase_korebridge_consensus,
-            self.run_phase_broadcast_reconciliation,
-            self.run_phase_global_ledger_sync,
-            self.run_phase_post_verification,
+        phases: List[tuple] = [
+            ("swift_banking", self.run_phase_swift_banking),
+            ("sovereign_treasury", self.run_phase_sovereign_treasury),
+            ("korebtc_genesis", self.run_phase_korebtc_genesis),
+            ("evm_chain", self.run_phase_evm_chain),
+            ("monetary_layer", self.run_phase_monetary_layer),
+            ("ecosystem_modules", self.run_phase_ecosystem_modules),
+            ("ecosystem_mainnet_deploys", self.run_phase_ecosystem_mainnet_deploys),
+            ("korebridge_readiness", self.run_phase_korebridge_readiness),
+            ("korebridge_lockmint", self.run_phase_korebridge_lockmint),
+            ("korebridge_consensus", self.run_phase_korebridge_consensus),
+            ("broadcast_reconciliation", self.run_phase_broadcast_reconciliation),
+            ("global_ledger_sync", self.run_phase_global_ledger_sync),
+            ("post_verification", self.run_phase_post_verification),
         ]
-        for fn in phases:
-            result = fn()
+        for phase_name, fn in phases:
+            override_env = f"GENESIS_MODE_OVERRIDE_{phase_name.upper()}"
+            override_val = os.environ.get(override_env, "").strip().upper()
+            saved_mode = self.mode
+            if override_val and override_val != self.mode.value:
+                try:
+                    self.mode = GenesisMode(override_val)
+                    logger.info(
+                        "Phase %s running with mode override %s (master=%s)",
+                        phase_name,
+                        self.mode.value,
+                        saved_mode.value,
+                    )
+                except ValueError:
+                    logger.warning(
+                        "Invalid mode override %s=%s; keeping %s",
+                        override_env,
+                        override_val,
+                        saved_mode.value,
+                    )
+            try:
+                result = fn()
+            finally:
+                self.mode = saved_mode
             if result.status == PhaseStatus.FAILED:
                 logger.error(
                     "Phase %s FAILED; halting master orchestrator.", result.name
