@@ -50,7 +50,12 @@ rpc:
     enabled: true
     port: 8545
     host: "0.0.0.0"
-    apis: ["ETH", "NET", "WEB3", "CLIQUE", "ADMIN", "TXPOOL", "DEBUG"]
+    # Public-facing ingress — ship with the minimum safe API surface by default.
+    # ADMIN / TXPOOL / DEBUG are intentionally disabled to avoid exposing
+    # admin_addPeer / txpool leakage / debug_traceTransaction DoS vectors on
+    # rpc.korenet.cloud. Operators that need them can enable via values
+    # override on an internal (non-ingress) instance.
+    apis: ["ETH", "NET", "WEB3", "CLIQUE"]
     corsOrigins: ["*"]
     maxActiveConnections: 1000
   ws:
@@ -198,9 +203,12 @@ env:
 
 # Startup/liveness/readiness probes ---------------------------------------------------
 probes:
+  # Readiness must use /readiness so the pod is only marked Ready once Besu
+  # has finished syncing and will actually serve JSON-RPC. /liveness returns
+  # 200 as soon as the JVM is alive, which is not enough.
   readiness:
     httpGet:
-      path: /liveness
+      path: /readiness
       port: 8545
     initialDelaySeconds: 10
     periodSeconds: 10
