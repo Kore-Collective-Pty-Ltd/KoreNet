@@ -78,6 +78,15 @@ describe("PaymentMirrorToken (PMIR)", function () {
       expect(minted).to.equal(amt);
     });
 
+    it("accepts KorePaymentMirror's 'TAG:0x…' reason format", async () => {
+      const amt = ethers.parseEther("750");
+      // This is the exact format produced by KorePaymentMirror._reasonFor()
+      const reason = `MIRROR_MINT:${UETR_A}`;
+      await pmir.connect(controller).mint(alice.address, amt, reason);
+      const [minted] = await pmir.uetrAccounting(UETR_A);
+      expect(minted).to.equal(amt);
+    });
+
     it("rejects malformed reason (no UETR)", async () => {
       await expect(
         pmir.connect(controller).mint(alice.address, ethers.parseEther("1"), "no-uetr-here")
@@ -194,6 +203,38 @@ describe("PaymentMirrorToken (PMIR)", function () {
       const fragBurnReason = pmir.interface.getFunction("burn(address,uint256,string)");
       expect(fragMint.name).to.equal("mint");
       expect(fragBurnReason.name).to.equal("burn");
+    });
+
+    it("does not expose ERC20Burnable.burn(uint256) or burnFrom — all burns go through UETR-tracked path", async () => {
+      // Regression: inheriting ERC20Burnable would let any holder burn tokens
+      // outside the controller path, desyncing uetrOutstanding from totalSupply.
+      const hasBurnUint = pmir.interface.fragments.some(
+        f => f.type === "function" && f.name === "burn" && f.inputs.length === 1
+      );
+      const hasBurnFrom = pmir.interface.fragments.some(
+        f => f.type === "function" && f.name === "burnFrom"
+      );
+      expect(hasBurnUint).to.equal(false);
+      expect(hasBurnFrom).to.equal(false);
+    });
+
+    it("accepts MIRROR_REDEEM and MIRROR_PROCEEDS reason formats from controller", async () => {
+      // Mint via MIRROR_MINT format
+      const mintReason = `MIRROR_MINT:${UETR_A}`;
+      await pmir.connect(controller).mint(alice.address, ethers.parseEther("1000"), mintReason);
+
+      // Burn via MIRROR_REDEEM format
+      const redeemReason = `MIRROR_REDEEM:${UETR_A}`;
+      await pmir.connect(controller).burn(alice.address, ethers.parseEther("400"), redeemReason);
+
+      // Burn via MIRROR_PROCEEDS format
+      const proceedsReason = `MIRROR_PROCEEDS:${UETR_A}`;
+      await pmir.connect(controller).burn(alice.address, ethers.parseEther("200"), proceedsReason);
+
+      const [minted, burned, outstanding] = await pmir.uetrAccounting(UETR_A);
+      expect(minted).to.equal(ethers.parseEther("1000"));
+      expect(burned).to.equal(ethers.parseEther("600"));
+      expect(outstanding).to.equal(ethers.parseEther("400"));
     });
   });
 });
