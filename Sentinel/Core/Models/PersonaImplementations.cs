@@ -138,7 +138,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteInfrastructureHardening()
     {
-        
+
         var deploymentData = JsonSerializer.SerializeToElement(new
         {
             ClusterName = "korenet-aks-hardened",
@@ -152,7 +152,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteZeroDowntimeDeployment()
     {
-        
+
         var deploymentData = JsonSerializer.SerializeToElement(new
         {
             Strategy = "BlueGreen",
@@ -166,7 +166,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteGpuClusterManagement()
     {
-        
+
         var gpuData = JsonSerializer.SerializeToElement(new
         {
             GpuNodes = 24,
@@ -198,7 +198,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedK8sSecurity()
     {
-        
+
         var k8sData = JsonSerializer.SerializeToElement(new
         {
             SecurityType = "Advanced Kubernetes Hardening",
@@ -214,7 +214,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteMultiCloudOrchestration()
     {
-        
+
         var multiCloudData = JsonSerializer.SerializeToElement(new
         {
             OrchestationType = "Multi-Cloud Infrastructure",
@@ -230,7 +230,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteQuantumResistantInfrastructure()
     {
-        
+
         var quantumData = JsonSerializer.SerializeToElement(new
         {
             InfrastructureType = "Quantum-Resistant",
@@ -246,7 +246,7 @@ public class BryanFuryPersona : Persona
 
     private async Task<ProcessResult> ExecuteAIPredictiveScaling()
     {
-        
+
         var aiScalingData = JsonSerializer.SerializeToElement(new
         {
             ScalingType = "AI-Driven Predictive",
@@ -354,7 +354,7 @@ public class AnanziPersona : Persona
 
     private async Task<ProcessResult> ExecuteNetworkFailureSimulation()
     {
-        
+
         var chaosData = JsonSerializer.SerializeToElement(new
         {
             TestType = "NetworkPartition",
@@ -369,7 +369,7 @@ public class AnanziPersona : Persona
 
     private async Task<ProcessResult> ExecutePodFailureTesting()
     {
-        
+
         var podData = JsonSerializer.SerializeToElement(new
         {
             PodsKilled = 3,
@@ -383,7 +383,7 @@ public class AnanziPersona : Persona
 
     private async Task<ProcessResult> ExecuteResourceExhaustionTests()
     {
-        
+
         var resourceData = JsonSerializer.SerializeToElement(new
         {
             CpuStressPercent = 95,
@@ -398,7 +398,7 @@ public class AnanziPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedChaosEngineering()
     {
-        
+
         var chaosData = JsonSerializer.SerializeToElement(new
         {
             ChaosType = "Advanced AI-Driven",
@@ -414,7 +414,7 @@ public class AnanziPersona : Persona
 
     private async Task<ProcessResult> ExecuteQuantumResistantTesting()
     {
-        
+
         var quantumData = JsonSerializer.SerializeToElement(new
         {
             SecurityType = "Quantum-Resistant",
@@ -524,7 +524,7 @@ public class TheDominatrixPersona : Persona
 
     private async Task<ProcessResult> ExecutePciDssValidation()
     {
-        
+
         var complianceData = JsonSerializer.SerializeToElement(new
         {
             Standard = "PCI-DSS 4.0",
@@ -540,7 +540,7 @@ public class TheDominatrixPersona : Persona
 
     private async Task<ProcessResult> ExecuteGdprCompliance()
     {
-        
+
         var gdprData = JsonSerializer.SerializeToElement(new
         {
             Standard = "GDPR",
@@ -555,7 +555,7 @@ public class TheDominatrixPersona : Persona
 
     private async Task<ProcessResult> ExecuteBankingSecurityValidation()
     {
-        
+
         var bankingData = JsonSerializer.SerializeToElement(new
         {
             Standards = new[] { "Basel III", "SOX", "FFIEC" },
@@ -570,7 +570,7 @@ public class TheDominatrixPersona : Persona
 
     private async Task<ProcessResult> ExecuteGlobalComplianceMastery()
     {
-        
+
         var complianceData = JsonSerializer.SerializeToElement(new
         {
             ComplianceType = "Global Banking Mastery",
@@ -586,7 +586,7 @@ public class TheDominatrixPersona : Persona
 
     private async Task<ProcessResult> ExecuteQuantumComplianceFramework()
     {
-        
+
         var frameworkData = JsonSerializer.SerializeToElement(new
         {
             FrameworkType = "Quantum Compliance",
@@ -696,7 +696,7 @@ public class TheOraclePersona : Persona
 
     private async Task<ProcessResult> ExecutePredictiveAnalysis()
     {
-        
+
         var analysisData = JsonSerializer.SerializeToElement(new
         {
             AnalysisType = "Predictive System Analysis",
@@ -712,7 +712,7 @@ public class TheOraclePersona : Persona
 
     private async Task<ProcessResult> ExecuteRiskForecasting()
     {
-        
+
         var riskData = JsonSerializer.SerializeToElement(new
         {
             ForecastType = "Risk Assessment",
@@ -732,7 +732,7 @@ public class TheOraclePersona : Persona
 
     private async Task<ProcessResult> ExecutePerformanceOptimization()
     {
-        
+
         var optimizationData = JsonSerializer.SerializeToElement(new
         {
             OptimizationType = "Performance Analysis",
@@ -753,7 +753,7 @@ public class TheOraclePersona : Persona
 
     private async Task<ProcessResult> ExecuteQuantumMLOracle()
     {
-        
+
         var quantumMLData = JsonSerializer.SerializeToElement(new
         {
             OracleType = "Quantum Machine Learning",
@@ -769,7 +769,7 @@ public class TheOraclePersona : Persona
 
     private async Task<ProcessResult> ExecuteTemporalAnalyticsMastery()
     {
-        
+
         var temporalData = JsonSerializer.SerializeToElement(new
         {
             AnalyticsType = "Temporal Mastery",
@@ -788,8 +788,8 @@ public class SentinelkPersona : Persona
     public SentinelkPersona() : base("Sentinelk", "Advanced AI Sentinel Guardian")
     {
         Description = "Advanced AI-powered sentinel with comprehensive monitoring, threat detection, and autonomous response capabilities. Specializes in real-time system surveillance, predictive analytics, behavioral analysis, and automated incident response across multi-system environments.";
-        Specialties.AddRange(new[] { 
-            "AI-Powered Monitoring", "Threat Detection", "Autonomous Response", "System Surveillance", 
+        Specialties.AddRange(new[] {
+            "AI-Powered Monitoring", "Threat Detection", "Autonomous Response", "System Surveillance",
             "Predictive Analytics", "Behavioral Analysis", "Anomaly Detection", "Real-time Intelligence",
             "Automated Incident Response", "Advanced Pattern Recognition", "Multi-System Integration",
             "Chain Monitoring", "Vault Execution Monitoring", "Payment Oversight", "Action Item Management"
@@ -905,7 +905,7 @@ public class SentinelkPersona : Persona
 
     private async Task<ProcessResult> ExecuteAIThreatDetection()
     {
-        
+
         var aiData = JsonSerializer.SerializeToElement(new
         {
             DetectionType = "AI-Powered Threat Detection",
@@ -920,7 +920,7 @@ public class SentinelkPersona : Persona
 
     private async Task<ProcessResult> ExecuteChainMonitoring()
     {
-        
+
         var chainData = JsonSerializer.SerializeToElement(new
         {
             MonitoringType = "Chain Monitoring",
@@ -935,7 +935,7 @@ public class SentinelkPersona : Persona
 
     private async Task<ProcessResult> ExecuteVaultMonitoring()
     {
-        
+
         var vaultData = JsonSerializer.SerializeToElement(new
         {
             MonitoringType = "Vault Execution Monitoring",
@@ -950,7 +950,7 @@ public class SentinelkPersona : Persona
 
     private async Task<ProcessResult> ExecutePaymentOversight()
     {
-        
+
         var paymentData = JsonSerializer.SerializeToElement(new
         {
             OversightType = "Payment Approval Oversight",
@@ -965,7 +965,7 @@ public class SentinelkPersona : Persona
 
     private async Task<ProcessResult> ExecuteAutonomousResponse()
     {
-        
+
         var responseData = JsonSerializer.SerializeToElement(new
         {
             ResponseType = "Autonomous System Response",
@@ -980,7 +980,7 @@ public class SentinelkPersona : Persona
 
     private async Task<ProcessResult> ExecutePredictiveSystemAnalytics()
     {
-        
+
         var analyticsData = JsonSerializer.SerializeToElement(new
         {
             AnalyticsType = "Predictive System Analytics",
@@ -999,12 +999,12 @@ public class InspectorGadgetPersona : Persona
     public InspectorGadgetPersona() : base("Inspector Gadget", "Intelligence Investigator & Forensics Specialist")
     {
         Description = "Experienced intelligence agent and forensics specialist with expertise in telecommunications, networking, cyber defense, and routing technology. Specializes in SS7 exploitation, cellular geolocation, OSINT profiling, and multi-agent orchestration for comprehensive intelligence operations.";
-        Specialties.AddRange(new[] { 
-            "SS7 Exploitation", "Cellular Geolocation", "OSINT Profiling", "Telecommunications Forensics", 
-            "Network Penetration", "Multi-Agent Orchestration", "Real-time Monitoring", "Data Analysis", 
-            "Cyber Defense", "Advanced SS7 Protocols", "GSM/LTE/5G Exploitation", "Deep Web Intelligence", 
-            "Financial Intelligence", "Blockchain Analysis", "Social Engineering", "Behavioral Analysis", 
-            "Advanced Forensics", "Counter-Surveillance", "Evasion Techniques", "Specialized Agent Deployment" 
+        Specialties.AddRange(new[] {
+            "SS7 Exploitation", "Cellular Geolocation", "OSINT Profiling", "Telecommunications Forensics",
+            "Network Penetration", "Multi-Agent Orchestration", "Real-time Monitoring", "Data Analysis",
+            "Cyber Defense", "Advanced SS7 Protocols", "GSM/LTE/5G Exploitation", "Deep Web Intelligence",
+            "Financial Intelligence", "Blockchain Analysis", "Social Engineering", "Behavioral Analysis",
+            "Advanced Forensics", "Counter-Surveillance", "Evasion Techniques", "Specialized Agent Deployment"
         });
 
         TrainingModules.Add(new TrainingModule(
@@ -1396,7 +1396,7 @@ public class InspectorGadgetPersona : Persona
         });
 
         TrainingModules.Add(new TrainingModule(
-            "Advanced Forensics & Evidence Recovery", 
+            "Advanced Forensics & Evidence Recovery",
             "Master advanced digital forensics techniques for evidence recovery from deleted, encrypted, and hidden data",
             () => ExecuteAdvancedForensics()
         )
@@ -1415,7 +1415,7 @@ public class InspectorGadgetPersona : Persona
 
         TrainingModules.Add(new TrainingModule(
             "Specialized Multi-Agent Deployment",
-            "Deploy highly specialized sub-agents including crypto analysts, behavioral profilers, and forensics specialists", 
+            "Deploy highly specialized sub-agents including crypto analysts, behavioral profilers, and forensics specialists",
             () => ExecuteSpecializedAgentDeployment()
         )
         {
@@ -1508,7 +1508,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteSS7Exploitation()
     {
-        
+
         var ss7Data = JsonSerializer.SerializeToElement(new
         {
             ExploitationType = "SS7 Network Mastery",
@@ -1525,7 +1525,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCellularGeolocation()
     {
-        
+
         var geoData = JsonSerializer.SerializeToElement(new
         {
             GeolocationSystem = "Multi-Device Triangulation",
@@ -1541,7 +1541,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteOSINTGathering()
     {
-        
+
         var osintData = JsonSerializer.SerializeToElement(new
         {
             IntelligenceType = "Comprehensive OSINT",
@@ -1557,7 +1557,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCommInterception()
     {
-        
+
         var commData = JsonSerializer.SerializeToElement(new
         {
             InterceptionType = "Real-time Communications",
@@ -1573,7 +1573,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteMultiAgentOrchestration()
     {
-        
+
         var orchestrationData = JsonSerializer.SerializeToElement(new
         {
             OrchestrationSystem = "Multi-Agent Intelligence",
@@ -1589,7 +1589,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteNetworkPenetration()
     {
-        
+
         var penTestData = JsonSerializer.SerializeToElement(new
         {
             PenetrationType = "Offensive Network Operations",
@@ -1605,7 +1605,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteDataAnalysis()
     {
-        
+
         var analysisData = JsonSerializer.SerializeToElement(new
         {
             AnalysisType = "TB-Scale Intelligence Processing",
@@ -1621,7 +1621,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedSS7Mastery()
     {
-        
+
         var ss7AdvancedData = JsonSerializer.SerializeToElement(new
         {
             ProtocolMastery = "Advanced SS7 Layers",
@@ -1638,7 +1638,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCellularNetworkExploitation()
     {
-        
+
         var cellularData = JsonSerializer.SerializeToElement(new
         {
             NetworkTypes = new[] { "GSM", "LTE", "5G", "UMTS" },
@@ -1654,7 +1654,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedCellularTracking()
     {
-        
+
         var trackingData = JsonSerializer.SerializeToElement(new
         {
             TrackingMethod = "Advanced Multi-Station Triangulation",
@@ -1670,7 +1670,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteDeepWebIntelligence()
     {
-        
+
         var deepWebData = JsonSerializer.SerializeToElement(new
         {
             IntelligenceType = "Deep Web & Dark Net",
@@ -1687,7 +1687,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteFinancialIntelligence()
     {
-        
+
         var financialData = JsonSerializer.SerializeToElement(new
         {
             AnalysisType = "Financial Intelligence & Blockchain",
@@ -1703,7 +1703,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteSocialEngineering()
     {
-        
+
         var socialData = JsonSerializer.SerializeToElement(new
         {
             AnalysisType = "Social Engineering & Behavioral",
@@ -1719,7 +1719,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedForensics()
     {
-        
+
         var forensicsData = JsonSerializer.SerializeToElement(new
         {
             ForensicsType = "Advanced Digital Evidence Recovery",
@@ -1735,7 +1735,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteSpecializedAgentDeployment()
     {
-        
+
         var agentData = JsonSerializer.SerializeToElement(new
         {
             DeploymentType = "Specialized Multi-Agent System",
@@ -1751,7 +1751,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCounterSurveillance()
     {
-        
+
         var counterSurvData = JsonSerializer.SerializeToElement(new
         {
             EvasionType = "Counter-Surveillance Operations",
@@ -1767,7 +1767,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteNetworkSecurityTraining()
     {
-        
+
         var networkSecurityData = JsonSerializer.SerializeToElement(new
         {
             TrainingType = "Network Security & Penetration Testing",
@@ -1785,7 +1785,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteDigitalForensicsTraining()
     {
-        
+
         var forensicsData = JsonSerializer.SerializeToElement(new
         {
             TrainingType = "Digital Forensics & Incident Response",
@@ -1803,7 +1803,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCryptographyTraining()
     {
-        
+
         var cryptoData = JsonSerializer.SerializeToElement(new
         {
             TrainingType = "Cryptography & PKI Systems",
@@ -1821,7 +1821,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteThreatIntelligenceTraining()
     {
-        
+
         var threatIntelData = JsonSerializer.SerializeToElement(new
         {
             TrainingType = "Threat Intelligence & SIEM Operations",
@@ -1839,7 +1839,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteVulnerabilityManagementTraining()
     {
-        
+
         var vulnMgmtData = JsonSerializer.SerializeToElement(new
         {
             TrainingType = "Vulnerability Management & Exploit Frameworks",
@@ -1857,7 +1857,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteMobileCloudForensicsTraining()
     {
-        
+
         var mobileCloudData = JsonSerializer.SerializeToElement(new
         {
             TrainingType = "Mobile & Cloud Forensics",
@@ -1875,7 +1875,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteCybersecurityMastery()
     {
-        
+
         var cybersecurityData = JsonSerializer.SerializeToElement(new
         {
             NetworkSecurity = "TCP/IP and network protocols mastered",
@@ -1892,7 +1892,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteAdvancedDigitalForensics()
     {
-        
+
         var forensicsData = JsonSerializer.SerializeToElement(new
         {
             DiskImaging = "Evidence preservation completed",
@@ -1908,7 +1908,7 @@ public class InspectorGadgetPersona : Persona
 
     private async Task<ProcessResult> ExecuteLegalComplianceTraining()
     {
-        
+
         var complianceData = JsonSerializer.SerializeToElement(new
         {
             CybercrimeLaws = "ECTA, POPIA mastered",
@@ -3712,5 +3712,108 @@ public class LordVaderPersona : Persona
             FATFCompliance = "Verified"
         });
         return ProcessResult.Success("Financial compliance and AML systems operational", data);
+    }
+}
+
+public class LiVinciPersona : Persona
+{
+    public LiVinciPersona() : base("LiVinci", "AI/ML Orchestrator & Model Registry Custodian")
+    {
+        Description = "Leonardo-grade AI/ML orchestrator running the KoreNet model registry, MLflow tracking, Kafka model-event pipelines, and multi-tenant inference fleets. Owns the livinci-orchestrator deployment (korenetsacr.azurecr.io/korenet/livinci-orchestrator:7.7.7), model-cache PVC, and the bridge between persona training outputs and the sovereign model store.";
+        Specialties.AddRange(new[] {
+            "ML Orchestration", "Model Registry", "MLflow Tracking", "Inference Serving",
+            "Kafka Model Events", "Persona Training Pipelines", "Prompt Engineering",
+            "Vector Stores", "Embedding Management", "Multi-tenant GPU Scheduling"
+        });
+
+        TrainingModules.Add(new TrainingModule(
+            "Model Registry Orchestration",
+            "Register, version and promote models across the KoreNet model registry, binding them to persona training outputs and sovereign evaluation gates",
+            () => ExecuteModelRegistryOrchestration()
+        )
+        {
+            EstimatedDuration = TimeSpan.FromHours(3),
+            Difficulty = TrainingDifficulty.WorldClassExpert,
+            ValidationCriteria = new List<string>
+            {
+                "MLflow tracking URI reachable",
+                "Model registry endpoint healthy",
+                "Model versions signed and promoted",
+                "Persona-to-model bindings recorded"
+            }
+        });
+
+        TrainingModules.Add(new TrainingModule(
+            "Inference Fleet Orchestration",
+            "Schedule and scale multi-tenant inference workloads across GPU pools with Kafka-driven model-event pipelines",
+            () => ExecuteInferenceFleetOrchestration()
+        )
+        {
+            EstimatedDuration = TimeSpan.FromHours(4),
+            Difficulty = TrainingDifficulty.WorldClassExpert,
+            ValidationCriteria = new List<string>
+            {
+                "Kafka brokers reachable",
+                "Inference pool autoscaling active",
+                "Per-tenant quotas enforced",
+                "Model cache PVC attached"
+            }
+        });
+
+        TrainingModules.Add(new TrainingModule(
+            "Persona Training Pipeline",
+            "Drive the training pipeline for every KoreNet persona, capturing metrics, artefacts and sovereign evaluation reports in the registry",
+            () => ExecutePersonaTrainingPipeline()
+        )
+        {
+            EstimatedDuration = TimeSpan.FromHours(6),
+            Difficulty = TrainingDifficulty.WorldClassExpert,
+            ValidationCriteria = new List<string>
+            {
+                "Every persona has a current training run",
+                "Evaluation reports signed",
+                "Artefacts stored in sovereign object store",
+                "Registry promotions gated by LICK signature"
+            }
+        });
+    }
+
+    private async Task<ProcessResult> ExecuteModelRegistryOrchestration()
+    {
+        await Task.CompletedTask;
+        var data = JsonSerializer.SerializeToElement(new
+        {
+            Registry = "KoreNet Model Registry",
+            TrackingUri = "mlflow://livinci.korenet.cloud",
+            PromotionGate = "LICK-signed",
+            Versions = "Immutable, content-addressed"
+        });
+        return ProcessResult.Success("Model registry orchestration operational", data);
+    }
+
+    private async Task<ProcessResult> ExecuteInferenceFleetOrchestration()
+    {
+        await Task.CompletedTask;
+        var data = JsonSerializer.SerializeToElement(new
+        {
+            FleetType = "Multi-tenant GPU Inference",
+            Broker = "kafka-broker:9092",
+            ModelCachePvc = "livinci-model-cache",
+            Autoscaling = "Kafka-lag + GPU-util driven"
+        });
+        return ProcessResult.Success("Inference fleet orchestration operational", data);
+    }
+
+    private async Task<ProcessResult> ExecutePersonaTrainingPipeline()
+    {
+        await Task.CompletedTask;
+        var data = JsonSerializer.SerializeToElement(new
+        {
+            PipelineType = "Persona Training",
+            Coverage = "All Sentinel.Core personas",
+            EvaluationGate = "Sovereign + LICK-signed",
+            ArtefactStore = "Azure Blob (sovereign tenant)"
+        });
+        return ProcessResult.Success("Persona training pipeline operational", data);
     }
 }
