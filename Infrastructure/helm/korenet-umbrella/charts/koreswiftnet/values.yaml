@@ -46,15 +46,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: swift.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert
     hosts:
     - swiftnet.korenet.cloud
-    - swift.korenet.cloud
   backend:
     service:
       name: '{{ include "koreswiftnet.fullname" . }}'
