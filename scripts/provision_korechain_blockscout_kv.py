@@ -28,6 +28,19 @@ from typing import Any
 
 from eth_account import Account
 
+# Repo root is one level above /scripts — make it importable so we can
+# reuse the canonical LICK key resolver from the arming package.
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(_REPO_ROOT))
+try:
+    from korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator import (
+        SentinelGbccArmingConfigError,
+        resolve_lick_hmac_key,
+    )
+except Exception:  # pragma: no cover — fallback for envs without the arming pkg
+    resolve_lick_hmac_key = None  # type: ignore[assignment]
+    SentinelGbccArmingConfigError = Exception  # type: ignore[misc,assignment]
+
 VAULT = "koreconfigsa"
 PG_SERVER = "korenetprog.postgres.database.azure.com"
 PG_ADMIN_USER = "bryanadmin"
@@ -167,7 +180,17 @@ def _lick_key() -> bytes:
     k = _kv_get("KORE-LICK-HMAC-KEY")
     if not k:
         raise RuntimeError("KORE-LICK-HMAC-KEY empty in KV")
-    # LICK key policy: treat as utf-8 string; hmac binds to its bytes directly.
+    # Delegate to the canonical resolver so signatures produced by this
+    # provisioning script are byte-identical to those produced by the
+    # arming orchestrator / control plane for the same key.  Previously
+    # this did ``k.encode("utf-8")`` unconditionally, which produced a
+    # different byte key for hex-prefixed values like ``0xdeadbeef`` and
+    # would silently break cross-module signature verification.
+    if resolve_lick_hmac_key is not None:
+        try:
+            return resolve_lick_hmac_key(k)
+        except SentinelGbccArmingConfigError:
+            return k.encode("utf-8")
     return k.encode("utf-8")
 
 
