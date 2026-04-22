@@ -10,11 +10,19 @@ the same cover-leg formatter that was validated and shipped in PRs
 
 Behaviour:
 
-* If ``KORE_SWIFT_GATEWAY_HOST`` / ``KORE_SWIFT_GATEWAY_CERT`` /
+* Default rail (``KORENET_COV29B_RAIL`` unset or ``SWIFT_ALLIANCE``):
+  if ``KORE_SWIFT_GATEWAY_HOST`` / ``KORE_SWIFT_GATEWAY_CERT`` /
   ``KORE_SWIFT_GATEWAY_KEY`` / ``KORE_SWIFT_GATEWAY_CA`` are all
-  present, the orchestrator will hand the MT202 COV + pacs.009 COV to
-  :class:`SWIFTAllianceConnector` and **transmit** over the mTLS
+  present, the orchestrator hands the MT202 COV + pacs.009 COV to
+  :class:`SWIFTAllianceConnector` and **transmits** over the mTLS
   socket — but only if ``KORENET_COV29B_EXECUTE=TRUE`` (human gate).
+* Alternate rail (``KORENET_COV29B_RAIL=LOGIC_APP``): if
+  ``KORENET_COV29B_LOGICAPP_URL`` is set, the orchestrator hands a
+  LICK-signed envelope of the MT202 COV + pacs.009 COV to an Azure
+  Logic App HTTPS trigger via
+  :class:`LogicAppMt202CovTransmitter`.  The Logic App is responsible
+  for the last-mile handoff to SAA / SIL / MQ / correspondent API.
+  Still gated behind ``KORENET_COV29B_EXECUTE=TRUE``.
 * Otherwise the orchestrator writes the generated FIN/MX blobs to a
   LICK-signed outbox pack for manual pickup by a Standard Bank SAA
   operator (this is the default; it never silently sends a real 29B
@@ -56,6 +64,11 @@ from korenet_infrastructure.sovereign._evidence import (
     seal_phase,
     utcnow,
 )
+from korenet_infrastructure.sovereign.logic_app_mt202cov_transmitter import (
+    LogicAppDispatchError,
+    LogicAppMt202CovTransmitter,
+    LogicAppTransmissionResult,
+)
 from korenet_infrastructure.swift.swift_connector import (
     SWIFTConnector,
     SWIFTMessage,
@@ -73,7 +86,13 @@ __all__ = [
     "INVESTEC_NOSTRO",
     "COV29B_AMOUNT_ZAR",
     "COV29B_CURRENCY",
+    "COV29B_RAIL_SWIFT_ALLIANCE",
+    "COV29B_RAIL_LOGIC_APP",
 ]
+
+# Rail selector constants (value of KORENET_COV29B_RAIL).
+COV29B_RAIL_SWIFT_ALLIANCE = "SWIFT_ALLIANCE"
+COV29B_RAIL_LOGIC_APP = "LOGIC_APP"
 
 # --------------------------------------------------------------------------- #
 # Canonical treasury constants                                                #
@@ -142,6 +161,7 @@ class InvestecCov29BOrchestrator:
         evidence_root: Optional[Path] = None,
         swift_connector: Optional[SWIFTConnector] = None,
         swift_alliance_transmitter: Optional[Any] = None,
+        logic_app_transmitter: Optional[Any] = None,
     ) -> None:
         if amount <= 0:
             raise InvestecCov29BError(
@@ -187,6 +207,7 @@ class InvestecCov29BOrchestrator:
         self._evidence_root.mkdir(parents=True, exist_ok=True)
         self._connector = swift_connector or SWIFTConnector()
         self._transmitter = swift_alliance_transmitter  # optional injection
+        self._logic_app_transmitter = logic_app_transmitter  # optional injection
 
     # ------------------------------------------------------------------ #
     def run(self) -> InvestecCov29BResult:
@@ -331,17 +352,32 @@ class InvestecCov29BOrchestrator:
         ca = self._env.get("KORE_SWIFT_GATEWAY_CA", "").strip()
         have_gateway = all([host, cert, key, ca])
 
+        rail = (
+            self._env.get("KORENET_COV29B_RAIL", COV29B_RAIL_SWIFT_ALLIANCE)
+            .strip()
+            .upper()
+        ) or COV29B_RAIL_SWIFT_ALLIANCE
+        if rail not in {COV29B_RAIL_SWIFT_ALLIANCE, COV29B_RAIL_LOGIC_APP}:
+            raise InvestecCov29BError(
+                f"Unknown KORENET_COV29B_RAIL={rail!r}. "
+                f"Expected one of {COV29B_RAIL_SWIFT_ALLIANCE!r} or "
+                f"{COV29B_RAIL_LOGIC_APP!r}."
+            )
+
         if not execute:
             path = self._write_outbox_pack(mt202, mx, status="AWAITING_HUMAN_GATE")
             return (
                 "OUTBOX_LICK_SIGNED",
                 "AWAITING_HUMAN_GATE",
                 (
-                    "KORENET_COV29B_EXECUTE != TRUE. Cover leg not transmitted. "
-                    "LICK-signed outbox pack written for Standard Bank SAA operator."
+                    f"KORENET_COV29B_EXECUTE != TRUE (rail={rail}). Cover leg not "
+                    "transmitted. LICK-signed outbox pack written for SAA operator."
                 ),
                 path,
             )
+
+        if rail == COV29B_RAIL_LOGIC_APP:
+            return self._transmit_via_logic_app(mt202, mx)
 
         if not have_gateway:
             path = self._write_outbox_pack(mt202, mx, status="AWAITING_GATEWAY_CREDS")
@@ -439,6 +475,157 @@ class InvestecCov29BOrchestrator:
             "TRANSMITTED",
             f"Cover leg transmitted over mTLS to {host} (MT202.COV + pacs.009.COV).",
             None,
+        )
+
+    # ------------------------------------------------------------------ #
+    def _transmit_via_logic_app(
+        self, mt202: SWIFTMessage, mx: SWIFTMessage
+    ) -> "tuple[str, str, str, Optional[Path]]":
+        """Dispatch FIN + MX to an Azure Logic App HTTPS trigger.
+
+        The Logic App is the last-mile handoff to SAA / SIL / MQ /
+        correspondent API.  KoreNet LICK-signs each leg independently,
+        POSTs the canonical envelope to the Logic App, and only treats
+        a 2xx response with no gateway-level error as ``TRANSMITTED``.
+        Same partial-transmit safety as the SWIFT Alliance rail: if the
+        FIN succeeds but the MX fails, only the MX leg is re-queued
+        under the original UETR (never the FIN).
+        """
+        url = self._env.get("KORENET_COV29B_LOGICAPP_URL", "").strip()
+        if not url:
+            path = self._write_outbox_pack(mt202, mx, status="AWAITING_LOGIC_APP_URL")
+            return (
+                "OUTBOX_LICK_SIGNED",
+                "AWAITING_LOGIC_APP_URL",
+                (
+                    "KORENET_COV29B_RAIL=LOGIC_APP but KORENET_COV29B_LOGICAPP_URL "
+                    "is not set. LICK-signed outbox pack written."
+                ),
+                path,
+            )
+
+        try:
+            transmitter = self._logic_app_transmitter or LogicAppMt202CovTransmitter(
+                url=url,
+                api_key=self._env.get("KORENET_COV29B_LOGICAPP_API_KEY", ""),
+                timeout_seconds=float(
+                    self._env.get("KORENET_COV29B_LOGICAPP_TIMEOUT", "60")
+                ),
+            )
+        except LogicAppDispatchError as exc:
+            path = self._write_outbox_pack(mt202, mx, status="FAILED")
+            return (
+                "OUTBOX_LICK_SIGNED",
+                "FAILED",
+                f"Logic App transmitter init failed: {exc!r}",
+                path,
+            )
+
+        fin_result: Optional[LogicAppTransmissionResult] = None
+        mx_result: Optional[LogicAppTransmissionResult] = None
+        try:
+            fin_result = self._dispatch_leg_to_logic_app(transmitter, "FIN", mt202)
+            if fin_result.ok:
+                mx_result = self._dispatch_leg_to_logic_app(transmitter, "MX", mx)
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.exception("COV-29B Logic App dispatch raised: %s", exc)
+            if (
+                fin_result is not None
+                and fin_result.ok
+                and (mx_result is None or not mx_result.ok)
+            ):
+                path = self._write_partial_transmit_pack(
+                    mt202, mx, status="PARTIAL_TRANSMIT_FIN_SENT_MX_RAISED"
+                )
+                return (
+                    "OUTBOX_LICK_SIGNED",
+                    "PARTIAL_TRANSMIT",
+                    (
+                        "MT202.COV accepted by Logic App but pacs.009.COV dispatch "
+                        f"raised {exc!r}. FIN leg NOT re-queued to avoid double-send; "
+                        "MX leg queued for re-transmission under the same UETR."
+                    ),
+                    path,
+                )
+            path = self._write_outbox_pack(mt202, mx, status="FAILED")
+            return (
+                "OUTBOX_LICK_SIGNED",
+                "FAILED",
+                f"Logic App dispatch raised: {exc!r}",
+                path,
+            )
+
+        assert fin_result is not None
+        if not fin_result.ok:
+            path = self._write_outbox_pack(mt202, mx, status="FAILED")
+            return (
+                "OUTBOX_LICK_SIGNED",
+                "FAILED",
+                (
+                    "Logic App rejected MT202.COV: "
+                    f"{fin_result.gateway_detail} (http={fin_result.http_status})."
+                ),
+                path,
+            )
+
+        assert mx_result is not None
+        if not mx_result.ok:
+            path = self._write_partial_transmit_pack(
+                mt202, mx, status="PARTIAL_TRANSMIT_FIN_SENT_MX_REJECTED"
+            )
+            return (
+                "OUTBOX_LICK_SIGNED",
+                "PARTIAL_TRANSMIT",
+                (
+                    "MT202.COV accepted by Logic App but pacs.009.COV rejected: "
+                    f"{mx_result.gateway_detail} (http={mx_result.http_status}). "
+                    "FIN leg NOT re-queued; MX leg queued for re-transmission."
+                ),
+                path,
+            )
+
+        bank_refs = ",".join(
+            r for r in (fin_result.bank_reference, mx_result.bank_reference) if r
+        )
+        detail = (
+            f"Cover leg handed to Logic App at {url} (MT202.COV + pacs.009.COV). "
+            f"bank_refs=[{bank_refs}]"
+        )
+        return ("LOGIC_APP_HTTPS", "TRANSMITTED", detail, None)
+
+    # ------------------------------------------------------------------ #
+    def _dispatch_leg_to_logic_app(
+        self, transmitter: Any, leg: str, msg: SWIFTMessage
+    ) -> LogicAppTransmissionResult:
+        """Build the LICK-signed envelope for one leg and dispatch it."""
+        envelope: Dict[str, Any] = {
+            "amount": self._amount,
+            "beneficiary_institution_bic": self._beneficiary_bic,
+            "cover_reference": self._cover_reference,
+            "currency": self._currency,
+            "leg": leg,
+            "message": {
+                "content": msg.content,
+                "message_id": msg.message_id,
+                "message_type": msg.message_type.value,
+                "receiver_bic": msg.receiver_bic,
+                "sender_bic": msg.sender_bic,
+                "sha256": msg.content_hash,
+            },
+            "nostro_account": self._nostro,
+            "ordering_institution_bic": self._ordering_bic,
+            "submitted_at": utcnow(),
+            "uetr": self._customer_uetr,
+        }
+        sha = canonical_sha256(envelope)
+        sig = lick_sign(self._hmac_key, sha, envelope)
+        return transmitter.dispatch(
+            leg=leg,
+            message=msg,
+            uetr=self._customer_uetr,
+            envelope=envelope,
+            canonical_sha256=sha,
+            lick_signature_hex=sig,
         )
 
     # ------------------------------------------------------------------ #
