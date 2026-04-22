@@ -43,12 +43,16 @@ HTTP 200
 HTTP 200
 ```
 
-## Known follow-ups
+## Helm persistence (done in this PR)
 
-- The four conflicting ingresses were patched directly against the cluster. Three of them carry `app.kubernetes.io/managed-by: Helm` labels, so the next helm upgrade of those charts will re-add the `swift.korenet.cloud` host unless the chart values are updated. To persist the fix through helm upgrades, strip the `swift.korenet.cloud` host from:
-  - `Infrastructure/helm/korenet-umbrella/charts/koreswiftnet/values.yaml` (ingress.hosts)
-  - `Infrastructure/helm/korenet-umbrella/charts/swift-dashboard/values.yaml` (ingress.hosts)
-  - (and any analogous `korenet-akskoreneet-*` helmfile-style overlay)
+The four conflicting ingresses were also patched at the Helm source so the next `helm upgrade` does not re-create the conflict:
+
+- `Infrastructure/helm/korenet-umbrella/charts/koreswiftnet/values.yaml` — removed `swift.korenet.cloud` from `ingress.hosts` + `ingress.tls[0].hosts` (keeps `swiftnet.korenet.cloud`).
+- `Infrastructure/helm/korenet-umbrella/templates/swift-dashboard-ingress.yaml` — changed the `host` from `swift.korenet.cloud` to `swift-dashboard.korenet.cloud`.
+
+No other chart under `Infrastructure/helm/` still references `swift.korenet.cloud` (verified via grep).
+
+## Known follow-ups
 - The wildcard `*.korenet.cloud` A record still points at the orphan `4.157.37.241`. Anything else that doesn't have a specific A record will resolve to that dead IP. Recommend either (a) updating the wildcard to `52.226.139.55`, or (b) attaching the detached static `korenet-loadbalancer-ip` (172.191.137.241) to the nginx-ingress LoadBalancer per the "static/locked 241 IP" policy, then pointing the wildcard at that.
 
 Apply:
