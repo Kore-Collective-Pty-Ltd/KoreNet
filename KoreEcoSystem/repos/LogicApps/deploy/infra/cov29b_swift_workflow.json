@@ -3,10 +3,11 @@
   "contentVersion": "1.0.0.0",
   "metadata": {
     "workflowName": "korenet-cov29b-swift",
-    "description": "KoreNet COV-29B alternate SWIFT rail. Receives a LICK-signed MT202 COV or pacs.009 COV envelope from the InvestecCov29BOrchestrator, verifies the HMAC-SHA256 LICK signature, writes the FIN/MX body to the Standard Bank SAA SFTP drop, and returns the bank reference back to KoreNet.",
+    "description": "KoreNet COV-29B alternate SWIFT rail. Receives a LICK-signed MT202 COV or pacs.009 COV envelope from the InvestecCov29BOrchestrator, verifies the HMAC-SHA256 LICK signature, HMAC-signs the cover-leg body with the SwiftNet gateway secret, and delivers over mTLS HTTPS to the KoreNet SwiftNet Gateway dServer endpoint. Mirrors the korenet_swiftnet_gateway reference bundle (pain.001 -> pacs.008 HMAC+mTLS pattern) but for the pacs.009 COV / MT202 COV cover leg.",
     "owner": "bryan@korenet.cloud",
     "rail": "LOGIC_APP",
-    "downstream": "SWIFT_ALLIANCE_ACCESS"
+    "downstream": "KORENET_SWIFTNET_GATEWAY_DSERVER",
+    "referenceBundle": "KoreEcoSystem/repos/LogicApps/reference/korenet_swiftnet_gateway"
   },
   "parameters": {
     "$connections": {
@@ -21,17 +22,25 @@
       "defaultValue": "KORE-LICK-HMAC-KEY",
       "type": "String"
     },
-    "saaSftpHost": {
-      "defaultValue": "saa-sftp.standardbank.co.za",
+    "gatewayHmacSecretName": {
+      "defaultValue": "KORENET-SWIFTNET-GATEWAY-HMAC-KEY",
       "type": "String"
     },
-    "saaSftpDirectory": {
-      "defaultValue": "/inbound/cov29b",
+    "dServerBaseUrl": {
+      "defaultValue": "https://dserver.korenet.internal/api/payments",
       "type": "String"
     },
-    "saaSftpCredentialSecretName": {
-      "defaultValue": "SAA-SFTP-CREDENTIAL",
+    "dServerClientCertPfxSecretName": {
+      "defaultValue": "KORENET-SWIFTNET-GATEWAY-CLIENT-PFX",
       "type": "String"
+    },
+    "dServerClientCertPasswordSecretName": {
+      "defaultValue": "KORENET-SWIFTNET-GATEWAY-CLIENT-PFX-PASSWORD",
+      "type": "String"
+    },
+    "dServerRequestTimeoutSeconds": {
+      "defaultValue": 30,
+      "type": "Int"
     }
   },
   "triggers": {
@@ -116,12 +125,8 @@
       "runAfter": { "Read_canonical_sha_header": ["Succeeded"] },
       "expression": {
         "or": [
-          {
-            "equals": ["@outputs('Read_LICK_signature_header')", null]
-          },
-          {
-            "equals": ["@outputs('Read_canonical_sha_header')", null]
-          }
+          { "equals": ["@outputs('Read_LICK_signature_header')", null] },
+          { "equals": ["@outputs('Read_canonical_sha_header')", null] }
         ]
       },
       "actions": {
@@ -202,34 +207,94 @@
       },
       "else": { "actions": {} }
     },
-    "Compute_drop_filename": {
-      "type": "Compose",
-      "runAfter": { "Reject_on_invalid_signature": ["Succeeded"] },
-      "inputs": "@{parameters('saaSftpDirectory')}/cov29b-@{triggerBody()?['uetr']}-@{triggerBody()?['leg']}.txt"
-    },
-    "Drop_cover_leg_to_SAA_SFTP": {
+    "Fetch_gateway_HMAC_key_from_Key_Vault": {
       "type": "ApiConnection",
-      "runAfter": { "Compute_drop_filename": ["Succeeded"] },
+      "runAfter": { "Reject_on_invalid_signature": ["Succeeded"] },
       "inputs": {
         "host": {
           "connection": {
-            "name": "@parameters('$connections')['sftp']['connectionId']"
+            "name": "@parameters('$connections')['keyvault']['connectionId']"
           }
         },
-        "method": "post",
-        "path": "/datasets/default/files",
-        "queries": {
-          "folderPath": "@parameters('saaSftpDirectory')",
-          "name": "cov29b-@{triggerBody()?['uetr']}-@{triggerBody()?['leg']}.txt",
-          "queryParametersSingleEncoded": true
+        "method": "get",
+        "path": "/secrets/@{encodeURIComponent(parameters('gatewayHmacSecretName'))}/value"
+      }
+    },
+    "Fetch_dserver_client_pfx_from_Key_Vault": {
+      "type": "ApiConnection",
+      "runAfter": { "Fetch_gateway_HMAC_key_from_Key_Vault": ["Succeeded"] },
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['keyvault']['connectionId']"
+          }
+        },
+        "method": "get",
+        "path": "/secrets/@{encodeURIComponent(parameters('dServerClientCertPfxSecretName'))}/value"
+      }
+    },
+    "Fetch_dserver_client_pfx_password_from_Key_Vault": {
+      "type": "ApiConnection",
+      "runAfter": { "Fetch_dserver_client_pfx_from_Key_Vault": ["Succeeded"] },
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['keyvault']['connectionId']"
+          }
+        },
+        "method": "get",
+        "path": "/secrets/@{encodeURIComponent(parameters('dServerClientCertPasswordSecretName'))}/value"
+      }
+    },
+    "Compute_gateway_hmac_signature": {
+      "type": "JavaScriptCode",
+      "runAfter": { "Fetch_dserver_client_pfx_password_from_Key_Vault": ["Succeeded"] },
+      "inputs": {
+        "code": "var crypto = require('crypto');\nvar body = workflowContext.trigger.outputs.body.message.content || '';\nvar key = workflowContext.actions.Fetch_gateway_HMAC_key_from_Key_Vault.outputs.body.value;\nreturn crypto.createHmac('sha256', Buffer.from(key, 'utf8')).update(Buffer.from(body, 'utf8')).digest('hex');"
+      }
+    },
+    "Compute_idempotency_key": {
+      "type": "Compose",
+      "runAfter": { "Compute_gateway_hmac_signature": ["Succeeded"] },
+      "inputs": "@{concat('cov29b-', triggerBody()?['uetr'], '-', triggerBody()?['leg'])}"
+    },
+    "Compute_content_type": {
+      "type": "Compose",
+      "runAfter": { "Compute_idempotency_key": ["Succeeded"] },
+      "inputs": "@{if(equals(triggerBody()?['leg'], 'FIN'), 'application/vnd.swift.mt', 'application/xml; charset=utf-8')}"
+    },
+    "Deliver_cover_leg_to_SwiftNet_Gateway_dServer": {
+      "type": "Http",
+      "runAfter": { "Compute_content_type": ["Succeeded"] },
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('dServerBaseUrl')}",
+        "headers": {
+          "Content-Type": "@{outputs('Compute_content_type')}",
+          "X-Idempotency-Key": "@{outputs('Compute_idempotency_key')}",
+          "X-KoreNet-Gateway-HMAC": "@{outputs('Compute_gateway_hmac_signature')}",
+          "X-KoreNet-UETR": "@{triggerBody()?['uetr']}",
+          "X-KoreNet-Leg": "@{triggerBody()?['leg']}",
+          "X-KoreNet-Canonical-SHA256": "@{triggerBody()?['message']?['sha256']}",
+          "X-KoreNet-Cover-Reference": "@{coalesce(triggerBody()?['cover_reference'], '')}",
+          "X-KoreNet-Rail": "LOGIC_APP"
         },
         "body": "@triggerBody()?['message']?['content']",
-        "headers": { "ReadFileMetadataFromServer": true }
+        "authentication": {
+          "type": "ClientCertificate",
+          "pfx": "@body('Fetch_dserver_client_pfx_from_Key_Vault')?['value']",
+          "password": "@body('Fetch_dserver_client_pfx_password_from_Key_Vault')?['value']"
+        },
+        "operationOptions": "DisableAsyncPattern",
+        "retryPolicy": { "type": "none" }
+      },
+      "limit": {
+        "timeout": "@{concat('PT', string(parameters('dServerRequestTimeoutSeconds')), 'S')}"
       }
     },
     "Publish_audit_event_to_Service_Bus": {
       "type": "ApiConnection",
-      "runAfter": { "Drop_cover_leg_to_SAA_SFTP": ["Succeeded"] },
+      "runAfter": { "Deliver_cover_leg_to_SwiftNet_Gateway_dServer": ["Succeeded"] },
       "inputs": {
         "host": {
           "connection": {
@@ -247,40 +312,52 @@
             "uetr": "@{triggerBody()?['uetr']}",
             "sha256": "@{triggerBody()?['message']?['sha256']}",
             "lick_signature_hex": "@{outputs('Read_LICK_signature_header')}",
-            "rail": "LOGIC_APP"
+            "gateway_hmac_hex": "@{outputs('Compute_gateway_hmac_signature')}",
+            "idempotency_key": "@{outputs('Compute_idempotency_key')}",
+            "dserver_status": "@{string(outputs('Deliver_cover_leg_to_SwiftNet_Gateway_dServer')?['statusCode'])}",
+            "rail": "LOGIC_APP",
+            "downstream": "KORENET_SWIFTNET_GATEWAY_DSERVER"
           }
         }
       }
     },
+    "Extract_dserver_bank_reference": {
+      "type": "Compose",
+      "runAfter": { "Publish_audit_event_to_Service_Bus": ["Succeeded"] },
+      "inputs": "@{coalesce(body('Deliver_cover_leg_to_SwiftNet_Gateway_dServer')?['bank_reference'], body('Deliver_cover_leg_to_SwiftNet_Gateway_dServer')?['reference'], concat('DSERVER-', triggerBody()?['uetr'], '-', triggerBody()?['leg']))}"
+    },
     "Respond_200_accepted": {
       "type": "Response",
       "kind": "Http",
-      "runAfter": { "Publish_audit_event_to_Service_Bus": ["Succeeded"] },
+      "runAfter": { "Extract_dserver_bank_reference": ["Succeeded"] },
       "inputs": {
         "statusCode": 200,
         "headers": { "Content-Type": "application/json" },
         "body": {
           "status": "accepted",
-          "bank_reference": "@{concat('SAA-', triggerBody()?['uetr'], '-', triggerBody()?['leg'])}",
-          "detail": "Dropped to SAA SFTP and audit-event published.",
-          "dropped_path": "@{outputs('Compute_drop_filename')}",
+          "bank_reference": "@{outputs('Extract_dserver_bank_reference')}",
+          "detail": "Delivered to KoreNet SwiftNet Gateway dServer over mTLS and audit-event published.",
+          "dserver_endpoint": "@{parameters('dServerBaseUrl')}",
+          "idempotency_key": "@{outputs('Compute_idempotency_key')}",
           "leg": "@{triggerBody()?['leg']}",
-          "uetr": "@{triggerBody()?['uetr']}"
+          "uetr": "@{triggerBody()?['uetr']}",
+          "gateway_hmac_hex": "@{outputs('Compute_gateway_hmac_signature')}"
         }
       }
     },
     "Respond_502_on_gateway_failure": {
       "type": "Response",
       "kind": "Http",
-      "runAfter": { "Drop_cover_leg_to_SAA_SFTP": ["Failed", "TimedOut"] },
+      "runAfter": { "Deliver_cover_leg_to_SwiftNet_Gateway_dServer": ["Failed", "TimedOut"] },
       "inputs": {
         "statusCode": 502,
         "headers": { "Content-Type": "application/json" },
         "body": {
-          "error": "saa_sftp_unavailable",
-          "detail": "@{concat('SAA SFTP drop failed: ', coalesce(body('Drop_cover_leg_to_SAA_SFTP')?['error']?['message'], 'unknown error'))}",
+          "error": "dserver_unavailable",
+          "detail": "@{concat('KoreNet SwiftNet Gateway dServer mTLS POST failed: ', coalesce(string(outputs('Deliver_cover_leg_to_SwiftNet_Gateway_dServer')?['statusCode']), 'unknown'), ' ', coalesce(string(body('Deliver_cover_leg_to_SwiftNet_Gateway_dServer')), ''))}",
           "leg": "@{triggerBody()?['leg']}",
-          "uetr": "@{triggerBody()?['uetr']}"
+          "uetr": "@{triggerBody()?['uetr']}",
+          "dserver_endpoint": "@{parameters('dServerBaseUrl')}"
         }
       }
     }
