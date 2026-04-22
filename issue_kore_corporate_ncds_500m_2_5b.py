@@ -1266,17 +1266,10 @@ class NCDComprehensivePdfGenerator:
             return False
 
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent / "scripts"
 VENDOR_NOTIFIERS = [
-    (
-        "depositories",
-        Path(__file__).parent
-        / "scripts"
-        / "notify_depositories_kore_corporate_ncds.py",
-    ),
-    (
-        "bloomberg",
-        Path(__file__).parent / "scripts" / "notify_bloomberg_kore_corporate_ncds.py",
-    ),
+    ("depositories", _SCRIPTS_DIR / "notify_depositories_kore_corporate_ncds.py"),
+    ("bloomberg", _SCRIPTS_DIR / "notify_bloomberg_kore_corporate_ncds.py"),
 ]
 
 
@@ -1310,21 +1303,23 @@ def _notify_vendors(manifest_path: Path) -> List[Dict[str, Any]]:
             )
             continue
         print(f"  [{name}] running {script.name}")
+        # Use Popen so TimeoutExpired on Linux can still surface the partial
+        # stdout/stderr the child produced before we SIGKILL'd it -- the
+        # convenience wrapper subprocess.run leaves those as None on POSIX.
+        proc = subprocess.Popen(
+            [sys.executable, str(script)],
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
         try:
-            proc = subprocess.run(
-                [sys.executable, str(script)],
-                env=env,
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=600,
-            )
+            stdout, stderr = proc.communicate(timeout=600)
             ok = proc.returncode == 0
             status = "ok" if ok else f"exit_{proc.returncode}"
             print(f"  [{name}] {status}")
-            if proc.stderr:
-                tail = proc.stderr.strip().splitlines()[-3:]
-                for line in tail:
+            if stderr:
+                for line in stderr.strip().splitlines()[-3:]:
                     print(f"    stderr: {line}")
             outcomes.append(
                 {
@@ -1332,17 +1327,21 @@ def _notify_vendors(manifest_path: Path) -> List[Dict[str, Any]]:
                     "script": str(script),
                     "status": status,
                     "returncode": proc.returncode,
-                    "stdout_tail": "\n".join(proc.stdout.splitlines()[-10:]),
-                    "stderr_tail": "\n".join(proc.stderr.splitlines()[-10:]),
+                    "stdout_tail": "\n".join(stdout.splitlines()[-10:]),
+                    "stderr_tail": "\n".join(stderr.splitlines()[-10:]),
                 }
             )
         except subprocess.TimeoutExpired:
+            proc.kill()
+            stdout, stderr = proc.communicate()
             print(f"  [{name}] TIMEOUT after 600s; artefacts may be partial.")
             outcomes.append(
                 {
                     "notifier": name,
                     "script": str(script),
                     "status": "timeout",
+                    "stdout_tail": "\n".join(stdout.splitlines()[-10:]),
+                    "stderr_tail": "\n".join(stderr.splitlines()[-10:]),
                 }
             )
         except OSError as exc:
