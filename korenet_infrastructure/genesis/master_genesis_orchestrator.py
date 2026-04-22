@@ -1102,6 +1102,22 @@ class MasterGenesisOrchestrator:
             )
 
             phase = KoreBridgeLockMintPhase(mode=mode_str)
+            # Real on-chain mint/release transactions in FULL /
+            # EXECUTE_WITH_HUMAN_GATE modes are Tier A — they require the
+            # same human-ack gate as every other Tier A phase
+            # (swift_banking, sovereign_treasury, evm_chain, monetary_layer,
+            # ecosystem_modules, ecosystem_mainnet_deploys).  RECONCILE
+            # mode runs read-only and does not require a gate.
+            if self.mode != GenesisMode.RECONCILE:
+                self._gate(
+                    name,
+                    tier="A",
+                    evidence={
+                        "operation": "korebridge_lockmint_live_on_chain",
+                        "mode": self.mode.value,
+                        "relayer_side_effects": "mintFromLock/releaseFromBurn",
+                    },
+                )
             evidence = phase.run()
             return self._record(
                 PhaseResult(
