@@ -133,7 +133,6 @@ spec:
             port: http
           initialDelaySeconds: 10
           periodSeconds: 5
-{{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -141,3 +140,4 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+{{- end }}
