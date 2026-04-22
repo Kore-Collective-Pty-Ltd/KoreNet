@@ -26,35 +26,69 @@ OUTDIR = ROOT / "deployments" / "sovereign_evidence" / "vault_import"
 OUTDIR.mkdir(parents=True, exist_ok=True)
 CANONICAL = "koreconfigsa"
 
-LICK_KEY = (
-    os.environ.get("LICK_HMAC_KEY", "").encode()
-    or hashlib.sha256(b"kore-lick-import-evidence-2026").digest()
-)
+# Import lazily so ``--help`` and unit testing don't require the arming
+# package graph (e.g. psycopg) to be importable.
+sys.path.insert(0, str(ROOT))
+try:
+    from korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator import (
+        SentinelGbccArmingConfigError,
+        resolve_lick_hmac_key,
+    )
+except Exception:  # pragma: no cover — fallback for envs where the package is absent
+    resolve_lick_hmac_key = None  # type: ignore[assignment]
+    SentinelGbccArmingConfigError = Exception  # type: ignore[misc,assignment]
 
 
-def run(cmd: list[str], timeout: int = 60) -> tuple[int, str]:
+def _lick_key() -> bytes:
+    """Resolve LICK_HMAC_KEY via the canonical resolver so every signature
+    in the Kore ecosystem verifies against the same bytes — otherwise a
+    hex-string key (e.g. ``0xdeadbeef``) would produce a different HMAC
+    here than in the arming orchestrator / control-plane and composite
+    verification would fail."""
+    raw = os.environ.get("LICK_HMAC_KEY", "")
+    if not raw:
+        return hashlib.sha256(b"kore-lick-import-evidence-2026").digest()
+    if resolve_lick_hmac_key is not None:
+        try:
+            return resolve_lick_hmac_key(raw)
+        except SentinelGbccArmingConfigError:
+            return raw.encode("utf-8")
+    return raw.encode("utf-8")
+
+
+LICK_KEY = _lick_key()
+
+
+def run(cmd: list[str], timeout: int = 60) -> tuple[int, str, str]:
+    """Run ``cmd`` and return ``(rc, stdout, stderr)``.
+
+    stdout and stderr are returned separately so JSON-parsing callers do
+    not accidentally mix CLI warnings into the parsed payload — any
+    stderr warning emitted by ``az`` on a successful (rc=0) call would
+    otherwise break :func:`json.loads`.
+    """
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        return r.returncode, (r.stdout or "") + (r.stderr or "")
+        return r.returncode, r.stdout or "", r.stderr or ""
     except subprocess.TimeoutExpired:
-        return 124, "TIMEOUT"
+        return 124, "", "TIMEOUT"
 
 
 def list_secrets(vault: str) -> list[dict]:
-    rc, out = run(
+    rc, stdout, _stderr = run(
         ["az", "keyvault", "secret", "list", "--vault-name", vault, "-o", "json"],
         timeout=60,
     )
     if rc != 0:
         return []
     try:
-        return json.loads(out)
+        return json.loads(stdout)
     except Exception:
         return []
 
 
 def list_versions(vault: str, name: str) -> list[dict]:
-    rc, out = run(
+    rc, stdout, _stderr = run(
         [
             "az",
             "keyvault",
@@ -72,7 +106,7 @@ def list_versions(vault: str, name: str) -> list[dict]:
     if rc != 0:
         return []
     try:
-        return json.loads(out)
+        return json.loads(stdout)
     except Exception:
         return []
 
@@ -94,10 +128,10 @@ def get_value(vault: str, name: str, version: str | None = None) -> str | None:
     ]
     if version:
         cmd += ["--version", version]
-    rc, out = run(cmd, timeout=45)
+    rc, stdout, _stderr = run(cmd, timeout=45)
     if rc != 0:
         return None
-    return out.strip()
+    return stdout.strip()
 
 
 def set_value(vault: str, name: str, value: str, tags: dict[str, str]) -> bool:
@@ -116,7 +150,7 @@ def set_value(vault: str, name: str, value: str, tags: dict[str, str]) -> bool:
     ]
     if tag_args:
         cmd += ["--tags", *tag_args]
-    rc, _ = run(cmd, timeout=60)
+    rc, _stdout, _stderr = run(cmd, timeout=60)
     return rc == 0
 
 
