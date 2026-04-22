@@ -48,12 +48,9 @@ Optional:
 - ``NCD_MANIFEST`` -- path to the Kore corporate NCD manifest to read the
   NCDs from (default: newest ``kore_corporate_ncds_*/master_manifest.json``).
 """
+
 from __future__ import annotations
 
-import base64
-import glob
-import hashlib
-import hmac
 import json
 import logging
 import os
@@ -61,13 +58,31 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 try:
     import requests
 except ImportError:  # pragma: no cover -- environment setup problem
     print("requests library not installed; run `pip install requests`", file=sys.stderr)
     sys.exit(1)
+
+# Shared LICK / Graph / manifest helpers used by every Kore ops notifier.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kore_notice_lib import (  # noqa: E402
+    API_BASE_URL,
+    DEFAULT_KORE_CC,
+    FROM_EMAIL,
+    KORE_SENDER_ADDRESS,
+    KORE_SENDER_BIC,
+    KORE_SENDER_NAME,
+    KORE_SENDER_REGISTRATION,
+    graph_access_token,
+    lick_sign,
+    load_lick_key,
+    load_ncds_from_manifest,
+    send_graph_email,
+    split_env_list,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_ROOT = REPO_ROOT / (
@@ -85,23 +100,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger("kore.depository.notify")
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORE_SENDER_BIC = os.getenv("KORE_SENDER_BIC", "KORENETVXXX")
-KORE_SENDER_NAME = "Kore Collective Pty Ltd"
-KORE_SENDER_ADDRESS = (
-    "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
-)
-KORE_SENDER_REGISTRATION = "2020/118214/07"
-FROM_EMAIL = os.getenv("KORE_OPS_FROM_EMAIL", "acbops@korenet.cloud")
-
-DEFAULT_KORE_CC = [
-    "treasury@korenet.cloud",
-    "ops@korenet.cloud",
-    "compliance@korenet.cloud",
-    "audit@korenet.cloud",
-    "bryan@korecollective.co.za",
-]
-
 DEFAULT_CLEARSTREAM_TO = [
     "csd-services@clearstream.com",
     "issuance-cbl@clearstream.com",
@@ -113,14 +111,6 @@ DEFAULT_EUROCLEAR_TO = [
     "info@euroclear.com",
 ]
 
-
-def _split_env_list(name: str, default: List[str]) -> List[str]:
-    raw = os.getenv(name)
-    if not raw:
-        return list(default)
-    return [x.strip() for x in raw.split(",") if x.strip()]
-
-
 DEPOSITORIES: List[Dict[str, Any]] = [
     {
         "code": "CEDELULLXXX",
@@ -128,7 +118,7 @@ DEPOSITORIES: List[Dict[str, Any]] = [
         "short": "CLEARSTREAM",
         "jurisdiction": "Luxembourg",
         "address": "42 Avenue JF Kennedy, L-1855 Luxembourg, Grand Duchy of Luxembourg",
-        "to_emails": _split_env_list("CLEARSTREAM_NOTICE_TO", DEFAULT_CLEARSTREAM_TO),
+        "to_emails": split_env_list("CLEARSTREAM_NOTICE_TO", DEFAULT_CLEARSTREAM_TO),
     },
     {
         "code": "MGTCBEBEECL",
@@ -136,176 +126,16 @@ DEPOSITORIES: List[Dict[str, Any]] = [
         "short": "EUROCLEAR",
         "jurisdiction": "Belgium",
         "address": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
-        "to_emails": _split_env_list("EUROCLEAR_NOTICE_TO", DEFAULT_EUROCLEAR_TO),
+        "to_emails": split_env_list("EUROCLEAR_NOTICE_TO", DEFAULT_EUROCLEAR_TO),
     },
 ]
 
-KORE_CC = _split_env_list("KORE_NOTICE_CC", DEFAULT_KORE_CC)
-
-
-# ---------------------------------------------------------------------------
-# LICK signing helpers
-# ---------------------------------------------------------------------------
-
-
-def _lick_key_bytes() -> Optional[bytes]:
-    secret = (
-        os.getenv("KORE_LICK_HMAC_KEY")
-        or os.getenv("LICK_HMAC_KEY")
-        or os.getenv("LICK_SECRET")
-    )
-    if not secret:
-        return None
-    try:
-        return base64.b64decode(secret, validate=True)
-    except Exception:
-        return secret.encode("utf-8")
-
-
-def _pascal_to_camel(key: str) -> str:
-    if not key:
-        return key
-    return key[0].lower() + key[1:]
-
-
-# Keys whose dict values contain *data* (person names, free-form labels,
-# narrative text keyed by slot) rather than API field names. When _camelize
-# encounters one of these keys, its value is carried through verbatim --
-# otherwise recursion would lower-case the first letter of each person name
-# in AuthorizedOfficers (e.g. "Bryan Wayne Maiden" -> "bryan Wayne Maiden"),
-# corrupting the data that SwiftMessageService persists into MetadataJson
-# and the audit log. The server-side MT199Request model expects
-# AuthorizedOfficers as Dictionary<string, string> (SwiftModels.cs:19), so
-# this preserves both the camelCase API contract and the string data.
-_OPAQUE_VALUE_KEYS = frozenset({"AuthorizedOfficers", "authorizedOfficers"})
-
-
-def _camelize(obj: Any, _parent_key: Optional[str] = None) -> Any:
-    if isinstance(obj, dict):
-        if _parent_key in _OPAQUE_VALUE_KEYS:
-            # Preserve both keys (person names) and values verbatim.
-            return dict(obj)
-        return {_pascal_to_camel(k): _camelize(v, k) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_camelize(item, _parent_key) for item in obj]
-    return obj
-
-
-def _canonicalize(payload: Any) -> str:
-    camel = _camelize(payload)
-    return json.dumps(camel, separators=(",", ":"), ensure_ascii=False, sort_keys=False)
-
-
-def _lick_sign(payload: Any) -> Tuple[str, str, str]:
-    """Return ``(canonical, timestamp, signature_hex)`` for the payload."""
-    canonical = _canonicalize(payload)
-    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    key = _lick_key_bytes()
-    if key is None:
-        return canonical, timestamp, ""
-    sig = hmac.new(key, f"{canonical}\n{timestamp}".encode("utf-8"), hashlib.sha256)
-    return canonical, timestamp, sig.hexdigest()
-
-
-# ---------------------------------------------------------------------------
-# Microsoft Graph (email) helpers
-# ---------------------------------------------------------------------------
-
-
-def _graph_access_token() -> Optional[str]:
-    sp_raw = os.getenv("Azure_Service_Principal")
-    if not sp_raw:
-        return None
-    try:
-        sp = json.loads(sp_raw)
-    except json.JSONDecodeError:
-        logger.warning(
-            "Azure_Service_Principal is not valid JSON; email channel disabled"
-        )
-        return None
-    tenant = sp.get("tenantId") or os.getenv("AZURE_TENANT_ID")
-    client_id = sp.get("clientId") or os.getenv("AZURE_CLIENT_ID")
-    client_secret = sp.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
-    if not (tenant and client_id and client_secret):
-        logger.warning("Azure_Service_Principal missing fields; email channel disabled")
-        return None
-    resp = requests.post(
-        f"https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
-        data={
-            "client_id": client_id,
-            "client_secret": client_secret,
-            "scope": "https://graph.microsoft.com/.default",
-            "grant_type": "client_credentials",
-        },
-        timeout=30,
-    )
-    if resp.status_code != 200:
-        logger.warning(
-            "Graph token request failed: %s %s", resp.status_code, resp.text[:200]
-        )
-        return None
-    return resp.json().get("access_token")
-
-
-def _send_graph_email(
-    token: str, *, subject: str, body_html: str, to: List[str], cc: List[str]
-) -> Dict[str, Any]:
-    message = {
-        "message": {
-            "subject": subject,
-            "body": {"contentType": "HTML", "content": body_html},
-            "toRecipients": [{"emailAddress": {"address": a}} for a in to],
-            "ccRecipients": [{"emailAddress": {"address": a}} for a in cc],
-            "from": {"emailAddress": {"address": FROM_EMAIL}},
-        },
-        "saveToSentItems": True,
-    }
-    resp = requests.post(
-        f"https://graph.microsoft.com/v1.0/users/{FROM_EMAIL}/sendMail",
-        json=message,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-        },
-        timeout=60,
-    )
-    return {
-        "status_code": resp.status_code,
-        "response": (resp.text[:500] if resp.text else ""),
-    }
+KORE_CC = split_env_list("KORE_NOTICE_CC", DEFAULT_KORE_CC)
 
 
 # ---------------------------------------------------------------------------
 # Notice payload builders
 # ---------------------------------------------------------------------------
-
-
-def _load_ncds_from_manifest() -> List[Dict[str, Any]]:
-    override = os.getenv("NCD_MANIFEST")
-    candidates: List[Path]
-    if override:
-        candidates = [Path(override)]
-    else:
-        candidates = sorted(
-            REPO_ROOT.glob("kore_corporate_ncds_*/master_manifest.json"),
-            reverse=True,
-        )
-    if not candidates:
-        raise FileNotFoundError(
-            "No kore_corporate_ncds_*/master_manifest.json found; "
-            "set NCD_MANIFEST or run issue_kore_corporate_ncds_500m_2_5b.py first."
-        )
-    manifest_path = candidates[0]
-    logger.info("Loading NCDs from %s", manifest_path)
-    manifest = json.loads(manifest_path.read_text())
-    records: List[Dict[str, Any]] = []
-    for entry in manifest.get("ncds") or []:
-        record_path = entry.get("json_file")
-        if record_path and Path(record_path).exists():
-            records.append(json.loads(Path(record_path).read_text()))
-        else:
-            records.append(entry)
-    return records
 
 
 def _mt199_narrative(ncd: Dict[str, Any], depository: Dict[str, Any]) -> List[str]:
@@ -436,8 +266,9 @@ def _send_mt199(
         "ReceiverBic": depository["code"],
         # Dict form matches the server-side MT199Request model
         # (SwiftModels.cs:19 -- Dictionary<string, string> AuthorizedOfficers)
-        # and every other MT199 script in the repo. _camelize() treats this
-        # key as opaque (see _OPAQUE_VALUE_KEYS) so the person names are not
+        # and every other MT199 script in the repo. camelize() (from
+        # kore_notice_lib) treats this key as opaque (see OPAQUE_VALUE_KEYS)
+        # so the person names are not
         # rewritten into "bryan Wayne Maiden" / "general Benjii" / ... by
         # the first-character lower-case pass.
         "AuthorizedOfficers": {
@@ -448,7 +279,7 @@ def _send_mt199(
         "DigitalStamp": "",
     }
 
-    canonical, timestamp, signature = _lick_sign(payload)
+    canonical, timestamp, signature = lick_sign(payload)
     artefact_dir = OUTPUT_ROOT / depository["short"] / ncd["isin"]
     artefact_dir.mkdir(parents=True, exist_ok=True)
     (artefact_dir / "mt199.txt").write_text("\n".join(narrative) + "\n")
@@ -538,7 +369,7 @@ def _send_email(
         }
 
     try:
-        result = _send_graph_email(
+        result = send_graph_email(
             graph_token,
             subject=subject,
             body_html=body_html,
@@ -609,7 +440,7 @@ def _publish_event(
             },
         },
     }
-    canonical, timestamp, signature = _lick_sign(event)
+    canonical, timestamp, signature = lick_sign(event)
     artefact_dir = OUTPUT_ROOT / depository["short"] / ncd["isin"]
     artefact_dir.mkdir(parents=True, exist_ok=True)
     (artefact_dir / "event.json").write_text(canonical + "\n")
@@ -668,12 +499,12 @@ def main() -> int:
     logger.info("Output: %s", OUTPUT_ROOT)
     logger.info("=" * 80)
 
-    ncds = _load_ncds_from_manifest()
+    ncds = load_ncds_from_manifest(REPO_ROOT, logger)
     logger.info("Loaded %d NCDs", len(ncds))
 
     jwt = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-    graph_token = _graph_access_token()
-    if not _lick_key_bytes():
+    graph_token = graph_access_token(logger)
+    if not load_lick_key():
         logger.warning(
             "KORE_LICK_HMAC_KEY not set -- MT199/event-bus channels will be written "
             "to disk only (no live transmission)."
