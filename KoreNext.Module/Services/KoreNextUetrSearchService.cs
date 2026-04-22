@@ -75,7 +75,8 @@ public class KoreNextUetrSearchService : IKoreNextUetrSearchService
 
         // Query transaction store via Fabric (Azure PostgreSQL)
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -295,7 +296,8 @@ public class KoreNextUetrSearchService : IKoreNextUetrSearchService
         _logger.LogInformation("KoreNext SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
 
         try
         {
@@ -388,7 +390,8 @@ public class KoreNextUetrSearchService : IKoreNextUetrSearchService
     private async Task<UetrSyncStatus> QuerySyncStatusAsync<T>(string tableName, string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
 
         try
         {
@@ -423,7 +426,8 @@ public class KoreNextUetrSearchService : IKoreNextUetrSearchService
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
 
         try
         {
@@ -452,7 +456,8 @@ public class KoreNextUetrSearchService : IKoreNextUetrSearchService
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
 
         var railStatuses = new Dictionary<string, bool>();
         try
@@ -482,7 +487,8 @@ public class KoreNextUetrSearchService : IKoreNextUetrSearchService
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
         var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("PostgreSQL connection string env var (KORENET_PG_CONNECTION_STRING or POSTGRES_CONNECTION_STRING) is required but not set; fail-closed.");
 
         try
         {
