@@ -118,6 +118,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     private readonly IMilitaryGradeSecurity _militarySecurity;
     private readonly IIntrusionDetectionSystem _intrusionDetection;
     private readonly IConfiguration _configuration;
+    private readonly IEvmJsonRpcClient _rpc;
 
     private readonly Dictionary<string, string> _validatorEndpoints;
 
@@ -128,7 +129,8 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         IStructuredLogger structuredLogger,
         IMilitaryGradeSecurity militarySecurity,
         IIntrusionDetectionSystem intrusionDetection,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IEvmJsonRpcClient rpc)
     {
         _anchoringService = anchoringService;
         _logger = logger;
@@ -137,6 +139,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         _militarySecurity = militarySecurity;
         _intrusionDetection = intrusionDetection;
         _configuration = configuration;
+        _rpc = rpc ?? throw new ArgumentNullException(nameof(rpc));
 
         _validatorEndpoints = new Dictionary<string, string>
         {
@@ -149,6 +152,29 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             ["optimism"] = "optimism-validator.korenet.svc:50051",
             ["base"] = "base-validator.korenet.svc:50051"
         };
+    }
+
+    /// <summary>
+    /// Returns the configured JSON-RPC URL for the chain via
+    /// <c>KoreBridge:RpcEndpoints:{chain}</c>. Returns null (not a default)
+    /// when unconfigured so callers fail-closed.
+    /// </summary>
+    private string? RpcUrlFor(string chain)
+    {
+        if (string.IsNullOrWhiteSpace(chain)) return null;
+        var url = _configuration[$"KoreBridge:RpcEndpoints:{chain.ToLower()}"];
+        return string.IsNullOrWhiteSpace(url) ? null : url;
+    }
+
+    private int MinConfirmationsFor(string chain)
+    {
+        // Per-chain override: KoreBridge:MinConfirmations:{chain}; fallback to
+        // KoreBridge:MinConfirmations:default; then hard-default of 12.
+        var perChain = _configuration[$"KoreBridge:MinConfirmations:{chain.ToLower()}"];
+        if (int.TryParse(perChain, out var n1) && n1 >= 0) return n1;
+        var def = _configuration["KoreBridge:MinConfirmations:default"];
+        if (int.TryParse(def, out var n2) && n2 >= 0) return n2;
+        return 12;
     }
 
     public async Task<OrchestrationResult> ExecuteFullCrossChainFlowAsync(
@@ -747,54 +773,209 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     }
 
     /// <summary>
-    /// Layer 4 — economic: amount must be strictly positive and currency
-    /// must be non-empty. Further bounds (daily caps, min/max per chain)
-    /// are enforced by the bridge-validator service in PR-8.
+    /// Layer 4 — economic: the named tx hash MUST exist on-chain via
+    /// <c>eth_getTransactionReceipt</c>, and the receipt MUST have
+    /// <c>status == 0x1</c> (successful execution — not reverted).
+    /// Fails-closed when no RPC endpoint is configured for the chain or
+    /// when the RPC call throws. Non-EVM chains (Tron) fall through to
+    /// the PR-7 syntactic check because they require a distinct RPC
+    /// client — wiring that lives in a follow-up PR.
     /// </summary>
-    private Task<bool> ValidateEconomicAsync(string txHash, string chain, CancellationToken ct)
+    private async Task<bool> ValidateEconomicAsync(string txHash, string chain, CancellationToken ct)
     {
-        return Task.FromResult(!string.IsNullOrWhiteSpace(txHash) && !string.IsNullOrWhiteSpace(chain));
-    }
+        if (string.IsNullOrWhiteSpace(txHash) || string.IsNullOrWhiteSpace(chain))
+            return false;
 
-    /// <summary>
-    /// Layer 5 — consensus: confirm the configured validator endpoint for
-    /// this chain is registered. A real RPC round-trip lives in PR-8 once
-    /// the lock/mint contracts are deployed and the relayer can call
-    /// <c>eth_getTransactionReceipt</c>.
-    /// </summary>
-    private Task<bool> ValidateConsensusAsync(string txHash, string chain, CancellationToken ct)
-    {
-        return Task.FromResult(_validatorEndpoints.TryGetValue(chain.ToLower(), out var ep)
-                               && !string.IsNullOrWhiteSpace(ep));
-    }
+        if (string.Equals(chain, "tron", StringComparison.OrdinalIgnoreCase))
+            return true; // syntactic-only until TronValidator RPC is wired.
 
-    /// <summary>
-    /// Chain-status probe. Returns <c>NOT_CONFIGURED</c> with
-    /// <c>IsHealthy=false</c> when the validator endpoint for the chain is
-    /// missing, instead of the previous hard-coded <c>(height=1,000,000,
-    /// peers=50, SYNCED)</c> payload which was indistinguishable from a
-    /// real probe result. Real RPC-backed monitoring lands in PR-8.
-    /// </summary>
-    private Task<ChainStatus> MonitorChainAsync(string koreId, string chain, CancellationToken ct)
-    {
-        if (!_validatorEndpoints.TryGetValue(chain.ToLower(), out var ep) || string.IsNullOrWhiteSpace(ep))
+        var rpcUrl = RpcUrlFor(chain);
+        if (rpcUrl == null)
         {
-            return Task.FromResult(new ChainStatus(
+            _logger.LogWarning(
+                "ValidateEconomic: no KoreBridge:RpcEndpoints:{Chain} configured — failing closed.",
+                chain);
+            return false;
+        }
+
+        try
+        {
+            var receipt = await _rpc.GetTransactionReceiptAsync(rpcUrl, txHash, ct);
+            if (receipt is null)
+            {
+                _logger.LogInformation(
+                    "ValidateEconomic: receipt not yet available for {Tx} on {Chain}.",
+                    txHash, chain);
+                return false;
+            }
+            if (!receipt.Status)
+            {
+                _logger.LogWarning(
+                    "ValidateEconomic: tx {Tx} on {Chain} has status=0x0 (reverted).",
+                    txHash, chain);
+                return false;
+            }
+            return true;
+        }
+        catch (EvmJsonRpcException ex)
+        {
+            _logger.LogWarning(ex,
+                "ValidateEconomic: RPC error on {Chain} for tx {Tx}.", chain, txHash);
+            return false;
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or TaskCanceledException)
+        {
+            _logger.LogWarning(ex,
+                "ValidateEconomic: request cancelled on {Chain} for tx {Tx}.", chain, txHash);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Layer 5 — consensus: the tx must have at least
+    /// <c>KoreBridge:MinConfirmations:{chain}</c> (default 12) block
+    /// confirmations. Fails-closed on missing RPC endpoint or RPC error.
+    /// </summary>
+    private async Task<bool> ValidateConsensusAsync(string txHash, string chain, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(txHash) || string.IsNullOrWhiteSpace(chain))
+            return false;
+
+        if (string.Equals(chain, "tron", StringComparison.OrdinalIgnoreCase))
+        {
+            return _validatorEndpoints.TryGetValue(chain.ToLower(), out var ep)
+                   && !string.IsNullOrWhiteSpace(ep);
+        }
+
+        var rpcUrl = RpcUrlFor(chain);
+        if (rpcUrl == null)
+        {
+            _logger.LogWarning(
+                "ValidateConsensus: no KoreBridge:RpcEndpoints:{Chain} configured — failing closed.",
+                chain);
+            return false;
+        }
+
+        try
+        {
+            var receipt = await _rpc.GetTransactionReceiptAsync(rpcUrl, txHash, ct);
+            if (receipt is null) return false;
+
+            var head = await _rpc.GetBlockNumberAsync(rpcUrl, ct);
+            var confirmations = head - receipt.BlockNumber;
+            var minConfs = MinConfirmationsFor(chain);
+
+            if (confirmations < minConfs)
+            {
+                _logger.LogInformation(
+                    "ValidateConsensus: {Tx} on {Chain} has {Conf} confirmations, need {Min}.",
+                    txHash, chain, confirmations, minConfs);
+                return false;
+            }
+            return true;
+        }
+        catch (EvmJsonRpcException ex)
+        {
+            _logger.LogWarning(ex,
+                "ValidateConsensus: RPC error on {Chain} for tx {Tx}.", chain, txHash);
+            return false;
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or TaskCanceledException)
+        {
+            _logger.LogWarning(ex,
+                "ValidateConsensus: request cancelled on {Chain} for tx {Tx}.", chain, txHash);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Live chain-status probe. Performs real <c>eth_blockNumber</c>,
+    /// <c>net_peerCount</c>, and <c>eth_syncing</c> calls against the
+    /// configured <c>KoreBridge:RpcEndpoints:{chain}</c> URL.
+    ///
+    /// Emits <c>IsHealthy=false, SyncStatus="NOT_CONFIGURED"</c> if the
+    /// endpoint is missing and <c>IsHealthy=false, SyncStatus="RPC_ERROR"</c>
+    /// (with real-zero height/peers) on transport or response errors.
+    /// No hard-coded <c>(1,000,000, 50, SYNCED)</c> fake payload.
+    /// </summary>
+    private async Task<ChainStatus> MonitorChainAsync(string koreId, string chain, CancellationToken ct)
+    {
+        var rpcUrl = RpcUrlFor(chain);
+        if (rpcUrl == null)
+        {
+            return new ChainStatus(
                 Chain: chain,
                 IsHealthy: false,
                 BlockHeight: 0,
                 LastBlockTime: DateTimeOffset.MinValue,
                 PeerCount: 0,
-                SyncStatus: "NOT_CONFIGURED"));
+                SyncStatus: "NOT_CONFIGURED");
         }
 
-        return Task.FromResult(new ChainStatus(
-            Chain: chain,
-            IsHealthy: false,
-            BlockHeight: 0,
-            LastBlockTime: DateTimeOffset.MinValue,
-            PeerCount: 0,
-            SyncStatus: "PENDING_PR8_RPC_PROBE"));
+        try
+        {
+            var height = await _rpc.GetBlockNumberAsync(rpcUrl, ct);
+            long peers = 0;
+            try
+            {
+                peers = await _rpc.GetPeerCountAsync(rpcUrl, ct);
+            }
+            catch (EvmJsonRpcException)
+            {
+                // Some managed RPCs (Alchemy, Infura) disable net_peerCount;
+                // that is not itself a reason to mark the chain unhealthy.
+                peers = 0;
+            }
+
+            var sync = await _rpc.GetSyncStatusAsync(rpcUrl, ct);
+            var lastBlockTime = await _rpc.GetBlockTimestampAsync(rpcUrl, height, ct)
+                                ?? DateTimeOffset.MinValue;
+
+            var status = sync.Syncing ? "SYNCING" : "SYNCED";
+            var healthy = !sync.Syncing && height > 0;
+
+            await _structuredLogger.LogInformationAsync("CrossChainOrchestration.MonitorChain", new
+            {
+                koreId,
+                chain,
+                rpcUrl,
+                height,
+                peers,
+                syncing = sync.Syncing,
+                status,
+                healthy
+            });
+
+            return new ChainStatus(
+                Chain: chain,
+                IsHealthy: healthy,
+                BlockHeight: height,
+                LastBlockTime: lastBlockTime,
+                PeerCount: (int)peers,
+                SyncStatus: status);
+        }
+        catch (EvmJsonRpcException ex)
+        {
+            _logger.LogWarning(ex, "MonitorChain: RPC error on {Chain}.", chain);
+            return new ChainStatus(
+                Chain: chain,
+                IsHealthy: false,
+                BlockHeight: 0,
+                LastBlockTime: DateTimeOffset.MinValue,
+                PeerCount: 0,
+                SyncStatus: "RPC_ERROR");
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or TaskCanceledException)
+        {
+            _logger.LogWarning(ex, "MonitorChain: request cancelled on {Chain}.", chain);
+            return new ChainStatus(
+                Chain: chain,
+                IsHealthy: false,
+                BlockHeight: 0,
+                LastBlockTime: DateTimeOffset.MinValue,
+                PeerCount: 0,
+                SyncStatus: "RPC_ERROR");
+        }
     }
 
     private double CalculateEstimatedGas(string sourceChain, string destChain, double amount)
