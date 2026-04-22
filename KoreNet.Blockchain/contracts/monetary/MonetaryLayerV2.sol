@@ -256,6 +256,13 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
         view
         returns (uint256)
     {
+        // Converts a USD6 (6-decimal fixed-point) amount into the token's
+        // native unit. For tokens with decimals < 6 the integer division
+        // truncates, which is a latent precision-loss concern if this
+        // controller is ever pointed at a token finer than whole units
+        // (e.g. decimals=0..5). The shipped M1/M2 both use decimals=6 so
+        // the branch is unreachable today; it is kept for forward-compat
+        // but should be audited before bonding any sub-6-decimal token.
         uint8 d = token.decimals();
         if (d == 6) {
             return amountUsd6;

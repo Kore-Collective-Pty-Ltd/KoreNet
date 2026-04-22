@@ -28,8 +28,13 @@ const path = require("path");
  *   MONETARY_COLLAT_BPS       — optional; defaults to 10000 (100%).
  */
 async function main() {
+  const hre = require("hardhat");
   const [deployer] = await ethers.getSigners();
   const network = await ethers.provider.getNetwork();
+  // Use hre.network.name (from hardhat.config.js) as the canonical name —
+  // ethers.provider.getNetwork().name returns "unknown" for custom chainIds,
+  // which would cause the registry path to diverge from what the Python
+  // orchestrator expects (f"monetary-layer-v2-{hardhat_network}.json").
 
   const admin =
     process.env.MONETARY_ADMIN_ADDRESS &&
@@ -110,9 +115,7 @@ async function main() {
 
   const outDir = path.join(__dirname, "..", "deployments");
   fs.mkdirSync(outDir, { recursive: true });
-  const networkName = network.name && network.name !== "unknown"
-    ? network.name
-    : `chain-${network.chainId}`;
+  const networkName = hre.network.name;
   const outPath = path.join(
     outDir,
     `monetary-layer-v2-${networkName}.json`
