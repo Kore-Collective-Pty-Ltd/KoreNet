@@ -9,7 +9,7 @@ Consumers
 Centralises the identical LICK canonicalisation, HMAC signing, Graph token
 acquisition, Graph ``sendMail`` dispatch and Kore-corporate-NCD manifest
 loading that previously existed verbatim in both notifiers. A single fix
-(e.g. to LICK signing or to ``_OPAQUE_VALUE_KEYS``) is now applied in one
+(e.g. to LICK signing or to ``OPAQUE_VALUE_KEYS``) is now applied in one
 place and picked up by every notifier.
 
 Everything exported here is deliberately deterministic: no hidden retries,
