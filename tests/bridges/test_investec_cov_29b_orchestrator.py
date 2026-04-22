@@ -102,6 +102,166 @@ def test_live_transmit_via_injected_transmitter(tmp_path: Path) -> None:
     assert len(transmitter.mxs) == 1
 
 
+def test_logic_app_rail_missing_url_falls_back_to_outbox(tmp_path: Path) -> None:
+    env = _valid_env(tmp_path)
+    env["KORENET_COV29B_EXECUTE"] = "TRUE"
+    env["KORENET_COV29B_RAIL"] = "LOGIC_APP"
+    o = InvestecCov29BOrchestrator(env=env)
+    r = o.run()
+    assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
+    assert r.transmission_status == "AWAITING_LOGIC_APP_URL"
+    assert r.outbox_path is not None
+    assert Path(r.outbox_path).exists()
+
+
+def test_logic_app_rail_live_dispatch_via_injected_transmitter(
+    tmp_path: Path,
+) -> None:
+    from korenet_infrastructure.sovereign.logic_app_mt202cov_transmitter import (
+        LogicAppTransmissionResult,
+    )
+
+    env = _valid_env(tmp_path)
+    env["KORENET_COV29B_EXECUTE"] = "TRUE"
+    env["KORENET_COV29B_RAIL"] = "LOGIC_APP"
+    env["KORENET_COV29B_LOGICAPP_URL"] = (
+        "https://korenet-cov29b.logic.azure.com/workflows/abc/triggers/manual/run?sv=1"
+    )
+
+    dispatched = []
+
+    class _FakeLogicAppTransmitter:
+        def dispatch(
+            self,
+            *,
+            leg,
+            message,
+            uetr,
+            envelope,
+            canonical_sha256,
+            lick_signature_hex,
+        ):
+            dispatched.append(
+                {
+                    "leg": leg,
+                    "uetr": uetr,
+                    "envelope": envelope,
+                    "canonical_sha256": canonical_sha256,
+                    "lick_signature_hex": lick_signature_hex,
+                }
+            )
+            return LogicAppTransmissionResult(
+                ok=True,
+                http_status=200,
+                bank_reference=f"LOGICAPP-{leg}-REF",
+                gateway_detail="accepted",
+            )
+
+    transmitter = _FakeLogicAppTransmitter()
+    o = InvestecCov29BOrchestrator(env=env, logic_app_transmitter=transmitter)
+    r = o.run()
+    assert r.transmission_mode == "LOGIC_APP_HTTPS"
+    assert r.transmission_status == "TRANSMITTED"
+    assert r.outbox_path is None
+    assert [d["leg"] for d in dispatched] == ["FIN", "MX"]
+    # UETR parity across both legs in the dispatched envelopes.
+    assert {d["uetr"] for d in dispatched} == {r.uetr}
+    # Envelope carries the cover-leg routing + LICK signature per leg.
+    for d in dispatched:
+        env_body = d["envelope"]
+        assert env_body["ordering_institution_bic"] == STANDARD_BANK_BIC
+        assert env_body["beneficiary_institution_bic"] == INVESTEC_BIC
+        assert env_body["nostro_account"] == INVESTEC_NOSTRO
+        assert env_body["uetr"] == r.uetr
+        assert len(d["canonical_sha256"]) == 64
+        assert len(d["lick_signature_hex"]) == 64
+
+
+def test_logic_app_rail_rejected_fin_writes_failed_outbox(tmp_path: Path) -> None:
+    from korenet_infrastructure.sovereign.logic_app_mt202cov_transmitter import (
+        LogicAppTransmissionResult,
+    )
+
+    env = _valid_env(tmp_path)
+    env["KORENET_COV29B_EXECUTE"] = "TRUE"
+    env["KORENET_COV29B_RAIL"] = "LOGIC_APP"
+    env["KORENET_COV29B_LOGICAPP_URL"] = (
+        "https://korenet-cov29b.logic.azure.com/workflows/abc/triggers/manual/run?sv=1"
+    )
+
+    class _RejectingTransmitter:
+        def dispatch(self, **_kwargs):
+            return LogicAppTransmissionResult(
+                ok=False,
+                http_status=502,
+                bank_reference="",
+                gateway_detail="upstream SAA unavailable",
+            )
+
+    o = InvestecCov29BOrchestrator(
+        env=env, logic_app_transmitter=_RejectingTransmitter()
+    )
+    r = o.run()
+    assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
+    assert r.transmission_status == "FAILED"
+    assert r.outbox_path is not None
+    assert "upstream SAA unavailable" in r.transmission_detail
+
+
+def test_logic_app_rail_partial_transmit_mx_rejected(tmp_path: Path) -> None:
+    from korenet_infrastructure.sovereign.logic_app_mt202cov_transmitter import (
+        LogicAppTransmissionResult,
+    )
+
+    env = _valid_env(tmp_path)
+    env["KORENET_COV29B_EXECUTE"] = "TRUE"
+    env["KORENET_COV29B_RAIL"] = "LOGIC_APP"
+    env["KORENET_COV29B_LOGICAPP_URL"] = (
+        "https://korenet-cov29b.logic.azure.com/workflows/abc/triggers/manual/run?sv=1"
+    )
+
+    class _FinOkMxRejectTransmitter:
+        def __init__(self) -> None:
+            self.calls: list[str] = []
+
+        def dispatch(self, *, leg, **_kwargs):
+            self.calls.append(leg)
+            if leg == "FIN":
+                return LogicAppTransmissionResult(
+                    ok=True,
+                    http_status=200,
+                    bank_reference="LOGICAPP-FIN-REF",
+                    gateway_detail="accepted",
+                )
+            return LogicAppTransmissionResult(
+                ok=False,
+                http_status=422,
+                bank_reference="",
+                gateway_detail="BAH envelope rejected",
+            )
+
+    t = _FinOkMxRejectTransmitter()
+    o = InvestecCov29BOrchestrator(env=env, logic_app_transmitter=t)
+    r = o.run()
+    assert r.transmission_mode == "OUTBOX_LICK_SIGNED"
+    assert r.transmission_status == "PARTIAL_TRANSMIT"
+    assert r.outbox_path is not None
+    assert (
+        "PARTIAL_TRANSMIT_FIN_SENT_MX_REJECTED" not in r.transmission_detail
+    )  # status encoded in pack, not detail
+    assert "BAH envelope rejected" in r.transmission_detail
+    assert t.calls == ["FIN", "MX"]
+
+
+def test_unknown_rail_fails_closed(tmp_path: Path) -> None:
+    env = _valid_env(tmp_path)
+    env["KORENET_COV29B_EXECUTE"] = "TRUE"
+    env["KORENET_COV29B_RAIL"] = "CARRIER_PIGEON"
+    o = InvestecCov29BOrchestrator(env=env)
+    with pytest.raises(InvestecCov29BError):
+        o.run()
+
+
 def test_invalid_amount_fails_closed(tmp_path: Path) -> None:
     env = _valid_env(tmp_path)
     with pytest.raises(InvestecCov29BError):
