@@ -143,6 +143,13 @@ def create_app(
 
     @app.middleware("http")
     async def _ensure_no_silent_failures(request: Request, call_next):
+        # Defense-in-depth only.  In modern Starlette (>=0.20), exceptions
+        # raised inside route handlers are converted to responses by the
+        # ExceptionMiddleware *before* they reach ``call_next`` here, so
+        # this block rarely fires for route-level errors — FastAPI's own
+        # handlers own that path.  It still catches exceptions raised by
+        # other middlewares or by Starlette internals, which is the only
+        # class of failure it's meant to net.
         try:
             response = await call_next(request)
             return response
@@ -270,12 +277,17 @@ def create_app(
 
 
 # Module-level entry for `uvicorn korenet_infrastructure.arming_control_plane.app:app`
-def _build_default_app() -> FastAPI:
-    return create_app()
-
-
-# Lazy app: only constructed when imported with all env present.
-try:
-    app = _build_default_app()  # type: ignore[assignment]
-except Exception:  # noqa: BLE001 — surfaced at startup, not import.
-    app = None  # type: ignore[assignment]
+#
+# The app is constructed at import time so that ``uvicorn
+# korenet_infrastructure.arming_control_plane.app:app`` resolves the
+# FastAPI instance directly.  A previous revision caught construction
+# errors at import and silently set ``app = None``; this was a footgun
+# because uvicorn would then refuse to start with the opaque error
+# ``TypeError: 'NoneType' object is not callable`` with no indication of
+# which env var was missing.  We now fail loudly at import time so
+# operators see the exact config error in the pod logs.
+#
+# Callers that need a factory-style construction (e.g. unit tests or
+# uvicorn's ``--factory`` flag) should call :func:`create_app` directly
+# instead of importing ``app``.
+app: FastAPI = create_app()
