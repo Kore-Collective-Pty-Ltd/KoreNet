@@ -128,7 +128,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: database-connection-string
+                key: postgres-connection-string
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
@@ -169,7 +169,6 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-{{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -177,3 +176,4 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+{{- end }}
