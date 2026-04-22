@@ -137,9 +137,7 @@ UV_MODES = [
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or Azure Key Vault"""
-    key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    )
+    key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
     if not key and AZURE_AVAILABLE:
         try:
             credential = DefaultAzureCredential()
@@ -1079,11 +1077,11 @@ def generate_comprehensive_pdf(
     have been completed successfully. The MT910 credit notification has been generated and transmitted.
     All downstream ledgers have been updated and reconciled. The beneficiary account has been credited
     and the funds are available and spendable.
-    
+
     Transfer Amount: USD {ORIGINAL_TRANSFER['amount']:,.2f}
     Beneficiary: {BENEFICIARY['name']}
     Account: {BENEFICIARY['account']} at {BENEFICIARY['bank']}
-    
+
     This document has been digitally signed and notarized by the following authorized signatories:
     """
     story.append(Paragraph(notarization_text, normal_style))
@@ -1128,7 +1126,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

@@ -17,7 +17,9 @@ API_BASE = "https://api.korenet.cloud"
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
 if not JWT_SECRET:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential 'JWT_SECRET' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+    )
 
 
 def generate_jwt_token():
@@ -69,7 +71,9 @@ def get_lick_secret():
             return result.stdout.strip()
     except:
         pass
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+    )
 
 
 def execute_payment(pfile, token, lick_secret):

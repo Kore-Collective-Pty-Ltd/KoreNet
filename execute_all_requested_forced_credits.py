@@ -304,9 +304,7 @@ class ComprehensiveForcedCreditExecutor:
         """Initialize LICK HMAC key and JWT token"""
         logger.info("Initializing UV/LICK credentials...")
 
-        hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if hmac_key:

@@ -89,7 +89,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -213,9 +213,7 @@ class BofATreasury24BSettlementWorkflow:
                 print(f"[LICK AUTH] Azure Key Vault unavailable: {e}")
 
         # Fallback to environment variable
-        hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", "korenet-lick-hmac-production-key-2024"
-        )
+        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "")
         self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
         print("[LICK AUTH] Using fallback HMAC key")
         return True

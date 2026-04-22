@@ -200,91 +200,28 @@ class MultiBankSettlementDemo:
         """Submit payment to KoreNet production rail via real API call"""
         import time as _time
 
-def submit_to_production_rail(self, payload):
-    """Submit payment to KoreNet production rail via real API call"""
-    import time as _time
-
-    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-    jwt_token = os.getenv("JWT_BEARER", "")
-    if not jwt_token:
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
-    lick_ts = str(int(_time.time()))
-    canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
-    ).hexdigest()
-    headers = {
-        "Authorization": f"Bearer {jwt_token}",
-        "Content-Type": "application/json",
-        "x-lick-signature": lick_sig,
-        "x-lick-ts": lick_ts,
-        "x-sentinel-trace": payload.get("uetr", ""),
-    }
-    response = requests.post(
-        f"{api_base_url}/v1/payments/settle",
-        json=payload,
-        headers=headers,
-        timeout=120,
-    )
-    if response.status_code >= 400:
-        print(f"Production rail response: {response.status_code}")
-    try:
-        try:
-            return response.json()
-        except (ValueError, Exception):
-            return {
-                "status": "error",
-                "message": (
-                    response.text[:500]
-                    if hasattr(response, "text")
-                    else "Unknown error"
-                ),
-            }
-    except Exception:
-        return {
-            "status": response.status_code,
-            "message": response.text[:500] if response.text else "No response body",
-||||||| d01972e4b5
-def submit_to_production_rail(self, payload):
-    """Submit payment to KoreNet production rail via real API call"""
-    import time as _time
-
-    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-    jwt_token = os.getenv("JWT_BEARER", "")
-    if not jwt_token:
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
-    lick_ts = str(int(_time.time()))
-    canonical = payload.get("transferId", "") + "\n" + lick_ts
-    lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
-    ).hexdigest()
-    headers = {
-        "Authorization": f"Bearer {jwt_token}",
-        "Content-Type": "application/json",
-        "x-lick-signature": lick_sig,
-        "x-lick-ts": lick_ts,
-        "x-sentinel-trace": payload.get("uetr", ""),
-    }
-    response = requests.post(
-        f"{api_base_url}/v1/payments/settle",
-        json=payload,
-        headers=headers,
-        timeout=120,
-    )
-    if response.status_code >= 400:
-        print(f"Production rail response: {response.status_code}")
-    try:
-        return response.json()
-    except Exception:
-        return {
-            "status": response.status_code,
-            "message": response.text[:500] if response.text else "No response body",
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+            )
+        lick_key = os.getenv("JWT_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
+        if not lick_key:
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key.encode(), canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
         }
         response = requests.post(
             f"{api_base_url}/v1/payments/settle",

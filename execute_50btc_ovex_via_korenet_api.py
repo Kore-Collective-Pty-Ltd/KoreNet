@@ -25,7 +25,7 @@ OPERATOR = "bryan@korechain.cloud"
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 ) or os.getenv("LICK_HMAC_SECRET")
 
 if not LICK_HMAC_KEY:

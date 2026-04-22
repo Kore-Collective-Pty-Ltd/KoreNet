@@ -114,7 +114,7 @@ def execute_fnb_transfer():
         "LICK_HMAC_SECRET"
     )
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        lick_key = os.getenv("JWT_SECRET", "")
 
     # Try multiple endpoints with different LICK configurations
     endpoints_to_try = [

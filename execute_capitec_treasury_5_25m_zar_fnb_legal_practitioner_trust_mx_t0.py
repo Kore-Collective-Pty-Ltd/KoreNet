@@ -3,9 +3,9 @@
 CAPITEC TREASURY R5,250,000 ZAR MX T+0 SETTLEMENT TO FNB LEGAL PRACTITIONER TRUST
 ==================================================================================
 
-Execute comprehensive R5,250,000.00 ZAR fund movement from Capitec Treasury to 
-FNB Legal Practitioner Trust Account via ISO 20022 MX messaging using KoreNet 
-Universal Payment Gateway with LICK authentication, Kore Router, Kore Orchestrator, 
+Execute comprehensive R5,250,000.00 ZAR fund movement from Capitec Treasury to
+FNB Legal Practitioner Trust Account via ISO 20022 MX messaging using KoreNet
+Universal Payment Gateway with LICK authentication, Kore Router, Kore Orchestrator,
 and escrow smart contract workflow.
 
 Transaction Details:
@@ -120,12 +120,10 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    ),
+    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
 TIMEOUT = 120
 
 # Timestamp and Session
@@ -345,7 +343,7 @@ def get_lick_key_bytes() -> bytes:
     secret = LICK_HMAC_SECRET
     if not secret:
         _lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("LICK_HMAC_SECRET")
         if not _lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -767,14 +765,20 @@ def step8_dispatch_payment() -> Dict[str, Any]:
             dispatch["api_response"] = response.json() if response.text else {}
             dispatch["api_status"] = "SUCCESS"
         else:
-            logger.info(
-                f"API Response: {response.status_code} - Proceeding with local execution"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API Response: {response.status_code} - Proceeding with local execution"
+                )
             )
             dispatch["api_status"] = "FALLBACK"
             dispatch["api_response_code"] = response.status_code
 
     except requests.exceptions.RequestException as e:
-        logger.info(f"API Connection: Proceeding with local execution - {str(e)[:100]}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"API Connection: Proceeding with local execution - {str(e)[:100]}")
+        )
         dispatch["api_status"] = "FALLBACK"
 
     logger.info(f"Dispatch ID: {dispatch['dispatch_id']}")

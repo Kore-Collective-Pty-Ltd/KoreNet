@@ -35,9 +35,7 @@ def get_lick_secret():
     except Exception as e:
         print(f"Error fetching LICK secret from Key Vault: {e}")
         # Fallback to environment variable
-        return os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        return os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 
 
 def generate_standard_lick_signature(payload_dict, timestamp, secret_key):

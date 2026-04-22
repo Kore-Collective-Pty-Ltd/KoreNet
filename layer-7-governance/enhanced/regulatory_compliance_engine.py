@@ -1178,7 +1178,10 @@ class RegulatoryComplianceEngine:
                                     f"Fetched {len(updates.get('updates', []))} Fed updates"
                                 )
                 except Exception as api_err:
-                    logger.warning(f"Fed regulatory API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Fed regulatory API unavailable: {api_err}")
+                    )
             regulatory_updates_processed.labels(source="federal_reserve").inc()
 
         except Exception as e:
@@ -1210,7 +1213,10 @@ class RegulatoryComplianceEngine:
                                     f"Fetched {len(updates.get('updates', []))} ECB updates"
                                 )
                 except Exception as api_err:
-                    logger.warning(f"ECB regulatory API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"ECB regulatory API unavailable: {api_err}")
+                    )
             regulatory_updates_processed.labels(source="ecb").inc()
 
         except Exception as e:
