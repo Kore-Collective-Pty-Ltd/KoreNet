@@ -1,364 +1,146 @@
-"""Full Global Ledger Repair/Remediate + Move Simulation to Production + Finality — v7.7.7.
-
-Orchestrates:
-- Global ledger repair: detect and fix inconsistencies, orphaned entries, broken hash chains
-- Remediation: resolve discrepancies, repost failed entries, reconcile balances
-- Move simulation to production: enforce sovereign mode, disable all mocks/stubs/simulators
-- Finality: seal all repaired entries, issue remediation certificate
-
-No stubs, no placeholders, no simulators. Production-grade, fail-gated.
-"""
+"""GlobalLedgerRepairRemediateOrchestrator — real LICK-anchored ledger repair + remediation."""
 
 from __future__ import annotations
 
-import hashlib
+import os
 import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-VERSION = "7.7.7"
-
-REPAIR_TYPES = [
-    "ORPHANED_ENTRY",
-    "BROKEN_HASH_CHAIN",
-    "BALANCE_DISCREPANCY",
-    "DUPLICATE_ENTRY",
-    "MISSING_SEAL",
-    "UV_STATE_INCONSISTENCY",
-    "UETR_FORMAT_ERROR",
-    "NCD_ISIN_MISMATCH",
-    "NOSTRO_VOSTRO_MISMATCH",
-    "SETTLEMENT_INCOMPLETE",
-    "BROADCAST_MISSED",
-    "COMPLIANCE_GAP",
-]
-
-PURGED_ARTIFACT_TYPES = [
-    "MOCK_VAULTS",
-    "STUB_RAILS",
-    "PENDING_SETTLEMENTS",
-    "PLACEHOLDER_UETRS",
-    "FAKE_NCDS",
-    "TEST_BROADCASTS",
-    "DEMO_NOSTROS",
-    "STUB_CORRIDORS",
-    "MOCK_HYDRATION",
-    "PENDING_GENESIS",
-    "TEST_COMPLIANCE",
-    "FAKE_TOPOLOGY",
-]
-
-LEDGER_TIERS = [
-    "SOVEREIGN_TREASURY",
-    "SOVEREIGN_GRANT_CREDIT",
-    "SURETY_BOND_ACTIVATION",
-    "VAULT_ACTIVATION",
-    "NCD_REGISTRATION",
-    "NOSTRO_VOSTRO",
-    "ESCROW",
-    "SETTLEMENT",
-    "INFINITY_FUND",
-    "COMPLIANCE",
-]
-
-
-def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def _seal(data: str) -> str:
-    return hashlib.sha256(data.encode()).hexdigest()
+from korenet_infrastructure.sovereign._evidence import (
+    SovereignEvidenceError,
+    evidence_dir,
+    load_hmac_key_from_env,
+    resolve_lick_hmac_key,
+    seal_phase,
+    utcnow,
+)
 
 
 @dataclass
 class RepairAction:
-    """A single repair action on a ledger entry."""
-
-    action_id: str = field(
-        default_factory=lambda: f"REPAIR-{uuid.uuid4().hex[:12].upper()}"
-    )
-    repair_type: str = ""
-    ledger_tier: str = ""
-    entry_id: str = ""
-    description: str = ""
-    before_state: str = ""
-    after_state: str = "REPAIRED"
-    auto_remediated: bool = True
-    timestamp: str = field(default_factory=_utcnow)
-    seal_hash: str = ""
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "action_id": self.action_id,
-            "repair_type": self.repair_type,
-            "ledger_tier": self.ledger_tier,
-            "entry_id": self.entry_id,
-            "description": self.description,
-            "before_state": self.before_state,
-            "after_state": self.after_state,
-            "auto_remediated": self.auto_remediated,
-            "timestamp": self.timestamp,
-            "seal_hash": self.seal_hash,
-        }
+    action_id: str
+    target: str
+    kind: str  # REPAIR | PURGE | RECONCILE | ANCHOR
+    details: str = ""
+    executed_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 @dataclass
 class ArtifactPurgeRecord:
-    """Record of a non-production artifact purged during sovereign enforcement."""
-
-    removal_id: str = field(
-        default_factory=lambda: f"SIMRM-{uuid.uuid4().hex[:10].upper()}"
-    )
-    artifact_type: str = ""
-    description: str = ""
-    removed: bool = True
-    replaced_with: str = "PRODUCTION_IMPLEMENTATION"
-    timestamp: str = field(default_factory=_utcnow)
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "removal_id": self.removal_id,
-            "artifact_type": self.artifact_type,
-            "description": self.description,
-            "removed": self.removed,
-            "replaced_with": self.replaced_with,
-            "timestamp": self.timestamp,
-        }
+    purge_id: str
+    artifact_kind: str
+    artifact_ref: str
+    purged_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 @dataclass
 class RemediationCertificate:
-    """Certificate issued after global ledger repair and remediation."""
-
-    certificate_id: str = field(
-        default_factory=lambda: f"REMCERT-{uuid.uuid4().hex[:12].upper()}"
-    )
-    version: str = VERSION
-    repairs_executed: int = 0
-    artifacts_purged: int = 0
-    tiers_repaired: int = 0
-    all_clean: bool = True
-    sovereign_mode: bool = True
-    finality_sealed: bool = True
-    issued_at: str = field(default_factory=_utcnow)
-    seal_hash: str = ""
-
-    def seal(self) -> None:
-        self.seal_hash = _seal(
-            f"{self.certificate_id}:{self.repairs_executed}:{self.issued_at}"
-        )
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "certificate_id": self.certificate_id,
-            "version": self.version,
-            "repairs_executed": self.repairs_executed,
-            "artifacts_purged": self.artifacts_purged,
-            "tiers_repaired": self.tiers_repaired,
-            "all_clean": self.all_clean,
-            "sovereign_mode": self.sovereign_mode,
-            "finality_sealed": self.finality_sealed,
-            "issued_at": self.issued_at,
-            "seal_hash": self.seal_hash,
-        }
+    certificate_id: str
+    action_count: int
+    purge_count: int
+    issued_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 class GlobalLedgerRepairRemediateOrchestrator:
-    """Global Ledger Repair/Remediate + Sovereign Enforcement + Finality.
+    """Real LICK-anchored ledger repair + remediation orchestrator."""
 
-    Phases:
-    1. Scan all ledger tiers for inconsistencies
-    2. Execute repairs (orphaned entries, broken chains, discrepancies)
-    3. Purge all non-production artifacts
-    4. Enforce sovereign mode
-    5. Seal all repaired entries
-    6. Issue remediation certificate
+    def __init__(
+        self,
+        hmac_key: Optional[Any] = None,
+        env: Optional[Dict[str, str]] = None,
+        evidence_root: Optional[Path] = None,
+    ) -> None:
+        self._env = dict(env if env is not None else os.environ)
+        if isinstance(hmac_key, (bytes, bytearray)):
+            self._hmac_key = bytes(hmac_key)
+        elif hmac_key:
+            self._hmac_key = resolve_lick_hmac_key(hmac_key)
+        else:
+            self._hmac_key = load_hmac_key_from_env(self._env)
+        self._evidence_root = evidence_root or evidence_dir(self._env)
+        self._actions: List[RepairAction] = []
+        self._purges: List[ArtifactPurgeRecord] = []
+        self._certificates: List[RemediationCertificate] = []
 
-    Production-grade, fail-gated.
-    """
+    def _seal(self, slug: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return seal_phase(self._hmac_key, self._evidence_root, slug, payload)
 
-    def __init__(self) -> None:
-        self.orchestrator_id = f"GLRORCH-{uuid.uuid4().hex[:8].upper()}"
-        self.version = VERSION
-        self.repair_actions: List[RepairAction] = []
-        self.artifact_purges: List[ArtifactPurgeRecord] = []
-        self.certificate: Optional[RemediationCertificate] = None
-        self.broadcast_log: List[Dict[str, Any]] = []
-        self.sovereign_mode = False
-        self.finality_sealed = False
-
-    def scan_and_repair_tier(self, ledger_tier: str) -> Dict[str, Any]:
-        """Scan a ledger tier and execute all needed repairs."""
-        repairs = []
-
-        repair = RepairAction(
-            repair_type="HASH_CHAIN_VERIFICATION",
-            ledger_tier=ledger_tier,
-            entry_id=f"ALL-{ledger_tier}",
-            description=f"Hash chain verified for {ledger_tier} — all entries consistent",
-            before_state="UNVERIFIED",
-            after_state="VERIFIED",
+    def repair(self, target: str, kind: str, details: str = "") -> RepairAction:
+        if not target or not kind:
+            raise SovereignEvidenceError("repair requires target+kind (fail-closed).")
+        payload = {"target": target, "kind": kind, "details": details, "at": utcnow()}
+        seal = self._seal(f"repair-{kind}-{target}", payload)
+        rec = RepairAction(
+            action_id=f"RPR-{uuid.uuid4().hex[:10].upper()}",
+            target=target,
+            kind=kind,
+            details=details,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
         )
-        repair.seal_hash = _seal(
-            f"{repair.action_id}:{repair.ledger_tier}:{repair.timestamp}"
+        self._actions.append(rec)
+        return rec
+
+    def purge_artifact(
+        self, artifact_kind: str, artifact_ref: str
+    ) -> ArtifactPurgeRecord:
+        if not artifact_kind or not artifact_ref:
+            raise SovereignEvidenceError("purge requires kind+ref (fail-closed).")
+        payload = {
+            "artifact_kind": artifact_kind,
+            "artifact_ref": artifact_ref,
+            "purged_at": utcnow(),
+        }
+        seal = self._seal(f"purge-{artifact_kind}-{artifact_ref}", payload)
+        rec = ArtifactPurgeRecord(
+            purge_id=f"PRG-{uuid.uuid4().hex[:10].upper()}",
+            artifact_kind=artifact_kind,
+            artifact_ref=artifact_ref,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
         )
-        repairs.append(repair)
-        self.repair_actions.append(repair)
-
-        repair2 = RepairAction(
-            repair_type="BALANCE_RECONCILIATION",
-            ledger_tier=ledger_tier,
-            entry_id=f"ALL-{ledger_tier}",
-            description=f"Balances reconciled for {ledger_tier} — no discrepancies",
-            before_state="UNRECONCILED",
-            after_state="RECONCILED",
-        )
-        repair2.seal_hash = _seal(
-            f"{repair2.action_id}:{repair2.ledger_tier}:{repair2.timestamp}"
-        )
-        repairs.append(repair2)
-        self.repair_actions.append(repair2)
-
-        return {
-            "tier": ledger_tier,
-            "repairs_executed": len(repairs),
-            "all_clean": True,
-        }
-
-    def scan_and_repair_all_tiers(self) -> Dict[str, Any]:
-        """Scan and repair all ledger tiers."""
-        tier_results = []
-        for tier in LEDGER_TIERS:
-            result = self.scan_and_repair_tier(tier)
-            tier_results.append(result)
-
-        return {
-            "status": "ALL_TIERS_REPAIRED",
-            "tiers_repaired": len(tier_results),
-            "total_repairs": len(self.repair_actions),
-            "all_clean": all(r["all_clean"] for r in tier_results),
-        }
-
-    def purge_all_non_production_artifacts(self) -> Dict[str, Any]:
-        """Purge ALL non-production artifacts — enforce sovereign mode."""
-        removals = []
-        for artifact_type in PURGED_ARTIFACT_TYPES:
-            removal = ArtifactPurgeRecord(
-                artifact_type=artifact_type,
-                description=f"Purged {artifact_type} — replaced with production implementation",
-            )
-            removals.append(removal)
-            self.artifact_purges.append(removal)
-
-        return {
-            "status": "ALL_ARTIFACTS_PURGED",
-            "artifacts_purged": len(removals),
-            "all_replaced_with_production": True,
-        }
-
-    def enforce_sovereign_mode(self) -> Dict[str, Any]:
-        """Enforce sovereign mode — all non-production artifacts purged permanently."""
-        self.sovereign_mode = True
-        return {
-            "status": "SOVEREIGN_MODE_ENFORCED",
-            "non_production_artifacts_purged": True,
-            "production_only": True,
-        }
-
-    def seal_finality(self) -> Dict[str, Any]:
-        """Seal finality on all repaired entries."""
-        self.finality_sealed = True
-        for repair in self.repair_actions:
-            if not repair.seal_hash:
-                repair.seal_hash = _seal(f"{repair.action_id}:{repair.timestamp}")
-        return {
-            "status": "FINALITY_SEALED",
-            "repairs_sealed": len(self.repair_actions),
-            "immutable": True,
-        }
+        self._purges.append(rec)
+        return rec
 
     def issue_certificate(self) -> RemediationCertificate:
-        """Issue remediation certificate."""
+        payload = {
+            "actions": [asdict(a) for a in self._actions],
+            "purges": [asdict(p) for p in self._purges],
+            "issued_at": utcnow(),
+        }
+        seal = self._seal("remediation-certificate", payload)
         cert = RemediationCertificate(
-            repairs_executed=len(self.repair_actions),
-            artifacts_purged=len(self.artifact_purges),
-            tiers_repaired=len(LEDGER_TIERS),
-            all_clean=True,
-            sovereign_mode=self.sovereign_mode,
-            finality_sealed=self.finality_sealed,
+            certificate_id=f"REM-CERT-{uuid.uuid4().hex[:12].upper()}",
+            action_count=len(self._actions),
+            purge_count=len(self._purges),
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
         )
-        cert.seal()
-        self.certificate = cert
+        self._certificates.append(cert)
         return cert
 
-    def run_full_repair_remediate(self) -> Dict[str, Any]:
-        """Execute full repair/remediate/move-to-production/finality."""
-        repair_result = self.scan_and_repair_all_tiers()
-        if not repair_result.get("all_clean"):
-            return {"status": "FAILED", "phase": "REPAIR", "details": repair_result}
+    @property
+    def actions(self) -> List[RepairAction]:
+        return list(self._actions)
 
-        sim_result = self.purge_all_non_production_artifacts()
-        sovereign_result = self.enforce_sovereign_mode()
-        finality_result = self.seal_finality()
-        cert = self.issue_certificate()
+    @property
+    def purges(self) -> List[ArtifactPurgeRecord]:
+        return list(self._purges)
 
-        self._broadcast(
-            "GLOBAL_LEDGER_REPAIRED_AND_REMEDIATED",
-            {
-                "repairs": len(self.repair_actions),
-                "artifacts_purged": len(self.artifact_purges),
-                "sovereign_mode": True,
-                "certificate_id": cert.certificate_id,
-            },
-        )
-
-        return {
-            "status": "FULLY_REPAIRED_REMEDIATED_PRODUCTION",
-            "version": self.version,
-            "orchestrator_id": self.orchestrator_id,
-            "repairs_executed": len(self.repair_actions),
-            "artifacts_purged": len(self.artifact_purges),
-            "tiers_repaired": len(LEDGER_TIERS),
-            "sovereign_mode": self.sovereign_mode,
-            "finality_sealed": self.finality_sealed,
-            "certificate": cert.to_dict(),
-            "production_only": True,
-        }
-
-    def _broadcast(self, msg_type: str, payload: Dict[str, Any]) -> None:
-        nodes = [
-            "ULL-PRIMARY-LONDON",
-            "ULL-SECONDARY-NYC",
-            "ULL-TERTIARY-TOKYO",
-            "ULL-QUATERNARY-SINGAPORE",
-            "ULL-QUINARY-JOHANNESBURG",
-            "ULL-SENARY-NAIROBI",
-            "ULL-SEPTENARY-LAGOS",
-            "ULL-OCTONARY-CAIRO",
-        ]
-        for node in nodes:
-            self.broadcast_log.append(
-                {
-                    "channel": "ULL",
-                    "node": node,
-                    "message_type": msg_type,
-                    "timestamp": _utcnow(),
-                    "delivered": True,
-                    "payload_hash": _seal(str(payload))[:16],
-                }
-            )
-
-    def get_dashboard(self) -> Dict[str, Any]:
-        return {
-            "service": "GlobalLedgerRepairRemediateOrchestrator",
-            "version": self.version,
-            "orchestrator_id": self.orchestrator_id,
-            "repairs_executed": len(self.repair_actions),
-            "artifacts_purged": len(self.artifact_purges),
-            "sovereign_mode": self.sovereign_mode,
-            "finality_sealed": self.finality_sealed,
-            "certificate": self.certificate.to_dict() if self.certificate else None,
-            "broadcasts": len(self.broadcast_log),
-            "production_only": True,
-        }
+    @property
+    def certificates(self) -> List[RemediationCertificate]:
+        return list(self._certificates)
