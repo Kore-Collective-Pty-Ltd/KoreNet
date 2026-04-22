@@ -334,15 +334,107 @@ def test_signature_is_deterministic_over_canonical_payload(tmp_path):
     # Wipe cursor file to ensure identical state for r2.
     (tmp_path / "cursors.json").write_text("{}")
     r2 = orch.run_tick()
-    assert (
-        r1.canonical_sha256 == r2.canonical_sha256[:0]
-        or r1.canonical_sha256 != r2.canonical_sha256
-    )
+    # Each tick embeds a fresh UTC timestamp, so the canonical payloads
+    # differ and the SHA-256 hashes must also differ.
+    assert r1.canonical_sha256 != r2.canonical_sha256
     # Same payload shape -> HMAC is deterministic over canonical JSON. (Timestamps
     # make it unique per-tick, so we assert at least that the signature is a
     # 64-char hex.)
     assert len(r1.lick_signature_hex) == 64
     assert len(r2.lick_signature_hex) == 64
+
+
+def test_no_bridge_contract_pins_cursor(tmp_path):
+    """When ``KOREBRIDGE_CONTRACT_<chain>`` is unset, the cursor must NOT
+    advance.  Otherwise, adding a bridge address later would permanently
+    skip every ``Locked`` / ``BurnForUnlock`` event emitted before the
+    env var was configured."""
+    rpc = FakeRpc(
+        {
+            "eth_blockNumber": ["0x64"],  # head = 100
+            "eth_syncing": [False],
+            "net_peerCount": ["0x5"],
+        }
+    )
+    orch = _orch(
+        tmp_path,
+        {"KOREBRIDGE_RPC_ETHEREUM": "https://rpc.example/eth"},
+        rpc,
+    )
+    result = orch.run_tick()
+    t = result.chains[0]
+    assert t.bridge_address is None
+    assert t.head_block == 100
+    assert t.healthy is True
+    # Cursor must stay at 0 — do NOT fast-forward past unobservable events.
+    assert t.cursor_before == 0
+    assert t.cursor_after == 0
+    persisted = json.loads((tmp_path / "cursors.json").read_text())
+    assert "ethereum" not in persisted or persisted["ethereum"] == 0
+
+
+def test_no_bridge_preserves_existing_cursor(tmp_path):
+    """Same as above but with a pre-existing cursor: it must be preserved
+    (neither regressed nor advanced) when no bridge contract is set."""
+    store = CursorStateStore(tmp_path / "c.json")
+    store.save({"ethereum": 42})
+    rpc = FakeRpc(
+        {
+            "eth_blockNumber": ["0x3e8"],  # head = 1000
+            "eth_syncing": [False],
+            "net_peerCount": ["0x3"],
+        }
+    )
+    orch = BroadcastReconciliationOrchestrator(
+        state_store=store,
+        rpc_caller=rpc,
+        env={
+            "KOREBRIDGE_RPC_ETHEREUM": "https://rpc.example/eth",
+            "LICK_HMAC_KEY": "k",
+        },
+    )
+    result = orch.run_tick()
+    t = result.chains[0]
+    assert t.bridge_address is None
+    assert t.cursor_before == 42
+    assert t.cursor_after == 42
+    persisted = json.loads((tmp_path / "c.json").read_text())
+    assert persisted["ethereum"] == 42
+
+
+def test_hex_hmac_key_decoded_consistently(tmp_path):
+    """Hex-encoded ``LICK_HMAC_KEY`` (with or without ``0x`` prefix) must
+    decode to the same raw bytes the master orchestrator uses.  A UTF-8
+    fallback on the same input would produce a different HMAC key and
+    therefore divergent LICK signatures across the master/sub boundary."""
+    from korenet_infrastructure.reconciliation.broadcast_reconciliation_orchestrator import (
+        resolve_lick_hmac_key,
+    )
+
+    assert resolve_lick_hmac_key("0xdeadbeef") == bytes.fromhex("deadbeef")
+    assert resolve_lick_hmac_key("deadbeef") == bytes.fromhex("deadbeef")
+    # Non-hex falls back to UTF-8.
+    assert resolve_lick_hmac_key("my-utf8-key") == b"my-utf8-key"
+    # Whitespace is stripped.
+    assert resolve_lick_hmac_key("  0xdead  ") == bytes.fromhex("dead")
+    # Empty fails closed.
+    with pytest.raises(BroadcastReconciliationError):
+        resolve_lick_hmac_key("")
+
+
+def test_hmac_key_accepts_pre_resolved_bytes(tmp_path):
+    """The master orchestrator already resolves the key to ``bytes``.
+    Passing it through must skip re-resolution so the two components
+    produce identical signatures."""
+    key_bytes = bytes.fromhex("deadbeefcafe")
+    orch = BroadcastReconciliationOrchestrator(
+        state_store=CursorStateStore(tmp_path / "c.json"),
+        rpc_caller=FakeRpc({}),
+        hmac_key=key_bytes,
+        env={},  # no LICK_HMAC_KEY env needed
+    )
+    # pylint: disable=protected-access
+    assert orch._hmac_key == key_bytes
 
 
 def test_run_forever_rejects_nonpositive_interval(tmp_path):
