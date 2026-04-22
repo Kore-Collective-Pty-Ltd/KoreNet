@@ -119,16 +119,31 @@ public class TokenizationService : ITokenizationService
         if (!_tokens.TryGetValue(tokenId, out var s)) return new BurnResult(false, null, 0, $"Token {tokenId} not found");
         if (!s.Options.Burnable) return new BurnResult(false, null, 0, "Token is not burnable");
         if (string.IsNullOrWhiteSpace(request.AuthorizationCode)) return new BurnResult(false, null, 0, "AuthorizationCode required");
-        if (request.Amount <= 0 || request.Amount > s.Info.CirculatingSupply)
-            return new BurnResult(false, null, 0, "Invalid burn amount");
-        // Burn from any holder that has enough; prefer the largest holder
-        var holder = s.Balances.OrderByDescending(kv => kv.Value).FirstOrDefault();
-        if (holder.Value < request.Amount) return new BurnResult(false, null, 0, "No holder has sufficient balance to burn");
-        s.Balances[holder.Key] = holder.Value - request.Amount;
-        s.Info = s.Info with { TotalSupply = s.Info.TotalSupply - request.Amount,
-                               CirculatingSupply = s.Info.CirculatingSupply - request.Amount };
+        if (request.Amount <= 0) return new BurnResult(false, null, 0, "Invalid burn amount");
+
+        string holderKey;
+        // Compound read-check-write on s.Balances / s.Info must be atomic —
+        // ConcurrentDictionary only guarantees per-key atomicity, not across
+        // the holder selection, balance decrement, and supply accounting
+        // together. Per-state lock prevents concurrent burns from producing
+        // negative balances or an inconsistent supply figure.
+        lock (s.StateLock)
+        {
+            if (request.Amount > s.Info.CirculatingSupply)
+                return new BurnResult(false, null, 0, "Invalid burn amount");
+            var holder = s.Balances.OrderByDescending(kv => kv.Value).FirstOrDefault();
+            if (holder.Value < request.Amount)
+                return new BurnResult(false, null, 0, "No holder has sufficient balance to burn");
+            s.Balances[holder.Key] = holder.Value - request.Amount;
+            s.Info = s.Info with
+            {
+                TotalSupply = s.Info.TotalSupply - request.Amount,
+                CirculatingSupply = s.Info.CirculatingSupply - request.Amount
+            };
+            holderKey = holder.Key;
+        }
         var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
-        await _auditTrail.LogAsync("Tokenization.Burn", new { tokenId, request.Amount, request.Reason, holder = holder.Key });
+        await _auditTrail.LogAsync("Tokenization.Burn", new { tokenId, request.Amount, request.Reason, holder = holderKey });
         return new BurnResult(true, txHash, request.Amount, null);
     }
 
@@ -140,22 +155,33 @@ public class TokenizationService : ITokenizationService
             return new TransferResult(false, null, 0, DateTime.UtcNow, $"Token {request.TokenId} not found");
         if (!s.Options.Transferable) return new TransferResult(false, null, 0, DateTime.UtcNow, "Token is not transferable");
         if (request.Amount <= 0) return new TransferResult(false, null, 0, DateTime.UtcNow, "Amount must be positive");
-        if (!s.Balances.TryGetValue(request.FromWallet, out var fromBal) || fromBal < request.Amount)
-            return new TransferResult(false, null, 0, DateTime.UtcNow, "Insufficient balance");
-        if (s.Restrictions is not null)
+        // Check-then-debit/credit on s.Balances must be atomic so concurrent
+        // transfers from the same wallet cannot both read the same balance and
+        // both pass the sufficiency check. ConcurrentDictionary is per-key
+        // atomic only; the compound read-check-write is not. Restriction
+        // evaluation (MaxTransferAmount / whitelist / cooldown) also reads
+        // s.LastTransferAt and must observe a consistent snapshot with the
+        // write that updates it, so we pull the whole critical section under
+        // StateLock.
+        lock (s.StateLock)
         {
-            if (s.Restrictions.MaxTransferAmount.HasValue && request.Amount > s.Restrictions.MaxTransferAmount.Value)
-                return new TransferResult(false, null, 0, DateTime.UtcNow, "Exceeds MaxTransferAmount");
-            if (s.Restrictions.RequireWhitelist && !s.WhitelistContains(request.ToWallet))
-                return new TransferResult(false, null, 0, DateTime.UtcNow, "Destination not whitelisted");
-            if (s.Restrictions.CooldownPeriodHours.HasValue && s.LastTransferAt.TryGetValue(request.FromWallet, out var last)
-                && DateTime.UtcNow - last < TimeSpan.FromHours(s.Restrictions.CooldownPeriodHours.Value))
-                return new TransferResult(false, null, 0, DateTime.UtcNow, "Cooldown not elapsed");
+            if (!s.Balances.TryGetValue(request.FromWallet, out var fromBal) || fromBal < request.Amount)
+                return new TransferResult(false, null, 0, DateTime.UtcNow, "Insufficient balance");
+            if (s.Restrictions is not null)
+            {
+                if (s.Restrictions.MaxTransferAmount.HasValue && request.Amount > s.Restrictions.MaxTransferAmount.Value)
+                    return new TransferResult(false, null, 0, DateTime.UtcNow, "Exceeds MaxTransferAmount");
+                if (s.Restrictions.RequireWhitelist && !s.WhitelistContains(request.ToWallet))
+                    return new TransferResult(false, null, 0, DateTime.UtcNow, "Destination not whitelisted");
+                if (s.Restrictions.CooldownPeriodHours.HasValue && s.LastTransferAt.TryGetValue(request.FromWallet, out var last)
+                    && DateTime.UtcNow - last < TimeSpan.FromHours(s.Restrictions.CooldownPeriodHours.Value))
+                    return new TransferResult(false, null, 0, DateTime.UtcNow, "Cooldown not elapsed");
+            }
+            s.Balances[request.FromWallet] = fromBal - request.Amount;
+            s.Balances[request.ToWallet] = s.Balances.GetValueOrDefault(request.ToWallet) + request.Amount;
+            if (!s.AcquiredAt.ContainsKey(request.ToWallet)) s.AcquiredAt[request.ToWallet] = DateTime.UtcNow;
+            s.LastTransferAt[request.FromWallet] = DateTime.UtcNow;
         }
-        s.Balances[request.FromWallet] = fromBal - request.Amount;
-        s.Balances[request.ToWallet] = s.Balances.GetValueOrDefault(request.ToWallet) + request.Amount;
-        if (!s.AcquiredAt.ContainsKey(request.ToWallet)) s.AcquiredAt[request.ToWallet] = DateTime.UtcNow;
-        s.LastTransferAt[request.FromWallet] = DateTime.UtcNow;
         var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
         s.AddTransfer(new TransferRecord(txHash, request.FromWallet, request.ToWallet,
             request.Amount, DateTime.UtcNow, "Confirmed"));
@@ -402,6 +428,12 @@ public class TokenizationService : ITokenizationService
         public ConcurrentDictionary<string, DateTime> AcquiredAt { get; } = new();
         public ConcurrentDictionary<string, DateTime> LastTransferAt { get; } = new();
         public ValuationResult? LatestValuation { get; set; }
+
+        // StateLock guards compound read-check-write sequences on Balances
+        // and Info (transfers, burns, supply accounting). ConcurrentDictionary
+        // only guarantees per-key atomicity; it is NOT safe for read → check →
+        // write across multiple keys or across keys and Info together.
+        public readonly object StateLock = new();
 
         // Whitelist and Transfers are guarded by _lock because plain
         // HashSet / List are not safe for concurrent read+write.
