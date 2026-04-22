@@ -2,6 +2,13 @@
 # Clique PoA, single-signer genesis; more signers can be proposed on-chain post-genesis.
 enabled: true
 
+# Keep the in-cluster service name stable ("korechain-besu") regardless of the
+# umbrella release name so peer charts (korechain-blockscout, korechain-api)
+# can dial http://korechain-besu:8545 / ws://korechain-besu:8546 without
+# needing to know the release prefix.
+fullnameOverride: korechain-besu
+nameOverride: korechain-besu
+
 replicaCount: 1
 
 image:
