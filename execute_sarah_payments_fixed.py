@@ -23,9 +23,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 KORENET_API_BASE = "https://api.korenet.cloud/api/v1"
 WISE_API_BASE = "https://api.transferwise.com"
 
-LICK_HMAC_KEY_B64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = "Infinitepowersystemsllc"

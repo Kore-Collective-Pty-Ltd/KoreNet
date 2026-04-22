@@ -150,8 +150,9 @@ def generate_superadmin_jwt(jwt_secret: str) -> str:
     try:
         import jwt as pyjwt
     except ImportError:
-        pass  # Graceful handling of runtime error
-
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+        )
     now = int(time.time())
     payload = {
         "sub": "superadmin",

@@ -120,9 +120,7 @@ class Nedbank100MPermavertEscrowSettlement:
         self.jwt_token = jwt_bearer
         logger.info("✅ JWT token loaded from environment")
 
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         self.lick_hmac_key = (
@@ -1259,16 +1257,16 @@ PACS.008 MESSAGE
 DEEP LEDGER TRACES
 ───────────────────────────────────────────────────────────────────────────────
 Level 3 Trace:
-INVESTEC-NOSTRO-MARJORIE-20B → ESCROW-HOLD-{self.escrow_id} → 
-NEDBANK-SETTLEMENT-BRIDGE → {self.transfer_config['account_number']} 
+INVESTEC-NOSTRO-MARJORIE-20B → ESCROW-HOLD-{self.escrow_id} →
+NEDBANK-SETTLEMENT-BRIDGE → {self.transfer_config['account_number']}
 ({self.transfer_config['beneficiary_name']})
 
 Level 4 Trace:
-ZAR_VAULT_RELEASE → TREASURY_RESERVATION → ESCROW_PENDING → 
+ZAR_VAULT_RELEASE → TREASURY_RESERVATION → ESCROW_PENDING →
 SWIFT_DISPATCH → BANK_CONFIRMATION → ESCROW_RELEASE → NEDBANK_CREDIT
 
 Level 5 Trace:
-{self.workflow_id} → {self.kore_id} → {self.uetr} → {self.escrow_id} → 
+{self.workflow_id} → {self.kore_id} → {self.uetr} → {self.escrow_id} →
 {self.treasury_hold_id} → {getattr(self, 'bank_instruction_reference', 'PENDING')}
 
 HUMMINGBIRD TRACES (L1-L5)

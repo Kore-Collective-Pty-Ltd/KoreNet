@@ -245,7 +245,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -288,7 +288,10 @@ def submit_to_production_rail(self, payload):
 def generate_hmac_signature(data: str, variant: str) -> str:
     secret = os.environ.get("JWT_SECRET") or os.environ.get("LICK_HMAC_SECRET")
     if not secret:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential 'secret' is missing (set env var JWT_SECRET). No fallback allowed; aborting fail-closed."
+        )
+
     message = f"{variant}:{data}".encode()
     return hmac.new(
         (secret or "fallback-key").encode(), message, hashlib.sha256
