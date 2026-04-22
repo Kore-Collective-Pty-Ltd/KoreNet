@@ -821,6 +821,13 @@ class SWIFTConnector(BankingRailConnector):
             f":72:/ACC/{details_of_payment or 'Cover for underlying customer credit transfer'}"
         )
         content_lines.append(f"//UETR/{customer_uetr}")
+        # ── Sequence B: Underlying Customer Credit Transfer Details ────
+        content_lines.append(f":50A:{ordering_institution_bic}")
+        content_lines.append(f":59A:{beneficiary_institution_bic}")
+        content_lines.append(
+            f":70:{details_of_payment or 'Cover for underlying customer credit transfer'}"
+        )
+        content_lines.append(f":33B:{currency}{amt}")
         content_lines.append(f":121:{customer_uetr}")
         content_lines.append("-}")
         content = "\n".join(content_lines)
@@ -941,6 +948,24 @@ class SWIFTConnector(BankingRailConnector):
       <RmtInf>
         <Ustrd>{xml_escape(details_of_payment or f'Cover for UETR {customer_uetr}')}</Ustrd>
       </RmtInf>
+      <UndrlygCstmrCdtTrf>
+        <UltmtDbtr>
+          <Nm>{xml_escape(ordering_institution_bic)}</Nm>
+        </UltmtDbtr>
+        <Dbtr>
+          <FinInstnId>
+            <BICFI>{xml_escape(ordering_institution_bic)}</BICFI>
+          </FinInstnId>
+        </Dbtr>
+        <Cdtr>
+          <FinInstnId>
+            <BICFI>{xml_escape(beneficiary_institution_bic)}</BICFI>
+          </FinInstnId>
+        </Cdtr>
+        <RmtInf>
+          <Ustrd>{xml_escape(details_of_payment or f'Cover for UETR {customer_uetr}')}</Ustrd>
+        </RmtInf>
+      </UndrlygCstmrCdtTrf>
     </CdtTrfTxInf>
   </FICdtTrf>
 </Document>"""
