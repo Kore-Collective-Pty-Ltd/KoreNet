@@ -7,6 +7,7 @@ UETRs are UUID4 in two formats:
 Both are fully claimable, globally searchable, immutable once issued,
 included in continual broadcasts, and permanently searchable.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -27,6 +28,7 @@ def _seal_hash(data: str) -> str:
 @dataclass
 class UETRRecord:
     """Immutable UETR record — once issued, permanently searchable and claimable."""
+
     uetr_dashed: str = ""
     uetr_compact: str = ""
     transaction_type: str = "SOVEREIGN_GRANT_TRANSFER"
@@ -43,7 +45,9 @@ class UETRRecord:
     country_name: str = ""
     country_iso2: str = ""
     deposit_reference: str = "Welcome to KoreNation"
-    value_date: str = field(default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    value_date: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    )
     status: str = "SETTLED"
     settlement_method: str = "RTGS_T0"
     claimable: bool = True
@@ -70,22 +74,34 @@ class UETRRecord:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "uetr_dashed": self.uetr_dashed, "uetr_compact": self.uetr_compact,
+            "uetr_dashed": self.uetr_dashed,
+            "uetr_compact": self.uetr_compact,
             "transaction_type": self.transaction_type,
-            "sender_name": self.sender_name, "sender_bic": self.sender_bic,
+            "sender_name": self.sender_name,
+            "sender_bic": self.sender_bic,
             "sender_account": self.sender_account,
-            "receiver_name": self.receiver_name, "receiver_bic": self.receiver_bic,
+            "receiver_name": self.receiver_name,
+            "receiver_bic": self.receiver_bic,
             "receiver_account": self.receiver_account,
-            "amount_usd": self.amount_usd, "amount_local": self.amount_local,
-            "currency": self.currency, "local_currency": self.local_currency,
-            "country_name": self.country_name, "country_iso2": self.country_iso2,
-            "deposit_reference": self.deposit_reference, "value_date": self.value_date,
-            "status": self.status, "settlement_method": self.settlement_method,
-            "claimable": self.claimable, "globally_searchable": self.globally_searchable,
-            "immutable": self.immutable, "broadcast_included": self.broadcast_included,
+            "amount_usd": self.amount_usd,
+            "amount_local": self.amount_local,
+            "currency": self.currency,
+            "local_currency": self.local_currency,
+            "country_name": self.country_name,
+            "country_iso2": self.country_iso2,
+            "deposit_reference": self.deposit_reference,
+            "value_date": self.value_date,
+            "status": self.status,
+            "settlement_method": self.settlement_method,
+            "claimable": self.claimable,
+            "globally_searchable": self.globally_searchable,
+            "immutable": self.immutable,
+            "broadcast_included": self.broadcast_included,
             "broadcast_count": self.broadcast_count,
-            "claimed_by": self.claimed_by, "claimed_at": self.claimed_at,
-            "issued_at": self.issued_at, "seal_hash": self.seal_hash,
+            "claimed_by": self.claimed_by,
+            "claimed_at": self.claimed_at,
+            "issued_at": self.issued_at,
+            "seal_hash": self.seal_hash,
         }
 
 
@@ -111,7 +127,9 @@ class UETRTracker:
         self._records[record.uetr_dashed] = record
         self._by_compact[record.uetr_compact] = record.uetr_dashed
         self._by_country.setdefault(record.country_iso2, []).append(record.uetr_dashed)
-        self._by_receiver.setdefault(record.receiver_name, []).append(record.uetr_dashed)
+        self._by_receiver.setdefault(record.receiver_name, []).append(
+            record.uetr_dashed
+        )
         self._broadcast_queue.append(record.uetr_dashed)
         return record
 
@@ -180,7 +198,11 @@ class UETRTracker:
         locked_at = _utcnow()
         for rec in self._records.values():
             rec.immutable = True
-        return {"locked": True, "locked_at": locked_at, "uetr_count": len(self._records)}
+        return {
+            "locked": True,
+            "locked_at": locked_at,
+            "uetr_count": len(self._records),
+        }
 
     def get_dashboard(self) -> Dict[str, Any]:
         records = list(self._records.values())

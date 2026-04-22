@@ -12,18 +12,20 @@ Deploy + hydrate infrastructure across ALL regions:
 
 Production-grade, fully hydrated, no placeholders.
 """
+
 from __future__ import annotations
 
-import uuid
 import datetime
-from datetime import timezone
+import uuid
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Optional
+from datetime import timezone
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
 class DeploymentRecord:
     """Record of a region deployment."""
+
     deployment_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     region: str = ""
     banks_deployed: int = 0
@@ -33,19 +35,24 @@ class DeploymentRecord:
     currency: str = "USD"
     rtgs_system: str = ""
     status: str = "PENDING"
-    deployed_at: str = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
+    deployed_at: str = field(
+        default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat()
+    )
 
 
 @dataclass
 class HydrationRecord:
     """Record of vault hydration."""
+
     hydration_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     region: str = ""
     banks_hydrated: int = 0
     total_liquidity: float = 0.0
     currency: str = "USD"
     status: str = "PENDING"
-    hydrated_at: str = field(default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat())
+    hydrated_at: str = field(
+        default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat()
+    )
 
 
 # ============================================================
@@ -86,7 +93,16 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "rtgs": "Fedwire",
         "currency": "USD",
         "vault_per_bank": 5_000_000_000.0,
-        "regulators": ["Federal Reserve", "FDIC", "OCC", "SEC", "CHIPS", "FedNow", "CFTC", "FINRA"],
+        "regulators": [
+            "Federal Reserve",
+            "FDIC",
+            "OCC",
+            "SEC",
+            "CHIPS",
+            "FedNow",
+            "CFTC",
+            "FINRA",
+        ],
         "rails": ["Fedwire", "CHIPS", "FedNow", "ACH"],
     },
     "europe": {
@@ -105,7 +121,17 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "currency": "USD",
         "vault_per_bank": 3_000_000_000.0,
         "regulators": ["PBOC", "BOJ", "RBI", "RBA", "MAS", "HKMA", "BOK"],
-        "rails": ["CNAPS", "CIPS", "BOJ-NET", "RTGS-India", "UPI", "RITS", "MEPS+", "CHATS", "BOK-Wire+"],
+        "rails": [
+            "CNAPS",
+            "CIPS",
+            "BOJ-NET",
+            "RTGS-India",
+            "UPI",
+            "RITS",
+            "MEPS+",
+            "CHATS",
+            "BOK-Wire+",
+        ],
     },
     "middle_east": {
         "name": "Middle East",
@@ -165,8 +191,7 @@ class TopologyOrchestrator:
 
         if self._is_region_deployed(region_key):
             existing = next(
-                d for d in self._deployments
-                if d.region == REGIONS[region_key]["name"]
+                d for d in self._deployments if d.region == REGIONS[region_key]["name"]
             )
             return existing
 
@@ -185,13 +210,15 @@ class TopologyOrchestrator:
             status="DEPLOYED",
         )
         self._deployments.append(record)
-        self._audit_log.append({
-            "action": "DEPLOY",
-            "region": region_key,
-            "banks": banks,
-            "corridors": corridors,
-            "ts": record.deployed_at,
-        })
+        self._audit_log.append(
+            {
+                "action": "DEPLOY",
+                "region": region_key,
+                "banks": banks,
+                "corridors": corridors,
+                "ts": record.deployed_at,
+            }
+        )
         return record
 
     def deploy_all_regions(self) -> Dict[str, Any]:
@@ -225,21 +252,23 @@ class TopologyOrchestrator:
             "status": "ALL_DEPLOYED",
         }
 
-    def hydrate_region(self, region_key: str,
-                       amount_override: Optional[float] = None) -> HydrationRecord:
+    def hydrate_region(
+        self, region_key: str, amount_override: Optional[float] = None
+    ) -> HydrationRecord:
         """Hydrate vaults for a single region."""
         if region_key not in REGIONS:
             raise ValueError(f"Unknown region: {region_key}")
 
         if self._is_region_hydrated(region_key):
             existing = next(
-                h for h in self._hydrations
-                if h.region == REGIONS[region_key]["name"]
+                h for h in self._hydrations if h.region == REGIONS[region_key]["name"]
             )
             return existing
 
         config = REGIONS[region_key]
-        amount = amount_override if amount_override is not None else config["vault_per_bank"]
+        amount = (
+            amount_override if amount_override is not None else config["vault_per_bank"]
+        )
         banks = config["banks"]
 
         record = HydrationRecord(
@@ -250,13 +279,15 @@ class TopologyOrchestrator:
             status="HYDRATED",
         )
         self._hydrations.append(record)
-        self._audit_log.append({
-            "action": "HYDRATE",
-            "region": region_key,
-            "banks": banks,
-            "total_liquidity": record.total_liquidity,
-            "ts": record.hydrated_at,
-        })
+        self._audit_log.append(
+            {
+                "action": "HYDRATE",
+                "region": region_key,
+                "banks": banks,
+                "total_liquidity": record.total_liquidity,
+                "ts": record.hydrated_at,
+            }
+        )
         return record
 
     def hydrate_all_regions(self) -> Dict[str, Any]:
@@ -286,12 +317,14 @@ class TopologyOrchestrator:
         total_nodes = sum(r["banks"] for r in REGIONS.values())
         total_regulators = sum(len(r["regulators"]) for r in REGIONS.values())
 
-        self._audit_log.append({
-            "action": "SYNC_TOPOLOGY",
-            "total_nodes": total_nodes,
-            "total_regulators": total_regulators,
-            "ts": datetime.datetime.now(timezone.utc).isoformat(),
-        })
+        self._audit_log.append(
+            {
+                "action": "SYNC_TOPOLOGY",
+                "total_nodes": total_nodes,
+                "total_regulators": total_regulators,
+                "ts": datetime.datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
         return {
             "total_nodes_synced": total_nodes,
@@ -306,11 +339,13 @@ class TopologyOrchestrator:
             r["banks"] * (r["banks"] - 1) // 2 for r in REGIONS.values()
         )
 
-        self._audit_log.append({
-            "action": "BROADCAST_ULL",
-            "total_corridors": total_corridors,
-            "ts": datetime.datetime.now(timezone.utc).isoformat(),
-        })
+        self._audit_log.append(
+            {
+                "action": "BROADCAST_ULL",
+                "total_corridors": total_corridors,
+                "ts": datetime.datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
         return {
             "corridors_broadcast": total_corridors,
@@ -340,9 +375,7 @@ class TopologyOrchestrator:
         total_corridors = sum(
             r["banks"] * (r["banks"] - 1) // 2 for r in REGIONS.values()
         )
-        total_vault = sum(
-            r["banks"] * r["vault_per_bank"] for r in REGIONS.values()
-        )
+        total_vault = sum(r["banks"] * r["vault_per_bank"] for r in REGIONS.values())
         total_regulators = sum(len(r["regulators"]) for r in REGIONS.values())
         all_rails = []
         for r in REGIONS.values():

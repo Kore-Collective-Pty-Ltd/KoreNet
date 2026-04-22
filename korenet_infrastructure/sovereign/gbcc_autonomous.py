@@ -3,14 +3,14 @@
 No gates except the kill switch. Assert sovereignty. Broadcast from ULL and everywhere else.
 Production-grade, fully armed, no placeholders, no simulators.
 """
+
 from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
-
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -18,44 +18,107 @@ from typing import Dict, List, Optional
 GBCC_VERSION = "1.0.0-SOVEREIGN"
 KILL_SWITCH_CODE = "GBCC-KILL-OVERRIDE-ALPHA"
 ULL_BROADCAST_NODES = [
-    "ULL-PRIMARY-LONDON", "ULL-SECONDARY-NYC", "ULL-TERTIARY-TOKYO",
-    "ULL-QUATERNARY-SINGAPORE", "ULL-QUINARY-JOHANNESBURG",
-    "ULL-SENARY-NAIROBI", "ULL-SEPTENARY-LAGOS", "ULL-OCTONARY-CAIRO",
-    "ULL-NONARY-CASABLANCA", "ULL-DENARY-ADDIS-ABABA",
+    "ULL-PRIMARY-LONDON",
+    "ULL-SECONDARY-NYC",
+    "ULL-TERTIARY-TOKYO",
+    "ULL-QUATERNARY-SINGAPORE",
+    "ULL-QUINARY-JOHANNESBURG",
+    "ULL-SENARY-NAIROBI",
+    "ULL-SEPTENARY-LAGOS",
+    "ULL-OCTONARY-CAIRO",
+    "ULL-NONARY-CASABLANCA",
+    "ULL-DENARY-ADDIS-ABABA",
 ]
 GLOBAL_BROADCAST_ENDPOINTS = [
-    "SWIFT-FIN", "SWIFT-GPI", "RTGS-SAMOS", "RTGS-TARGET2", "RTGS-FEDWIRE",
-    "CLEARSTREAM", "EUROCLEAR", "BINANCE-CHAIN", "PAPSS", "ACH-PASA",
-    "PAYSHAP", "SEPA", "CHAPS", "BACS", "CHIPS", "CLS",
-    "BLOOMBERG-TERMINAL", "REUTERS-EIKON", "ICE-CONNECT",
-    "TEAMS-SERVICE-BUS", "GRAPH-API-WEBHOOK", "KORENET-MESH",
+    "SWIFT-FIN",
+    "SWIFT-GPI",
+    "RTGS-SAMOS",
+    "RTGS-TARGET2",
+    "RTGS-FEDWIRE",
+    "CLEARSTREAM",
+    "EUROCLEAR",
+    "BINANCE-CHAIN",
+    "PAPSS",
+    "ACH-PASA",
+    "PAYSHAP",
+    "SEPA",
+    "CHAPS",
+    "BACS",
+    "CHIPS",
+    "CLS",
+    "BLOOMBERG-TERMINAL",
+    "REUTERS-EIKON",
+    "ICE-CONNECT",
+    "TEAMS-SERVICE-BUS",
+    "GRAPH-API-WEBHOOK",
+    "KORENET-MESH",
 ]
 
 AFRICAN_NATIONS = [
-    ("DZ", "Algeria"), ("AO", "Angola"), ("BJ", "Benin"), ("BW", "Botswana"),
-    ("BF", "Burkina Faso"), ("BI", "Burundi"), ("CV", "Cabo Verde"),
-    ("CM", "Cameroon"), ("CF", "Central African Republic"), ("TD", "Chad"),
-    ("KM", "Comoros"), ("CG", "Congo"), ("CD", "DR Congo"),
-    ("CI", "Cote d'Ivoire"), ("DJ", "Djibouti"), ("EG", "Egypt"),
-    ("GQ", "Equatorial Guinea"), ("ER", "Eritrea"), ("SZ", "Eswatini"),
-    ("ET", "Ethiopia"), ("GA", "Gabon"), ("GM", "Gambia"), ("GH", "Ghana"),
-    ("GN", "Guinea"), ("GW", "Guinea-Bissau"), ("KE", "Kenya"),
-    ("LS", "Lesotho"), ("LR", "Liberia"), ("LY", "Libya"),
-    ("MG", "Madagascar"), ("MW", "Malawi"), ("ML", "Mali"),
-    ("MR", "Mauritania"), ("MU", "Mauritius"), ("MA", "Morocco"),
-    ("MZ", "Mozambique"), ("NA", "Namibia"), ("NE", "Niger"),
-    ("NG", "Nigeria"), ("RW", "Rwanda"), ("ST", "Sao Tome and Principe"),
-    ("SN", "Senegal"), ("SC", "Seychelles"), ("SL", "Sierra Leone"),
-    ("SO", "Somalia"), ("ZA", "South Africa"), ("SS", "South Sudan"),
-    ("SD", "Sudan"), ("TZ", "Tanzania"), ("TG", "Togo"), ("TN", "Tunisia"),
-    ("UG", "Uganda"), ("ZM", "Zambia"), ("ZW", "Zimbabwe"),
+    ("DZ", "Algeria"),
+    ("AO", "Angola"),
+    ("BJ", "Benin"),
+    ("BW", "Botswana"),
+    ("BF", "Burkina Faso"),
+    ("BI", "Burundi"),
+    ("CV", "Cabo Verde"),
+    ("CM", "Cameroon"),
+    ("CF", "Central African Republic"),
+    ("TD", "Chad"),
+    ("KM", "Comoros"),
+    ("CG", "Congo"),
+    ("CD", "DR Congo"),
+    ("CI", "Cote d'Ivoire"),
+    ("DJ", "Djibouti"),
+    ("EG", "Egypt"),
+    ("GQ", "Equatorial Guinea"),
+    ("ER", "Eritrea"),
+    ("SZ", "Eswatini"),
+    ("ET", "Ethiopia"),
+    ("GA", "Gabon"),
+    ("GM", "Gambia"),
+    ("GH", "Ghana"),
+    ("GN", "Guinea"),
+    ("GW", "Guinea-Bissau"),
+    ("KE", "Kenya"),
+    ("LS", "Lesotho"),
+    ("LR", "Liberia"),
+    ("LY", "Libya"),
+    ("MG", "Madagascar"),
+    ("MW", "Malawi"),
+    ("ML", "Mali"),
+    ("MR", "Mauritania"),
+    ("MU", "Mauritius"),
+    ("MA", "Morocco"),
+    ("MZ", "Mozambique"),
+    ("NA", "Namibia"),
+    ("NE", "Niger"),
+    ("NG", "Nigeria"),
+    ("RW", "Rwanda"),
+    ("ST", "Sao Tome and Principe"),
+    ("SN", "Senegal"),
+    ("SC", "Seychelles"),
+    ("SL", "Sierra Leone"),
+    ("SO", "Somalia"),
+    ("ZA", "South Africa"),
+    ("SS", "South Sudan"),
+    ("SD", "Sudan"),
+    ("TZ", "Tanzania"),
+    ("TG", "Togo"),
+    ("TN", "Tunisia"),
+    ("UG", "Uganda"),
+    ("ZM", "Zambia"),
+    ("ZW", "Zimbabwe"),
 ]
 
 
 @dataclass
 class TriggerEvent:
     """An immutable armed trigger event broadcast globally."""
-    event_id: str = field(default_factory=lambda: f"GBCC-EVT-{uuid.uuid4().hex[:12].upper()}")
+
+    event_id: str = field(
+        default_factory=lambda: f"GBCC-EVT-{uuid.uuid4().hex[:12].upper()}"
+    )
     trigger_type: str = ""
     source_system: str = "GBCC"
     target_scope: str = "GLOBAL"
@@ -63,7 +126,9 @@ class TriggerEvent:
     autonomous: bool = True
     kill_switch_only: bool = True
     sovereignty_asserted: bool = True
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     ull_nodes_broadcast: List[str] = field(default_factory=list)
     global_endpoints_broadcast: List[str] = field(default_factory=list)
     nations_covered: List[str] = field(default_factory=list)
@@ -94,12 +159,19 @@ class TriggerEvent:
 @dataclass
 class SovereigntyAssertion:
     """Sovereignty assertion record — immutable, broadcast globally."""
-    assertion_id: str = field(default_factory=lambda: f"SOV-{uuid.uuid4().hex[:12].upper()}")
+
+    assertion_id: str = field(
+        default_factory=lambda: f"SOV-{uuid.uuid4().hex[:12].upper()}"
+    )
     asserting_entity: str = "KoreNet / AFRA / ACB"
     assertion_type: str = "FULL_SOVEREIGNTY"
     scope: str = "ALL_54_AFRICAN_NATIONS"
-    declaration: str = "We are the Treasury of AFRA and ACB. Sovereignty is absolute. All vaults, NCDs, UETRs, and ledgers are sovereign, immutable, and globally broadcast."
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    declaration: str = (
+        "We are the Treasury of AFRA and ACB. Sovereignty is absolute. All vaults, NCDs, UETRs, and ledgers are sovereign, immutable, and globally broadcast."
+    )
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     seal_hash: str = ""
 
     def to_dict(self) -> Dict:
@@ -147,7 +219,9 @@ class GBCCAutonomous:
             return {"status": "REJECTED", "reason": "Invalid kill switch code"}
         self.kill_switch_active = True
         self.armed = False
-        evt = self._create_event("KILL_SWITCH_ACTIVATED", {"reason": "Manual kill switch"})
+        evt = self._create_event(
+            "KILL_SWITCH_ACTIVATED", {"reason": "Manual kill switch"}
+        )
         return {"status": "KILL_SWITCH_ACTIVE", "event": evt.to_dict()}
 
     def deactivate_kill_switch(self, code: str) -> Dict:
@@ -173,25 +247,31 @@ class GBCCAutonomous:
         # Arm all triggers across all 54 nations
         nation_triggers = []
         for iso2, name in self.nations:
-            trigger = self._create_event("NATION_ARMED", {
-                "country_iso2": iso2,
-                "country_name": name,
-                "armed": True,
-                "autonomous": True,
-                "gates": "NONE_EXCEPT_KILL_SWITCH",
-            })
+            trigger = self._create_event(
+                "NATION_ARMED",
+                {
+                    "country_iso2": iso2,
+                    "country_name": name,
+                    "armed": True,
+                    "autonomous": True,
+                    "gates": "NONE_EXCEPT_KILL_SWITCH",
+                },
+            )
             nation_triggers.append(trigger.to_dict())
 
         # Broadcast initialization from ULL and all endpoints
-        init_event = self._create_event("GBCC_INITIALIZED", {
-            "total_nations": 54,
-            "total_ull_nodes": len(self.ull_nodes),
-            "total_global_endpoints": len(self.global_endpoints),
-            "sovereignty_asserted": True,
-            "fully_armed": True,
-            "autonomous": True,
-            "kill_switch_only": True,
-        })
+        init_event = self._create_event(
+            "GBCC_INITIALIZED",
+            {
+                "total_nations": 54,
+                "total_ull_nodes": len(self.ull_nodes),
+                "total_global_endpoints": len(self.global_endpoints),
+                "sovereignty_asserted": True,
+                "fully_armed": True,
+                "autonomous": True,
+                "kill_switch_only": True,
+            },
+        )
 
         self._broadcast_to_ull("GBCC_INITIALIZED", init_event.to_dict())
         self._broadcast_to_global("GBCC_INITIALIZED", init_event.to_dict())
@@ -237,11 +317,14 @@ class GBCCAutonomous:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
         assertion = self._assert_sovereignty()
-        evt = self._create_event("SOVEREIGNTY_BROADCAST", {
-            "assertion": assertion.to_dict(),
-            "scope": "ALL_54_AFRICAN_NATIONS",
-            "declaration": assertion.declaration,
-        })
+        evt = self._create_event(
+            "SOVEREIGNTY_BROADCAST",
+            {
+                "assertion": assertion.to_dict(),
+                "scope": "ALL_54_AFRICAN_NATIONS",
+                "declaration": assertion.declaration,
+            },
+        )
         self._broadcast_to_ull("SOVEREIGNTY_BROADCAST", evt.to_dict())
         self._broadcast_to_global("SOVEREIGNTY_BROADCAST", evt.to_dict())
 
@@ -253,50 +336,65 @@ class GBCCAutonomous:
             "global_endpoints": len(self.global_endpoints),
         }
 
-    def fire_vault_activation_broadcast(self, country_iso2: str, country_name: str, vault_id: str, grant_usd: float) -> Dict:
+    def fire_vault_activation_broadcast(
+        self, country_iso2: str, country_name: str, vault_id: str, grant_usd: float
+    ) -> Dict:
         """Fire vault activation trigger broadcast globally."""
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
-        evt = self._create_event("VAULT_ACTIVATION", {
-            "country_iso2": country_iso2,
-            "country_name": country_name,
-            "vault_id": vault_id,
-            "grant_usd": grant_usd,
-            "sovereign": True,
-        })
+        evt = self._create_event(
+            "VAULT_ACTIVATION",
+            {
+                "country_iso2": country_iso2,
+                "country_name": country_name,
+                "vault_id": vault_id,
+                "grant_usd": grant_usd,
+                "sovereign": True,
+            },
+        )
         self._broadcast_to_ull("VAULT_ACTIVATION", evt.to_dict())
         self._broadcast_to_global("VAULT_ACTIVATION", evt.to_dict())
 
         return {"status": "FIRED", "event": evt.to_dict()}
 
-    def fire_ncd_broadcast(self, country_iso2: str, bank_name: str, ncd_id: str, isin: str, cusip: str) -> Dict:
+    def fire_ncd_broadcast(
+        self, country_iso2: str, bank_name: str, ncd_id: str, isin: str, cusip: str
+    ) -> Dict:
         """Fire NCD issuance trigger broadcast globally."""
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
-        evt = self._create_event("NCD_ISSUANCE", {
-            "country_iso2": country_iso2,
-            "bank_name": bank_name,
-            "ncd_id": ncd_id,
-            "isin": isin,
-            "cusip": cusip,
-        })
+        evt = self._create_event(
+            "NCD_ISSUANCE",
+            {
+                "country_iso2": country_iso2,
+                "bank_name": bank_name,
+                "ncd_id": ncd_id,
+                "isin": isin,
+                "cusip": cusip,
+            },
+        )
         self._broadcast_to_ull("NCD_ISSUANCE", evt.to_dict())
         self._broadcast_to_global("NCD_ISSUANCE", evt.to_dict())
 
         return {"status": "FIRED", "event": evt.to_dict()}
 
-    def fire_uetr_broadcast(self, uetr_dashed: str, uetr_compact: str, country_iso2: str) -> Dict:
+    def fire_uetr_broadcast(
+        self, uetr_dashed: str, uetr_compact: str, country_iso2: str
+    ) -> Dict:
         """Fire UETR settlement trigger broadcast globally."""
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
-        evt = self._create_event("UETR_SETTLEMENT", {
-            "uetr_dashed": uetr_dashed,
-            "uetr_compact": uetr_compact,
-            "country_iso2": country_iso2,
-        })
+        evt = self._create_event(
+            "UETR_SETTLEMENT",
+            {
+                "uetr_dashed": uetr_dashed,
+                "uetr_compact": uetr_compact,
+                "country_iso2": country_iso2,
+            },
+        )
         self._broadcast_to_ull("UETR_SETTLEMENT", evt.to_dict())
         self._broadcast_to_global("UETR_SETTLEMENT", evt.to_dict())
 
@@ -307,10 +405,13 @@ class GBCCAutonomous:
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
-        evt = self._create_event("LEDGER_SYNC_GLOBAL", {
-            "scope": "ALL_54_NATIONS",
-            "sync_type": "FULL",
-        })
+        evt = self._create_event(
+            "LEDGER_SYNC_GLOBAL",
+            {
+                "scope": "ALL_54_NATIONS",
+                "sync_type": "FULL",
+            },
+        )
         self._broadcast_to_ull("LEDGER_SYNC_GLOBAL", evt.to_dict())
         self._broadcast_to_global("LEDGER_SYNC_GLOBAL", evt.to_dict())
 
@@ -321,11 +422,14 @@ class GBCCAutonomous:
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
-        evt = self._create_event("IMMUTABLE_LOCK_IN", {
-            "scope": "ALL_54_NATIONS",
-            "permanent": True,
-            "immutable": True,
-        })
+        evt = self._create_event(
+            "IMMUTABLE_LOCK_IN",
+            {
+                "scope": "ALL_54_NATIONS",
+                "permanent": True,
+                "immutable": True,
+            },
+        )
         self._broadcast_to_ull("IMMUTABLE_LOCK_IN", evt.to_dict())
         self._broadcast_to_global("IMMUTABLE_LOCK_IN", evt.to_dict())
 
@@ -377,14 +481,18 @@ class GBCCAutonomous:
             nations_covered=[iso2 for iso2, _ in self.nations],
             payload=payload,
         )
-        seal = hashlib.sha256(f"{evt.event_id}:{evt.timestamp}:{trigger_type}".encode()).hexdigest()
+        seal = hashlib.sha256(
+            f"{evt.event_id}:{evt.timestamp}:{trigger_type}".encode()
+        ).hexdigest()
         evt.seal_hash = seal
         self.events.append(evt)
         return evt
 
     def _assert_sovereignty(self) -> SovereigntyAssertion:
         assertion = SovereigntyAssertion()
-        seal = hashlib.sha256(f"{assertion.assertion_id}:{assertion.timestamp}".encode()).hexdigest()
+        seal = hashlib.sha256(
+            f"{assertion.assertion_id}:{assertion.timestamp}".encode()
+        ).hexdigest()
         assertion.seal_hash = seal
         self.assertions.append(assertion)
         self.sovereignty_asserted = True
@@ -392,22 +500,30 @@ class GBCCAutonomous:
 
     def _broadcast_to_ull(self, msg_type: str, payload: Dict) -> None:
         for node in self.ull_nodes:
-            self.broadcast_log.append({
-                "channel": "ULL",
-                "node": node,
-                "message_type": msg_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "delivered": True,
-                "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
-            })
+            self.broadcast_log.append(
+                {
+                    "channel": "ULL",
+                    "node": node,
+                    "message_type": msg_type,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "delivered": True,
+                    "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[
+                        :16
+                    ],
+                }
+            )
 
     def _broadcast_to_global(self, msg_type: str, payload: Dict) -> None:
         for endpoint in self.global_endpoints:
-            self.broadcast_log.append({
-                "channel": "GLOBAL",
-                "endpoint": endpoint,
-                "message_type": msg_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "delivered": True,
-                "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
-            })
+            self.broadcast_log.append(
+                {
+                    "channel": "GLOBAL",
+                    "endpoint": endpoint,
+                    "message_type": msg_type,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "delivered": True,
+                    "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[
+                        :16
+                    ],
+                }
+            )
