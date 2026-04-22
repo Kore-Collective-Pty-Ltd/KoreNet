@@ -765,6 +765,10 @@ namespace KoreNet.API.Controllers
                     }
 
                     var instrumentType = TryGetString(el, "instrument_type") ?? "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT";
+                    if (!IsClearstreamEligibleInstrument(instrumentType))
+                    {
+                        continue;
+                    }
                     var additional = el.TryGetProperty("additional_data", out var add) ? add : default;
 
                     var registration = new ClearstreamRegistration
@@ -949,6 +953,34 @@ namespace KoreNet.API.Controllers
             return cc.All(char.IsLetter) ? cc : "";
         }
 
+        /// <summary>
+        /// Clearstream only accepts fixed-income money-market-style instruments
+        /// (NCDs, CDs, treasury bills, commercial paper, sovereign bonds) in this
+        /// back-fill path. Anything else in the KoreNet ISIN registry (equities,
+        /// surety bonds, structured guarantees, etc.) is skipped so the Clearstream
+        /// registry does not end up with instruments the depository does not handle.
+        /// Superset of the NCD-only filter in <c>scripts/backfill_clearstream_registry.py</c>,
+        /// intentionally broader because Clearstream accepts the full money-market /
+        /// fixed-income instrument set.
+        /// </summary>
+        private static bool IsClearstreamEligibleInstrument(string? instrumentType)
+        {
+            if (string.IsNullOrWhiteSpace(instrumentType)) return false;
+            var t = instrumentType.Trim().ToUpperInvariant();
+            return t is "NCD"
+                or "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT"
+                or "CERTIFICATE_OF_DEPOSIT"
+                or "CD"
+                or "TREASURY_BILL"
+                or "TBILL"
+                or "T-BILL"
+                or "COMMERCIAL_PAPER"
+                or "MONEY_MARKET_INSTRUMENT"
+                or "SOVEREIGN_BOND"
+                or "CORPORATE_BOND"
+                or "BOND";
+        }
+
         private void PersistRegistry()
         {
             try
@@ -977,7 +1009,10 @@ namespace KoreNet.API.Controllers
                 }
 
                 var json = JsonSerializer.Serialize(store, _registryJsonOptions);
-                var tmp = path + ".tmp";
+                // Unique temp path per call so concurrent PersistRegistry() writers
+                // do not clobber each other's staged file between WriteAllText and
+                // File.Move (which would drop newly-registered ISINs on disk).
+                var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 System.IO.File.WriteAllText(tmp, json);
                 System.IO.File.Move(tmp, path, overwrite: true);
             }
