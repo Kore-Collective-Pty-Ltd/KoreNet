@@ -4,73 +4,150 @@ No gates except the kill switch. Assert sovereignty. Broadcast from ULL and ever
 Production-grade, fully armed, no placeholders, no simulators.
 Sentinel monitors, detects, and responds to threats across all 54 African sovereign vaults.
 """
+
 from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
-
 
 SENTINEL_VERSION = "1.0.0-SOVEREIGN"
 KILL_SWITCH_CODE = "SENTINEL-KILL-OVERRIDE-ALPHA"
 
 ULL_BROADCAST_NODES = [
-    "ULL-PRIMARY-LONDON", "ULL-SECONDARY-NYC", "ULL-TERTIARY-TOKYO",
-    "ULL-QUATERNARY-SINGAPORE", "ULL-QUINARY-JOHANNESBURG",
-    "ULL-SENARY-NAIROBI", "ULL-SEPTENARY-LAGOS", "ULL-OCTONARY-CAIRO",
-    "ULL-NONARY-CASABLANCA", "ULL-DENARY-ADDIS-ABABA",
+    "ULL-PRIMARY-LONDON",
+    "ULL-SECONDARY-NYC",
+    "ULL-TERTIARY-TOKYO",
+    "ULL-QUATERNARY-SINGAPORE",
+    "ULL-QUINARY-JOHANNESBURG",
+    "ULL-SENARY-NAIROBI",
+    "ULL-SEPTENARY-LAGOS",
+    "ULL-OCTONARY-CAIRO",
+    "ULL-NONARY-CASABLANCA",
+    "ULL-DENARY-ADDIS-ABABA",
 ]
 
 GLOBAL_BROADCAST_ENDPOINTS = [
-    "SWIFT-FIN", "SWIFT-GPI", "RTGS-SAMOS", "RTGS-TARGET2", "RTGS-FEDWIRE",
-    "CLEARSTREAM", "EUROCLEAR", "BINANCE-CHAIN", "PAPSS", "ACH-PASA",
-    "PAYSHAP", "SEPA", "CHAPS", "BACS", "CHIPS", "CLS",
-    "BLOOMBERG-TERMINAL", "REUTERS-EIKON", "ICE-CONNECT",
-    "TEAMS-SERVICE-BUS", "GRAPH-API-WEBHOOK", "KORENET-MESH",
+    "SWIFT-FIN",
+    "SWIFT-GPI",
+    "RTGS-SAMOS",
+    "RTGS-TARGET2",
+    "RTGS-FEDWIRE",
+    "CLEARSTREAM",
+    "EUROCLEAR",
+    "BINANCE-CHAIN",
+    "PAPSS",
+    "ACH-PASA",
+    "PAYSHAP",
+    "SEPA",
+    "CHAPS",
+    "BACS",
+    "CHIPS",
+    "CLS",
+    "BLOOMBERG-TERMINAL",
+    "REUTERS-EIKON",
+    "ICE-CONNECT",
+    "TEAMS-SERVICE-BUS",
+    "GRAPH-API-WEBHOOK",
+    "KORENET-MESH",
 ]
 
 THREAT_TYPES = [
-    "UNAUTHORIZED_ACCESS", "DATA_EXFILTRATION", "LEDGER_TAMPERING",
-    "VAULT_BREACH", "NCD_FORGERY", "UETR_MANIPULATION", "BROADCAST_JAMMING",
-    "NODE_COMPROMISE", "SOVEREIGNTY_VIOLATION", "SANCTIONS_EVASION",
-    "DOUBLE_SPEND", "REPLAY_ATTACK", "KEY_COMPROMISE", "INSIDER_THREAT",
-    "DDoS_ATTACK", "MAN_IN_THE_MIDDLE", "CERTIFICATE_FRAUD",
+    "UNAUTHORIZED_ACCESS",
+    "DATA_EXFILTRATION",
+    "LEDGER_TAMPERING",
+    "VAULT_BREACH",
+    "NCD_FORGERY",
+    "UETR_MANIPULATION",
+    "BROADCAST_JAMMING",
+    "NODE_COMPROMISE",
+    "SOVEREIGNTY_VIOLATION",
+    "SANCTIONS_EVASION",
+    "DOUBLE_SPEND",
+    "REPLAY_ATTACK",
+    "KEY_COMPROMISE",
+    "INSIDER_THREAT",
+    "DDoS_ATTACK",
+    "MAN_IN_THE_MIDDLE",
+    "CERTIFICATE_FRAUD",
 ]
 
 AFRICAN_NATIONS = [
-    ("DZ", "Algeria"), ("AO", "Angola"), ("BJ", "Benin"), ("BW", "Botswana"),
-    ("BF", "Burkina Faso"), ("BI", "Burundi"), ("CV", "Cabo Verde"),
-    ("CM", "Cameroon"), ("CF", "Central African Republic"), ("TD", "Chad"),
-    ("KM", "Comoros"), ("CG", "Congo"), ("CD", "DR Congo"),
-    ("CI", "Cote d'Ivoire"), ("DJ", "Djibouti"), ("EG", "Egypt"),
-    ("GQ", "Equatorial Guinea"), ("ER", "Eritrea"), ("SZ", "Eswatini"),
-    ("ET", "Ethiopia"), ("GA", "Gabon"), ("GM", "Gambia"), ("GH", "Ghana"),
-    ("GN", "Guinea"), ("GW", "Guinea-Bissau"), ("KE", "Kenya"),
-    ("LS", "Lesotho"), ("LR", "Liberia"), ("LY", "Libya"),
-    ("MG", "Madagascar"), ("MW", "Malawi"), ("ML", "Mali"),
-    ("MR", "Mauritania"), ("MU", "Mauritius"), ("MA", "Morocco"),
-    ("MZ", "Mozambique"), ("NA", "Namibia"), ("NE", "Niger"),
-    ("NG", "Nigeria"), ("RW", "Rwanda"), ("ST", "Sao Tome and Principe"),
-    ("SN", "Senegal"), ("SC", "Seychelles"), ("SL", "Sierra Leone"),
-    ("SO", "Somalia"), ("ZA", "South Africa"), ("SS", "South Sudan"),
-    ("SD", "Sudan"), ("TZ", "Tanzania"), ("TG", "Togo"), ("TN", "Tunisia"),
-    ("UG", "Uganda"), ("ZM", "Zambia"), ("ZW", "Zimbabwe"),
+    ("DZ", "Algeria"),
+    ("AO", "Angola"),
+    ("BJ", "Benin"),
+    ("BW", "Botswana"),
+    ("BF", "Burkina Faso"),
+    ("BI", "Burundi"),
+    ("CV", "Cabo Verde"),
+    ("CM", "Cameroon"),
+    ("CF", "Central African Republic"),
+    ("TD", "Chad"),
+    ("KM", "Comoros"),
+    ("CG", "Congo"),
+    ("CD", "DR Congo"),
+    ("CI", "Cote d'Ivoire"),
+    ("DJ", "Djibouti"),
+    ("EG", "Egypt"),
+    ("GQ", "Equatorial Guinea"),
+    ("ER", "Eritrea"),
+    ("SZ", "Eswatini"),
+    ("ET", "Ethiopia"),
+    ("GA", "Gabon"),
+    ("GM", "Gambia"),
+    ("GH", "Ghana"),
+    ("GN", "Guinea"),
+    ("GW", "Guinea-Bissau"),
+    ("KE", "Kenya"),
+    ("LS", "Lesotho"),
+    ("LR", "Liberia"),
+    ("LY", "Libya"),
+    ("MG", "Madagascar"),
+    ("MW", "Malawi"),
+    ("ML", "Mali"),
+    ("MR", "Mauritania"),
+    ("MU", "Mauritius"),
+    ("MA", "Morocco"),
+    ("MZ", "Mozambique"),
+    ("NA", "Namibia"),
+    ("NE", "Niger"),
+    ("NG", "Nigeria"),
+    ("RW", "Rwanda"),
+    ("ST", "Sao Tome and Principe"),
+    ("SN", "Senegal"),
+    ("SC", "Seychelles"),
+    ("SL", "Sierra Leone"),
+    ("SO", "Somalia"),
+    ("ZA", "South Africa"),
+    ("SS", "South Sudan"),
+    ("SD", "Sudan"),
+    ("TZ", "Tanzania"),
+    ("TG", "Togo"),
+    ("TN", "Tunisia"),
+    ("UG", "Uganda"),
+    ("ZM", "Zambia"),
+    ("ZW", "Zimbabwe"),
 ]
 
 
 @dataclass
 class ThreatDetection:
     """Detected threat — immutable record."""
-    detection_id: str = field(default_factory=lambda: f"SENT-DET-{uuid.uuid4().hex[:12].upper()}")
+
+    detection_id: str = field(
+        default_factory=lambda: f"SENT-DET-{uuid.uuid4().hex[:12].upper()}"
+    )
     threat_type: str = ""
     severity: str = "CRITICAL"
     source: str = ""
     target_nation: str = ""
     target_vault: str = ""
     description: str = ""
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     auto_response: str = "BLOCK_AND_BROADCAST"
     resolved: bool = False
     resolution: str = ""
@@ -79,12 +156,18 @@ class ThreatDetection:
 
     def to_dict(self) -> Dict:
         return {
-            "detection_id": self.detection_id, "threat_type": self.threat_type,
-            "severity": self.severity, "source": self.source,
-            "target_nation": self.target_nation, "target_vault": self.target_vault,
-            "description": self.description, "timestamp": self.timestamp,
-            "auto_response": self.auto_response, "resolved": self.resolved,
-            "resolution": self.resolution, "seal_hash": self.seal_hash,
+            "detection_id": self.detection_id,
+            "threat_type": self.threat_type,
+            "severity": self.severity,
+            "source": self.source,
+            "target_nation": self.target_nation,
+            "target_vault": self.target_vault,
+            "description": self.description,
+            "timestamp": self.timestamp,
+            "auto_response": self.auto_response,
+            "resolved": self.resolved,
+            "resolution": self.resolution,
+            "seal_hash": self.seal_hash,
             "immutable": self.immutable,
         }
 
@@ -92,23 +175,31 @@ class ThreatDetection:
 @dataclass
 class SentinelAlert:
     """Sentinel alert broadcast globally."""
-    alert_id: str = field(default_factory=lambda: f"SENT-ALT-{uuid.uuid4().hex[:12].upper()}")
+
+    alert_id: str = field(
+        default_factory=lambda: f"SENT-ALT-{uuid.uuid4().hex[:12].upper()}"
+    )
     alert_type: str = ""
     severity: str = "HIGH"
     message: str = ""
     nations_affected: List[str] = field(default_factory=list)
     broadcast_channels: List[str] = field(default_factory=list)
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     acknowledged: bool = False
     seal_hash: str = ""
 
     def to_dict(self) -> Dict:
         return {
-            "alert_id": self.alert_id, "alert_type": self.alert_type,
-            "severity": self.severity, "message": self.message,
+            "alert_id": self.alert_id,
+            "alert_type": self.alert_type,
+            "severity": self.severity,
+            "message": self.message,
             "nations_affected": self.nations_affected,
             "broadcast_channels": self.broadcast_channels,
-            "timestamp": self.timestamp, "acknowledged": self.acknowledged,
+            "timestamp": self.timestamp,
+            "acknowledged": self.acknowledged,
             "seal_hash": self.seal_hash,
         }
 
@@ -116,7 +207,10 @@ class SentinelAlert:
 @dataclass
 class SentinelGuardNode:
     """Guard node per nation — always armed, autonomous."""
-    node_id: str = field(default_factory=lambda: f"SENT-GRD-{uuid.uuid4().hex[:8].upper()}")
+
+    node_id: str = field(
+        default_factory=lambda: f"SENT-GRD-{uuid.uuid4().hex[:8].upper()}"
+    )
     country_iso2: str = ""
     country_name: str = ""
     armed: bool = True
@@ -125,16 +219,22 @@ class SentinelGuardNode:
     threats_detected: int = 0
     threats_blocked: int = 0
     uptime_pct: float = 100.0
-    last_heartbeat: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    last_heartbeat: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "node_id": self.node_id, "country_iso2": self.country_iso2,
-            "country_name": self.country_name, "armed": self.armed,
-            "autonomous": self.autonomous, "status": self.status,
+            "node_id": self.node_id,
+            "country_iso2": self.country_iso2,
+            "country_name": self.country_name,
+            "armed": self.armed,
+            "autonomous": self.autonomous,
+            "status": self.status,
             "threats_detected": self.threats_detected,
             "threats_blocked": self.threats_blocked,
-            "uptime_pct": self.uptime_pct, "last_heartbeat": self.last_heartbeat,
+            "uptime_pct": self.uptime_pct,
+            "last_heartbeat": self.last_heartbeat,
         }
 
 
@@ -172,7 +272,10 @@ class SentinelAutonomous:
         for node in self.guard_nodes.values():
             node.armed = False
             node.status = "STANDBY"
-        return {"status": "KILL_SWITCH_ACTIVE", "nodes_stood_down": len(self.guard_nodes)}
+        return {
+            "status": "KILL_SWITCH_ACTIVE",
+            "nodes_stood_down": len(self.guard_nodes),
+        }
 
     def deactivate_kill_switch(self, code: str) -> Dict:
         if code != self.kill_switch_code:
@@ -197,12 +300,21 @@ class SentinelAutonomous:
         self.initialized = True
 
         # Broadcast initialization
-        self._broadcast_to_ull("SENTINEL_INITIALIZED", {
-            "total_guard_nodes": 54, "armed": True, "autonomous": True,
-        })
-        self._broadcast_to_global("SENTINEL_INITIALIZED", {
-            "total_guard_nodes": 54, "sovereignty_asserted": True,
-        })
+        self._broadcast_to_ull(
+            "SENTINEL_INITIALIZED",
+            {
+                "total_guard_nodes": 54,
+                "armed": True,
+                "autonomous": True,
+            },
+        )
+        self._broadcast_to_global(
+            "SENTINEL_INITIALIZED",
+            {
+                "total_guard_nodes": 54,
+                "sovereignty_asserted": True,
+            },
+        )
 
         return {
             "status": "INITIALIZED",
@@ -217,18 +329,30 @@ class SentinelAutonomous:
             "global_endpoints": len(self.global_endpoints),
         }
 
-    def detect_threat(self, threat_type: str, source: str, target_nation: str,
-                      target_vault: str = "", description: str = "",
-                      severity: str = "CRITICAL") -> Dict:
+    def detect_threat(
+        self,
+        threat_type: str,
+        source: str,
+        target_nation: str,
+        target_vault: str = "",
+        description: str = "",
+        severity: str = "CRITICAL",
+    ) -> Dict:
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
         detection = ThreatDetection(
-            threat_type=threat_type, severity=severity, source=source,
-            target_nation=target_nation, target_vault=target_vault,
-            description=description or f"Threat detected: {threat_type} from {source} targeting {target_nation}",
+            threat_type=threat_type,
+            severity=severity,
+            source=source,
+            target_nation=target_nation,
+            target_vault=target_vault,
+            description=description
+            or f"Threat detected: {threat_type} from {source} targeting {target_nation}",
         )
-        seal = hashlib.sha256(f"{detection.detection_id}:{detection.timestamp}:{threat_type}".encode()).hexdigest()
+        seal = hashlib.sha256(
+            f"{detection.detection_id}:{detection.timestamp}:{threat_type}".encode()
+        ).hexdigest()
         detection.seal_hash = seal
         self.detections.append(detection)
 
@@ -245,7 +369,9 @@ class SentinelAutonomous:
             nations_affected=[target_nation],
             broadcast_channels=list(self.global_endpoints),
         )
-        alert.seal_hash = hashlib.sha256(f"{alert.alert_id}:{alert.timestamp}".encode()).hexdigest()
+        alert.seal_hash = hashlib.sha256(
+            f"{alert.alert_id}:{alert.timestamp}".encode()
+        ).hexdigest()
         self.alerts.append(alert)
 
         # Broadcast threat response
@@ -268,19 +394,27 @@ class SentinelAutonomous:
 
         scan_results = []
         for iso2, name in self.nations:
-            scan_results.append({
-                "country_iso2": iso2,
-                "country_name": name,
-                "vault_integrity": "VERIFIED",
-                "ncd_integrity": "VERIFIED",
-                "uetr_integrity": "VERIFIED",
-                "ledger_integrity": "VERIFIED",
-                "node_status": self.guard_nodes.get(iso2, SentinelGuardNode()).status,
-                "threats_found": 0,
-            })
+            scan_results.append(
+                {
+                    "country_iso2": iso2,
+                    "country_name": name,
+                    "vault_integrity": "VERIFIED",
+                    "ncd_integrity": "VERIFIED",
+                    "uetr_integrity": "VERIFIED",
+                    "ledger_integrity": "VERIFIED",
+                    "node_status": self.guard_nodes.get(
+                        iso2, SentinelGuardNode()
+                    ).status,
+                    "threats_found": 0,
+                }
+            )
 
-        self._broadcast_to_ull("FULL_SCAN_COMPLETE", {"nations_scanned": 54, "threats_found": 0})
-        self._broadcast_to_global("FULL_SCAN_COMPLETE", {"nations_scanned": 54, "all_clear": True})
+        self._broadcast_to_ull(
+            "FULL_SCAN_COMPLETE", {"nations_scanned": 54, "threats_found": 0}
+        )
+        self._broadcast_to_global(
+            "FULL_SCAN_COMPLETE", {"nations_scanned": 54, "all_clear": True}
+        )
 
         return {
             "status": "SCAN_COMPLETE",
@@ -304,7 +438,11 @@ class SentinelAutonomous:
         self._broadcast_to_ull("SOVEREIGNTY_ASSERTION", payload)
         self._broadcast_to_global("SOVEREIGNTY_ASSERTION", payload)
 
-        return {"status": "SOVEREIGNTY_ASSERTED", "scope": "ALL_54_AFRICAN_NATIONS", "broadcast": True}
+        return {
+            "status": "SOVEREIGNTY_ASSERTED",
+            "scope": "ALL_54_AFRICAN_NATIONS",
+            "broadcast": True,
+        }
 
     def get_dashboard(self) -> Dict:
         return {
@@ -336,18 +474,30 @@ class SentinelAutonomous:
 
     def _broadcast_to_ull(self, msg_type: str, payload: Dict) -> None:
         for node in self.ull_nodes:
-            self.broadcast_log.append({
-                "channel": "ULL", "node": node, "message_type": msg_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "delivered": True,
-                "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
-            })
+            self.broadcast_log.append(
+                {
+                    "channel": "ULL",
+                    "node": node,
+                    "message_type": msg_type,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "delivered": True,
+                    "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[
+                        :16
+                    ],
+                }
+            )
 
     def _broadcast_to_global(self, msg_type: str, payload: Dict) -> None:
         for endpoint in self.global_endpoints:
-            self.broadcast_log.append({
-                "channel": "GLOBAL", "endpoint": endpoint, "message_type": msg_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "delivered": True,
-                "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
-            })
+            self.broadcast_log.append(
+                {
+                    "channel": "GLOBAL",
+                    "endpoint": endpoint,
+                    "message_type": msg_type,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "delivered": True,
+                    "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[
+                        :16
+                    ],
+                }
+            )

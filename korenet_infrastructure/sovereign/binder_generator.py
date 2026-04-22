@@ -16,6 +16,7 @@ Generates per-country sovereign binder packs including:
 
 We are the treasury of AFRA and ACB.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -23,20 +24,27 @@ import io
 import json
 import os
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, cm, inch
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image,
-    PageBreak, HRFlowable, KeepTogether,
-)
-from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.graphics import renderPDF
+from reportlab.graphics.shapes import Drawing, Rect, String
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm, inch, mm
+from reportlab.platypus import (
+    HRFlowable,
+    Image,
+    KeepTogether,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 try:
     import qrcode
@@ -49,15 +57,25 @@ try:
 except ImportError:
     python_barcode = None  # type: ignore[assignment]
 
-from korenet_infrastructure.sovereign.treasury_vault import (
-    SovereignTreasuryVault, TreasuryVaultManager, AFRICA_NATIONS, GRANT_USD,
+from korenet_infrastructure.sovereign.broadcast_engine import (
+    BroadcastEngine,
+    BroadcastMessage,
 )
-from korenet_infrastructure.sovereign.ncd_registry import (
-    NCDRegistry, NCDInstrument, AFRICA_BANKS, generate_isin, generate_cusip,
-)
-from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker, UETRRecord
 from korenet_infrastructure.sovereign.ledger_sync import GlobalLedgerSync, LedgerEntry
-from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine, BroadcastMessage
+from korenet_infrastructure.sovereign.ncd_registry import (
+    AFRICA_BANKS,
+    NCDInstrument,
+    NCDRegistry,
+    generate_cusip,
+    generate_isin,
+)
+from korenet_infrastructure.sovereign.treasury_vault import (
+    AFRICA_NATIONS,
+    GRANT_USD,
+    SovereignTreasuryVault,
+    TreasuryVaultManager,
+)
+from korenet_infrastructure.sovereign.uetr_tracker import UETRRecord, UETRTracker
 
 
 def _utcnow() -> str:
@@ -294,10 +312,13 @@ def _make_barcode_image(data: str) -> Optional[io.BytesIO]:
     return buf
 
 
-def _make_black_screen_png(label: str, details: List[str], width: int = 800, height: int = 400) -> io.BytesIO:
+def _make_black_screen_png(
+    label: str, details: List[str], width: int = 800, height: int = 400
+) -> io.BytesIO:
     """Generate a black screen PNG showing account/vault details."""
     try:
-        from PIL import Image as PILImage, ImageDraw, ImageFont
+        from PIL import Image as PILImage
+        from PIL import ImageDraw, ImageFont
     except ImportError:
         buf = io.BytesIO()
         d = Drawing(width, height)
@@ -314,8 +335,12 @@ def _make_black_screen_png(label: str, details: List[str], width: int = 800, hei
     img = PILImage.new("RGB", (width, height), color=(0, 0, 0))
     draw = ImageDraw.Draw(img)
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 12)
+        font_large = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 12
+        )
     except (OSError, IOError):
         font_large = ImageFont.load_default()
         font_small = ImageFont.load_default()
@@ -340,8 +365,11 @@ class SovereignBinderGenerator:
     payment messages, ops manuals, and sovereign documentation.
     """
 
-    def __init__(self, output_dir: str = "sovereign_binder_output",
-                 logo_path: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        output_dir: str = "sovereign_binder_output",
+        logo_path: Optional[str] = None,
+    ) -> None:
         self.output_dir = output_dir
         self.logo_path = logo_path
         self.vault_mgr = TreasuryVaultManager()
@@ -448,106 +476,168 @@ class SovereignBinderGenerator:
         styles = getSampleStyleSheet()
         custom = {
             "title": ParagraphStyle(
-                "CustomTitle", parent=styles["Title"],
-                fontSize=22, spaceAfter=20, textColor=colors.HexColor("#1a237e"),
+                "CustomTitle",
+                parent=styles["Title"],
+                fontSize=22,
+                spaceAfter=20,
+                textColor=colors.HexColor("#1a237e"),
                 alignment=TA_CENTER,
             ),
             "subtitle": ParagraphStyle(
-                "CustomSubtitle", parent=styles["Heading2"],
-                fontSize=14, spaceAfter=12, textColor=colors.HexColor("#283593"),
+                "CustomSubtitle",
+                parent=styles["Heading2"],
+                fontSize=14,
+                spaceAfter=12,
+                textColor=colors.HexColor("#283593"),
                 alignment=TA_CENTER,
             ),
             "heading": ParagraphStyle(
-                "CustomHeading", parent=styles["Heading1"],
-                fontSize=16, spaceAfter=10, textColor=colors.HexColor("#1a237e"),
+                "CustomHeading",
+                parent=styles["Heading1"],
+                fontSize=16,
+                spaceAfter=10,
+                textColor=colors.HexColor("#1a237e"),
                 spaceBefore=15,
             ),
             "heading2": ParagraphStyle(
-                "CustomHeading2", parent=styles["Heading2"],
-                fontSize=13, spaceAfter=8, textColor=colors.HexColor("#283593"),
+                "CustomHeading2",
+                parent=styles["Heading2"],
+                fontSize=13,
+                spaceAfter=8,
+                textColor=colors.HexColor("#283593"),
                 spaceBefore=10,
             ),
             "body": ParagraphStyle(
-                "CustomBody", parent=styles["Normal"],
-                fontSize=10, spaceAfter=6, leading=14, alignment=TA_JUSTIFY,
+                "CustomBody",
+                parent=styles["Normal"],
+                fontSize=10,
+                spaceAfter=6,
+                leading=14,
+                alignment=TA_JUSTIFY,
             ),
             "small": ParagraphStyle(
-                "CustomSmall", parent=styles["Normal"],
-                fontSize=8, spaceAfter=4, leading=10, textColor=colors.HexColor("#424242"),
+                "CustomSmall",
+                parent=styles["Normal"],
+                fontSize=8,
+                spaceAfter=4,
+                leading=10,
+                textColor=colors.HexColor("#424242"),
             ),
             "mono": ParagraphStyle(
-                "CustomMono", parent=styles["Code"],
-                fontSize=8, spaceAfter=4, leading=10, fontName="Courier",
+                "CustomMono",
+                parent=styles["Code"],
+                fontSize=8,
+                spaceAfter=4,
+                leading=10,
+                fontName="Courier",
             ),
             "cert_title": ParagraphStyle(
-                "CertTitle", parent=styles["Title"],
-                fontSize=18, spaceAfter=15, textColor=colors.HexColor("#b71c1c"),
+                "CertTitle",
+                parent=styles["Title"],
+                fontSize=18,
+                spaceAfter=15,
+                textColor=colors.HexColor("#b71c1c"),
                 alignment=TA_CENTER,
             ),
             "footer": ParagraphStyle(
-                "Footer", parent=styles["Normal"],
-                fontSize=7, textColor=colors.HexColor("#9e9e9e"),
+                "Footer",
+                parent=styles["Normal"],
+                fontSize=7,
+                textColor=colors.HexColor("#9e9e9e"),
                 alignment=TA_CENTER,
             ),
             "right": ParagraphStyle(
-                "RightAligned", parent=styles["Normal"],
-                fontSize=10, alignment=TA_RIGHT,
+                "RightAligned",
+                parent=styles["Normal"],
+                fontSize=10,
+                alignment=TA_RIGHT,
             ),
         }
         return custom
 
-    def _add_header(self, elements: List[Any], title: str, subtitle: str,
-                    styles: Dict[str, ParagraphStyle]) -> None:
+    def _add_header(
+        self,
+        elements: List[Any],
+        title: str,
+        subtitle: str,
+        styles: Dict[str, ParagraphStyle],
+    ) -> None:
         """Add a sovereign binder header to the document."""
         if self.logo_path and os.path.exists(self.logo_path):
             try:
-                elements.append(Image(self.logo_path, width=2.5 * inch, height=1.5 * inch))
+                elements.append(
+                    Image(self.logo_path, width=2.5 * inch, height=1.5 * inch)
+                )
                 elements.append(Spacer(1, 10))
             except Exception:
                 pass
         elements.append(Paragraph(title, styles["title"]))
         elements.append(Paragraph(subtitle, styles["subtitle"]))
-        elements.append(Paragraph(
-            "Treasury of the African Finance Regulatory Authority (AFRA) and African Central Bank (ACB)",
-            styles["subtitle"],
-        ))
-        elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a237e")))
+        elements.append(
+            Paragraph(
+                "Treasury of the African Finance Regulatory Authority (AFRA) and African Central Bank (ACB)",
+                styles["subtitle"],
+            )
+        )
+        elements.append(
+            HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a237e"))
+        )
         elements.append(Spacer(1, 15))
 
-    def _add_table(self, elements: List[Any], data: List[List[str]],
-                   col_widths: Optional[List[float]] = None) -> None:
+    def _add_table(
+        self,
+        elements: List[Any],
+        data: List[List[str]],
+        col_widths: Optional[List[float]] = None,
+    ) -> None:
         """Add a styled table to the document."""
         table = Table(data, colWidths=col_widths)
-        table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("TOPPADDING", (0, 1), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 1), (-1, -1), 4),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#bdbdbd")),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f5f5f5")]),
-        ]))
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 9),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    ("TOPPADDING", (0, 1), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 1), (-1, -1), 4),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#bdbdbd")),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#f5f5f5")],
+                    ),
+                ]
+            )
+        )
         elements.append(table)
         elements.append(Spacer(1, 10))
 
-    def _add_seal(self, elements: List[Any], seal_hash: str,
-                  styles: Dict[str, ParagraphStyle]) -> None:
+    def _add_seal(
+        self, elements: List[Any], seal_hash: str, styles: Dict[str, ParagraphStyle]
+    ) -> None:
         """Add cryptographic seal to document."""
         elements.append(Spacer(1, 10))
-        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#9e9e9e")))
-        elements.append(Paragraph(
-            f"Cryptographic Seal: {seal_hash}",
-            styles["small"],
-        ))
-        elements.append(Paragraph(
-            f"Document generated: {_utcnow()} | Immutable | Permanently Searchable",
-            styles["footer"],
-        ))
+        elements.append(
+            HRFlowable(width="100%", thickness=1, color=colors.HexColor("#9e9e9e"))
+        )
+        elements.append(
+            Paragraph(
+                f"Cryptographic Seal: {seal_hash}",
+                styles["small"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Document generated: {_utcnow()} | Immutable | Permanently Searchable",
+                styles["footer"],
+            )
+        )
 
     def generate_country_binder(self, country_iso2: str) -> Optional[str]:
         """Generate the complete sovereign binder PDF for a single country."""
@@ -568,9 +658,12 @@ class SovereignBinderGenerator:
 
         styles = self._get_styles()
         doc = SimpleDocTemplate(
-            filepath, pagesize=A4,
-            rightMargin=1.5 * cm, leftMargin=1.5 * cm,
-            topMargin=1.5 * cm, bottomMargin=1.5 * cm,
+            filepath,
+            pagesize=A4,
+            rightMargin=1.5 * cm,
+            leftMargin=1.5 * cm,
+            topMargin=1.5 * cm,
+            bottomMargin=1.5 * cm,
         )
         elements: List[Any] = []
 
@@ -581,48 +674,68 @@ class SovereignBinderGenerator:
             f"KoreNation Sovereign Treasury Grant — ${vault.grant_usd:,.2f} USD",
             styles,
         )
-        elements.append(Paragraph(
-            f"<b>Country:</b> {vault.country_name} ({vault.country_iso2}/{vault.country_iso3})",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Central Bank:</b> {vault.central_bank}",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Currency:</b> {vault.currency} (FX Rate: {vault.fx_rate_to_usd:,.4f})",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Grant (Local):</b> {vault.currency} {vault.grant_local:,.2f}",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Vault ID:</b> {vault.vault_id}",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Treasury Account:</b> {vault.treasury_account_id}",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Status:</b> {vault.vault_status} | Onboarding: {vault.onboarding_status} | "
-            f"Profile: {vault.profile_status} | Registration: {vault.registration_status}",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Integration:</b> {vault.integration_status} | "
-            f"Rails: {', '.join(vault.rails_connected)}",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"<b>mTLS Certificate Fingerprint:</b> {vault.mtls_cert_fingerprint}",
-            styles["small"],
-        ))
-        elements.append(Paragraph(
-            f"<b>Seal Hash:</b> {vault.seal_hash}",
-            styles["small"],
-        ))
+        elements.append(
+            Paragraph(
+                f"<b>Country:</b> {vault.country_name} ({vault.country_iso2}/{vault.country_iso3})",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Central Bank:</b> {vault.central_bank}",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Currency:</b> {vault.currency} (FX Rate: {vault.fx_rate_to_usd:,.4f})",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Grant (Local):</b> {vault.currency} {vault.grant_local:,.2f}",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Vault ID:</b> {vault.vault_id}",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Treasury Account:</b> {vault.treasury_account_id}",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Status:</b> {vault.vault_status} | Onboarding: {vault.onboarding_status} | "
+                f"Profile: {vault.profile_status} | Registration: {vault.registration_status}",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Integration:</b> {vault.integration_status} | "
+                f"Rails: {', '.join(vault.rails_connected)}",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>mTLS Certificate Fingerprint:</b> {vault.mtls_cert_fingerprint}",
+                styles["small"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Seal Hash:</b> {vault.seal_hash}",
+                styles["small"],
+            )
+        )
         elements.append(Spacer(1, 20))
 
         # Table of Contents
@@ -658,24 +771,35 @@ class SovereignBinderGenerator:
         elements.append(PageBreak())
 
         # === 1. KORENATION CERTIFICATE ===
-        self._add_header(elements, "KORENATION SOVEREIGN GRANT CERTIFICATE", vault.country_name, styles)
-        elements.append(Paragraph(
-            f"This certifies that the Sovereign Nation of <b>{vault.country_name}</b> has been granted "
-            f"<b>${vault.grant_usd:,.2f} USD</b> (equivalent to <b>{vault.currency} {vault.grant_local:,.2f}</b>) "
-            f"by KoreNation, the Treasury of the African Finance Regulatory Authority (AFRA) and "
-            f"the African Central Bank (ACB).",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"The grant is held in sovereign treasury vault <b>{vault.vault_id}</b> within "
-            f"<b>{vault.central_bank}</b>, fully integrated in production, registered through "
-            f"onboarding, profile activated, and ready to use.",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"Deposit Reference: <b>Welcome to KoreNation</b>",
-            styles["body"],
-        ))
+        self._add_header(
+            elements,
+            "KORENATION SOVEREIGN GRANT CERTIFICATE",
+            vault.country_name,
+            styles,
+        )
+        elements.append(
+            Paragraph(
+                f"This certifies that the Sovereign Nation of <b>{vault.country_name}</b> has been granted "
+                f"<b>${vault.grant_usd:,.2f} USD</b> (equivalent to <b>{vault.currency} {vault.grant_local:,.2f}</b>) "
+                f"by KoreNation, the Treasury of the African Finance Regulatory Authority (AFRA) and "
+                f"the African Central Bank (ACB).",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"The grant is held in sovereign treasury vault <b>{vault.vault_id}</b> within "
+                f"<b>{vault.central_bank}</b>, fully integrated in production, registered through "
+                f"onboarding, profile activated, and ready to use.",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Deposit Reference: <b>Welcome to KoreNation</b>",
+                styles["body"],
+            )
+        )
         cert_data = [
             ["Field", "Value"],
             ["Grant Amount (USD)", f"${vault.grant_usd:,.2f}"],
@@ -696,7 +820,10 @@ class SovereignBinderGenerator:
         vault_data = [
             ["Property", "Value"],
             ["Vault ID", vault.vault_id],
-            ["Country", f"{vault.country_name} ({vault.country_iso2}/{vault.country_iso3})"],
+            [
+                "Country",
+                f"{vault.country_name} ({vault.country_iso2}/{vault.country_iso3})",
+            ],
             ["Central Bank", vault.central_bank],
             ["Currency", vault.currency],
             ["FX Rate to USD", f"{vault.fx_rate_to_usd:,.4f}"],
@@ -722,12 +849,27 @@ class SovereignBinderGenerator:
         elements.append(Paragraph("ACCOUNT SUMMARY", styles["heading"]))
         acct_data = [
             ["Account", "ID", "Type", "Balance (USD)", "Balance (Local)"],
-            ["Treasury", vault.treasury_account_id, "SOVEREIGN_TREASURY",
-             f"${vault.grant_usd:,.2f}", f"{vault.currency} {vault.grant_local:,.2f}"],
-            ["Operating", vault.operating_account_id, "OPERATING",
-             "$0.00", f"{vault.currency} 0.00"],
-            ["Reserve", vault.reserve_account_id, "RESERVE",
-             "$0.00", f"{vault.currency} 0.00"],
+            [
+                "Treasury",
+                vault.treasury_account_id,
+                "SOVEREIGN_TREASURY",
+                f"${vault.grant_usd:,.2f}",
+                f"{vault.currency} {vault.grant_local:,.2f}",
+            ],
+            [
+                "Operating",
+                vault.operating_account_id,
+                "OPERATING",
+                "$0.00",
+                f"{vault.currency} 0.00",
+            ],
+            [
+                "Reserve",
+                vault.reserve_account_id,
+                "RESERVE",
+                "$0.00",
+                f"{vault.currency} 0.00",
+            ],
         ]
         self._add_table(elements, acct_data, col_widths=[80, 130, 100, 100, 100])
         elements.append(PageBreak())
@@ -735,13 +877,17 @@ class SovereignBinderGenerator:
         # === 4. SURETY BOND ===
         if vault.surety_bond:
             bond = vault.surety_bond
-            elements.append(Paragraph("SOVEREIGN SURETY BOND CERTIFICATE", styles["cert_title"]))
-            elements.append(Paragraph(
-                f"This sovereign surety bond is issued by <b>{bond.underwriter}</b> "
-                f"in favour of <b>{bond.beneficiary}</b>, providing <b>{bond.coverage_pct:.0f}%</b> "
-                f"coverage on the principal amount of <b>${bond.principal_usd:,.2f} USD</b>.",
-                styles["body"],
-            ))
+            elements.append(
+                Paragraph("SOVEREIGN SURETY BOND CERTIFICATE", styles["cert_title"])
+            )
+            elements.append(
+                Paragraph(
+                    f"This sovereign surety bond is issued by <b>{bond.underwriter}</b> "
+                    f"in favour of <b>{bond.beneficiary}</b>, providing <b>{bond.coverage_pct:.0f}%</b> "
+                    f"coverage on the principal amount of <b>${bond.principal_usd:,.2f} USD</b>.",
+                    styles["body"],
+                )
+            )
             bond_data = [
                 ["Field", "Value"],
                 ["Bond ID", bond.bond_id],
@@ -766,12 +912,14 @@ class SovereignBinderGenerator:
         if vault.custodial_cert:
             cert = vault.custodial_cert
             elements.append(Paragraph("CUSTODIAL CERTIFICATE", styles["cert_title"]))
-            elements.append(Paragraph(
-                f"This custodial certificate confirms that <b>{cert.custodian}</b> holds "
-                f"<b>${cert.asset_value_usd:,.2f} USD</b> equivalent in trust for "
-                f"<b>{cert.beneficiary_country}</b> via <b>{cert.beneficiary_central_bank}</b>.",
-                styles["body"],
-            ))
+            elements.append(
+                Paragraph(
+                    f"This custodial certificate confirms that <b>{cert.custodian}</b> holds "
+                    f"<b>${cert.asset_value_usd:,.2f} USD</b> equivalent in trust for "
+                    f"<b>{cert.beneficiary_country}</b> via <b>{cert.beneficiary_central_bank}</b>.",
+                    styles["body"],
+                )
+            )
             cust_data = [
                 ["Field", "Value"],
                 ["Certificate ID", cert.cert_id],
@@ -781,7 +929,10 @@ class SovereignBinderGenerator:
                 ["Beneficiary Central Bank", cert.beneficiary_central_bank],
                 ["Asset Description", cert.asset_description],
                 ["Asset Value (USD)", f"${cert.asset_value_usd:,.2f}"],
-                ["Asset Value (Local)", f"{cert.local_currency} {cert.asset_value_local:,.2f}"],
+                [
+                    "Asset Value (Local)",
+                    f"{cert.local_currency} {cert.asset_value_local:,.2f}",
+                ],
                 ["Vault ID", cert.vault_id],
                 ["Account ID", cert.account_id],
                 ["Status", cert.status],
@@ -795,37 +946,75 @@ class SovereignBinderGenerator:
         elements.append(Paragraph("CREDIT LINES & LIQUIDITY POOLS", styles["heading"]))
         if vault.credit_lines:
             elements.append(Paragraph("Credit Lines", styles["heading2"]))
-            cl_data = [["Line ID", "Type", "Limit (USD)", "Available", "Rate", "Tenor", "Status"]]
+            cl_data = [
+                [
+                    "Line ID",
+                    "Type",
+                    "Limit (USD)",
+                    "Available",
+                    "Rate",
+                    "Tenor",
+                    "Status",
+                ]
+            ]
             for cl in vault.credit_lines:
-                cl_data.append([
-                    cl.line_id, cl.facility_type,
-                    f"${cl.limit_usd:,.2f}", f"${cl.available_usd:,.2f}",
-                    f"{cl.interest_rate:.2f}%", f"{cl.tenor_years}yr", cl.status,
-                ])
+                cl_data.append(
+                    [
+                        cl.line_id,
+                        cl.facility_type,
+                        f"${cl.limit_usd:,.2f}",
+                        f"${cl.available_usd:,.2f}",
+                        f"{cl.interest_rate:.2f}%",
+                        f"{cl.tenor_years}yr",
+                        cl.status,
+                    ]
+                )
             self._add_table(elements, cl_data, col_widths=[85, 100, 80, 80, 40, 40, 55])
 
         if vault.liquidity_pools:
             elements.append(Paragraph("Liquidity Pools", styles["heading2"]))
-            lp_data = [["Pool ID", "Type", "Total (USD)", "Available", "Reserved", "Utilization", "Status"]]
+            lp_data = [
+                [
+                    "Pool ID",
+                    "Type",
+                    "Total (USD)",
+                    "Available",
+                    "Reserved",
+                    "Utilization",
+                    "Status",
+                ]
+            ]
             for lp in vault.liquidity_pools:
-                lp_data.append([
-                    lp.pool_id, lp.pool_type,
-                    f"${lp.total_liquidity_usd:,.2f}", f"${lp.available_liquidity_usd:,.2f}",
-                    f"${lp.reserved_usd:,.2f}", f"{lp.utilization_pct:.1f}%", lp.status,
-                ])
+                lp_data.append(
+                    [
+                        lp.pool_id,
+                        lp.pool_type,
+                        f"${lp.total_liquidity_usd:,.2f}",
+                        f"${lp.available_liquidity_usd:,.2f}",
+                        f"${lp.reserved_usd:,.2f}",
+                        f"{lp.utilization_pct:.1f}%",
+                        lp.status,
+                    ]
+                )
             self._add_table(elements, lp_data, col_widths=[85, 100, 80, 80, 60, 50, 55])
         elements.append(PageBreak())
 
         # === 7-13. NCD CERTIFICATES (per bank) ===
         for ncd in ncds:
-            elements.append(Paragraph(f"NCD CERTIFICATE — {ncd.bank_name.upper()}", styles["cert_title"]))
-            elements.append(Paragraph(
-                f"Negotiable Certificate of Deposit issued by <b>KoreNation</b> "
-                f"in the name of <b>{ncd.bank_name}</b>, face value <b>${ncd.face_value_usd:,.2f} USD</b>, "
-                f"<b>{ncd.tenor_years}-year</b> maturity, <b>{ncd.coupon_rate_pct:.1f}%</b> coupon, "
-                f"immediately <b>callable and puttable by holder</b>.",
-                styles["body"],
-            ))
+            elements.append(
+                Paragraph(
+                    f"NCD CERTIFICATE — {ncd.bank_name.upper()}", styles["cert_title"]
+                )
+            )
+            elements.append(
+                Paragraph(
+                    f"Negotiable Certificate of Deposit issued by <b>KoreNation</b> "
+                    f"in the name of <b>{ncd.bank_name}</b>, face value <b>${ncd.face_value_usd:,.2f} USD</b>, "
+                    f"<b>{ncd.tenor_years}-year</b> maturity, <b>{ncd.coupon_rate_pct:.1f}%</b> coupon, "
+                    f"immediately <b>callable and puttable by holder</b>.",
+                    styles["body"],
+                )
+            )
             ncd_data = [
                 ["Field", "Value"],
                 ["NCD ID", ncd.ncd_id],
@@ -851,7 +1040,9 @@ class SovereignBinderGenerator:
 
             # Clearstream Registration
             if ncd.clearstream:
-                elements.append(Paragraph("Clearstream Registration", styles["heading2"]))
+                elements.append(
+                    Paragraph("Clearstream Registration", styles["heading2"])
+                )
                 clr_data = [
                     ["Field", "Value"],
                     ["Registration ID", ncd.clearstream.registration_id],
@@ -881,7 +1072,9 @@ class SovereignBinderGenerator:
 
             # Binance Registration
             if ncd.binance:
-                elements.append(Paragraph("Binance Registration & CSB Token", styles["heading2"]))
+                elements.append(
+                    Paragraph("Binance Registration & CSB Token", styles["heading2"])
+                )
                 bnb_data = [
                     ["Field", "Value"],
                     ["Registration ID", ncd.binance.registration_id],
@@ -899,7 +1092,11 @@ class SovereignBinderGenerator:
             # Insurance Certificate
             if ncd.insurance:
                 ins = ncd.insurance
-                elements.append(Paragraph("Lloyd's of London Insurance Certificate", styles["heading2"]))
+                elements.append(
+                    Paragraph(
+                        "Lloyd's of London Insurance Certificate", styles["heading2"]
+                    )
+                )
                 ins_data = [
                     ["Field", "Value"],
                     ["Certificate ID", ins.cert_id],
@@ -935,85 +1132,128 @@ class SovereignBinderGenerator:
                 self._add_table(elements, own_data, col_widths=[140, 360])
 
             # Instructions
-            elements.append(Paragraph("How to Locate, Call, or Put this NCD", styles["heading2"]))
-            elements.append(Paragraph(
-                f"<b>1. Locate on Balance Sheet:</b> Contact {ncd.bank_name} and reference "
-                f"NCD ID <b>{ncd.ncd_id}</b>, ISIN <b>{ncd.isin}</b>, or CUSIP <b>{ncd.cusip}</b>. "
-                f"The NCD is registered under deposit reference 'Welcome to KoreNation'.",
-                styles["body"],
-            ))
-            elements.append(Paragraph(
-                f"<b>2. Search Globally:</b> Search for ISIN {ncd.isin} or CUSIP {ncd.cusip} on "
-                f"Clearstream, Euroclear, Binance, Nexus, or LexisNexis. The instrument is "
-                f"permanently registered and globally searchable.",
-                styles["body"],
-            ))
-            elements.append(Paragraph(
-                f"<b>3. Call the NCD:</b> As holder, submit a call notice to {ncd.bank_name} "
-                f"referencing ISIN {ncd.isin}. The NCD is immediately callable by holder.",
-                styles["body"],
-            ))
-            elements.append(Paragraph(
-                f"<b>4. Put the NCD:</b> As holder, submit a put notice to {ncd.bank_name} "
-                f"referencing CUSIP {ncd.cusip}. The NCD is immediately puttable by holder.",
-                styles["body"],
-            ))
-            elements.append(Paragraph(
-                f"<b>5. Tokenize as CSB:</b> Request tokenization via Binance token ID "
-                f"{ncd.binance.binance_token_id if ncd.binance else 'N/A'} (BEP-20 standard). "
-                f"Tokenizable by holder or issuer.",
-                styles["body"],
-            ))
-            elements.append(Paragraph(
-                f"<b>6. Contact Bank:</b> {ncd.bank_name}, {ncd.country_name}. "
-                f"Reference: Welcome to KoreNation.",
-                styles["body"],
-            ))
+            elements.append(
+                Paragraph("How to Locate, Call, or Put this NCD", styles["heading2"])
+            )
+            elements.append(
+                Paragraph(
+                    f"<b>1. Locate on Balance Sheet:</b> Contact {ncd.bank_name} and reference "
+                    f"NCD ID <b>{ncd.ncd_id}</b>, ISIN <b>{ncd.isin}</b>, or CUSIP <b>{ncd.cusip}</b>. "
+                    f"The NCD is registered under deposit reference 'Welcome to KoreNation'.",
+                    styles["body"],
+                )
+            )
+            elements.append(
+                Paragraph(
+                    f"<b>2. Search Globally:</b> Search for ISIN {ncd.isin} or CUSIP {ncd.cusip} on "
+                    f"Clearstream, Euroclear, Binance, Nexus, or LexisNexis. The instrument is "
+                    f"permanently registered and globally searchable.",
+                    styles["body"],
+                )
+            )
+            elements.append(
+                Paragraph(
+                    f"<b>3. Call the NCD:</b> As holder, submit a call notice to {ncd.bank_name} "
+                    f"referencing ISIN {ncd.isin}. The NCD is immediately callable by holder.",
+                    styles["body"],
+                )
+            )
+            elements.append(
+                Paragraph(
+                    f"<b>4. Put the NCD:</b> As holder, submit a put notice to {ncd.bank_name} "
+                    f"referencing CUSIP {ncd.cusip}. The NCD is immediately puttable by holder.",
+                    styles["body"],
+                )
+            )
+            elements.append(
+                Paragraph(
+                    f"<b>5. Tokenize as CSB:</b> Request tokenization via Binance token ID "
+                    f"{ncd.binance.binance_token_id if ncd.binance else 'N/A'} (BEP-20 standard). "
+                    f"Tokenizable by holder or issuer.",
+                    styles["body"],
+                )
+            )
+            elements.append(
+                Paragraph(
+                    f"<b>6. Contact Bank:</b> {ncd.bank_name}, {ncd.country_name}. "
+                    f"Reference: Welcome to KoreNation.",
+                    styles["body"],
+                )
+            )
             self._add_seal(elements, ncd.seal_hash, styles)
             elements.append(PageBreak())
 
         # === 14. PACS.008 ===
         if uetrs:
             uetr = uetrs[0]
-            elements.append(Paragraph("PACS.008 — FI TO FI CUSTOMER CREDIT TRANSFER", styles["heading"]))
+            elements.append(
+                Paragraph(
+                    "PACS.008 — FI TO FI CUSTOMER CREDIT TRANSFER", styles["heading"]
+                )
+            )
             pacs_xml = _generate_pacs008_xml(uetr, vault)
             # Add QR code for PACS.008
-            qr_data = json.dumps({
-                "type": "PACS.008", "uetr": uetr.uetr_dashed, "uetr_compact": uetr.uetr_compact,
-                "amount_usd": vault.grant_usd, "sender": "KoreNation",
-                "receiver": vault.central_bank, "country": vault.country_name,
-            })
+            qr_data = json.dumps(
+                {
+                    "type": "PACS.008",
+                    "uetr": uetr.uetr_dashed,
+                    "uetr_compact": uetr.uetr_compact,
+                    "amount_usd": vault.grant_usd,
+                    "sender": "KoreNation",
+                    "receiver": vault.central_bank,
+                    "country": vault.country_name,
+                }
+            )
             qr_buf = _make_qr_image(qr_data)
             if qr_buf:
                 elements.append(Image(qr_buf, width=1.5 * inch, height=1.5 * inch))
                 elements.append(Spacer(1, 5))
-                elements.append(Paragraph("Scan QR code for payment details", styles["small"]))
+                elements.append(
+                    Paragraph("Scan QR code for payment details", styles["small"])
+                )
 
             # Add barcode for UETR
             bc_buf = _make_barcode_image(uetr.uetr_compact)
             if bc_buf:
                 elements.append(Image(bc_buf, width=4 * inch, height=0.8 * inch))
-                elements.append(Paragraph(f"UETR: {uetr.uetr_compact}", styles["small"]))
+                elements.append(
+                    Paragraph(f"UETR: {uetr.uetr_compact}", styles["small"])
+                )
 
             elements.append(Spacer(1, 10))
             for line in pacs_xml.split("\n"):
-                elements.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), styles["mono"]))
+                elements.append(
+                    Paragraph(
+                        line.replace("<", "&lt;").replace(">", "&gt;"), styles["mono"]
+                    )
+                )
             elements.append(PageBreak())
 
             # === 15. MT103 ===
-            elements.append(Paragraph("SWIFT MT103 — SINGLE CUSTOMER CREDIT TRANSFER", styles["heading"]))
+            elements.append(
+                Paragraph(
+                    "SWIFT MT103 — SINGLE CUSTOMER CREDIT TRANSFER", styles["heading"]
+                )
+            )
             mt103_text = _generate_mt103(uetr, vault)
 
             # QR code for MT103
-            mt_qr_data = json.dumps({
-                "type": "MT103", "uetr": uetr.uetr_dashed, "uetr_compact": uetr.uetr_compact,
-                "amount_usd": vault.grant_usd, "sender": "KoreNation",
-                "receiver": vault.central_bank,
-            })
+            mt_qr_data = json.dumps(
+                {
+                    "type": "MT103",
+                    "uetr": uetr.uetr_dashed,
+                    "uetr_compact": uetr.uetr_compact,
+                    "amount_usd": vault.grant_usd,
+                    "sender": "KoreNation",
+                    "receiver": vault.central_bank,
+                }
+            )
             mt_qr_buf = _make_qr_image(mt_qr_data)
             if mt_qr_buf:
                 elements.append(Image(mt_qr_buf, width=1.5 * inch, height=1.5 * inch))
-                elements.append(Paragraph("Scan QR code for MT103 details", styles["small"]))
+                elements.append(
+                    Paragraph("Scan QR code for MT103 details", styles["small"])
+                )
 
             # Barcode
             bc_buf2 = _make_barcode_image(uetr.uetr_dashed.replace("-", ""))
@@ -1139,29 +1379,55 @@ class SovereignBinderGenerator:
 
         # === 20. TREASURY OPS HANDBOOK ===
         elements.append(Paragraph("TREASURY OPERATIONS HANDBOOK", styles["heading"]))
-        elements.append(Paragraph(
-            f"This handbook provides operational guidance for managing the sovereign treasury vault "
-            f"and associated accounts for {vault.country_name}.",
-            styles["body"],
-        ))
+        elements.append(
+            Paragraph(
+                f"This handbook provides operational guidance for managing the sovereign treasury vault "
+                f"and associated accounts for {vault.country_name}.",
+                styles["body"],
+            )
+        )
         handbook_sections = [
-            ("1. Vault Access", f"Access the sovereign treasury vault via KoreNet at https://korenation.korenet.cloud. "
-             f"Authenticate using your mTLS certificate (fingerprint: {vault.mtls_cert_fingerprint[:20]}...). "
-             f"Your vault ID is {vault.vault_id}."),
-            ("2. Balance Inquiry", f"Query your balance via the /api/sovereign/vault/{vault.vault_id} endpoint or "
-             f"through the KoreNet dashboard. Current balance: ${vault.grant_usd:,.2f} USD / "
-             f"{vault.currency} {vault.grant_local:,.2f}."),
-            ("3. Fund Transfer", f"Initiate transfers via RTGS, SWIFT, PASA, PayShap, or PAPSS. "
-             f"All transfers require UETR issuance and are recorded in the immutable global ledger."),
-            ("4. Rail Configuration", f"Connected rails: {', '.join(vault.rails_connected)}. "
-             f"Additional rails can be configured via the onboarding portal."),
-            ("5. NCD Management", f"Your country has {len(ncds)} NCDs across banks. "
-             f"Each is callable/puttable by holder. Contact the bank to exercise."),
-            ("6. Reporting", f"Access reports via /api/sovereign/reports/{vault.country_iso2}. "
-             f"All reports are generated in real-time from the immutable ledger."),
-            ("7. Security", f"All operations are secured with mTLS, SHA-256 cryptographic seals, "
-             f"and sovereign surety bonds backed by Lloyd's of London at 200%."),
-            ("8. Support", f"Contact KoreNation: bryan@korecollective.co.za | +27 73 855 5959 | +27 71 233 7311"),
+            (
+                "1. Vault Access",
+                f"Access the sovereign treasury vault via KoreNet at https://korenation.korenet.cloud. "
+                f"Authenticate using your mTLS certificate (fingerprint: {vault.mtls_cert_fingerprint[:20]}...). "
+                f"Your vault ID is {vault.vault_id}.",
+            ),
+            (
+                "2. Balance Inquiry",
+                f"Query your balance via the /api/sovereign/vault/{vault.vault_id} endpoint or "
+                f"through the KoreNet dashboard. Current balance: ${vault.grant_usd:,.2f} USD / "
+                f"{vault.currency} {vault.grant_local:,.2f}.",
+            ),
+            (
+                "3. Fund Transfer",
+                f"Initiate transfers via RTGS, SWIFT, PASA, PayShap, or PAPSS. "
+                f"All transfers require UETR issuance and are recorded in the immutable global ledger.",
+            ),
+            (
+                "4. Rail Configuration",
+                f"Connected rails: {', '.join(vault.rails_connected)}. "
+                f"Additional rails can be configured via the onboarding portal.",
+            ),
+            (
+                "5. NCD Management",
+                f"Your country has {len(ncds)} NCDs across banks. "
+                f"Each is callable/puttable by holder. Contact the bank to exercise.",
+            ),
+            (
+                "6. Reporting",
+                f"Access reports via /api/sovereign/reports/{vault.country_iso2}. "
+                f"All reports are generated in real-time from the immutable ledger.",
+            ),
+            (
+                "7. Security",
+                f"All operations are secured with mTLS, SHA-256 cryptographic seals, "
+                f"and sovereign surety bonds backed by Lloyd's of London at 200%.",
+            ),
+            (
+                "8. Support",
+                f"Contact KoreNation: bryan@korecollective.co.za | +27 73 855 5959 | +27 71 233 7311",
+            ),
         ]
         for title, body in handbook_sections:
             elements.append(Paragraph(title, styles["heading2"]))
@@ -1170,31 +1436,51 @@ class SovereignBinderGenerator:
 
         # === 21. WELCOME PACK ===
         elements.append(Paragraph("WELCOME PACK — ONBOARDING GUIDE", styles["heading"]))
-        elements.append(Paragraph(
-            f"Welcome to KoreNation, Sovereign Nation of {vault.country_name}!",
-            styles["subtitle"],
-        ))
+        elements.append(
+            Paragraph(
+                f"Welcome to KoreNation, Sovereign Nation of {vault.country_name}!",
+                styles["subtitle"],
+            )
+        )
         welcome_sections = [
-            ("Getting Started", f"1. Visit https://korenation.korenet.cloud\n"
-             f"2. Complete the sovereign onboarding form\n"
-             f"3. Upload your government credentials\n"
-             f"4. Receive your mTLS certificate\n"
-             f"5. Access your sovereign treasury vault"),
-            ("Your Credentials", f"Vault ID: {vault.vault_id}\n"
-             f"Treasury Account: {vault.treasury_account_id}\n"
-             f"Operating Account: {vault.operating_account_id}\n"
-             f"Reserve Account: {vault.reserve_account_id}\n"
-             f"mTLS Fingerprint: {vault.mtls_cert_fingerprint[:40]}"),
-            ("Connecting Rails", f"Your vault is pre-connected to: {', '.join(vault.rails_connected)}. "
-             f"To add additional rails or configure custom routing, contact the KoreNet operations team."),
-            ("Drawing Funds", f"Funds can be drawn via any connected rail. Submit a transfer request "
-             f"through the KoreNet API or dashboard. All transfers generate immutable UETR records."),
-            ("Sahara Sands", f"We recommend connecting to Sahara Sands, our African Settlement Network, "
-             f"for cross-border payments across all 54 African nations."),
-            ("Contact", f"KoreNation Operations\n"
-             f"Email: bryan@korecollective.co.za\n"
-             f"Phone: +27 73 855 5959 | +27 71 233 7311\n"
-             f"Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa"),
+            (
+                "Getting Started",
+                f"1. Visit https://korenation.korenet.cloud\n"
+                f"2. Complete the sovereign onboarding form\n"
+                f"3. Upload your government credentials\n"
+                f"4. Receive your mTLS certificate\n"
+                f"5. Access your sovereign treasury vault",
+            ),
+            (
+                "Your Credentials",
+                f"Vault ID: {vault.vault_id}\n"
+                f"Treasury Account: {vault.treasury_account_id}\n"
+                f"Operating Account: {vault.operating_account_id}\n"
+                f"Reserve Account: {vault.reserve_account_id}\n"
+                f"mTLS Fingerprint: {vault.mtls_cert_fingerprint[:40]}",
+            ),
+            (
+                "Connecting Rails",
+                f"Your vault is pre-connected to: {', '.join(vault.rails_connected)}. "
+                f"To add additional rails or configure custom routing, contact the KoreNet operations team.",
+            ),
+            (
+                "Drawing Funds",
+                f"Funds can be drawn via any connected rail. Submit a transfer request "
+                f"through the KoreNet API or dashboard. All transfers generate immutable UETR records.",
+            ),
+            (
+                "Sahara Sands",
+                f"We recommend connecting to Sahara Sands, our African Settlement Network, "
+                f"for cross-border payments across all 54 African nations.",
+            ),
+            (
+                "Contact",
+                f"KoreNation Operations\n"
+                f"Email: bryan@korecollective.co.za\n"
+                f"Phone: +27 73 855 5959 | +27 71 233 7311\n"
+                f"Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa",
+            ),
         ]
         for title, body in welcome_sections:
             elements.append(Paragraph(title, styles["heading2"]))
@@ -1204,17 +1490,23 @@ class SovereignBinderGenerator:
 
         # === 22. MANIFESTO ===
         elements.append(Paragraph("KORENATION MANIFESTO", styles["heading"]))
-        manifesto = MANIFESTO_TEXT.format(date=datetime.now(timezone.utc).strftime("%d %B %Y"))
+        manifesto = MANIFESTO_TEXT.format(
+            date=datetime.now(timezone.utc).strftime("%d %B %Y")
+        )
         for para in manifesto.split("\n\n"):
             elements.append(Paragraph(para.replace("\n", "<br/>"), styles["body"]))
             elements.append(Spacer(1, 6))
         elements.append(PageBreak())
 
         # === 23. KORENATION LETTER ===
-        elements.append(Paragraph("KORENATION LETTER — TERM SHEET FOR GRANTS", styles["heading"]))
+        elements.append(
+            Paragraph("KORENATION LETTER — TERM SHEET FOR GRANTS", styles["heading"])
+        )
         if self.logo_path and os.path.exists(self.logo_path):
             try:
-                elements.append(Image(self.logo_path, width=2 * inch, height=1.2 * inch))
+                elements.append(
+                    Image(self.logo_path, width=2 * inch, height=1.2 * inch)
+                )
                 elements.append(Spacer(1, 10))
             except Exception:
                 pass
@@ -1224,15 +1516,24 @@ class SovereignBinderGenerator:
         elements.append(PageBreak())
 
         # === 24. NATION BRIEFING ===
-        elements.append(Paragraph(f"NATION BRIEFING — {vault.country_name.upper()}", styles["heading"]))
-        elements.append(Paragraph(
-            f"This briefing provides a comprehensive overview of the KoreNation sovereign "
-            f"infrastructure deployed for {vault.country_name}.",
-            styles["body"],
-        ))
+        elements.append(
+            Paragraph(
+                f"NATION BRIEFING — {vault.country_name.upper()}", styles["heading"]
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"This briefing provides a comprehensive overview of the KoreNation sovereign "
+                f"infrastructure deployed for {vault.country_name}.",
+                styles["body"],
+            )
+        )
         briefing_data = [
             ["Metric", "Value"],
-            ["Country", f"{vault.country_name} ({vault.country_iso2}/{vault.country_iso3})"],
+            [
+                "Country",
+                f"{vault.country_name} ({vault.country_iso2}/{vault.country_iso3})",
+            ],
             ["Central Bank", vault.central_bank],
             ["Currency", vault.currency],
             ["Grant Amount", f"${vault.grant_usd:,.2f} USD"],
@@ -1243,26 +1544,33 @@ class SovereignBinderGenerator:
             ["Ledger Entries", str(len(ledger_entries))],
             ["Broadcasts", str(len(broadcasts))],
             ["Connected Rails", ", ".join(vault.rails_connected)],
-            ["Surety Bond", f"200% — ${vault.grant_usd * 2:,.2f} USD (Lloyd's of London)"],
+            [
+                "Surety Bond",
+                f"200% — ${vault.grant_usd * 2:,.2f} USD (Lloyd's of London)",
+            ],
             ["Vault Status", vault.vault_status],
             ["Integration", vault.integration_status],
         ]
         self._add_table(elements, briefing_data, col_widths=[140, 360])
 
         elements.append(Paragraph("Infrastructure Summary", styles["heading2"]))
-        elements.append(Paragraph(
-            f"KoreNation has deployed complete sovereign financial infrastructure for {vault.country_name}, "
-            f"including a fully funded treasury vault with ${vault.grant_usd:,.2f} USD, "
-            f"{len(ncds)} NCDs across major banks totalling ${len(ncds) * 500_000_000:,.2f} USD, "
-            f"all backed by Lloyd's of London at 200%, registered with Clearstream, Euroclear, "
-            f"and Binance, searchable on Nexus and LexisNexis, and connected via "
-            f"{len(vault.rails_connected)} payment rails.",
-            styles["body"],
-        ))
-        elements.append(Paragraph(
-            f"We are the Treasury of AFRA and ACB. Welcome to KoreNation.",
-            styles["subtitle"],
-        ))
+        elements.append(
+            Paragraph(
+                f"KoreNation has deployed complete sovereign financial infrastructure for {vault.country_name}, "
+                f"including a fully funded treasury vault with ${vault.grant_usd:,.2f} USD, "
+                f"{len(ncds)} NCDs across major banks totalling ${len(ncds) * 500_000_000:,.2f} USD, "
+                f"all backed by Lloyd's of London at 200%, registered with Clearstream, Euroclear, "
+                f"and Binance, searchable on Nexus and LexisNexis, and connected via "
+                f"{len(vault.rails_connected)} payment rails.",
+                styles["body"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"We are the Treasury of AFRA and ACB. Welcome to KoreNation.",
+                styles["subtitle"],
+            )
+        )
         self._add_seal(elements, vault.seal_hash, styles)
 
         # Build the PDF
@@ -1281,7 +1589,13 @@ class SovereignBinderGenerator:
             try:
                 filepath = self.generate_country_binder(nation["iso2"])
                 if filepath:
-                    generated.append({"country": nation["name"], "iso2": nation["iso2"], "file": filepath})
+                    generated.append(
+                        {
+                            "country": nation["name"],
+                            "iso2": nation["iso2"],
+                            "file": filepath,
+                        }
+                    )
             except Exception as e:
                 errors.append({"country": nation["name"], "error": str(e)})
 
