@@ -272,11 +272,6 @@ ingress:
   - secretName: wildcardcloudcert
     hosts:
     - korenext.korenet.cloud
-  backend:
-    service:
-      name: '{{ include "togglemanagement.fullname" . }}'
-      port:
-        number: 80
 omegaUltraSovereign:
   enabled: true
   tier: Omega Ultra Prime Infinity+++
