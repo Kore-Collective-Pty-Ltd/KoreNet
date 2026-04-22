@@ -157,8 +157,6 @@ def derive_tron_address(private_key_bytes: bytes) -> str:
             "TRON derivation expects a 32-byte secp256k1 private key."
         )
     pk = _EthKeys.PrivateKey(private_key_bytes)
-    pub_uncompressed = pk.public_key.to_bytes()  # 64 bytes (no 0x04 prefix)
-    keccak = hashlib.sha3_256  # placeholder — eth_keys uses keccak-256
     # eth_keys .to_address() already applies keccak-256.  Avoid re-implementing.
     evm_addr_hex = pk.public_key.to_address()  # '0x...40 chars lowercase'
     evm_bytes = bytes.fromhex(evm_addr_hex[2:])
@@ -361,9 +359,26 @@ class KoreSafeWalletProvisioner:
         self._evidence_root.mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------------ #
-    def provision_all(self) -> ProvisionedWalletSet:
-        """Assert sovereign authority, generate wallets, write evidence."""
+    def provision_all(self, *, force: bool = False) -> ProvisionedWalletSet:
+        """Assert sovereign authority, generate wallets, write evidence.
+
+        Idempotency guard: if an existing ``keystore.json`` + ``manifest.json``
+        pair is present under ``self._evidence_root`` and the composite LICK
+        signature verifies against the live HMAC key, ``provision_all`` returns
+        the previously-provisioned wallet set unchanged.  This prevents
+        accidental double-invocation from rotating deployer addresses out
+        from under already-funded chains.
+
+        Pass ``force=True`` to rotate keys anyway (the old keystore is left
+        in place for audit — callers must move it aside explicitly if they
+        truly want to discard it).
+        """
         authority = assert_sovereign_authority(env=self._env)
+
+        if not force:
+            existing = self._load_existing_wallet_set(authority)
+            if existing is not None:
+                return existing
 
         wallets: List[KoreSafeWallet] = []
         keystore_entries: List[Dict[str, Any]] = []
@@ -440,6 +455,105 @@ class KoreSafeWalletProvisioner:
             composite_signature_hex=composite_sig,
             authority=authority,
             created_at=created_at,
+        )
+
+    # ------------------------------------------------------------------ #
+    def _load_existing_wallet_set(
+        self, authority: GodmodeAuthority
+    ) -> Optional[ProvisionedWalletSet]:
+        """Return an existing wallet set if keystore + manifest verify.
+
+        Returns ``None`` if either file is missing, JSON is malformed, the
+        composite signature does not verify against the live HMAC key, or
+        the stored wallets do not cover the configured chain set.  This
+        implicitly fails-open to a fresh provisioning run on any corruption
+        so the caller still gets a usable wallet set, but only after an
+        audit-visible re-write.
+        """
+        keystore_path = self._evidence_root / "keystore.json"
+        manifest_path = self._evidence_root / "manifest.json"
+        if not keystore_path.exists() or not manifest_path.exists():
+            return None
+        try:
+            keystore_blob = json.loads(keystore_path.read_text())
+            manifest_blob = json.loads(manifest_path.read_text())
+        except (OSError, ValueError) as exc:
+            logger.warning(
+                "koresafe: existing keystore/manifest unreadable (%s); "
+                "re-provisioning",
+                exc,
+            )
+            return None
+
+        composite_sha = keystore_blob.get("composite_sha256")
+        composite_sig = keystore_blob.get("lick_signature_hex")
+        if not composite_sha or not composite_sig:
+            return None
+
+        entries = keystore_blob.get("entries") or []
+        wallets_raw = manifest_blob.get("wallets") or []
+        if not entries or not wallets_raw:
+            return None
+
+        expected_payload = {
+            "authority": keystore_blob.get("authority"),
+            "created_at": keystore_blob.get("created_at"),
+            "keystore_entries": entries,
+            "wallets": wallets_raw,
+        }
+        if canonical_sha256(expected_payload) != composite_sha:
+            logger.warning(
+                "koresafe: existing keystore composite sha256 mismatch; "
+                "re-provisioning"
+            )
+            return None
+        if lick_sign(self._hmac_key, composite_sha, expected_payload) != composite_sig:
+            logger.warning(
+                "koresafe: existing keystore composite signature mismatch; "
+                "re-provisioning"
+            )
+            return None
+
+        existing_chains = {w.get("chain") for w in wallets_raw}
+        required = set(self._evm_chains.keys())
+        if self._include_tron:
+            required.add(DEFAULT_TRON_CHAIN)
+        if not required.issubset(existing_chains):
+            logger.info(
+                "koresafe: existing keystore covers %s, required %s; "
+                "re-provisioning",
+                sorted(existing_chains),
+                sorted(required),
+            )
+            return None
+
+        wallets = tuple(
+            KoreSafeWallet(
+                kore_id=w["kore_id"],
+                chain=w["chain"],
+                chain_id=w.get("chain_id"),
+                address=w["address"],
+                address_type=w["address_type"],
+                public_key_hex=w["public_key_hex"],
+                created_at=w["created_at"],
+                evidence_sha256=w["evidence_sha256"],
+                evidence_signature_hex=w["evidence_signature_hex"],
+            )
+            for w in wallets_raw
+        )
+        logger.info(
+            "koresafe: reusing existing verified keystore at %s (%d wallets)",
+            keystore_path,
+            len(wallets),
+        )
+        return ProvisionedWalletSet(
+            wallets=wallets,
+            keystore_path=str(keystore_path),
+            manifest_path=str(manifest_path),
+            composite_sha256=composite_sha,
+            composite_signature_hex=composite_sig,
+            authority=authority,
+            created_at=keystore_blob.get("created_at", utcnow()),
         )
 
     # ------------------------------------------------------------------ #
