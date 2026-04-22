@@ -411,6 +411,33 @@ class LockMintRelayer:
         self._last_scanned_source_block: Optional[int] = None
         self._last_scanned_dest_block: Optional[int] = None
 
+        # Retry / dead-letter book-keeping.  RelayerError is raised both for
+        # transient failures (gas estimation spikes, nonce conflicts, mempool
+        # replacement) and permanent failures (invariant violations, quorum
+        # shortfall).  We cannot always distinguish cheaply, so every failed
+        # event is retried up to ``KORE_RELAYER_MAX_EVENT_RETRIES`` ticks
+        # before being moved to a dead-letter set that the supervisor can
+        # inspect.  Until an event is either successfully relayed or
+        # dead-lettered, the cursor for its chain is NOT advanced past the
+        # block that contains it, so transient failures never cause
+        # permanently-skipped events.
+        self._max_event_retries = max(
+            1,
+            int(
+                os.environ.get(
+                    "KORE_RELAYER_MAX_EVENT_RETRIES",
+                    str(6),
+                )
+            ),
+        )
+        # key -> attempts_so_far
+        self._source_event_attempts: Dict[int, int] = {}
+        self._dest_event_attempts: Dict[Tuple[int, int], int] = {}
+        # events the relayer has permanently given up on (surface via
+        # ``dead_letters()``).  They do NOT block cursor advancement.
+        self._source_dead_letters: Dict[int, Dict[str, Any]] = {}
+        self._dest_dead_letters: Dict[Tuple[int, int], Dict[str, Any]] = {}
+
     # ──────────────────────────────────────────────────────────
     # Factory
 
@@ -755,24 +782,107 @@ class LockMintRelayer:
         if source_ready > self._last_scanned_source_block:
             from_b = self._last_scanned_source_block + 1
             to_b = min(source_ready, from_b + self._max_blocks - 1)
+            min_unresolved_block: Optional[int] = None
             for ev in self.scan_locks(from_b, to_b):
+                key = int(ev.lock_id)
+                if key in self._source_dead_letters:
+                    continue
                 try:
                     results["mints"].append(self.relay_lock(ev))
+                    self._source_event_attempts.pop(key, None)
                 except RelayerError as exc:
-                    logger.error("relay_lock failed for lockId=%s: %s", ev.lock_id, exc)
-            self._last_scanned_source_block = to_b
+                    attempts = self._source_event_attempts.get(key, 0) + 1
+                    self._source_event_attempts[key] = attempts
+                    logger.error(
+                        "relay_lock failed for lockId=%s (attempt %d/%d): %s",
+                        ev.lock_id,
+                        attempts,
+                        self._max_event_retries,
+                        exc,
+                    )
+                    if attempts >= self._max_event_retries:
+                        self._source_dead_letters[key] = {
+                            "lock_id": key,
+                            "block": int(ev.block_number),
+                            "tx_hash": ev.tx_hash,
+                            "error": str(exc),
+                            "attempts": attempts,
+                        }
+                        self._source_event_attempts.pop(key, None)
+                    else:
+                        block = int(ev.block_number)
+                        if min_unresolved_block is None or block < min_unresolved_block:
+                            min_unresolved_block = block
+            # Advance the cursor only as far as the earliest unresolved event
+            # minus one; transient failures will be retried on the next tick.
+            if min_unresolved_block is not None:
+                self._last_scanned_source_block = max(
+                    self._last_scanned_source_block,
+                    min_unresolved_block - 1,
+                )
+            else:
+                self._last_scanned_source_block = to_b
 
         if dest_ready > self._last_scanned_dest_block:
             from_b = self._last_scanned_dest_block + 1
             to_b = min(dest_ready, from_b + self._max_blocks - 1)
+            min_unresolved_block = None
             for ev in self.scan_burns(from_b, to_b):
+                key = (int(ev.origin_chain_id), int(ev.burn_id))
+                if key in self._dest_dead_letters:
+                    continue
                 try:
                     results["releases"].append(self.relay_burn(ev))
+                    self._dest_event_attempts.pop(key, None)
                 except RelayerError as exc:
-                    logger.error("relay_burn failed for burnId=%s: %s", ev.burn_id, exc)
-            self._last_scanned_dest_block = to_b
+                    attempts = self._dest_event_attempts.get(key, 0) + 1
+                    self._dest_event_attempts[key] = attempts
+                    logger.error(
+                        "relay_burn failed for (originChainId=%s, burnId=%s) "
+                        "(attempt %d/%d): %s",
+                        ev.origin_chain_id,
+                        ev.burn_id,
+                        attempts,
+                        self._max_event_retries,
+                        exc,
+                    )
+                    if attempts >= self._max_event_retries:
+                        self._dest_dead_letters[key] = {
+                            "origin_chain_id": int(ev.origin_chain_id),
+                            "burn_id": int(ev.burn_id),
+                            "block": int(ev.block_number),
+                            "tx_hash": ev.tx_hash,
+                            "error": str(exc),
+                            "attempts": attempts,
+                        }
+                        self._dest_event_attempts.pop(key, None)
+                    else:
+                        block = int(ev.block_number)
+                        if min_unresolved_block is None or block < min_unresolved_block:
+                            min_unresolved_block = block
+            if min_unresolved_block is not None:
+                self._last_scanned_dest_block = max(
+                    self._last_scanned_dest_block,
+                    min_unresolved_block - 1,
+                )
+            else:
+                self._last_scanned_dest_block = to_b
 
         return results
+
+    def dead_letters(self) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Return the list of events the relayer has permanently given up on.
+
+        Supervisors should surface these to operators so that a human (or
+        higher-level orchestrator) can inspect and either manually replay
+        them with different gas parameters, reset their counter, or
+        acknowledge them as permanently-failed.
+        """
+        return {
+            "source": list(self._source_dead_letters.values()),
+            "destination": list(self._dest_dead_letters.values()),
+        }
 
     def run_forever(self, *, stop_after_s: Optional[float] = None) -> None:
         """Poll forever (or until ``stop_after_s`` elapses) — fail-closed on any RelayerError."""
