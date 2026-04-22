@@ -102,9 +102,11 @@ async function main() {
   await (await m1.grantRole(CONTROLLER_ROLE, nmlAddr)).wait();
   await (await m2.grantRole(CONTROLLER_ROLE, nmlAddr)).wait();
   await (await nml.grantRole(TREASURY_ROLE, treasury)).wait();
-  if (attestor.toLowerCase() !== admin.toLowerCase()) {
-    await (await reserves.grantAttestor(attestor)).wait();
-  }
+  // ATTESTOR_ROLE is not granted by the ReserveAttestationRegistry constructor
+  // (even to admin), so always grant it to the configured attestor here —
+  // otherwise no address can call registerAttestation in the default single-
+  // signer deployment where attestor == admin == deployer.
+  await (await reserves.grantAttestor(attestor)).wait();
 
   const outDir = path.join(__dirname, "..", "deployments");
   fs.mkdirSync(outDir, { recursive: true });
