@@ -42,6 +42,9 @@ contract KoreStableV2 is ERC20, AccessControl, Pausable {
         external
         onlyRole(COMPLIANCE_ROLE)
     {
+        // address(0) is used by OZ ERC20 as the from/to sentinel for
+        // mint/burn; blacklisting it would brick the whole token.
+        require(account != address(0), "M1: blacklist zero");
         blacklisted[account] = banned;
         emit BlacklistUpdated(account, banned);
     }
