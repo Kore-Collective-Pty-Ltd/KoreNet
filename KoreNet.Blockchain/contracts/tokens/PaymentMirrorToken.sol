@@ -2,7 +2,6 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
@@ -16,17 +15,23 @@ import "@openzeppelin/contracts/access/AccessControl.sol";
  *
  *         Design rules (fail-closed):
  *           - Supply invariant: sum of live `uetrOutstanding` == totalSupply().
- *           - Every mint / burn is tagged with a UETR (first 32 bytes of `reason`
- *             in 0x-hex form, or arbitrary human-readable reason string prefixed
- *             by `uetr:<hex>:...`). The token enforces per-UETR accounting and
- *             refuses to burn more than has been minted against a UETR.
+ *           - Every mint / burn is tagged with a UETR extracted from `reason`.
+ *             Accepted formats:
+ *               a) Exact 0x-prefixed 64-hex-char string (66 chars).
+ *               b) `<TAG>:0x<64-hex>` — e.g. `MIRROR_MINT:0x…` as emitted by
+ *                  KorePaymentMirror._reasonFor().
+ *               c) `uetr:0x<64-hex>:notes` — human-readable form.
+ *             The token enforces per-UETR accounting and refuses to burn more
+ *             than has been minted against a UETR.
+ *           - ERC20Burnable is intentionally NOT inherited: every burn MUST go
+ *             through the controller's `burn(address,uint256,string)` so the
+ *             per-UETR accounting stays in sync with totalSupply.
  *           - Blacklist / compliance freeze is honoured on every transfer.
  *           - Hard cap on total supply.
  *           - Pausable globally by `PAUSER_ROLE`.
  */
 contract PaymentMirrorToken is
     ERC20,
-    ERC20Burnable,
     ERC20Permit,
     Pausable,
     ReentrancyGuard,
@@ -91,10 +96,10 @@ contract PaymentMirrorToken is
     // ----------------------------------------------------- controller API
     /**
      * @notice Mint mirror tokens against a UETR. Called by `KorePaymentMirror`.
-     * @dev    The first 32 bytes of `reason`, interpreted as a UETR bytes32,
-     *         is extracted via `_extractUetr`. Reason must be either:
-     *           - a bytes32 hex (0x… 66 chars) — used verbatim; or
-     *           - a string starting with "uetr:0x…:…" — the 0x-hex segment is parsed.
+     * @dev    The UETR is extracted from `reason` via `_extractUetr`. Accepted:
+     *           - `0x<64-hex>` (66 chars) — bare UETR;
+     *           - `<TAG>:0x<64-hex>` — e.g. `MIRROR_MINT:0x…` from controller;
+     *           - `uetr:0x<64-hex>:notes` — human-readable form.
      */
     function mint(address to, uint256 amount, string calldata reason)
         external
@@ -166,18 +171,30 @@ contract PaymentMirrorToken is
      * @dev Parses a UETR out of the reason string.
      *      Accepted formats:
      *        1) Exact 0x-prefixed 64-hex-char string (66 chars total).
-     *        2) Any string starting with "uetr:" followed by a 0x-prefixed
-     *           64-hex-char UETR and an optional ":" suffix with free text.
+     *        2) `<TAG>:0x<64-hex>` — any prefix ending in `:0x` followed by
+     *           64 hex chars. This is the format produced by
+     *           KorePaymentMirror._reasonFor(), e.g. `MIRROR_MINT:0x…`.
+     *        3) `uetr:0x<64-hex>:notes` — human-readable reason with optional
+     *           suffix after the UETR.
      */
     function _extractUetr(string calldata reason) internal pure returns (bytes32) {
         bytes memory b = bytes(reason);
+        // Format 1: exact "0x" + 64 hex chars (66 total)
         if (b.length == 66 && b[0] == 0x30 && b[1] == 0x78) {
             return _parseHex32(b, 2);
         }
-        if (b.length >= 71 && b[0] == 0x75 && b[1] == 0x65 && b[2] == 0x74 && b[3] == 0x72 && b[4] == 0x3a) {
-            // "uetr:"
-            if (b[5] == 0x30 && b[6] == 0x78) {
-                return _parseHex32(b, 7);
+        // Format 2 & 3: scan for ":0x" separator and parse 64 hex chars after it.
+        // Covers both `MIRROR_MINT:0x<64hex>` and `uetr:0x<64hex>:notes`.
+        // We need at least 3 bytes for ":0x" + 64 hex chars = 67 bytes after the
+        // start of the separator, so the separator must start at most at
+        // b.length - 67 (but we also need at least 1 prefix char).
+        if (b.length >= 68) { // minimum: "X:0x" + 64 hex = 68
+            for (uint256 i = 1; i <= b.length - 67; i++) {
+                if (b[i] == 0x3a && b[i + 1] == 0x30 && b[i + 2] == 0x78) {
+                    // found ":0x" at position i; hex starts at i+3
+                    bytes32 candidate = _parseHex32(b, i + 3);
+                    if (candidate != bytes32(0)) return candidate;
+                }
             }
         }
         return bytes32(0);
