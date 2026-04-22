@@ -1196,12 +1196,17 @@ class MasterGenesisOrchestrator:
                 try:
                     height_resp = self._json_rpc_call(rpc_url, "eth_blockNumber", [])
                     sync_resp = self._json_rpc_call(rpc_url, "eth_syncing", [])
-                    peers_resp = self._json_rpc_call(rpc_url, "net_peerCount", [])
                     entry["block_number"] = int(height_resp, 16)
                     entry["syncing"] = sync_resp is not False
-                    entry["peer_count"] = (
-                        int(peers_resp, 16) if isinstance(peers_resp, str) else 0
-                    )
+                    # net_peerCount is tolerated when disabled (e.g. Alchemy/Infura),
+                    # matching the C# MonitorChainAsync behaviour.
+                    try:
+                        peers_resp = self._json_rpc_call(rpc_url, "net_peerCount", [])
+                        entry["peer_count"] = (
+                            int(peers_resp, 16) if isinstance(peers_resp, str) else 0
+                        )
+                    except (urllib.error.URLError, ValueError, TypeError):
+                        entry["peer_count"] = 0
                     entry["healthy"] = (
                         entry["block_number"] > 0 and not entry["syncing"]
                     )
