@@ -168,11 +168,26 @@ def _pascal_to_camel(key: str) -> str:
     return key[0].lower() + key[1:]
 
 
-def _camelize(obj: Any) -> Any:
+# Keys whose dict values contain *data* (person names, free-form labels,
+# narrative text keyed by slot) rather than API field names. When _camelize
+# encounters one of these keys, its value is carried through verbatim --
+# otherwise recursion would lower-case the first letter of each person name
+# in AuthorizedOfficers (e.g. "Bryan Wayne Maiden" -> "bryan Wayne Maiden"),
+# corrupting the data that SwiftMessageService persists into MetadataJson
+# and the audit log. The server-side MT199Request model expects
+# AuthorizedOfficers as Dictionary<string, string> (SwiftModels.cs:19), so
+# this preserves both the camelCase API contract and the string data.
+_OPAQUE_VALUE_KEYS = frozenset({"AuthorizedOfficers", "authorizedOfficers"})
+
+
+def _camelize(obj: Any, _parent_key: Optional[str] = None) -> Any:
     if isinstance(obj, dict):
-        return {_pascal_to_camel(k): _camelize(v) for k, v in obj.items()}
+        if _parent_key in _OPAQUE_VALUE_KEYS:
+            # Preserve both keys (person names) and values verbatim.
+            return dict(obj)
+        return {_pascal_to_camel(k): _camelize(v, k) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [_camelize(item) for item in obj]
+        return [_camelize(item, _parent_key) for item in obj]
     return obj
 
 
@@ -419,6 +434,12 @@ def _send_mt199(
         "Narrative": narrative,
         "SenderBic": KORE_SENDER_BIC,
         "ReceiverBic": depository["code"],
+        # Dict form matches the server-side MT199Request model
+        # (SwiftModels.cs:19 -- Dictionary<string, string> AuthorizedOfficers)
+        # and every other MT199 script in the repo. _camelize() treats this
+        # key as opaque (see _OPAQUE_VALUE_KEYS) so the person names are not
+        # rewritten into "bryan Wayne Maiden" / "general Benjii" / ... by
+        # the first-character lower-case pass.
         "AuthorizedOfficers": {
             "Bryan Wayne Maiden": "Governor",
             "General Benjii": "Chief Operations Officer",
