@@ -46,6 +46,12 @@ REQUIRED_ENV_VARS=(
 ANTI_PATTERN_IF_VALUES_ENV='{{- if .Values.env }}'
 ANTI_PATTERN_KIND_SLICE='{{- if kindIs "slice" .Values.env }}'
 
+# Marker for the new canonical single-line guard. If critical secrets render
+# INSIDE this guard (i.e. before its matching `{{- end }}`), that is also a
+# regression — the whole point of the pattern is that the critical block is
+# always rendered, unconditional on `.Values.env`.
+ANTI_PATTERN_SINGLE_LINE_GUARD='{{- if and .Values.env (kindIs "slice" .Values.env) }}'
+
 verbose=0
 if [[ "${1:-}" == "--verbose" ]]; then
   verbose=1
@@ -122,6 +128,23 @@ for chart_dir in "${CHARTS_DIR}"/*/; do
         END{exit found?0:1}
       '; then
       chart_errors+=("anti-pattern: critical secrets inside {{- if .Values.env }} gate in $(basename "$wf")")
+    fi
+
+    # Same anti-pattern, expressed with the new single-line guard:
+    #   {{- if and .Values.env (kindIs "slice" .Values.env) }}
+    #   - name: SERVICEBUS_CONNECTION_STRING         # <-- regression
+    #   ...
+    #   {{- end }}
+    # Flag if SERVICEBUS_CONNECTION_STRING appears between a single-line
+    # guard and its matching {{- end }}.
+    if printf '%s' "$content" | awk -v guard="$ANTI_PATTERN_SINGLE_LINE_GUARD" '
+        BEGIN{in_gate=0}
+        index($0, guard) {in_gate=1; next}
+        in_gate && /\{\{- end \}\}/ {in_gate=0; next}
+        in_gate && /SERVICEBUS_CONNECTION_STRING/ {found=1; exit}
+        END{exit found?0:1}
+      '; then
+      chart_errors+=("anti-pattern: critical secrets inside single-line .Values.env guard in $(basename "$wf")")
     fi
 
     # Required critical env vars inline (skipped for CSI-only allowlist).
