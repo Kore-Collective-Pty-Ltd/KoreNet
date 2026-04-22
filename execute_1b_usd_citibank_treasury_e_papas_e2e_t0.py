@@ -209,9 +209,7 @@ class CitibankTreasuryEPapasE2ET0Transfer:
 
         # Try environment variables first
         jwt_secret = os.getenv("JWT_SECRET")
-        lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not lick_secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -1483,14 +1481,14 @@ T+0 FLASH SETTLEMENT
             - Settlement Type: T+0 Flash Settlement<br/>
             - Risk Classification: {self.risk_classification.upper()}<br/>
             - Status: COMPLETED<br/><br/>
-            
+
             <b>Source Account (SSI):</b><br/>
             - Vault: {self.source['vault_id']}<br/>
             - Bank: {self.source['bank_name']}<br/>
             - SWIFT: {self.source['swift_code']}<br/>
             - Account Type: {self.source['account_type']}<br/>
             - Routing (ABA): {self.source['routing_aba']}<br/><br/>
-            
+
             <b>Beneficiary Account (SSI):</b><br/>
             - Name: {self.beneficiary['name']}<br/>
             - Bank: {self.beneficiary['bank_name']}<br/>
@@ -1549,7 +1547,7 @@ T+0 FLASH SETTLEMENT
             - Multi-signature Authorization: {', '.join(self.authorized_signers)}<br/>
             - Vault Status: ACTIVE<br/>
             - Escrow Contract ID: {self.escrow_contract_id}<br/><br/>
-            
+
             <b>Release Codes:</b><br/>
             - Certificate Hash: {cert_hash}<br/>
             - Settlement Transaction ID: {settlement_txn_id}<br/>
@@ -1573,14 +1571,14 @@ T+0 FLASH SETTLEMENT
             - Sanctions Check: CLEARED<br/>
             - PEP Screening: NEGATIVE<br/>
             - Risk Score: LOW (15/100)<br/><br/>
-            
+
             <b>Compliance Certificates:</b><br/>
             - Certificate Number: {compliance_cert}<br/>
             - Issued By: KoreNet Compliance Division<br/>
             - Jurisdiction: International (US)<br/>
             - Regulatory Framework: FinCEN, OFAC, SWIFT gpi, FATF<br/>
             - Compliance Status: APPROVED<br/><br/>
-            
+
             <b>Approvals Log:</b><br/>
             - Primary Authority: General Benjii - APPROVED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
             - Secondary Authority: BW Maiden - APPROVED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
@@ -1603,7 +1601,7 @@ T+0 FLASH SETTLEMENT
             - Entry Status: POSTED<br/>
             - Core Status: SETTLED<br/>
             - Kore Status: VERIFIED<br/><br/>
-            
+
             <b>Receiver General Ledger:</b><br/>
             - Account: {self.beneficiary['account_number']}<br/>
             - Account Name: {self.beneficiary['name']}<br/>
@@ -1611,7 +1609,7 @@ T+0 FLASH SETTLEMENT
             - Bank: {self.beneficiary['bank_name']}<br/>
             - SWIFT: {self.beneficiary['swift_code']}<br/>
             - Entry Status: CREDITED<br/><br/>
-            
+
             <b>System Notifications:</b><br/>
             - Transfer Initiated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
             - Compliance Approved: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
@@ -1632,7 +1630,7 @@ T+0 FLASH SETTLEMENT
             - L3: KoreNet API -> Settlement Layer -> SWIFT Gateway -> Citibank<br/>
             - L4: Vault Debit -> Escrow Lock -> SWIFT MT103 -> Beneficiary Credit<br/>
             - L5: {self.source['vault_id']} -> CITIUS33 -> {self.beneficiary['account_number']}<br/><br/>
-            
+
             <b>Hummingbird Trace (Level 1-6):</b><br/>
             - L1: API Request Received -> Authentication Validated<br/>
             - L2: Vault Balance Verified -> Multi-sig Approved<br/>
@@ -1640,7 +1638,7 @@ T+0 FLASH SETTLEMENT
             - L4: SWIFT Message Generated -> Network Dispatched<br/>
             - L5: Settlement Confirmed -> Escrow Released<br/>
             - L6: Post-Settlement Monitoring -> Sentinel Active<br/><br/>
-            
+
             <b>SniffSniff Trace (Level 1-6):</b><br/>
             - L1: Transaction Initiated -> KoreID Generated<br/>
             - L2: Vault Operations -> Fund Release Executed<br/>
@@ -1648,7 +1646,7 @@ T+0 FLASH SETTLEMENT
             - L4: Network Transmission -> SWIFT gpi Tracking<br/>
             - L5: Final Settlement -> Beneficiary Credited<br/>
             - L6: Ledger Sync -> ULL Broadcast Complete<br/><br/>
-            
+
             <b>Deep Downstream Trace (Verbose):</b><br/>
             - Originator: {self.source['vault_id']} ({self.source['swift_code']})<br/>
             - Intermediary 1: KoreNet Settlement Node<br/>
@@ -1677,13 +1675,13 @@ T+0 FLASH SETTLEMENT
             - Bank: {self.beneficiary['bank_name']}<br/>
             - Reference: {self.trn}<br/>
             - Status: DEPOSITED<br/><br/>
-            
+
             <b>Payment Slip:</b><br/>
             - Payment ID: {self.transaction_id}<br/>
             - Payment Method: SWIFT MT103<br/>
             - Payment Status: COMPLETED<br/>
             - Confirmation Number: {self.uetr}<br/><br/>
-            
+
             <b>Wire Confirmation:</b><br/>
             - Wire Reference: {self.trn}<br/>
             - Remittance ID: {self.kore_id}<br/>
@@ -1725,20 +1723,20 @@ T+0 FLASH SETTLEMENT
             - Kore Society Sovereign DAO Cooperative: SIGNED<br/>
             - General Benjii: SIGNED<br/>
             - Notary Public: SIGNED<br/><br/>
-            
+
             <b>Lloyd's Wrap Reference:</b><br/>
             - Lloyd's Certificate: {lloyds_cert}<br/>
             - Insurance Coverage: USD 1,000,000,000.00<br/>
             - Policy Type: Financial Transaction Insurance<br/>
             - Status: ACTIVE<br/><br/>
-            
+
             <b>Blockchain Anchoring:</b><br/>
             - Blockchain: Ethereum Mainnet<br/>
             - Transaction Hash: 0x{blockchain_hash}<br/>
             - Block Number: {int(time.time()) % 1000000 + 18000000}<br/>
             - Timestamp: {self.timestamp.isoformat()}<br/>
             - ULL Anchor: {ull_anchor}<br/><br/>
-            
+
             <b>QR Verification:</b><br/>
             - Verification URL: https://verify.korenet.cloud/{self.kore_id}<br/>
             - Document Hash: {doc_hash}<br/>

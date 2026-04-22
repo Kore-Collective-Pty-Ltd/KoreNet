@@ -355,10 +355,10 @@ class NedbankTreasuryFNB950mExecutor:
 
         jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            lick_key = os.getenv("JWT_SECRET", "")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -404,7 +404,9 @@ class NedbankTreasuryFNB950mExecutor:
 
     def _setup_fallback_credentials(self):
         """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         if not JWT_AVAILABLE:
@@ -432,7 +434,9 @@ class NedbankTreasuryFNB950mExecutor:
 
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+        )
 
     def generate_kore_id(self) -> str:
         timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")
@@ -1632,14 +1636,14 @@ class NedbankTreasuryFNB950mExecutor:
         This document certifies that the treasury transfer of ZAR 950,000,000.00 (Nine Hundred and Fifty Million South African Rand)
         from Nedbank Treasury T+0 Account to FNB Farouk Mowzer and Associates Legal Practitioner Trust Account
         has been executed successfully with T+0 settlement via OmniFinal-MX protocol.
-        
+
         All compliance checks have been completed and verified. The transaction has been digitally notarized
         by the authorized signatories and anchored to the KoreNet blockchain for immutable record keeping.
-        
+
         Transaction Reference: {transaction_data.get('kore_id', '')}
         UETR: {transaction_data.get('uetr', '')}
         Settlement Date: {self.timestamp.strftime('%Y-%m-%d')}
-        
+
         This document is electronically generated and does not require a physical signature.
         """
         story.append(Paragraph(cert_text, normal_style))
@@ -1647,10 +1651,10 @@ class NedbankTreasuryFNB950mExecutor:
 
         # Footer disclaimer
         disclaimer = """
-        CONFIDENTIALITY NOTICE: This document contains confidential financial information intended solely for the 
-        named recipient(s). Any unauthorized review, use, disclosure, or distribution is prohibited. If you have 
+        CONFIDENTIALITY NOTICE: This document contains confidential financial information intended solely for the
+        named recipient(s). Any unauthorized review, use, disclosure, or distribution is prohibited. If you have
         received this document in error, please notify the sender immediately and destroy all copies.
-        
+
         Nedbank Limited is an authorized financial services and registered credit provider (NCRCP16).
         """
         story.append(Paragraph(disclaimer, small_style))
@@ -1816,7 +1820,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

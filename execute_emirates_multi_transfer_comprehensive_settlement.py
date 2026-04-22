@@ -3,7 +3,7 @@
 Emirates Multi-Transfer Comprehensive Settlement
 # Execute 4 Emirates transfers with entry-to-entry settlement, release workflow, and KIP resync:
 - 5M USD
-- 19M USD  
+- 19M USD
 - 5B USD
 - 9B ZAR to USD conversion
 
@@ -43,7 +43,7 @@ logging.basicConfig(
 # self.timestamp = datetime.datetime.now(datetime.timezone.utc)
 # self.api_base_url = "https://api.korenet.cloud"
 # self.jwt_token = os.getenv("JWT_BEARER", "")
-# self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key"))
+# self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 # self.output_dir = "emirates_comprehensive_settlement_output"
 
 # os.makedirs(self.output_dir, exist_ok=True)
@@ -112,7 +112,7 @@ logging.basicConfig(
 # def generate_lick_signature(self, body: str, timestamp: str) -> str:
 # try:
 # if not self.lick_key:
-self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+self = os.getenv("JWT_SECRET", "")
 # canonical_string = f"{body}\n{timestamp}"
 # signature = hmac.new(
 # self.lick_key.encode('utf-8'),
@@ -824,7 +824,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

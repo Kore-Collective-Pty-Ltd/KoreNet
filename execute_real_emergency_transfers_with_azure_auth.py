@@ -145,7 +145,7 @@ def generate_lick_signature(data, timestamp):
             or get_azure_secret_with_cli("KORE_LICK_HMAC_KEY")
             or os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                os.getenv("JWT_SECRET", ""),
             )
         )
 

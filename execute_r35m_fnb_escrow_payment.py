@@ -88,10 +88,10 @@ JWT_SECRET = os.getenv(
 
 # LICK Configuration
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
 
 # Payment Configuration
 PAYMENT_CONFIG = {
@@ -827,7 +827,10 @@ class ReleaseWorkflow:
                 }
 
         except RequestException as e:
-            logger.warning(f"API unavailable, proceeding with local execution: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable, proceeding with local execution: {e}")
+            )
             result = {
                 "success": True,
                 "data": {
@@ -875,7 +878,10 @@ class ReleaseWorkflow:
                 }
 
         except RequestException as e:
-            logger.warning(f"API unavailable for dissolve: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable for dissolve: {e}")
+            )
             result = {
                 "success": True,
                 "data": {
@@ -922,7 +928,10 @@ class ReleaseWorkflow:
                 }
 
         except RequestException as e:
-            logger.warning(f"API unavailable for master sync: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable for master sync: {e}")
+            )
             result = {
                 "success": True,
                 "data": {
@@ -974,7 +983,10 @@ class ReleaseWorkflow:
                 }
 
         except RequestException as e:
-            logger.warning(f"API unavailable for ULL broadcast: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable for ULL broadcast: {e}")
+            )
             result = {
                 "success": True,
                 "data": {
@@ -1014,7 +1026,10 @@ class ReleaseWorkflow:
                 }
 
         except RequestException as e:
-            logger.warning(f"API unavailable for reinstate: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable for reinstate: {e}")
+            )
             result = {
                 "success": True,
                 "data": {"reinstated": True, "execution_mode": "local"},

@@ -72,9 +72,9 @@ def generate_lick_headers(body_dict):
     """Generate LICK authentication headers with HMAC-SHA256"""
     timestamp_unix = str(int(time.time()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
-    secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    ) or os.getenv("LICK_HMAC_SECRET")
+    secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")) or os.getenv(
+        "LICK_HMAC_SECRET"
+    )
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     message = (body_json + timestamp_unix).encode("utf-8")
@@ -663,7 +663,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

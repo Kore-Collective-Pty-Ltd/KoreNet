@@ -27,18 +27,16 @@ TRANSACTION_REF = (
     f"USDT-TRC20-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 )
 
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
 
 if not JWT_SECRET:
 
     pass  # JWT_SECRET fallback
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
 
 API_BASE = "https://api.korenet.cloud"
 

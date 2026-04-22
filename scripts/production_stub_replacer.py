@@ -8,11 +8,11 @@ and local generation patterns with production fail-closed implementations.
 Processing: 50 files in parallel, 5 repeat passes to catch all patterns.
 """
 
+import hashlib
+import logging
 import os
 import re
 import sys
-import hashlib
-import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -188,28 +188,28 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
     """Replace hardcoded HMAC/LICK keys with env var requirement."""
     count = 0
 
-    # Pattern: lick_secret = "kore-lick-secret-key-2024" or similar
+    # Pattern: lick_secret = "" or similar
     hardcoded_patterns = [
         (
-            r'(\s*)(lick_secret\s*=\s*"kore-lick-secret-key-2024".*)',
+            r'(\s*)(lick_secret\s*=\s*"".*)',
             'lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
             "{indent}if not lick_secret:\n"
             '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")',
         ),
         (
-            r'(\s*)(LICK_SECRET\s*=\s*"kore-lick-secret-key-2024")',
+            r'(\s*)(LICK_SECRET\s*=\s*"")',
             'LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")\n'
             "{indent}if not LICK_SECRET:\n"
             '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")',
         ),
         (
-            r'(\s*)(secret\s*=\s*os\.getenv\("KORE_LICK_HMAC_KEY",\s*"kore-lick-secret-key"\))',
+            r'(\s*)(secret\s*=\s*os\.getenv\("KORE_LICK_HMAC_KEY",\s*""\))',
             'secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
             "{indent}if not secret:\n"
             '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")',
         ),
         (
-            r'(\s*)(secret\s*=\s*os\.getenv\("LICK_SECRET",\s*"kore-lick-secret-key-2024"\))',
+            r'(\s*)(secret\s*=\s*os\.getenv\("LICK_SECRET",\s*""\))',
             'secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET")\n'
             "{indent}if not secret:\n"
             '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")',
@@ -225,7 +225,7 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
             content = content.replace(old_text, new_text, 1)
             count += 1
 
-    # Pattern: self.lick_secret = hashlib.sha256(b"KORE-LICK-HMAC-FALLBACK").hexdigest()
+    # Pattern: self.lick_secret = b""
     fb_pattern = re.compile(
         r'(\s+)(self\.lick_secret\s*=\s*hashlib\.sha256\(b"KORE-LICK-HMAC-FALLBACK"\)\.hexdigest\(\))'
     )
@@ -265,7 +265,7 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
         content = content.replace(old_text, new_text, 1)
         count += 1
 
-    # Pattern: fallback_key = "kore-lick-settlement-key-2025"
+    # Pattern: fallback_key = ""
     fb_pattern4 = re.compile(
         r'(\s+)(fallback_key\s*=\s*"kore-lick-settlement-key-\d+")'
     )
@@ -327,9 +327,9 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
         content = content.replace(old_text, new_text, 1)
         count += 1
 
-    # Pattern: jwt_secret = os.getenv("JWT_SECRET", "fallback-secret-key")
+    # Pattern: jwt_secret = os.getenv("JWT_SECRET", "")
     fb_pattern9 = re.compile(
-        r'(\s+)(jwt_secret\s*=\s*os\.getenv\("JWT_SECRET",\s*"fallback-secret-key"\))'
+        r'(\s+)(jwt_secret\s*=\s*os\.getenv\("JWT_SECRET",\s*""\))'
     )
     for match in fb_pattern9.finditer(content):
         indent = match.group(1)
@@ -450,9 +450,9 @@ def fix_hardcoded_default_hmac_in_init(content: str, filepath: str) -> Tuple[str
     """Fix hardcoded HMAC default in __init__ constructors like os.environ.get(..., 'hardcoded')."""
     count = 0
 
-    # Pattern: self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+    # Pattern: self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
     pattern = re.compile(
-        r'(\s+)(self\.lick_hmac_key\s*=\s*os\.environ\.get\(\s*\n?\s*"KORE_LICK_HMAC_KEY",\s*"korenet-production-hmac-key"\s*\))'
+        r'(\s+)(self\.lick_hmac_key\s*=\s*os\.environ\.get\(\s*\n?\s*"KORE_LICK_HMAC_KEY",\s*""\s*\))'
     )
     for match in pattern.finditer(content):
         indent = match.group(1)

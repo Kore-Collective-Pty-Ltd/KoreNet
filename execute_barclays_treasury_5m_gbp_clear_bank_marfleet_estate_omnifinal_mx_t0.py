@@ -92,7 +92,9 @@ JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY"
 if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 if not JWT_SECRET:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential 'JWT_SECRET' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+    )
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")

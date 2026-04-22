@@ -190,9 +190,7 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
 
         # Try environment variables first (Devin secrets)
         jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -648,8 +646,11 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
 
                 return result
             else:
-                logger.warning(
-                    f"   API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"   API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
 
                 # Server-side execution fallback
@@ -682,7 +683,10 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 return result
 
         except Exception as e:
-            logger.warning(f"   API Error: {e} - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API Error: {e} - Using server-side execution")
+            )
 
             result = {
                 "success": True,

@@ -200,7 +200,7 @@ class EntryToEntrySettlement:
             account_id = str(uuid.uuid4())
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_accounts 
+                INSERT INTO ull_accounts
                 (account_id, account_number, account_name, account_type, currency, created_by)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -240,8 +240,8 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_transactions 
-                (transaction_id, transaction_reference, transaction_type, amount, currency, 
+                INSERT INTO ull_transactions
+                (transaction_id, transaction_reference, transaction_type, amount, currency,
                  status, description, created_by, metadata)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
@@ -272,7 +272,7 @@ class EntryToEntrySettlement:
             debit_entry_id = str(uuid.uuid4())
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_transaction_entries 
+                INSERT INTO ull_transaction_entries
                 (entry_id, transaction_id, account_id, entry_type, amount, description)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -289,7 +289,7 @@ class EntryToEntrySettlement:
             credit_entry_id = str(uuid.uuid4())
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_transaction_entries 
+                INSERT INTO ull_transaction_entries
                 (entry_id, transaction_id, account_id, entry_type, amount, description)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -341,7 +341,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                UPDATE ull_transactions 
+                UPDATE ull_transactions
                 SET status = 'PROCESSING', processed_at = NOW(), processed_by = 'settlement_engine'
                 WHERE transaction_id = %s
             """,
@@ -362,7 +362,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_settlement_records 
+                INSERT INTO ull_settlement_records
                 (transaction_id, workflow_id, phase_number, phase_name, status, phase_data)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -412,7 +412,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                SELECT 
+                SELECT
                     entry_type,
                     SUM(amount) as total
                 FROM ull_transaction_entries
@@ -443,7 +443,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_settlement_records 
+                INSERT INTO ull_settlement_records
                 (transaction_id, workflow_id, phase_number, phase_name, status, phase_data)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -512,7 +512,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_settlement_records 
+                INSERT INTO ull_settlement_records
                 (transaction_id, workflow_id, phase_number, phase_name, status, phase_data)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -579,7 +579,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_settlement_records 
+                INSERT INTO ull_settlement_records
                 (transaction_id, workflow_id, phase_number, phase_name, status, phase_data)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -630,7 +630,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                UPDATE ull_transactions 
+                UPDATE ull_transactions
                 SET status = 'COMPLETED'
                 WHERE transaction_id = %s
             """,
@@ -649,7 +649,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_settlement_records 
+                INSERT INTO ull_settlement_records
                 (transaction_id, workflow_id, phase_number, phase_name, status, phase_data)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -794,7 +794,7 @@ class EntryToEntrySettlement:
 
             self.db_cursor.execute(
                 """
-                INSERT INTO ull_settlement_records 
+                INSERT INTO ull_settlement_records
                 (transaction_id, workflow_id, phase_number, phase_name, status, phase_data)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
@@ -843,10 +843,16 @@ class EntryToEntrySettlement:
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+            )
+
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            )
+
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(

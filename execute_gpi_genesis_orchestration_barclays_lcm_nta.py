@@ -224,10 +224,16 @@ class GPIGenesisOrchestrator:
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+            )
+
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            )
+
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(
@@ -1015,15 +1021,15 @@ class GPIGenesisOrchestrator:
             Paragraph("GENESIS CERTIFICATION", self.styles["GenesisHeader"])
         )
         cert_text = f"""
-        This document certifies that the GPI Genesis Orchestration for the transfer of 
-        ${PAYMENT['amount']:,.2f} {PAYMENT['currency']} from {PAYMENT['source_bank']} to 
+        This document certifies that the GPI Genesis Orchestration for the transfer of
+        ${PAYMENT['amount']:,.2f} {PAYMENT['currency']} from {PAYMENT['source_bank']} to
         {PAYMENT['beneficiary']} has been executed with:
-        
+
         - Genesis-tier LICK authentication (all 12 variants)
         - 6 critical signals monitoring (all GREEN)
         - Kore Orchestrator, Escrow Smart Contract, and Kore Router integration
         - Comprehensive audit artifact emission with blockchain anchoring
-        
+
         Genesis ID: {self.genesis_id}
         Certification Timestamp: {datetime.now(timezone.utc).isoformat()}
         """

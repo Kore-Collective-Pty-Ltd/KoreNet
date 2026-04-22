@@ -449,7 +449,7 @@ FUND FLOW TRACE (Level {level}):
     Amount: -{transfer['currency']} {transfer['amount']:,.2f}
     Timestamp: {self.timestamp.strftime('%Y-%m-%dT%H:%M:%S')}Z
     Status: POSTED
-    
+
   CREDIT: {transfer['beneficiary_account']}
     Amount: +{transfer['currency']} {transfer['amount']:,.2f}
     Timestamp: {self.timestamp.strftime('%Y-%m-%dT%H:%M:%S')}Z
@@ -514,7 +514,7 @@ INTERMEDIARY LEDGER ENTRIES:
       Entry ID: SWF-{trace_id[:8]}
       Amount: USD {transfer['amount']:,.2f}
       Status: CLEARED
-      
+
   [2] Correspondent Bank Nostro
       Entry ID: NOS-{trace_id[4:12]}
       Amount: USD {transfer['amount']:,.2f}
@@ -1052,7 +1052,7 @@ STATUS: PAYMENT INITIATED
         - Source of Funds: VERIFIED<br/>
         - CIS Documentation: VERIFIED<br/>
         - Risk Assessment: {transfer['risk_assessment'].upper()}<br/><br/>
-        
+
         <b>SETTLEMENT DETAILS:</b><br/><br/>
         - Settlement Mode: T+0 (Same Day Value)<br/>
         - Processing Priority: IMMEDIATE<br/>
@@ -1152,10 +1152,10 @@ STATUS: PAYMENT INITIATED
         <b>DOCUMENT AUTHENTICITY:</b> This document contains security features including digital watermarks,
         unique reference numbers, and blockchain anchoring. Any unauthorized reproduction or alteration is
         strictly prohibited.<br/><br/>
-        
+
         <b>VERIFICATION:</b> Document authenticity can be verified at https://verify.korenet.cloud using
         reference: {kore_id}<br/><br/>
-        
+
         <b>Kore Collective (Pty) Ltd</b> | Registration: 2020/118214/07 | South Africa<br/>
         Generated: {self.timestamp.strftime('%d %B %Y at %H:%M:%S UTC')}
         """
@@ -1300,16 +1300,16 @@ STATUS: PAYMENT INITIATED
         # Release details
         release_text = f"""
         <b>OFFICIAL RELEASE CONFIRMATION</b><br/><br/>
-        
+
         This document confirms that the following SWIFT MT103 transfers have been released from
         the Citibank Treasury Account - Kore Collective under treasury authority with T+0 same-day
         value settlement.<br/><br/>
-        
+
         <b>Release Authority:</b> Citibank Treasury Division<br/>
         <b>Release Date:</b> {self.timestamp.strftime('%d %B %Y')}<br/>
         <b>Release Time:</b> {self.timestamp.strftime('%H:%M:%S UTC')}<br/>
         <b>Execution ID:</b> {self.execution_id}<br/><br/>
-        
+
         <b>TRANSFERS RELEASED:</b><br/><br/>
         """
         story.append(Paragraph(release_text, self.body_style))
@@ -1334,7 +1334,7 @@ STATUS: PAYMENT INITIATED
         - Sanctions Check: CLEARED<br/>
         - Source of Funds: VERIFIED<br/>
         - CIS Documentation: ATTACHED<br/><br/>
-        
+
         <b>SETTLEMENT CONFIRMATION:</b><br/><br/>
         - Settlement Mode: T+0 Same Day Value<br/>
         - Processing Priority: IMMEDIATE<br/>
@@ -1455,7 +1455,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

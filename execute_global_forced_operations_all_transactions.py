@@ -589,11 +589,9 @@ class GlobalForcedOperationsOrchestrator:
 
         # Try environment variables first
         jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            lick_key = os.getenv("JWT_SECRET", "")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")

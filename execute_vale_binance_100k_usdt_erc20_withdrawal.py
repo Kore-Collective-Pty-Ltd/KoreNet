@@ -251,7 +251,10 @@ class ValeBinanceUSDTWithdrawal:
         else:
             # Fallback: Create pairing record locally if API unavailable
             pairing_id = f"PAIR-VALE-{str(uuid.uuid4())[:8].upper()}"
-            print(f"   API unavailable, creating local pairing record")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API unavailable, creating local pairing record")
+            )
             print(f"   Pairing ID: {pairing_id}")
 
             self._log_operation(
@@ -771,10 +774,16 @@ class ValeBinanceUSDTWithdrawal:
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         if not jwt_token:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+            )
+
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            )
+
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(
