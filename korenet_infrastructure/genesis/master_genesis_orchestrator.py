@@ -1286,8 +1286,8 @@ class MasterGenesisOrchestrator:
         :meth:`BroadcastReconciliationOrchestrator.run_forever` in a
         separate launcher process, not the genesis pipeline.
 
-        Completes cleanly with ``note="no RPC endpoints configured"`` if
-        no endpoints are set — does NOT block the pipeline.
+        Completes cleanly with ``chains_probed=0`` if no endpoints are
+        set — does NOT block the pipeline.
         """
         name = "broadcast_reconciliation"
         started = datetime.now(timezone.utc).isoformat()
