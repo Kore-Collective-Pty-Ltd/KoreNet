@@ -6,13 +6,40 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
 {
+    /// <summary>
+    /// Resource filter that enables request-body buffering BEFORE model
+    /// binding runs. Required for controllers that need to canonicalise the
+    /// raw body (e.g. HMAC signature verification over <c>{ts}.{rawBody}</c>)
+    /// but also rely on <c>[FromBody]</c> parameter binding, because the
+    /// default JSON input formatter consumes the body via a non-seekable
+    /// <c>PipeReadStream</c>.
+    ///
+    /// Resource filters run before model binding in the MVC pipeline, so
+    /// calling <see cref="Microsoft.AspNetCore.Http.HttpRequestRewindExtensions.EnableBuffering(Microsoft.AspNetCore.Http.HttpRequest)"/>
+    /// here swaps the body stream for a rewindable
+    /// <c>FileBufferingReadStream</c> which both the input formatter and
+    /// later <c>ReadBody()</c> calls can seek.
+    /// </summary>
+    public sealed class EnableRequestBodyBufferingAttribute : Attribute, IAsyncResourceFilter
+    {
+        public async Task OnResourceExecutionAsync(
+            ResourceExecutingContext context,
+            ResourceExecutionDelegate next)
+        {
+            context.HttpContext.Request.EnableBuffering();
+            await next();
+        }
+    }
+
     /// <summary>
     /// Bounce-back controller — wires the routes consumed by the
     /// <c>execute_bounce_15b_linglan_hsbc_hk_to_investec_nostro.py</c> return-leg
@@ -58,6 +85,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [AllowAnonymous]
+    [EnableRequestBodyBuffering]
     public sealed class BounceBackController : ControllerBase
     {
         private readonly ILogger<BounceBackController> _logger;
@@ -208,10 +236,14 @@ namespace KoreNet.API.Controllers
 
         private byte[] ReadBody()
         {
-            // Action binding may have already consumed the body into a
-            // JsonElement, but Kestrel keeps the raw buffer addressable when
-            // EnableBuffering is on (default for JSON controllers). Rewind
-            // and read it synchronously for canonicalisation.
+            // Model binding has already consumed the body into a
+            // JsonElement. The [EnableRequestBodyBuffering] resource filter
+            // swaps the body for a FileBufferingReadStream *before* the
+            // input formatter runs, so the stream is rewindable here.
+            // EnableBuffering() is idempotent, so calling it again as a
+            // defence in depth (for test harnesses that bypass the filter)
+            // is safe.
+            Request.EnableBuffering();
             if (Request.Body.CanSeek) Request.Body.Position = 0;
             using var ms = new MemoryStream();
             Request.Body.CopyTo(ms);

@@ -226,15 +226,22 @@ public class UFGService : IUFGService
 
     public async Task<FXExecutionResult> ExecuteFXTradeAsync(FXExecutionRequest request)
     {
-        if (!_fxQuotes.TryGetValue(request.QuoteId, out var q))
-            return new FXExecutionResult(false, null, 0, 0, 0, "Quote not found");
-        if (q.Executed) return new FXExecutionResult(false, null, 0, 0, 0, "Quote already executed");
-        if (DateTime.UtcNow > q.ExpiresAt) return new FXExecutionResult(false, null, 0, 0, 0, "Quote expired");
+        // CAS loop to atomically transition the FX quote to Executed=true,
+        // preventing double-execution under concurrent requests.
+        FXQuoteInternal q;
+        while (true)
+        {
+            if (!_fxQuotes.TryGetValue(request.QuoteId, out q!))
+                return new FXExecutionResult(false, null, 0, 0, 0, "Quote not found");
+            if (q.Executed) return new FXExecutionResult(false, null, 0, 0, 0, "Quote already executed");
+            if (DateTime.UtcNow > q.ExpiresAt) return new FXExecutionResult(false, null, 0, 0, 0, "Quote expired");
+            if (_fxQuotes.TryUpdate(request.QuoteId, q with { Executed = true }, q))
+                break;
+        }
 
         var toAmount = q.Side.Equals("buy", StringComparison.OrdinalIgnoreCase)
             ? q.Amount / q.Rate
             : q.Amount * q.Rate;
-        _fxQuotes[request.QuoteId] = q with { Executed = true };
         var tradeId = $"FX-TRD-{Guid.NewGuid():N}";
         await _auditTrail.LogAsync("UFG.FXExecuted", new { tradeId, request.QuoteId, request.AccountId, q.Rate });
         return new FXExecutionResult(true, tradeId, q.Rate, q.Amount, decimal.Round(toAmount, 6), null);
