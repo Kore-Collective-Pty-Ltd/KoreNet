@@ -291,7 +291,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/10: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/11: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -369,7 +369,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/10: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/11: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -461,7 +461,7 @@ class MasterGenesisOrchestrator:
         name = "korebtc_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 3/10: KoreBTC Sovereign Signet Genesis (%s mode)",
+            "▶ Phase 3/11: KoreBTC Sovereign Signet Genesis (%s mode)",
             self.mode.value,
         )
         try:
@@ -532,7 +532,7 @@ class MasterGenesisOrchestrator:
         """
         name = "evm_chain_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/10: EVM Chain Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 4/11: EVM Chain Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -609,7 +609,7 @@ class MasterGenesisOrchestrator:
         name = "monetary_layer_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 5/10: New Monetary Layer Genesis (%s mode)", self.mode.value
+            "▶ Phase 5/11: New Monetary Layer Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -726,7 +726,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_module_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 6/10: Ecosystem Module Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 6/11: Ecosystem Module Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             try:
@@ -851,7 +851,7 @@ class MasterGenesisOrchestrator:
         name = "ecosystem_mainnet_deploys"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 7/10: Ecosystem Mainnet Deploys (%s mode)", self.mode.value
+            "▶ Phase 7/11: Ecosystem Mainnet Deploys (%s mode)", self.mode.value
         )
 
         if self.mode == GenesisMode.RECONCILE:
@@ -939,7 +939,7 @@ class MasterGenesisOrchestrator:
 
     def run_phase_korebridge_readiness(self) -> PhaseResult:
         """
-        Phase 8/10 (PR-7): KoreBridge Readiness Audit.
+        Phase 8/11 (PR-7): KoreBridge Readiness Audit.
 
         Enforces fail-closed semantics on the KoreBridge.Module operator
         configuration. Before PR-7 the C# ``KoreBridgeService`` defaulted
@@ -955,7 +955,7 @@ class MasterGenesisOrchestrator:
         name = "korebridge_readiness"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 8/10: KoreBridge Readiness Audit (%s mode)", self.mode.value
+            "▶ Phase 8/11: KoreBridge Readiness Audit (%s mode)", self.mode.value
         )
 
         # BRIDGE_VALIDATOR_* are strictly required: the C# KoreBridgeService
@@ -1043,7 +1043,7 @@ class MasterGenesisOrchestrator:
 
     def run_phase_korebridge_lockmint(self) -> PhaseResult:
         """
-        Phase 9/10 (PR-8): KoreBridge Lock/Mint Bridge Genesis.
+        Phase 9/11 (PR-8): KoreBridge Lock/Mint Bridge Genesis.
 
         Instantiates a real :class:`LockMintRelayer` against the configured
         ``EscrowVault`` (source chain) and ``LockMintBridge`` (destination
@@ -1059,7 +1059,7 @@ class MasterGenesisOrchestrator:
         name = "korebridge_lockmint"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 9/10: KoreBridge Lock/Mint Bridge Genesis (%s mode)",
+            "▶ Phase 9/11: KoreBridge Lock/Mint Bridge Genesis (%s mode)",
             self.mode.value,
         )
 
@@ -1135,15 +1135,144 @@ class MasterGenesisOrchestrator:
                 )
             )
 
+    def run_phase_korebridge_consensus(self) -> PhaseResult:
+        """
+        Phase 10/11 (PR-9): KoreBridge RPC-Backed Consensus + Chain-Health
+        Probes.
+
+        Runs live JSON-RPC 2.0 probes against every chain that has a
+        ``KOREBRIDGE_RPC_{CHAIN}`` env var set.  For each endpoint it issues
+        ``eth_blockNumber``, ``eth_syncing`` and ``net_peerCount`` — mirroring
+        the exact surface used by the C# ``CrossChainOrchestrationService``
+        Layer-4 / Layer-5 validation and ``MonitorChainAsync`` in PR-9 —
+        replacing the PR-7 stubs (``return true`` / ``BlockHeight=1_000_000``
+        / ``SyncStatus="PENDING_PR8_RPC_PROBE"``) with real chain-head data.
+
+        Tier B.  Does not submit any transactions, makes no state changes
+        anywhere. In RECONCILE mode the phase is a pure probe — if no
+        ``KOREBRIDGE_RPC_*`` vars are configured the phase completes with
+        ``note="no RPC endpoints configured"`` so it does not block.
+        """
+        name = "korebridge_consensus_probe"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info(
+            "▶ Phase 10/11: KoreBridge RPC Consensus + Chain-Health Probes (%s mode)",
+            self.mode.value,
+        )
+
+        prefix = "KOREBRIDGE_RPC_"
+        endpoints: Dict[str, str] = {
+            k[len(prefix) :].lower(): v
+            for k, v in os.environ.items()
+            if k.startswith(prefix) and v.strip()
+        }
+
+        if not endpoints:
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "mode": self.mode.value,
+                        "probed": [],
+                        "note": (
+                            "no RPC endpoints configured (set KOREBRIDGE_RPC_<chain> "
+                            "env vars to enable live probing)"
+                        ),
+                    },
+                )
+            )
+
+        try:
+            import urllib.error
+            import urllib.request
+
+            probes: List[Dict[str, Any]] = []
+            for chain, rpc_url in sorted(endpoints.items()):
+                entry: Dict[str, Any] = {"chain": chain, "rpc_url": rpc_url}
+                try:
+                    height_resp = self._json_rpc_call(rpc_url, "eth_blockNumber", [])
+                    sync_resp = self._json_rpc_call(rpc_url, "eth_syncing", [])
+                    peers_resp = self._json_rpc_call(rpc_url, "net_peerCount", [])
+                    entry["block_number"] = int(height_resp, 16)
+                    entry["syncing"] = sync_resp is not False
+                    entry["peer_count"] = (
+                        int(peers_resp, 16) if isinstance(peers_resp, str) else 0
+                    )
+                    entry["healthy"] = (
+                        entry["block_number"] > 0 and not entry["syncing"]
+                    )
+                except (urllib.error.URLError, ValueError, TypeError) as exc:
+                    entry["error"] = f"{type(exc).__name__}: {exc}"
+                    entry["healthy"] = False
+                probes.append(entry)
+
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "mode": self.mode.value,
+                        "probed": probes,
+                        "all_healthy": all(p.get("healthy") for p in probes),
+                    },
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
+    def _json_rpc_call(self, rpc_url: str, method: str, params: List[Any]) -> Any:
+        """Minimal stdlib JSON-RPC 2.0 call. Used only by the PR-9 chain-health
+        probe. Fails closed on transport errors, non-2xx status, malformed JSON,
+        missing ``result`` field or any ``error`` field."""
+        import json as _json
+        import urllib.request
+
+        body = _json.dumps(
+            {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            rpc_url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(
+            req, timeout=10
+        ) as resp:  # noqa: S310 — configured RPC URL
+            if resp.status != 200:
+                raise ValueError(f"RPC {method} HTTP {resp.status}")
+            payload = _json.loads(resp.read().decode("utf-8"))
+        if "error" in payload and payload["error"]:
+            raise ValueError(f"RPC {method}: {payload['error']}")
+        if "result" not in payload:
+            raise ValueError(f"RPC {method}: missing 'result'")
+        return payload["result"]
+
     def run_phase_post_verification(self) -> PhaseResult:
         """
-        Phase 10: Re-hash every evidence artifact produced by prior phases and
+        Phase 11: Re-hash every evidence artifact produced by prior phases and
         validate LICK signatures. Fails closed if any evidence file is missing
         or its signature doesn't match.
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 10/10: Post-Genesis Verification")
+        logger.info("▶ Phase 11/11: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True
@@ -1193,6 +1322,7 @@ class MasterGenesisOrchestrator:
             self.run_phase_ecosystem_mainnet_deploys,
             self.run_phase_korebridge_readiness,
             self.run_phase_korebridge_lockmint,
+            self.run_phase_korebridge_consensus,
             self.run_phase_post_verification,
         ]
         for fn in phases:
