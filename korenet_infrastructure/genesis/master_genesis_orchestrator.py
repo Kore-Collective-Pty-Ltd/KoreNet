@@ -23,7 +23,22 @@ Phase sequence (locked):
        Renders genesis.json, connects to Besu RPC, verifies block 0, deploys
        11 ecosystem contracts via Hardhat, LICK-anchors proof.
 
-    4. Post-Genesis Verification (real: re-read all evidence, verify hashes,
+    4. Ecosystem Module Genesis (real)
+       -> korenet_infrastructure.modules.EcosystemModuleGenesisOrchestrator
+       ACB / AFRA / IFICH / LIFE + ProductActivationLauncher. Every module
+       emits a real hash-chained, LICK-signed evidence pack; the composite
+       envelope chains each sub-module state root.
+
+    5. Ecosystem Mainnet Deploys (real)
+       -> korenet_infrastructure.genesis.ecosystem_mainnet_deployer
+       Deploys the full ecosystem contract set (AFRI / FUX / HELP / KoreCoin
+       / KoreSilver / KoreSovereign / KoreStable / PMIR / KorePaymentMirror
+       / KoreBond / KoreUBI / KoreCard / KoreTimelock / KoreDAO) to every
+       enabled public mainnet: Ethereum, Polygon, BSC, Arbitrum, Optimism,
+       Base, Avalanche, Tron. Per-chain preflight (chainId + balance),
+       post-deploy eth_getCode verification, LICK-signed composite proof.
+
+    6. Post-Genesis Verification (real: re-read all evidence, verify hashes,
        verify LICK signatures chain).
 
 Genesis Mode:
@@ -243,7 +258,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/4: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/6: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -321,7 +336,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/4: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/6: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -411,7 +426,7 @@ class MasterGenesisOrchestrator:
         """
         name = "evm_chain_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 3/4: EVM Chain Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 3/6: EVM Chain Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -465,15 +480,240 @@ class MasterGenesisOrchestrator:
                 )
             )
 
+    def run_phase_ecosystem_modules(self) -> PhaseResult:
+        """
+        Phase 4: Ecosystem Module Genesis.
+
+        Runs ACB → AFRA → IFICH → LIFE → ProductActivationLauncher via
+        ``korenet_infrastructure.modules.EcosystemModuleGenesisOrchestrator``.
+        Treated as **Tier A** for gating purposes because this is the phase
+        that flips every ecosystem product to LIVE and registers sovereign
+        IFICH / ACB / AFRA state; ``_gate`` only triggers the human ACK
+        pathway when ``tier == "A"``, so this must be Tier A to honour the
+        ``EXECUTE_WITH_HUMAN_GATE`` contract. PhaseResult.tier stays "B"
+        because there is no external bank call or signed on-chain tx — the
+        tier label is descriptive only, the gate controls oversight.
+        """
+        name = "ecosystem_module_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 4/6: Ecosystem Module Genesis (%s mode)", self.mode.value)
+
+        if self.mode == GenesisMode.RECONCILE:
+            try:
+                from korenet_infrastructure.modules import (
+                    EcosystemModuleGenesisOrchestrator,
+                )
+
+                orch = EcosystemModuleGenesisOrchestrator()
+                proof = orch.execute()
+                return self._record(
+                    PhaseResult(
+                        name=name,
+                        status=PhaseStatus.COMPLETED,
+                        tier="B",
+                        started_at=started,
+                        finished_at=datetime.now(timezone.utc).isoformat(),
+                        evidence={
+                            "composite_state_root_sha256": proof[
+                                "composite_state_root_sha256"
+                            ],
+                            "lick_signature_sha256": proof["lick_signature_sha256"],
+                            "evidence_path": proof["evidence_path"],
+                            "sub_modules": proof["envelope"]["sub_modules"],
+                        },
+                    )
+                )
+            except Exception as exc:
+                logger.exception("Ecosystem module genesis failed (RECONCILE)")
+                return self._record(
+                    PhaseResult(
+                        name=name,
+                        status=PhaseStatus.FAILED,
+                        tier="B",
+                        started_at=started,
+                        finished_at=datetime.now(timezone.utc).isoformat(),
+                        error=str(exc),
+                    )
+                )
+
+        # Human gate fires only for tier="A" in _gate(); see docstring above.
+        self._gate(
+            name,
+            tier="A",
+            evidence={
+                "sub_modules": [
+                    "acb",
+                    "afra",
+                    "ifich",
+                    "life",
+                    "product_activation_launcher",
+                ],
+                "note": (
+                    "Gate tier=A to require human ACK before flipping every "
+                    "ecosystem product to LIVE; recorded PhaseResult.tier stays "
+                    "B (no external bank call / signed on-chain tx)."
+                ),
+            },
+        )
+        try:
+            from korenet_infrastructure.modules import (
+                EcosystemModuleGenesisOrchestrator,
+            )
+
+            orch = EcosystemModuleGenesisOrchestrator()
+            proof = orch.execute()
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "composite_state_root_sha256": proof[
+                            "composite_state_root_sha256"
+                        ],
+                        "lick_signature_sha256": proof["lick_signature_sha256"],
+                        "evidence_path": proof["evidence_path"],
+                        "sub_modules": proof["envelope"]["sub_modules"],
+                    },
+                )
+            )
+        except Exception as exc:
+            logger.exception("Ecosystem module genesis failed")
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
+    def run_phase_ecosystem_mainnet_deploys(self) -> PhaseResult:
+        """
+        Phase 5: Ecosystem Mainnet Deploys.
+
+        Runs ``korenet_infrastructure.genesis.ecosystem_mainnet_deployer.
+        EcosystemMainnetDeployer`` against every mainnet declared in
+        ``deployments/mainnet-networks.json``. Each enabled chain:
+
+          * has its deployer key validated upfront (fail-closed on missing),
+          * runs a real hardhat (or tronbox for Tron) deploy in its own
+            subprocess with a chainId + min-balance preflight,
+          * post-deploy ``eth_getCode`` must be non-empty for every address,
+          * the per-chain manifest is written under ``deployments/mainnet/``,
+          * and the orchestrator hash-chains the set and LICK-signs the
+            composite envelope.
+
+        Treated as **Tier A** for gating purposes: this is the phase that
+        signs and broadcasts real on-chain transactions from funded mainnet
+        accounts, so EXECUTE_WITH_HUMAN_GATE MUST pause for human ACK.
+        ``PhaseResult.tier`` is "A" here because there ARE signed on-chain
+        txs (unlike Phase 4 which only writes state).
+
+        RECONCILE mode does NOT execute real deploys — it returns a
+        deterministic skeleton PhaseResult so RECONCILE is side-effect-free
+        on external chains (matching the behaviour of Phases 1/2/3).
+        """
+        name = "ecosystem_mainnet_deploys"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 5/6: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
+
+        if self.mode == GenesisMode.RECONCILE:
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "mode": "RECONCILE",
+                        "note": (
+                            "Reconcile mode: no real on-chain deploys executed. "
+                            "Run MasterGenesisOrchestrator in FULL or "
+                            "EXECUTE_WITH_HUMAN_GATE with the per-chain deployer "
+                            "keys set for deployments/mainnet-networks.json to "
+                            "perform actual mainnet deploys."
+                        ),
+                        "manifest_path": "deployments/mainnet-networks.json",
+                    },
+                )
+            )
+
+        self._gate(
+            name,
+            tier="A",
+            evidence={
+                "manifest_path": "deployments/mainnet-networks.json",
+                "note": (
+                    "About to sign and broadcast real on-chain deploy txs "
+                    "from funded mainnet accounts. Human ACK required."
+                ),
+            },
+        )
+        try:
+            from korenet_infrastructure.genesis.ecosystem_mainnet_deployer import (
+                EcosystemMainnetDeployer,
+            )
+
+            deployer = EcosystemMainnetDeployer()
+            proof = deployer.execute()
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "composite_state_root_sha256": proof[
+                            "composite_state_root_sha256"
+                        ],
+                        "lick_signature_sha256": proof["lick_signature_sha256"],
+                        "evidence_path": proof["evidence_path"],
+                        "chain_count": proof["envelope"]["chain_count"],
+                        "chain_count_deployed": proof["envelope"][
+                            "chain_count_deployed"
+                        ],
+                        "chain_count_skipped": proof["envelope"]["chain_count_skipped"],
+                        "chains": [
+                            {
+                                "slug": c["slug"],
+                                "chain_id": c["chain_id"],
+                                "status": c["status"],
+                                "manifest_sha256": c["manifest_sha256"],
+                            }
+                            for c in proof["envelope"]["chains"]
+                        ],
+                    },
+                )
+            )
+        except Exception as exc:
+            logger.exception("Ecosystem mainnet deploys failed")
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="A",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
     def run_phase_post_verification(self) -> PhaseResult:
         """
-        Phase 4: Re-hash every evidence artifact produced by prior phases and
+        Phase 5: Re-hash every evidence artifact produced by prior phases and
         validate LICK signatures. Fails closed if any evidence file is missing
         or its signature doesn't match.
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/4: Post-Genesis Verification")
+        logger.info("▶ Phase 6/6: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True
@@ -517,6 +757,8 @@ class MasterGenesisOrchestrator:
             self.run_phase_swift_banking,
             self.run_phase_sovereign_treasury,
             self.run_phase_evm_chain,
+            self.run_phase_ecosystem_modules,
+            self.run_phase_ecosystem_mainnet_deploys,
             self.run_phase_post_verification,
         ]
         for fn in phases:
