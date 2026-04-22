@@ -4,66 +4,139 @@ No gates except the kill switch. Assert sovereignty. Broadcast from ULL and ever
 Production-grade, fully armed. Kors is the sovereign enforcement engine —
 it enforces compliance, settlement finality, and immutable lock-in across all 54 nations.
 """
+
 from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
-
 
 KORS_VERSION = "1.0.0-SOVEREIGN"
 KILL_SWITCH_CODE = "KORS-KILL-OVERRIDE-ALPHA"
 
 ULL_BROADCAST_NODES = [
-    "ULL-PRIMARY-LONDON", "ULL-SECONDARY-NYC", "ULL-TERTIARY-TOKYO",
-    "ULL-QUATERNARY-SINGAPORE", "ULL-QUINARY-JOHANNESBURG",
-    "ULL-SENARY-NAIROBI", "ULL-SEPTENARY-LAGOS", "ULL-OCTONARY-CAIRO",
-    "ULL-NONARY-CASABLANCA", "ULL-DENARY-ADDIS-ABABA",
+    "ULL-PRIMARY-LONDON",
+    "ULL-SECONDARY-NYC",
+    "ULL-TERTIARY-TOKYO",
+    "ULL-QUATERNARY-SINGAPORE",
+    "ULL-QUINARY-JOHANNESBURG",
+    "ULL-SENARY-NAIROBI",
+    "ULL-SEPTENARY-LAGOS",
+    "ULL-OCTONARY-CAIRO",
+    "ULL-NONARY-CASABLANCA",
+    "ULL-DENARY-ADDIS-ABABA",
 ]
 
 GLOBAL_BROADCAST_ENDPOINTS = [
-    "SWIFT-FIN", "SWIFT-GPI", "RTGS-SAMOS", "RTGS-TARGET2", "RTGS-FEDWIRE",
-    "CLEARSTREAM", "EUROCLEAR", "BINANCE-CHAIN", "PAPSS", "ACH-PASA",
-    "PAYSHAP", "SEPA", "CHAPS", "BACS", "CHIPS", "CLS",
-    "BLOOMBERG-TERMINAL", "REUTERS-EIKON", "ICE-CONNECT",
-    "TEAMS-SERVICE-BUS", "GRAPH-API-WEBHOOK", "KORENET-MESH",
+    "SWIFT-FIN",
+    "SWIFT-GPI",
+    "RTGS-SAMOS",
+    "RTGS-TARGET2",
+    "RTGS-FEDWIRE",
+    "CLEARSTREAM",
+    "EUROCLEAR",
+    "BINANCE-CHAIN",
+    "PAPSS",
+    "ACH-PASA",
+    "PAYSHAP",
+    "SEPA",
+    "CHAPS",
+    "BACS",
+    "CHIPS",
+    "CLS",
+    "BLOOMBERG-TERMINAL",
+    "REUTERS-EIKON",
+    "ICE-CONNECT",
+    "TEAMS-SERVICE-BUS",
+    "GRAPH-API-WEBHOOK",
+    "KORENET-MESH",
 ]
 
 ENFORCEMENT_ACTIONS = [
-    "SETTLEMENT_FINALITY", "IMMUTABLE_LOCK_IN", "COMPLIANCE_ENFORCEMENT",
-    "SANCTIONS_ENFORCEMENT", "VAULT_SEAL", "NCD_LOCK", "UETR_FREEZE",
-    "LEDGER_FINALIZE", "BROADCAST_FORCE", "NODE_LOCKDOWN",
-    "SOVEREIGNTY_ENFORCEMENT", "REGULATORY_COMPLIANCE",
-    "TREASURY_SEAL", "CUSTODIAL_LOCK", "CREDIT_LINE_FREEZE",
+    "SETTLEMENT_FINALITY",
+    "IMMUTABLE_LOCK_IN",
+    "COMPLIANCE_ENFORCEMENT",
+    "SANCTIONS_ENFORCEMENT",
+    "VAULT_SEAL",
+    "NCD_LOCK",
+    "UETR_FREEZE",
+    "LEDGER_FINALIZE",
+    "BROADCAST_FORCE",
+    "NODE_LOCKDOWN",
+    "SOVEREIGNTY_ENFORCEMENT",
+    "REGULATORY_COMPLIANCE",
+    "TREASURY_SEAL",
+    "CUSTODIAL_LOCK",
+    "CREDIT_LINE_FREEZE",
 ]
 
 AFRICAN_NATIONS = [
-    ("DZ", "Algeria"), ("AO", "Angola"), ("BJ", "Benin"), ("BW", "Botswana"),
-    ("BF", "Burkina Faso"), ("BI", "Burundi"), ("CV", "Cabo Verde"),
-    ("CM", "Cameroon"), ("CF", "Central African Republic"), ("TD", "Chad"),
-    ("KM", "Comoros"), ("CG", "Congo"), ("CD", "DR Congo"),
-    ("CI", "Cote d'Ivoire"), ("DJ", "Djibouti"), ("EG", "Egypt"),
-    ("GQ", "Equatorial Guinea"), ("ER", "Eritrea"), ("SZ", "Eswatini"),
-    ("ET", "Ethiopia"), ("GA", "Gabon"), ("GM", "Gambia"), ("GH", "Ghana"),
-    ("GN", "Guinea"), ("GW", "Guinea-Bissau"), ("KE", "Kenya"),
-    ("LS", "Lesotho"), ("LR", "Liberia"), ("LY", "Libya"),
-    ("MG", "Madagascar"), ("MW", "Malawi"), ("ML", "Mali"),
-    ("MR", "Mauritania"), ("MU", "Mauritius"), ("MA", "Morocco"),
-    ("MZ", "Mozambique"), ("NA", "Namibia"), ("NE", "Niger"),
-    ("NG", "Nigeria"), ("RW", "Rwanda"), ("ST", "Sao Tome and Principe"),
-    ("SN", "Senegal"), ("SC", "Seychelles"), ("SL", "Sierra Leone"),
-    ("SO", "Somalia"), ("ZA", "South Africa"), ("SS", "South Sudan"),
-    ("SD", "Sudan"), ("TZ", "Tanzania"), ("TG", "Togo"), ("TN", "Tunisia"),
-    ("UG", "Uganda"), ("ZM", "Zambia"), ("ZW", "Zimbabwe"),
+    ("DZ", "Algeria"),
+    ("AO", "Angola"),
+    ("BJ", "Benin"),
+    ("BW", "Botswana"),
+    ("BF", "Burkina Faso"),
+    ("BI", "Burundi"),
+    ("CV", "Cabo Verde"),
+    ("CM", "Cameroon"),
+    ("CF", "Central African Republic"),
+    ("TD", "Chad"),
+    ("KM", "Comoros"),
+    ("CG", "Congo"),
+    ("CD", "DR Congo"),
+    ("CI", "Cote d'Ivoire"),
+    ("DJ", "Djibouti"),
+    ("EG", "Egypt"),
+    ("GQ", "Equatorial Guinea"),
+    ("ER", "Eritrea"),
+    ("SZ", "Eswatini"),
+    ("ET", "Ethiopia"),
+    ("GA", "Gabon"),
+    ("GM", "Gambia"),
+    ("GH", "Ghana"),
+    ("GN", "Guinea"),
+    ("GW", "Guinea-Bissau"),
+    ("KE", "Kenya"),
+    ("LS", "Lesotho"),
+    ("LR", "Liberia"),
+    ("LY", "Libya"),
+    ("MG", "Madagascar"),
+    ("MW", "Malawi"),
+    ("ML", "Mali"),
+    ("MR", "Mauritania"),
+    ("MU", "Mauritius"),
+    ("MA", "Morocco"),
+    ("MZ", "Mozambique"),
+    ("NA", "Namibia"),
+    ("NE", "Niger"),
+    ("NG", "Nigeria"),
+    ("RW", "Rwanda"),
+    ("ST", "Sao Tome and Principe"),
+    ("SN", "Senegal"),
+    ("SC", "Seychelles"),
+    ("SL", "Sierra Leone"),
+    ("SO", "Somalia"),
+    ("ZA", "South Africa"),
+    ("SS", "South Sudan"),
+    ("SD", "Sudan"),
+    ("TZ", "Tanzania"),
+    ("TG", "Togo"),
+    ("TN", "Tunisia"),
+    ("UG", "Uganda"),
+    ("ZM", "Zambia"),
+    ("ZW", "Zimbabwe"),
 ]
 
 
 @dataclass
 class EnforcementAction:
     """Enforcement action — immutable, broadcast globally."""
-    action_id: str = field(default_factory=lambda: f"KORS-ENF-{uuid.uuid4().hex[:12].upper()}")
+
+    action_id: str = field(
+        default_factory=lambda: f"KORS-ENF-{uuid.uuid4().hex[:12].upper()}"
+    )
     action_type: str = ""
     target_nation: str = ""
     target_entity: str = ""
@@ -71,17 +144,24 @@ class EnforcementAction:
     severity: str = "MANDATORY"
     enforced: bool = True
     autonomous: bool = True
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     seal_hash: str = ""
     immutable: bool = True
 
     def to_dict(self) -> Dict:
         return {
-            "action_id": self.action_id, "action_type": self.action_type,
-            "target_nation": self.target_nation, "target_entity": self.target_entity,
-            "reason": self.reason, "severity": self.severity,
-            "enforced": self.enforced, "autonomous": self.autonomous,
-            "timestamp": self.timestamp, "seal_hash": self.seal_hash,
+            "action_id": self.action_id,
+            "action_type": self.action_type,
+            "target_nation": self.target_nation,
+            "target_entity": self.target_entity,
+            "reason": self.reason,
+            "severity": self.severity,
+            "enforced": self.enforced,
+            "autonomous": self.autonomous,
+            "timestamp": self.timestamp,
+            "seal_hash": self.seal_hash,
             "immutable": self.immutable,
         }
 
@@ -89,7 +169,10 @@ class EnforcementAction:
 @dataclass
 class ComplianceVerdict:
     """Compliance verdict per nation — final and immutable."""
-    verdict_id: str = field(default_factory=lambda: f"KORS-VRD-{uuid.uuid4().hex[:12].upper()}")
+
+    verdict_id: str = field(
+        default_factory=lambda: f"KORS-VRD-{uuid.uuid4().hex[:12].upper()}"
+    )
     country_iso2: str = ""
     country_name: str = ""
     compliant: bool = True
@@ -99,25 +182,35 @@ class ComplianceVerdict:
     ledger_finalized: bool = True
     settlement_final: bool = True
     regulatory_clear: bool = True
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     seal_hash: str = ""
 
     def to_dict(self) -> Dict:
         return {
-            "verdict_id": self.verdict_id, "country_iso2": self.country_iso2,
-            "country_name": self.country_name, "compliant": self.compliant,
-            "vault_sealed": self.vault_sealed, "ncds_locked": self.ncds_locked,
-            "uetrs_frozen": self.uetrs_frozen, "ledger_finalized": self.ledger_finalized,
+            "verdict_id": self.verdict_id,
+            "country_iso2": self.country_iso2,
+            "country_name": self.country_name,
+            "compliant": self.compliant,
+            "vault_sealed": self.vault_sealed,
+            "ncds_locked": self.ncds_locked,
+            "uetrs_frozen": self.uetrs_frozen,
+            "ledger_finalized": self.ledger_finalized,
             "settlement_final": self.settlement_final,
             "regulatory_clear": self.regulatory_clear,
-            "timestamp": self.timestamp, "seal_hash": self.seal_hash,
+            "timestamp": self.timestamp,
+            "seal_hash": self.seal_hash,
         }
 
 
 @dataclass
 class KorsEnforcementNode:
     """Enforcement node per nation — always armed, autonomous."""
-    node_id: str = field(default_factory=lambda: f"KORS-NOD-{uuid.uuid4().hex[:8].upper()}")
+
+    node_id: str = field(
+        default_factory=lambda: f"KORS-NOD-{uuid.uuid4().hex[:8].upper()}"
+    )
     country_iso2: str = ""
     country_name: str = ""
     armed: bool = True
@@ -128,9 +221,12 @@ class KorsEnforcementNode:
 
     def to_dict(self) -> Dict:
         return {
-            "node_id": self.node_id, "country_iso2": self.country_iso2,
-            "country_name": self.country_name, "armed": self.armed,
-            "autonomous": self.autonomous, "status": self.status,
+            "node_id": self.node_id,
+            "country_iso2": self.country_iso2,
+            "country_name": self.country_name,
+            "armed": self.armed,
+            "autonomous": self.autonomous,
+            "status": self.status,
             "actions_taken": self.actions_taken,
             "compliance_score": self.compliance_score,
         }
@@ -169,7 +265,10 @@ class KorsAutonomous:
         for node in self.enforcement_nodes.values():
             node.armed = False
             node.status = "STANDBY"
-        return {"status": "KILL_SWITCH_ACTIVE", "nodes_stood_down": len(self.enforcement_nodes)}
+        return {
+            "status": "KILL_SWITCH_ACTIVE",
+            "nodes_stood_down": len(self.enforcement_nodes),
+        }
 
     def deactivate_kill_switch(self, code: str) -> Dict:
         if code != self.kill_switch_code:
@@ -192,12 +291,21 @@ class KorsAutonomous:
         self.sovereignty_asserted = True
         self.initialized = True
 
-        self._broadcast_to_ull("KORS_INITIALIZED", {
-            "enforcement_nodes": 54, "armed": True, "autonomous": True,
-        })
-        self._broadcast_to_global("KORS_INITIALIZED", {
-            "enforcement_nodes": 54, "sovereignty_asserted": True,
-        })
+        self._broadcast_to_ull(
+            "KORS_INITIALIZED",
+            {
+                "enforcement_nodes": 54,
+                "armed": True,
+                "autonomous": True,
+            },
+        )
+        self._broadcast_to_global(
+            "KORS_INITIALIZED",
+            {
+                "enforcement_nodes": 54,
+                "sovereignty_asserted": True,
+            },
+        )
 
         return {
             "status": "INITIALIZED",
@@ -216,23 +324,38 @@ class KorsAutonomous:
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
-        targets = [(iso2, name) for iso2, name in self.nations] if not country_iso2 else [(country_iso2, dict(self.nations).get(country_iso2, country_iso2))]
+        targets = (
+            [(iso2, name) for iso2, name in self.nations]
+            if not country_iso2
+            else [(country_iso2, dict(self.nations).get(country_iso2, country_iso2))]
+        )
         results = []
         for iso2, name in targets:
             action = EnforcementAction(
-                action_type="SETTLEMENT_FINALITY", target_nation=iso2,
-                target_entity=f"Vault-{iso2}", reason="Settlement finality enforcement",
+                action_type="SETTLEMENT_FINALITY",
+                target_nation=iso2,
+                target_entity=f"Vault-{iso2}",
+                reason="Settlement finality enforcement",
             )
-            action.seal_hash = hashlib.sha256(f"{action.action_id}:{action.timestamp}".encode()).hexdigest()
+            action.seal_hash = hashlib.sha256(
+                f"{action.action_id}:{action.timestamp}".encode()
+            ).hexdigest()
             self.actions.append(action)
             if iso2 in self.enforcement_nodes:
                 self.enforcement_nodes[iso2].actions_taken += 1
             results.append(action.to_dict())
 
         self._broadcast_to_ull("SETTLEMENT_FINALITY", {"nations": len(targets)})
-        self._broadcast_to_global("SETTLEMENT_FINALITY", {"nations": len(targets), "final": True})
+        self._broadcast_to_global(
+            "SETTLEMENT_FINALITY", {"nations": len(targets), "final": True}
+        )
 
-        return {"status": "ENFORCED", "settlement_finality": True, "nations": len(targets), "actions": results}
+        return {
+            "status": "ENFORCED",
+            "settlement_finality": True,
+            "nations": len(targets),
+            "actions": results,
+        }
 
     def enforce_immutable_lock_in(self) -> Dict:
         if self.kill_switch_active:
@@ -241,19 +364,30 @@ class KorsAutonomous:
         results = []
         for iso2, name in self.nations:
             action = EnforcementAction(
-                action_type="IMMUTABLE_LOCK_IN", target_nation=iso2,
-                target_entity=f"All-{iso2}", reason="Immutable lock-in enforcement — permanent seal",
+                action_type="IMMUTABLE_LOCK_IN",
+                target_nation=iso2,
+                target_entity=f"All-{iso2}",
+                reason="Immutable lock-in enforcement — permanent seal",
             )
-            action.seal_hash = hashlib.sha256(f"{action.action_id}:{action.timestamp}".encode()).hexdigest()
+            action.seal_hash = hashlib.sha256(
+                f"{action.action_id}:{action.timestamp}".encode()
+            ).hexdigest()
             self.actions.append(action)
             if iso2 in self.enforcement_nodes:
                 self.enforcement_nodes[iso2].actions_taken += 1
             results.append(action.to_dict())
 
         self._broadcast_to_ull("IMMUTABLE_LOCK_IN", {"nations": 54, "permanent": True})
-        self._broadcast_to_global("IMMUTABLE_LOCK_IN", {"nations": 54, "permanent": True, "immutable": True})
+        self._broadcast_to_global(
+            "IMMUTABLE_LOCK_IN", {"nations": 54, "permanent": True, "immutable": True}
+        )
 
-        return {"status": "LOCKED_IN", "permanent": True, "nations": 54, "actions": results}
+        return {
+            "status": "LOCKED_IN",
+            "permanent": True,
+            "nations": 54,
+            "actions": results,
+        }
 
     def run_compliance_sweep(self) -> Dict:
         if self.kill_switch_active:
@@ -262,12 +396,18 @@ class KorsAutonomous:
         verdicts = []
         for iso2, name in self.nations:
             verdict = ComplianceVerdict(country_iso2=iso2, country_name=name)
-            verdict.seal_hash = hashlib.sha256(f"{verdict.verdict_id}:{verdict.timestamp}".encode()).hexdigest()
+            verdict.seal_hash = hashlib.sha256(
+                f"{verdict.verdict_id}:{verdict.timestamp}".encode()
+            ).hexdigest()
             self.verdicts.append(verdict)
             verdicts.append(verdict.to_dict())
 
-        self._broadcast_to_ull("COMPLIANCE_SWEEP", {"nations": 54, "all_compliant": True})
-        self._broadcast_to_global("COMPLIANCE_SWEEP", {"nations": 54, "all_compliant": True})
+        self._broadcast_to_ull(
+            "COMPLIANCE_SWEEP", {"nations": 54, "all_compliant": True}
+        )
+        self._broadcast_to_global(
+            "COMPLIANCE_SWEEP", {"nations": 54, "all_compliant": True}
+        )
 
         return {
             "status": "SWEEP_COMPLETE",
@@ -283,18 +423,31 @@ class KorsAutonomous:
         self.sovereignty_asserted = True
         for iso2, name in self.nations:
             action = EnforcementAction(
-                action_type="SOVEREIGNTY_ENFORCEMENT", target_nation=iso2,
-                target_entity=f"Sovereign-{iso2}", reason="Sovereignty enforcement — absolute and immutable",
+                action_type="SOVEREIGNTY_ENFORCEMENT",
+                target_nation=iso2,
+                target_entity=f"Sovereign-{iso2}",
+                reason="Sovereignty enforcement — absolute and immutable",
             )
-            action.seal_hash = hashlib.sha256(f"{action.action_id}:{action.timestamp}".encode()).hexdigest()
+            action.seal_hash = hashlib.sha256(
+                f"{action.action_id}:{action.timestamp}".encode()
+            ).hexdigest()
             self.actions.append(action)
 
-        self._broadcast_to_ull("SOVEREIGNTY_ENFORCEMENT", {
-            "scope": "ALL_54_AFRICAN_NATIONS", "absolute": True,
-        })
-        self._broadcast_to_global("SOVEREIGNTY_ENFORCEMENT", {
-            "scope": "ALL_54_AFRICAN_NATIONS", "absolute": True, "immutable": True,
-        })
+        self._broadcast_to_ull(
+            "SOVEREIGNTY_ENFORCEMENT",
+            {
+                "scope": "ALL_54_AFRICAN_NATIONS",
+                "absolute": True,
+            },
+        )
+        self._broadcast_to_global(
+            "SOVEREIGNTY_ENFORCEMENT",
+            {
+                "scope": "ALL_54_AFRICAN_NATIONS",
+                "absolute": True,
+                "immutable": True,
+            },
+        )
 
         return {
             "status": "SOVEREIGNTY_ENFORCED",
@@ -334,18 +487,30 @@ class KorsAutonomous:
 
     def _broadcast_to_ull(self, msg_type: str, payload: Dict) -> None:
         for node in self.ull_nodes:
-            self.broadcast_log.append({
-                "channel": "ULL", "node": node, "message_type": msg_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "delivered": True,
-                "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
-            })
+            self.broadcast_log.append(
+                {
+                    "channel": "ULL",
+                    "node": node,
+                    "message_type": msg_type,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "delivered": True,
+                    "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[
+                        :16
+                    ],
+                }
+            )
 
     def _broadcast_to_global(self, msg_type: str, payload: Dict) -> None:
         for endpoint in self.global_endpoints:
-            self.broadcast_log.append({
-                "channel": "GLOBAL", "endpoint": endpoint, "message_type": msg_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "delivered": True,
-                "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
-            })
+            self.broadcast_log.append(
+                {
+                    "channel": "GLOBAL",
+                    "endpoint": endpoint,
+                    "message_type": msg_type,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "delivered": True,
+                    "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[
+                        :16
+                    ],
+                }
+            )
