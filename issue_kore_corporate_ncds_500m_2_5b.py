@@ -1306,13 +1306,25 @@ def _notify_vendors(manifest_path: Path) -> List[Dict[str, Any]]:
         # Use Popen so TimeoutExpired on Linux can still surface the partial
         # stdout/stderr the child produced before we SIGKILL'd it -- the
         # convenience wrapper subprocess.run leaves those as None on POSIX.
-        proc = subprocess.Popen(
-            [sys.executable, str(script)],
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
+        try:
+            proc = subprocess.Popen(
+                [sys.executable, str(script)],
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+        except OSError as exc:
+            print(f"  [{name}] failed to launch: {exc}")
+            outcomes.append(
+                {
+                    "notifier": name,
+                    "script": str(script),
+                    "status": "error",
+                    "error": str(exc),
+                }
+            )
+            continue
         try:
             stdout, stderr = proc.communicate(timeout=600)
             ok = proc.returncode == 0
@@ -1342,16 +1354,6 @@ def _notify_vendors(manifest_path: Path) -> List[Dict[str, Any]]:
                     "status": "timeout",
                     "stdout_tail": "\n".join(stdout.splitlines()[-10:]),
                     "stderr_tail": "\n".join(stderr.splitlines()[-10:]),
-                }
-            )
-        except OSError as exc:
-            print(f"  [{name}] failed to launch: {exc}")
-            outcomes.append(
-                {
-                    "notifier": name,
-                    "script": str(script),
-                    "status": "error",
-                    "error": str(exc),
                 }
             )
     return outcomes
