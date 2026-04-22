@@ -197,26 +197,33 @@ public class KCSAService : IKCSAService
         return Task.FromResult<IEnumerable<SignatureInfo>>(list);
     }
 
-    public Task<MultiSigResult> CreateMultiSignatureAsync(MultiSigRequest request)
+    public async Task<MultiSigResult> CreateMultiSignatureAsync(MultiSigRequest request)
     {
         var authorities = request.AuthorityIds.ToList();
         if (authorities.Count == 0)
-            return Task.FromResult(new MultiSigResult(false, null, 0, request.RequiredSignatures, "Rejected", "No authorities"));
+            return new MultiSigResult(false, null, 0, request.RequiredSignatures, "Rejected", "No authorities");
         if (request.RequiredSignatures <= 0 || request.RequiredSignatures > authorities.Count)
-            return Task.FromResult(new MultiSigResult(false, null, 0, request.RequiredSignatures, "Rejected", "Invalid threshold"));
+            return new MultiSigResult(false, null, 0, request.RequiredSignatures, "Rejected", "Invalid threshold");
 
         var id = $"MSIG-{Guid.NewGuid():N}";
         var collected = new List<string>();
         foreach (var aid in authorities)
         {
             if (!_authorities.TryGetValue(aid, out var a) || a.Info.Status != "Active") continue;
-            var sigRes = CreateSovereignSignatureAsync(new SignatureRequest(request.DocumentId, aid, request.DocumentHash, "multisig")).Result;
+            // Await the per-authority signature rather than blocking with
+            // .Result. Blocking sync-over-async is a deadlock hazard the
+            // moment CreateSovereignSignatureAsync awaits on a captured
+            // SynchronizationContext, and it also pins the calling thread
+            // for the entire signature computation.
+            var sigRes = await CreateSovereignSignatureAsync(
+                new SignatureRequest(request.DocumentId, aid, request.DocumentHash, "multisig"))
+                .ConfigureAwait(false);
             if (sigRes.Success) collected.Add(sigRes.SignatureId!);
         }
         var status = collected.Count >= request.RequiredSignatures ? "Completed" : "Pending";
         _multiSigs[id] = new MultiSigRecord(id, request.DocumentId, authorities,
             request.RequiredSignatures, collected, status);
-        return Task.FromResult(new MultiSigResult(true, id, collected.Count, request.RequiredSignatures, status, null));
+        return new MultiSigResult(true, id, collected.Count, request.RequiredSignatures, status, null);
     }
 
     // ---------------- Compliance ----------------
