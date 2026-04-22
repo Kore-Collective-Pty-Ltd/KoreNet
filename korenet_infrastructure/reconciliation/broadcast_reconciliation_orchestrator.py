@@ -441,7 +441,15 @@ class BroadcastReconciliationOrchestrator:
             )
         completed = 0
         while True:
-            self.run_tick(mode=mode)
+            try:
+                self.run_tick(mode=mode)
+            except Exception:
+                # Defensive: run_tick is designed to always complete, but a
+                # corrupted cursor file, an OS-level I/O error during
+                # state-store persistence, or any future code path that
+                # introduces an uncaught exception must not kill the
+                # perpetual daemon.  Log and continue to the next tick.
+                logger.exception("run_tick raised unexpectedly; continuing")
             completed += 1
             if max_ticks is not None and completed >= max_ticks:
                 return
