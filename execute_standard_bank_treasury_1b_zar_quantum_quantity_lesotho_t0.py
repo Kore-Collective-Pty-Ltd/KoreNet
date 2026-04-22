@@ -527,7 +527,7 @@ def generate_jwt_token_manual() -> str:
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
     )
     if not secret:
         secret = JWT_SECRET

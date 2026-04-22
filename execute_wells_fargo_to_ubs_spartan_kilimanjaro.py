@@ -130,7 +130,10 @@ def generate_universal_lick_signature(payload):
 
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if not lick_key:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+        )
+
     signature_input = f"{payload}|{lick_key}|{transaction_date.isoformat()}"
     return hashlib.sha256(signature_input.encode()).hexdigest()
 
@@ -399,7 +402,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

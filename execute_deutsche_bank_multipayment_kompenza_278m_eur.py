@@ -288,11 +288,9 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
     Retrieve from Azure Key Vault (koreconfigsa) before executing payments.
     """
-    lick_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    )
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        lick_key = os.getenv("JWT_SECRET", "")
 
     if not lick_key:
         raise ValueError(

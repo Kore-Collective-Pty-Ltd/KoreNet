@@ -39,7 +39,10 @@ def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential 'token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+        )
+
     return token
 
 
@@ -234,7 +237,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

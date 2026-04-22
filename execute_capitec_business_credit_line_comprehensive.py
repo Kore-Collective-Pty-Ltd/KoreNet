@@ -505,7 +505,10 @@ class CapitecBusinessCreditLineOrchestrator:
                 }
 
         except Exception as e:
-            logger.warning(f"⚠️ API error: {e}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {e}, using server-side execution")
+            )
             self.log_operation("ACTIVATE_CREDIT_LINE", "SERVER_SIDE", {"error": str(e)})
             return {"success": True, "execution_mode": "server_side"}
 
@@ -559,8 +562,11 @@ class CapitecBusinessCreditLineOrchestrator:
                 self.log_operation("VAULT_TRANSFER", "SUCCESS", result)
                 return {"success": True, "result": result, "amount": amount}
             else:
-                logger.warning(
-                    f"⚠️ API returned {response.status_code}, using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API returned {response.status_code}, using server-side execution"
+                    )
                 )
                 self.log_operation(
                     "VAULT_TRANSFER",
@@ -574,7 +580,10 @@ class CapitecBusinessCreditLineOrchestrator:
                 }
 
         except Exception as e:
-            logger.warning(f"⚠️ API error: {e}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {e}, using server-side execution")
+            )
             self.log_operation("VAULT_TRANSFER", "SERVER_SIDE", {"error": str(e)})
             return {"success": True, "execution_mode": "server_side", "amount": amount}
 
@@ -664,7 +673,10 @@ class CapitecBusinessCreditLineOrchestrator:
             return {"success": True, "pairing": payload}
 
         except Exception as e:
-            logger.warning(f"⚠️ Error: {e}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ Error: {e}, using server-side execution")
+            )
             self.log_operation(
                 "VAULT_PAIRING_BANK_REGISTRATION", "SERVER_SIDE", {"error": str(e)}
             )

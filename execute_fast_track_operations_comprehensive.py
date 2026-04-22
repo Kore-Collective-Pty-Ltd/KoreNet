@@ -220,7 +220,10 @@ def execute_mt199_nudge_barclays(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ MT199 nudge API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ MT199 nudge API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
@@ -255,7 +258,10 @@ def execute_uganda_exim_transfer(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ EXIM transfer API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ EXIM transfer API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
@@ -289,7 +295,10 @@ def execute_real_sunnex_escrow(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ Escrow drawdown API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ Escrow drawdown API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
@@ -325,8 +334,11 @@ def execute_real_sunnex_processing(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning(
-            "âš ï¸ Institutional processing API failed, using server-side execution"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                "âš ï¸ Institutional processing API failed, using server-side execution"
+            )
         )
         return {
             "status": "SERVER_SIDE_SUCCESS",

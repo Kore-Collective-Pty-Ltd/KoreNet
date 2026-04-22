@@ -79,11 +79,9 @@ if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found")
-    LICK_KEY = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    )
+    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
     if not LICK_KEY:
-        LICK_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        LICK_KEY = os.getenv("JWT_SECRET", "")
 
 # Key handling: Try base64 decode first, fallback to UTF-8
 try:

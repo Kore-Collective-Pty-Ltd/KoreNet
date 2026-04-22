@@ -390,22 +390,22 @@ PAYMENT INFORMATION:
   Payment Information ID:         {self.workflow_id}-PI001
   Payment Method:                 TRF
   Requested Execution Date:       {datetime.now(timezone.utc).strftime('%Y-%m-%d')}
-  
+
   Debtor:
     Name:                         INVESTEC MARJORIE NOSTRO
     Account ID:                   INVESTEC-NOSTRO-MARJORIE-20B
     Account Type:                 NOSTRO
-    
+
   Debtor Agent:
     BIC:                          INSTZAJJ
     Name:                         INVESTEC BANK LIMITED
     Address:                      100 Grayston Drive, Sandown
                                   Johannesburg, 2196, South Africa
-  
+
   Creditor:
     Name:                         B MAIDEN (BW MAIDEN)
     Account:                      WISE-ZAR-MAIDEN
-    
+
   Creditor Agent:
     BIC:                          TRWIGB2LXXX
     Name:                         WISE PAYMENTS LIMITED
@@ -418,11 +418,11 @@ CREDIT TRANSFER TRANSACTION:
   Amount:                         ZAR 10,000.00
   Currency:                       ZAR
   Charge Bearer:                  DEBT (Debtor bears all charges)
-  
+
   Purpose:
     Code:                         CBFF (Capital Building)
     Description:                  Professional Services Payment
-    
+
   Remittance Information:
     Unstructured:                 10K ZAR PAYMENT TO B MAIDEN
     Structured Reference:         {self.kore_id}
@@ -461,12 +461,12 @@ PAYMENT ROUTE TRACE:
     Transfer Time:              {self.timestamp.isoformat()}
     Amount:                     ZAR 10,000.00
     Status:                     COMPLETED ✓
-    
+
   Stage 2:                      BANK OF CHINA → WISE PAYMENTS
     Transfer Time:              {self.timestamp.isoformat()}
     Amount:                     ZAR 10,000.00
     Status:                     COMPLETED ✓
-    
+
   Stage 3:                      WISE PAYMENTS → B MAIDEN ACCOUNT
     Transfer Time:              {self.timestamp.isoformat()}
     Amount:                     ZAR 10,000.00
@@ -876,7 +876,7 @@ BLOCKCHAIN ANCHORING:
 
 VERIFICATION QR CODE:
   Code:                {hashlib.sha256(f'QR-{self.workflow_id}'.encode()).hexdigest()[:32].upper()}
-  
+
   Scan this QR code to verify the authenticity of this document online at:
   https://verify.korenet.cloud/doc/{hashlib.sha256(f'QR-{self.workflow_id}'.encode()).hexdigest()[:32]}
 
@@ -928,7 +928,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

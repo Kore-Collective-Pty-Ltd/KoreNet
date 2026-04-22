@@ -62,9 +62,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 CORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/coreledger"
 WF_ACH_API_URL = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
 WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
 MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
@@ -294,7 +292,10 @@ def convert_keys_to_camel_case(obj) -> Any:
 
 def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     if not LICK_HMAC_KEY:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+        )
+
     message = payload_str + "\n" + str(timestamp)
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)
@@ -1487,7 +1488,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
