@@ -26,7 +26,6 @@ or the pod's CSI mount).  Nothing is hard-coded; nothing is faked.
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import hashlib
 import hmac
 import json
@@ -39,14 +38,12 @@ from typing import Any, Dict, Mapping, Optional
 
 from korenet_infrastructure.arming.full_chain_master_orchestrator import (
     CHAIN_STATUS_OK,
-    ChainPhaseResult,
     ChainRunResult,
     FullChainMasterOrchestrator,
 )
 from korenet_infrastructure.arming.master_genesis_runner import master_genesis_runner
 from korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator import (
     SentinelGbccArmingOrchestrator,
-    _canonical_bytes,
     resolve_lick_hmac_key,
 )
 from korenet_infrastructure.genesis.master_genesis_orchestrator import GenesisMode
