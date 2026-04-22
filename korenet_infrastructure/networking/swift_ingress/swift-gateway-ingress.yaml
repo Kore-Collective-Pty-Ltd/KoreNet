@@ -17,6 +17,7 @@ metadata:
     app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/component: swift-gateway
     app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/managed-by: kubectl
 spec:
   ingressClassName: nginx
   rules:
