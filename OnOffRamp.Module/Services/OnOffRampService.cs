@@ -124,6 +124,8 @@ public class OnOffRampService : IOnOffRampService
             {
                 if (userLimits.DailyUsed + q.FiatAmount > userLimits.DailyLimit)
                     return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
+                if (userLimits.MonthlyUsed + q.FiatAmount > userLimits.MonthlyLimit)
+                    return new OnRampResult(false, null, "Rejected", null, "Exceeds monthly limit");
                 userLimits.DailyUsed += q.FiatAmount;
                 userLimits.MonthlyUsed += q.FiatAmount;
             }
