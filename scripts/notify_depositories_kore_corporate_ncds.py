@@ -419,11 +419,17 @@ def _send_mt199(
         "Narrative": narrative,
         "SenderBic": KORE_SENDER_BIC,
         "ReceiverBic": depository["code"],
-        "AuthorizedOfficers": {
-            "Bryan Wayne Maiden": "Governor",
-            "General Benjii": "Chief Operations Officer",
-            "Kore Society": "Sovereign DAO Cooperative",
-        },
+        # List-of-objects rather than name -> role map so that _camelize() does
+        # not recursively lower-case the first letter of each officer name when
+        # the canonical (camelized) form is sent as the HTTP body -- person
+        # names are data, not API field names, and would otherwise be corrupted
+        # in SwiftMessageService's MetadataJson + audit log
+        # ("Bryan Wayne Maiden" -> "bryan Wayne Maiden" etc.).
+        "AuthorizedOfficers": [
+            {"Name": "Bryan Wayne Maiden", "Role": "Governor"},
+            {"Name": "General Benjii", "Role": "Chief Operations Officer"},
+            {"Name": "Kore Society", "Role": "Sovereign DAO Cooperative"},
+        ],
         "DigitalStamp": "",
     }
 
