@@ -266,8 +266,9 @@ def _send_mt199(
         "ReceiverBic": depository["code"],
         # Dict form matches the server-side MT199Request model
         # (SwiftModels.cs:19 -- Dictionary<string, string> AuthorizedOfficers)
-        # and every other MT199 script in the repo. _camelize() treats this
-        # key as opaque (see _OPAQUE_VALUE_KEYS) so the person names are not
+        # and every other MT199 script in the repo. camelize() (from
+        # kore_notice_lib) treats this key as opaque (see OPAQUE_VALUE_KEYS)
+        # so the person names are not
         # rewritten into "bryan Wayne Maiden" / "general Benjii" / ... by
         # the first-character lower-case pass.
         "AuthorizedOfficers": {
