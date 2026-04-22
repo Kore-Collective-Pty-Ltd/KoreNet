@@ -15,7 +15,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: swift.korenet.cloud
+    - host: swift-dashboard.korenet.cloud
       http:
         paths:
           - path: /
@@ -28,5 +28,5 @@ spec:
   tls:
     - secretName: korenetcloud
       hosts:
-        - swift.korenet.cloud
+        - swift-dashboard.korenet.cloud
 {{- end }}
