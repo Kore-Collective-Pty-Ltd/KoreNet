@@ -79,7 +79,9 @@ LICK_HMAC_KEY = os.getenv(
     ),
 )
 if not LICK_HMAC_KEY:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+    )
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"

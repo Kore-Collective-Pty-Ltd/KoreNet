@@ -686,7 +686,10 @@ class KoreNetSecurityFramework:
             }
 
         except requests.RequestException as e:
-            self.logger.warning(f"Compliance API unavailable for {rule_name}: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"Compliance API unavailable for {rule_name}: {e}")
+            )
             return {
                 "status": ComplianceStatus.UNDER_REVIEW,
                 "details": f"Compliance check pending - API unavailable: {e}",
@@ -766,8 +769,8 @@ class KoreNetSecurityFramework:
             for event in events:
                 cursor.execute(
                     """
-                    INSERT OR REPLACE INTO security_events 
-                    (event_id, timestamp, event_type, severity, source_ip, user_id, 
+                    INSERT OR REPLACE INTO security_events
+                    (event_id, timestamp, event_type, severity, source_ip, user_id,
                      system_component, description, resolved, investigation_notes)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -800,7 +803,7 @@ class KoreNetSecurityFramework:
             for check in checks:
                 cursor.execute(
                     """
-                    INSERT OR REPLACE INTO compliance_checks 
+                    INSERT OR REPLACE INTO compliance_checks
                     (check_id, timestamp, regulation, requirement, status, details, remediation_required)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -830,7 +833,7 @@ class KoreNetSecurityFramework:
             for log in logs:
                 cursor.execute(
                     """
-                    INSERT INTO audit_logs 
+                    INSERT INTO audit_logs
                     (log_id, timestamp, user_id, action, resource, result, ip_address, user_agent, risk_score)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -975,8 +978,8 @@ class KoreNetSecurityFramework:
             cursor.execute(
                 """
                 SELECT event_type, severity, source_ip, description, timestamp
-                FROM security_events 
-                ORDER BY timestamp DESC 
+                FROM security_events
+                ORDER BY timestamp DESC
                 LIMIT 10
             """
             )
@@ -997,7 +1000,7 @@ class KoreNetSecurityFramework:
             cursor.execute(
                 """
                 SELECT regulation, status, COUNT(*) as count
-                FROM compliance_checks 
+                FROM compliance_checks
                 GROUP BY regulation, status
             """
             )
@@ -1012,7 +1015,7 @@ class KoreNetSecurityFramework:
             cursor.execute(
                 """
                 SELECT action, result, COUNT(*) as count, AVG(risk_score) as avg_risk
-                FROM audit_logs 
+                FROM audit_logs
                 WHERE timestamp > ?
                 GROUP BY action, result
             """,

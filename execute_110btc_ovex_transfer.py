@@ -382,7 +382,10 @@ def main():
 
     ovex_available = check_ovex_status()
     if not ovex_available:
-        logger.warning("⚠️ OVEX API unavailable - will use fallback providers")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("⚠️ OVEX API unavailable - will use fallback providers")
+        )
 
     logger.info("🔄 Initiating 110 BTC transfer...")
     result = execute_bitcoin_transfer_via_korenet()

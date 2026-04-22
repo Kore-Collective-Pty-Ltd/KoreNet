@@ -118,12 +118,10 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    ),
+    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
 TIMEOUT = 120
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -280,7 +278,7 @@ def get_lick_key_bytes() -> bytes:
     secret = LICK_HMAC_SECRET
     if not secret:
         _lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("LICK_HMAC_SECRET")
         if not _lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -1909,14 +1907,14 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
     story.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
     story.append(Spacer(1, 10))
 
-    footer_text = f"""This document serves as official confirmation of the CBK treasury nostro transfer 
-    processed through KoreNet's institutional vault infrastructure. All transactions are secured with 
+    footer_text = f"""This document serves as official confirmation of the CBK treasury nostro transfer
+    processed through KoreNet's institutional vault infrastructure. All transactions are secured with
     quantum-resistant encryption and backed by comprehensive CBK regulatory compliance verification.
-    
+
     Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}
     Document ID: DOC-{SESSION_ID}
     Blockchain Anchor: {hashlib.sha256(f"ANCHOR-{TRN}-{SESSION_ID}".encode()).hexdigest()[:32]}
-    
+
     KoreNet Payment Processing System - Central Bank of Kenya Treasury Services
     KORE COLLECTIVE PTY LTD - Registration: {KORE_COLLECTIVE_REG}
     KORENET OMEGA ULTRA v7.7.7"""

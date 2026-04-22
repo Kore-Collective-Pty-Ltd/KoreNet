@@ -409,17 +409,17 @@ def generate_rollback_certificate():
     # Certification
     elements.append(Paragraph("ROLLBACK CERTIFICATION", styles["SectionHeader"]))
     cert_text = f"""
-    This certificate confirms that the GPI Genesis payment with KoreID {ORIGINAL_PAYMENT['kore_id']} 
-    and UETR {ORIGINAL_PAYMENT['uetr']} for the amount of ${ORIGINAL_PAYMENT['amount']:,.2f} USD 
+    This certificate confirms that the GPI Genesis payment with KoreID {ORIGINAL_PAYMENT['kore_id']}
+    and UETR {ORIGINAL_PAYMENT['uetr']} for the amount of ${ORIGINAL_PAYMENT['amount']:,.2f} USD
     has been ROLLED BACK and REVERSED due to: MISTAKE ON THE AMOUNT.
-    
-    The original transaction is no longer valid and has been nullified in all ledgers. A corrected 
-    payment for ${REISSUED_PAYMENT['amount']:,.2f} USD (1/10th of original amount) will be reissued 
+
+    The original transaction is no longer valid and has been nullified in all ledgers. A corrected
+    payment for ${REISSUED_PAYMENT['amount']:,.2f} USD (1/10th of original amount) will be reissued
     to the same beneficiary (LCM-NTA TRUIST) with identical settlement parameters.
-    
-    This rollback has been authenticated using all forms of LICK including UV, OmniVision, NoVision, 
+
+    This rollback has been authenticated using all forms of LICK including UV, OmniVision, NoVision,
     Celestial Sovereign Quantum Audit, Apex Sovereign Omega, and all other variants.
-    
+
     Rollback ID: {rollback_id}
     Rollback Hash: {hashlib.sha256(f"ROLLBACK:{rollback_id}:{ORIGINAL_PAYMENT['kore_id']}".encode()).hexdigest()[:32]}
     Blockchain Anchor: KoreNet ULL
@@ -595,18 +595,18 @@ def generate_reissued_payment_documents():
     # Certification
     elements.append(Paragraph("GENESIS CERTIFICATION", styles["SectionHeader"]))
     cert_text = f"""
-    This document certifies that the GPI Genesis Orchestration for the REISSUED transfer of 
-    ${REISSUED_PAYMENT['amount']:,.2f} {REISSUED_PAYMENT['currency']} from {REISSUED_PAYMENT['source_bank']} 
+    This document certifies that the GPI Genesis Orchestration for the REISSUED transfer of
+    ${REISSUED_PAYMENT['amount']:,.2f} {REISSUED_PAYMENT['currency']} from {REISSUED_PAYMENT['source_bank']}
     to {REISSUED_PAYMENT['beneficiary']} has been executed with:
-    
-    - Genesis-tier LICK authentication (all 16+ variants including UV, OmniVision, NoVision, 
+
+    - Genesis-tier LICK authentication (all 16+ variants including UV, OmniVision, NoVision,
       Celestial Sovereign Quantum Audit, Apex Sovereign Omega)
     - 6 critical signals monitoring (all GREEN)
     - Kore Orchestrator, Escrow Smart Contract, and Kore Router integration
     - Comprehensive audit artifact emission with blockchain anchoring
-    
+
     This is a CORRECTED REISSUE at 1/10th of the original amount due to: Mistake on the amount.
-    
+
     Genesis ID: {new_genesis_id}
     Certification Timestamp: {datetime.now(timezone.utc).isoformat()}
     """
@@ -702,12 +702,12 @@ def generate_reissued_payment_documents():
     elements.append(Spacer(1, 20))
 
     cert_text = f"""
-    This Proof of Payment certifies that the CORRECTED sum of ${REISSUED_PAYMENT['amount']:,.2f} USD 
-    (Eight Hundred Ninety-Nine Million Seven Hundred Sixty-Seven Thousand Eight Hundred Forty-Six 
+    This Proof of Payment certifies that the CORRECTED sum of ${REISSUED_PAYMENT['amount']:,.2f} USD
+    (Eight Hundred Ninety-Nine Million Seven Hundred Sixty-Seven Thousand Eight Hundred Forty-Six
     Dollars and Thirty Cents) has been successfully transferred to {REISSUED_PAYMENT['beneficiary']}.
-    
+
     This is a REISSUED payment at 1/10th of the original amount due to: Mistake on the amount.
-    
+
     Document Hash: {hashlib.sha256(f"POP-REISSUE:{new_uetr}:{REISSUED_PAYMENT['amount']}".encode()).hexdigest()[:32]}
     """
     elements.append(Paragraph("CERTIFICATION", styles["SectionHeader"]))
@@ -957,14 +957,14 @@ def generate_reissued_payment_documents():
     elements.append(Spacer(1, 20))
 
     cert_text = f"""
-    This document officially confirms that the CORRECTED sum of ${REISSUED_PAYMENT['amount']:,.2f} USD 
-    (Eight Hundred Ninety-Nine Million Seven Hundred Sixty-Seven Thousand Eight Hundred Forty-Six 
-    Dollars and Thirty Cents) has been credited to the account of {REISSUED_PAYMENT['beneficiary']} 
+    This document officially confirms that the CORRECTED sum of ${REISSUED_PAYMENT['amount']:,.2f} USD
+    (Eight Hundred Ninety-Nine Million Seven Hundred Sixty-Seven Thousand Eight Hundred Forty-Six
+    Dollars and Thirty Cents) has been credited to the account of {REISSUED_PAYMENT['beneficiary']}
     at {REISSUED_PAYMENT['beneficiary_bank']}.
-    
+
     This is a REISSUED payment at 1/10th of the original amount due to: Mistake on the amount.
     The funds are now available for immediate use by the beneficiary.
-    
+
     Confirmation Hash: {hashlib.sha256(f"COC-REISSUE:{new_uetr}:{REISSUED_PAYMENT['amount']}".encode()).hexdigest()[:32]}
     """
     elements.append(Paragraph("OFFICIAL CERTIFICATION", styles["SectionHeader"]))
@@ -1016,7 +1016,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

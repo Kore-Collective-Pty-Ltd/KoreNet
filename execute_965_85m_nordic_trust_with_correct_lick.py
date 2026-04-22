@@ -22,7 +22,10 @@ import requests
 API_BASE_URL = "https://api.korenet.cloud"
 PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 if not PRODUCTION_JWT:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential 'PRODUCTION_JWT' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+    )
+
 LICK_HMAC_KEY = os.getenv("JWT_SECRET", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=")
 
 TRANSFER_CONFIG = {
@@ -111,10 +114,16 @@ class FinalProductionTransferWithCorrectLICK:
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+            )
+
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            )
+
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(

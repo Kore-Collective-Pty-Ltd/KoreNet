@@ -81,12 +81,10 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    ),
+    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
 )
@@ -454,7 +452,12 @@ def create_treasury_account() -> Tuple[bool, Dict]:
             continue
 
     # If API unavailable, proceed with local account creation
-    print("\nOpenBanking API unavailable - proceeding with local account registration")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str(
+            "\nOpenBanking API unavailable - proceeding with local account registration"
+        )
+    )
     print(f"  Account Number: {account_number}")
     print(f"  Account Name: {TREASURY_ACCOUNT['accountName']}")
     print(f"  Bank: {ACCESS_BANK_SA['bankName']}")

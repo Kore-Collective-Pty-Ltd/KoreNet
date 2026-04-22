@@ -118,11 +118,9 @@ class CitibankT0Settlement:
         logger.info("🔐 Fetching authentication secrets...")
 
         jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
-        lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not lick_secret:
-            lick_secret = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            lick_secret = os.getenv("JWT_SECRET", "")
 
         if jwt_secret and lick_secret:
             logger.info("✅ Using environment variables for authentication")

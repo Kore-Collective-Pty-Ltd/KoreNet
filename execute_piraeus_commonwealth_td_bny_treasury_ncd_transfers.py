@@ -26,7 +26,7 @@ NCD Terms:
 - Listing: Clearstream Banking S.A.
 
 Authentication:
-- All LICK variants (UV, Symbolic, Universal, Omniversal, OmniVision, 
+- All LICK variants (UV, Symbolic, Universal, Omniversal, OmniVision,
   Omega Celestial Sovereign Quantum, Omega Ultra Prime Infinity+++,
   Primeval Grandmaster, Totality, IMAX CINEMATIC, Global, Audit,
   KoreHQ, KoreNation, KoreID, KoreLedger, KoreOracle, KoreRouter,
@@ -958,13 +958,13 @@ def generate_ncd_certificate_pdf(
     Certificate on the Maturity Date the Principal Amount together with interest thereon at the rate
     of {NCD_CONFIG['interest_rate']}% per annum, calculated on an Actual/{NCD_CONFIG['day_count']} day count basis, payable annually
     in arrears.
-    
+
     This Certificate constitutes a direct, unconditional, unsecured and unsubordinated obligation
     of the Issuer ranking pari passu with all other unsecured and unsubordinated obligations of
     the Issuer.
-    
+
     This Certificate is in bearer form and is freely negotiable and transferable by delivery.
-    
+
     This Certificate is governed by and shall be construed in accordance with the laws of
     {NCD_CONFIG['governing_law']}.
     """
@@ -1512,13 +1512,11 @@ def main():
     # Initialize HMAC key
     jwt_secret = (
         os.getenv("JWT_SECRET", "")
-        or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     )
     if not jwt_secret:
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        jwt_secret = os.getenv("JWT_SECRET", "")
     hmac_key = (jwt_secret or "fallback-key").encode("utf-8")
 
     # Broadcast Credit Line

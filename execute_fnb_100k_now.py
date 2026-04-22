@@ -13,10 +13,10 @@ import requests
 
 API_BASE = "https://api.korenet.cloud"
 LICK_KEY_B64 = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 )
 if not LICK_KEY_B64:
-    LICK_KEY_B64 = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_KEY_B64 = os.getenv("JWT_SECRET", "")
 LICK_KEY = base64.b64decode(LICK_KEY_B64)
 
 
