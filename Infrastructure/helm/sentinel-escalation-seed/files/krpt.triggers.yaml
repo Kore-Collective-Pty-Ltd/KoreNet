@@ -1,0 +1,64 @@
+# KRPT (KoreNet Risk and Policy Triggering) Configuration
+# Event-driven triggers for Sentinel escalation workflow
+# Version: 1.0
+
+version: "1.0"
+
+triggers:
+  - event: "LEDGER.POSTED"
+    action: "ENTER_TIER"
+    target_tier: 0
+    description: "Transaction posted internally starts observation"
+    constraints:
+      - "amount > 0"
+      - "ack_status == ACK_MISSING"
+
+  - event: "ACK.RECEIVED"
+    action: "CLOSE_CASE"
+    description: "ACK received closes the case"
+    constraints:
+      - "kore_id exists"
+
+  - event: "TIMER.SLA_BREACH"
+    action: "ENTER_TIER"
+    target_tier: 1
+    description: "Tier 0 SLA breach escalates to Tier 1"
+    constraints:
+      - "current_tier == 0"
+
+  - event: "TIMER.NO_RESPONSE"
+    action: "ENTER_TIER"
+    target_tier: 2
+    description: "Tier 1 no response escalates to Tier 2"
+    constraints:
+      - "current_tier == 1"
+
+  - event: "TIMER.NO_RESPONSE"
+    action: "ENTER_TIER"
+    target_tier: 3
+    description: "Tier 2 silence escalates to Tier 3"
+    constraints:
+      - "current_tier == 2"
+
+  - event: "TIMER.NO_RESPONSE"
+    action: "ENTER_TIER"
+    target_tier: 4
+    description: "Tier 3 silence escalates to Tier 4"
+    constraints:
+      - "current_tier == 3"
+
+  - event: "CASE.STATE"
+    action: "PREP_TIER5_REGULATORY_PACK"
+    target_tier: 5
+    description: "Tier 4 denial or silence prepares for Tier 5"
+    constraints:
+      - "current_tier == 4"
+      - "last_response_classification == WRITTEN_REFUSAL || timer_event == NO_RESPONSE"
+
+  - event: "HUMAN_ACK"
+    action: "MARK_READY_FOR_SUBMISSION"
+    target_tier: 5
+    description: "Human ACK at Tier 5 marks ready for submission"
+    constraints:
+      - "requested_action == AUTHORIZE_REGULATORY_SUBMISSION"
+      - "actor == bryan@korenet.cloud"
