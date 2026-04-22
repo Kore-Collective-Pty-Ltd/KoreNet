@@ -439,7 +439,7 @@ class TreasuryTransferResult:
 # =============================================================================
 
 DEFAULT_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 ) or os.getenv("LICK_HMAC_SECRET")
 
 if not DEFAULT_LICK_HMAC_KEY:
@@ -672,12 +672,18 @@ def execute_kore_orchestrator_workflow(
                 "response": result,
             }
         else:
-            logger.info(
-                f"Orchestrator API returned {response.status_code}, proceeding with local orchestration"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Orchestrator API returned {response.status_code}, proceeding with local orchestration"
+                )
             )
     except requests.exceptions.RequestException as e:
-        logger.info(
-            f"Orchestrator API not available ({str(e)}), proceeding with local orchestration"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                f"Orchestrator API not available ({str(e)}), proceeding with local orchestration"
+            )
         )
 
     # Local orchestration fallback - fully functional implementation
@@ -1461,15 +1467,15 @@ def generate_comprehensive_pdf(result: TreasuryTransferResult) -> Optional[str]:
     elements.append(Spacer(1, 10))
 
     notary_text = """
-    This document certifies that the Bank of America Internal Treasury Transfer of 
-    $1,300,000,000,000.00 USD (One Trillion Three Hundred Billion US Dollars) has been 
+    This document certifies that the Bank of America Internal Treasury Transfer of
+    $1,300,000,000,000.00 USD (One Trillion Three Hundred Billion US Dollars) has been
     executed successfully through the KoreNet Treasury Transfer Orchestrator.
-    
-    The transfer has been processed as an Internal Treasury Journal / Book Transfer with 
-    T+0 settlement via Internal BoA Treasury Ops rail. All compliance checks have been 
+
+    The transfer has been processed as an Internal Treasury Journal / Book Transfer with
+    T+0 settlement via Internal BoA Treasury Ops rail. All compliance checks have been
     completed and the transfer is classified as an Internal Treasury Reallocation.
-    
-    This transfer is irreversible and has been posted to the Core Treasury Ledger with 
+
+    This transfer is irreversible and has been posted to the Core Treasury Ledger with
     immediate reflection on the BoA balance sheet. The funds are confirmed available and usable.
     """
     elements.append(Paragraph(notary_text.strip(), normal_style))
@@ -1498,7 +1504,7 @@ def generate_comprehensive_pdf(result: TreasuryTransferResult) -> Optional[str]:
     Reference: {CONTRACT_REFERENCE}
     Generated: {datetime.now(timezone.utc).isoformat()}
     Document Hash: {hashlib.sha256(f"{result.transfer_id}-{result.timestamp}".encode()).hexdigest()[:32]}
-    
+
     {COMPANY_NAME} | {COMPANY_ADDRESS}
     {COMPANY_PHONE1} | {COMPANY_EMAIL} | {COMPANY_WEBSITE}
     """

@@ -32,10 +32,10 @@ class CanadaPaymentsWiseWorkflow:
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
         self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("LICK_HMAC_SECRET")
         if not self.lick_key:
-            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            self = os.getenv("JWT_SECRET", "")
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
         self.source_vault = "INVESTEC-NOSTRO-MARJORIE-20B"
 
@@ -1070,7 +1070,7 @@ Verification URL: https://verify.korenet.cloud/{result['kore_id']}
                          KORE COLLECTIVE PTY LTD
                     KoreNet Primary Settlement Node
                          Johannesburg, South Africa
-                         
+
                          Tel: +27 (0) 11 XXX XXXX
                          Email: settlements@korenet.cloud
                          Web: https://korenet.cloud

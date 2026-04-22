@@ -182,7 +182,10 @@ class RealProductionEscrowSettlement:
             kyc_status = kyc_response.get("status", "UNKNOWN")
             print(f"✅ KYC/AML Check: {kyc_status}")
         except Exception as e:
-            print(f"⚠️  KYC/AML API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️  KYC/AML API unavailable: {str(e)}")
+            )
             print("⚠️  Manual compliance verification required")
             kyc_status = "MANUAL_VERIFICATION_REQUIRED"
 
@@ -199,7 +202,10 @@ class RealProductionEscrowSettlement:
             sanctions_status = sanctions_response.get("status", "UNKNOWN")
             print(f"✅ Sanctions Screening: {sanctions_status}")
         except Exception as e:
-            print(f"⚠️  Sanctions screening API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️  Sanctions screening API unavailable: {str(e)}")
+            )
             print("⚠️  Manual sanctions verification required")
             sanctions_status = "MANUAL_VERIFICATION_REQUIRED"
 
@@ -273,7 +279,10 @@ class RealProductionEscrowSettlement:
             print(f"   Escrow Address: {escrow_address}")
             print(f"   Contract Hash: {contract_hash}")
         except Exception as e:
-            print(f"⚠️  Escrow API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️  Escrow API unavailable: {str(e)}")
+            )
             print("⚠️  Generating local contract - requires manual blockchain anchoring")
             escrow_address = f"0x{uuid.uuid4().hex}"
             contract_hash = hashlib.sha256(
@@ -313,7 +322,10 @@ class RealProductionEscrowSettlement:
             print(f"✅ Real Treasury Funds Reserved via API")
             print(f"   Hold ID: {treasury_hold_id}")
         except Exception as e:
-            print(f"⚠️  Treasury API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️  Treasury API unavailable: {str(e)}")
+            )
             print("⚠️  Manual treasury reservation required")
             treasury_hold_id = f"HOLD-MANUAL-{uuid.uuid4().hex[:12]}"
 
@@ -469,7 +481,10 @@ class RealProductionEscrowSettlement:
                 print("⚠️  Manual follow-up required with signatories")
 
         except Exception as e:
-            print(f"❌ Multisig API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"❌ Multisig API unavailable: {str(e)}")
+            )
             print("❌ MANUAL MULTISIG APPROVAL REQUIRED")
             print("   Required signatories:")
             print("   1. BW Maiden Governor (bryan@korenet.cloud)")
@@ -515,7 +530,10 @@ class RealProductionEscrowSettlement:
             print(f"✅ Funds Marked Visible and Spendable in Production Portal")
             print(f"   Portal Reference: {portal_ref}")
         except Exception as e:
-            print(f"⚠️  Portal API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️  Portal API unavailable: {str(e)}")
+            )
             print("⚠️  Manual portal update required")
             portal_ref = f"PORTAL-MANUAL-{uuid.uuid4().hex[:12]}"
 
@@ -573,7 +591,10 @@ class RealProductionEscrowSettlement:
             print(f"   Audit Log ID: {audit_log_id}")
             print(f"   Blockchain Anchor: {blockchain_anchor}")
         except Exception as e:
-            print(f"⚠️  Audit API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️  Audit API unavailable: {str(e)}")
+            )
             print(
                 "⚠️  Local audit trail generated - requires manual blockchain anchoring"
             )
@@ -626,7 +647,10 @@ class RealProductionEscrowSettlement:
             for recipient in recipients:
                 print(f"   ✉️  {recipient}")
         except Exception as e:
-            print(f"⚠️  Notification API unavailable: {str(e)}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️  Notification API unavailable: {str(e)}")
+            )
             print("⚠️  Manual notification required to:")
             for recipient in recipients:
                 print(f"   ✉️  {recipient}")

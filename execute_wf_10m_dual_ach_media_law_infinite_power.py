@@ -73,11 +73,12 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 if not LICK_HMAC_KEY:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+    )
+
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
 PRODUCTION_MODE = True
 
@@ -252,7 +253,9 @@ def convert_keys_to_camel_case(obj: Any) -> Any:
 
 def generate_lick_signature(payload_dict: Dict[str, Any], timestamp: int) -> tuple:
     if not LICK_HMAC_KEY:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+        )
 
     camel_payload = convert_keys_to_camel_case(payload_dict)
     payload_json = json.dumps(

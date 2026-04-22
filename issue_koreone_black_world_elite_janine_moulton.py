@@ -505,11 +505,17 @@ def issue_virtual_card(
             print(f"  API Response: SUCCESS")
             last_4 = api_result.get("last4", last_4)
         else:
-            print(
-                f"  API Response: {response.status_code} - Proceeding with local orchestration"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"  API Response: {response.status_code} - Proceeding with local orchestration"
+                )
             )
     except Exception as e:
-        print(f"  API call failed: {e} - Proceeding with local orchestration")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"  API call failed: {e} - Proceeding with local orchestration")
+        )
 
     # Step 6: Vault pairing
     print("\nStep 6: Pairing card with vault...")

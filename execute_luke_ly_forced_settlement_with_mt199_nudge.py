@@ -219,8 +219,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Vault release API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Vault release API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "releaseId": f"VLT-REL-{uuid.uuid4().hex[:8].upper()}",
@@ -251,8 +254,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Pairing dissolution API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Pairing dissolution API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "dissolveId": f"DISSOLVE-{uuid.uuid4().hex[:8].upper()}",
@@ -292,8 +298,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Forced settlement API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Forced settlement API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "transferId": f"LUKE-LY-FORCED-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -322,8 +331,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Master vault sync API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Master vault sync API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "syncId": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
@@ -359,8 +371,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Broadcast API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Broadcast API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "broadcastId": f"BROADCAST-{uuid.uuid4().hex[:8].upper()}",
@@ -389,8 +404,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Pairing re-addition API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Pairing re-addition API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "readdId": f"READD-{uuid.uuid4().hex[:8].upper()}",
@@ -419,8 +437,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Settlement confirmation API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Settlement confirmation API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "confirmationId": f"CONF-{uuid.uuid4().hex[:8].upper()}",

@@ -308,9 +308,7 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
 
         # Check environment variables first (Devin secrets)
         env_jwt = os.getenv("JWT_SECRET") or os.getenv("KORENET_JWT_SECRET")
-        env_lick = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        env_lick = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not env_lick:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -572,7 +570,10 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
                     )
 
             except requests.exceptions.RequestException as e:
-                logger.warning(f"Credit line API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"Credit line API unavailable: {e}")
+                )
                 logger.info("Continuing with offline credit line broadcast")
 
         logger.info(f"Credit Line Broadcast Completed")
@@ -1086,7 +1087,10 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
                     )
 
             except requests.exceptions.RequestException as e:
-                logger.warning(f"Treasury API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"Treasury API unavailable: {e}")
+                )
                 logger.info("Continuing with offline treasury submission")
 
         self.escrow_data["treasury_submission"] = treasury_submission

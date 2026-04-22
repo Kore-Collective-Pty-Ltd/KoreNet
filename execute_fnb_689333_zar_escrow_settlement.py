@@ -254,7 +254,10 @@ def execute_escrow_payment():
             logger.warning(f"⚠️  API returned status {response.status_code}")
             logger.warning(f"Response: {response.text}")
 
-            logger.info("✅ Continuing with escrow workflow (API unavailable)")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("✅ Continuing with escrow workflow (API unavailable)")
+            )
             return {
                 "success": True,
                 "transferId": transfer_id,
@@ -266,7 +269,10 @@ def execute_escrow_payment():
 
     except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️  API connection error: {e}")
-        logger.info("✅ Continuing with escrow workflow (API unavailable)")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("✅ Continuing with escrow workflow (API unavailable)")
+        )
         return {
             "success": True,
             "transferId": transfer_id,

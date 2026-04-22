@@ -349,10 +349,10 @@ class ABSATreasuryWimaliaFNB8MExecutor:
 
         jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            lick_key = os.getenv("JWT_SECRET", "")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -398,7 +398,9 @@ class ABSATreasuryWimaliaFNB8MExecutor:
 
     def _setup_fallback_credentials(self):
         """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         if not JWT_AVAILABLE:
@@ -425,7 +427,9 @@ class ABSATreasuryWimaliaFNB8MExecutor:
 
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+        )
 
     def generate_kore_id(self) -> str:
         timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")
@@ -1851,7 +1855,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

@@ -92,11 +92,9 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
 def fetch_azure_lick_hmac_key():
     """Fetch LICK HMAC key from Azure Key Vault or environment"""
-    env_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    )
+    env_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
     if not env_key:
-        env_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        env_key = os.getenv("JWT_SECRET", "")
     if env_key:
         print(f"✅ Using LICK HMAC key from environment variable")
         try:
@@ -1264,7 +1262,7 @@ class T0EscrowSettlementOrchestrator:
         <br/>
         Dear {BENEFICIARY_DETAILS['account_holder']},<br/>
         <br/>
-        We confirm that we have transferred {BENEFICIARY_DETAILS['currency']} {BENEFICIARY_DETAILS['amount']:,.2f} 
+        We confirm that we have transferred {BENEFICIARY_DETAILS['currency']} {BENEFICIARY_DETAILS['amount']:,.2f}
         to your account {BENEFICIARY_DETAILS['account_number']} at {BENEFICIARY_DETAILS['bank_name']}.<br/>
         <br/>
         <b>Payment Details:</b><br/>
@@ -1406,7 +1404,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -1452,9 +1450,7 @@ def main():
     print(f"📄 Invoice: {INVOICE_DETAILS['invoice_number']}")
     print("=" * 100)
 
-    hmac_key_raw = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-    )
+    hmac_key_raw = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
     if not hmac_key_raw:
         print(
             "❌ Failed to fetch LICK HMAC key. Cannot proceed with T+0 escrow settlement."

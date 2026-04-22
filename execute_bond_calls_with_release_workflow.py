@@ -27,7 +27,9 @@ def wait_for_transfer_arrivals(surety_data, promissory_data):
         "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
     )
     if not token:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential 'token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+        )
 
     headers = {
         "Authorization": f"Bearer {token}",
@@ -79,7 +81,9 @@ def wait_for_transfer_arrivals(surety_data, promissory_data):
 
         time.sleep(poll_interval)
 
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+    )
 
 
 def execute_release_workflows(surety_data, promissory_data):
@@ -131,7 +135,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

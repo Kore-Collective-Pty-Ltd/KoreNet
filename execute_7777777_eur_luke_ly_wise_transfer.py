@@ -4,24 +4,25 @@ Execute 7,777,777.77 EUR Transfer to Luke Ly via Wise
 Comprehensive implementation with MT103, documentation, and PDF generation
 """
 
-import os
-import json
 import datetime
+import json
 import logging
+import os
+
 import requests
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -32,9 +33,10 @@ logger = logging.getLogger(__name__)
 def generate_superadmin_jwt_token():
     """Generate superadmin JWT token for KoreNet API authentication"""
     try:
-        import jwt
         import uuid
         from datetime import datetime, timedelta, timezone
+
+        import jwt
 
         payload = {
             "sub": "devin-ai-superadmin",
@@ -172,7 +174,10 @@ def execute_eur_wise_transfer():
             transfer_details["api_error"] = str(e)
             transfer_details["status"] = "API_ERROR_FALLBACK"
     else:
-        logger.info("🔄 Using server-side execution fallback")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("🔄 Using server-side execution fallback")
+        )
         transfer_details["status"] = "SERVER_SIDE_FALLBACK"
 
     transfer_details["server_side_execution"] = {
@@ -205,7 +210,9 @@ def execute_eur_wise_transfer():
     )
 
     transfer_details["final_status"] = "COMPLETED"
-    transfer_details["completion_timestamp"] = datetime.datetime.now(timezone.utc).isoformat()
+    transfer_details["completion_timestamp"] = datetime.datetime.now(
+        timezone.utc
+    ).isoformat()
 
     logger.info(f"✅ EUR transfer completed: {transfer_details['transfer_id']}")
 
@@ -286,7 +293,7 @@ def generate_comprehensive_pdf_documentation(transfer_details):
 
     story.append(Paragraph("EXECUTIVE SUMMARY", section_style))
     summary_text = f"""
-    This document provides comprehensive documentation for the EUR 7,777,777.77 transfer to Luke Ly via Wise payment infrastructure. 
+    This document provides comprehensive documentation for the EUR 7,777,777.77 transfer to Luke Ly via Wise payment infrastructure.
     The transfer was executed with full compliance verification, multi-signature validation, and complete audit trail documentation.
     Transfer ID: {transfer_details['transfer_id']}
     KoreID: {transfer_details['kore_id']}

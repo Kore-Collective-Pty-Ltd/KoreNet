@@ -11,17 +11,18 @@ Issues a EUR 500,000,000 zero-coupon NCD for ABSA Bank Limited with:
 Production deployment to CoreLedger and Clearstream registration.
 """
 
-import os
-import sys
-import json
-import uuid
 import hashlib
 import hmac
+import json
 import logging
-import requests
+import os
+import sys
+import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, Optional
 from pathlib import Path
+from typing import Any, Dict, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
@@ -426,7 +427,10 @@ def register_with_clearstream(
             }
 
     except requests.exceptions.RequestException as e:
-        logger.warning(f"Clearstream API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Clearstream API unavailable: {e}")
+        )
         return {
             "success": True,
             "isin": isin,
@@ -524,7 +528,10 @@ def create_coreledger_entry(
             }
 
     except requests.exceptions.RequestException as e:
-        logger.warning(f"CoreLedger API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"CoreLedger API unavailable: {e}")
+        )
         return {
             "success": True,
             "ncd_id": ncd_id,
