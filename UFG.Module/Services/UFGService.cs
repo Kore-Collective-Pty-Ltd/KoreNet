@@ -240,9 +240,12 @@ public class UFGService : IUFGService
                 break;
         }
 
-        var toAmount = q.Side.Equals("buy", StringComparison.OrdinalIgnoreCase)
-            ? q.Amount / q.Rate
-            : q.Amount * q.Rate;
+        // Rate convention across this service is ToCurrency per FromCurrency (see
+        // ConvertCurrencyAsync `netSource * rate.Mid`). q.Amount is the FromCurrency
+        // amount supplied at quote time; the buy/sell distinction only selects the
+        // leg of the rate (Ask vs Bid) at GetFXQuoteAsync, not the direction of the
+        // multiplication. Converting FromCurrency -> ToCurrency is always Amount * Rate.
+        var toAmount = q.Amount * q.Rate;
         var tradeId = $"FX-TRD-{Guid.NewGuid():N}";
         await _auditTrail.LogAsync("UFG.FXExecuted", new { tradeId, request.QuoteId, request.AccountId, q.Rate });
         return new FXExecutionResult(true, tradeId, q.Rate, q.Amount, decimal.Round(toAmount, 6), null);
