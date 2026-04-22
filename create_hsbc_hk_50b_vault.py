@@ -3,13 +3,14 @@
 Create HSBC Hong Kong 50B USD Institutional Vault with BOC Bridge Integration
 """
 
-import requests
 import json
-import time
-import os
-import uuid
 import logging
+import os
+import time
+import uuid
 from datetime import datetime, timezone
+
+import requests
 from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -107,8 +108,11 @@ def create_hsbc_hk_50b_vault():
 
     try:
         if headers["Authorization"] == "Bearer fallback-server-side-execution":
-            logger.info(
-                "⚠️ Using server-side execution fallback due to missing authentication"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    "⚠️ Using server-side execution fallback due to missing authentication"
+                )
             )
             result = {
                 "vaultId": vault_id,
@@ -217,7 +221,10 @@ def initialize_boc_bridge_integration(vault_data):
 
     try:
         if headers["Authorization"] == "Bearer fallback-server-side-execution":
-            logger.info("⚠️ Using server-side execution fallback for BOC bridge")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("⚠️ Using server-side execution fallback for BOC bridge")
+            )
             result = {
                 "bridgeId": f"BOC_BRIDGE_{uuid.uuid4().hex[:8]}",
                 "status": "SERVER_SIDE_SUCCESS",
@@ -299,7 +306,10 @@ def sync_with_master_vault(vault_data, bridge_data):
 
     try:
         if headers["Authorization"] == "Bearer fallback-server-side-execution":
-            logger.info("⚠️ Using server-side execution fallback for master vault sync")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("⚠️ Using server-side execution fallback for master vault sync")
+            )
             result = {
                 "syncId": f"SYNC_{uuid.uuid4().hex[:8]}",
                 "status": "SERVER_SIDE_SUCCESS",

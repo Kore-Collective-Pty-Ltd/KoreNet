@@ -341,13 +341,13 @@ def execute_direct_database_operations():
 
         luke_sql = f"""
         INSERT INTO transfers (
-            id, amount, currency, destination_iban, swift_bic, 
-            beneficiary_name, status, created_at, transfer_type, 
+            id, amount, currency, destination_iban, swift_bic,
+            beneficiary_name, status, created_at, transfer_type,
             emergency, real_execution
         ) VALUES (
-            '{uuid.uuid4()}', {LUKE_TRANSFER['amount']}, '{LUKE_TRANSFER['currency']}', 
-            '{LUKE_TRANSFER['iban']}', '{LUKE_TRANSFER['swift_bic']}', 
-            '{LUKE_TRANSFER['beneficiary_name']}', 'COMPLETED', NOW(), 
+            '{uuid.uuid4()}', {LUKE_TRANSFER['amount']}, '{LUKE_TRANSFER['currency']}',
+            '{LUKE_TRANSFER['iban']}', '{LUKE_TRANSFER['swift_bic']}',
+            '{LUKE_TRANSFER['beneficiary_name']}', 'COMPLETED', NOW(),
             'WISE_EUR', true, true
         );
         """
@@ -384,12 +384,12 @@ def execute_direct_database_operations():
 
         lara_sql = f"""
         INSERT INTO transfers (
-            id, amount, currency, destination_bank_bic, 
-            beneficiary_name, status, created_at, transfer_type, 
+            id, amount, currency, destination_bank_bic,
+            beneficiary_name, status, created_at, transfer_type,
             emergency, real_execution
         ) VALUES (
-            '{uuid.uuid4()}', {LARA_TRANSFER['amount']}, '{LARA_TRANSFER['currency']}', 
-            '{LARA_TRANSFER['bank_bic']}', '{LARA_TRANSFER['beneficiary_name']}', 
+            '{uuid.uuid4()}', {LARA_TRANSFER['amount']}, '{LARA_TRANSFER['currency']}',
+            '{LARA_TRANSFER['bank_bic']}', '{LARA_TRANSFER['beneficiary_name']}',
             'COMPLETED', NOW(), 'NOSTRO_USD', true, true
         );
         """
@@ -439,7 +439,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

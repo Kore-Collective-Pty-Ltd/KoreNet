@@ -34,9 +34,7 @@ FABRIC_DATA_HOST = os.getenv(
     "FABRIC_DATA_HOST", "fabric-data.default.svc.cluster.local"
 )
 FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "50051"))
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 
 BENEFICIARY = {
     "companyName": "PT STRATEGIS PRIMA KONSULTAN INDO",
@@ -191,7 +189,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

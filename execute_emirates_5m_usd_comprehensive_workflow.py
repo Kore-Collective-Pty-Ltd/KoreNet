@@ -25,11 +25,9 @@ class Emirates5MWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not self.lick_key:
-            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            self = os.getenv("JWT_SECRET", "")
         self.user_email = os.getenv("KORENET_USER_EMAIL", "system@korenet.cloud")
 
         if not self.jwt_token:
@@ -181,7 +179,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

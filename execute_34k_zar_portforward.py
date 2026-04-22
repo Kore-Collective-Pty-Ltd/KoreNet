@@ -21,9 +21,7 @@ from payments_pb2_grpc import PaymentsStub
 # Use localhost via kubectl port-forward (insecure channel)
 FABRIC_ENDPOINT = "localhost:50051"
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-)
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
 
 PAYMENT_34K_ZAR = {
     "name": "R34,000 ZAR to DR LI STRYDOM",
@@ -60,7 +58,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

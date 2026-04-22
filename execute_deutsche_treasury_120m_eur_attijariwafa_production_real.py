@@ -240,11 +240,9 @@ class Deutsche120MEURProductionExecutor:
     def __init__(self):
         self.wise_api_token = WISE_API_TOKEN
         self.wise_profile_id = None
-        self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
-        )
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not self.hmac_key:
-            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            self = os.getenv("JWT_SECRET", "")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = (
             f"DEUTSCHE-120M-EUR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"

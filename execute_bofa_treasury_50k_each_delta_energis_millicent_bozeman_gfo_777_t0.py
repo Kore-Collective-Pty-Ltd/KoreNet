@@ -107,7 +107,7 @@ LICK_HMAC_SECRET = (
     os.getenv("LICK_HMAC_SECRET")
     or os.getenv("KORE_LICK_HMAC_KEY")
     or os.getenv("JWT_SECRET")
-    or "korenet-production-hmac-key"
+    or ""
 )
 TIMEOUT = 120
 CURRENCY = "USD"
@@ -273,7 +273,7 @@ ULL_BROADCAST_TARGETS = [
 
 
 def get_lick_key_bytes() -> bytes:
-    secret = LICK_HMAC_SECRET or "korenet-production-hmac-key"
+    secret = LICK_HMAC_SECRET or ""
     try:
         return base64.b64decode(secret)
     except Exception:

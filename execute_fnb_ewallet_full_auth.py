@@ -35,10 +35,10 @@ import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
 )
 if not LICK_SECRET:
-    LICK_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_SECRET = os.getenv("JWT_SECRET", "")
 
 # Payment Details
 PAYMENT_CONFIG = {

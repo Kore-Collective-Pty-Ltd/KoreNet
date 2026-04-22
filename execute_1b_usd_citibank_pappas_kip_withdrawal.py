@@ -82,7 +82,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -367,10 +367,10 @@ def submit_to_production_rail(self, payload):
 
         exec_summary = f"""
         <b>Executive Summary:</b><br/>
-        This document confirms the successful execution of a KIP (Kore Investment Protocol) withdrawal 
-        of USD 1,000,000,000.00 from the Investec Nostro Vault (INVESTEC-NOSTRO-MARJORIE-20B) to 
+        This document confirms the successful execution of a KIP (Kore Investment Protocol) withdrawal
+        of USD 1,000,000,000.00 from the Investec Nostro Vault (INVESTEC-NOSTRO-MARJORIE-20B) to
         beneficiary {self.beneficiary_name} via Citibank correspondent banking network.<br/><br/>
-        
+
         <b>Key Details:</b><br/>
         • Source: Investec Nostro Account {self.account_number}<br/>
         • Amount: {self.amount_usd} {self.currency}<br/>
@@ -463,7 +463,7 @@ def submit_to_production_rail(self, payload):
         • Investec Bank compliance protocols followed<br/>
         • Citibank correspondent banking agreements honored<br/>
         • KoreNet regulatory framework compliance verified<br/><br/>
-        
+
         <b>Technical Implementation:</b><br/>
         • Production JWT token with nostro.transfer and kip.withdrawal roles<br/>
         • Enhanced authorization level with multi-signature validation<br/>

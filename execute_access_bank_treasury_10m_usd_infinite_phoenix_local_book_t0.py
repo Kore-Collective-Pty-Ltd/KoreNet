@@ -456,7 +456,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             self.jwt_token = jwt_bearer
             lick_key = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                os.getenv("JWT_SECRET", ""),
             ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
             if not lick_key:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -470,10 +470,10 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         # Priority 2: Use JWT_SECRET to generate token
         jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
         ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            lick_key = os.getenv("JWT_SECRET", "")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -568,7 +568,9 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+        )
 
     def generate_lick_signature(
         self, payload: str, timestamp: str, lick_type: str = "standard"
