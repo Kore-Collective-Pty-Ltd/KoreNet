@@ -268,6 +268,55 @@ describe("MonetaryLayerV2 — KoreNet New Monetary Layer (NML)", function () {
     ).to.be.revertedWith("MonetaryLayerV2: insufficient reserve for M1 mint");
   });
 
+  it("controller can burn blacklisted holder balances to recover capacity", async () => {
+    // Regression: blacklisting an M1/M2 holder must NOT permanently strand
+    // reserve capacity. _update must allow burn (to == 0) even when the
+    // `from` address is blacklisted, so the monetary controller can clear
+    // the outstanding balance through burnM1/burnM2.
+    const expiry = (await ethers.provider.getBlock("latest")).timestamp +
+      365 * 24 * 3600;
+    await reserves
+      .connect(attestor)
+      .registerAttestation(
+        ethers.id("NCD-BL"),
+        0,
+        USD6(1_000_000),
+        expiry,
+        ethers.id("evidence:bl")
+      );
+    await nml
+      .connect(treasury)
+      .mintM1(alice.address, USD6(100_000), "pre-blacklist");
+
+    // Blacklist alice — regular transfers and mints must fail afterwards.
+    await m1.setBlacklisted(alice.address, true);
+    await expect(
+      m1.connect(alice).transfer(bob.address, USD6(1))
+    ).to.be.revertedWith("KUSDv2: sender blacklisted");
+    await expect(
+      nml.connect(treasury).mintM1(alice.address, USD6(1), "blocked")
+    ).to.be.revertedWith("KUSDv2: recipient blacklisted");
+
+    // Controller-initiated burn must succeed to clear the stranded capacity.
+    await nml
+      .connect(treasury)
+      .burnM1(alice.address, USD6(100_000), "blacklist-clear");
+    expect(await m1.balanceOf(alice.address)).to.equal(0n);
+    expect(await nml.outstandingM1Usd6()).to.equal(0n);
+
+    // M2 path: mint via sovereign-holder + blacklist + controller-burn.
+    await m2.grantRole(SOVEREIGN_HOLDER_ROLE, bob.address);
+    await nml
+      .connect(treasury)
+      .mintM2(bob.address, USD6(100_000), "pre-blacklist-m2");
+    await m2.setBlacklisted(bob.address, true);
+    await nml
+      .connect(treasury)
+      .burnM2(bob.address, USD6(100_000), "blacklist-clear-m2");
+    expect(await m2.balanceOf(bob.address)).to.equal(0n);
+    expect(await nml.outstandingM2Usd6()).to.equal(0n);
+  });
+
   it("burn cannot exceed outstanding", async () => {
     const expiry = (await ethers.provider.getBlock("latest")).timestamp +
       365 * 24 * 3600;

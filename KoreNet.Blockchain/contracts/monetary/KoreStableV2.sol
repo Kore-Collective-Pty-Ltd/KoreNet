@@ -85,8 +85,17 @@ contract KoreStableV2 is ERC20, AccessControl, Pausable {
         address to,
         uint256 value
     ) internal override whenNotPaused {
-        require(!blacklisted[from], "KUSDv2: sender blacklisted");
-        require(!blacklisted[to], "KUSDv2: recipient blacklisted");
+        // Allow controller-initiated burns to clear stranded balances —
+        // otherwise blacklisting an address would permanently consume its
+        // share of the reserve capacity with no recovery path. The burn()
+        // path is already gated by CONTROLLER_ROLE so only the monetary
+        // controller can trigger this bypass. Mints (from == 0) and
+        // transfers still enforce both sides of the blacklist.
+        bool isBurn = to == address(0);
+        if (!isBurn) {
+            require(!blacklisted[from], "KUSDv2: sender blacklisted");
+            require(!blacklisted[to], "KUSDv2: recipient blacklisted");
+        }
         super._update(from, to, value);
     }
 }
