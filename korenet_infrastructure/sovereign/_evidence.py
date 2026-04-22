@@ -59,11 +59,16 @@ def resolve_lick_hmac_key(raw: Optional[str]) -> bytes:
         raise SovereignEvidenceError("LICK_HMAC_KEY env var is required (fail-closed).")
     if stripped.startswith("0x"):
         try:
-            return bytes.fromhex(stripped[2:])
+            key = bytes.fromhex(stripped[2:])
         except ValueError as exc:
             raise SovereignEvidenceError(
                 f"LICK_HMAC_KEY 0x-prefix is not valid hex: {exc}"
             ) from exc
+        if not key:
+            raise SovereignEvidenceError(
+                "LICK_HMAC_KEY 0x-prefix resolves to empty key (fail-closed)."
+            )
+        return key
     try:
         return bytes.fromhex(stripped)
     except ValueError:
