@@ -118,7 +118,8 @@ _RESERVE_KIND = {
     "PhysicalBullion": 4,
 }
 
-# Deterministic genesis reserve set. All USD values are USD-6 (USDC-style).
+# Deterministic genesis reserve set. All USD values are whole USD (not USD-6);
+# they are scaled to USD-6 at registration time by multiplying by 1_000_000.
 # These are anchored to real KoreNet treasury artefacts referenced in prior
 # sessions; the actual off-chain evidence lives in the 54-vault + NCD pack.
 _GENESIS_RESERVES: List[Dict[str, Any]] = [
@@ -438,7 +439,9 @@ class MonetaryLayerGenesisOrchestrator:
             or os.environ.get("MONETARY_ATTESTOR_ADDRESS", self.deployer_address)
         )
         bps = int(
-            collateralization_bps or os.environ.get("MONETARY_COLLAT_BPS", "10000")
+            collateralization_bps
+            if collateralization_bps is not None
+            else os.environ.get("MONETARY_COLLAT_BPS", "10000")
         )
         if bps < 10000 or bps > 20000:
             raise ValueError(
