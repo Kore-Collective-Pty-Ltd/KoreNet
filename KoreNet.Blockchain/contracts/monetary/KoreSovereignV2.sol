@@ -91,11 +91,20 @@ contract KoreSovereignV2 is ERC20, AccessControl, Pausable {
         address to,
         uint256 value
     ) internal override whenNotPaused {
-        require(!blacklisted[from], "KSOVv2: sender blacklisted");
-        require(!blacklisted[to], "KSOVv2: recipient blacklisted");
+        // Allow controller-initiated burns to clear stranded balances —
+        // otherwise blacklisting an address would permanently consume its
+        // share of the reserve capacity with no recovery path. The burn()
+        // path is already gated by CONTROLLER_ROLE so only the monetary
+        // controller can trigger this bypass. Mints (from == 0) and
+        // transfers still enforce both sides of the blacklist.
+        bool isBurn = to == address(0);
+        if (!isBurn) {
+            require(!blacklisted[from], "KSOVv2: sender blacklisted");
+            require(!blacklisted[to], "KSOVv2: recipient blacklisted");
+        }
 
-        // Allow mint (from == 0) and burn (to == 0) to bypass the
-        // sovereign-holder gate (enforced at mint-time for the target).
+        // Mint (from == 0) and burn (to == 0) bypass the sovereign-holder
+        // gate; transfers still require the recipient to hold the role.
         if (from != address(0) && to != address(0)) {
             require(
                 hasRole(SOVEREIGN_HOLDER_ROLE, to),
