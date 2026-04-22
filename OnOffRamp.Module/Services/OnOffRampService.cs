@@ -92,20 +92,35 @@ public class OnOffRampService : IOnOffRampService
 
     public async Task<OnRampResult> ExecuteOnRampAsync(OnRampRequest request)
     {
-        if (!_onRampQuotes.TryGetValue(request.QuoteId, out var q))
-            return new OnRampResult(false, null, "Rejected", null, "Quote not found");
-        if (q.Used) return new OnRampResult(false, null, "Rejected", null, "Quote already used");
-        if (DateTime.UtcNow > q.ExpiresAt) return new OnRampResult(false, null, "Rejected", null, "Quote expired");
+        // Atomically transition the quote from Used=false to Used=true via
+        // a CAS loop against the ConcurrentDictionary. This guarantees only
+        // one caller ever passes the gate, even under concurrent requests
+        // sharing the same QuoteId.
+        OnRampQuoteInternal q;
+        while (true)
+        {
+            if (!_onRampQuotes.TryGetValue(request.QuoteId, out q!))
+                return new OnRampResult(false, null, "Rejected", null, "Quote not found");
+            if (q.Used) return new OnRampResult(false, null, "Rejected", null, "Quote already used");
+            if (DateTime.UtcNow > q.ExpiresAt) return new OnRampResult(false, null, "Rejected", null, "Quote expired");
 
-        var limits = GetOrCreateLimits(request.UserId);
-        if (q.FiatAmount > limits.PerTransactionLimit)
-            return new OnRampResult(false, null, "Rejected", null, "Exceeds per-transaction limit");
-        if (limits.DailyUsed + q.FiatAmount > limits.DailyLimit)
-            return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
+            var limits = GetOrCreateLimits(request.UserId);
+            if (q.FiatAmount > limits.PerTransactionLimit)
+                return new OnRampResult(false, null, "Rejected", null, "Exceeds per-transaction limit");
+            if (limits.DailyUsed + q.FiatAmount > limits.DailyLimit)
+                return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
 
-        _onRampQuotes[request.QuoteId] = q with { Used = true };
-        limits.DailyUsed += q.FiatAmount;
-        limits.MonthlyUsed += q.FiatAmount;
+            if (_onRampQuotes.TryUpdate(request.QuoteId, q with { Used = true }, q))
+                break;
+            // Another thread updated the entry — retry.
+        }
+
+        var userLimits = GetOrCreateLimits(request.UserId);
+        lock (userLimits)
+        {
+            userLimits.DailyUsed += q.FiatAmount;
+            userLimits.MonthlyUsed += q.FiatAmount;
+        }
         var orderId = $"ONRAMP-ORD-{Guid.NewGuid():N}";
         var eta = DateTime.UtcNow.AddMinutes(5);
         _onRampOrders[orderId] = new OnRampOrderInternal(orderId, request.UserId, q, "Processing",
@@ -152,12 +167,17 @@ public class OnOffRampService : IOnOffRampService
 
     public async Task<OffRampResult> ExecuteOffRampAsync(OffRampRequest request)
     {
-        if (!_offRampQuotes.TryGetValue(request.QuoteId, out var q))
-            return new OffRampResult(false, null, "Rejected", null, "Quote not found");
-        if (q.Used) return new OffRampResult(false, null, "Rejected", null, "Quote already used");
-        if (DateTime.UtcNow > q.ExpiresAt) return new OffRampResult(false, null, "Rejected", null, "Quote expired");
-
-        _offRampQuotes[request.QuoteId] = q with { Used = true };
+        // CAS loop to atomically transition the quote to Used=true.
+        OffRampQuoteInternal q;
+        while (true)
+        {
+            if (!_offRampQuotes.TryGetValue(request.QuoteId, out q!))
+                return new OffRampResult(false, null, "Rejected", null, "Quote not found");
+            if (q.Used) return new OffRampResult(false, null, "Rejected", null, "Quote already used");
+            if (DateTime.UtcNow > q.ExpiresAt) return new OffRampResult(false, null, "Rejected", null, "Quote expired");
+            if (_offRampQuotes.TryUpdate(request.QuoteId, q with { Used = true }, q))
+                break;
+        }
         var orderId = $"OFFRAMP-ORD-{Guid.NewGuid():N}";
         _offRampOrders[orderId] = new OffRampOrderInternal(orderId, request.UserId, q, "Processing",
             null, null, DateTime.UtcNow, null, null, request.SourceWallet);
