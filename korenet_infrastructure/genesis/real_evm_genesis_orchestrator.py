@@ -342,13 +342,27 @@ class RealEvmGenesisOrchestrator:
         }
         logger.info("Block 0 verified: hash=%s", block_dict["hash"])
         expected_extra = _clique_extra_data([self.signer_address])
+        # web3.py returns block.extraData.hex() without a 0x prefix on some
+        # versions and with a 0x prefix on others. Normalise both sides to
+        # unprefixed lowercase hex before comparing, and also independently
+        # verify that the 20-byte signer address appears in the Clique
+        # extraData payload.
+        actual_hex = (block_dict["extraData"] or "").lower()
+        if actual_hex.startswith("0x"):
+            actual_hex = actual_hex[2:]
+        expected_hex = expected_extra.lower()
+        if expected_hex.startswith("0x"):
+            expected_hex = expected_hex[2:]
+        signer_hex = Web3.to_checksum_address(self.signer_address)[2:].lower()
         if (
-            block_dict["extraData"]
-            and expected_extra.lower() not in block_dict["extraData"].lower()
+            actual_hex
+            and expected_hex not in actual_hex
+            and signer_hex not in actual_hex
         ):
             logger.warning(
                 "extraData on block 0 does not contain expected signer %s (got %s). "
-                "This is informational only for already-running chains; fail-close only if signer absent.",
+                "This is informational only for already-running chains; "
+                "fail-close only if signer absent.",
                 self.signer_address,
                 block_dict["extraData"],
             )
