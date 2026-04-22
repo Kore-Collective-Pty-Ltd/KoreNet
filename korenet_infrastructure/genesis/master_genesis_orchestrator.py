@@ -188,24 +188,26 @@ class MasterGenesisOrchestrator:
         return pre
 
     # ── human gate ──────────────────────────────────────────────────────────
-    @staticmethod
-    def _default_human_ack(phase_name: str, evidence: Dict[str, Any]) -> bool:
+    def _default_human_ack(self, phase_name: str, evidence: Dict[str, Any]) -> bool:
         """
         Default human-ack: reads from a signal file
         `/tmp/korenet-genesis-ack/<phase>.ack` containing 'APPROVE' or 'DENY'.
         Production deployments should inject a real callback that hits the
-        Sentinel human-gate API.
+        Sentinel human-gate API. The wait window is driven by the configurable
+        ``self._human_ack_timeout_s`` set in ``__init__``.
         """
         ack_dir = Path(os.environ.get("GENESIS_ACK_DIR", "/tmp/korenet-genesis-ack"))
         ack_dir.mkdir(parents=True, exist_ok=True)
         ack_file = ack_dir / f"{phase_name}.ack"
+        timeout_s = int(self._human_ack_timeout_s)
         logger.warning(
-            "HUMAN GATE: Tier A phase '%s' requires ACK. "
+            "HUMAN GATE: Tier A phase '%s' requires ACK within %ss. "
             "Write 'APPROVE' or 'DENY' into %s to proceed.",
             phase_name,
+            timeout_s,
             ack_file,
         )
-        deadline = time.time() + 3600
+        deadline = time.time() + timeout_s
         while time.time() < deadline:
             if ack_file.exists():
                 val = ack_file.read_text().strip().upper()
@@ -214,7 +216,9 @@ class MasterGenesisOrchestrator:
                 if val == "DENY":
                     return False
             time.sleep(2.0)
-        raise HumanGateTimeout(f"No human ACK for phase '{phase_name}' within 1h")
+        raise HumanGateTimeout(
+            f"No human ACK for phase '{phase_name}' within {timeout_s}s"
+        )
 
     def _gate(self, phase_name: str, tier: str, evidence: Dict[str, Any]) -> None:
         if self.mode != GenesisMode.EXECUTE_WITH_HUMAN_GATE:
