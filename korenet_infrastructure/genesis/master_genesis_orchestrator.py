@@ -49,7 +49,18 @@ Phase sequence (locked):
        Base, Avalanche, Tron. Per-chain preflight (chainId + balance),
        post-deploy eth_getCode verification, LICK-signed composite proof.
 
-    8. Post-Genesis Verification (real: re-read all evidence, verify hashes,
+    8. KoreBridge Readiness Audit (real: PR-7)
+       -> korenet_infrastructure.bridges.korebridge_readiness
+       Enforces fail-closed config on the KoreBridge.Module C# service
+       surface — BRIDGE_VALIDATOR_ENDPOINT, BRIDGE_VALIDATOR_API_KEY and
+       FABRIC_DATA_ENDPOINT must be present before any cross-chain
+       transfer is accepted. This phase does NOT move assets; it
+       validates operator configuration and emits a LICK-signed audit
+       artefact so that PR-8 (Solidity lock/mint bridge + Python relayer)
+       ships on top of a hardened orchestrator surface, never on top of
+       the old fabricated-tx-hash stubs.
+
+    9. Post-Genesis Verification (real: re-read all evidence, verify hashes,
        verify LICK signatures chain).
 
 Genesis Mode:
@@ -913,15 +924,104 @@ class MasterGenesisOrchestrator:
                 )
             )
 
+    def run_phase_korebridge_readiness(self) -> PhaseResult:
+        """
+        Phase 8/9 (PR-7): KoreBridge Readiness Audit.
+
+        Enforces fail-closed semantics on the KoreBridge.Module operator
+        configuration. Before PR-7 the C# ``KoreBridgeService`` defaulted
+        ``BRIDGE_VALIDATOR_ENDPOINT`` to the empty string and
+        ``CrossChainOrchestrationService`` would happily fabricate a
+        SHA256-of-string "tx hash" that never existed on any chain. This
+        phase refuses to proceed unless the operator has configured the
+        real endpoints (hardened constructor + caller-supplied metadata
+        paths in CrossChainOrchestrationService).
+
+        Tier C — configuration-only check, no on-chain side effects.
+        """
+        name = "korebridge_readiness"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info(
+            "▶ Phase 8/9: KoreBridge Readiness Audit (%s mode)", self.mode.value
+        )
+
+        required = {
+            "BRIDGE_VALIDATOR_ENDPOINT": os.environ.get(
+                "BRIDGE_VALIDATOR_ENDPOINT", ""
+            ),
+            "BRIDGE_VALIDATOR_API_KEY": os.environ.get("BRIDGE_VALIDATOR_API_KEY", ""),
+            "FABRIC_DATA_ENDPOINT": os.environ.get("FABRIC_DATA_ENDPOINT", ""),
+        }
+        missing = [k for k, v in required.items() if not v.strip()]
+
+        configured = {
+            k: ("<set>" if v.strip() else "<missing>") for k, v in required.items()
+        }
+
+        if self.mode == GenesisMode.RECONCILE:
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="C",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "mode": "RECONCILE",
+                        "configured": configured,
+                        "missing": missing,
+                        "note": (
+                            "Reconcile: reports configured/missing KoreBridge env "
+                            "vars but does not fail on missing. FULL / "
+                            "EXECUTE_WITH_HUMAN_GATE will fail-closed on missing."
+                        ),
+                    },
+                )
+            )
+
+        if missing:
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="C",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={"configured": configured, "missing": missing},
+                    error=(
+                        f"KoreBridge readiness failed: missing {missing}. "
+                        f"Cross-chain orchestration is fail-closed without these."
+                    ),
+                )
+            )
+
+        return self._record(
+            PhaseResult(
+                name=name,
+                status=PhaseStatus.COMPLETED,
+                tier="C",
+                started_at=started,
+                finished_at=datetime.now(timezone.utc).isoformat(),
+                evidence={
+                    "configured": configured,
+                    "missing": missing,
+                    "note": (
+                        "KoreBridge.Module operator configuration present. "
+                        "Real lock/mint Solidity + Python relayer lands in PR-8."
+                    ),
+                },
+            )
+        )
+
     def run_phase_post_verification(self) -> PhaseResult:
         """
-        Phase 5: Re-hash every evidence artifact produced by prior phases and
+        Phase 9: Re-hash every evidence artifact produced by prior phases and
         validate LICK signatures. Fails closed if any evidence file is missing
         or its signature doesn't match.
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 8/8: Post-Genesis Verification")
+        logger.info("▶ Phase 9/9: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True
@@ -969,6 +1069,7 @@ class MasterGenesisOrchestrator:
             self.run_phase_monetary_layer,
             self.run_phase_ecosystem_modules,
             self.run_phase_ecosystem_mainnet_deploys,
+            self.run_phase_korebridge_readiness,
             self.run_phase_post_verification,
         ]
         for fn in phases:
