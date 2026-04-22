@@ -1,4 +1,4 @@
-# Helm Secret Injection — Canonical Pattern
+# Helm Secret Injection -- Canonical Pattern
 
 ## TL;DR
 
