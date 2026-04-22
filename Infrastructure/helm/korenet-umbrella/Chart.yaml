@@ -1433,6 +1433,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/satellitemesh
   condition: satellitemesh.enabled
+- name: koreops
+  version: 7.7.7
+  repository: file://./charts/koreops
+  condition: koreops.enabled
 - name: koretradex
   version: 7.7.7
   repository: file://./charts/koretradex
