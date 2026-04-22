@@ -243,7 +243,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/4: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/5: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -321,7 +321,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/4: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/5: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -546,7 +546,7 @@ class MasterGenesisOrchestrator:
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/4: Post-Genesis Verification")
+        logger.info("▶ Phase 5/5: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True

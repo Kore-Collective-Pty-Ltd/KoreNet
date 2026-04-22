@@ -5,6 +5,13 @@ image:
   pullPolicy: IfNotPresent
   tag: "27.0-1.0.0"
 
+# Lightweight image for the init container that renders bitcoin.conf.
+# Only needs python3 + stdlib (no korenet_infrastructure dependency).
+initImage:
+  repository: python
+  pullPolicy: IfNotPresent
+  tag: "3.12-slim"
+
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""

@@ -30,29 +30,54 @@ spec:
       {{- end }}
       initContainers:
         - name: render-conf
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          image: "{{ .Values.initImage.repository }}:{{ .Values.initImage.tag }}"
+          imagePullPolicy: {{ .Values.initImage.pullPolicy }}
           command:
             - /bin/sh
             - -euc
             - |
               # Render bitcoin.conf deterministically from federation secret.
               # Fails closed if federation pubkeys / threshold are missing.
+              # Uses only python3 + stdlib (no korenet_infrastructure dependency).
               set -e
               : "${FEDERATION_PUBKEYS:?FEDERATION_PUBKEYS must be set}"
               : "${FEDERATION_THRESHOLD:?FEDERATION_THRESHOLD must be set}"
               : "${RPC_USER:?RPC_USER must be set}"
               : "${RPC_PASSWORD:?RPC_PASSWORD must be set}"
               python3 - <<'PY'
-              import os, sys, hashlib
-              from korenet_infrastructure.korebtc.korebtc_genesis_orchestrator import (
-                  _parse_pubkeys, _build_multisig_witness_script, _p2wsh_script_pubkey,
-              )
-              keys = _parse_pubkeys(os.environ["FEDERATION_PUBKEYS"])
+              import os, hashlib, struct
+
+              # ── Parse federation pubkeys ──
+              raw = os.environ["FEDERATION_PUBKEYS"]
+              pubkeys = []
+              for token in raw.split(","):
+                  s = token.strip().lower()
+                  if not s:
+                      continue
+                  assert len(s) == 66 and s[:2] in ("02", "03"), \
+                      f"Bad compressed pubkey: {token}"
+                  pubkeys.append(bytes.fromhex(s))
+              assert pubkeys, "No pubkeys parsed"
+
               m = int(os.environ["FEDERATION_THRESHOLD"])
-              ws = _build_multisig_witness_script(m, keys)
-              spk = _p2wsh_script_pubkey(ws)
-              conf = [
+              n = len(pubkeys)
+              assert 1 <= m <= n <= 16, f"Bad threshold: m={m}, n={n}"
+
+              # ── Build m-of-n CHECKMULTISIG witness script ──
+              OP_1 = 0x51
+              OP_CHECKMULTISIG = 0xAE
+              ws = bytes([OP_1 - 1 + m])
+              for pk in pubkeys:
+                  ws += bytes([len(pk)]) + pk  # push 33-byte key
+              ws += bytes([OP_1 - 1 + n])
+              ws += bytes([OP_CHECKMULTISIG])
+
+              # ── P2WSH scriptPubKey: OP_0 <push32 sha256(ws)> ──
+              ws_hash = hashlib.sha256(ws).digest()
+              spk = b"\x00\x20" + ws_hash  # OP_0 + push 32 bytes
+
+              # ── Write bitcoin.conf ──
+              conf = "\n".join([
                   "signet=1",
                   "[signet]",
                   f"signetchallenge={spk.hex()}",
@@ -70,13 +95,12 @@ spec:
                   "fixedseeds=0",
                   f"rpcuser={os.environ['RPC_USER']}",
                   f"rpcpassword={os.environ['RPC_PASSWORD']}",
-              ]
-              out = "\n".join(conf) + "\n"
+              ]) + "\n"
               path = "/data/bitcoin/bitcoin.conf"
               os.makedirs(os.path.dirname(path), exist_ok=True)
               with open(path, "w") as f:
-                  f.write(out)
-              print(f"wrote {path} (sha256={hashlib.sha256(out.encode()).hexdigest()})")
+                  f.write(conf)
+              print(f"wrote {path} (sha256={hashlib.sha256(conf.encode()).hexdigest()})")
               PY
           env:
             - name: FEDERATION_PUBKEYS
