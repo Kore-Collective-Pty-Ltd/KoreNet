@@ -81,6 +81,23 @@
               "description": "Show available commands"
             }
           ]
+        },
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and payment error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent payment errors from EventBus queue"
+            }
+          ]
         }
       ]
     }
