@@ -1,0 +1,32 @@
+# Sentinel Core Configuration
+# KoreNet Risk and Policy Triggering System
+# Version: 1.1 - Active Mode Enabled
+
+version: "1"
+module: "sentinel-escalation"
+description: "KoreNet Sentinel Escalation Workflow"
+
+authority:
+  human_gate:
+    mode: SINGLE_STEP
+    required_actor: bryan@korenet.cloud
+    allowed_actors:
+      - bryan@korenet.cloud
+    delegation_allowed: false
+
+invariants:
+  monotonic_escalation: true
+  tier5_prep_only: true
+  evidence_required_for_escalation: true
+  sha256_hash_required: true
+
+integration:
+  service_bus:
+    topic: "sentinel.case.actions"
+  storage:
+    artifact_container: "sentinel"
+    signed_url_expiry_minutes: 15
+
+audit:
+  log_config_hash_at_startup: true
+  emit_sev1_on_config_change: true
