@@ -437,6 +437,15 @@ class LockMintRelayer:
         # ``dead_letters()``).  They do NOT block cursor advancement.
         self._source_dead_letters: Dict[int, Dict[str, Any]] = {}
         self._dest_dead_letters: Dict[Tuple[int, int], Dict[str, Any]] = {}
+        # Successfully-relayed events tracked by ``(block_number, key)`` so that
+        # when the cursor is pinned back due to a sibling failure in the same
+        # block, we don't re-submit them on the next tick and hit the on-chain
+        # replay guard (``consumedLocks`` / ``releasedBurns``).  Pruned as the
+        # cursor advances past their block to keep the sets bounded.
+        self._source_completed: Dict[int, int] = {}  # lock_id -> block_number
+        self._dest_completed: Dict[Tuple[int, int], int] = (
+            {}
+        )  # (origin_chain_id, burn_id) -> block_number
 
     # ──────────────────────────────────────────────────────────
     # Factory
@@ -787,9 +796,15 @@ class LockMintRelayer:
                 key = int(ev.lock_id)
                 if key in self._source_dead_letters:
                     continue
+                if key in self._source_completed:
+                    # Already relayed on-chain in a prior tick; skip so we
+                    # don't trip the consumedLocks replay guard and falsely
+                    # accumulate retry attempts.
+                    continue
                 try:
                     results["mints"].append(self.relay_lock(ev))
                     self._source_event_attempts.pop(key, None)
+                    self._source_completed[key] = int(ev.block_number)
                 except RelayerError as exc:
                     attempts = self._source_event_attempts.get(key, 0) + 1
                     self._source_event_attempts[key] = attempts
@@ -822,6 +837,14 @@ class LockMintRelayer:
                 )
             else:
                 self._last_scanned_source_block = to_b
+            # Prune completed-event tracking for blocks the cursor has now
+            # moved past — they can never be re-scanned again so holding
+            # them in memory would grow unboundedly.
+            self._source_completed = {
+                k: b
+                for k, b in self._source_completed.items()
+                if b > self._last_scanned_source_block
+            }
 
         if dest_ready > self._last_scanned_dest_block:
             from_b = self._last_scanned_dest_block + 1
@@ -831,9 +854,15 @@ class LockMintRelayer:
                 key = (int(ev.origin_chain_id), int(ev.burn_id))
                 if key in self._dest_dead_letters:
                     continue
+                if key in self._dest_completed:
+                    # Already relayed on-chain in a prior tick; skip so we
+                    # don't trip the releasedBurns replay guard and falsely
+                    # accumulate retry attempts.
+                    continue
                 try:
                     results["releases"].append(self.relay_burn(ev))
                     self._dest_event_attempts.pop(key, None)
+                    self._dest_completed[key] = int(ev.block_number)
                 except RelayerError as exc:
                     attempts = self._dest_event_attempts.get(key, 0) + 1
                     self._dest_event_attempts[key] = attempts
@@ -867,6 +896,13 @@ class LockMintRelayer:
                 )
             else:
                 self._last_scanned_dest_block = to_b
+            # Prune completed-event tracking for blocks the cursor has now
+            # moved past.
+            self._dest_completed = {
+                k: b
+                for k, b in self._dest_completed.items()
+                if b > self._last_scanned_dest_block
+            }
 
         return results
 

@@ -204,6 +204,8 @@ def _make_relayer_for_tick(max_retries: int = 3) -> LockMintRelayer:
     r._dest_event_attempts = {}
     r._source_dead_letters = {}
     r._dest_dead_letters = {}
+    r._source_completed = {}
+    r._dest_completed = {}
     return r
 
 
@@ -333,6 +335,57 @@ def test_tick_burn_failure_tracks_origin_chain_and_burn_id(
     assert r._dest_event_attempts == {(1, 1): 1, (2, 1): 1}
     # Cursor stays at block 119 (one before the earliest unresolved burn).
     assert r._last_scanned_dest_block == 119
+
+
+def test_tick_mixed_success_failure_same_block_skips_completed_on_rescan(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When one event succeeds and a sibling in the same block fails, the
+    cursor pins back.  On the next tick, scan_locks returns both events
+    again; the already-relayed one must be skipped (not treated as a
+    fresh failure that accumulates retry attempts and eventually gets
+    false dead-lettered)."""
+    r = _make_relayer_for_tick(max_retries=3)
+    ev_ok = _mk_lock(100, block=10)
+    ev_bad = _mk_lock(101, block=10)
+    fail_count = {"bad": 0}
+
+    def _scan_locks(from_b: int, to_b: int) -> list:
+        return [ev_ok, ev_bad]
+
+    monkeypatch.setattr(r, "scan_locks", _scan_locks)
+    monkeypatch.setattr(r, "scan_burns", lambda a, b: [])
+
+    def _relay_lock(ev):
+        if ev.lock_id == 100:
+            return object()
+        fail_count["bad"] += 1
+        raise RelayerError("transient failure")
+
+    monkeypatch.setattr(r, "relay_lock", _relay_lock)
+    monkeypatch.setattr(r, "relay_burn", lambda ev: None)
+
+    # Tick 1: ev_ok relayed, ev_bad fails, cursor pinned at block 9.
+    r.tick()
+    assert r._source_completed == {100: 10}
+    assert r._source_event_attempts == {101: 1}
+    assert r._last_scanned_source_block == 9
+
+    # Tick 2: re-scan returns both events.  ev_ok must be skipped so its
+    # retry counter stays at zero; only ev_bad increments.
+    r.tick()
+    assert r._source_event_attempts == {101: 2}
+    assert 100 not in r._source_event_attempts
+    assert 100 not in r._source_dead_letters
+    # Only two actual on-chain submissions for ev_bad, one per tick.
+    assert fail_count["bad"] == 2
+
+    # Tick 3: ev_bad reaches max_retries → dead-lettered, cursor advances
+    # past block 10 and the completed set is pruned.
+    r.tick()
+    assert 101 in r._source_dead_letters
+    assert r._last_scanned_source_block == 100  # from source_ready=100
+    assert r._source_completed == {}  # pruned since block 10 < cursor
 
 
 # ──────────────────────────────────────────────────────────────────────
