@@ -303,6 +303,71 @@ def test_getlogs_error_records_without_rolling_cursor(tmp_path):
     assert persisted["ethereum"] == 50
 
 
+def test_getlogs_urlerror_does_not_crash_tick(tmp_path):
+    """Transport-level URLError from the RPC caller must be caught and
+    recorded as a tick error.  Without this, run_forever() would die the
+    first time an RPC endpoint refused a connection or timed out."""
+    import urllib.error
+
+    rpc = FakeRpc(
+        {
+            "eth_blockNumber": ["0x64"],
+            "eth_syncing": [False],
+            "net_peerCount": ["0x1"],
+            "eth_getLogs": [urllib.error.URLError("Connection refused")],
+        }
+    )
+    store = CursorStateStore(tmp_path / "c.json")
+    store.save({"ethereum": 50})
+    orch = BroadcastReconciliationOrchestrator(
+        state_store=store,
+        rpc_caller=rpc,
+        env={
+            "KOREBRIDGE_RPC_ETHEREUM": "https://rpc.example/eth",
+            "KOREBRIDGE_CONTRACT_ETHEREUM": "0xB",
+            "LICK_HMAC_KEY": "k",
+        },
+    )
+    # Must not raise — tick is required to always complete.
+    result = orch.run_tick()
+    t = result.chains[0]
+    assert t.error is not None
+    assert "URLError" in t.error
+    assert t.healthy is False
+    assert t.cursor_after == 50  # unchanged
+    persisted = json.loads((tmp_path / "c.json").read_text())
+    assert persisted["ethereum"] == 50
+
+
+def test_peercount_urlerror_does_not_mark_chain_unhealthy(tmp_path):
+    """net_peerCount is optional; a URLError on just that probe must not
+    propagate to the outer except nor flip healthy=False."""
+    import urllib.error
+
+    rpc = FakeRpc(
+        {
+            "eth_blockNumber": ["0x64"],
+            "eth_syncing": [False],
+            "net_peerCount": [urllib.error.URLError("peer probe timeout")],
+            "eth_getLogs": [[]],
+        }
+    )
+    orch = BroadcastReconciliationOrchestrator(
+        state_store=CursorStateStore(tmp_path / "c.json"),
+        rpc_caller=rpc,
+        env={
+            "KOREBRIDGE_RPC_ETHEREUM": "https://rpc.example/eth",
+            "KOREBRIDGE_CONTRACT_ETHEREUM": "0xB",
+            "LICK_HMAC_KEY": "k",
+        },
+    )
+    result = orch.run_tick()
+    t = result.chains[0]
+    assert t.healthy is True
+    assert t.peer_count == -1
+    assert t.error is None
+
+
 def test_cursor_store_rejects_malformed(tmp_path):
     (tmp_path / "c.json").write_text("not-json")
     store = CursorStateStore(tmp_path / "c.json")

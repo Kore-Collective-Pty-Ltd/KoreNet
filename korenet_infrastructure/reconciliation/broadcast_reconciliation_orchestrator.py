@@ -248,8 +248,16 @@ class BroadcastReconciliationOrchestrator:
                 tick.peer_count = (
                     self._parse_hex(peers_hex) if isinstance(peers_hex, str) else 0
                 )
-            except BroadcastReconciliationError:
-                # net_peerCount is optional (Alchemy/Infura disable it).
+            except (
+                BroadcastReconciliationError,
+                urllib.error.URLError,
+                ValueError,
+                TypeError,
+            ):
+                # net_peerCount is optional (Alchemy/Infura disable it) and
+                # any transport-level blip on this single optional probe must
+                # not mark the whole tick unhealthy — the outer try still
+                # guards eth_blockNumber / eth_syncing for real errors.
                 tick.peer_count = -1
             tick.healthy = tick.head_block > 0 and not tick.syncing
         except (
@@ -300,8 +308,18 @@ class BroadcastReconciliationOrchestrator:
                     }
                 ],
             )
-        except BroadcastReconciliationError as exc:
-            tick.error = f"eth_getLogs: {exc}"
+        except (
+            BroadcastReconciliationError,
+            urllib.error.URLError,
+            ValueError,
+            TypeError,
+        ) as exc:
+            # Transport-level failures (URLError) and malformed RPC bodies
+            # (ValueError/TypeError from json.loads / int() parsing) must be
+            # captured so that tick() always completes and run_forever()
+            # keeps polling.  Without the broader set, an unwrapped URLError
+            # from _default_rpc_caller crashes the perpetual daemon.
+            tick.error = f"eth_getLogs: {type(exc).__name__}: {exc}"
             tick.healthy = False
             tick.cursor_before = cursor_before
             tick.cursor_after = cursor_before
