@@ -406,6 +406,7 @@ class GlobalLedgerSyncOrchestrator:
         uetr_provider: Optional[Callable[[], Iterable[str]]] = None,
         clock: Optional[Callable[[], datetime]] = None,
         evidence_dir: Optional[Path] = None,
+        hmac_key: Optional[bytes] = None,
     ) -> None:
         self._env = dict(env) if env is not None else dict(os.environ)
         self._state_store = state_store
