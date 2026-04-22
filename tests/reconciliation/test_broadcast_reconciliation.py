@@ -514,3 +514,130 @@ def test_run_forever_honours_max_ticks(tmp_path):
     orch.run_forever(interval_seconds=0.01, max_ticks=3)
     # No endpoints -> only the trivial empty ticks (zero RPC calls).
     assert rpc.calls == []
+
+
+def test_malformed_hex_blocknumber_in_logs_does_not_crash_tick(tmp_path):
+    """A single log entry with a malformed ``blockNumber`` hex value must
+    be skipped without crashing the whole tick.  Before the fix,
+    ``_parse_hex`` leaked an uncaught ``ValueError`` through the
+    log-processing loop, killing ``run_tick`` and blocking cursor
+    advancement for every other chain."""
+    rpc = FakeRpc(
+        {
+            "eth_blockNumber": ["0x64"],
+            "eth_syncing": [False],
+            "net_peerCount": ["0x1"],
+            "eth_getLogs": [
+                [
+                    {
+                        "transactionHash": "0xaaa",
+                        "blockNumber": "0xZZZZ",  # malformed hex
+                        "logIndex": "0x0",
+                        "topics": [LOCKED_EVENT_TOPIC],
+                    },
+                    {
+                        "transactionHash": "0xbbb",
+                        "blockNumber": "0x5",
+                        "logIndex": "0x1",
+                        "topics": [BURN_FOR_UNLOCK_EVENT_TOPIC],
+                    },
+                ]
+            ],
+        }
+    )
+    store = CursorStateStore(tmp_path / "c.json")
+    orch = BroadcastReconciliationOrchestrator(
+        state_store=store,
+        rpc_caller=rpc,
+        env={
+            "KOREBRIDGE_RPC_ETHEREUM": "https://rpc.example/eth",
+            "KOREBRIDGE_CONTRACT_ETHEREUM": "0xB",
+            "LICK_HMAC_KEY": "k",
+        },
+    )
+    # Must not raise.
+    result = orch.run_tick()
+    t = result.chains[0]
+    assert t.error is None
+    # Malformed entry skipped, burn event preserved.
+    assert len(t.burn_events) == 1
+    assert t.burn_events[0]["block_number"] == 5
+    assert len(t.locked_events) == 0
+
+
+def test_malformed_hex_logindex_falls_back_to_none(tmp_path):
+    """A malformed ``logIndex`` on a log entry must not prevent the
+    event from being recorded — ``log_index`` just falls back to
+    ``None`` so the rest of the entry is still reconciled."""
+    rpc = FakeRpc(
+        {
+            "eth_blockNumber": ["0x64"],
+            "eth_syncing": [False],
+            "net_peerCount": ["0x1"],
+            "eth_getLogs": [
+                [
+                    {
+                        "transactionHash": "0xaaa",
+                        "blockNumber": "0x10",
+                        "logIndex": "0xZZ",  # malformed
+                        "topics": [LOCKED_EVENT_TOPIC],
+                    }
+                ]
+            ],
+        }
+    )
+    store = CursorStateStore(tmp_path / "c.json")
+    orch = BroadcastReconciliationOrchestrator(
+        state_store=store,
+        rpc_caller=rpc,
+        env={
+            "KOREBRIDGE_RPC_ETHEREUM": "https://rpc.example/eth",
+            "KOREBRIDGE_CONTRACT_ETHEREUM": "0xB",
+            "LICK_HMAC_KEY": "k",
+        },
+    )
+    result = orch.run_tick()
+    t = result.chains[0]
+    assert t.error is None
+    assert len(t.locked_events) == 1
+    assert t.locked_events[0]["block_number"] == 0x10
+    assert t.locked_events[0]["log_index"] is None
+
+
+def test_run_tick_per_chain_isolation(tmp_path, monkeypatch):
+    """An unexpected exception from ``_fetch_events`` on one chain must
+    not abort the remaining chains in the same tick."""
+    rpc = FakeRpc(
+        {
+            "eth_blockNumber": ["0x64", "0xC8"],
+            "eth_syncing": [False, False],
+            "net_peerCount": ["0x1", "0x1"],
+        }
+    )
+    store = CursorStateStore(tmp_path / "c.json")
+    orch = BroadcastReconciliationOrchestrator(
+        state_store=store,
+        rpc_caller=rpc,
+        env={
+            "KOREBRIDGE_RPC_ETHEREUM": "https://rpc.example/eth",
+            "KOREBRIDGE_RPC_POLYGON": "https://rpc.example/polygon",
+            "LICK_HMAC_KEY": "k",
+        },
+    )
+
+    real_fetch = orch._fetch_events  # pylint: disable=protected-access
+
+    def flaky_fetch(tick, cursor_before):
+        if tick.chain == "ethereum":
+            raise RuntimeError("boom from future code path")
+        return real_fetch(tick, cursor_before)
+
+    monkeypatch.setattr(orch, "_fetch_events", flaky_fetch)
+
+    result = orch.run_tick()
+    assert len(result.chains) == 2
+    by_chain = {t.chain: t for t in result.chains}
+    assert by_chain["ethereum"].error is not None
+    assert "RuntimeError" in by_chain["ethereum"].error
+    assert by_chain["polygon"].error is None
+    assert by_chain["polygon"].head_block == 200

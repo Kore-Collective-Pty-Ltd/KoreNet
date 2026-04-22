@@ -233,7 +233,16 @@ class BroadcastReconciliationOrchestrator:
                 f"expected hex string, got {type(value).__name__}"
             )
         s = value[2:] if value.startswith("0x") else value
-        return int(s, 16)
+        try:
+            return int(s, 16)
+        except ValueError as exc:
+            # Re-raise as the orchestrator's own exception so every caller
+            # — including the _fetch_events log-processing loop that
+            # currently only catches BroadcastReconciliationError — can
+            # handle a malformed hex value without an uncaught ValueError
+            # crashing run_tick() and, in run_forever(), aborting cursor
+            # advancement for every other chain in the same tick.
+            raise BroadcastReconciliationError(f"invalid hex value: {value!r}") from exc
 
     def _probe_chain(self, chain: str, rpc_url: str) -> ChainTick:
         tick = ChainTick(chain=chain, rpc_url=rpc_url)
@@ -343,14 +352,21 @@ class BroadcastReconciliationOrchestrator:
                 bn = self._parse_hex(entry.get("blockNumber"))
             except BroadcastReconciliationError:
                 continue
-            event_record = {
-                "tx_hash": entry.get("transactionHash"),
-                "block_number": bn,
-                "log_index": (
+            try:
+                log_index = (
                     self._parse_hex(entry.get("logIndex"))
                     if isinstance(entry.get("logIndex"), str)
                     else None
-                ),
+                )
+            except BroadcastReconciliationError:
+                # A malformed logIndex must not abort the remaining log
+                # entries in this batch — fall back to None so the event
+                # is still recorded and reconciled.
+                log_index = None
+            event_record = {
+                "tx_hash": entry.get("transactionHash"),
+                "block_number": bn,
+                "log_index": log_index,
                 "topics": topics,
             }
             if event_type == LOCKED_EVENT_TOPIC:
@@ -372,8 +388,21 @@ class BroadcastReconciliationOrchestrator:
         cursors = self._state_store.load()
         ticks: List[ChainTick] = []
         for chain, rpc_url in sorted(endpoints.items()):
-            tick = self._probe_chain(chain, rpc_url)
-            self._fetch_events(tick, cursors.get(chain, 0))
+            # Per-chain isolation: even though _probe_chain / _fetch_events
+            # are defended end-to-end, a future code path inside the loop
+            # body (or an OS-level I/O error from the cursor store) must
+            # not prevent the remaining chains from being reconciled in
+            # the same tick.  The perpetual contract is: every tick
+            # resolves for every configured chain.
+            try:
+                tick = self._probe_chain(chain, rpc_url)
+                self._fetch_events(tick, cursors.get(chain, 0))
+            except Exception as exc:  # noqa: BLE001 — fail-soft per chain
+                tick = ChainTick(chain=chain, rpc_url=rpc_url)
+                tick.error = f"{type(exc).__name__}: {exc}"
+                tick.healthy = False
+                tick.cursor_before = cursors.get(chain, 0)
+                tick.cursor_after = cursors.get(chain, 0)
             ticks.append(tick)
 
         # Persist new cursors (only advance, never regress).
