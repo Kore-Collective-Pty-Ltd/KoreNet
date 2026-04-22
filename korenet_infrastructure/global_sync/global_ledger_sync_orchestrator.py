@@ -53,7 +53,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 __all__ = [
     "GlobalLedgerSyncError",
@@ -362,13 +362,24 @@ HttpCaller = Callable[[str, Dict[str, str], float], Any]
 def _default_http_caller(url: str, headers: Dict[str, str], timeout: float) -> Any:
     """Minimal stdlib GET + JSON-decode.  Fails closed on non-2xx or
     malformed body so the caller can capture the error per UETR without
-    the exception propagating out of ``tick``."""
+    the exception propagating out of ``tick``.
+
+    Note: ``urllib.request.urlopen`` raises ``HTTPError`` (a subclass of
+    ``URLError``) for non-2xx responses, so we catch it explicitly to
+    surface a clear message with the response body.
+    """
     req = urllib.request.Request(url, headers=headers, method="GET")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-        status = resp.status
-        body = resp.read().decode("utf-8")
-    if status < 200 or status >= 300:
-        raise GlobalLedgerSyncError(f"HTTP {status} from {url}: {body!r}")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+            body = resp.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        try:
+            err_body = exc.read().decode("utf-8")
+        except Exception:  # noqa: BLE001
+            err_body = ""
+        raise GlobalLedgerSyncError(
+            f"HTTP {exc.code} from {url}: {err_body!r}"
+        ) from exc
     try:
         return json.loads(body)
     except json.JSONDecodeError as exc:
