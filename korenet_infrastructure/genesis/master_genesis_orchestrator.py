@@ -280,7 +280,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/8: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/9: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -358,7 +358,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/8: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/9: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -450,7 +450,7 @@ class MasterGenesisOrchestrator:
         name = "korebtc_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 3/8: KoreBTC Sovereign Signet Genesis (%s mode)",
+            "▶ Phase 3/9: KoreBTC Sovereign Signet Genesis (%s mode)",
             self.mode.value,
         )
         try:
@@ -521,7 +521,7 @@ class MasterGenesisOrchestrator:
         """
         name = "evm_chain_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/8: EVM Chain Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 4/9: EVM Chain Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -598,7 +598,7 @@ class MasterGenesisOrchestrator:
         name = "monetary_layer_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 5/8: New Monetary Layer Genesis (%s mode)", self.mode.value
+            "▶ Phase 5/9: New Monetary Layer Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -715,7 +715,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_module_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 6/8: Ecosystem Module Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 6/9: Ecosystem Module Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             try:
@@ -839,7 +839,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_mainnet_deploys"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 7/8: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
+        logger.info("▶ Phase 7/9: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -945,18 +945,33 @@ class MasterGenesisOrchestrator:
             "▶ Phase 8/9: KoreBridge Readiness Audit (%s mode)", self.mode.value
         )
 
+        # BRIDGE_VALIDATOR_* are strictly required: the C# KoreBridgeService
+        # defaults _bridgeValidatorEndpointRaw to "" when unset, so the service
+        # is unusable without these.  FABRIC_DATA_ENDPOINT has a built-in
+        # default ("https://fabric-data.korenet.cloud") in the C# constructor,
+        # so we only flag it when explicitly set to an empty string — matching
+        # the C# fail-closed surface exactly rather than being stricter.
         required = {
             "BRIDGE_VALIDATOR_ENDPOINT": os.environ.get(
                 "BRIDGE_VALIDATOR_ENDPOINT", ""
             ),
             "BRIDGE_VALIDATOR_API_KEY": os.environ.get("BRIDGE_VALIDATOR_API_KEY", ""),
-            "FABRIC_DATA_ENDPOINT": os.environ.get("FABRIC_DATA_ENDPOINT", ""),
         }
         missing = [k for k, v in required.items() if not v.strip()]
+
+        fabric_raw = os.environ.get("FABRIC_DATA_ENDPOINT")
+        fabric_state = (
+            "<default:https://fabric-data.korenet.cloud>"
+            if fabric_raw is None
+            else ("<set>" if fabric_raw.strip() else "<empty-override>")
+        )
+        if fabric_raw is not None and not fabric_raw.strip():
+            missing.append("FABRIC_DATA_ENDPOINT")
 
         configured = {
             k: ("<set>" if v.strip() else "<missing>") for k, v in required.items()
         }
+        configured["FABRIC_DATA_ENDPOINT"] = fabric_state
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
