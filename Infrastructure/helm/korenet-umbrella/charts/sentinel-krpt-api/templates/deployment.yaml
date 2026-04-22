@@ -34,10 +34,10 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
-          {{- if .Values.env }}
-          {{- if kindIs "slice" .Values.env }}
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+            # Critical secret-backed env vars — always injected regardless of
+            # whether .Values.env is set by the operator. This keeps the
+            # fail-closed C# services from starting with missing credentials.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -113,8 +113,10 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-          {{- end }}
-          {{- end }}
+            # Operator-supplied extras from .Values.env (optional).
+            {{- if and .Values.env (kindIs "slice" .Values.env) }}
+            {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
