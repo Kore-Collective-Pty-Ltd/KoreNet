@@ -477,9 +477,13 @@ class MasterGenesisOrchestrator:
 
         Runs ACB → AFRA → IFICH → LIFE → ProductActivationLauncher via
         ``korenet_infrastructure.modules.EcosystemModuleGenesisOrchestrator``.
-        Tier B (no bank call, no signed on-chain tx, but sovereign-critical
-        state is written); promotes to human-gated in EXECUTE_WITH_HUMAN_GATE
-        mode to give oversight one final ACK before products flip to LIVE.
+        Treated as **Tier A** for gating purposes because this is the phase
+        that flips every ecosystem product to LIVE and registers sovereign
+        IFICH / ACB / AFRA state; ``_gate`` only triggers the human ACK
+        pathway when ``tier == "A"``, so this must be Tier A to honour the
+        ``EXECUTE_WITH_HUMAN_GATE`` contract. PhaseResult.tier stays "B"
+        because there is no external bank call or signed on-chain tx — the
+        tier label is descriptive only, the gate controls oversight.
         """
         name = "ecosystem_module_genesis"
         started = datetime.now(timezone.utc).isoformat()
@@ -523,9 +527,10 @@ class MasterGenesisOrchestrator:
                     )
                 )
 
+        # Human gate fires only for tier="A" in _gate(); see docstring above.
         self._gate(
             name,
-            tier="B",
+            tier="A",
             evidence={
                 "sub_modules": [
                     "acb",
@@ -534,6 +539,11 @@ class MasterGenesisOrchestrator:
                     "life",
                     "product_activation_launcher",
                 ],
+                "note": (
+                    "Gate tier=A to require human ACK before flipping every "
+                    "ecosystem product to LIVE; recorded PhaseResult.tier stays "
+                    "B (no external bank call / signed on-chain tx)."
+                ),
             },
         )
         try:
