@@ -478,6 +478,8 @@ flashmint:
   enabled: true
 paymentdiagnostics:
   enabled: true
+payblockx:
+  enabled: true
 korepaymentmirror:
   enabled: true
 paylocksx:
@@ -3156,3 +3158,15 @@ uvHydration:
     quantum: "true"
     sovereign: "true"
     world: "true"
+
+satellitemesh:
+  enabled: true
+
+koretradex:
+  enabled: true
+
+korenext:
+  enabled: true
+
+kesf:
+  enabled: true
