@@ -456,7 +456,7 @@ def _send_mt199(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/swift/mt199",
-            data=json.dumps(payload, separators=(",", ":"), ensure_ascii=False),
+            data=canonical,
             headers=headers,
             timeout=60,
         )
