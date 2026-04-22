@@ -12,7 +12,7 @@ public class SniffSniffBackgroundScanner : BackgroundService
     private readonly IServiceProvider _serviceProvider;
 
     public SniffSniffBackgroundScanner(
-        ISniffSniffDetector detector, 
+        ISniffSniffDetector detector,
         ILogger<SniffSniffBackgroundScanner> logger,
         IServiceProvider serviceProvider)
     {
@@ -30,12 +30,12 @@ public class SniffSniffBackgroundScanner : BackgroundService
             try
             {
                 var anomalies = await _detector.ScanRecentTelemetry();
-                
+
                 foreach (var anomaly in anomalies.Where(a => a.Severity > 0.8))
                 {
-                    _logger.LogWarning("High-severity anomaly detected: {Description} (Severity: {Severity})", 
+                    _logger.LogWarning("High-severity anomaly detected: {Description} (Severity: {Severity})",
                         anomaly.Description, anomaly.Severity);
-                    
+
                 }
 
                 if (anomalies.Any())
@@ -82,7 +82,8 @@ public class PersonaHealthMonitor : BackgroundService
             new BobTheBuilderPersona(),
             new LexPersona(),
             new BryanFuryPersona(),
-            new LordVaderPersona()
+            new LordVaderPersona(),
+            new LiVinciPersona()
         };
     }
 
@@ -117,22 +118,22 @@ public class PersonaHealthMonitor : BackgroundService
         {
             if (persona.LastTrainingDate < DateTime.UtcNow.AddDays(-30))
             {
-                _logger.LogWarning("Persona {PersonaName} training is outdated. Last training: {LastTraining}", 
+                _logger.LogWarning("Persona {PersonaName} training is outdated. Last training: {LastTraining}",
                     persona.Name, persona.LastTrainingDate);
-                
+
                 persona.Status = PersonaStatus.Maintenance;
             }
 
             if (persona.TrainingCompletionPercentage < 80)
             {
-                _logger.LogWarning("Persona {PersonaName} training completion is below threshold: {Percentage}%", 
+                _logger.LogWarning("Persona {PersonaName} training completion is below threshold: {Percentage}%",
                     persona.Name, persona.TrainingCompletionPercentage);
             }
 
             persona.Metrics["LastHealthCheck"] = DateTime.UtcNow;
             persona.Metrics["HealthStatus"] = persona.Status.ToString();
 
-            _logger.LogDebug("Health check completed for persona {PersonaName}: Status={Status}, Training={Training}%", 
+            _logger.LogDebug("Health check completed for persona {PersonaName}: Status={Status}, Training={Training}%",
                 persona.Name, persona.Status, persona.TrainingCompletionPercentage);
         }
         catch (Exception ex)
@@ -271,9 +272,9 @@ public class TelemetryCollector : BackgroundService
         };
 
         _metrics.Add(systemMetrics);
-        _logger.LogDebug("System metrics collected: CPU={CpuUsage}%, Memory={MemoryUsage}%", 
+        _logger.LogDebug("System metrics collected: CPU={CpuUsage}%, Memory={MemoryUsage}%",
             systemMetrics.Metrics["CpuUsage"], systemMetrics.Metrics["MemoryUsage"]);
-        
+
     }
 
     private async Task CollectApplicationMetrics()
@@ -293,9 +294,9 @@ public class TelemetryCollector : BackgroundService
         };
 
         _metrics.Add(appMetrics);
-        _logger.LogDebug("Application metrics collected: RPS={RequestsPerSecond}, ResponseTime={AverageResponseTime}ms", 
+        _logger.LogDebug("Application metrics collected: RPS={RequestsPerSecond}, ResponseTime={AverageResponseTime}ms",
             appMetrics.Metrics["RequestsPerSecond"], appMetrics.Metrics["AverageResponseTime"]);
-        
+
     }
 
     private async Task CollectSecurityMetrics()
@@ -315,9 +316,9 @@ public class TelemetryCollector : BackgroundService
         };
 
         _metrics.Add(securityMetrics);
-        _logger.LogDebug("Security metrics collected: FailedLogins={FailedLoginAttempts}, Alerts={SecurityAlerts}", 
+        _logger.LogDebug("Security metrics collected: FailedLogins={FailedLoginAttempts}, Alerts={SecurityAlerts}",
             securityMetrics.Metrics["FailedLoginAttempts"], securityMetrics.Metrics["SecurityAlerts"]);
-        
+
     }
 
     public List<TelemetryMetric> GetRecentMetrics(TimeSpan period)
