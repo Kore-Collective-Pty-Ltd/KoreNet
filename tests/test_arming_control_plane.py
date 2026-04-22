@@ -39,6 +39,11 @@ class _MemoryStateStore(ArmingStateStore):
         self._components = {
             name: ComponentState(name=name) for name in self._COMPONENTS
         }
+        # Mirror the per-component write locks added to ``ArmingStateStore``
+        # in PR #4562 so :meth:`arm_component` — which acquires them via
+        # ``with self._write_locks[component]:`` — does not raise
+        # ``AttributeError`` when the test subclass bypasses ``super().__init__``.
+        self._write_locks = {name: threading.Lock() for name in self._COMPONENTS}
 
     def _persist_transition(self, **_: Any) -> None:  # type: ignore[override]
         return None
