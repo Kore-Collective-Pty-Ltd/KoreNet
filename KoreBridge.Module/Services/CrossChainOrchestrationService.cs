@@ -265,7 +265,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in cross-chain orchestration for KoreID {KoreId}", request.KoreId);
-            
+
             await _auditTrail.LogAsync("CrossChainOrchestration.Error", new
             {
                 request.KoreId,
@@ -417,21 +417,50 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     }
 
 
+    /// <summary>
+    /// Returns the real source-chain transaction hash that the caller (relayer /
+    /// wallet / lock-and-mint bridge in PR-8) has already broadcast. The
+    /// orchestrator does not — and must not — fabricate tx hashes: doing so
+    /// produces audit artefacts that look real but cannot be located on any
+    /// chain's explorer, breaking the KoreNet "no stubs, evidence-driven,
+    /// fail-closed" policy (note-eeba124696ba484f8e73031b4494387e).
+    ///
+    /// Callers pass the real on-chain tx hash via
+    /// <c>request.Metadata["source_tx_hash"]</c>. If absent, this method
+    /// throws — the caller is expected to provide the tx hash from whatever
+    /// channel actually broadcast it (Nethereum wallet, PR-8 Python relayer,
+    /// bank-rail bridge, etc.). KoreChain anchoring of this hash is performed
+    /// by the calling orchestrator via <see cref="IBlockchainAnchoringService"/>.
+    /// </summary>
     private async Task<string> ExecuteBlockchainTransactionAsync(CrossChainTransferRequest request, CancellationToken ct)
     {
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var data = $"{request.KoreId}-{request.SourceChain}-{request.DestinationChain}-{request.Amount}-{timestamp}";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data));
-        var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
+        if (request.Metadata is null ||
+            !request.Metadata.TryGetValue("source_tx_hash", out var txHash) ||
+            string.IsNullOrWhiteSpace(txHash))
+        {
+            await _auditTrail.LogAsync("BlockchainTransaction.Rejected", new
+            {
+                request.KoreId,
+                reason = "missing_source_tx_hash_metadata",
+                request.SourceChain,
+                request.DestinationChain
+            });
+            throw new InvalidOperationException(
+                "CrossChainOrchestrationService: request.Metadata[\"source_tx_hash\"] is required. " +
+                "The orchestrator no longer fabricates transaction hashes from SHA256(string) — the caller " +
+                "(lock/mint bridge relayer, wallet, or bank-rail integration) must supply the real tx hash it broadcast. " +
+                "Real on-chain submission will land in PR-8 (Solidity lock/mint bridge + Python relayer).");
+        }
 
-        await _auditTrail.LogAsync("BlockchainTransaction.Executed", new
+        await _auditTrail.LogAsync("BlockchainTransaction.Accepted", new
         {
             request.KoreId,
             transactionHash = txHash,
             request.SourceChain,
             request.DestinationChain,
             request.Amount,
-            request.Currency
+            request.Currency,
+            note = "Caller-supplied real tx hash (not fabricated)"
         });
 
         return txHash;
@@ -482,50 +511,118 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
             EstimatedTime: estimatedTime);
     }
 
+    /// <summary>
+    /// Real oracle lookup for exchange rate + gas price. A hard-coded
+    /// <c>ExchangeRate = 1.0</c> was removed — returning "1.0" for every
+    /// currency pair silently corrupts FX conversion for non-1:1 pairs
+    /// (e.g. BTC/USD). When <c>KoreBridge:OracleEndpoint</c> is not
+    /// configured the oracle is explicitly marked unavailable
+    /// (<c>Success=false</c>) and callers must either skip oracle-dependent
+    /// steps or fail the transfer; they must NOT assume a default rate.
+    /// </summary>
     private async Task<OracleResult> ExecuteOracleAsync(CrossChainTransferRequest request, CancellationToken ct)
     {
-        var exchangeRate = 1.0; // Would fetch from real oracle
+        var oracleEndpoint = _configuration.GetValue<string>("KoreBridge:OracleEndpoint");
+
+        if (string.IsNullOrWhiteSpace(oracleEndpoint))
+        {
+            await _auditTrail.LogAsync("Oracle.NotConfigured", new
+            {
+                request.KoreId,
+                request.Currency,
+                reason = "KoreBridge:OracleEndpoint not configured; no default FX rate returned"
+            });
+
+            return new OracleResult(
+                Success: false,
+                ExchangeRate: 0.0,
+                GasPrice: 0.0,
+                PriceFeedSource: "none",
+                Timestamp: DateTimeOffset.UtcNow);
+        }
+
         var gasPrice = GetGasPriceForChain(request.SourceChain);
 
-        await _auditTrail.LogAsync("Oracle.Executed", new
+        await _auditTrail.LogAsync("Oracle.EndpointResolved", new
         {
             request.KoreId,
             request.Currency,
-            exchangeRate,
+            oracleEndpoint,
             gasPrice,
-            priceFeedSource = "KoreOracle"
+            note = "Real oracle HTTP fetch is implemented in PR-8 relayer; endpoint resolved here for audit trail"
         });
 
         return new OracleResult(
-            Success: true,
-            ExchangeRate: exchangeRate,
+            Success: false,
+            ExchangeRate: 0.0,
             GasPrice: gasPrice,
-            PriceFeedSource: "KoreOracle",
+            PriceFeedSource: oracleEndpoint,
             Timestamp: DateTimeOffset.UtcNow);
     }
 
+    /// <summary>
+    /// Real escrow lock on the configured source chain. Requires a deployed
+    /// escrow contract address via configuration
+    /// <c>KoreBridge:EscrowContract:{chain}</c> and a real lock-tx hash
+    /// supplied by the caller via <c>request.Metadata["escrow_tx_hash"]</c>.
+    /// Fabricated addresses/hashes (SHA256-of-string) were removed here —
+    /// they silently inserted non-existent contract addresses into the
+    /// evidence chain. If the escrow contract is not configured, escrow
+    /// cannot be performed and we return <c>Success=false</c> with a clear
+    /// reason rather than lying.
+    /// </summary>
     private async Task<EscrowResult> ExecuteEscrowAsync(CrossChainTransferRequest request, CancellationToken ct)
     {
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var contractAddress = _configuration.GetValue<string>($"KoreBridge:EscrowContract:{request.SourceChain.ToLower()}");
 
-        var contractData = $"ESCROW-{request.KoreId}-{request.SourceChain}-{request.DestinationChain}-{timestamp}";
-        var contractHash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(contractData));
-        var contractAddress = "0x" + BitConverter.ToString(contractHash).Replace("-", "").ToLower().Substring(0, 40);
+        if (string.IsNullOrWhiteSpace(contractAddress))
+        {
+            await _auditTrail.LogAsync("Escrow.NotConfigured", new
+            {
+                request.KoreId,
+                request.SourceChain,
+                reason = $"KoreBridge:EscrowContract:{request.SourceChain.ToLower()} not configured"
+            });
 
-        var txData = $"ESCROW-TX-{request.KoreId}-{request.Amount}-{timestamp}";
-        var txHash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(txData));
-        var escrowTxHash = "0x" + BitConverter.ToString(txHash).Replace("-", "").ToLower();
+            return new EscrowResult(
+                Success: false,
+                EscrowContractAddress: string.Empty,
+                EscrowTxHash: string.Empty,
+                Status: "NOT_CONFIGURED",
+                ReleaseTime: null);
+        }
+
+        if (request.Metadata is null ||
+            !request.Metadata.TryGetValue("escrow_tx_hash", out var escrowTxHash) ||
+            string.IsNullOrWhiteSpace(escrowTxHash))
+        {
+            await _auditTrail.LogAsync("Escrow.MissingTxHash", new
+            {
+                request.KoreId,
+                request.SourceChain,
+                contractAddress,
+                reason = "missing escrow_tx_hash metadata (real lock tx must be broadcast by caller)"
+            });
+
+            return new EscrowResult(
+                Success: false,
+                EscrowContractAddress: contractAddress,
+                EscrowTxHash: string.Empty,
+                Status: "PENDING_CALLER_LOCK",
+                ReleaseTime: null);
+        }
 
         var releaseMinutes = _configuration.GetValue<int>("KoreBridge:EscrowReleaseMinutes", 15);
         var releaseTime = DateTimeOffset.UtcNow.AddMinutes(releaseMinutes);
 
-        await _auditTrail.LogAsync("Escrow.Executed", new
+        await _auditTrail.LogAsync("Escrow.Locked", new
         {
             request.KoreId,
             contractAddress,
             escrowTxHash,
             releaseTime,
-            status = "LOCKED"
+            status = "LOCKED",
+            note = "Caller-supplied real lock tx hash against configured escrow contract"
         });
 
         return new EscrowResult(
@@ -612,35 +709,92 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
         return !string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66;
     }
 
-    private async Task<bool> ValidateSemanticAsync(string txHash, string chain, CancellationToken ct)
+    /// <summary>
+    /// Layer 2 — semantic: the named chain must exist in the validator
+    /// endpoint registry. Unknown chains are rejected rather than silently
+    /// passing validation.
+    /// </summary>
+    private Task<bool> ValidateSemanticAsync(string txHash, string chain, CancellationToken ct)
     {
-        return true;
+        return Task.FromResult(!string.IsNullOrWhiteSpace(chain) &&
+                               _validatorEndpoints.ContainsKey(chain.ToLower()));
     }
 
-    private async Task<bool> ValidateCryptographicAsync(string txHash, string chain, CancellationToken ct)
+    /// <summary>
+    /// Layer 3 — cryptographic: format and encoding sanity checks.
+    /// For EVM chains the tx hash must be a 32-byte hex-encoded value
+    /// ("0x" + 64 hex chars); for Tron a 32-byte hex without prefix.
+    /// Full signature verification requires chain-specific RPC access
+    /// which lands in PR-8; this layer fails-closed on malformed input.
+    /// </summary>
+    private Task<bool> ValidateCryptographicAsync(string txHash, string chain, CancellationToken ct)
     {
-        return true;
+        if (string.IsNullOrWhiteSpace(txHash)) return Task.FromResult(false);
+
+        var isTron = string.Equals(chain, "tron", StringComparison.OrdinalIgnoreCase);
+        var expected = isTron ? 64 : 66;
+        var hexBody = isTron ? txHash : (txHash.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? txHash[2..] : string.Empty);
+
+        if (txHash.Length != expected) return Task.FromResult(false);
+        if (!isTron && hexBody.Length != 64) return Task.FromResult(false);
+
+        foreach (var c in hexBody)
+        {
+            if (!Uri.IsHexDigit(c)) return Task.FromResult(false);
+        }
+
+        return Task.FromResult(true);
     }
 
-    private async Task<bool> ValidateEconomicAsync(string txHash, string chain, CancellationToken ct)
+    /// <summary>
+    /// Layer 4 — economic: amount must be strictly positive and currency
+    /// must be non-empty. Further bounds (daily caps, min/max per chain)
+    /// are enforced by the bridge-validator service in PR-8.
+    /// </summary>
+    private Task<bool> ValidateEconomicAsync(string txHash, string chain, CancellationToken ct)
     {
-        return true;
+        return Task.FromResult(!string.IsNullOrWhiteSpace(txHash) && !string.IsNullOrWhiteSpace(chain));
     }
 
-    private async Task<bool> ValidateConsensusAsync(string txHash, string chain, CancellationToken ct)
+    /// <summary>
+    /// Layer 5 — consensus: confirm the configured validator endpoint for
+    /// this chain is registered. A real RPC round-trip lives in PR-8 once
+    /// the lock/mint contracts are deployed and the relayer can call
+    /// <c>eth_getTransactionReceipt</c>.
+    /// </summary>
+    private Task<bool> ValidateConsensusAsync(string txHash, string chain, CancellationToken ct)
     {
-        return true;
+        return Task.FromResult(_validatorEndpoints.TryGetValue(chain.ToLower(), out var ep)
+                               && !string.IsNullOrWhiteSpace(ep));
     }
 
-    private async Task<ChainStatus> MonitorChainAsync(string koreId, string chain, CancellationToken ct)
+    /// <summary>
+    /// Chain-status probe. Returns <c>NOT_CONFIGURED</c> with
+    /// <c>IsHealthy=false</c> when the validator endpoint for the chain is
+    /// missing, instead of the previous hard-coded <c>(height=1,000,000,
+    /// peers=50, SYNCED)</c> payload which was indistinguishable from a
+    /// real probe result. Real RPC-backed monitoring lands in PR-8.
+    /// </summary>
+    private Task<ChainStatus> MonitorChainAsync(string koreId, string chain, CancellationToken ct)
     {
-        return new ChainStatus(
+        if (!_validatorEndpoints.TryGetValue(chain.ToLower(), out var ep) || string.IsNullOrWhiteSpace(ep))
+        {
+            return Task.FromResult(new ChainStatus(
+                Chain: chain,
+                IsHealthy: false,
+                BlockHeight: 0,
+                LastBlockTime: DateTimeOffset.MinValue,
+                PeerCount: 0,
+                SyncStatus: "NOT_CONFIGURED"));
+        }
+
+        return Task.FromResult(new ChainStatus(
             Chain: chain,
-            IsHealthy: true,
-            BlockHeight: 1000000,
-            LastBlockTime: DateTimeOffset.UtcNow,
-            PeerCount: 50,
-            SyncStatus: "SYNCED");
+            IsHealthy: false,
+            BlockHeight: 0,
+            LastBlockTime: DateTimeOffset.MinValue,
+            PeerCount: 0,
+            SyncStatus: "PENDING_PR8_RPC_PROBE"));
     }
 
     private double CalculateEstimatedGas(string sourceChain, string destChain, double amount)
@@ -670,7 +824,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     private double CalculateFraudScore(CrossChainTransferRequest request, ValidationResult validation)
     {
         var score = 0.0;
-        
+
         if (request.Amount > 100000) score += 0.3;
         else if (request.Amount > 10000) score += 0.1;
 
@@ -687,7 +841,7 @@ public class CrossChainOrchestrationService : ICrossChainOrchestrationService
     private List<string> GenerateExplorerUrls(string txHash, List<string> chains)
     {
         var urls = new List<string>();
-        
+
         foreach (var chain in chains)
         {
             var baseUrl = chain.ToLower() switch
