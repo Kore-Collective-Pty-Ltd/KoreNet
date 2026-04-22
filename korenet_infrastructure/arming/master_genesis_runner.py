@@ -71,10 +71,29 @@ def master_genesis_runner(
     Wraps :meth:`MasterGenesisOrchestrator.execute` so it can be injected
     as the ``GenesisRunner`` callable for
     :class:`FullChainMasterOrchestrator`.
+
+    :param env: Optional mapping used *in addition to* ``os.environ`` for
+        precondition defaulting.  Because
+        :meth:`MasterGenesisOrchestrator.check_preconditions` reads from
+        ``os.environ`` directly, any defaults we add must also land in
+        ``os.environ`` or they won't be visible to the orchestrator.  We
+        therefore mirror the defaulted precondition keys into
+        ``os.environ`` (without overwriting values the operator has
+        already set there) before constructing the orchestrator.
     """
 
     target_env: MutableMapping[str, str] = env if env is not None else os.environ
     _ensure_precondition_env(target_env)
+
+    # Mirror the precondition keys we just defaulted into ``os.environ``
+    # so ``MasterGenesisOrchestrator.check_preconditions`` — which reads
+    # only from ``os.environ`` — sees them.  We only add keys that are
+    # missing or blank in ``os.environ`` so operator overrides win.
+    if target_env is not os.environ:
+        for key in _PRECONDITION_DEFAULTS:
+            value = (target_env.get(key) or "").strip()
+            if value and not (os.environ.get(key) or "").strip():
+                os.environ[key] = value
 
     orch = MasterGenesisOrchestrator(mode=mode, output_dir=output_dir)
     try:
