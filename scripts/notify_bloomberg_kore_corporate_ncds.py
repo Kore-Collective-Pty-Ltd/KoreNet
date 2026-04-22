@@ -275,8 +275,9 @@ def _send_mt199(ncd: Dict[str, Any], jwt: Optional[str]) -> Dict[str, Any]:
         "ReceiverBic": BLOOMBERG["code"],
         # Dict form matches the server-side MT199Request model
         # (SwiftModels.cs:19 -- Dictionary<string, string> AuthorizedOfficers).
-        # _camelize() treats this key as opaque (see _OPAQUE_VALUE_KEYS) so
-        # person names are not rewritten by the first-character lower-case pass.
+        # camelize() from kore_notice_lib treats this key as opaque
+        # (see OPAQUE_VALUE_KEYS) so person names are not rewritten by the
+        # first-character lower-case pass.
         "AuthorizedOfficers": {
             "Bryan Wayne Maiden": "Governor",
             "General Benjii": "Chief Operations Officer",
