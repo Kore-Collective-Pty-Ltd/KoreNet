@@ -146,7 +146,7 @@ public class TokenizationService : ITokenizationService
         {
             if (s.Restrictions.MaxTransferAmount.HasValue && request.Amount > s.Restrictions.MaxTransferAmount.Value)
                 return new TransferResult(false, null, 0, DateTime.UtcNow, "Exceeds MaxTransferAmount");
-            if (s.Restrictions.RequireWhitelist && !s.Whitelist.Contains(request.ToWallet))
+            if (s.Restrictions.RequireWhitelist && !s.WhitelistContains(request.ToWallet))
                 return new TransferResult(false, null, 0, DateTime.UtcNow, "Destination not whitelisted");
             if (s.Restrictions.CooldownPeriodHours.HasValue && s.LastTransferAt.TryGetValue(request.FromWallet, out var last)
                 && DateTime.UtcNow - last < TimeSpan.FromHours(s.Restrictions.CooldownPeriodHours.Value))
@@ -157,7 +157,7 @@ public class TokenizationService : ITokenizationService
         if (!s.AcquiredAt.ContainsKey(request.ToWallet)) s.AcquiredAt[request.ToWallet] = DateTime.UtcNow;
         s.LastTransferAt[request.FromWallet] = DateTime.UtcNow;
         var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}"[..66];
-        s.Transfers.Add(new TransferRecord(txHash, request.FromWallet, request.ToWallet,
+        s.AddTransfer(new TransferRecord(txHash, request.FromWallet, request.ToWallet,
             request.Amount, DateTime.UtcNow, "Confirmed"));
         await _auditTrail.LogAsync("Tokenization.Transfer",
             new { request.TokenId, request.FromWallet, request.ToWallet, request.Amount });
@@ -178,7 +178,7 @@ public class TokenizationService : ITokenizationService
     public Task<IEnumerable<TransferRecord>> GetTransferHistoryAsync(string tokenId, int limit = 50)
     {
         if (!_tokens.TryGetValue(tokenId, out var s)) throw new KeyNotFoundException($"Token {tokenId} not found");
-        var list = s.Transfers.OrderByDescending(t => t.Timestamp).Take(limit).ToList();
+        var list = s.TransfersSnapshot(limit);
         return Task.FromResult<IEnumerable<TransferRecord>>(list);
     }
 
@@ -236,7 +236,7 @@ public class TokenizationService : ITokenizationService
     {
         if (!_tokens.TryGetValue(tokenId, out var s)) throw new KeyNotFoundException($"Token {tokenId} not found");
         var issues = new List<string>();
-        if (s.Restrictions?.RequireWhitelist == true && !s.Whitelist.Contains(walletAddress))
+        if (s.Restrictions?.RequireWhitelist == true && !s.WhitelistContains(walletAddress))
             issues.Add("Wallet not whitelisted");
         if (s.Restrictions?.BlockedJurisdictions != null && walletAddress.StartsWith("SANCTIONED-", StringComparison.OrdinalIgnoreCase))
             issues.Add("Sanctioned wallet prefix");
@@ -247,7 +247,7 @@ public class TokenizationService : ITokenizationService
     {
         if (!_tokens.TryGetValue(tokenId, out var s)) return Task.FromResult(new WhitelistResult(false, 0, $"Token {tokenId} not found"));
         int added = 0;
-        foreach (var a in addresses) if (s.Whitelist.Add(a)) added++;
+        foreach (var a in addresses) if (s.WhitelistAdd(a)) added++;
         return Task.FromResult(new WhitelistResult(true, added, null));
     }
 
@@ -255,14 +255,14 @@ public class TokenizationService : ITokenizationService
     {
         if (!_tokens.TryGetValue(tokenId, out var s)) return Task.FromResult(new WhitelistResult(false, 0, $"Token {tokenId} not found"));
         int removed = 0;
-        foreach (var a in addresses) if (s.Whitelist.Remove(a)) removed++;
+        foreach (var a in addresses) if (s.WhitelistRemove(a)) removed++;
         return Task.FromResult(new WhitelistResult(true, removed, null));
     }
 
     public Task<IEnumerable<string>> GetWhitelistAsync(string tokenId)
     {
         if (!_tokens.TryGetValue(tokenId, out var s)) throw new KeyNotFoundException($"Token {tokenId} not found");
-        return Task.FromResult<IEnumerable<string>>(s.Whitelist.ToList());
+        return Task.FromResult<IEnumerable<string>>(s.WhitelistSnapshot());
     }
 
     public Task<bool> SetTransferRestrictionsAsync(string tokenId, TransferRestrictions restrictions)
@@ -287,7 +287,7 @@ public class TokenizationService : ITokenizationService
         var result = new ValuationResult(tokenId, update.NewValue, update.Currency,
             update.ValuationMethod, DateTime.UtcNow, update.Appraiser);
         s.LatestValuation = result;
-        s.ValuationHistory.Add(new ValuationHistory(result.ValuationDate, update.NewValue,
+        s.AddValuationHistory(new ValuationHistory(result.ValuationDate, update.NewValue,
             update.Currency, update.ValuationMethod, update.Appraiser));
         return Task.FromResult(result);
     }
@@ -295,7 +295,7 @@ public class TokenizationService : ITokenizationService
     public Task<IEnumerable<ValuationHistory>> GetValuationHistoryAsync(string tokenId, DateTime? from = null, DateTime? to = null)
     {
         if (!_tokens.TryGetValue(tokenId, out var s)) throw new KeyNotFoundException($"Token {tokenId} not found");
-        IEnumerable<ValuationHistory> q = s.ValuationHistory;
+        IEnumerable<ValuationHistory> q = s.ValuationHistorySnapshot();
         if (from.HasValue) q = q.Where(v => v.Date >= from.Value);
         if (to.HasValue) q = q.Where(v => v.Date <= to.Value);
         return Task.FromResult<IEnumerable<ValuationHistory>>(q.OrderByDescending(v => v.Date).ToList());
@@ -364,7 +364,7 @@ public class TokenizationService : ITokenizationService
         if (options.IncludeTransfers)
         {
             sb.AppendLine("-- Transfers --");
-            foreach (var t in s.Transfers.OrderByDescending(x => x.Timestamp).Take(50))
+            foreach (var t in s.TransfersSnapshot(50))
                 sb.AppendLine($"{t.Timestamp:o} {t.FromWallet} -> {t.ToWallet} {t.Amount} {t.Status}");
         }
         if (options.IncludeValuations && s.LatestValuation is not null)
@@ -401,10 +401,25 @@ public class TokenizationService : ITokenizationService
         public ConcurrentDictionary<string, decimal> Balances { get; } = new();
         public ConcurrentDictionary<string, DateTime> AcquiredAt { get; } = new();
         public ConcurrentDictionary<string, DateTime> LastTransferAt { get; } = new();
-        public HashSet<string> Whitelist { get; } = new();
-        public List<TransferRecord> Transfers { get; } = new();
         public ValuationResult? LatestValuation { get; set; }
-        public List<ValuationHistory> ValuationHistory { get; } = new();
+
+        // Whitelist and Transfers are guarded by _lock because plain
+        // HashSet / List are not safe for concurrent read+write.
+        private readonly object _lock = new();
+        private readonly HashSet<string> _whitelist = new();
+        private readonly List<TransferRecord> _transfers = new();
+        private readonly List<ValuationHistory> _valuationHistory = new();
+
+        public bool WhitelistContains(string address) { lock (_lock) return _whitelist.Contains(address); }
+        public bool WhitelistAdd(string address) { lock (_lock) return _whitelist.Add(address); }
+        public bool WhitelistRemove(string address) { lock (_lock) return _whitelist.Remove(address); }
+        public List<string> WhitelistSnapshot() { lock (_lock) return _whitelist.ToList(); }
+
+        public void AddTransfer(TransferRecord record) { lock (_lock) _transfers.Add(record); }
+        public List<TransferRecord> TransfersSnapshot(int limit) { lock (_lock) return _transfers.OrderByDescending(t => t.Timestamp).Take(limit).ToList(); }
+
+        public void AddValuationHistory(ValuationHistory entry) { lock (_lock) _valuationHistory.Add(entry); }
+        public List<ValuationHistory> ValuationHistorySnapshot() { lock (_lock) return _valuationHistory.ToList(); }
     }
 
     private class FractionState
