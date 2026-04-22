@@ -1304,7 +1304,14 @@ class MasterGenesisOrchestrator:
 
             store_path = self.output_dir / "broadcast_reconciliation_cursors.json"
             store = CursorStateStore(store_path)
-            orch = BroadcastReconciliationOrchestrator(state_store=store)
+            # Pass the master's already-resolved HMAC key so the sub-
+            # orchestrator and the master produce byte-identical LICK
+            # signatures.  Without this, hex-encoded keys (``0x…``) would
+            # decode differently on each side.
+            orch = BroadcastReconciliationOrchestrator(
+                state_store=store,
+                hmac_key=self._hmac_key,
+            )
             result = orch.run_tick(mode=self.mode.value)
             return self._record(
                 PhaseResult(
