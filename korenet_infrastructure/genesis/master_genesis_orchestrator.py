@@ -49,7 +49,18 @@ Phase sequence (locked):
        Base, Avalanche, Tron. Per-chain preflight (chainId + balance),
        post-deploy eth_getCode verification, LICK-signed composite proof.
 
-    8. Post-Genesis Verification (real: re-read all evidence, verify hashes,
+    8. KoreBridge Readiness Audit (real: PR-7)
+       -> korenet_infrastructure.bridges.korebridge_readiness
+       Enforces fail-closed config on the KoreBridge.Module C# service
+       surface — BRIDGE_VALIDATOR_ENDPOINT, BRIDGE_VALIDATOR_API_KEY and
+       FABRIC_DATA_ENDPOINT must be present before any cross-chain
+       transfer is accepted. This phase does NOT move assets; it
+       validates operator configuration and emits a LICK-signed audit
+       artefact so that PR-8 (Solidity lock/mint bridge + Python relayer)
+       ships on top of a hardened orchestrator surface, never on top of
+       the old fabricated-tx-hash stubs.
+
+    9. Post-Genesis Verification (real: re-read all evidence, verify hashes,
        verify LICK signatures chain).
 
 Genesis Mode:
@@ -269,7 +280,7 @@ class MasterGenesisOrchestrator:
         """
         name = "swift_banking_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 1/8: SWIFT Banking Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 1/9: SWIFT Banking Genesis (%s mode)", self.mode.value)
         self._gate(name, tier="A", evidence={"rail": "SAMOS_RTGS_T+0", "amount": 10.00})
 
         if self.mode == GenesisMode.RECONCILE:
@@ -347,7 +358,7 @@ class MasterGenesisOrchestrator:
         name = "sovereign_treasury_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 2/8: Sovereign Treasury Genesis (%s mode)", self.mode.value
+            "▶ Phase 2/9: Sovereign Treasury Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -439,7 +450,7 @@ class MasterGenesisOrchestrator:
         name = "korebtc_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 3/8: KoreBTC Sovereign Signet Genesis (%s mode)",
+            "▶ Phase 3/9: KoreBTC Sovereign Signet Genesis (%s mode)",
             self.mode.value,
         )
         try:
@@ -510,7 +521,7 @@ class MasterGenesisOrchestrator:
         """
         name = "evm_chain_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 4/8: EVM Chain Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 4/9: EVM Chain Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -587,7 +598,7 @@ class MasterGenesisOrchestrator:
         name = "monetary_layer_genesis"
         started = datetime.now(timezone.utc).isoformat()
         logger.info(
-            "▶ Phase 5/8: New Monetary Layer Genesis (%s mode)", self.mode.value
+            "▶ Phase 5/9: New Monetary Layer Genesis (%s mode)", self.mode.value
         )
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -704,7 +715,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_module_genesis"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 6/8: Ecosystem Module Genesis (%s mode)", self.mode.value)
+        logger.info("▶ Phase 6/9: Ecosystem Module Genesis (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             try:
@@ -828,7 +839,7 @@ class MasterGenesisOrchestrator:
         """
         name = "ecosystem_mainnet_deploys"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 7/8: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
+        logger.info("▶ Phase 7/9: Ecosystem Mainnet Deploys (%s mode)", self.mode.value)
 
         if self.mode == GenesisMode.RECONCILE:
             return self._record(
@@ -913,15 +924,119 @@ class MasterGenesisOrchestrator:
                 )
             )
 
+    def run_phase_korebridge_readiness(self) -> PhaseResult:
+        """
+        Phase 8/9 (PR-7): KoreBridge Readiness Audit.
+
+        Enforces fail-closed semantics on the KoreBridge.Module operator
+        configuration. Before PR-7 the C# ``KoreBridgeService`` defaulted
+        ``BRIDGE_VALIDATOR_ENDPOINT`` to the empty string and
+        ``CrossChainOrchestrationService`` would happily fabricate a
+        SHA256-of-string "tx hash" that never existed on any chain. This
+        phase refuses to proceed unless the operator has configured the
+        real endpoints (hardened constructor + caller-supplied metadata
+        paths in CrossChainOrchestrationService).
+
+        Tier C — configuration-only check, no on-chain side effects.
+        """
+        name = "korebridge_readiness"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info(
+            "▶ Phase 8/9: KoreBridge Readiness Audit (%s mode)", self.mode.value
+        )
+
+        # BRIDGE_VALIDATOR_* are strictly required: the C# KoreBridgeService
+        # defaults _bridgeValidatorEndpointRaw to "" when unset, so the service
+        # is unusable without these.  FABRIC_DATA_ENDPOINT has a built-in
+        # default ("https://fabric-data.korenet.cloud") in the C# constructor,
+        # so we only flag it when explicitly set to an empty string — matching
+        # the C# fail-closed surface exactly rather than being stricter.
+        required = {
+            "BRIDGE_VALIDATOR_ENDPOINT": os.environ.get(
+                "BRIDGE_VALIDATOR_ENDPOINT", ""
+            ),
+            "BRIDGE_VALIDATOR_API_KEY": os.environ.get("BRIDGE_VALIDATOR_API_KEY", ""),
+        }
+        missing = [k for k, v in required.items() if not v.strip()]
+
+        fabric_raw = os.environ.get("FABRIC_DATA_ENDPOINT")
+        fabric_state = (
+            "<default:https://fabric-data.korenet.cloud>"
+            if fabric_raw is None
+            else ("<set>" if fabric_raw.strip() else "<empty-override>")
+        )
+        if fabric_raw is not None and not fabric_raw.strip():
+            missing.append("FABRIC_DATA_ENDPOINT")
+
+        configured = {
+            k: ("<set>" if v.strip() else "<missing>") for k, v in required.items()
+        }
+        configured["FABRIC_DATA_ENDPOINT"] = fabric_state
+
+        if self.mode == GenesisMode.RECONCILE:
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="C",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={
+                        "mode": "RECONCILE",
+                        "configured": configured,
+                        "missing": missing,
+                        "note": (
+                            "Reconcile: reports configured/missing KoreBridge env "
+                            "vars but does not fail on missing. FULL / "
+                            "EXECUTE_WITH_HUMAN_GATE will fail-closed on missing."
+                        ),
+                    },
+                )
+            )
+
+        if missing:
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="C",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence={"configured": configured, "missing": missing},
+                    error=(
+                        f"KoreBridge readiness failed: missing {missing}. "
+                        f"Cross-chain orchestration is fail-closed without these."
+                    ),
+                )
+            )
+
+        return self._record(
+            PhaseResult(
+                name=name,
+                status=PhaseStatus.COMPLETED,
+                tier="C",
+                started_at=started,
+                finished_at=datetime.now(timezone.utc).isoformat(),
+                evidence={
+                    "configured": configured,
+                    "missing": missing,
+                    "note": (
+                        "KoreBridge.Module operator configuration present. "
+                        "Real lock/mint Solidity + Python relayer lands in PR-8."
+                    ),
+                },
+            )
+        )
+
     def run_phase_post_verification(self) -> PhaseResult:
         """
-        Phase 5: Re-hash every evidence artifact produced by prior phases and
+        Phase 9: Re-hash every evidence artifact produced by prior phases and
         validate LICK signatures. Fails closed if any evidence file is missing
         or its signature doesn't match.
         """
         name = "post_genesis_verification"
         started = datetime.now(timezone.utc).isoformat()
-        logger.info("▶ Phase 8/8: Post-Genesis Verification")
+        logger.info("▶ Phase 9/9: Post-Genesis Verification")
 
         evidence: Dict[str, Any] = {"checks": []}
         all_ok = True
@@ -969,6 +1084,7 @@ class MasterGenesisOrchestrator:
             self.run_phase_monetary_layer,
             self.run_phase_ecosystem_modules,
             self.run_phase_ecosystem_mainnet_deploys,
+            self.run_phase_korebridge_readiness,
             self.run_phase_post_verification,
         ]
         for fn in phases:
