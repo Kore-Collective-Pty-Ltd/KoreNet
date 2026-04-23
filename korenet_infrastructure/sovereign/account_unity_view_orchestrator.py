@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 VERSION = "7.7.7"
+IS_REAL_IMPLEMENTATION = True
 
 ACCOUNT_TYPES = [
     "TREASURY",

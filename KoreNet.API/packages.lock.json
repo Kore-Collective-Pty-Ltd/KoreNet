@@ -166,18 +166,6 @@
           "Newtonsoft.Json": "13.0.3"
         }
       },
-      "Microsoft.Extensions.Configuration": {
-        "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "H1Cjv2xmm7O3iAGmFTcnSM0ZhLQ/7SqefmAvSJoT1PbXoxeYc2fo0mCLn2JlVbr9E6YpoU9q/o0fI9neDJB0xQ=="
-      },
-      "Microsoft.Extensions.Diagnostics.HealthChecks": {
-        "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "ehHItAEsfgyEaomzj+GG7wBModWKkpho7v08i1Y6FfkBA0T9qsBbcqn2PpMpYnZag+SxjIbqfeQIrLT01jGAWg=="
-      },
       "Microsoft.Graph": {
         "type": "Direct",
         "requested": "[5.*, )",
@@ -289,11 +277,11 @@
       },
       "OpenTelemetry.Instrumentation.AspNetCore": {
         "type": "Direct",
-        "requested": "[1.11.*, )",
-        "resolved": "1.11.1",
-        "contentHash": "KAzLOcCGi6TviuJWx0+QSgjVCrEnWDayN3aFSHoKzINPx/Tfwd9MIePUUDXQ+xHzrwon8IfExIDT1+UyIf3hoA==",
+        "requested": "[1.12.0, )",
+        "resolved": "1.12.0",
+        "contentHash": "r+Mzggd2P4N0Y34QIO6kakVPBOKFYSHnLkTrXXM+r37ABp+iaUvVUe+u/uxszsi5f7P5mrG0uYYaJ1QGHvzo3A==",
         "dependencies": {
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.11.2, 2.0.0)"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.12.0, 2.0.0)"
         }
       },
       "Polly": {
@@ -2134,7 +2122,7 @@
           "Common.Fabric": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
-          "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
+          "Grpc.AspNetCore.HealthChecks": "[2.70.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
@@ -2144,7 +2132,7 @@
           "Microsoft.IdentityModel.Tokens": "[8.17.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2177,8 +2165,8 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.3, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2187,7 +2175,7 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "Microsoft.Extensions.Http.Resilience": "[10.0.3, )",
+          "Microsoft.Extensions.Http.Resilience": "[10.1.0, )",
           "Microsoft.ML": "[3.0.1, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "Polly": "[8.2.0, )",
@@ -2224,8 +2212,8 @@
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2576,7 +2564,7 @@
           "Fabric.Data": "[1.0.0, )",
           "FluentValidation.AspNetCore": "[11.3.0, )",
           "Grpc.AspNetCore": "[2.67.0, )",
-          "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
+          "Grpc.AspNetCore.HealthChecks": "[2.70.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "MediatR": "[12.4.1, )",
@@ -2639,7 +2627,7 @@
           "Common.Fabric": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
-          "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
+          "Grpc.AspNetCore.HealthChecks": "[2.70.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreChain.Validators": "[1.0.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
@@ -2658,7 +2646,7 @@
           "Common.Fabric": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
-          "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
+          "Grpc.AspNetCore.HealthChecks": "[2.70.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
@@ -2668,7 +2656,7 @@
           "Nethereum.Web3": "[4.19.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2680,7 +2668,7 @@
           "Common.Fabric": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.67.0, )",
-          "Grpc.AspNetCore.HealthChecks": "[2.69.0, )",
+          "Grpc.AspNetCore.HealthChecks": "[2.70.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
           "Grpc.Tools": "[2.67.0, )",
           "KoreNet.Messaging": "[7.7.7, )",
@@ -2690,8 +2678,8 @@
           "Newtonsoft.Json": "[13.0.3, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2724,8 +2712,8 @@
           "Newtonsoft.Json": "[13.0.3, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2760,8 +2748,8 @@
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2809,7 +2797,7 @@
           "Dapper": "[2.1.35, )",
           "Microsoft.Azure.Cosmos": "[3.46.1, )",
           "NBitcoin": "[7.0.43, )",
-          "Nethereum.Web3": "[4.24.0, )",
+          "Nethereum.Web3": "[4.25.0, )",
           "Npgsql": "[10.0.0, )",
           "OmniView.Core": "[7.7.77.7, )",
           "Polly": "[8.5.0, )",
@@ -2912,7 +2900,7 @@
           "Microsoft.IdentityModel.Tokens": "[8.17.*, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.17.*, )"
         }
@@ -2933,7 +2921,7 @@
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2954,7 +2942,7 @@
           "Microsoft.IdentityModel.Tokens": "[8.17.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }
@@ -2976,7 +2964,7 @@
           "Microsoft.IdentityModel.Tokens": "[8.17.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }

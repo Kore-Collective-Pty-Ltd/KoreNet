@@ -33,12 +33,6 @@
           "Microsoft.AspNetCore.SignalR.Client.Core": "10.0.3"
         }
       },
-      "Microsoft.Extensions.Http": {
-        "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "M5gWob3dtzlF14oto1lR1ZuSJrR0gGc+obv7zY9LGmX5y3Ndpve29MrrjqJW/m4CFud4TE/KFUuHjjtwxhCO8g=="
-      },
       "Azure.Core": {
         "type": "Transitive",
         "resolved": "1.46.2",

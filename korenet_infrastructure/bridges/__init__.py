@@ -6,6 +6,7 @@ sovereign authority assertion, provisioning KoreSafe deployer wallets on
 demand, emitting LICK-signed evidence for each chain.
 """
 
+from .lockmint_genesis_orchestrator import KoreBridgeLockMintPhase
 from .mainnet_deploy_orchestrator import (
     DEFAULT_BRIDGE_CHAINS,
     BridgeDeployError,
@@ -20,4 +21,5 @@ __all__ = [
     "BridgeDeployResult",
     "ChainDeploymentOutcome",
     "DEFAULT_BRIDGE_CHAINS",
+    "KoreBridgeLockMintPhase",
 ]

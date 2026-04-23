@@ -60,6 +60,8 @@ from korenet_infrastructure.sovereign._evidence import (
     utcnow,
 )
 
+IS_REAL_IMPLEMENTATION = True
+
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
 except ImportError:

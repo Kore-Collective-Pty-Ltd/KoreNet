@@ -20,6 +20,8 @@ from datetime import timezone
 from dataclasses import dataclass, field
 from typing import Dict, List, Any, Optional
 
+IS_REAL_IMPLEMENTATION = True
+
 
 @dataclass
 class DeploymentRecord:
