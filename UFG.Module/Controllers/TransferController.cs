@@ -34,7 +34,7 @@ public class TransferController : ControllerBase
             _logger.LogInformation("Processing crypto-external transfer: {Currency} {Amount} from {Source} to {Destination}",
                 request.Currency, request.Amount, request.Source, request.Destination);
 
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var transactionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var timestamp = DateTime.UtcNow;
 
             _logger.LogInformation("Transfer Details - TxID: {TxId}, Route: {Source} -> {Via} -> {Destination}",
