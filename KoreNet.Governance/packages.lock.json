@@ -71,9 +71,9 @@
       },
       "OpenTelemetry.Api": {
         "type": "Direct",
-        "requested": "[1.10.*, )",
-        "resolved": "1.10.0",
-        "contentHash": "HcmxppwGFna1oY8cLX6hZ/nU1dw07UutfOVCltrbVE3RNYwRD7qFdQRtQQAoKZnbXE9yW4QMdtohcLClNFOk8w=="
+        "requested": "[1.11.2, )",
+        "resolved": "1.11.2",
+        "contentHash": "jgSd/FvtxPPc6nLaZnFj+bulHM2iQjy+NBCY5MbQjH6vkW/SfcXD9NMP3pKCmdF+SbZpgL+EoLQc+PmcnYYLlA=="
       },
       "System.Text.Json": {
         "type": "Direct",
@@ -214,7 +214,7 @@
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       }

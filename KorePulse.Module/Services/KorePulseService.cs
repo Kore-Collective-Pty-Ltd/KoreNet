@@ -346,6 +346,28 @@ public class KorePulseService : IKorePulseService
         return await response.Content.ReadFromJsonAsync<List<MaintenanceWindow>>() ?? new List<MaintenanceWindow>();
     }
 
+    public async Task<PulseUetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("PRODUCTION: Searching for UETR {Uetr} via Azure Monitor", uetr);
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            ConfigureClient(client);
+            var response = await client.GetAsync($"{_azureMonitorEndpoint}/api/v1/uetr/{uetr}", cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new PulseUetrSearchResult(false, uetr, null, null, null, null, null, null, null, null, null, "KorePulse", DateTime.UtcNow, new Dictionary<string, object> { ["httpStatus"] = (int)response.StatusCode });
+            }
+            var result = await response.Content.ReadFromJsonAsync<PulseUetrSearchResult>(cancellationToken: cancellationToken);
+            return result ?? new PulseUetrSearchResult(false, uetr, null, null, null, null, null, null, null, null, null, "KorePulse", DateTime.UtcNow, new Dictionary<string, object>());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "PRODUCTION: Error searching for UETR {Uetr} via Azure Monitor", uetr);
+            return new PulseUetrSearchResult(false, uetr, null, null, null, null, null, null, null, null, null, "KorePulse", DateTime.UtcNow, new Dictionary<string, object> { ["error"] = ex.Message });
+        }
+    }
+
     private void ConfigureClient(HttpClient client)
     {
         if (!string.IsNullOrEmpty(_monitorApiKey))

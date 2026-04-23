@@ -75,6 +75,7 @@ Services/
  BlockchainAnchoringService.cs
  CrossChainBridgeService.cs
  CrossChainOrchestrationService.cs
+ EvmJsonRpcClient.cs
  IKoreBridgeService.cs
  IKoreBridgeUetrSearchService.cs
  KoreBridgeGrpcService.cs
