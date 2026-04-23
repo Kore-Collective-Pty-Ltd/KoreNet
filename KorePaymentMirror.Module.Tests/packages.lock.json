@@ -1075,7 +1075,7 @@
           "Microsoft.IdentityModel.Tokens": "[8.17.0, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.11.2, )",
           "OpenTelemetry.Extensions.Hosting": "[1.11.2, )",
-          "OpenTelemetry.Instrumentation.AspNetCore": "[1.11.2, )",
+          "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
           "System.IdentityModel.Tokens.Jwt": "[8.*, )"
         }

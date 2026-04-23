@@ -14,8 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj" />

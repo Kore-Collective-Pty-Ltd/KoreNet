@@ -1,0 +1,18 @@
+{
+  "chain_name": "signet",
+  "default_p2p_port": 38333,
+  "default_rpc_port": 38332,
+  "federation": {
+    "pubkeys": [
+      "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+    ],
+    "signet_challenge_hex": "002028205333db922f66e8a941b4a32d66de5cea03d9cda46e3e6658935272b9b24f",
+    "threshold": 1,
+    "witness_script_hex": "51210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179851ae",
+    "witness_script_sha256": "28205333db922f66e8a941b4a32d66de5cea03d9cda46e3e6658935272b9b24f"
+  },
+  "generated_at": "2026-04-23T08:25:22.219257+00:00",
+  "magic": "F0CE7777",
+  "orchestrator_id": "KOREBTC-GEN-64B53150",
+  "version": "1.0.0"
+}

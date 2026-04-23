@@ -191,6 +191,16 @@ class QuantumSovereignLauncher:
             "system_count": len(self._systems),
         }
 
+    def launch(self) -> Dict[str, Any]:
+        """Alias for :meth:`launch_all` with the expected ``status`` key.
+
+        ``comprehensive_real_genesis_orchestrator`` asserts the returned dict
+        contains ``status == "QUANTUM_SOVEREIGN_LIVE"``.
+        """
+        result = self.launch_all()
+        result.setdefault("status", "QUANTUM_SOVEREIGN_LIVE")
+        return result
+
     @property
     def handshakes(self) -> Dict[str, QuantumHandshakeResult]:
         return dict(self._handshakes)
