@@ -1,0 +1,15 @@
+## k8s-deploy/nginx-ingress-static-ip-patch.yaml
+## Patches nginx-ingress-nginx-controller Service to use the locked LoadBalancer IP.
+## Apply:
+##   kubectl patch svc ingress-nginx-controller -n ingress-nginx \
+##     --patch-file k8s-deploy/nginx-ingress-static-ip-patch.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-ipv4: "172.191.137.241"
+    service.beta.kubernetes.io/azure-pip-name: "korenet-ingress-pip"
+spec:
+  loadBalancerIP: "172.191.137.241"
