@@ -31,7 +31,7 @@
       },
       "Grpc.AspNetCore.HealthChecks": {
         "type": "Direct",
-        "requested": "[2.69.0, )",
+        "requested": "[2.70.0, )",
         "resolved": "2.70.0",
         "contentHash": "YUA2RxE1PZDFpWIOQ9j7Ro2xLd67GyPKa7IGdqDmM93sw43lxu2OLpCdvVAl7OpYq9AI729qw22O4trvctfDgA==",
         "dependencies": {
@@ -71,12 +71,6 @@
           "Microsoft.OpenApi": "2.0.0"
         }
       },
-      "Microsoft.AspNetCore.SignalR": {
-        "type": "Direct",
-        "requested": "[1.1.0, )",
-        "resolved": "1.1.0",
-        "contentHash": "V5X5XkeAHaFyyBOGPrddVeqTNo6zRPJNS5PRhlzEyBXiNG9AtqUbMyWFdZahQyMiIWJau550z59A4kdC9g5I9A=="
-      },
       "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": {
         "type": "Direct",
         "requested": "[10.0.3, )",
@@ -85,18 +79,6 @@
         "dependencies": {
           "MessagePack": "2.5.187"
         }
-      },
-      "Microsoft.Extensions.DependencyInjection.Abstractions": {
-        "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "bwGMrRcAMWx2s/RDgja97p27rxSz2pEQW0+rX5cWAUWVETVJ/eyxGfjAl8vuG5a+lckWmPIE+vcuaZNVB5YDdw=="
-      },
-      "Microsoft.Extensions.Logging.Abstractions": {
-        "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "lxl0WLk7ROgBFAsjcOYjQ8/DVK+VMszxGBzUhgtQmAsTNldLL5pk9NG/cWTsXHq0lUhUEAtZkEE7jOGOA8bGKQ=="
       },
       "Newtonsoft.Json": {
         "type": "Direct",
@@ -124,7 +106,7 @@
       },
       "OpenTelemetry.Instrumentation.AspNetCore": {
         "type": "Direct",
-        "requested": "[1.11.2, )",
+        "requested": "[1.12.0, )",
         "resolved": "1.12.0",
         "contentHash": "r+Mzggd2P4N0Y34QIO6kakVPBOKFYSHnLkTrXXM+r37ABp+iaUvVUe+u/uxszsi5f7P5mrG0uYYaJ1QGHvzo3A==",
         "dependencies": {
@@ -133,7 +115,7 @@
       },
       "OpenTelemetry.Instrumentation.Http": {
         "type": "Direct",
-        "requested": "[1.11.2, )",
+        "requested": "[1.12.0, )",
         "resolved": "1.12.0",
         "contentHash": "0rW+MbHgUQAdbvBtRxPYoQBosbNdWegL7cYkRlxq+KQ/VFyU8itt4pWTccmu1/FWmTgqJyT3LaujyDZoRrm8Yg==",
         "dependencies": {

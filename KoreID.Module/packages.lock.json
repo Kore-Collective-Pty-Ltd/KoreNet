@@ -51,7 +51,7 @@
       },
       "Grpc.AspNetCore.HealthChecks": {
         "type": "Direct",
-        "requested": "[2.69.0, )",
+        "requested": "[2.70.0, )",
         "resolved": "2.70.0",
         "contentHash": "YUA2RxE1PZDFpWIOQ9j7Ro2xLd67GyPKa7IGdqDmM93sw43lxu2OLpCdvVAl7OpYq9AI729qw22O4trvctfDgA==",
         "dependencies": {
@@ -91,12 +91,6 @@
           "Microsoft.OpenApi": "2.0.0"
         }
       },
-      "Microsoft.AspNetCore.SignalR": {
-        "type": "Direct",
-        "requested": "[1.1.0, )",
-        "resolved": "1.1.0",
-        "contentHash": "V5X5XkeAHaFyyBOGPrddVeqTNo6zRPJNS5PRhlzEyBXiNG9AtqUbMyWFdZahQyMiIWJau550z59A4kdC9g5I9A=="
-      },
       "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": {
         "type": "Direct",
         "requested": "[10.0.3, )",
@@ -126,7 +120,7 @@
       },
       "OpenTelemetry.Instrumentation.AspNetCore": {
         "type": "Direct",
-        "requested": "[1.11.2, )",
+        "requested": "[1.12.0, )",
         "resolved": "1.12.0",
         "contentHash": "r+Mzggd2P4N0Y34QIO6kakVPBOKFYSHnLkTrXXM+r37ABp+iaUvVUe+u/uxszsi5f7P5mrG0uYYaJ1QGHvzo3A==",
         "dependencies": {
@@ -135,7 +129,7 @@
       },
       "OpenTelemetry.Instrumentation.Http": {
         "type": "Direct",
-        "requested": "[1.11.2, )",
+        "requested": "[1.12.0, )",
         "resolved": "1.12.0",
         "contentHash": "0rW+MbHgUQAdbvBtRxPYoQBosbNdWegL7cYkRlxq+KQ/VFyU8itt4pWTccmu1/FWmTgqJyT3LaujyDZoRrm8Yg==",
         "dependencies": {
@@ -953,7 +947,7 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "Microsoft.Extensions.Http.Resilience": "[10.0.3, )",
+          "Microsoft.Extensions.Http.Resilience": "[10.1.0, )",
           "Microsoft.ML": "[3.0.1, )",
           "Newtonsoft.Json": "[13.0.3, )",
           "Polly": "[8.2.0, )",

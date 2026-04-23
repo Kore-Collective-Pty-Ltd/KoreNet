@@ -18,8 +18,7 @@
     <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
     <PackageReference Include="Azure.Identity" Version="1.14.1" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.3" />
-  </ItemGroup>
+</ItemGroup>
     <ItemGroup>
       <Protobuf Include="Protos/korefabric.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/paylockx_vault_service.proto" GrpcServices="Client" />

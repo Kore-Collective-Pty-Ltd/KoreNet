@@ -227,12 +227,44 @@ NAMED_PATHWAYS = [
     "bundle": "SCR preferred",
     "placement": "Evidence-pack review · exception files · decision support",
   },
+  {
+    "pathway": "Liquidity Coverage Controller",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT + ADM or OPS role family",
+    "bundle": "SCR preferred",
+    "placement": "Coverage windows · funding sufficiency · release readiness",
+  },
+  {
+    "pathway": "Sanctions Review Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Sanctions-case prep · hit triage · review-lane support",
+  },
+  {
+    "pathway": "Bridge Incident Commander",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS + OPS or TEC role family",
+    "bundle": "OPS preferred",
+    "placement": "Bridge failure containment · recovery command · custody exceptions",
+  },
+  {
+    "pathway": "Validator Charter Analyst",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV role family",
+    "bundle": "LCB preferred",
+    "placement": "Charter review · quorum support · validator ratification evidence",
+  },
 ]
 
 PATHWAY_FAMILIES = [
   {
     "family": "Treasury & Settlement Operations",
-    "pathways": "Treasury Operator · Correspondent Settlement Operator · Card Operations Specialist · Settlement Reconciliation Analyst · Corridor Onboarding Officer",
+    "pathways": "Treasury Operator · Correspondent Settlement Operator · Card Operations Specialist · Settlement Reconciliation Analyst · Corridor Onboarding Officer · Liquidity Coverage Controller",
     "focus": "Live rail dispatch, balancing, treasury control, and corridor intake",
   },
   {
@@ -247,12 +279,12 @@ PATHWAY_FAMILIES = [
   },
   {
     "family": "Governance, Assurance & Control",
-    "pathways": "Compliance Enforcement Officer · Treasury Auditor · Corridor Evidence Analyst · Ledger Assurance Auditor",
+    "pathways": "Compliance Enforcement Officer · Treasury Auditor · Corridor Evidence Analyst · Ledger Assurance Auditor · Sanctions Review Analyst",
     "focus": "Evidence review, control challenge, assurance, and policy-backed adjudication",
   },
   {
     "family": "DLT, Bridge & Sovereign Architecture",
-    "pathways": "Validator Operator · Validator Incident Responder · Bridge Custodian · Bridge Policy Architect · Sovereign Solution Architect",
+    "pathways": "Validator Operator · Validator Incident Responder · Bridge Custodian · Bridge Policy Architect · Sovereign Solution Architect · Bridge Incident Commander · Validator Charter Analyst",
     "focus": "Validator duty, bridge governance, anchor continuity, and cross-track architecture",
   },
 ]
