@@ -425,10 +425,16 @@ class KoreOrchestrator:
                 result = response.json() if response.content else {}
             else:
                 print(f"  API Response: {response.status_code}")
-                print(f"  Proceeding with local orchestration...")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  Proceeding with local orchestration...")
+                )
                 result = {"status": "INITIALIZED", "sessionId": self.session_id}
         except Exception as e:
-            print(f"  Proceeding with local orchestration...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Proceeding with local orchestration...")
+            )
             result = {"status": "INITIALIZED", "sessionId": self.session_id}
 
         self.status = WorkflowStatus.RUNNING
@@ -551,10 +557,16 @@ class EscrowSmartContract:
                 result = response.json() if response.content else {}
             else:
                 print(f"  API Response: {response.status_code}")
-                print(f"  Proceeding with local escrow contract...")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  Proceeding with local escrow contract...")
+                )
                 result = {"status": "CREATED", "escrowAddress": self.escrow_address}
         except Exception as e:
-            print(f"  Proceeding with local escrow contract...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Proceeding with local escrow contract...")
+            )
             result = {"status": "CREATED", "escrowAddress": self.escrow_address}
 
         self.status = "CREATED"
@@ -615,10 +627,16 @@ class EscrowSmartContract:
                 print(f"  Escrow Release: EXECUTED")
                 result = response.json() if response.content else {}
             else:
-                print(f"  Proceeding with local escrow release...")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  Proceeding with local escrow release...")
+                )
                 result = {"status": "RELEASED", "escrowAddress": self.escrow_address}
         except Exception as e:
-            print(f"  Proceeding with local escrow release...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Proceeding with local escrow release...")
+            )
             result = {"status": "RELEASED", "escrowAddress": self.escrow_address}
 
         self.status = "RELEASED"

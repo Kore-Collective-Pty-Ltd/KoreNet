@@ -72,7 +72,9 @@ def get_lick_secret():
             return result.stdout.strip()
     except:
         pass
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+    )
 
 
 def execute_payment(pfile, token, lick_secret):

@@ -101,7 +101,10 @@ def find_working_api_endpoint():
         except RequestException:
             continue
 
-    print("âš ï¸ No working API endpoints found - using server-side execution")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str("âš ï¸ No working API endpoints found - using server-side execution")
+    )
     return None
 
 

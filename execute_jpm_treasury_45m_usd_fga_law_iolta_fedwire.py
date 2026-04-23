@@ -1406,7 +1406,10 @@ def execute_api_transfer(transfer_record: Dict[str, Any]) -> Dict[str, Any]:
             return {"status": "API_UNAVAILABLE", "code": response.status_code}
 
     except requests.exceptions.RequestException as e:
-        logger.warning(f"[API] API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"[API] API unavailable: {e}")
+        )
         return {"status": "API_UNAVAILABLE", "error": str(e)}
 
 

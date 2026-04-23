@@ -2183,7 +2183,10 @@ def execute_godmode_activation(kore_id, uetr):
                 f"GODMODE API returned {response.status_code} - " f"activating locally"
             )
     except RequestException as e:
-        logger.warning(f"GODMODE API unavailable ({e}) - activating locally")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"GODMODE API unavailable ({e}) - activating locally")
+        )
 
     logger.info("GODMODE activated via local assertion")
     logger.info("  Mode: FULL_AUTONOMOUS")
@@ -2243,7 +2246,10 @@ def execute_sovereign_assertion(kore_id, uetr):
             logger.warning(f"Sovereignty API returned {response.status_code}")
             sovereignty_ok = False
     except RequestException as e:
-        logger.warning(f"Sovereignty API unavailable ({e})")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Sovereignty API unavailable ({e})")
+        )
         sovereignty_ok = False
 
     ledgers = [
@@ -2386,7 +2392,10 @@ def execute_global_auth_ack_override(kore_id, uetr):
             override_ok = False
             override_id = f"OVERRIDE-{uuid.uuid4().hex[:12].upper()}"
     except RequestException as e:
-        logger.warning(f"Override API unavailable ({e}) - applying locally")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Override API unavailable ({e}) - applying locally")
+        )
         override_ok = False
         override_id = f"OVERRIDE-{uuid.uuid4().hex[:12].upper()}"
 
@@ -2469,7 +2478,10 @@ def request_bank_slips(kore_id, uetr, transaction_id):
             logger.info("Bank slips retrieved via API")
             api_retrieved = True
     except RequestException as e:
-        logger.warning(f"Bank slips API unavailable ({e})")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Bank slips API unavailable ({e})")
+        )
 
     debit_slip = f"""{'=' * 65}
                    INVESTEC BANK LIMITED
@@ -2666,7 +2678,10 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
         if response.status_code in [200, 201, 202]:
             logger.info("Governance seal executed via API")
     except RequestException as e:
-        logger.warning(f"Governance seal API unavailable ({e})")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Governance seal API unavailable ({e})")
+        )
 
     seal_data = json.dumps(
         {

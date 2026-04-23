@@ -584,7 +584,10 @@ class CharlesSchwabDepositOrchestrator:
                 escrow_contract["api_response"] = result
                 print(f"  Escrow contract created via API: {self.escrow_id}")
         except RequestException as e:
-            print(f"  API unavailable, proceeding with local escrow creation: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  API unavailable, proceeding with local escrow creation: {e}")
+            )
 
         self.log_operation(
             "Escrow Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
@@ -716,7 +719,10 @@ class CharlesSchwabDepositOrchestrator:
                 settlement["api_response"] = result
                 print(f"  Settlement executed via API: {settlement['settlement_id']}")
         except RequestException as e:
-            print(f"  API unavailable, proceeding with local settlement: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  API unavailable, proceeding with local settlement: {e}")
+            )
 
         self.log_operation(
             "T+0 Settlement",
@@ -801,7 +807,10 @@ class CharlesSchwabDepositOrchestrator:
                 uv_sync["api_response"] = result
                 print(f"  UV sync completed: {uv_sync['visibility_id']}")
         except RequestException as e:
-            print(f"  API unavailable, proceeding with local UV sync: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  API unavailable, proceeding with local UV sync: {e}")
+            )
 
         self.log_operation(
             "Universal Visibility Sync",

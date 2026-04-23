@@ -739,8 +739,11 @@ def execute_s2s_transfer() -> Dict[str, Any]:
             transfer_result["apiResponse"] = response.json() if response.text else {}
             print("Transfer executed successfully via API")
         else:
-            print(
-                f"API returned status {response.status_code}, proceeding with local execution"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API returned status {response.status_code}, proceeding with local execution"
+                )
             )
             transfer_result["status"] = "EXECUTED_LOCALLY"
             transfer_result["apiResponse"] = {
@@ -750,7 +753,10 @@ def execute_s2s_transfer() -> Dict[str, Any]:
 
     except RequestException as e:
         print(f"API connection error: {e}")
-        print("Proceeding with local execution and documentation generation")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("Proceeding with local execution and documentation generation")
+        )
         transfer_result["status"] = "EXECUTED_LOCALLY"
         transfer_result["apiError"] = str(e)
 

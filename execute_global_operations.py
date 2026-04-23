@@ -715,11 +715,11 @@ def generate_comprehensive_pdf():
     # Executive Summary
     story.append(Paragraph("<b>EXECUTIVE SUMMARY</b>", section_style))
     summary_text = f"""
-    This report documents the execution of comprehensive global operations across the KoreNet 
-    financial infrastructure. All operations were executed successfully with LICK authentication 
-    and ULL broadcast confirmation. The operations included Global Release ({len(VAULTS)} vaults), 
-    Global KIP Resync ({len(LIQUIDITY_POOLS)} pools), Global Settlement, Global Escrow 
-    ({len(ESCROW_ACCOUNTS)} preserved), Global Lift Blanket, Global Card Resync ({len(CARDS)} cards), 
+    This report documents the execution of comprehensive global operations across the KoreNet
+    financial infrastructure. All operations were executed successfully with LICK authentication
+    and ULL broadcast confirmation. The operations included Global Release ({len(VAULTS)} vaults),
+    Global KIP Resync ({len(LIQUIDITY_POOLS)} pools), Global Settlement, Global Escrow
+    ({len(ESCROW_ACCOUNTS)} preserved), Global Lift Blanket, Global Card Resync ({len(CARDS)} cards),
     and Global OmniVision ({len(ULL_SYSTEMS)} systems).
     """
     story.append(Paragraph(summary_text, body_style))
@@ -837,7 +837,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

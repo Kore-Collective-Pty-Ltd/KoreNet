@@ -326,7 +326,7 @@ The production footprint of KoreNet.API is specified below. This is the operatio
 | Target cluster | AKS cluster `akskoreneet` (primary) + `akskoreneet-dr` (DR) |
 | Namespace | korenet-api-prod |
 | Runtime | ASP.NET Core 10 on .NET 10 |
-| Container image | kmsacr.azurecr.io/korenet-api:<sha> |
+| Container image | kmsacr.azurecr.io/korenet-api:v1.0.0-g9b019ce85629 |
 | Replica topology | 16–64 (HPA on CPU + request-rate) |
 | Resource footprint (per replica) | 1 vCPU / 1Gi per replica; burst to 4 vCPU / 4Gi |
 

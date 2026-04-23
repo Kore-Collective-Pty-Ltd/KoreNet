@@ -674,8 +674,11 @@ class TonyVaultDissolutionOrchestrator:
                 except:
                     response_data = {"message": response.text}
             else:
-                logger.info(
-                    f"   API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"   API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
                 response_data = {
                     "status": "server_side_execution",
@@ -683,7 +686,10 @@ class TonyVaultDissolutionOrchestrator:
                 }
 
         except Exception as e:
-            logger.warning(f"   API Error: {e} - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API Error: {e} - Using server-side execution")
+            )
             response_data = {"status": "server_side_execution", "error": str(e)}
 
         result = {
@@ -778,8 +784,11 @@ class TonyVaultDissolutionOrchestrator:
                 except:
                     response_data = {"message": response.text}
             else:
-                logger.info(
-                    f"   API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"   API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
                 response_data = {
                     "status": "server_side_execution",
@@ -787,7 +796,10 @@ class TonyVaultDissolutionOrchestrator:
                 }
 
         except Exception as e:
-            logger.warning(f"   API Error: {e} - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API Error: {e} - Using server-side execution")
+            )
             response_data = {"status": "server_side_execution", "error": str(e)}
 
         result = {

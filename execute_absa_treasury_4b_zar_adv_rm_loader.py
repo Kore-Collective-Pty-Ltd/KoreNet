@@ -498,8 +498,8 @@ KOREID: {kore_id}
 
 INSTRUCTION:
 ------------
-Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer 
-from the Kore Collective commercial treasury account to the specified ABSA 
+Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer
+from the Kore Collective commercial treasury account to the specified ABSA
 beneficiary account as an ON-US INTERNAL TREASURY BOOK TRANSFER.
 
 TRANSFER DETAILS:
@@ -1005,9 +1005,9 @@ def generate_treasury_execution_pdf(
 
     # Executive Summary
     exec_summary = f"""
-    This document confirms the successful execution of a ZAR 4,000,000,000 (Four Billion South African Rand) 
-    internal treasury book transfer from Kore Collective Commercial Treasury (ABSA) to ADV RM LOADER's 
-    ABSA account. The transfer was executed as an ON-US INTERNAL TREASURY BOOK TRANSFER with Treasury 
+    This document confirms the successful execution of a ZAR 4,000,000,000 (Four Billion South African Rand)
+    internal treasury book transfer from Kore Collective Commercial Treasury (ABSA) to ADV RM LOADER's
+    ABSA account. The transfer was executed as an ON-US INTERNAL TREASURY BOOK TRANSFER with Treasury
     Priority handling, intraday finality, and same-day value date.
     """
     story.append(Paragraph(exec_summary, styles["body"]))
@@ -1333,19 +1333,19 @@ def generate_treasury_execution_pdf(
     <b>TREASURY TICKET:</b> {treasury_ticket}<br/>
     <b>UETR:</b> {uetr}<br/>
     <b>KOREID:</b> {kore_id}<br/><br/>
-    
+
     <b>INSTRUCTION:</b><br/>
-    Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer from the 
-    Kore Collective commercial treasury account to the specified ABSA beneficiary account 
+    Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer from the
+    Kore Collective commercial treasury account to the specified ABSA beneficiary account
     as an ON-US INTERNAL TREASURY BOOK TRANSFER.<br/><br/>
-    
+
     Apply Treasury Priority handling, intraday finality, and same-day value date.<br/><br/>
-    
-    Debit the treasury account once and credit the beneficiary account directly in the 
+
+    Debit the treasury account once and credit the beneficiary account directly in the
     core banking system.<br/><br/>
-    
+
     Funds must reflect as POSTED, SETTLED, and AVAILABLE immediately upon execution.<br/><br/>
-    
+
     Do not route via EFT, PayShap, SAMOS batching, or end-of-day net settlement.
     """
     story.append(Paragraph(instruction_text, styles["body"]))
@@ -1381,7 +1381,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

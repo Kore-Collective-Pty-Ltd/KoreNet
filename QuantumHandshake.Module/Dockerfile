@@ -1,7 +1,8 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 LABEL version="7.7.7"
 WORKDIR /app
-EXPOSE 5026
+EXPOSE 8080
+EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src

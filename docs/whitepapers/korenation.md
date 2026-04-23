@@ -266,7 +266,7 @@ The production footprint of KoreNation is specified below. This is the operation
 | Target cluster | AKS cluster `akskoreneet` — korenation namespace |
 | Namespace | korenation-prod |
 | Runtime | .NET 10 + Fabric.Data |
-| Container image | kmsacr.azurecr.io/korenation:<sha> |
+| Container image | kmsacr.azurecr.io/korenation:v1.0.0-g00cd2b0be9fa |
 | Replica topology | 4 policy / 2 sanctions-ingest / 2 reporting |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 

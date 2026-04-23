@@ -435,11 +435,17 @@ class KoreOrchestrator:
                 result = response.json() if response.content else {}
             else:
                 print(f"  API Response: {response.status_code}")
-                print(f"  Proceeding with local orchestration...")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  Proceeding with local orchestration...")
+                )
                 result = {"status": "INITIALIZED", "sessionId": self.session_id}
         except Exception as e:
             print(f"  API call exception: {e}")
-            print(f"  Proceeding with local orchestration...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Proceeding with local orchestration...")
+            )
             result = {"status": "INITIALIZED", "sessionId": self.session_id}
 
         self.status = WorkflowStatus.RUNNING
@@ -564,11 +570,17 @@ class EscrowSmartContract:
                 result = response.json() if response.content else {}
             else:
                 print(f"  API Response: {response.status_code}")
-                print(f"  Proceeding with local escrow contract...")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  Proceeding with local escrow contract...")
+                )
                 result = {"status": "CREATED", "escrowAddress": self.escrow_address}
         except Exception as e:
             print(f"  API call exception: {e}")
-            print(f"  Proceeding with local escrow contract...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Proceeding with local escrow contract...")
+            )
             result = {"status": "CREATED", "escrowAddress": self.escrow_address}
 
         self.status = "CREATED"
@@ -631,11 +643,17 @@ class EscrowSmartContract:
                 result = response.json() if response.content else {}
             else:
                 print(f"  API Response: {response.status_code}")
-                print(f"  Proceeding with local escrow release...")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  Proceeding with local escrow release...")
+                )
                 result = {"status": "RELEASED", "escrowAddress": self.escrow_address}
         except Exception as e:
             print(f"  API call exception: {e}")
-            print(f"  Proceeding with local escrow release...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Proceeding with local escrow release...")
+            )
             result = {"status": "RELEASED", "escrowAddress": self.escrow_address}
 
         self.status = "RELEASED"
@@ -788,11 +806,17 @@ class KoreRouter:
                 result = response.json() if response.content else {}
             else:
                 print(f"  API Response: {response.status_code}")
-                print(f"  Proceeding with local routing execution...")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"  Proceeding with local routing execution...")
+                )
                 result = {"status": "EXECUTED", "routingId": self.routing_id}
         except Exception as e:
             print(f"  API call exception: {e}")
-            print(f"  Proceeding with local routing execution...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Proceeding with local routing execution...")
+            )
             result = {"status": "EXECUTED", "routingId": self.routing_id}
 
         print(f"  All {len(self.routing_path)} routing steps completed")

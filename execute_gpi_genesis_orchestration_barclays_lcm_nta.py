@@ -1021,15 +1021,15 @@ class GPIGenesisOrchestrator:
             Paragraph("GENESIS CERTIFICATION", self.styles["GenesisHeader"])
         )
         cert_text = f"""
-        This document certifies that the GPI Genesis Orchestration for the transfer of 
-        ${PAYMENT['amount']:,.2f} {PAYMENT['currency']} from {PAYMENT['source_bank']} to 
+        This document certifies that the GPI Genesis Orchestration for the transfer of
+        ${PAYMENT['amount']:,.2f} {PAYMENT['currency']} from {PAYMENT['source_bank']} to
         {PAYMENT['beneficiary']} has been executed with:
-        
+
         - Genesis-tier LICK authentication (all 12 variants)
         - 6 critical signals monitoring (all GREEN)
         - Kore Orchestrator, Escrow Smart Contract, and Kore Router integration
         - Comprehensive audit artifact emission with blockchain anchoring
-        
+
         Genesis ID: {self.genesis_id}
         Certification Timestamp: {datetime.now(timezone.utc).isoformat()}
         """

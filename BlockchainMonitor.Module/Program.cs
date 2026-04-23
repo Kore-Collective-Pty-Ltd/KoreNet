@@ -29,8 +29,11 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
+// HttpClientFactory required by BlockchainMonitorService RPC calls
+builder.Services.AddHttpClient("blockchain-monitor");
+
 // Add module services
-builder.Services.AddScoped<IBlockchainMonitorService, BlockchainMonitorService>();
+builder.Services.AddSingleton<IBlockchainMonitorService, BlockchainMonitorService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()

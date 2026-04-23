@@ -166,7 +166,10 @@ class Card5456KCSAVaultComprehensive:
                     "dissolved_bank_pairings": result.get("dissolvedBankPairings", 0),
                 }
             else:
-                print(f"⚠️ No current pairings to dissolve or API unavailable")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ No current pairings to dissolve or API unavailable")
+                )
                 self.log_operation(
                     "DISSOLVE_CURRENT_PAIRINGS",
                     "SKIPPED",

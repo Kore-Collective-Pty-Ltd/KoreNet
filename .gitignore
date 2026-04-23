@@ -194,3 +194,5 @@ docs/whitepapers/build/content/__pycache__/
 !docs/whitepapers/assets/heroes/*.png
 !docs/whitepapers/build/content/
 !docs/whitepapers/build/content/*.py
+depository_notifications_*/
+bloomberg_notifications_*/
