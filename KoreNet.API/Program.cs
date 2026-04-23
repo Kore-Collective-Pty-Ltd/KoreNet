@@ -823,6 +823,21 @@ builder.Services.AddKoreNetServiceBusOnly(builder.Configuration);
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddTeamsIntegration(builder.Configuration);
 
+// NCD Issuance -> Linear -> Teams thread-reply chain. Registered here so the
+// LinearWebhookController (which lives in this API) can resolve the Linear
+// ticket service (to look up the Teams thread for an issue) and the Teams
+// notification service (to fan the update into that thread via Graph).
+builder.Services.AddHttpClient<Common.Fabric.Tickets.ILinearTicketService, Common.Fabric.Tickets.LinearTicketService>(client =>
+{
+    client.BaseAddress = new Uri("https://api.linear.app/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddHttpClient<MSTeamsNotification.Module.Services.ITeamsThreadReplyService, MSTeamsNotification.Module.Services.GraphTeamsThreadReplyService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddSingleton<MSTeamsNotification.Module.Services.ITeamsNotificationService, MSTeamsNotification.Module.Services.TeamsNotificationService>();
+
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
 // Migrated from RabbitMQ to Azure Service Bus for production reliability
 builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>

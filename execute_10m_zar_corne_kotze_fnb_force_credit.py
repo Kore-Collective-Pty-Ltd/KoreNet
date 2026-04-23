@@ -899,31 +899,31 @@ class CorneKotzeFNBForceCredit:
 
         release_notes = f"""
         <b>FORCE CREDIT TRANSFER RELEASE NOTES</b><br/><br/>
-        
+
         <b>Transaction Summary:</b><br/>
-        A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed to {self.beneficiary_name} 
+        A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed to {self.beneficiary_name}
         at {self.beneficiary_bank} account {self.beneficiary_account}.<br/><br/>
-        
+
         <b>Settlement Details:</b><br/>
         - Settlement Mode: T+0 (Same Day)<br/>
         - Force Credit: Applied<br/>
         - Nudge Account: Enabled<br/>
         - Source Vault: {self.source_vault}<br/><br/>
-        
+
         <b>Release Workflow Executed:</b><br/>
         1. Vault Fund Release: COMPLETED<br/>
         2. Pairing Dissolution: COMPLETED<br/>
         3. Master Vault Sync: COMPLETED<br/>
         4. ULL Broadcast: COMPLETED<br/>
         5. Pairing Reinstatement: COMPLETED<br/><br/>
-        
+
         <b>Compliance Status:</b><br/>
         All regulatory compliance checks have been passed including SARB, FIC, AML, and sanctions screening.<br/><br/>
-        
+
         <b>Document Generation:</b><br/>
-        This comprehensive pack includes MT103 confirmation, PACS.008 message, ledger traces, 
+        This comprehensive pack includes MT103 confirmation, PACS.008 message, ledger traces,
         compliance certificates, and digital notarization.<br/><br/>
-        
+
         <b>Generated:</b> {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
         <b>KoreID:</b> {self.koreid}<br/>
         <b>UETR:</b> {self.uetr}
@@ -1054,7 +1054,7 @@ Verification Status: VERIFIED
 FORCE CREDIT TRANSFER RELEASE NOTES
 
 Transaction Summary:
-A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed 
+A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed
 to {self.beneficiary_name} at {self.beneficiary_bank} account {self.beneficiary_account}.
 
 Settlement Details:
@@ -1071,7 +1071,7 @@ Release Workflow Executed:
 5. Pairing Reinstatement: COMPLETED
 
 Compliance Status:
-All regulatory compliance checks have been passed including SARB, FIC, AML, 
+All regulatory compliance checks have been passed including SARB, FIC, AML,
 and sanctions screening.
 
 Generated: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}

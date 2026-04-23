@@ -42,9 +42,51 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
-          {{- if kindIs "slice" .Values.env }}
           env:
+            # Operator-supplied extras from .Values.env (rendered FIRST
+            # so that Kubernetes last-one-wins semantics keep the
+            # critical secret-backed env vars below authoritative).
+            {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
+            # Critical secret-backed env vars — always injected regardless of
+            # whether .Values.env is set by the operator. This keeps the
+            # fail-closed C# services from starting with missing credentials.
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:
@@ -60,17 +102,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-          {{- end }}
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
           livenessProbe:

@@ -819,7 +819,10 @@ class EscrowSettlementOrchestrator:
                     queue_submission["status"] = "APPROVED_OFFLINE"
 
             except RequestException as e:
-                logger.warning(f"⚠️ Treasury API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ Treasury API unavailable: {e}")
+                )
                 logger.info(f"✅ Using auto-approval for internal operation")
                 queue_submission["status"] = "APPROVED_OFFLINE"
             except Exception as e:
@@ -898,7 +901,10 @@ class EscrowSettlementOrchestrator:
                     )
 
             except RequestException as e:
-                logger.warning(f"⚠️ SWIFT API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ SWIFT API unavailable: {e}")
+                )
                 if AUTO_APPROVE_INTERNAL:
                     bank_confirmation["bank_posting_status"] = "CONFIRMED"
                     bank_confirmation["settlement_status"] = "COMPLETED"

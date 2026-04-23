@@ -65,6 +65,22 @@
       "endpoints": {
         "api": "https://koregateway.korenet.cloud"
       }
+    },
+    "PMIR": {
+      "name": "PaymentMirror Token",
+      "symbol": "PMIR",
+      "type": "ERC-20",
+      "decimals": 18,
+      "maxSupply": "10000000000",
+      "contract": "PaymentMirrorToken",
+      "controller": "KorePaymentMirror",
+      "purpose": "On-chain ERC-20 mirror of off-chain payment tranches. Per-UETR accounting (minted / burned / outstanding) tracks every pacs.008 settlement; totalSupply is invariant-bound to the sum of live outstanding across all UETRs. Mint / burn are gated on MIRROR_CONTROLLER_ROLE held by the KorePaymentMirror controller; pauseable + blacklist compliance on all transfers.",
+      "sourceFile": "KoreNet.Blockchain/contracts/tokens/PaymentMirrorToken.sol",
+      "deployScript": "scripts/deploy-ecosystem-tokens.js",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://api.korenet.cloud/api/paymentmirror"
+      }
     }
   },
   "contracts": {
@@ -160,6 +176,12 @@
       "sourceDir": "Infrastructure/blockchain/omniversal-escrow-contract.sol",
       "solidity": "0.8.19",
       "purpose": "109 mainnets + fiat + CBDCs escrow system",
+      "registrationStatus": "REGISTERED"
+    },
+    "PaymentMirrorToken": {
+      "sourceDir": "KoreNet.Blockchain/contracts/tokens/PaymentMirrorToken.sol",
+      "solidity": "0.8.24",
+      "purpose": "On-chain ERC-20 mirror token (PMIR) for off-chain payment tranches with per-UETR accounting and supply invariant enforcement (totalSupply == sum of live uetrOutstanding). Mint / burn restricted to MIRROR_CONTROLLER_ROLE held by KorePaymentMirror.",
       "registrationStatus": "REGISTERED"
     }
   },

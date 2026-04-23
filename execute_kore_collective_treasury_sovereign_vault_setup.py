@@ -278,11 +278,17 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
             else:
-                print(
-                    f"API returned status {response.status_code}, proceeding with local creation"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"API returned status {response.status_code}, proceeding with local creation"
+                    )
                 )
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), proceeding with local treasury creation")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), proceeding with local treasury creation")
+            )
 
         # Local creation when API unavailable
         treasury_id = (
@@ -365,11 +371,17 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
             else:
-                print(
-                    f"API returned status {response.status_code}, proceeding with local creation"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"API returned status {response.status_code}, proceeding with local creation"
+                    )
                 )
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), proceeding with local vault creation")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), proceeding with local vault creation")
+            )
 
         # Local creation when API unavailable
         vault_id = f"VAULT-SOVEREIGN-{self.entity_name.replace(' ', '-').upper()}-{int(time.time())}"
@@ -441,7 +453,10 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), proceeding with local pairing")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), proceeding with local pairing")
+            )
 
         pairing_id = f"PAIR-{vault_id[:8]}-{treasury_id[:8]}-{int(time.time())}"
 
@@ -507,7 +522,10 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), generating provisional account details")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), generating provisional account details")
+            )
 
         # Generate provisional account number (will be replaced with real one from bank sync)
         provisional_account = f"10{int(time.time()) % 100000000:08d}"
@@ -576,7 +594,10 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), proceeding with local credit line setup")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), proceeding with local credit line setup")
+            )
 
         credit_line_id = f"CL-{account_number}-{int(time.time())}"
 
@@ -639,7 +660,10 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), proceeding with local funding record")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), proceeding with local funding record")
+            )
 
         transfer_id = f"TXN-FUND-{int(time.time())}"
         uetr = str(uuid.uuid4())
@@ -844,7 +868,10 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), proceeding with local sync record")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), proceeding with local sync record")
+            )
 
         sync_id = f"SYNC-MASTER-{int(time.time())}"
 
@@ -903,7 +930,10 @@ class KoreCollectiveTreasurySetup:
                     "response": result,
                 }
         except requests.exceptions.RequestException as e:
-            print(f"API unavailable ({e}), proceeding with local deployment record")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API unavailable ({e}), proceeding with local deployment record")
+            )
 
         deployment_id = f"DEPLOY-PROD-{int(time.time())}"
 

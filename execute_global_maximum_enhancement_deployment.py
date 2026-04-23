@@ -1516,11 +1516,11 @@ def generate_comprehensive_pdf():
     # Executive Summary
     story.append(Paragraph("<b>EXECUTIVE SUMMARY</b>", section_style))
     summary_text = f"""
-    This document confirms the successful global maximum enhancement deployment across all KoreNet 
-    infrastructure systems. The deployment includes installation of all core modules, visibility 
-    systems, routing infrastructure, identity and governance frameworks, dimension modules, 
-    blockchain integration, KES cross-integration, and maximum enhancement tiers across 
-    {len(BANKS)} banks, {len(VAULTS)} vaults, {len(ESCROWS)} escrows, {len(NOSTROS)} nostros, 
+    This document confirms the successful global maximum enhancement deployment across all KoreNet
+    infrastructure systems. The deployment includes installation of all core modules, visibility
+    systems, routing infrastructure, identity and governance frameworks, dimension modules,
+    blockchain integration, KES cross-integration, and maximum enhancement tiers across
+    {len(BANKS)} banks, {len(VAULTS)} vaults, {len(ESCROWS)} escrows, {len(NOSTROS)} nostros,
     and {len(PAIRED_ACCOUNTS)} paired accounts.
     """
     story.append(Paragraph(summary_text, body_style))
@@ -1796,7 +1796,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

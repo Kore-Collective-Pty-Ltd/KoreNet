@@ -820,11 +820,11 @@ SOUTH AFRICA
         story.append(Spacer(1, 20))
 
         # Footer
-        footer_text = f"""This Bank Confirmation Certificate is an official document issued by Kore Collective Pty Ltd 
-        (Registration: {KORE_COLLECTIVE_REG}) confirming the successful execution and settlement of the above transfer 
-        to KHADIJA ISLAM PERFUME TRADING L.L.C at Emirates Islamic Bank. 
+        footer_text = f"""This Bank Confirmation Certificate is an official document issued by Kore Collective Pty Ltd
+        (Registration: {KORE_COLLECTIVE_REG}) confirming the successful execution and settlement of the above transfer
+        to KHADIJA ISLAM PERFUME TRADING L.L.C at Emirates Islamic Bank.
         This document is digitally signed and blockchain-anchored for verification purposes.
-        
+
         Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | KoreID: {kore_id}"""
 
         story.append(Paragraph(footer_text, self.styles["KoreSmall"]))

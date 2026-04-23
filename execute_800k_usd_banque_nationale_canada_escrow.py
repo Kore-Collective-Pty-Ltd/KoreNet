@@ -946,7 +946,10 @@ class BanqueNationaleCanadaEscrowOrchestrator:
                     queue_submission["status"] = "APPROVED_OFFLINE"
 
             except requests.exceptions.RequestException as e:
-                logger.warning(f"Treasury API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"Treasury API unavailable: {e}")
+                )
                 logger.info(f"Using auto-approval for internal operation")
                 queue_submission["status"] = "APPROVED_OFFLINE"
             except Exception as e:
@@ -1459,19 +1462,19 @@ class BanqueNationaleCanadaEscrowOrchestrator:
         )
         sig_text = f"""
         This document has been digitally signed and authorized by:
-        
+
         Primary Authority: General Benjii (Chief Compliance Officer)
         Secondary Authority: BW Maiden (Governor)
         System Authority: settlement.executor@korenet.vip
-        
+
         Signature Algorithm: RSA-SHA256
         Security Level: ENHANCED
         LICK Authentication: Universal
         Visibility Blanket: LIFTED
-        
+
         Document Hash: {hashlib.sha256(f"{self.escrow_data['audit_trail']['audit_id']}".encode()).hexdigest()}
         Blockchain Anchor: {uuid.uuid4().hex}
-        
+
         Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}
         """
         story.append(Paragraph(sig_text, self.styles["KoreBody"]))

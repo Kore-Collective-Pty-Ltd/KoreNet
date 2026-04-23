@@ -1070,7 +1070,7 @@ Verification URL: https://verify.korenet.cloud/{result['kore_id']}
                          KORE COLLECTIVE PTY LTD
                     KoreNet Primary Settlement Node
                          Johannesburg, South Africa
-                         
+
                          Tel: +27 (0) 11 XXX XXXX
                          Email: settlements@korenet.cloud
                          Web: https://korenet.cloud

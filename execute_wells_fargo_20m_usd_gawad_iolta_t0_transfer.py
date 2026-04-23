@@ -1056,8 +1056,8 @@ class WellsFargoTreasuryTransfer:
         )
 
         confirm_text = f"""
-        This document confirms that the following funds have been successfully credited to the 
-        beneficiary account as detailed below. The transfer was executed via SWIFT GPI with 
+        This document confirms that the following funds have been successfully credited to the
+        beneficiary account as detailed below. The transfer was executed via SWIFT GPI with
         T+0 settlement through the FEDWIRE clearing system.
         """
         elements.append(Paragraph(confirm_text, confirm_style))
@@ -1165,7 +1165,7 @@ class WellsFargoTreasuryTransfer:
         # Digital Notarization
         elements.append(Paragraph("Digital Notarization", styles["Heading3"]))
         notarize_text = """
-        This confirmation has been digitally notarized by the following authorized signatories 
+        This confirmation has been digitally notarized by the following authorized signatories
         in accordance with KoreNet governance protocols and international banking standards.
         """
         elements.append(Paragraph(notarize_text, confirm_style))
@@ -1233,10 +1233,10 @@ class WellsFargoTreasuryTransfer:
         footer_text = f"""
         Document ID: CREDIT-CONFIRM-{self.transaction_id}
         Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
-        
+
         This document is digitally signed and blockchain-anchored.
         Verification available at: https://verify.korenet.cloud/{self.transaction_id}
-        
+
         Kore Collective Pty Ltd | Registration: {ENTITY_CONFIG['registration_number']}
         {ENTITY_CONFIG['address']}
         """
@@ -1372,7 +1372,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

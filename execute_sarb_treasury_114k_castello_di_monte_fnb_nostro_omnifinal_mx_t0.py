@@ -516,7 +516,9 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
 
     def _setup_fallback_credentials(self):
         """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         if not JWT_AVAILABLE:

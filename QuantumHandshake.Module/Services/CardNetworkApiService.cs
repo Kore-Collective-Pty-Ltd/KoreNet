@@ -37,8 +37,8 @@ namespace QuantumHandshake.Module.Services
             _logger = logger;
             _configuration = configuration;
 
-            _lickHmacKey = configuration["LICK:HmacKey"] ?? 
-                           Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? 
+            _lickHmacKey = configuration["LICK:HmacKey"] ??
+                           Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ??
                            string.Empty;
 
             _networkConfigs = new Dictionary<string, CardNetworkConfig>
@@ -46,40 +46,40 @@ namespace QuantumHandshake.Module.Services
                 ["Visa"] = new CardNetworkConfig
                 {
                     Name = "Visa",
-                    ApiUrl = configuration["CardNetworks:Visa:ApiUrl"] ?? 
-                             Environment.GetEnvironmentVariable("VISA_API_URL") ?? 
+                    ApiUrl = configuration["CardNetworks:Visa:ApiUrl"] ??
+                             Environment.GetEnvironmentVariable("VISA_API_URL") ??
                              "https://api.visa.com",
-                    ApiKey = configuration["CardNetworks:Visa:ApiKey"] ?? 
-                             Environment.GetEnvironmentVariable("VISA_API_KEY") ?? 
+                    ApiKey = configuration["CardNetworks:Visa:ApiKey"] ??
+                             Environment.GetEnvironmentVariable("VISA_API_KEY") ??
                              string.Empty,
-                    ApiSecret = configuration["CardNetworks:Visa:ApiSecret"] ?? 
-                                Environment.GetEnvironmentVariable("VISA_API_SECRET") ?? 
+                    ApiSecret = configuration["CardNetworks:Visa:ApiSecret"] ??
+                                Environment.GetEnvironmentVariable("VISA_API_SECRET") ??
                                 string.Empty
                 },
                 ["MasterCard"] = new CardNetworkConfig
                 {
                     Name = "MasterCard",
-                    ApiUrl = configuration["CardNetworks:MasterCard:ApiUrl"] ?? 
-                             Environment.GetEnvironmentVariable("MASTERCARD_API_URL") ?? 
+                    ApiUrl = configuration["CardNetworks:MasterCard:ApiUrl"] ??
+                             Environment.GetEnvironmentVariable("MASTERCARD_API_URL") ??
                              "https://api.mastercard.com",
-                    ApiKey = configuration["CardNetworks:MasterCard:ApiKey"] ?? 
-                             Environment.GetEnvironmentVariable("MASTERCARD_API_KEY") ?? 
+                    ApiKey = configuration["CardNetworks:MasterCard:ApiKey"] ??
+                             Environment.GetEnvironmentVariable("MASTERCARD_API_KEY") ??
                              string.Empty,
-                    ApiSecret = configuration["CardNetworks:MasterCard:ApiSecret"] ?? 
-                                Environment.GetEnvironmentVariable("MASTERCARD_API_SECRET") ?? 
+                    ApiSecret = configuration["CardNetworks:MasterCard:ApiSecret"] ??
+                                Environment.GetEnvironmentVariable("MASTERCARD_API_SECRET") ??
                                 string.Empty
                 },
                 ["Amex"] = new CardNetworkConfig
                 {
                     Name = "Amex",
-                    ApiUrl = configuration["CardNetworks:Amex:ApiUrl"] ?? 
-                             Environment.GetEnvironmentVariable("AMEX_API_URL") ?? 
+                    ApiUrl = configuration["CardNetworks:Amex:ApiUrl"] ??
+                             Environment.GetEnvironmentVariable("AMEX_API_URL") ??
                              "https://api.americanexpress.com",
-                    ApiKey = configuration["CardNetworks:Amex:ApiKey"] ?? 
-                             Environment.GetEnvironmentVariable("AMEX_API_KEY") ?? 
+                    ApiKey = configuration["CardNetworks:Amex:ApiKey"] ??
+                             Environment.GetEnvironmentVariable("AMEX_API_KEY") ??
                              string.Empty,
-                    ApiSecret = configuration["CardNetworks:Amex:ApiSecret"] ?? 
-                                Environment.GetEnvironmentVariable("AMEX_API_SECRET") ?? 
+                    ApiSecret = configuration["CardNetworks:Amex:ApiSecret"] ??
+                                Environment.GetEnvironmentVariable("AMEX_API_SECRET") ??
                                 string.Empty
                 }
             };
@@ -143,15 +143,15 @@ namespace QuantumHandshake.Module.Services
 
                 var healthUrl = $"{config.ApiUrl}/health";
                 var request = new HttpRequestMessage(HttpMethod.Get, healthUrl);
-                
+
                 AddSovereignLickAuthentication(request, config, "health-check");
 
                 var response = await _httpClient.SendAsync(request);
-                
+
                 var isConnected = response.IsSuccessStatusCode;
-                
-                _logger.LogInformation("{Network} API connection validation: {Status}", 
-                    networkName, 
+
+                _logger.LogInformation("{Network} API connection validation: {Status}",
+                    networkName,
                     isConnected ? "SUCCESS" : "FAILED");
 
                 return new CardNetworkConnectionResponse
@@ -176,17 +176,17 @@ namespace QuantumHandshake.Module.Services
         }
 
         private void AddSovereignLickAuthentication(
-            HttpRequestMessage request, 
-            CardNetworkConfig config, 
+            HttpRequestMessage request,
+            CardNetworkConfig config,
             string operation)
         {
             try
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
-                
+                var nonce = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+
                 var payload = $"{config.Name}|{operation}|{timestamp}|{nonce}";
-                
+
                 string signature;
                 if (!string.IsNullOrEmpty(_lickHmacKey))
                 {
@@ -209,7 +209,7 @@ namespace QuantumHandshake.Module.Services
                 request.Headers.Add("x-lick-nonce", nonce);
                 request.Headers.Add("x-lick-network", config.Name);
                 request.Headers.Add("x-sovereign-auth", "true");
-                
+
                 request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
                 _logger.LogDebug("Added sovereign LICK authentication for {Network}", config.Name);

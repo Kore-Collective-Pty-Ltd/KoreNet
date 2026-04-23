@@ -18,23 +18,23 @@ at the beneficiary bank.
 Execution Mode: Production only | Parallel execution enabled | No simulations | Deterministic behavior
 """
 
-import os
-import sys
-import json
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
 import logging
+import os
 import smtplib
+import sys
 import uuid
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from email.mime.base import MIMEBase
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from email import encoders
+from email.mime.base import MIMEBase
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import requests
@@ -369,7 +369,10 @@ class EventBusMirror:
                 )
 
         except RequestException as e:
-            logger.warning(f"Event bus API unavailable: {e}. Event logged locally.")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"Event bus API unavailable: {e}. Event logged locally.")
+            )
 
 
 # =============================================================================

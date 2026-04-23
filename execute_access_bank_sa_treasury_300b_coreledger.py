@@ -454,7 +454,12 @@ def create_treasury_account() -> Tuple[bool, Dict]:
             continue
 
     # If API unavailable, proceed with local account creation
-    print("\nOpenBanking API unavailable - proceeding with local account registration")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str(
+            "\nOpenBanking API unavailable - proceeding with local account registration"
+        )
+    )
     print(f"  Account Number: {account_number}")
     print(f"  Account Name: {TREASURY_ACCOUNT['accountName']}")
     print(f"  Bank: {ACCESS_BANK_SA['bankName']}")

@@ -267,7 +267,7 @@ The production footprint of KoreMesh is specified below. This is the operational
 | Target cluster | AKS cluster `akskoreneet` + ground-station co-located nodes |
 | Namespace | koremesh-prod |
 | Runtime | .NET 10 + PQC primitives (liboqs) + uplink driver |
-| Container image | kmsacr.azurecr.io/koremesh:<sha> |
+| Container image | kmsacr.azurecr.io/koremesh:v1.0.0-g0c8d2c0be166 |
 | Replica topology | per-station pairs + 6 router replicas |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica |
 

@@ -30,18 +30,19 @@ Author: Devin AI
 Date: 2025-12-06
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
+import os
+import sys
+import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
@@ -436,8 +437,9 @@ class BankOfficerAppointmentOrchestrator:
                 officer_profile["api_response"] = result
                 logger.info("Officer profile created via API successfully")
         except requests.exceptions.RequestException:
-            logger.warning(
-                "API connection issue, proceeding with local profile creation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("API connection issue, proceeding with local profile creation")
             )
 
         self.log_operation(

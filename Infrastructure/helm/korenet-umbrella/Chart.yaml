@@ -37,6 +37,18 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/korechain-validators
   condition: korechain-validators.enabled
+- name: korechain-besu
+  version: 7.7.7
+  repository: file://./charts/korechain-besu
+  condition: korechain-besu.enabled
+- name: korechain-blockscout
+  version: 7.7.7
+  repository: file://./charts/korechain-blockscout
+  condition: korechain-blockscout.enabled
+- name: korebtc-node
+  version: 1.0.0
+  repository: file://./charts/korebtc-node
+  condition: korebtc-node.enabled
 - name: korebridge
   version: 7.7.7
   repository: file://./charts/korebridge
@@ -569,6 +581,38 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/flashmint
   condition: flashmint.enabled
+- name: paymentdiagnostics
+  version: 7.7.7
+  repository: file://./charts/paymentdiagnostics
+  condition: paymentdiagnostics.enabled
+- name: quantumhandshake
+  version: 7.7.7
+  repository: file://./charts/quantumhandshake
+  condition: quantumhandshake.enabled
+- name: korepaymentmirror
+  version: 7.7.7
+  repository: file://./charts/korepaymentmirror
+  condition: korepaymentmirror.enabled
+- name: paylocksx
+  version: 7.7.7
+  repository: file://./charts/paylocksx
+  condition: paylocksx.enabled
+- name: messagingrail-adapters
+  version: 7.7.7
+  repository: file://./charts/messagingrail-adapters
+  condition: messagingrail-adapters.enabled
+- name: financialdataproviders
+  version: 7.7.7
+  repository: file://./charts/financialdataproviders
+  condition: financialdataproviders.enabled
+- name: ifich
+  version: 7.7.7
+  repository: file://./charts/ifich
+  condition: ifich.enabled
+- name: togglemanagement
+  version: 7.7.7
+  repository: file://./charts/togglemanagement
+  condition: togglemanagement.enabled
 - name: korecardorchestrator
   version: 77.7.11
   repository: file://./charts/korecardorchestrator
@@ -1377,3 +1421,39 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/card-pairing-portal
   condition: card-pairing-portal.enabled
+- name: dead-man-switch
+  version: 7.7.7
+  repository: file://./charts/dead-man-switch
+  condition: dead-man-switch.enabled
+- name: pre-genesis-readiness
+  version: 7.7.7
+  repository: file://./charts/pre-genesis-readiness
+  condition: pre-genesis-readiness.enabled
+- name: post-genesis-verification
+  version: 7.7.7
+  repository: file://./charts/post-genesis-verification
+  condition: post-genesis-verification.enabled
+- name: sentinel-sa
+  version: 7.7.7
+  repository: file://./charts/sentinel-sa
+  condition: sentinel-sa.enabled
+- name: satellitemesh
+  version: 7.7.7
+  repository: file://./charts/satellitemesh
+  condition: satellitemesh.enabled
+- name: koreops
+  version: 7.7.7
+  repository: file://./charts/koreops
+  condition: koreops.enabled
+- name: koretradex
+  version: 7.7.7
+  repository: file://./charts/koretradex
+  condition: koretradex.enabled
+- name: korenext
+  version: 7.7.7
+  repository: file://./charts/korenext
+  condition: korenext.enabled
+- name: kesf
+  version: 7.7.7
+  repository: file://./charts/kesf
+  condition: kesf.enabled

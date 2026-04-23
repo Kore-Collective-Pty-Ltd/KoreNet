@@ -223,7 +223,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -1023,13 +1023,13 @@ GIBRALTAR
         trace_path = f"""
         1. XAPO-TREASURY-VAULT (GI04XABO000001012345678) - Kore Collective Pty Ltd Treasury
            -> Debit: {result.amount:,.2f} {result.currency}
-        
+
         2. XAPO-INTERNAL-CLEARING (XAPOGIGI)
            -> Internal Settlement Processing
-        
+
         3. XAPO-BENEFICIARY-ACCOUNT (GI12XABO000001087654321) - David Ford
            -> Credit: {result.amount:,.2f} {result.currency}
-        
+
         4. UMA Resolution: {PAYMENT['destination_uma']}
            -> Status: RESOLVED
            -> Account: {result.receiving_account.account_number}

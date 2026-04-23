@@ -572,7 +572,10 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
                     )
 
             except requests.exceptions.RequestException as e:
-                logger.warning(f"Credit line API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"Credit line API unavailable: {e}")
+                )
                 logger.info("Continuing with offline credit line broadcast")
 
         logger.info(f"Credit Line Broadcast Completed")
@@ -1086,7 +1089,10 @@ T+0 LEDGER DEPOSIT - JPM TREASURY
                     )
 
             except requests.exceptions.RequestException as e:
-                logger.warning(f"Treasury API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"Treasury API unavailable: {e}")
+                )
                 logger.info("Continuing with offline treasury submission")
 
         self.escrow_data["treasury_submission"] = treasury_submission

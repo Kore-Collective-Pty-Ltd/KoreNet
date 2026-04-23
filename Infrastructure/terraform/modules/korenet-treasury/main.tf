@@ -1,6 +1,6 @@
 # KoreNet Treasury Namespace Infrastructure
 # Version: 7.7.7
-# 
+#
 # This module provisions the korenet-treasury namespace infrastructure
 # for the Ledger Assertion & Release Engine with Sentinel Enforcement
 # and Treasury Override capabilities.
@@ -190,78 +190,52 @@ resource "kubernetes_config_map" "treasury_config" {
   }
 }
 
-# ConfigMap for Sentinel escalation tiers
-resource "kubernetes_config_map" "sentinel_escalation_config" {
+# Sentinel / KRPT escalation config ConfigMap
+#
+# Reads authoritative YAML from the repo's ./config/sentinel/ and
+# ./config/krpt/ directories instead of hardcoding inline JSON. This
+# matches the ConfigMap produced by
+# Infrastructure/helm/sentinel-escalation-seed and keeps Terraform-managed
+# and Helm-managed clusters in lock-step.
+#
+# The resource used to be named "sentinel-escalation-config" and emitted a
+# single hardcoded "escalation-tiers.json" key. No consumer ever mounted
+# that key; all real consumers read the YAML files by name (via the
+# SentinelConfigLoader in CommonFabric). The rename to
+# "sentinel-escalation-files" aligns with those consumers and prevents
+# future drift. If your Terraform state still contains the old resource
+# address it will be destroyed and replaced on the next apply; the old
+# ConfigMap has no live readers.
+#
+# DO NOT reintroduce prefixed keys ("sentinel--*.yaml", "krpt--*.yaml") or
+# items: mappings on consumer volumes. That combination double-nests files
+# under /config/sentinel/sentinel/* and crashed ~702 pods in Jan 2026 — see
+# Infrastructure/helm/sentinel-escalation-seed/README.md for the full
+# post-mortem and PR #4518.
+resource "kubernetes_config_map" "sentinel_escalation_files" {
   metadata {
-    name      = "sentinel-escalation-config"
+    name      = "sentinel-escalation-files"
     namespace = kubernetes_namespace.korenet_treasury.metadata[0].name
     labels = {
-      "app.kubernetes.io/name"      = "sentinel-escalation-config"
-      "app.kubernetes.io/component" = "sentinel"
+      "app.kubernetes.io/name"       = "sentinel-escalation-files"
+      "app.kubernetes.io/component"  = "sentinel-config"
+      "app.kubernetes.io/managed-by" = "terraform"
+      "korenet.io/authoritative-source" = "true"
+      "korenet.io/replaces"          = "sentinel-escalation-config"
+    }
+    annotations = {
+      "korenet.io/post-mortem" = "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/4518"
     }
   }
 
   data = {
-    "escalation-tiers.json" = jsonencode({
-      tiers = [
-        {
-          level       = 0
-          name        = "OBSERVATION"
-          sla_hours   = 24
-          auto_trigger = true
-          actions     = ["start_ack_timer", "correlate_ids", "passive_poll_external"]
-        },
-        {
-          level       = 1
-          name        = "TECHNICAL_NUDGE"
-          sla_hours   = 48
-          auto_trigger = true
-          actions     = ["generate_technical_inquiry_pack", "notify_ops_light"]
-        },
-        {
-          level       = 2
-          name        = "OPERATIONS_ESCALATION"
-          sla_hours   = 72
-          auto_trigger = true
-          actions     = ["compile_ops_evidence_pack", "request_block_classification"]
-        },
-        {
-          level       = 3
-          name        = "COMPLIANCE_NOTICE"
-          sla_hours   = 120
-          auto_trigger = true
-          actions     = ["generate_compliance_notice", "log_for_audit"]
-        },
-        {
-          level       = 4
-          name        = "EXECUTIVE_NOTICE"
-          sla_hours   = 168
-          auto_trigger = true
-          actions     = ["generate_executive_brief", "notify_executive_channel"]
-        },
-        {
-          level       = 5
-          name        = "REGULATORY_READINESS"
-          sla_hours   = 0
-          auto_trigger = false
-          human_gate_required = true
-          actions     = ["assemble_regulatory_pack", "freeze_replay_actions"]
-        }
-      ]
-      global_policies = {
-        no_silent_failures    = true
-        escalation_monotonic  = true
-        evidence_required     = true
-        accuse_never          = true
-        record_always         = true
-      }
-      human_gate = {
-        mode                    = "SINGLE_STEP"
-        required_actor          = "bryan@korenet.cloud"
-        enforce_strict_identity = true
-        allow_delegation        = false
-      }
-    })
+    "sentinel.core.yaml"     = file("${path.module}/../../../../config/sentinel/sentinel.core.yaml")
+    "documents.yaml"         = file("${path.module}/../../../../config/sentinel/documents.yaml")
+    "escalation_policy.yaml" = file("${path.module}/../../../../config/sentinel/escalation_policy.yaml")
+    "sla_overrides.yaml"     = file("${path.module}/../../../../config/sentinel/sla_overrides.yaml")
+    "templates.yaml"         = file("${path.module}/../../../../config/sentinel/templates.yaml")
+    "dashboard.schema.json"  = file("${path.module}/../../../../config/sentinel/dashboard.schema.json")
+    "krpt.triggers.yaml"     = file("${path.module}/../../../../config/krpt/triggers.yaml")
   }
 }
 
@@ -501,7 +475,7 @@ output "config_maps" {
   description = "ConfigMap names"
   value = {
     treasury_config    = kubernetes_config_map.treasury_config.metadata[0].name
-    escalation_config  = kubernetes_config_map.sentinel_escalation_config.metadata[0].name
+    escalation_config  = kubernetes_config_map.sentinel_escalation_files.metadata[0].name
     regulator_config   = kubernetes_config_map.regulator_config.metadata[0].name
   }
 }

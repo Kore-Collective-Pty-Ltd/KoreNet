@@ -1201,15 +1201,15 @@ BARCLAYS UK TREASURY TO LCM-NTA TRUIST
             Paragraph("COMPLIANCE CERTIFICATION", self.styles["KoreHeader"])
         )
         compliance_text = f"""
-        This document certifies that the transfer of ${PAYMENT['amount']:,.2f} {PAYMENT['currency']} from 
+        This document certifies that the transfer of ${PAYMENT['amount']:,.2f} {PAYMENT['currency']} from
         {SOURCE_VAULT['bank_name']} to {BENEFICIARY['name']} has been executed in full compliance with:
-        
+
         - Anti-Money Laundering (AML) regulations
         - Know Your Customer (KYC) requirements
         - SWIFT GPI standards
         - South African Reserve Bank (SARB) regulations
         - International sanctions screening
-        
+
         Certificate Number: CC-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}
         """
         elements.append(Paragraph(compliance_text, self.styles["KoreNormal"]))
