@@ -684,7 +684,7 @@ def track_intro_page(track: Track, programme_label: str, pageno: int) -> str:
       <h3>Regulatory Anchors</h3>
       <ul>{regulatory}</ul>
       <h3>Concept Spine</h3>
-      <p class="lede">The concept spine below is the track's non-negotiable vocabulary. Every unit in the track — from Associate to Sovereign Auditor — is assessed against its ability to explain, apply and defend these concepts in the exact language used by the production codebase.</p>
+      <p class="lede">{"The concept spine below is the family&#8217;s non-negotiable vocabulary. Every orientation candidate is assessed against their ability to explain, articulate and embody these concepts in the exact language used by the sovereign operating doctrine." if "orientation" in track.levels and len(track.levels) == 1 else "The concept spine below is the track&#8217;s non-negotiable vocabulary. Every unit in the track — from Associate to Sovereign Auditor — is assessed against its ability to explain, apply and defend these concepts in the exact language used by the production codebase."}</p>
       <table>
         <thead><tr><th>Concept</th><th>Canonical description</th></tr></thead>
         <tbody>
@@ -978,6 +978,8 @@ def build_html() -> str:
 
     # Part III — Role Family Orientations
     for family in ROLE_FAMILIES:
+        pages.append(track_intro_page(family, "Role Family Orientations", pageno))
+        pageno += 1
         unit = next(
             u
             for u in UNITS
