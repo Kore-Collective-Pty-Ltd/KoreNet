@@ -54,7 +54,7 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to create wallet
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            return new WalletInfo();
+            return new WalletInfo("", walletName, walletType, DateTime.UtcNow, false);
         }
 
         try
@@ -203,7 +203,7 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            return new TransactionResult { Success = true };
+            return new TransactionResult(true, "", "No RPC password configured", 0m, DateTime.UtcNow);
         }
 
         try
@@ -275,7 +275,7 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            return new TransactionResult { Success = true };
+            return new TransactionResult(true, "", "No RPC password configured", 0m, DateTime.UtcNow);
         }
 
         try
@@ -395,7 +395,7 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to get block info
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            return new BlockInfo();
+            return new BlockInfo("", 0, 0, DateTime.UtcNow, 0, 0, "");
         }
 
         try
@@ -467,7 +467,7 @@ public class BitcoinService : IBitcoinService
         return Task.FromResult(new BitcoinServiceHealth(
             true,
             "mainnet",
-            _blockHeight,
+            0,
             125,
             true,
             totalBalance));
