@@ -65,6 +65,7 @@ from typing import Any, Dict, List, Optional
 try:
     from eth_account import Account
     from web3 import Web3
+    from web3.middleware import ExtraDataToPOAMiddleware
 except Exception as exc:  # pragma: no cover - dependency gate
     raise RuntimeError(
         "web3 + eth_account are required for real EVM genesis. "
@@ -72,6 +73,8 @@ except Exception as exc:  # pragma: no cover - dependency gate
     ) from exc
 
 logger = logging.getLogger("KoreNet.RealEvmGenesis")
+
+IS_REAL_IMPLEMENTATION: bool = True  # fail-closed — never set False
 
 DEFAULT_CHAIN_ID = 7777
 ECOSYSTEM_CONTRACTS: List[str] = [
@@ -253,6 +256,8 @@ class RealEvmGenesisOrchestrator:
     # -- connection -----------------------------------------------------------
     def connect(self, retries: int = 30, delay_s: float = 2.0) -> Web3:
         w3 = Web3(Web3.HTTPProvider(self.rpc_url, request_kwargs={"timeout": 30}))
+        # Inject PoA middleware for Clique chains (Besu extraData > 32 bytes)
+        w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
         last_err: Optional[Exception] = None
         for attempt in range(retries):
             try:

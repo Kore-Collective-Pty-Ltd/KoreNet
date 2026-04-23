@@ -37,15 +37,15 @@ This paper is the employer-facing companion to [certification-pathways.md](./cer
 
 ## 3. Pathway Families
 
-For employer use, the 24 published pathways group into five staffing families.
+For employer use, the 42 published pathways group into five staffing families.
 
 | Family | Included pathways | Staffing lens |
 |---|---|---|
-| Treasury & Settlement Operations | Treasury Operator; Correspondent Settlement Operator; Card Operations Specialist; Settlement Reconciliation Analyst; Corridor Onboarding Officer; Liquidity Coverage Controller | Live rails, balancing, treasury control, and counterparty intake |
-| Identity, Access & Recovery | Identity & Signing Administrator; Access Recovery Officer; Sovereign Entitlement Architect | Registry discipline, signer recovery, persona authority, least-privilege design |
-| Operations, Resilience & Security | Incident Commander; Corridor Recovery Engineer; Corridor Security Architect | Control-room leadership, break-glass recovery, hardening, secure rollout |
-| Governance, Assurance & Control | Compliance Enforcement Officer; Treasury Auditor; Corridor Evidence Analyst; Ledger Assurance Auditor; Sanctions Review Analyst | Evidence review, challenge, adjudication, assurance |
-| DLT, Bridge & Sovereign Architecture | Validator Operator; Validator Incident Responder; Bridge Custodian; Bridge Policy Architect; Sovereign Solution Architect; Bridge Incident Commander; Validator Charter Analyst | Validator continuity, bridge doctrine, anchor integrity, cross-track design |
+| Treasury & Settlement Operations | Treasury Operator; Correspondent Settlement Operator; Card Operations Specialist; Settlement Reconciliation Analyst; Corridor Onboarding Officer; Liquidity Coverage Controller; Correspondent Exception Manager; Treasury Release Governor | Live rails, balancing, treasury control, and counterparty intake |
+| Identity, Access & Recovery | Identity & Signing Administrator; Access Recovery Officer; Sovereign Entitlement Architect; Signing Ceremony Officer; Corridor Entitlement Administrator; Persona Governance Auditor; Key Rotation Architect; Identity Revocation Officer; Access Certification Analyst | Registry discipline, signer recovery, persona authority, least-privilege design |
+| Operations, Resilience & Security | Incident Commander; Corridor Recovery Engineer; Corridor Security Architect; Cross-Border Release Controller; Evidence Escalation Officer; Corridor Continuity Planner; Control Room Duty Officer | Control-room leadership, break-glass recovery, hardening, secure rollout |
+| Governance, Assurance & Control | Compliance Enforcement Officer; Treasury Auditor; Corridor Evidence Analyst; Ledger Assurance Auditor; Sanctions Review Analyst; Settlement Assurance Auditor; Sovereign Release Auditor; Validator Evidence Reviewer | Evidence review, challenge, adjudication, assurance |
+| DLT, Bridge & Sovereign Architecture | Validator Operator; Validator Incident Responder; Bridge Custodian; Bridge Policy Architect; Sovereign Solution Architect; Bridge Incident Commander; Validator Charter Analyst; DLT Recovery Architect; Bridge Settlement Analyst; Bridge Continuity Architect | Validator continuity, bridge doctrine, anchor integrity, cross-track design |
 
 ## 4. Visual Pathway Maps
 
@@ -64,6 +64,8 @@ SCR + OPS -> Card Operations Specialist       -> OPS preferred
 SCR + ADM -> Settlement Reconciliation Analyst -> CT preferred
 SCR + ADM/GOV -> Corridor Onboarding Officer  -> CES preferred
 CT + ADM/OPS -> Liquidity Coverage Controller -> SCR preferred
+SCR + ADM/OPS -> Correspondent Exception Manager -> CES preferred
+CT Architect+ + GOV -> Treasury Release Governor -> CES preferred
 ```
 
 ### 4.2 Identity, Access & Recovery
@@ -74,6 +76,12 @@ Identity, Access & Recovery
 IAS + ADM         -> Identity & Signing Administrator -> TEC optional
 IAS + ADM/OPS     -> Access Recovery Officer         -> CP preferred
 IAS Architect+ + TEC/GOV -> Sovereign Entitlement Architect -> CP preferred
+IAS + ADM/GOV     -> Signing Ceremony Officer        -> CP preferred
+IAS + ADM         -> Corridor Entitlement Administrator -> CES preferred
+IAS Architect+ + GOV -> Persona Governance Auditor   -> CES preferred
+IAS Engineer+ + TEC -> Key Rotation Architect        -> CP preferred
+IAS + ADM/GOV     -> Identity Revocation Officer     -> CES preferred
+IAS + ADM         -> Access Certification Analyst    -> CP preferred
 ```
 
 ### 4.3 Operations, Resilience & Security
@@ -84,6 +92,10 @@ Operations, Resilience & Security
 OPS + CES + OPS -> Incident Commander          -> CP optional
 OPS + TEC       -> Corridor Recovery Engineer  -> CP preferred
 CP Architect+ + TEC -> Corridor Security Architect -> IAS preferred
+SCR + OPS/GOV   -> Cross-Border Release Controller -> CT preferred
+CES + ADM/OPS   -> Evidence Escalation Officer -> OPS preferred
+OPS Architect+ + TEC/GOV -> Corridor Continuity Planner -> CP preferred
+OPS + OPS       -> Control Room Duty Officer    -> SCR preferred
 ```
 
 ### 4.4 Governance, Assurance & Control
@@ -96,6 +108,9 @@ CT Architect+ + GOV -> Treasury Auditor         -> CES preferred
 CES + ADM/GOV -> Corridor Evidence Analyst      -> SCR preferred
 VO Architect+ + GOV -> Ledger Assurance Auditor -> BAS preferred
 CES + ADM/GOV -> Sanctions Review Analyst       -> SCR preferred
+SCR Architect+ + GOV -> Settlement Assurance Auditor -> CES preferred
+CT Architect+ + GOV -> Sovereign Release Auditor -> SCR preferred
+VO Architect+ + GOV/ADM -> Validator Evidence Reviewer -> LCB preferred
 ```
 
 ### 4.5 DLT, Bridge & Sovereign Architecture
@@ -110,6 +125,9 @@ BAS Architect+ + GOV  -> Bridge Policy Architect      -> CT preferred
 CP Architect + adjacent track -> Sovereign Solution Architect -> GOV optional
 BAS + OPS/TEC         -> Bridge Incident Commander    -> OPS preferred
 VO Architect+ + GOV   -> Validator Charter Analyst    -> LCB preferred
+VO Architect+ + TEC/GOV -> DLT Recovery Architect     -> BAS preferred
+BAS + ADM/OPS         -> Bridge Settlement Analyst    -> CT preferred
+BAS Architect+ + TEC/GOV -> Bridge Continuity Architect -> VO preferred
 ```
 
 ## 5. Employer Quick-Reference Matrix
@@ -140,6 +158,24 @@ VO Architect+ + GOV   -> Validator Charter Analyst    -> LCB preferred
 | Sanctions review analyst | `Sanctions Review Analyst` | `CES` + `ADM or GOV role family` | `SCR` | Sanctions-case prep, hit triage |
 | Bridge incident commander | `Bridge Incident Commander` | `BAS` + `OPS or TEC role family` | `OPS` | Bridge incident command, failure containment |
 | Validator charter analyst | `Validator Charter Analyst` | `VO Architect+` + `GOV role family` | `LCB` | Charter review, quorum support |
+| Cross-border release controller | `Cross-Border Release Controller` | `SCR` + `OPS or GOV role family` | `CT` | Release control, dispatch handoff |
+| Signing ceremony officer | `Signing Ceremony Officer` | `IAS` + `ADM or GOV role family` | `CP` | Signer ceremonies, witness discipline |
+| Corridor entitlement administrator | `Corridor Entitlement Administrator` | `IAS` + `ADM role family` | `CES` | Role claims, access-change hygiene |
+| Settlement assurance auditor | `Settlement Assurance Auditor` | `SCR Architect+` + `GOV role family` | `CES` | Finality assurance, exception closure |
+| DLT recovery architect | `DLT Recovery Architect` | `VO Architect+` + `TEC or GOV role family` | `BAS` | Replay planning, degraded-state recovery |
+| Evidence escalation officer | `Evidence Escalation Officer` | `CES` + `ADM or OPS role family` | `OPS` | Escalation framing, control-lane handoff |
+| Correspondent exception manager | `Correspondent Exception Manager` | `SCR` + `ADM or OPS role family` | `CES` | Exception remediation, counterparty follow-up |
+| Persona governance auditor | `Persona Governance Auditor` | `IAS Architect+` + `GOV role family` | `CES` | Persona assurance, entitlement lineage |
+| Key rotation architect | `Key Rotation Architect` | `IAS Engineer+` + `TEC role family` | `CP` | Rotation design, crypto transition |
+| Corridor continuity planner | `Corridor Continuity Planner` | `OPS Architect+` + `TEC or GOV role family` | `CP` | Continuity playbooks, fallback planning |
+| Bridge settlement analyst | `Bridge Settlement Analyst` | `BAS` + `ADM or OPS role family` | `CT` | Bridge-linked settlement support |
+| Sovereign release auditor | `Sovereign Release Auditor` | `CT Architect+` + `GOV role family` | `SCR` | Release authority review, evidence sufficiency |
+| Treasury release governor | `Treasury Release Governor` | `CT Architect+` + `GOV role family` | `CES` | Treasury release authority, quorum challenge |
+| Identity revocation officer | `Identity Revocation Officer` | `IAS` + `ADM or GOV role family` | `CES` | Revocation events, authority withdrawal |
+| Access certification analyst | `Access Certification Analyst` | `IAS` + `ADM role family` | `CP` | Access review, claim certification |
+| Control room duty officer | `Control Room Duty Officer` | `OPS` + `OPS role family` | `SCR` | Live duty coverage, alert triage |
+| Validator evidence reviewer | `Validator Evidence Reviewer` | `VO Architect+` + `GOV or ADM role family` | `LCB` | Validator proof review, evidence sufficiency |
+| Bridge continuity architect | `Bridge Continuity Architect` | `BAS Architect+` + `TEC or GOV role family` | `VO` | Bridge resilience design, fallback architecture |
 
 ## 6. Vacancy Design Rules
 
@@ -189,7 +225,7 @@ adjudication posture for common edge cases.
 ## 9. Vacancy Template Library
 
 The following templates give HR and corridor owners consistent wording for the
-20 currently published pathways. Each template assumes the hiring team will add
+42 currently published pathways. Each template assumes the hiring team will add
 local employment terms, reporting line, location, and compensation language.
 
 ### 9.1 Treasury & Settlement Operations
@@ -242,6 +278,23 @@ dispatch. Candidates must hold the Kore Nation pathway
 `Liquidity Coverage Controller` with a live `CT` credential and Administrative
 or Operative role family claim. `SCR` strengthening is preferred.
 
+#### Correspondent Exception Manager
+
+**Template language.** We are hiring a Correspondent Exception Manager to own
+failed or delayed correspondent-payment exceptions, manage remediation, and
+drive evidence-complete closure across counterparties and rail operators.
+Candidates must hold the Kore Nation pathway
+`Correspondent Exception Manager` with a live `SCR` credential and
+Administrative or Operative role family claim. `CES` strengthening is preferred.
+
+#### Treasury Release Governor
+
+**Template language.** We are hiring a Treasury Release Governor to exercise
+governance-bound approval over high-value treasury releases, challenge quorum
+sufficiency, and confirm release posture before execution. Candidates must hold
+the Kore Nation pathway `Treasury Release Governor` with a live `CT Architect+`
+credential and Governance role family claim. `CES` strengthening is preferred.
+
 ### 9.2 Identity, Access & Recovery
 
 #### Identity & Signing Administrator
@@ -268,6 +321,54 @@ production corridors. Candidates must hold the Kore Nation pathway
 `Sovereign Entitlement Architect` with a live `IAS Architect+` credential and
 Technical or Governance role family claim. `CP` strengthening is preferred.
 
+#### Signing Ceremony Officer
+
+**Template language.** We are hiring a Signing Ceremony Officer to conduct
+formal signer ceremonies, manage key-material control, and maintain witness and
+evidence discipline on the sovereign signing floor. Candidates must hold the
+Kore Nation pathway `Signing Ceremony Officer` with a live `IAS` credential and
+Administrative or Governance role family claim. `CP` strengthening is preferred.
+
+#### Corridor Entitlement Administrator
+
+**Template language.** We are hiring a Corridor Entitlement Administrator to
+administer role claims, access changes, and controlled activation of corridor
+entitlements. Candidates must hold the Kore Nation pathway
+`Corridor Entitlement Administrator` with a live `IAS` credential and
+Administrative role family claim. `CES` strengthening is preferred.
+
+#### Persona Governance Auditor
+
+**Template language.** We are hiring a Persona Governance Auditor to conduct
+independent review of persona authority, entitlement lineage, and role-claim
+correctness across the KoreID estate. Candidates must hold the Kore Nation
+pathway `Persona Governance Auditor` with a live `IAS Architect+` credential
+and Governance role family claim. `CES` strengthening is preferred.
+
+#### Key Rotation Architect
+
+**Template language.** We are hiring a Key Rotation Architect to design signer
+and certificate rotation, harden key-lifecycle transitions, and preserve
+evidence quality during cryptographic change events. Candidates must hold the
+Kore Nation pathway `Key Rotation Architect` with a live `IAS Engineer+`
+credential and Technical role family claim. `CP` strengthening is preferred.
+
+#### Identity Revocation Officer
+
+**Template language.** We are hiring an Identity Revocation Officer to manage
+revocation events, signer authority withdrawal, and downstream impact review
+across the identity estate. Candidates must hold the Kore Nation pathway
+`Identity Revocation Officer` with a live `IAS` credential and Administrative
+or Governance role family claim. `CES` strengthening is preferred.
+
+#### Access Certification Analyst
+
+**Template language.** We are hiring an Access Certification Analyst to review
+access requests, verify claim completeness, and certify corridor access changes
+before activation. Candidates must hold the Kore Nation pathway
+`Access Certification Analyst` with a live `IAS` credential and Administrative
+role family claim. `CP` strengthening is preferred.
+
 ### 9.3 Operations, Resilience & Security
 
 #### Incident Commander
@@ -293,6 +394,40 @@ control-plane hardening, segmentation, signer policy, and secure go-live
 boundaries. Candidates must hold the Kore Nation pathway
 `Corridor Security Architect` with a live `CP Architect+` credential and
 Technical role family claim. `IAS` strengthening is preferred.
+
+#### Cross-Border Release Controller
+
+**Template language.** We are hiring a Cross-Border Release Controller to
+manage evidence-complete release handoff, cross-border dispatch readiness, and
+quorum-safe progression from approval to execution. Candidates must hold the
+Kore Nation pathway `Cross-Border Release Controller` with a live `SCR`
+credential and Operative or Governance role family claim. `CT` strengthening is
+preferred.
+
+#### Evidence Escalation Officer
+
+**Template language.** We are hiring an Evidence Escalation Officer to frame
+case packs, route escalations, and move corridor issues into formal
+decision-making channels. Candidates must hold the Kore Nation pathway
+`Evidence Escalation Officer` with a live `CES` credential and Administrative
+or Operative role family claim. `OPS` strengthening is preferred.
+
+#### Corridor Continuity Planner
+
+**Template language.** We are hiring a Corridor Continuity Planner to design
+continuity playbooks, fallback strategy, and preparedness for control-room and
+service disruption across sovereign corridors. Candidates must hold the Kore
+Nation pathway `Corridor Continuity Planner` with a live `OPS Architect+`
+credential and Technical or Governance role family claim. `CP` strengthening is
+preferred.
+
+#### Control Room Duty Officer
+
+**Template language.** We are hiring a Control Room Duty Officer to maintain
+live duty coverage, triage alerts, coordinate status, and execute evidence-safe
+handoff between response lanes and operating shifts. Candidates must hold the
+Kore Nation pathway `Control Room Duty Officer` with a live `OPS` credential
+and Operative role family claim. `SCR` strengthening is preferred.
 
 ### 9.4 Governance, Assurance & Control
 
@@ -335,6 +470,31 @@ files, support hit triage, and assemble evidence for review-lane and
 jurisdictional decisions. Candidates must hold the Kore Nation pathway
 `Sanctions Review Analyst` with a live `CES` credential and Administrative or
 Governance role family claim. `SCR` strengthening is preferred.
+
+#### Settlement Assurance Auditor
+
+**Template language.** We are hiring a Settlement Assurance Auditor to conduct
+independent review of settlement evidence, finality claims, and exception-close
+quality across production rails. Candidates must hold the Kore Nation pathway
+`Settlement Assurance Auditor` with a live `SCR Architect+` credential and
+Governance role family claim. `CES` strengthening is preferred.
+
+#### Sovereign Release Auditor
+
+**Template language.** We are hiring a Sovereign Release Auditor to conduct
+independent review of release authority, quorum correctness, and evidence
+sufficiency for high-value production releases. Candidates must hold the Kore
+Nation pathway `Sovereign Release Auditor` with a live `CT Architect+`
+credential and Governance role family claim. `SCR` strengthening is preferred.
+
+#### Validator Evidence Reviewer
+
+**Template language.** We are hiring a Validator Evidence Reviewer to assess
+validator proof packs, attestation completeness, and evidence sufficiency ahead
+of governance, charter, and recovery decisions. Candidates must hold the Kore
+Nation pathway `Validator Evidence Reviewer` with a live `VO Architect+`
+credential and Governance or Administrative role family claim. `LCB`
+strengthening is preferred.
 
 ### 9.5 DLT, Bridge & Sovereign Architecture
 
@@ -384,6 +544,31 @@ charter evidence packs, support quorum review, and assess validator
 re-attestation and ratification materials. Candidates must hold the Kore Nation
 pathway `Validator Charter Analyst` with a live `VO Architect+` credential and
 Governance role family claim. `LCB` strengthening is preferred.
+
+#### DLT Recovery Architect
+
+**Template language.** We are hiring a DLT Recovery Architect to define replay
+and reconstitution doctrine, lead degraded-state recovery planning, and protect
+anchor continuity for sovereign validator and bridge estates. Candidates must
+hold the Kore Nation pathway `DLT Recovery Architect` with a live `VO
+Architect+` credential and Technical or Governance role family claim. `BAS`
+strengthening is preferred.
+
+#### Bridge Settlement Analyst
+
+**Template language.** We are hiring a Bridge Settlement Analyst to support
+bridge-linked settlement evidence review, release-condition analysis, and daily
+atomic-settlement corridor operations. Candidates must hold the Kore Nation
+pathway `Bridge Settlement Analyst` with a live `BAS` credential and
+Administrative or Operative role family claim. `CT` strengthening is preferred.
+
+#### Bridge Continuity Architect
+
+**Template language.** We are hiring a Bridge Continuity Architect to design
+bridge resilience, cross-ledger fallback posture, and safe continuity patterns
+for sovereign bridge corridors. Candidates must hold the Kore Nation pathway
+`Bridge Continuity Architect` with a live `BAS Architect+` credential and
+Technical or Governance role family claim. `VO` strengthening is preferred.
 
 #### Sovereign Solution Architect
 

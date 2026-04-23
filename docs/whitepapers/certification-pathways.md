@@ -613,6 +613,363 @@ ratification and re-attestation decisions.
 2. `VO Architect` + `LCB Practitioner`
 3. `VO Sovereign Auditor` + `LCB Engineer`
 
+### 6.25 Certified Cross-Border Release Controller
+
+**Duty focus.** Controlled release of cross-border payment instructions,
+evidence-complete handoff to rail dispatch, corridor readiness checks, and
+quorum-safe progression from approval to execution.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Settlement, Card & Rails (`SCR`) |
+| Recommended adjacent track | Kore Academy — Custody & Treasury (`CT`) |
+| Required role family | Operative (`OPS`) or Governance (`GOV`) |
+| Production-ready designation | `Kore Academy Certified: Cross-Border Release Controller Practitioner` |
+| Advanced designation | `Kore Academy Certified: Cross-Border Release Controller Engineer` |
+
+**Recommended course combinations.**
+
+1. `SCR Practitioner` + `Operative Family Orientation`
+2. `SCR Engineer` + `CT Practitioner`
+3. `SCR Engineer` + `Governance Family Orientation`
+
+### 6.26 Certified Signing Ceremony Officer
+
+**Duty focus.** Formal signer ceremony execution, key-material control,
+evidence capture, witness discipline, and sovereign signing-floor readiness.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Identity, Signing & Access (`IAS`) |
+| Recommended adjacent track | Kore Academy — Core Platform (`CP`) |
+| Required role family | Administrative (`ADM`) or Governance (`GOV`) |
+| Entry designation | `Kore Academy Certified: Signing Ceremony Officer Associate` |
+| Production-ready designation | `Kore Academy Certified: Signing Ceremony Officer Practitioner` |
+
+**Recommended course combinations.**
+
+1. `IAS Associate` + `Administrative Family Orientation`
+2. `IAS Practitioner` + `Governance Family Orientation`
+3. `IAS Engineer` + `CP Associate`
+
+### 6.27 Certified Corridor Entitlement Administrator
+
+**Duty focus.** Role-claim administration, access-change hygiene,
+least-privilege enforcement, persona-bound entitlement updates, and controlled
+activation of corridor access.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Identity, Signing & Access (`IAS`) |
+| Recommended adjacent track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Required role family | Administrative (`ADM`) |
+| Entry designation | `Kore Academy Certified: Corridor Entitlement Administrator Associate` |
+| Production-ready designation | `Kore Academy Certified: Corridor Entitlement Administrator Practitioner` |
+
+**Recommended course combinations.**
+
+1. `IAS Associate` + `Administrative Family Orientation`
+2. `IAS Practitioner` + `CES Associate`
+3. `IAS Engineer` + `CES Practitioner`
+
+### 6.28 Certified Settlement Assurance Auditor
+
+**Duty focus.** Independent review of settlement evidence, finality discipline,
+exception closure quality, and assurance over rail-bound proof of completion.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Settlement, Card & Rails (`SCR`) |
+| Recommended adjacent track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Required role family | Governance (`GOV`) |
+| Production-ready designation | `Kore Academy Certified: Settlement Assurance Auditor Architect` |
+| Advanced designation | `Kore Academy Certified: Settlement Assurance Auditor Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `SCR Architect` + `Governance Family Orientation`
+2. `SCR Architect` + `CES Practitioner`
+3. `SCR Sovereign Auditor` + `CES Engineer`
+
+### 6.29 Certified DLT Recovery Architect
+
+**Duty focus.** Recovery design for validator and bridge failures, replay and
+reconstitution doctrine, anchor continuity planning, and sovereign recovery
+authority for degraded DLT states.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | KoreChain-DLT — Validator Operations (`VO`) |
+| Recommended adjacent track | KoreChain-DLT — Bridge & Atomic Swap (`BAS`) |
+| Required role family | Technical (`TEC`) or Governance (`GOV`) |
+| Production-ready designation | `KoreChain-DLT Certified: DLT Recovery Architect Architect` |
+| Advanced designation | `KoreChain-DLT Certified: DLT Recovery Architect Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `VO Architect` + `Technical Family Orientation`
+2. `VO Architect` + `BAS Practitioner`
+3. `VO Sovereign Auditor` + `Governance Family Orientation`
+
+### 6.30 Certified Evidence Escalation Officer
+
+**Duty focus.** Escalation framing, case-pack quality, control-lane routing,
+review-board handoff, and evidence-led movement of corridor issues into formal
+decision channels.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Recommended adjacent track | Kore Academy — Observability & Operations (`OPS`) |
+| Required role family | Administrative (`ADM`) or Operative (`OPS`) |
+| Entry designation | `Kore Academy Certified: Evidence Escalation Officer Associate` |
+| Production-ready designation | `Kore Academy Certified: Evidence Escalation Officer Practitioner` |
+
+**Recommended course combinations.**
+
+1. `CES Associate` + `Administrative Family Orientation`
+2. `CES Practitioner` + `OPS Associate`
+3. `CES Engineer` + `Operative Family Orientation`
+
+### 6.31 Certified Correspondent Exception Manager
+
+**Duty focus.** Exception-lane ownership for failed or delayed correspondent
+payments, evidence-bound remediation, counterparty follow-up, and closure of
+cross-border operational exceptions.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Settlement, Card & Rails (`SCR`) |
+| Recommended adjacent track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Required role family | Administrative (`ADM`) or Operative (`OPS`) |
+| Production-ready designation | `Kore Academy Certified: Correspondent Exception Manager Practitioner` |
+| Advanced designation | `Kore Academy Certified: Correspondent Exception Manager Engineer` |
+
+**Recommended course combinations.**
+
+1. `SCR Practitioner` + `Administrative Family Orientation`
+2. `SCR Engineer` + `CES Associate`
+3. `SCR Engineer` + `Operative Family Orientation`
+
+### 6.32 Certified Persona Governance Auditor
+
+**Duty focus.** Independent review of persona authority, entitlement lineage,
+role-claim correctness, and governance adequacy across the KoreID estate.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Identity, Signing & Access (`IAS`) |
+| Recommended adjacent track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Required role family | Governance (`GOV`) |
+| Production-ready designation | `Kore Academy Certified: Persona Governance Auditor Architect` |
+| Advanced designation | `Kore Academy Certified: Persona Governance Auditor Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `IAS Architect` + `Governance Family Orientation`
+2. `IAS Architect` + `CES Practitioner`
+3. `IAS Sovereign Auditor` + `CES Engineer`
+
+### 6.33 Certified Key Rotation Architect
+
+**Duty focus.** Controlled signer and certificate rotation design, key-lifecycle
+hardening, rotation evidence quality, and zero-trust transition planning for
+production cryptographic estates.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Identity, Signing & Access (`IAS`) |
+| Recommended adjacent track | Kore Academy — Core Platform (`CP`) |
+| Required role family | Technical (`TEC`) |
+| Production-ready designation | `Kore Academy Certified: Key Rotation Architect Engineer` |
+| Advanced designation | `Kore Academy Certified: Key Rotation Architect Architect` |
+
+**Recommended course combinations.**
+
+1. `IAS Engineer` + `Technical Family Orientation`
+2. `IAS Architect` + `CP Practitioner`
+3. `IAS Architect` + `CP Engineer`
+
+### 6.34 Certified Corridor Continuity Planner
+
+**Duty focus.** Continuity playbook design, resilience sequencing, fallback
+planning, live-service dependency mapping, and preparedness for sovereign
+control-room disruption.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Observability & Operations (`OPS`) |
+| Recommended adjacent track | Kore Academy — Core Platform (`CP`) |
+| Required role family | Technical (`TEC`) or Governance (`GOV`) |
+| Production-ready designation | `Kore Academy Certified: Corridor Continuity Planner Architect` |
+| Advanced designation | `Kore Academy Certified: Corridor Continuity Planner Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `OPS Architect` + `Technical Family Orientation`
+2. `OPS Architect` + `CP Practitioner`
+3. `OPS Sovereign Auditor` + `Governance Family Orientation`
+
+### 6.35 Certified Bridge Settlement Analyst
+
+**Duty focus.** Bridge-linked settlement evidence review, custody-state
+matching, release-condition analysis, and daily operating support for
+atomic-settlement bridge corridors.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | KoreChain-DLT — Bridge & Atomic Swap (`BAS`) |
+| Recommended adjacent track | Kore Academy — Custody & Treasury (`CT`) |
+| Required role family | Administrative (`ADM`) or Operative (`OPS`) |
+| Production-ready designation | `KoreChain-DLT Certified: Bridge Settlement Analyst Practitioner` |
+| Advanced designation | `KoreChain-DLT Certified: Bridge Settlement Analyst Engineer` |
+
+**Recommended course combinations.**
+
+1. `BAS Practitioner` + `Administrative Family Orientation`
+2. `BAS Engineer` + `CT Associate`
+3. `BAS Engineer` + `Operative Family Orientation`
+
+### 6.36 Certified Sovereign Release Auditor
+
+**Duty focus.** Independent review of release authority, evidence sufficiency,
+quorum correctness, and constitutional compliance for high-value production
+releases across sovereign corridors.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Custody & Treasury (`CT`) |
+| Recommended adjacent track | Kore Academy — Settlement, Card & Rails (`SCR`) |
+| Required role family | Governance (`GOV`) |
+| Production-ready designation | `Kore Academy Certified: Sovereign Release Auditor Architect` |
+| Advanced designation | `Kore Academy Certified: Sovereign Release Auditor Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `CT Architect` + `Governance Family Orientation`
+2. `CT Architect` + `SCR Practitioner`
+3. `CT Sovereign Auditor` + `SCR Engineer`
+
+### 6.37 Certified Treasury Release Governor
+
+**Duty focus.** Governance-bound release approval, quorum sufficiency review,
+high-value treasury release challenge, and final authority over sovereign
+release posture before execution.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Custody & Treasury (`CT`) |
+| Recommended adjacent track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Required role family | Governance (`GOV`) |
+| Production-ready designation | `Kore Academy Certified: Treasury Release Governor Architect` |
+| Advanced designation | `Kore Academy Certified: Treasury Release Governor Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `CT Architect` + `Governance Family Orientation`
+2. `CT Architect` + `CES Practitioner`
+3. `CT Sovereign Auditor` + `CES Engineer`
+
+### 6.38 Certified Identity Revocation Officer
+
+**Duty focus.** Controlled revocation of signer and persona authority, live
+revocation-event handling, downstream impact review, and revocation evidence
+discipline across the identity estate.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Identity, Signing & Access (`IAS`) |
+| Recommended adjacent track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Required role family | Administrative (`ADM`) or Governance (`GOV`) |
+| Production-ready designation | `Kore Academy Certified: Identity Revocation Officer Practitioner` |
+| Advanced designation | `Kore Academy Certified: Identity Revocation Officer Engineer` |
+
+**Recommended course combinations.**
+
+1. `IAS Practitioner` + `Administrative Family Orientation`
+2. `IAS Engineer` + `CES Associate`
+3. `IAS Engineer` + `Governance Family Orientation`
+
+### 6.39 Certified Access Certification Analyst
+
+**Duty focus.** Formal review of access requests, claim completeness, evidence
+support for entitlement decisions, and certification of corridor access changes
+before activation.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Identity, Signing & Access (`IAS`) |
+| Recommended adjacent track | Kore Academy — Core Platform (`CP`) |
+| Required role family | Administrative (`ADM`) |
+| Production-ready designation | `Kore Academy Certified: Access Certification Analyst Practitioner` |
+| Advanced designation | `Kore Academy Certified: Access Certification Analyst Engineer` |
+
+**Recommended course combinations.**
+
+1. `IAS Practitioner` + `Administrative Family Orientation`
+2. `IAS Engineer` + `CP Associate`
+3. `IAS Engineer` + `CES Associate`
+
+### 6.40 Certified Control Room Duty Officer
+
+**Duty focus.** Live control-room duty coverage, alert triage, corridor status
+coordination, operational command support, and evidence-safe handoff between
+shifts and response lanes.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Observability & Operations (`OPS`) |
+| Recommended adjacent track | Kore Academy — Settlement, Card & Rails (`SCR`) |
+| Required role family | Operative (`OPS`) |
+| Production-ready designation | `Kore Academy Certified: Control Room Duty Officer Practitioner` |
+| Advanced designation | `Kore Academy Certified: Control Room Duty Officer Engineer` |
+
+**Recommended course combinations.**
+
+1. `OPS Practitioner` + `Operative Family Orientation`
+2. `OPS Engineer` + `SCR Associate`
+3. `OPS Engineer` + `CES Associate`
+
+### 6.41 Certified Validator Evidence Reviewer
+
+**Duty focus.** Review of validator proof packs, attestation completeness,
+event-chain integrity, and evidence sufficiency before governance, charter, or
+recovery decisions are taken.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | KoreChain-DLT — Validator Operations (`VO`) |
+| Recommended adjacent track | Kore Academy — Ledger, Chain & Bridge (`LCB`) |
+| Required role family | Governance (`GOV`) or Administrative (`ADM`) |
+| Production-ready designation | `KoreChain-DLT Certified: Validator Evidence Reviewer Architect` |
+| Advanced designation | `KoreChain-DLT Certified: Validator Evidence Reviewer Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `VO Architect` + `Governance Family Orientation`
+2. `VO Architect` + `LCB Practitioner`
+3. `VO Sovereign Auditor` + `Administrative Family Orientation`
+
+### 6.42 Certified Bridge Continuity Architect
+
+**Duty focus.** Architectural design of bridge continuity, release-safe fallback
+patterns, cross-ledger failure containment, and resilient operating posture for
+sovereign bridge corridors.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | KoreChain-DLT — Bridge & Atomic Swap (`BAS`) |
+| Recommended adjacent track | KoreChain-DLT — Validator Operations (`VO`) |
+| Required role family | Technical (`TEC`) or Governance (`GOV`) |
+| Production-ready designation | `KoreChain-DLT Certified: Bridge Continuity Architect Architect` |
+| Advanced designation | `KoreChain-DLT Certified: Bridge Continuity Architect Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `BAS Architect` + `Technical Family Orientation`
+2. `BAS Architect` + `VO Practitioner`
+3. `BAS Sovereign Auditor` + `Governance Family Orientation`
+
 ## 7. Course Combination Catalogue
 
 The table below gives the canonical combinations published in the first issue of
@@ -644,6 +1001,24 @@ this paper.
 | Sanctions Review Analyst | `CES` + `ADM or GOV role family` | `SCR` |
 | Bridge Incident Commander | `BAS` + `OPS or TEC role family` | `OPS` |
 | Validator Charter Analyst | `VO Architect+` + `GOV role family` | `LCB` |
+| Cross-Border Release Controller | `SCR` + `OPS or GOV role family` | `CT` |
+| Signing Ceremony Officer | `IAS` + `ADM or GOV role family` | `CP` |
+| Corridor Entitlement Administrator | `IAS` + `ADM role family` | `CES` |
+| Settlement Assurance Auditor | `SCR Architect+` + `GOV role family` | `CES` |
+| DLT Recovery Architect | `VO Architect+` + `TEC or GOV role family` | `BAS` |
+| Evidence Escalation Officer | `CES` + `ADM or OPS role family` | `OPS` |
+| Correspondent Exception Manager | `SCR` + `ADM or OPS role family` | `CES` |
+| Persona Governance Auditor | `IAS Architect+` + `GOV role family` | `CES` |
+| Key Rotation Architect | `IAS Engineer+` + `TEC role family` | `CP` |
+| Corridor Continuity Planner | `OPS Architect+` + `TEC or GOV role family` | `CP` |
+| Bridge Settlement Analyst | `BAS` + `ADM or OPS role family` | `CT` |
+| Sovereign Release Auditor | `CT Architect+` + `GOV role family` | `SCR` |
+| Treasury Release Governor | `CT Architect+` + `GOV role family` | `CES` |
+| Identity Revocation Officer | `IAS` + `ADM or GOV role family` | `CES` |
+| Access Certification Analyst | `IAS` + `ADM role family` | `CP` |
+| Control Room Duty Officer | `OPS` + `OPS role family` | `SCR` |
+| Validator Evidence Reviewer | `VO Architect+` + `GOV or ADM role family` | `LCB` |
+| Bridge Continuity Architect | `BAS Architect+` + `TEC or GOV role family` | `VO` |
 
 ## 8. Registrar Usage Rules
 
@@ -682,6 +1057,12 @@ Examples:
 - `Kore Academy Certified: Corridor Evidence Analyst Practitioner`
 - `Kore Academy Certified: Liquidity Coverage Controller Practitioner`
 - `KoreChain-DLT Certified: Validator Charter Analyst Architect`
+- `Kore Academy Certified: Signing Ceremony Officer Practitioner`
+- `KoreChain-DLT Certified: DLT Recovery Architect Architect`
+- `Kore Academy Certified: Persona Governance Auditor Sovereign Auditor`
+- `Kore Academy Certified: Sovereign Release Auditor Architect`
+- `Kore Academy Certified: Treasury Release Governor Architect`
+- `KoreChain-DLT Certified: Bridge Continuity Architect Architect`
 
 ## 10. Governance & Re-attestation
 
