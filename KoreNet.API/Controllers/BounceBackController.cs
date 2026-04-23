@@ -1,14 +1,45 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
 {
+    /// <summary>
+    /// Resource filter that enables request-body buffering BEFORE model
+    /// binding runs. Required for controllers that need to canonicalise the
+    /// raw body (e.g. HMAC signature verification over <c>{ts}.{rawBody}</c>)
+    /// but also rely on <c>[FromBody]</c> parameter binding, because the
+    /// default JSON input formatter consumes the body via a non-seekable
+    /// <c>PipeReadStream</c>.
+    ///
+    /// Resource filters run before model binding in the MVC pipeline, so
+    /// calling <see cref="Microsoft.AspNetCore.Http.HttpRequestRewindExtensions.EnableBuffering(Microsoft.AspNetCore.Http.HttpRequest)"/>
+    /// here swaps the body stream for a rewindable
+    /// <c>FileBufferingReadStream</c> which both the input formatter and
+    /// later <c>ReadBody()</c> calls can seek.
+    /// </summary>
+    public sealed class EnableRequestBodyBufferingAttribute : Attribute, IAsyncResourceFilter
+    {
+        public async Task OnResourceExecutionAsync(
+            ResourceExecutingContext context,
+            ResourceExecutionDelegate next)
+        {
+            context.HttpContext.Request.EnableBuffering();
+            await next();
+        }
+    }
+
     /// <summary>
     /// Bounce-back controller — wires the routes consumed by the
     /// <c>execute_bounce_15b_linglan_hsbc_hk_to_investec_nostro.py</c> return-leg
@@ -54,13 +85,22 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [AllowAnonymous]
+    [EnableRequestBodyBuffering]
     public sealed class BounceBackController : ControllerBase
     {
         private readonly ILogger<BounceBackController> _logger;
+        private readonly byte[]? _lickKey;
 
-        public BounceBackController(ILogger<BounceBackController> logger)
+        public BounceBackController(ILogger<BounceBackController> logger, IConfiguration cfg)
         {
             _logger = logger;
+            var k = cfg["LICK:HMAC_KEY"]
+                 ?? cfg["LICK_HMAC_KEY"]
+                 ?? cfg["KORE_LICK_HMAC_KEY"]
+                 ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+                 ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+            if (!string.IsNullOrWhiteSpace(k))
+                _lickKey = Encoding.UTF8.GetBytes(k);
         }
 
         // ---------------------------------------------------------------
@@ -112,12 +152,16 @@ namespace KoreNet.API.Controllers
         // Auth validation — LICK headers OR Bearer JWT.
         // ---------------------------------------------------------------
 
-        // TODO: LICK auth currently only checks header *presence* + timestamp
-        // freshness — it does NOT verify the HMAC signature cryptographically.
-        // Combined with [AllowAnonymous], any request with a non-empty
-        // x-lick-signature and a fresh timestamp passes. If this controller is
-        // exposed on a public network, implement proper HMAC-SHA256 verification
-        // against the shared LICK secret before removing this warning.
+        // LICK auth:
+        //   - Bearer JWT: accepted (validated upstream by JwtBearer middleware
+        //     on protected surfaces; here we only gate on presence since this
+        //     controller is `[AllowAnonymous]` by design for bounce replays).
+        //   - LICK headers: require signature + timestamp, enforce ±120s
+        //     freshness window, and when KORE_LICK_HMAC_KEY is configured
+        //     perform real HMAC-SHA256 verification over the canonical
+        //     form `{timestamp}.{rawBody}` (same canonicalisation used by
+        //     tools/lick_headers.py). If the key is not configured, the
+        //     controller fails closed on LICK paths.
         private (bool Ok, string? Error) ValidateAuth()
         {
             var bearer = Request.Headers["Authorization"].FirstOrDefault();
@@ -161,7 +205,50 @@ namespace KoreNet.API.Controllers
                 return (false, $"LICK timestamp outside ±120s window (skew={skewMs}ms).");
             }
 
+            // Real HMAC-SHA256 verification over `{ts}.{rawBody}` when a LICK
+            // signing key is configured. Fail-closed if the key is absent.
+            if (_lickKey is null)
+            {
+                return (false, "LICK signing key is not configured; cannot verify x-lick-signature. Configure KORE_LICK_HMAC_KEY.");
+            }
+
+            var body = ReadBody();
+            var msg = new byte[lickTs.Length + 1 + body.Length];
+            Buffer.BlockCopy(Encoding.UTF8.GetBytes(lickTs), 0, msg, 0, lickTs.Length);
+            msg[lickTs.Length] = (byte)'.';
+            Buffer.BlockCopy(body, 0, msg, lickTs.Length + 1, body.Length);
+
+            using var hmac = new HMACSHA256(_lickKey);
+            var expected = Convert.ToHexString(hmac.ComputeHash(msg)).ToLowerInvariant();
+            var provided = (lickSig ?? string.Empty).Trim().ToLowerInvariant();
+            if (provided.StartsWith("sha256=")) provided = provided.Substring(7);
+
+            if (expected.Length != provided.Length ||
+                !CryptographicOperations.FixedTimeEquals(
+                    Encoding.ASCII.GetBytes(expected),
+                    Encoding.ASCII.GetBytes(provided)))
+            {
+                return (false, "LICK signature mismatch.");
+            }
+
             return (true, null);
+        }
+
+        private byte[] ReadBody()
+        {
+            // Model binding has already consumed the body into a
+            // JsonElement. The [EnableRequestBodyBuffering] resource filter
+            // swaps the body for a FileBufferingReadStream *before* the
+            // input formatter runs, so the stream is rewindable here.
+            // EnableBuffering() is idempotent, so calling it again as a
+            // defence in depth (for test harnesses that bypass the filter)
+            // is safe.
+            Request.EnableBuffering();
+            if (Request.Body.CanSeek) Request.Body.Position = 0;
+            using var ms = new MemoryStream();
+            Request.Body.CopyTo(ms);
+            if (Request.Body.CanSeek) Request.Body.Position = 0;
+            return ms.ToArray();
         }
 
         // ---------------------------------------------------------------

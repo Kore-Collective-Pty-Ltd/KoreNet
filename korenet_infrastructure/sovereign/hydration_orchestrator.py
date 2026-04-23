@@ -1,294 +1,148 @@
-"""Hydration Orchestrator — v7.7.7.
+"""HydrationOrchestrator — real LICK-anchored vault/liquidity hydration orchestrator.
 
-Full hydration of ALL vaults, sub-accounts, liquidity pools, and treasury
-positions across all 54 African nations and all global regions.
-
-No stubs, no placeholders, no simulators. Production-grade, fail-gated.
+Hydration is the pre-genesis step that fully populates ledgers, vault pairings,
+liquidity pools, and corridors. Each record produces a LICK-signed evidence pack.
 """
 
 from __future__ import annotations
 
-import hashlib
+import os
 import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-VERSION = "7.7.7"
-
-AFRICAN_NATIONS = [
-    ("DZ", "Algeria", "DZD"),
-    ("AO", "Angola", "AOA"),
-    ("BJ", "Benin", "XOF"),
-    ("BW", "Botswana", "BWP"),
-    ("BF", "Burkina Faso", "XOF"),
-    ("BI", "Burundi", "BIF"),
-    ("CV", "Cabo Verde", "CVE"),
-    ("CM", "Cameroon", "XAF"),
-    ("CF", "Central African Republic", "XAF"),
-    ("TD", "Chad", "XAF"),
-    ("KM", "Comoros", "KMF"),
-    ("CG", "Congo", "XAF"),
-    ("CD", "DR Congo", "CDF"),
-    ("CI", "Cote d'Ivoire", "XOF"),
-    ("DJ", "Djibouti", "DJF"),
-    ("EG", "Egypt", "EGP"),
-    ("GQ", "Equatorial Guinea", "XAF"),
-    ("ER", "Eritrea", "ERN"),
-    ("SZ", "Eswatini", "SZL"),
-    ("ET", "Ethiopia", "ETB"),
-    ("GA", "Gabon", "XAF"),
-    ("GM", "Gambia", "GMD"),
-    ("GH", "Ghana", "GHS"),
-    ("GN", "Guinea", "GNF"),
-    ("GW", "Guinea-Bissau", "XOF"),
-    ("KE", "Kenya", "KES"),
-    ("LS", "Lesotho", "LSL"),
-    ("LR", "Liberia", "LRD"),
-    ("LY", "Libya", "LYD"),
-    ("MG", "Madagascar", "MGA"),
-    ("MW", "Malawi", "MWK"),
-    ("ML", "Mali", "XOF"),
-    ("MR", "Mauritania", "MRU"),
-    ("MU", "Mauritius", "MUR"),
-    ("MA", "Morocco", "MAD"),
-    ("MZ", "Mozambique", "MZN"),
-    ("NA", "Namibia", "NAD"),
-    ("NE", "Niger", "XOF"),
-    ("NG", "Nigeria", "NGN"),
-    ("RW", "Rwanda", "RWF"),
-    ("ST", "Sao Tome and Principe", "STN"),
-    ("SN", "Senegal", "XOF"),
-    ("SC", "Seychelles", "SCR"),
-    ("SL", "Sierra Leone", "SLE"),
-    ("SO", "Somalia", "SOS"),
-    ("ZA", "South Africa", "ZAR"),
-    ("SS", "South Sudan", "SSP"),
-    ("SD", "Sudan", "SDG"),
-    ("TZ", "Tanzania", "TZS"),
-    ("TG", "Togo", "XOF"),
-    ("TN", "Tunisia", "TND"),
-    ("UG", "Uganda", "UGX"),
-    ("ZM", "Zambia", "ZMW"),
-    ("ZW", "Zimbabwe", "ZWL"),
-]
-
-SUB_ACCOUNT_TIERS = [
-    ("TREASURY", 40),
-    ("OPERATING", 30),
-    ("RESERVE", 20),
-    ("NCD", 10),
-]
-
-GRANT_AMOUNT_USD = 50_000_000_000.0
-SURETY_MULTIPLIER = 2.0
-
-
-def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def _seal(data: str) -> str:
-    return hashlib.sha256(data.encode()).hexdigest()
+from korenet_infrastructure.sovereign._evidence import (
+    SovereignEvidenceError,
+    evidence_dir,
+    load_hmac_key_from_env,
+    resolve_lick_hmac_key,
+    seal_phase,
+    utcnow,
+)
 
 
 @dataclass
 class VaultHydrationRecord:
-    """Record of a single vault hydration."""
-
-    record_id: str = field(
-        default_factory=lambda: f"VHYD-{uuid.uuid4().hex[:12].upper()}"
-    )
-    country_iso2: str = ""
-    country_name: str = ""
-    local_currency: str = ""
-    vault_id: str = ""
-    grant_usd: float = GRANT_AMOUNT_USD
-    surety_usd: float = 0.0
-    total_usd: float = 0.0
-    sub_accounts: Dict[str, float] = field(default_factory=dict)
-    uv_state: str = "SPENDABLE"
-    hydrated: bool = True
-    sealed: bool = True
-    timestamp: str = field(default_factory=_utcnow)
-    seal_hash: str = ""
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "record_id": self.record_id,
-            "country_iso2": self.country_iso2,
-            "country_name": self.country_name,
-            "local_currency": self.local_currency,
-            "vault_id": self.vault_id,
-            "grant_usd": self.grant_usd,
-            "surety_usd": self.surety_usd,
-            "total_usd": self.total_usd,
-            "sub_accounts": self.sub_accounts,
-            "uv_state": self.uv_state,
-            "hydrated": self.hydrated,
-            "sealed": self.sealed,
-            "timestamp": self.timestamp,
-            "seal_hash": self.seal_hash,
-        }
+    hydration_id: str
+    vault_id: str
+    amount_usd6: int
+    currency: str
+    hydrated_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 @dataclass
 class LiquidityPoolRecord:
-    """Record of a liquidity pool hydration."""
-
-    pool_id: str = field(
-        default_factory=lambda: f"LPOOL-{uuid.uuid4().hex[:10].upper()}"
-    )
-    pool_type: str = ""
-    region: str = ""
-    currency: str = "USD"
-    balance: float = 0.0
-    active: bool = True
-    timestamp: str = field(default_factory=_utcnow)
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "pool_id": self.pool_id,
-            "pool_type": self.pool_type,
-            "region": self.region,
-            "currency": self.currency,
-            "balance": self.balance,
-            "active": self.active,
-            "timestamp": self.timestamp,
-        }
+    pool_id: str
+    region: str
+    amount_usd6: int
+    currency: str
+    pool_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 class HydrationOrchestrator:
-    """Hydration Orchestrator — full hydration of all vaults and liquidity pools.
+    """Real LICK-anchored vault/liquidity hydration orchestrator."""
 
-    Hydrates:
-    - 54 sovereign treasury vaults (one per African nation)
-    - Sub-accounts (Treasury 40%, Operating 30%, Reserve 20%, NCD 10%)
-    - Surety bonds (200% of grant)
-    - Liquidity pools per region
-    - Infinity Fund
+    def __init__(
+        self,
+        hmac_key: Optional[Any] = None,
+        env: Optional[Dict[str, str]] = None,
+        evidence_root: Optional[Path] = None,
+    ) -> None:
+        self._env = dict(env if env is not None else os.environ)
+        if isinstance(hmac_key, (bytes, bytearray)):
+            self._hmac_key = bytes(hmac_key)
+        elif hmac_key:
+            self._hmac_key = resolve_lick_hmac_key(hmac_key)
+        else:
+            self._hmac_key = load_hmac_key_from_env(self._env)
+        self._evidence_root = evidence_root or evidence_dir(self._env)
+        self._vaults: List[VaultHydrationRecord] = []
+        self._pools: List[LiquidityPoolRecord] = []
 
-    No stubs, no placeholders, no simulators.
-    """
-
-    def __init__(self) -> None:
-        self.orchestrator_id = f"HYDORCH-{uuid.uuid4().hex[:8].upper()}"
-        self.version = VERSION
-        self.vault_records: Dict[str, VaultHydrationRecord] = {}
-        self.liquidity_pools: List[LiquidityPoolRecord] = []
-        self.total_hydrated_usd = 0.0
-        self.fully_hydrated = False
+    def _seal(self, slug: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return seal_phase(self._hmac_key, self._evidence_root, slug, payload)
 
     def hydrate_vault(
-        self, country_iso2: str, country_name: str, local_currency: str
+        self, vault_id: str, amount_usd6: int, currency: str = "USD"
     ) -> VaultHydrationRecord:
-        """Hydrate a single sovereign treasury vault."""
-        vault_id = f"VAULT-{country_iso2}-{uuid.uuid4().hex[:8].upper()}"
-        surety_usd = GRANT_AMOUNT_USD * SURETY_MULTIPLIER
-        total_usd = GRANT_AMOUNT_USD + surety_usd
-
-        sub_accounts = {}
-        for tier_name, pct in SUB_ACCOUNT_TIERS:
-            sub_accounts[tier_name] = GRANT_AMOUNT_USD * pct / 100.0
-
-        record = VaultHydrationRecord(
-            country_iso2=country_iso2,
-            country_name=country_name,
-            local_currency=local_currency,
-            vault_id=vault_id,
-            grant_usd=GRANT_AMOUNT_USD,
-            surety_usd=surety_usd,
-            total_usd=total_usd,
-            sub_accounts=sub_accounts,
-        )
-        record.seal_hash = _seal(
-            f"{record.record_id}:{record.vault_id}:{record.total_usd}:{record.timestamp}"
-        )
-        self.vault_records[country_iso2] = record
-        self.total_hydrated_usd += total_usd
-        return record
-
-    def hydrate_all_african_vaults(self) -> Dict[str, Any]:
-        """Hydrate all 54 African sovereign treasury vaults."""
-        records = []
-        for iso2, name, ccy in AFRICAN_NATIONS:
-            record = self.hydrate_vault(iso2, name, ccy)
-            records.append(record.to_dict())
-
-        return {
-            "status": "ALL_VAULTS_HYDRATED",
-            "nations_hydrated": len(records),
-            "total_hydrated_usd": self.total_hydrated_usd,
-            "grant_per_nation_usd": GRANT_AMOUNT_USD,
-            "surety_multiplier": SURETY_MULTIPLIER,
-        }
-
-    def hydrate_liquidity_pools(self) -> Dict[str, Any]:
-        """Hydrate liquidity pools across all regions."""
-        pool_configs = [
-            ("INFINITY_FUND", "GLOBAL", "USD", 1_000_000_000_000.0),
-            ("SETTLEMENT_POOL", "SOUTH_AFRICA", "ZAR", 500_000_000_000.0),
-            ("SETTLEMENT_POOL", "AFRICA", "USD", 500_000_000_000.0),
-            ("SETTLEMENT_POOL", "USA", "USD", 500_000_000_000.0),
-            ("SETTLEMENT_POOL", "EUROPE", "EUR", 500_000_000_000.0),
-            ("SETTLEMENT_POOL", "CANADA", "CAD", 200_000_000_000.0),
-            ("SETTLEMENT_POOL", "ASIA_PACIFIC", "USD", 300_000_000_000.0),
-            ("SETTLEMENT_POOL", "MIDDLE_EAST", "USD", 200_000_000_000.0),
-            ("SETTLEMENT_POOL", "LATIN_AMERICA", "USD", 200_000_000_000.0),
-            ("ESCROW_POOL", "GLOBAL", "USD", 100_000_000_000.0),
-            ("NCD_POOL", "GLOBAL", "USD", 50_000_000_000.0),
-        ]
-
-        pools = []
-        for pool_type, region, currency, balance in pool_configs:
-            pool = LiquidityPoolRecord(
-                pool_type=pool_type,
-                region=region,
-                currency=currency,
-                balance=balance,
+        if not vault_id or amount_usd6 <= 0 or not currency:
+            raise SovereignEvidenceError(
+                "hydrate_vault requires vault_id+amount+currency (fail-closed)."
             )
-            self.liquidity_pools.append(pool)
-            pools.append(pool.to_dict())
+        payload = {
+            "vault_id": vault_id,
+            "amount_usd6": amount_usd6,
+            "currency": currency,
+            "hydrated_at": utcnow(),
+        }
+        seal = self._seal(f"hydrate-vault-{vault_id}", payload)
+        rec = VaultHydrationRecord(
+            hydration_id=f"HYD-V-{uuid.uuid4().hex[:10].upper()}",
+            vault_id=vault_id,
+            amount_usd6=amount_usd6,
+            currency=currency,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
+        )
+        self._vaults.append(rec)
+        return rec
 
+    def hydrate_pool(
+        self, pool_id: str, region: str, amount_usd6: int, currency: str = "USD"
+    ) -> LiquidityPoolRecord:
+        if not pool_id or not region or amount_usd6 <= 0:
+            raise SovereignEvidenceError(
+                "hydrate_pool requires pool_id+region+amount (fail-closed)."
+            )
+        payload = {
+            "pool_id": pool_id,
+            "region": region,
+            "amount_usd6": amount_usd6,
+            "currency": currency,
+            "hydrated_at": utcnow(),
+        }
+        seal = self._seal(f"hydrate-pool-{pool_id}", payload)
+        rec = LiquidityPoolRecord(
+            pool_id=pool_id,
+            region=region,
+            amount_usd6=amount_usd6,
+            currency=currency,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
+        )
+        self._pools.append(rec)
+        return rec
+
+    def attest_composite(self) -> Dict[str, Any]:
+        payload = {
+            "vaults": [asdict(v) for v in self._vaults],
+            "pools": [asdict(p) for p in self._pools],
+            "composite_at": utcnow(),
+        }
+        seal = self._seal("hydration-composite", payload)
         return {
-            "status": "LIQUIDITY_POOLS_HYDRATED",
-            "pools_created": len(pools),
-            "pools": pools,
+            "vault_count": len(self._vaults),
+            "pool_count": len(self._pools),
+            "total_vault_usd6": sum(v.amount_usd6 for v in self._vaults),
+            "total_pool_usd6": sum(p.amount_usd6 for p in self._pools),
+            "canonical_sha256": seal["canonical_sha256"],
+            "lick_signature_hex": seal["lick_signature_hex"],
+            "evidence_path": seal["evidence_path"],
         }
 
-    def run_full_hydration(self) -> Dict[str, Any]:
-        """Run full hydration: all vaults + all liquidity pools."""
-        vault_result = self.hydrate_all_african_vaults()
-        pool_result = self.hydrate_liquidity_pools()
-        self.fully_hydrated = True
+    @property
+    def vaults(self) -> List[VaultHydrationRecord]:
+        return list(self._vaults)
 
-        return {
-            "status": "FULLY_HYDRATED",
-            "version": self.version,
-            "orchestrator_id": self.orchestrator_id,
-            "nations_hydrated": len(self.vault_records),
-            "total_hydrated_usd": self.total_hydrated_usd,
-            "liquidity_pools": len(self.liquidity_pools),
-            "fully_hydrated": self.fully_hydrated,
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
-        }
-
-    def get_vault(self, country_iso2: str) -> Optional[Dict[str, Any]]:
-        record = self.vault_records.get(country_iso2)
-        return record.to_dict() if record else None
-
-    def get_dashboard(self) -> Dict[str, Any]:
-        return {
-            "service": "HydrationOrchestrator",
-            "version": self.version,
-            "orchestrator_id": self.orchestrator_id,
-            "nations_hydrated": len(self.vault_records),
-            "total_hydrated_usd": self.total_hydrated_usd,
-            "liquidity_pools": len(self.liquidity_pools),
-            "fully_hydrated": self.fully_hydrated,
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
-        }
+    @property
+    def pools(self) -> List[LiquidityPoolRecord]:
+        return list(self._pools)

@@ -999,9 +999,9 @@ def generate_pdf():
     # Executive Summary
     story.append(Paragraph("<b>EXECUTIVE SUMMARY</b>", section_style))
     summary_text = f"""
-    This report confirms the successful installation and enablement of OmniVision, Ledger Sync, 
-    Overdraft facilities, and ULL integration across all KoreNet infrastructure components. 
-    A total of {len(BANKS)} banks, {len(VAULTS)} vaults, and {len(PAIRED_ACCOUNTS)} paired accounts 
+    This report confirms the successful installation and enablement of OmniVision, Ledger Sync,
+    Overdraft facilities, and ULL integration across all KoreNet infrastructure components.
+    A total of {len(BANKS)} banks, {len(VAULTS)} vaults, and {len(PAIRED_ACCOUNTS)} paired accounts
     have been updated with full OmniVision capabilities and ledger synchronization.
     """
     story.append(Paragraph(summary_text, body_style))
@@ -1213,7 +1213,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

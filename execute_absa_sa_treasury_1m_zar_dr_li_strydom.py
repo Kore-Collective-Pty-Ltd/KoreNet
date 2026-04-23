@@ -1079,10 +1079,10 @@ def generate_comprehensive_pdf(
 
     # Executive Summary
     exec_summary = f"""
-    This document confirms the successful execution of a ZAR 1,000,000.00 (One Million South African Rand) 
-    treasury disbursement from Kore Collective Treasury Account (ABSA) to Dr Li Strydom's ABSA Cheque Account. 
-    The transfer was executed as a DOMESTIC TREASURY DISBURSEMENT with Treasury Priority handling, 
-    T+0 immediate settlement, and same-day value date. This is a treasury-originated payment with 
+    This document confirms the successful execution of a ZAR 1,000,000.00 (One Million South African Rand)
+    treasury disbursement from Kore Collective Treasury Account (ABSA) to Dr Li Strydom's ABSA Cheque Account.
+    The transfer was executed as a DOMESTIC TREASURY DISBURSEMENT with Treasury Priority handling,
+    T+0 immediate settlement, and same-day value date. This is a treasury-originated payment with
     internal priority posting.
     """
     story.append(Paragraph(exec_summary, styles["body"]))
@@ -1288,24 +1288,24 @@ def generate_comprehensive_pdf(
     <b>Settlement Method:</b> {pacs008['FIToFICstmrCdtTrf']['GrpHdr']['SttlmInf']['SttlmMtd']}<br/>
     <b>Instructing Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['GrpHdr']['InstgAgt']['FinInstnId']['BICFI']}<br/>
     <b>Instructed Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['GrpHdr']['InstdAgt']['FinInstnId']['BICFI']}<br/><br/>
-    
+
     <b>Payment Identification:</b><br/>
     - Instruction ID: {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['PmtId']['InstrId']}<br/>
     - End-to-End ID: {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['PmtId']['EndToEndId']}<br/>
     - UETR: {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['PmtId']['UETR']}<br/><br/>
-    
+
     <b>Settlement Amount:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['IntrBkSttlmAmt']['Ccy']} {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['IntrBkSttlmAmt']['value']:,.2f}<br/>
     <b>Settlement Date:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['IntrBkSttlmDt']}<br/>
     <b>Charge Bearer:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['ChrgBr']}<br/><br/>
-    
+
     <b>Debtor:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['Dbtr']['Nm']}<br/>
     <b>Debtor Account:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['DbtrAcct']['Id']['Othr']['Id']}<br/>
     <b>Debtor Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['DbtrAgt']['FinInstnId']['BICFI']}<br/><br/>
-    
+
     <b>Creditor:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['Cdtr']['Nm']}<br/>
     <b>Creditor Account:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['CdtrAcct']['Id']['Othr']['Id']}<br/>
     <b>Creditor Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['CdtrAgt']['FinInstnId']['BICFI']}<br/><br/>
-    
+
     <b>Remittance Information:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['RmtInf']['Ustrd']}
     """
     story.append(Paragraph(pacs_text, styles["body"]))
@@ -1764,23 +1764,23 @@ def generate_comprehensive_pdf(
     <b>TO:</b> {BENEFICIARY_ACCOUNT['accountName']}<br/>
     <b>FROM:</b> {SOURCE_ACCOUNT['accountName']}<br/>
     <b>DATE:</b> {datetime.now().strftime('%Y-%m-%d')}<br/><br/>
-    
+
     We are pleased to advise that the following payment has been made to your account:<br/><br/>
-    
+
     <b>Amount:</b> ZAR {TRANSFER_CONFIG['amount']:,.2f} ({amount_to_words(TRANSFER_CONFIG['amount'])})<br/>
     <b>Value Date:</b> {TRANSFER_CONFIG['valueDate']}<br/>
     <b>Reference:</b> {TRANSFER_CONFIG['reference']}<br/>
     <b>Transaction Reference:</b> {trn}<br/>
     <b>UETR:</b> {uetr}<br/><br/>
-    
+
     <b>Beneficiary Account Details:</b><br/>
     Account Name: {BENEFICIARY_ACCOUNT['accountName']}<br/>
     Account Number: {BENEFICIARY_ACCOUNT['accountNumber']}<br/>
     Bank: {BENEFICIARY_ACCOUNT['bankName']}<br/>
     Branch Code: {BENEFICIARY_ACCOUNT['branchCode']}<br/><br/>
-    
+
     This payment has been processed with T+0 immediate settlement and is now available in your account.<br/><br/>
-    
+
     For any queries regarding this payment, please contact:<br/>
     Email: {COMPANY_EMAIL}<br/>
     Phone: {COMPANY_PHONE}
@@ -1798,23 +1798,23 @@ def generate_comprehensive_pdf(
 
     release_notes = f"""
     <b>TREASURY DISBURSEMENT RELEASE CONFIRMATION</b><br/><br/>
-    
-    This document certifies that the treasury disbursement of ZAR {TRANSFER_CONFIG['amount']:,.2f} 
+
+    This document certifies that the treasury disbursement of ZAR {TRANSFER_CONFIG['amount']:,.2f}
     from Kore Collective Treasury Account to Dr Li Strydom has been successfully executed and released.<br/><br/>
-    
+
     <b>Release Details:</b><br/>
     - Release ID: {release_id}<br/>
     - Settlement Transaction ID: {settlement['settlement_id']}<br/>
     - Compliance Certificate: {compliance_cert}<br/>
     - Verification Hash: {generate_blockchain_hash(kore_id)[:32]}...<br/><br/>
-    
+
     <b>Release Status:</b><br/>
     - Funds Released: YES<br/>
     - Vault Pairings Dissolved: YES<br/>
     - Master Vault Synchronized: YES<br/>
     - ULL Broadcast Completed: YES<br/>
     - Pairings Reinstated: YES<br/><br/>
-    
+
     <b>Notes to Operations:</b><br/>
     {instruction['notes_to_ops']}
     """
@@ -1825,9 +1825,9 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("DIGITAL NOTARIZATION", styles["subheading"]))
 
     notarization_text = f"""
-    This document has been digitally notarized and authenticated by the following authorized signatories 
+    This document has been digitally notarized and authenticated by the following authorized signatories
     in accordance with KoreNet compliance requirements and South African financial regulations.<br/><br/>
-    
+
     <b>Notarization ID:</b> NOT-{uuid.uuid4().hex[:12].upper()}<br/>
     <b>Timestamp:</b> {datetime.now(timezone.utc).isoformat()}<br/>
     <b>Blockchain Anchor:</b> {generate_blockchain_hash(f'{kore_id}-notarization')[:48]}...<br/>
@@ -1848,7 +1848,7 @@ def generate_comprehensive_pdf(
         HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cccccc"))
     )
     footer_text = f"""
-    This document is confidential and intended solely for the use of the addressee. 
+    This document is confidential and intended solely for the use of the addressee.
     Generated by KoreNet Treasury Operations System. Document ID: {kore_id}
     """
     story.append(Paragraph(footer_text, styles["footer"]))
@@ -1876,7 +1876,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

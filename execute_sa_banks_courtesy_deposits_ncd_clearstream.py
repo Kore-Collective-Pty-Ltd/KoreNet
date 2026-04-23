@@ -393,7 +393,10 @@ class ClearstreamRegistration:
                 }
 
         except requests.exceptions.RequestException as e:
-            logger.warning(f"Clearstream API unavailable: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"Clearstream API unavailable: {e}")
+            )
             # Generate local reference
             return {
                 "success": True,
@@ -528,7 +531,10 @@ class CoreLedgerDeposit:
                 return deposit_payload
 
         except requests.exceptions.RequestException as e:
-            logger.warning(f"CoreLedger API unavailable: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"CoreLedger API unavailable: {e}")
+            )
             deposit_payload["api_note"] = "API unavailable - local record created"
             return deposit_payload
 

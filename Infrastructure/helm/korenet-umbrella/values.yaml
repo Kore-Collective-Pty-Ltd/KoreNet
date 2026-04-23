@@ -476,6 +476,22 @@ flashloan:
   enabled: true
 flashmint:
   enabled: true
+paymentdiagnostics:
+  enabled: true
+payblockx:
+  enabled: true
+korepaymentmirror:
+  enabled: true
+paylocksx:
+  enabled: true
+messagingrail-adapters:
+  enabled: true
+financialdataproviders:
+  enabled: true
+ifich:
+  enabled: true
+togglemanagement:
+  enabled: true
 governance:
   enabled: true
 governance-dashboard:
@@ -787,10 +803,6 @@ card:
 saharasands:
   enabled: true
 rrr:
-  enabled: true
-paylockx:
-  enabled: true
-payblockx:
   enabled: true
 korepay:
   enabled: true
@@ -3146,3 +3158,18 @@ uvHydration:
     quantum: "true"
     sovereign: "true"
     world: "true"
+
+satellitemesh:
+  enabled: true
+
+koreops:
+  enabled: true
+
+koretradex:
+  enabled: true
+
+korenext:
+  enabled: true
+
+kesf:
+  enabled: true

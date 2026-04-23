@@ -75,6 +75,13 @@ builder.Services.AddScoped<IKoreBridgeService, KoreBridgeService>();
 builder.Services.AddScoped<IBlockchainAnchoringService, BlockchainAnchoringService>();
 builder.Services.AddScoped<ICrossChainOrchestrationService, CrossChainOrchestrationService>();
 
+// PR-9: real JSON-RPC client backing Layer 4 / Layer 5 receipt + confirmation
+// checks and MonitorChainAsync in CrossChainOrchestrationService. Singleton
+// because it holds only the IHttpClientFactory and a timeout; the factory
+// itself handles per-request HttpMessageHandler lifetime management.
+builder.Services.AddHttpClient(nameof(EvmJsonRpcClient));
+builder.Services.AddSingleton<IEvmJsonRpcClient, EvmJsonRpcClient>();
+
 // AddCommonFabric registers IAuditTrail / IStructuredLogger / IEncryptionService /
 // IRegulatoryComplianceService / IMessageBus as scoped — when
 // KoreNet:EventHub:Enabled=true it also inserts the EventHubMirroringMessageBus

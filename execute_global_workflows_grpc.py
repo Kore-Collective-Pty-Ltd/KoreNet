@@ -62,7 +62,9 @@ class GlobalWorkflowExecutor:
         except:
             pass
 
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+        )
 
     def generate_lick_signature(self, payload: str) -> tuple:
         """Generate LICK HMAC-SHA256 signature"""

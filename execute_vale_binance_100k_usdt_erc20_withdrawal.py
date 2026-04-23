@@ -251,7 +251,10 @@ class ValeBinanceUSDTWithdrawal:
         else:
             # Fallback: Create pairing record locally if API unavailable
             pairing_id = f"PAIR-VALE-{str(uuid.uuid4())[:8].upper()}"
-            print(f"   API unavailable, creating local pairing record")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API unavailable, creating local pairing record")
+            )
             print(f"   Pairing ID: {pairing_id}")
 
             self._log_operation(

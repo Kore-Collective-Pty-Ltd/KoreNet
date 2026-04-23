@@ -40,8 +40,9 @@ class Emirates400MWorkflow:
             "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not self.lick_key:
-            pass  # Graceful handling of runtime error
-
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
         self.emirates_transfer_data = {
             "transferId": f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "amount": self.amount,
@@ -79,7 +80,9 @@ class Emirates400MWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
 
     def get_auth_headers(self) -> Dict[str, str]:
         """Get authentication headers with JWT and LICK"""
@@ -171,7 +174,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -481,8 +484,8 @@ Certificate Number: AML-CERT-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.
 Certification Authority: KoreNet Compliance Division
 Regulatory Framework: UAE Central Bank AML/CFT Regulations
 
-This is to certify that the following transaction has been screened and 
-cleared for Anti-Money Laundering (AML) and Counter-Terrorist Financing (CFT) 
+This is to certify that the following transaction has been screened and
+cleared for Anti-Money Laundering (AML) and Counter-Terrorist Financing (CFT)
 compliance:
 
 Transaction Details:
@@ -520,11 +523,11 @@ Approvals Log:
 - Primary Approver: General Benjii (Chief Compliance Officer)
   Approval Time: {data['timestamp']}
   Approval Method: LICK Authenticated Digital Signature
-  
+
 - Secondary Approver: BW Maiden (Governor)
   Approval Time: {data['timestamp']}
   Approval Method: LICK Authenticated Digital Signature
-  
+
 - System Authority: settlement.executor@korenet.vip
   Authorization: Superadmin Override Enabled
   Execution Mode: Server-Side Auto-Approval
@@ -799,7 +802,7 @@ LICK Digital Notarization:
 - Primary Notary: General Benjii (Chief Compliance Officer)
   Signature: LICK-{uuid.uuid4().hex[:16].upper()}
   Timestamp: {data['timestamp']}
-  
+
 - Secondary Notary: BW Maiden (Governor)
   Signature: LICK-{uuid.uuid4().hex[:16].upper()}
   Timestamp: {data['timestamp']}

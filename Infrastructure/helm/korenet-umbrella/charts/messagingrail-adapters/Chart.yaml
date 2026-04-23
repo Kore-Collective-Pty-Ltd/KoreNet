@@ -1,0 +1,17 @@
+apiVersion: v2
+name: messagingrail-adapters
+description: KoreNet Messaging Rail Adapters Module Helm Chart
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - messagingrail-adapters
+  - production
+  - module
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

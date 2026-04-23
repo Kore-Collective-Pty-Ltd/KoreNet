@@ -267,7 +267,7 @@ The production footprint of KoreBridge is specified below. This is the operation
 | Target cluster | AKS cluster `akskoreneet` — korebridge namespace |
 | Namespace | korebridge-prod |
 | Runtime | .NET 10 + venue adapters + chain clients |
-| Container image | kmsacr.azurecr.io/korebridge:<sha> |
+| Container image | kmsacr.azurecr.io/korebridge:v1.0.0-g4e90b42d15bf |
 | Replica topology | 4 per corridor (primary + secondary + observer pair) |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; persistent venue-order cache |
 

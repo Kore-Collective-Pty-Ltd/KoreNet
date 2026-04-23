@@ -406,7 +406,10 @@ class SpartanVaultPairingOrchestrator:
         # If API fails, mark as locally paired
         if pairing.status == "PENDING":
             pairing.status = "PAIRED_LOCAL"
-            logger.info("Pairing created locally (API unavailable)")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("Pairing created locally (API unavailable)")
+            )
 
         logger.info(f"Pairing ID: {pairing.pairing_id}")
         logger.info(f"Vault: {pairing.vault_name}")

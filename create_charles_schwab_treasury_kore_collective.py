@@ -27,19 +27,20 @@ Author: Devin AI
 Date: 2025-12-23
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
+import os
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
     import jwt
@@ -47,19 +48,19 @@ except ImportError:
     jwt = None
 
 try:
-    from reportlab.lib.pagesizes import A4, LETTER
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, LETTER
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        Image,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -666,8 +667,11 @@ class CharlesSchwabTreasuryOrchestrator:
                 vault_config["api_response"] = result
                 logger.info(f"Sovereign vault created via API: {self.vault_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(
-                f"API connection issue: {e}, proceeding with local vault creation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API connection issue: {e}, proceeding with local vault creation"
+                )
             )
 
         self.log_operation(

@@ -16,12 +16,12 @@ Registration Number: 2020/118214/07
 Version: 7.7.7
 """
 
-import os
-import sys
-import json
-import shutil
-import zipfile
 import datetime
+import json
+import os
+import shutil
+import sys
+import zipfile
 from datetime import timezone
 from pathlib import Path
 
@@ -68,21 +68,34 @@ class PrimevalGrandmasterPackageCreator:
         dst = self.package_dir / "modules" / "JPMPrimevalSource.Module"
 
         if src.exists():
-            shutil.copytree(src, dst, ignore=shutil.ignore_patterns(
-                'bin', 'obj', '*.user', '.vs', '*.lock.json'
-            ))
+            shutil.copytree(
+                src,
+                dst,
+                ignore=shutil.ignore_patterns(
+                    "bin", "obj", "*.user", ".vs", "*.lock.json"
+                ),
+            )
         else:
             dst.mkdir(parents=True, exist_ok=True)
-            (dst / "README.md").write_text("# JPMPrimevalSource.Module\n\nModule source to be added.\n")
+            (dst / "README.md").write_text(
+                "# JPMPrimevalSource.Module\n\nModule source to be added.\n"
+            )
 
     def _copy_helm_charts(self):
         """Copy Helm charts for deployment."""
         print("Copying Helm charts...")
-        src = self.repo_root / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "jpm-primeval-source"
+        src = (
+            self.repo_root
+            / "Infrastructure"
+            / "helm"
+            / "korenet-umbrella"
+            / "charts"
+            / "jpm-primeval-source"
+        )
         dst = self.package_dir / "helm" / "jpm-primeval-source"
 
         if src.exists():
-            shutil.copytree(src, dst, ignore=shutil.ignore_patterns('*.tgz'))
+            shutil.copytree(src, dst, ignore=shutil.ignore_patterns("*.tgz"))
         else:
             dst.mkdir(parents=True, exist_ok=True)
             (dst / "README.md").write_text("# Helm Chart\n\nHelm chart to be added.\n")
@@ -97,7 +110,9 @@ class PrimevalGrandmasterPackageCreator:
             shutil.copytree(src, dst)
         else:
             dst.mkdir(parents=True, exist_ok=True)
-            (dst / "README.md").write_text("# Bicep Templates\n\nBicep templates to be added.\n")
+            (dst / "README.md").write_text(
+                "# Bicep Templates\n\nBicep templates to be added.\n"
+            )
 
     def _copy_cicd_pipelines(self):
         """Copy CI/CD pipeline configurations."""
@@ -105,64 +120,81 @@ class PrimevalGrandmasterPackageCreator:
         dst = self.package_dir / "cicd"
         dst.mkdir(parents=True, exist_ok=True)
 
-        workflow_src = self.repo_root / ".github" / "workflows" / "jpm-primeval-source-deploy.yml"
+        workflow_src = (
+            self.repo_root / ".github" / "workflows" / "jpm-primeval-source-deploy.yml"
+        )
         if workflow_src.exists():
             shutil.copy(workflow_src, dst / "jpm-primeval-source-deploy.yml")
 
         azure_pipeline = {
             "trigger": {
                 "branches": {"include": ["main", "devin/*"]},
-                "paths": {"include": ["JPMPrimevalSource.Module/**"]}
+                "paths": {"include": ["JPMPrimevalSource.Module/**"]},
             },
             "pool": {"vmImage": "ubuntu-latest"},
             "variables": {
                 "imageRepository": "jpm-primeval-source",
                 "containerRegistry": "korenetsacr.azurecr.io",
                 "dockerfilePath": "JPMPrimevalSource.Module/Dockerfile",
-                "tag": "$(Build.BuildId)"
+                "tag": "$(Build.BuildId)",
             },
             "stages": [
                 {
                     "stage": "Build",
-                    "jobs": [{
-                        "job": "Build",
-                        "steps": [
-                            {"task": "Docker@2", "inputs": {
-                                "command": "buildAndPush",
-                                "repository": "$(imageRepository)",
-                                "dockerfile": "$(dockerfilePath)",
-                                "containerRegistry": "$(containerRegistry)",
-                                "tags": "$(tag)"
-                            }}
-                        ]
-                    }]
+                    "jobs": [
+                        {
+                            "job": "Build",
+                            "steps": [
+                                {
+                                    "task": "Docker@2",
+                                    "inputs": {
+                                        "command": "buildAndPush",
+                                        "repository": "$(imageRepository)",
+                                        "dockerfile": "$(dockerfilePath)",
+                                        "containerRegistry": "$(containerRegistry)",
+                                        "tags": "$(tag)",
+                                    },
+                                }
+                            ],
+                        }
+                    ],
                 },
                 {
                     "stage": "Deploy",
                     "dependsOn": "Build",
-                    "jobs": [{
-                        "job": "Deploy",
-                        "steps": [
-                            {"task": "HelmDeploy@0", "inputs": {
-                                "connectionType": "Azure Resource Manager",
-                                "azureSubscription": "KoreNet-Production",
-                                "azureResourceGroup": "korenetprod",
-                                "kubernetesCluster": "akskoreneet",
-                                "namespace": "default",
-                                "command": "upgrade",
-                                "chartType": "FilePath",
-                                "chartPath": "Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source",
-                                "releaseName": "jpm-primeval-source",
-                                "overrideValues": "image.tag=$(tag)"
-                            }}
-                        ]
-                    }]
-                }
-            ]
+                    "jobs": [
+                        {
+                            "job": "Deploy",
+                            "steps": [
+                                {
+                                    "task": "HelmDeploy@0",
+                                    "inputs": {
+                                        "connectionType": "Azure Resource Manager",
+                                        "azureSubscription": "KoreNet-Production",
+                                        "azureResourceGroup": "korenetprod",
+                                        "kubernetesCluster": "akskoreneet",
+                                        "namespace": "default",
+                                        "command": "upgrade",
+                                        "chartType": "FilePath",
+                                        "chartPath": "Infrastructure/helm/korenet-umbrella/charts/jpm-primeval-source",
+                                        "releaseName": "jpm-primeval-source",
+                                        "overrideValues": "image.tag=$(tag)",
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                },
+            ],
         }
 
         import yaml
-        (dst / "azure-pipelines.yml").write_text(yaml.dump(azure_pipeline, default_flow_style=False) if 'yaml' in dir() else json.dumps(azure_pipeline, indent=2))
+
+        (dst / "azure-pipelines.yml").write_text(
+            yaml.dump(azure_pipeline, default_flow_style=False)
+            if "yaml" in dir()
+            else json.dumps(azure_pipeline, indent=2)
+        )
 
     def _create_key_vault_harmonization_map(self):
         """Create the Primeval Key Vault harmonization map."""
@@ -176,7 +208,7 @@ class PrimevalGrandmasterPackageCreator:
             "keyVault": {
                 "name": "korenet-kv",
                 "resourceGroup": "korenetprod",
-                "subscription": "KoreNet-Production"
+                "subscription": "KoreNet-Production",
             },
             "primevalDomains": {
                 "primeval-escrow": {
@@ -184,79 +216,86 @@ class PrimevalGrandmasterPackageCreator:
                     "keyType": "RSA-HSM",
                     "keySize": 4096,
                     "operations": ["sign", "verify", "encrypt", "decrypt"],
-                    "rotationPolicy": "90days"
+                    "rotationPolicy": "90days",
                 },
                 "primeval-settlement": {
                     "keyName": "primeval-settlement-key",
                     "keyType": "RSA-HSM",
                     "keySize": 4096,
                     "operations": ["sign", "verify"],
-                    "rotationPolicy": "90days"
+                    "rotationPolicy": "90days",
                 },
                 "primeval-governance": {
                     "keyName": "primeval-governance-key",
                     "keyType": "RSA-HSM",
                     "keySize": 4096,
                     "operations": ["sign", "verify"],
-                    "rotationPolicy": "90days"
+                    "rotationPolicy": "90days",
                 },
                 "primeval-compliance": {
                     "keyName": "primeval-compliance-key",
                     "keyType": "RSA-HSM",
                     "keySize": 4096,
                     "operations": ["sign", "verify"],
-                    "rotationPolicy": "90days"
+                    "rotationPolicy": "90days",
                 },
                 "primeval-audit": {
                     "keyName": "primeval-audit-key",
                     "keyType": "RSA-HSM",
                     "keySize": 4096,
                     "operations": ["sign", "verify"],
-                    "rotationPolicy": "90days"
+                    "rotationPolicy": "90days",
                 },
                 "primeval-visibility": {
                     "keyName": "primeval-visibility-key",
                     "keyType": "RSA-HSM",
                     "keySize": 4096,
                     "operations": ["sign", "verify", "encrypt", "decrypt"],
-                    "rotationPolicy": "90days"
+                    "rotationPolicy": "90days",
                 },
                 "primeval-sovereign": {
                     "keyName": "primeval-sovereign-key",
                     "keyType": "RSA-HSM",
                     "keySize": 4096,
-                    "operations": ["sign", "verify", "encrypt", "decrypt", "wrapKey", "unwrapKey"],
-                    "rotationPolicy": "180days"
-                }
+                    "operations": [
+                        "sign",
+                        "verify",
+                        "encrypt",
+                        "decrypt",
+                        "wrapKey",
+                        "unwrapKey",
+                    ],
+                    "rotationPolicy": "180days",
+                },
             },
             "secrets": {
                 "primeval-mode": "PRODUCTION",
                 "primeval-version": self.version,
                 "primeval-total-volumes": "144",
                 "primeval-total-steps": "3003",
-                "primeval-total-phases": "21"
+                "primeval-total-phases": "21",
             },
             "certificates": {
                 "primeval-tls": {
                     "subject": "CN=primeval.korenet.cloud",
                     "issuer": "korenet-ca",
-                    "validityMonths": 12
+                    "validityMonths": 12,
                 },
                 "primeval-grpc-tls": {
                     "subject": "CN=primeval-grpc.korenet.cloud",
                     "issuer": "korenet-ca",
-                    "validityMonths": 12
-                }
+                    "validityMonths": 12,
+                },
             },
             "accessPolicies": {
                 "jpm-primeval-source-identity": {
                     "permissions": {
                         "keys": ["get", "list", "sign", "verify"],
                         "secrets": ["get", "list"],
-                        "certificates": ["get", "list"]
+                        "certificates": ["get", "list"],
                     }
                 }
-            }
+            },
         }
 
         (dst / "primeval_key_vault_harmonization_map.json").write_text(
@@ -289,8 +328,8 @@ class PrimevalGrandmasterPackageCreator:
                     "AML/CFT Compliance Certificate",
                     "FICA Verification Report",
                     "Balance of Payments Reporting Form",
-                    "Authorized Dealer Confirmation"
-                ]
+                    "Authorized Dealer Confirmation",
+                ],
             },
             "BOA": {
                 "name": "Bank of America Regulatory Compliance",
@@ -303,8 +342,8 @@ class PrimevalGrandmasterPackageCreator:
                     "OFAC Screening Report",
                     "CIP Verification",
                     "Beneficial Ownership Declaration",
-                    "Wire Transfer Documentation"
-                ]
+                    "Wire Transfer Documentation",
+                ],
             },
             "AFRA": {
                 "name": "African Financial Regulatory Authority",
@@ -316,8 +355,8 @@ class PrimevalGrandmasterPackageCreator:
                     "AfCFTA Trade Finance Documentation",
                     "Regional AML Compliance Certificate",
                     "Cross-Border Settlement Agreement",
-                    "Central Bank Correspondent Authorization"
-                ]
+                    "Central Bank Correspondent Authorization",
+                ],
             },
             "ACB": {
                 "name": "African Central Bank",
@@ -329,8 +368,8 @@ class PrimevalGrandmasterPackageCreator:
                     "Monetary Zone Compliance Certificate",
                     "Foreign Exchange Declaration",
                     "Capital Movement Authorization",
-                    "Regional Integration Compliance Report"
-                ]
+                    "Regional Integration Compliance Report",
+                ],
             },
             "BIS": {
                 "name": "Bank for International Settlements",
@@ -343,24 +382,29 @@ class PrimevalGrandmasterPackageCreator:
                     "Net Stable Funding Ratio Report",
                     "Systemically Important Institution Declaration",
                     "Cross-Border Resolution Plan",
-                    "CPMI-IOSCO Principles Compliance"
-                ]
-            }
+                    "CPMI-IOSCO Principles Compliance",
+                ],
+            },
         }
 
         for code, info in regulators.items():
             reg_dir = dst / code.lower()
             reg_dir.mkdir(exist_ok=True)
 
-            (reg_dir / "config.json").write_text(json.dumps({
-                "code": code,
-                "name": info["name"],
-                "jurisdiction": info["jurisdiction"],
-                "currency": info["currency"],
-                "complianceFramework": info["framework"],
-                "requiredDocuments": info["documents"],
-                "version": self.version
-            }, indent=2))
+            (reg_dir / "config.json").write_text(
+                json.dumps(
+                    {
+                        "code": code,
+                        "name": info["name"],
+                        "jurisdiction": info["jurisdiction"],
+                        "currency": info["currency"],
+                        "complianceFramework": info["framework"],
+                        "requiredDocuments": info["documents"],
+                        "version": self.version,
+                    },
+                    indent=2,
+                )
+            )
 
             (reg_dir / "template.md").write_text(
                 f"# {code} Primeval Regulator Pack\n\n"
@@ -368,9 +412,9 @@ class PrimevalGrandmasterPackageCreator:
                 f"**Jurisdiction:** {info['jurisdiction']}\n"
                 f"**Currency:** {info['currency']}\n"
                 f"**Framework:** {info['framework']}\n\n"
-                f"## Required Documents\n\n" +
-                "\n".join(f"- {doc}" for doc in info["documents"]) +
-                f"\n\n## Digital Signatures\n\n"
+                f"## Required Documents\n\n"
+                + "\n".join(f"- {doc}" for doc in info["documents"])
+                + f"\n\n## Digital Signatures\n\n"
                 f"- BW Maiden Governor\n"
                 f"- Kore Society Sovereign DAO Cooperative\n"
                 f"- General Benjii\n"
@@ -391,26 +435,78 @@ class PrimevalGrandmasterPackageCreator:
                     "title": "JPM Primeval Source Dashboard",
                     "panels": [
                         {"id": "flow-status", "type": "status", "title": "Flow Status"},
-                        {"id": "step-progress", "type": "progress", "title": "Step Progress (3,003 steps)"},
-                        {"id": "phase-overview", "type": "phases", "title": "Phase Overview (21 phases)"},
-                        {"id": "volume-generation", "type": "volumes", "title": "Volume Generation (144 volumes)"},
-                        {"id": "regulator-packs", "type": "regulators", "title": "Regulator Packs"},
-                        {"id": "field-states", "type": "fields", "title": "Active Field States"},
-                        {"id": "harmonic-sync", "type": "harmonics", "title": "Harmonic Synchronization"},
-                        {"id": "governance-decisions", "type": "governance", "title": "Governance Decisions"}
-                    ]
+                        {
+                            "id": "step-progress",
+                            "type": "progress",
+                            "title": "Step Progress (3,003 steps)",
+                        },
+                        {
+                            "id": "phase-overview",
+                            "type": "phases",
+                            "title": "Phase Overview (21 phases)",
+                        },
+                        {
+                            "id": "volume-generation",
+                            "type": "volumes",
+                            "title": "Volume Generation (144 volumes)",
+                        },
+                        {
+                            "id": "regulator-packs",
+                            "type": "regulators",
+                            "title": "Regulator Packs",
+                        },
+                        {
+                            "id": "field-states",
+                            "type": "fields",
+                            "title": "Active Field States",
+                        },
+                        {
+                            "id": "harmonic-sync",
+                            "type": "harmonics",
+                            "title": "Harmonic Synchronization",
+                        },
+                        {
+                            "id": "governance-decisions",
+                            "type": "governance",
+                            "title": "Governance Decisions",
+                        },
+                    ],
                 },
                 "engines": {
                     "title": "Primeval Engines Monitor",
                     "panels": [
-                        {"id": "field-engine", "type": "engine", "title": "Primeval Field Engine"},
-                        {"id": "distinction-renderer", "type": "engine", "title": "Distinction Renderer"},
-                        {"id": "impulse-organizer", "type": "engine", "title": "Impulse Organizer"},
-                        {"id": "continuity-harmonic", "type": "engine", "title": "Continuity Harmonic"},
-                        {"id": "direction-lattice", "type": "engine", "title": "Direction Lattice"},
-                        {"id": "value-precursor", "type": "engine", "title": "Value Precursor Engine"}
-                    ]
-                }
+                        {
+                            "id": "field-engine",
+                            "type": "engine",
+                            "title": "Primeval Field Engine",
+                        },
+                        {
+                            "id": "distinction-renderer",
+                            "type": "engine",
+                            "title": "Distinction Renderer",
+                        },
+                        {
+                            "id": "impulse-organizer",
+                            "type": "engine",
+                            "title": "Impulse Organizer",
+                        },
+                        {
+                            "id": "continuity-harmonic",
+                            "type": "engine",
+                            "title": "Continuity Harmonic",
+                        },
+                        {
+                            "id": "direction-lattice",
+                            "type": "engine",
+                            "title": "Direction Lattice",
+                        },
+                        {
+                            "id": "value-precursor",
+                            "type": "engine",
+                            "title": "Value Precursor Engine",
+                        },
+                    ],
+                },
             },
             "themes": {
                 "primeval": {
@@ -418,14 +514,17 @@ class PrimevalGrandmasterPackageCreator:
                     "secondary": "#4a2c6e",
                     "accent": "#7b4fa0",
                     "background": "#0d0517",
-                    "text": "#ffffff"
+                    "text": "#ffffff",
                 }
-            }
+            },
         }
 
-        (dst / "dashboard_config.json").write_text(json.dumps(dashboard_config, indent=2))
+        (dst / "dashboard_config.json").write_text(
+            json.dumps(dashboard_config, indent=2)
+        )
 
-        (dst / "styles.css").write_text("""
+        (dst / "styles.css").write_text(
+            """
 /* JPM Primeval Source OmniView Styles */
 :root {
     --primeval-primary: #1a0a2e;
@@ -468,7 +567,8 @@ class PrimevalGrandmasterPackageCreator:
     background: linear-gradient(90deg, var(--primeval-accent), #a855f7);
     transition: width 0.3s ease;
 }
-""")
+"""
+        )
 
     def _create_deployment_scripts(self):
         """Create deployment scripts."""
@@ -673,7 +773,7 @@ Proprietary - Kore Collective Pty Ltd
             "createdAt": datetime.datetime.now(timezone.utc).isoformat(),
             "organization": {
                 "name": "Kore Collective Pty Ltd",
-                "registrationNumber": "2020/118214/07"
+                "registrationNumber": "2020/118214/07",
             },
             "components": {
                 "modules": ["JPMPrimevalSource.Module"],
@@ -683,30 +783,30 @@ Proprietary - Kore Collective Pty Ltd
                     "kore-impulse-organizer",
                     "kore-continuity-harmonic",
                     "kore-direction-lattice",
-                    "kore-value-precursor-engine"
+                    "kore-value-precursor-engine",
                 ],
                 "integrations": ["OmniView", "UV-LICK", "KRPT", "Sentinel"],
-                "regulatorPacks": ["SARB", "BOA", "AFRA", "ACB", "BIS"]
+                "regulatorPacks": ["SARB", "BOA", "AFRA", "ACB", "BIS"],
             },
             "statistics": {
                 "totalVolumes": 144,
                 "totalBooks": 12,
                 "totalSteps": 3003,
                 "totalPhases": 21,
-                "regulatorPacks": 5
+                "regulatorPacks": 5,
             },
             "deployment": {
                 "kubernetes": True,
                 "helm": True,
                 "bicep": True,
-                "cicd": True
+                "cicd": True,
             },
             "signatures": [
                 "BW Maiden Governor",
                 "Kore Society Sovereign DAO Cooperative",
                 "General Benjii",
-                "Notary Public"
-            ]
+                "Notary Public",
+            ],
         }
 
         (self.package_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
@@ -716,7 +816,7 @@ Proprietary - Kore Collective Pty Ltd
         print("Creating ZIP package...")
         zip_path = self.output_dir / f"{self.package_name}.zip"
 
-        with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zipf:
             for root, dirs, files in os.walk(self.package_dir):
                 for file in files:
                     file_path = Path(root) / file

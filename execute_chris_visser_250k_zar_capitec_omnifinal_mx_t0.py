@@ -284,7 +284,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -992,7 +992,7 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
         """Generate MT103 SWIFT message"""
         mt103 = f"""{'{'}1:F01SARBZAJJAXXX0000000000{'}'}
 {'{'}2:O1031400{self.timestamp.strftime('%y%m%d')}CABLZAJJXXXX00000000001400{self.timestamp.strftime('%y%m%d')}0000N{'}'}
-{'{'}3:{'{'}121:{self.payment_data['uetr']}{'}'}{'}'} 
+{'{'}3:{'{'}121:{self.payment_data['uetr']}{'}'}{'}'}
 {'{'}4:
 :20:{self.payment_data['trn']}
 :23B:CRED

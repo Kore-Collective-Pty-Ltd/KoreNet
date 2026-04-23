@@ -1397,10 +1397,10 @@ def generate_comprehensive_pdf(
     # Compliance Certification
     elements.append(Paragraph("Compliance Certification", header_style))
     compliance_text = f"""
-    This document certifies that the international wire transfer of {format_currency(TRANSFER_AMOUNT)} 
-    from {SOURCE_ACCOUNT['accountName']} to {BENEFICIARY_ACCOUNT['accountName']} has been 
+    This document certifies that the international wire transfer of {format_currency(TRANSFER_AMOUNT)}
+    from {SOURCE_ACCOUNT['accountName']} to {BENEFICIARY_ACCOUNT['accountName']} has been
     executed in full compliance with all applicable regulations including:
-    
+
     - South African Reserve Bank (SARB) regulations
     - UAE Central Bank regulations
     - Financial Intelligence Centre Act (FICA) compliance
@@ -1408,7 +1408,7 @@ def generate_comprehensive_pdf(
     - Know Your Customer (KYC) verification confirmed
     - Sanctions screening (OFAC, UN, EU) cleared
     - SWIFT gpi compliance verified
-    
+
     Transaction Reference: {kore_id}
     UETR: {uetr}
     Settlement Type: T+0 International Wire
@@ -1765,7 +1765,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
