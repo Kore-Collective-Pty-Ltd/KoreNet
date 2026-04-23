@@ -66,6 +66,198 @@ PAPER = "#fbf9f2"
 INK = "#14213d"
 
 
+NAMED_PATHWAYS = [
+  {
+    "pathway": "Treasury Operator",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT + OPS role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury desk · liquidity control · release duty",
+  },
+  {
+    "pathway": "Correspondent Settlement Operator",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + OPS role family",
+    "bundle": "CES preferred",
+    "placement": "Corridor dispatch · SWIFT ops · settlement control",
+  },
+  {
+    "pathway": "Identity & Signing Administrator",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM role family",
+    "bundle": "TEC optional",
+    "placement": "KoreID registry · signing floor · entitlement hygiene",
+  },
+  {
+    "pathway": "Validator Operator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "LCB + VO + TEC role family",
+    "bundle": "GOV optional",
+    "placement": "Validator lifecycle · epoch rotation · evidence survival",
+  },
+  {
+    "pathway": "Bridge Custodian",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS + CT",
+    "bundle": "OPS preferred",
+    "placement": "Bridge release control · custody evidence · atomic swap duty",
+  },
+  {
+    "pathway": "Incident Commander",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + CES + OPS role family",
+    "bundle": "CP optional",
+    "placement": "Paging lead · live-fire response · incident attestation",
+  },
+  {
+    "pathway": "Compliance Enforcement Officer",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + GOV or OPS role family",
+    "bundle": "SCR preferred",
+    "placement": "Sanctions review · release doctrine · evidence escalation",
+  },
+  {
+    "pathway": "Sovereign Solution Architect",
+    "issuer": "Kore Academy",
+    "anchor": "CP",
+    "combination": "CP Architect + one adjacent Practitioner+ track",
+    "bundle": "GOV optional",
+    "placement": "Cross-track design · go-live review · control-plane doctrine",
+  },
+  {
+    "pathway": "Treasury Auditor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Treasury assurance · release review · quarterly challenge",
+  },
+  {
+    "pathway": "Corridor Onboarding Officer",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Counterparty intake · admission packs · go-live readiness",
+  },
+  {
+    "pathway": "Corridor Recovery Engineer",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + TEC role family",
+    "bundle": "CP preferred",
+    "placement": "Break-glass recovery · rollback discipline · remediation",
+  },
+  {
+    "pathway": "Ledger Assurance Auditor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV role family",
+    "bundle": "BAS preferred",
+    "placement": "Validator evidence review · bridge assurance · anchor continuity",
+  },
+  {
+    "pathway": "Card Operations Specialist",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + OPS role family",
+    "bundle": "OPS preferred",
+    "placement": "Card-rail dispatch · scheme windows · settlement exceptions",
+  },
+  {
+    "pathway": "Access Recovery Officer",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM or OPS role family",
+    "bundle": "CP preferred",
+    "placement": "Identity recovery · signer reset · break-glass restoration",
+  },
+  {
+    "pathway": "Bridge Policy Architect",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV role family",
+    "bundle": "CT preferred",
+    "placement": "Bridge doctrine · release policy · cross-ledger approval design",
+  },
+  {
+    "pathway": "Corridor Security Architect",
+    "issuer": "Kore Academy",
+    "anchor": "CP",
+    "combination": "CP Architect+ + TEC role family",
+    "bundle": "IAS preferred",
+    "placement": "Control-plane hardening · signer policy · secure go-live review",
+  },
+  {
+    "pathway": "Settlement Reconciliation Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + ADM role family",
+    "bundle": "CT preferred",
+    "placement": "End-of-day balancing · mismatch triage · settlement close",
+  },
+  {
+    "pathway": "Validator Incident Responder",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO + OPS or TEC role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator triage · slashing prevention · anchor recovery",
+  },
+  {
+    "pathway": "Sovereign Entitlement Architect",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + TEC or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Least-privilege design · role claims · signer policy",
+  },
+  {
+    "pathway": "Corridor Evidence Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Evidence-pack review · exception files · decision support",
+  },
+]
+
+PATHWAY_FAMILIES = [
+  {
+    "family": "Treasury & Settlement Operations",
+    "pathways": "Treasury Operator · Correspondent Settlement Operator · Card Operations Specialist · Settlement Reconciliation Analyst · Corridor Onboarding Officer",
+    "focus": "Live rail dispatch, balancing, treasury control, and corridor intake",
+  },
+  {
+    "family": "Identity, Access & Recovery",
+    "pathways": "Identity & Signing Administrator · Access Recovery Officer · Sovereign Entitlement Architect",
+    "focus": "Persona governance, signing-floor hygiene, break-glass recovery, and entitlement design",
+  },
+  {
+    "family": "Operations, Resilience & Security",
+    "pathways": "Incident Commander · Corridor Recovery Engineer · Corridor Security Architect",
+    "focus": "Service continuity, recovery execution, hardening, and secure go-live readiness",
+  },
+  {
+    "family": "Governance, Assurance & Control",
+    "pathways": "Compliance Enforcement Officer · Treasury Auditor · Corridor Evidence Analyst · Ledger Assurance Auditor",
+    "focus": "Evidence review, control challenge, assurance, and policy-backed adjudication",
+  },
+  {
+    "family": "DLT, Bridge & Sovereign Architecture",
+    "pathways": "Validator Operator · Validator Incident Responder · Bridge Custodian · Bridge Policy Architect · Sovereign Solution Architect",
+    "focus": "Validator duty, bridge governance, anchor continuity, and cross-track architecture",
+  },
+]
+
+
 def _uri(path: Path) -> str:
     return path.resolve().as_uri()
 
@@ -831,6 +1023,65 @@ def pathway_page(programme: str, label: str, tracks: list[Track], pageno: int) -
     return _page(True, body, running=f"Pathway · {label}", pageno=str(pageno))
 
 
+def named_pathways_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['issuer'])}</td>"
+        f"<td>{html.escape(item['pathway'])}</td>"
+        f"<td>{html.escape(item['anchor'])}</td>"
+        f"<td>{html.escape(item['combination'])}</td>"
+        f"<td>{html.escape(item['bundle'])}</td>"
+        f"<td>{html.escape(item['placement'])}</td></tr>"
+        for item in NAMED_PATHWAYS
+    )
+    body = f"""
+      <div class="kicker">Named Pathways</div>
+      <h1>Named Pathways &amp; Course Combinations</h1>
+      <p class="lede">The ladder grids show the constitutional credential matrix. The catalogue below shows the public-facing duty pathways built from that same matrix: a recognised combination of track, level, and role-family doctrine that tells registrars and employers what a holder is ready to do.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28mm;">Issuer</th>
+            <th style="width:50mm;">Pathway</th>
+            <th style="width:16mm;">Anchor</th>
+            <th>Core combination</th>
+            <th style="width:34mm;">Preferred bundle</th>
+            <th style="width:64mm;">Typical placement</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Named pathways do not create a fourth credential class. They are a registrar-readable and employer-readable portfolio view over already-issued credentials and live role-family claims.</p>
+      <p>Where a preferred bundle is missing, the underlying credential remains valid but the named pathway should be presented as partial rather than fully production-ready for the listed placement.</p>
+    """
+    return _page(True, body, running="Named Pathways & Course Combinations", pageno=str(pageno))
+
+
+def pathway_families_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['family'])}</td>"
+        f"<td>{html.escape(item['pathways'])}</td>"
+        f"<td>{html.escape(item['focus'])}</td></tr>"
+        for item in PATHWAY_FAMILIES
+    )
+    body = f"""
+      <div class="kicker">Pathway Families</div>
+      <h1>Pathway Families</h1>
+      <p class="lede">The named pathways do not sit as an undifferentiated list. For staffing and prospectus use, they cluster into family views that match how institutions actually structure desks, registries, control rooms, and governance functions.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:52mm;">Family</th>
+            <th>Included pathways</th>
+            <th style="width:70mm;">Staffing focus</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>These family groupings are descriptive staffing lenses, not substitute credentials. The authoritative facts remain the issued track credential, seniority rung, and live role-family claim in the credential envelope.</p>
+    """
+    return _page(True, body, running="Pathway Families", pageno=str(pageno))
+
+
 def admissions_page() -> str:
     body = """
       <div class="kicker">Admissions</div>
@@ -888,6 +1139,8 @@ def references_page() -> str:
         <li><code>docs/whitepapers/koreacademy.md</code> — Kore Academy programme charter</li>
         <li><code>docs/whitepapers/korechain-certification.md</code> — KoreChain-DLT programme charter</li>
         <li><code>docs/whitepapers/korenet-certification-roles.md</code> — Role-family orientation charter</li>
+        <li><code>docs/whitepapers/certification-pathways.md</code> — named pathways and course-combination doctrine</li>
+        <li><code>docs/whitepapers/certification-pathway-employer-matrix.md</code> — employer-facing staffing and hiring matrix</li>
         <li><code>docs/whitepapers/koreid.md</code>, <code>korevault.md</code>, <code>korechain.md</code>, <code>railsync.md</code>, <code>sentinel.md</code>, <code>hummingbird.md</code>, <code>paylockx.md</code>, <code>kors-golive.md</code> — anchor-module white papers</li>
       </ul>
       <h3>Regulatory &amp; standards anchors</h3>
@@ -996,6 +1249,10 @@ def build_html() -> str:
     pages.append(
         pathway_page("korechain-dlt", "KoreChain-DLT", KORECHAIN_DLT_TRACKS, pageno)
     )
+    pageno += 1
+    pages.append(named_pathways_page(pageno))
+    pageno += 1
+    pages.append(pathway_families_page(pageno))
     pageno += 1
 
     # Back matter

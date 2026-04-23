@@ -14,6 +14,12 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 VERSION = "7.7.7"
+
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+except ImportError:
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        pass
 KILL_SWITCH_CODE = "WATCHDOG-KILL-OVERRIDE-SUPREME"
 
 MONITORED_SYSTEMS = [
@@ -345,6 +351,20 @@ class KORSWatchdogSentinel:
                     "payload_hash": _seal(str(payload))[:16],
                 }
             )
+        # Publish to sovereign event bus (Azure Service Bus → Teams)
+        _eb_publish("watchdog-events", {
+            "event_type": f"WATCHDOG_{msg_type}",
+            "system_id": self.system_id,
+            "msg_type": msg_type,
+            "severity": "WARNING" if "VIOLATION" in msg_type or "ALERT" in msg_type else "INFO",
+            "sovereign_version": VERSION,
+        })
+        _eb_publish("control-plane-events", {
+            "event_type": f"WATCHDOG_{msg_type}",
+            "system": "KORS_WATCHDOG",
+            "msg_type": msg_type,
+            "severity": "INFO",
+        })
 
     def get_dashboard(self) -> Dict[str, Any]:
         healthy = sum(1 for c in self.health_checks.values() if c.status == "HEALTHY")

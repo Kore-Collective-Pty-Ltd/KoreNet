@@ -112,6 +112,36 @@ from korenet_infrastructure.sovereign.treasury_vault import (
 )
 from korenet_infrastructure.sovereign.uetr_tracker import UETRRecord, UETRTracker
 from korenet_infrastructure.sovereign.ull_orchestrator import ULLOrchestrator
+from korenet_infrastructure.sovereign.quest_engine import (
+    QuestEngine,
+    QuestActivationReport,
+    QuestPhaseResult,
+    activate_quest,
+    get_quest_engine,
+)
+from korenet_infrastructure.sovereign.sovereign_persona_fleet import (
+    AdmiralTogo,
+    CaptainBenton,
+    LordVader,
+    Hachiko,
+    BryanFury,
+    SovereignPersonaFleet,
+    PersonaFleetStatus,
+    PersonaActionResult,
+    get_persona_fleet,
+    get_admiral_togo,
+    get_captain_benton,
+    get_lord_vader,
+    get_hachiko,
+    get_bryan_fury,
+)
+from korenet_infrastructure.sovereign.benjii_master_orchestrator import (
+    BenjiiMasterOrchestrator,
+    BenjiiSovereignReport,
+    BenjiiTaskResult,
+    get_benjii,
+    benjii_sovereign_launch,
+)
 
 __all__ = [
     "SovereignTreasuryVault",
@@ -175,4 +205,31 @@ __all__ = [
     "GlobalLedgerRepairRemediateOrchestrator",
     "FailGateEnforcer",
     "EcosystemProductionHardening",
+    # QUEST Engine
+    "QuestEngine",
+    "QuestActivationReport",
+    "QuestPhaseResult",
+    "activate_quest",
+    "get_quest_engine",
+    # Sovereign Persona Fleet
+    "AdmiralTogo",
+    "CaptainBenton",
+    "LordVader",
+    "Hachiko",
+    "BryanFury",
+    "SovereignPersonaFleet",
+    "PersonaFleetStatus",
+    "PersonaActionResult",
+    "get_persona_fleet",
+    "get_admiral_togo",
+    "get_captain_benton",
+    "get_lord_vader",
+    "get_hachiko",
+    "get_bryan_fury",
+    # Benjii Master Orchestrator
+    "BenjiiMasterOrchestrator",
+    "BenjiiSovereignReport",
+    "BenjiiTaskResult",
+    "get_benjii",
+    "benjii_sovereign_launch",
 ]
