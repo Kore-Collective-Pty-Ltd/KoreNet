@@ -17,6 +17,8 @@ from korenet_infrastructure.sovereign._evidence import (
     utcnow,
 )
 
+IS_REAL_IMPLEMENTATION = True
+
 
 @dataclass
 class RepairAction:

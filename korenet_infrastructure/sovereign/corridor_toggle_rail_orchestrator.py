@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 VERSION = "7.7.7"
+IS_REAL_IMPLEMENTATION = True
 
 CORRIDOR_TYPES = ["INTRA_REGION", "CROSS_REGION", "ULL", "SWIFT", "RTGS"]
 TOGGLE_STATES = ["ACTIVE", "STANDBY", "DISABLED", "MAINTENANCE"]

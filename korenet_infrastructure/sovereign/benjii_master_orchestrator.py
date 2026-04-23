@@ -56,6 +56,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+IS_REAL_IMPLEMENTATION = True
+
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
 except ImportError:
@@ -167,6 +169,7 @@ BENJII_CONCURRENT_TASKS = [
     "BROADCAST_SOVEREIGN_DECLARATION",
     "BROADCAST_ULL_NODES",
     "PUSH_TEAMS_SERVICE_BUS",
+    "RUN_BROADCAST_RECONCILIATION",
     # Final sovereign assertion
     "ASSERT_FULL_SOVEREIGNTY",
 ]

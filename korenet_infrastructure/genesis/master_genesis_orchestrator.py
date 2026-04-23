@@ -112,6 +112,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("KoreNet.MasterGenesis")
 
+IS_REAL_IMPLEMENTATION = True
+
 
 class GenesisMode(str, Enum):
     RECONCILE = "RECONCILE"

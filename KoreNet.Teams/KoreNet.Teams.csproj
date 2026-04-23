@@ -48,8 +48,7 @@
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.3" />
     
     <!-- Compression for ZIP packs -->
-    <PackageReference Include="System.IO.Compression" Version="4.3.0" />
-  </ItemGroup>
+</ItemGroup>
 
   <ItemGroup>
     <!-- Project references -->
