@@ -1718,14 +1718,14 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
     story.append(Spacer(1, 10))
 
     footer_text = f"""
-    This document serves as official confirmation of the treasury transfer processed through 
-    KoreNet's institutional vault infrastructure. All transactions are secured with quantum-resistant 
+    This document serves as official confirmation of the treasury transfer processed through
+    KoreNet's institutional vault infrastructure. All transactions are secured with quantum-resistant
     encryption and backed by comprehensive compliance verification.
-    
+
     Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}
     Document ID: DOC-{SESSION_ID}
     Blockchain Anchor: {hashlib.sha256(f"ANCHOR-{TRN}-{SESSION_ID}".encode()).hexdigest()[:32]}
-    
+
     KoreNet Payment Processing System - Bank of America Treasury Services
     """
     story.append(Paragraph(footer_text, normal_style))

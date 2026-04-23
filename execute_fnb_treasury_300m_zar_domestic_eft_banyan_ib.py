@@ -3,7 +3,7 @@
 FNB Treasury Open Banking Domestic EFT - 300M ZAR to Banyan IB Advisory
 ========================================================================
 
-Production script to execute ZAR 300,000,000 T+0 domestic EFT transfer from 
+Production script to execute ZAR 300,000,000 T+0 domestic EFT transfer from
 Kore Collective FNB Treasury Account to Banyan IB Advisory (Pty) Ltd.
 
 Features:
@@ -1792,14 +1792,14 @@ def generate_comprehensive_pdf_pack(
 
     compliance_text = f"""
     This transfer has been executed in full compliance with:<br/><br/>
-    
+
     - South African Reserve Bank (SARB) regulations<br/>
     - Financial Intelligence Centre Act (FICA) requirements<br/>
     - Anti-Money Laundering (AML) standards<br/>
     - Know Your Customer (KYC) verification<br/>
     - OFAC sanctions screening<br/>
     - Basel III capital adequacy requirements<br/><br/>
-    
+
     <b>Compliance Certificate Number:</b> {release_codes.get('complianceCertNo', 'N/A')}<br/>
     <b>Risk Assessment:</b> DOMESTIC (Both parties in South Africa)<br/>
     <b>AML Screening Status:</b> CLEARED<br/>
@@ -1886,14 +1886,14 @@ def generate_comprehensive_pdf_pack(
 
     notarization_text = f"""
     <b>DIGITAL NOTARIZATION</b><br/><br/>
-    
+
     This document has been digitally notarized by:<br/>
     - BW Maiden (Primary Notary)<br/>
     - General Benjii (Secondary Notary)<br/><br/>
-    
+
     Notarization Timestamp: {datetime.now(timezone.utc).isoformat()}<br/>
     Notarization Hash: {hashlib.sha256(f"NOTARY-{kore_id}".encode()).hexdigest()[:32]}<br/><br/>
-    
+
     <i>This document is digitally signed and blockchain-anchored for authenticity verification.
     It has been issued in compliance with South African Reserve Bank regulations, FICA requirements,
     and applicable AML/KYC standards. For verification, contact compliance@korenet.cloud</i>
@@ -1984,12 +1984,18 @@ def main():
     # Step 3: Lock funds in escrow
     success, lock_result = lock_escrow_funds(escrow_result, kore_id)
     if not success:
-        print("\nWARNING: Fund lock API unavailable - continuing with local record")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Fund lock API unavailable - continuing with local record")
+        )
 
     # Step 4: Route payment via Kore Router
     success, router_result = route_payment_via_kore_router(kore_id, uetr, trn)
     if not success:
-        print("\nWARNING: Router API unavailable - using default routing")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Router API unavailable - using default routing")
+        )
 
     # Step 5: Initiate bank payment via FNB Open Banking
     success, payment_result = initiate_openbanking_payment(
@@ -2004,8 +2010,11 @@ def main():
         kore_id, uetr, trn, payment_result
     )
     if not success:
-        print(
-            "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+            )
         )
 
     # Step 7: Sync with Universal Visibility

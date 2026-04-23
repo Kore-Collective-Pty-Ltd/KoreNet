@@ -222,10 +222,7 @@ class PostTransferWorkflow:
         self.timestamp = datetime.now(timezone.utc)
         self.workflow_id = f"POST-TRANSFER-{int(self.timestamp.timestamp())}"
         self.output_dir = f"/home/ubuntu/repos/KoreNet/post_transfer_workflow_{int(self.timestamp.timestamp())}"
-        self.hmac_key = (
-            os.getenv("KORE_LICK_HMAC_KEY", "korenet-lick-hmac-production-key-2024")
-            or ""
-        ).encode()
+        self.hmac_key = (os.getenv("KORE_LICK_HMAC_KEY", "") or "").encode()
 
         os.makedirs(self.output_dir, exist_ok=True)
         os.makedirs(f"{self.output_dir}/transfer_1", exist_ok=True)
@@ -1323,7 +1320,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

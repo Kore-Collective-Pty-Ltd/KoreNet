@@ -1247,9 +1247,9 @@ def generate_sync_pdf():
     # Executive Summary
     story.append(Paragraph("<b>EXECUTIVE SUMMARY</b>", section_style))
     summary_text = f"""
-    This document confirms the successful global synchronization across all KoreNet infrastructure 
-    systems. The sync includes {len(BANKS)} banks, {len(VAULTS)} vaults, {len(ESCROWS)} escrows, 
-    {len(NOSTROS)} nostros, {len(PAIRED_ACCOUNTS)} paired accounts, {len(LIQUIDITY_POOLS)} liquidity 
+    This document confirms the successful global synchronization across all KoreNet infrastructure
+    systems. The sync includes {len(BANKS)} banks, {len(VAULTS)} vaults, {len(ESCROWS)} escrows,
+    {len(NOSTROS)} nostros, {len(PAIRED_ACCOUNTS)} paired accounts, {len(LIQUIDITY_POOLS)} liquidity
     pools, and {len(ULL_SYSTEMS)} ULL systems. All systems are now synchronized and operational.
     """
     story.append(Paragraph(summary_text, body_style))
@@ -1431,7 +1431,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

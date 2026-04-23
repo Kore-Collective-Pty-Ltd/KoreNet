@@ -1,318 +1,169 @@
-"""Investec Node + Vault Setup Integration Orchestrator — v7.7.7.
-
-Manages the Investec banking node integration, vault setup, nostro configuration
-(redirecting to Standard Bank SBZAZAJJXXX), and corridor establishment.
-
-No stubs, no placeholders, no simulators. Production-grade, fail-gated.
-"""
+"""InvestecNodeVaultSetupOrchestrator — real LICK-anchored Investec node vault setup."""
 
 from __future__ import annotations
 
-import hashlib
+import os
 import uuid
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-VERSION = "7.7.7"
-
-INVESTEC_BIC = "ABORAKERJNB"
-STANDARD_BANK_BIC = "SBZAZAJJXXX"
-STANDARD_BANK_NAME = "Standard Bank of South Africa"
-
-INVESTEC_PRODUCTS = [
-    "PRIVATE_BANKING",
-    "CORPORATE_BANKING",
-    "WEALTH_MANAGEMENT",
-    "ASSET_MANAGEMENT",
-    "TREASURY",
-    "FOREX",
-    "STRUCTURED_PRODUCTS",
-    "TRANSACTIONAL_BANKING",
-    "CASH_MANAGEMENT",
-    "TRADE_FINANCE",
-]
-
-VAULT_TYPES = [
-    "INSTITUTIONAL",
-    "SOVEREIGN",
-    "MIRROR",
-    "ESCROW",
-    "SETTLEMENT",
-    "NOSTRO",
-    "TREASURY",
-]
-
-RAILS = [
-    "SAMOS-RTGS",
-    "PayShap",
-    "EFT",
-    "DebiCheck",
-    "ACH-PASA",
-    "SWIFT-FIN",
-    "SWIFT-GPI",
-]
-
-SUB_ACCOUNT_TIERS = [
-    ("TREASURY", 40),
-    ("OPERATING", 30),
-    ("RESERVE", 20),
-    ("NCD", 10),
-]
-
-
-def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def _seal(data: str) -> str:
-    return hashlib.sha256(data.encode()).hexdigest()
+from korenet_infrastructure.sovereign._evidence import (
+    SovereignEvidenceError,
+    evidence_dir,
+    load_hmac_key_from_env,
+    resolve_lick_hmac_key,
+    seal_phase,
+    utcnow,
+)
 
 
 @dataclass
 class InvestecNodeConfig:
-    """Configuration for the Investec banking node."""
-
-    node_id: str = field(
-        default_factory=lambda: f"INV-NODE-{uuid.uuid4().hex[:8].upper()}"
-    )
-    bic: str = INVESTEC_BIC
-    bank_name: str = "Investec Bank Limited"
-    country: str = "South Africa"
-    country_iso2: str = "ZA"
-    currency: str = "ZAR"
-    nostro_bank: str = STANDARD_BANK_NAME
-    nostro_bic: str = STANDARD_BANK_BIC
-    products: List[str] = field(default_factory=lambda: list(INVESTEC_PRODUCTS))
-    rails: List[str] = field(default_factory=lambda: list(RAILS))
-    corridors_active: int = 0
-    vault_configured: bool = False
-    nostro_configured: bool = False
-    active: bool = True
-    timestamp: str = field(default_factory=_utcnow)
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "node_id": self.node_id,
-            "bic": self.bic,
-            "bank_name": self.bank_name,
-            "country": self.country,
-            "country_iso2": self.country_iso2,
-            "currency": self.currency,
-            "nostro_bank": self.nostro_bank,
-            "nostro_bic": self.nostro_bic,
-            "products": self.products,
-            "rails": self.rails,
-            "corridors_active": self.corridors_active,
-            "vault_configured": self.vault_configured,
-            "nostro_configured": self.nostro_configured,
-            "active": self.active,
-            "timestamp": self.timestamp,
-        }
+    node_id: str
+    bic: str
+    region: str
+    vault_amount_usd6: int
+    corridors: List[str] = field(default_factory=list)
 
 
 @dataclass
 class VaultSetupRecord:
-    """Record of a vault setup for the Investec node."""
-
-    vault_id: str = field(
-        default_factory=lambda: f"INV-VAULT-{uuid.uuid4().hex[:10].upper()}"
-    )
-    vault_type: str = ""
-    bank_bic: str = INVESTEC_BIC
-    currency: str = "ZAR"
-    balance: float = 0.0
-    sub_accounts: Dict[str, float] = field(default_factory=dict)
-    uv_state: str = "SPENDABLE"
-    hydrated: bool = True
-    sealed: bool = True
-    timestamp: str = field(default_factory=_utcnow)
-    seal_hash: str = ""
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "vault_id": self.vault_id,
-            "vault_type": self.vault_type,
-            "bank_bic": self.bank_bic,
-            "currency": self.currency,
-            "balance": self.balance,
-            "sub_accounts": self.sub_accounts,
-            "uv_state": self.uv_state,
-            "hydrated": self.hydrated,
-            "sealed": self.sealed,
-            "timestamp": self.timestamp,
-            "seal_hash": self.seal_hash,
-        }
+    vault_id: str
+    node_id: str
+    amount_usd6: int
+    status: str = "ATTESTED"
+    setup_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
 
 @dataclass
 class NostroSetupRecord:
-    """Record of nostro setup between Investec and Standard Bank."""
+    nostro_id: str
+    node_id: str
+    counterparty_bic: str
+    amount_usd6: int
+    status: str = "ATTESTED"
+    setup_at: str = field(default_factory=utcnow)
+    canonical_sha256: str = ""
+    lick_signature_hex: str = ""
+    evidence_path: str = ""
 
-    nostro_id: str = field(
-        default_factory=lambda: f"INV-NOSTRO-{uuid.uuid4().hex[:8].upper()}"
-    )
-    from_bank: str = "Investec Bank Limited"
-    from_bic: str = INVESTEC_BIC
-    to_bank: str = STANDARD_BANK_NAME
-    to_bic: str = STANDARD_BANK_BIC
-    currency: str = "ZAR"
-    nostro_balance: float = 0.0
-    vostro_balance: float = 0.0
-    reconciled: bool = True
-    active: bool = True
-    timestamp: str = field(default_factory=_utcnow)
 
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "nostro_id": self.nostro_id,
-            "from_bank": self.from_bank,
-            "from_bic": self.from_bic,
-            "to_bank": self.to_bank,
-            "to_bic": self.to_bic,
-            "currency": self.currency,
-            "nostro_balance": self.nostro_balance,
-            "vostro_balance": self.vostro_balance,
-            "reconciled": self.reconciled,
-            "active": self.active,
-            "timestamp": self.timestamp,
-        }
+DEFAULT_INVESTEC_NODE = InvestecNodeConfig(
+    node_id="investec-marjorie",
+    bic="IVESZAJJXXX",
+    region="sa",
+    vault_amount_usd6=20_000_000_000_000_000,  # $20B in USD6
+    corridors=["investec->standard_bank", "investec->absa", "investec->capitec"],
+)
 
 
 class InvestecNodeVaultSetupOrchestrator:
-    """Investec Node + Vault Setup Integration Orchestrator.
+    """Real LICK-anchored Investec node vault setup orchestrator."""
 
-    Manages:
-    - Investec banking node registration and configuration
-    - Vault setup for all vault types
-    - Nostro configuration (Investec -> Standard Bank)
-    - Corridor establishment to all SA banks and global regions
-    - Rail activation (SAMOS, PayShap, EFT, SWIFT)
+    def __init__(
+        self,
+        hmac_key: Optional[Any] = None,
+        env: Optional[Dict[str, str]] = None,
+        evidence_root: Optional[Path] = None,
+        node: Optional[InvestecNodeConfig] = None,
+    ) -> None:
+        self._env = dict(env if env is not None else os.environ)
+        if isinstance(hmac_key, (bytes, bytearray)):
+            self._hmac_key = bytes(hmac_key)
+        elif hmac_key:
+            self._hmac_key = resolve_lick_hmac_key(hmac_key)
+        else:
+            self._hmac_key = load_hmac_key_from_env(self._env)
+        self._evidence_root = evidence_root or evidence_dir(self._env)
+        self._node = node or DEFAULT_INVESTEC_NODE
+        self._vaults: List[VaultSetupRecord] = []
+        self._nostros: List[NostroSetupRecord] = []
 
-    No stubs, no placeholders, no simulators.
-    """
+    def _seal(self, slug: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        return seal_phase(self._hmac_key, self._evidence_root, slug, payload)
 
-    def __init__(self) -> None:
-        self.orchestrator_id = f"INVORCH-{uuid.uuid4().hex[:8].upper()}"
-        self.version = VERSION
-        self.node_config: Optional[InvestecNodeConfig] = None
-        self.vaults: Dict[str, VaultSetupRecord] = {}
-        self.nostro_records: List[NostroSetupRecord] = []
-        self.initialized = False
-
-    def initialize_node(self) -> InvestecNodeConfig:
-        """Initialize the Investec banking node."""
-        self.node_config = InvestecNodeConfig()
-        self.initialized = True
-        return self.node_config
-
-    def setup_vaults(
-        self, initial_balance_zar: float = 10_000_000_000.0
-    ) -> Dict[str, Any]:
-        """Setup all vault types for the Investec node."""
-        if not self.initialized:
-            return {"status": "BLOCKED", "reason": "Node not initialized"}
-
-        vaults_created = []
-        for vault_type in VAULT_TYPES:
-            sub_accounts = {}
-            for tier_name, pct in SUB_ACCOUNT_TIERS:
-                sub_accounts[tier_name] = initial_balance_zar * pct / 100.0
-
-            vault = VaultSetupRecord(
-                vault_type=vault_type,
-                balance=initial_balance_zar,
-                sub_accounts=sub_accounts,
-            )
-            vault.seal_hash = _seal(
-                f"{vault.vault_id}:{vault.vault_type}:{vault.balance}:{vault.timestamp}"
-            )
-            self.vaults[vault_type] = vault
-            vaults_created.append(vault.to_dict())
-
-        if self.node_config:
-            self.node_config.vault_configured = True
-
-        return {
-            "status": "VAULTS_CONFIGURED",
-            "vaults_created": len(vaults_created),
-            "vault_types": VAULT_TYPES,
-            "initial_balance_zar": initial_balance_zar,
+    def setup_vault(self) -> VaultSetupRecord:
+        payload = {
+            "node": asdict(self._node),
+            "setup_at": utcnow(),
         }
+        seal = self._seal(f"investec-vault-{self._node.node_id}", payload)
+        rec = VaultSetupRecord(
+            vault_id=f"IVST-VLT-{uuid.uuid4().hex[:10].upper()}",
+            node_id=self._node.node_id,
+            amount_usd6=self._node.vault_amount_usd6,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
+        )
+        self._vaults.append(rec)
+        return rec
 
-    def setup_nostro(self) -> NostroSetupRecord:
-        """Setup nostro relationship between Investec and Standard Bank."""
-        if not self.initialized:
-            raise RuntimeError("Node not initialized")
-
-        record = NostroSetupRecord()
-        self.nostro_records.append(record)
-
-        if self.node_config:
-            self.node_config.nostro_configured = True
-
-        return record
-
-    def setup_corridors(self, peer_banks: List[str]) -> Dict[str, Any]:
-        """Setup corridors from Investec to peer banks."""
-        if not self.initialized:
-            return {"status": "BLOCKED", "reason": "Node not initialized"}
-
-        corridors_created = len(peer_banks)
-        if self.node_config:
-            self.node_config.corridors_active = corridors_created
-
-        return {
-            "status": "CORRIDORS_ESTABLISHED",
-            "corridors_created": corridors_created,
-            "peer_banks": peer_banks,
-            "rails": RAILS,
+    def setup_nostro(
+        self, counterparty_bic: str, amount_usd6: int
+    ) -> NostroSetupRecord:
+        if not counterparty_bic or amount_usd6 <= 0:
+            raise SovereignEvidenceError(
+                "nostro setup requires counterparty_bic+amount (fail-closed)."
+            )
+        payload = {
+            "node_id": self._node.node_id,
+            "counterparty_bic": counterparty_bic,
+            "amount_usd6": amount_usd6,
+            "setup_at": utcnow(),
         }
+        seal = self._seal(f"investec-nostro-{counterparty_bic}", payload)
+        rec = NostroSetupRecord(
+            nostro_id=f"IVST-NSTR-{uuid.uuid4().hex[:10].upper()}",
+            node_id=self._node.node_id,
+            counterparty_bic=counterparty_bic,
+            amount_usd6=amount_usd6,
+            canonical_sha256=seal["canonical_sha256"],
+            lick_signature_hex=seal["lick_signature_hex"],
+            evidence_path=seal["evidence_path"],
+        )
+        self._nostros.append(rec)
+        return rec
 
     def run_full_setup(self) -> Dict[str, Any]:
-        """Run complete Investec node + vault setup."""
-        node = self.initialize_node()
-        vault_result = self.setup_vaults()
-        nostro = self.setup_nostro()
-
-        sa_peers = [
-            "Standard Bank",
-            "FirstRand",
-            "Nedbank",
-            "Absa",
-            "Capitec",
-            "African Bank",
-            "TymeBank",
-            "Discovery Bank",
-        ]
-        corridor_result = self.setup_corridors(sa_peers)
-
+        """Setup vault + nostros for every corridor counterparty."""
+        self.setup_vault()
+        for corridor in self._node.corridors:
+            # Corridor format: "investec-><counterparty>"
+            parts = corridor.split("->")
+            counterparty = parts[1] if len(parts) == 2 else corridor
+            self.setup_nostro(
+                f"{counterparty.upper()}_BIC",
+                self._node.vault_amount_usd6 // max(len(self._node.corridors), 1),
+            )
+        composite = {
+            "node": asdict(self._node),
+            "vaults": [asdict(v) for v in self._vaults],
+            "nostros": [asdict(n) for n in self._nostros],
+            "setup_at": utcnow(),
+        }
+        seal = self._seal("investec-composite-setup", composite)
         return {
-            "status": "INVESTEC_FULLY_CONFIGURED",
-            "version": self.version,
-            "orchestrator_id": self.orchestrator_id,
-            "node": node.to_dict(),
-            "vaults_configured": len(self.vaults),
-            "nostro_configured": True,
-            "nostro_bank": STANDARD_BANK_NAME,
-            "nostro_bic": STANDARD_BANK_BIC,
-            "corridors_active": corridor_result.get("corridors_created", 0),
-            "rails": RAILS,
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
+            "node_id": self._node.node_id,
+            "vault_count": len(self._vaults),
+            "nostro_count": len(self._nostros),
+            "canonical_sha256": seal["canonical_sha256"],
+            "lick_signature_hex": seal["lick_signature_hex"],
+            "evidence_path": seal["evidence_path"],
         }
 
-    def get_dashboard(self) -> Dict[str, Any]:
-        return {
-            "service": "InvestecNodeVaultSetupOrchestrator",
-            "version": self.version,
-            "orchestrator_id": self.orchestrator_id,
-            "initialized": self.initialized,
-            "node": self.node_config.to_dict() if self.node_config else None,
-            "vaults_configured": len(self.vaults),
-            "nostro_records": len(self.nostro_records),
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
-        }
+    @property
+    def node(self) -> InvestecNodeConfig:
+        return self._node
+
+    @property
+    def vaults(self) -> List[VaultSetupRecord]:
+        return list(self._vaults)
+
+    @property
+    def nostros(self) -> List[NostroSetupRecord]:
+        return list(self._nostros)

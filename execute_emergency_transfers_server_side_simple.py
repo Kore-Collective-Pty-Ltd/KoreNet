@@ -119,7 +119,7 @@ if [ $? -eq 0 ]; then
     echo "X-Superadmin-Override: true" >&3
     echo "" >&3
     echo '{transfer_json}' >&3
-    
+
     timeout 30 cat <&3
     exec 3<&-
     exec 3>&-
@@ -378,7 +378,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

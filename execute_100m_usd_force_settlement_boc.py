@@ -305,7 +305,10 @@ class BOCForceSettlementExecutor:
             return settlement_data
 
         except RequestException as e:
-            print(f"⚠️ API unavailable, using emergency protocols: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API unavailable, using emergency protocols: {e}")
+            )
             settlement_data["settlement_status"] = "EMERGENCY_PROCESSED"
             settlement_data["processing_note"] = (
                 "Executed via emergency protocols due to API unavailability"

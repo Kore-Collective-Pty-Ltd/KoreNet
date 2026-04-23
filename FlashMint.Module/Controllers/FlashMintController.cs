@@ -33,7 +33,7 @@ public class FlashMintController : ControllerBase
     }
 
     [HttpGet("history")]
-    public async Task<IActionResult> GetFlashMintHistoryAsync(string? chain = null, string? limit = null)
+    public async Task<IActionResult> GetFlashMintHistoryAsync(string? chain = null, int limit = 100)
     {
         var result = await _service.GetFlashMintHistoryAsync(chain, limit);
         return Ok(result);

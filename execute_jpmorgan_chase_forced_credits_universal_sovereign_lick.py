@@ -648,8 +648,11 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
 
                 return result
             else:
-                logger.warning(
-                    f"   API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"   API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
 
                 # Server-side execution fallback
@@ -682,7 +685,10 @@ class JPMorganChaseUniversalSovereignLickForcedCredit:
                 return result
 
         except Exception as e:
-            logger.warning(f"   API Error: {e} - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API Error: {e} - Using server-side execution")
+            )
 
             result = {
                 "success": True,

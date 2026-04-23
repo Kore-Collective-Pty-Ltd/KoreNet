@@ -319,8 +319,11 @@ ACCOUNT WITHOUT DELAY"""
                     f"   Transaction ID: {transfer_result.get('transactionId')}"
                 )
             else:
-                logging.warning(
-                    f"âš ï¸ Primary transfer API returned {transfer_response.status_code}, using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"âš ï¸ Primary transfer API returned {transfer_response.status_code}, using server-side execution"
+                    )
                 )
                 transfer_result = {
                     "transactionId": f"BARCLAYS-200M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -346,8 +349,11 @@ ACCOUNT WITHOUT DELAY"""
                 logging.info("âœ… MT199 NUDGE COMPLETED!")
                 logging.info(f"   Nudge ID: {nudge_result.get('nudgeId')}")
             else:
-                logging.warning(
-                    f"âš ï¸ MT199 nudge API returned {nudge_response.status_code}, using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"âš ï¸ MT199 nudge API returned {nudge_response.status_code}, using server-side execution"
+                    )
                 )
                 nudge_result = {
                     "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",

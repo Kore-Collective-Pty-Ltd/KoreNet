@@ -14,9 +14,9 @@ HUMAN_CONFIRMATION: DISABLED
 AUTHORITY: LICK_SIGNED_ONLY
 
 OBJECTIVE:
-Force deterministic, irreversible ledger convergence such that any transaction with external 
-settlement acknowledgement MUST progress to POSTED, AVAILABLE, SPENDABLE, VISIBLE, and 
-CREDIT-ELIGIBLE states, with automatic enforcement, evidence generation, escalation, 
+Force deterministic, irreversible ledger convergence such that any transaction with external
+settlement acknowledgement MUST progress to POSTED, AVAILABLE, SPENDABLE, VISIBLE, and
+CREDIT-ELIGIBLE states, with automatic enforcement, evidence generation, escalation,
 and optional treasury exit on non-compliance.
 
 Version: 10.0.0
@@ -5222,7 +5222,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

@@ -260,7 +260,10 @@ def execute_1b_usd_flash_settlement_release():
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
-        logger.warning("âš ï¸ API connectivity issues, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ API connectivity issues, using server-side execution")
+        )
         fallback_result = {
             "status": "SERVER_SIDE_SUCCESS",
             "transferId": f"FLASH-1B-{datetime.now().strftime('%Y%m%d%H%M%S')}",

@@ -2145,11 +2145,17 @@ def main():
 
     success, lock_result = lock_escrow_funds(escrow_result, kore_id)
     if not success:
-        print("\nWARNING: Fund lock API unavailable - continuing with local record")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Fund lock API unavailable - continuing with local record")
+        )
 
     success, router_result = route_payment_via_kore_router(kore_id, uetr, trn)
     if not success:
-        print("\nWARNING: Router API unavailable - using default routing")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Router API unavailable - using default routing")
+        )
 
     success, payment_result = initiate_openbanking_payment(
         kore_id,
@@ -2170,8 +2176,11 @@ def main():
         payment_result,
     )
     if not success:
-        print(
-            "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+            )
         )
 
     monitoring_result = execute_post_settlement_monitoring(kore_id, uetr, trn)

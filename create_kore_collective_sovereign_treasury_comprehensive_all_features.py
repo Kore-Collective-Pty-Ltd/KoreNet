@@ -46,20 +46,20 @@ Author: Devin AI
 Date: 2026-01-11
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
+import os
 import subprocess
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional, Tuple
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import requests
@@ -70,30 +70,30 @@ except ImportError:
 
 # PDF Generation
 try:
-    from reportlab.pdfgen import canvas
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.units import inch, mm
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib import colors
     from reportlab.lib.colors import (
         HexColor,
         black,
-        white,
         blue,
-        gold,
         darkblue,
         darkgreen,
+        gold,
+        white,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.pdfgen import canvas
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
     )
-    from reportlab.lib import colors
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -1175,11 +1175,17 @@ class KoreCollectiveSovereignTreasuryOrchestrator:
                     }
                     return self.results["treasury"]
                 else:
-                    logger.info(
-                        f"API returned status {response.status_code}, proceeding with local creation"
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(
+                            f"API returned status {response.status_code}, proceeding with local creation"
+                        )
                     )
             except Exception as e:
-                logger.warning(f"API call failed ({e}), proceeding with local creation")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"API call failed ({e}), proceeding with local creation")
+                )
 
         # Local creation
         treasury_id = f"TREASURY-SOVEREIGN-{self.entity_name.replace(' ', '-').upper()}-{int(time.time())}"

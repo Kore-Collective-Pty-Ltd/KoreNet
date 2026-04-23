@@ -73,8 +73,9 @@ class EscrowReleaseWorkflow:
             )
             if not lick_key:
                 logger.warning("LICK key not found, using fallback")
-                pass  # Graceful handling of runtime error
-
+                raise RuntimeError(
+                    "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+                )
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
                 lick_key.encode("utf-8"),
@@ -84,7 +85,9 @@ class EscrowReleaseWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
 
     def get_auth_headers(self, payload: Dict[str, Any] = None) -> Dict[str, str]:
         """Generate authentication headers with JWT and LICK signature"""

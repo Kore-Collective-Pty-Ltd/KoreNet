@@ -35,7 +35,65 @@ BUILD_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BUILD_DIR))
 
 from infographic import render_infographic  # type: ignore  # noqa: E402
-from modules import MODULES, ORDER  # type: ignore  # noqa: E402
+from modules import MODULES as _MODULES_BASE, ORDER as _ORDER_BASE  # type: ignore  # noqa: E402
+from content.extras import MODULES_EXTRA, ORDER_EXTRA  # type: ignore  # noqa: E402
+from content.extras_b3 import MODULES_B3, ORDER_B3  # type: ignore  # noqa: E402
+
+# Auto-discover parallel-10 worker extras modules so additional workers
+# drop in without per-worker edits here. Each worker exposes
+# ``MODULES_<SUFFIX>`` + ``ORDER_<SUFFIX>`` from ``content/extras_w<NN>.py``.
+import importlib  # type: ignore  # noqa: E402
+import pkgutil  # type: ignore  # noqa: E402
+import re  # type: ignore  # noqa: E402
+
+import content as _content_pkg  # type: ignore  # noqa: E402
+
+_WORKER_MODULE_PAIRS: list[tuple[str, dict, list]] = []
+_worker_re = re.compile(r"^extras_w\d+$")
+for _info in pkgutil.iter_modules(_content_pkg.__path__):
+    if _worker_re.match(_info.name):
+        _mod = importlib.import_module(f"content.{_info.name}")
+        _suffix = _info.name.split("_", 1)[1].upper()
+        _modules_attr = f"MODULES_{_suffix}"
+        _order_attr = f"ORDER_{_suffix}"
+        if hasattr(_mod, _modules_attr) and hasattr(_mod, _order_attr):
+            _WORKER_MODULE_PAIRS.append(
+                (_info.name, getattr(_mod, _modules_attr), getattr(_mod, _order_attr))
+            )
+_WORKER_MODULE_PAIRS.sort(key=lambda t: t[0])
+
+_named_modules: list[tuple[str, dict]] = [
+    ("base", _MODULES_BASE),
+    ("extras", MODULES_EXTRA),
+    ("extras_b3", MODULES_B3),
+    *[(n, m) for n, m, _ in _WORKER_MODULE_PAIRS],
+]
+_collisions: dict[str, list[str]] = {}
+for _i in range(len(_named_modules)):
+    for _j in range(_i + 1, len(_named_modules)):
+        _overlap = set(_named_modules[_i][1]) & set(_named_modules[_j][1])
+        if _overlap:
+            _collisions[f"{_named_modules[_i][0]} ∩ {_named_modules[_j][0]}"] = sorted(
+                _overlap
+            )
+if _collisions:
+    raise RuntimeError(
+        "MODULES dicts collide across sources: "
+        + ", ".join(f"{k}={v}" for k, v in sorted(_collisions.items()))
+    )
+
+MODULES = {}
+for _, _d in _named_modules:
+    MODULES.update(_d)
+
+_order_accumulator: list[str] = list(_ORDER_BASE)
+_seen: set[str] = set(_order_accumulator)
+for _src in [ORDER_EXTRA, ORDER_B3, *[o for _, _, o in _WORKER_MODULE_PAIRS]]:
+    for _slug in _src:
+        if _slug not in _seen:
+            _order_accumulator.append(_slug)
+            _seen.add(_slug)
+ORDER = _order_accumulator
 from template import (  # type: ignore  # noqa: E402
     build_header_footer,
     extract_title_and_abstract,
@@ -99,7 +157,7 @@ def _body_html(
 <style>
 @page {{
   size: A4;
-  margin: 24mm 18mm 22mm 18mm;
+  margin: 32mm 18mm 26mm 18mm;
 }}
 html, body {{ background: transparent; }}
 .body {{ page: auto; background: transparent; }}
@@ -249,7 +307,7 @@ async def render_one(browser, slug: str) -> Path:
             display_header_footer=True,
             header_template=header_html,
             footer_template=footer_html,
-            margin={"top": "24mm", "right": "0", "bottom": "22mm", "left": "0"},
+            margin={"top": "32mm", "right": "0", "bottom": "26mm", "left": "0"},
         )
     finally:
         await page.close()

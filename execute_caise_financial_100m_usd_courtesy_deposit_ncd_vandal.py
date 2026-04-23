@@ -870,7 +870,10 @@ def create_coreledger_deposit(
         else:
             logger.warning(f"CoreLedger API returned {response.status_code}")
     except RequestException as e:
-        logger.warning(f"CoreLedger API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"CoreLedger API unavailable: {e}")
+        )
 
     # Return local record if API unavailable
     deposit_id = f"CORELEDGER-DEP-{uuid.uuid4().hex[:12].upper()}"
@@ -927,7 +930,10 @@ def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str,
         else:
             logger.warning(f"Clearstream API returned {response.status_code}")
     except RequestException as e:
-        logger.warning(f"Clearstream API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Clearstream API unavailable: {e}")
+        )
 
     # Return local record if API unavailable
     registration_id = f"CLRSTRM-{uuid.uuid4().hex[:12].upper()}"
@@ -987,7 +993,10 @@ def create_escrow_settlement_contract(
         else:
             logger.warning(f"Escrow API returned {response.status_code}")
     except RequestException as e:
-        logger.warning(f"Escrow API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Escrow API unavailable: {e}")
+        )
 
     # Return local record if API unavailable
     escrow_id = (
@@ -1171,24 +1180,24 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     cert_text = f"""
-    {CAISE_FINANCIAL_CONFIG["bank_name"]}, a financial institution duly organized and existing under applicable laws 
-    (the "Issuer"), hereby issues and promises to pay to <b>{NCD_HOLDER["name"]}</b> or to the Bearer 
-    of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of 
-    <b>{format_amount(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}</b> ({amount_in_words(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}), 
-    in lawful currency, on the Maturity Date of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>, 
+    {CAISE_FINANCIAL_CONFIG["bank_name"]}, a financial institution duly organized and existing under applicable laws
+    (the "Issuer"), hereby issues and promises to pay to <b>{NCD_HOLDER["name"]}</b> or to the Bearer
+    of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of
+    <b>{format_amount(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}</b> ({amount_in_words(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}),
+    in lawful currency, on the Maturity Date of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>,
     subject to the terms and conditions set forth herein.<br/><br/>
-    
+
     <b>PURPOSE:</b> This Certificate is raised for the purpose of <b>{NCD_HOLDER["purpose"]}</b>.<br/><br/>
-    
-    This Certificate is a Zero Coupon instrument and bears no interest. The Holder shall receive the full 
+
+    This Certificate is a Zero Coupon instrument and bears no interest. The Holder shall receive the full
     Principal Amount at maturity or upon exercise of the Call Right.<br/><br/>
-    
-    This Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and 
-    shall at all times rank pari passu with all other present and future unsecured and unsubordinated 
-    obligations of the Issuer, save for such obligations as may be preferred by provisions of law that 
+
+    This Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and
+    shall at all times rank pari passu with all other present and future unsecured and unsubordinated
+    obligations of the Issuer, save for such obligations as may be preferred by provisions of law that
     are both mandatory and of general application.<br/><br/>
-    
-    This Certificate is issued in negotiable form and may be transferred by endorsement and delivery, 
+
+    This Certificate is issued in negotiable form and may be transferred by endorsement and delivery,
     subject to applicable law.
     """
     elements.append(Paragraph(cert_text, normal_style))
@@ -1203,15 +1212,15 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     call_right_text = f"""
-    Notwithstanding any other provision of this Certificate, the Holder shall have the right, at any time 
-    and from time to time prior to the Maturity Date, to demand immediate repayment of the full Principal 
+    Notwithstanding any other provision of this Certificate, the Holder shall have the right, at any time
+    and from time to time prior to the Maturity Date, to demand immediate repayment of the full Principal
     Amount (the "Call Right").<br/><br/>
-    
-    Upon exercise of the Call Right by delivery of written notice to the Issuer (a "Call Notice"), the 
-    Issuer shall pay to the Holder the full Principal Amount in immediately available funds within two (2) 
+
+    Upon exercise of the Call Right by delivery of written notice to the Issuer (a "Call Notice"), the
+    Issuer shall pay to the Holder the full Principal Amount in immediately available funds within two (2)
     Business Days of receipt of such Call Notice.<br/><br/>
-    
-    The Call Right may be exercised in whole or in part, and may be exercised multiple times, provided that 
+
+    The Call Right may be exercised in whole or in part, and may be exercised multiple times, provided that
     the aggregate amount called does not exceed the outstanding Principal Amount.
     """
     elements.append(Paragraph(call_right_text, normal_style))
@@ -1228,19 +1237,19 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     transfer_text = """
-    <b>3.1 Right to Assign and Transfer:</b> The Holder may, at any time and without the consent of the 
-    Issuer, assign, transfer, or otherwise dispose of all or any part of its rights under this Certificate, 
-    including the Call Right, to any person or entity. Any such assignment or transfer shall be effective 
-    upon delivery of this Certificate to the transferee, together with a duly executed instrument of 
+    <b>3.1 Right to Assign and Transfer:</b> The Holder may, at any time and without the consent of the
+    Issuer, assign, transfer, or otherwise dispose of all or any part of its rights under this Certificate,
+    including the Call Right, to any person or entity. Any such assignment or transfer shall be effective
+    upon delivery of this Certificate to the transferee, together with a duly executed instrument of
     transfer.<br/><br/>
-    
-    <b>3.2 Effect of Transfer:</b> Upon any valid transfer of this Certificate, the transferee shall assume 
-    all rights and benefits of the Holder hereunder, including without limitation the Call Right, and shall 
+
+    <b>3.2 Effect of Transfer:</b> Upon any valid transfer of this Certificate, the transferee shall assume
+    all rights and benefits of the Holder hereunder, including without limitation the Call Right, and shall
     be entitled to enforce all obligations of the Issuer as if such transferee were the original Holder.<br/><br/>
-    
-    <b>3.3 No Restrictions by Issuer:</b> The Issuer shall not impose any restrictions, conditions, or 
-    limitations on the Holder's right to assign, transfer, or draw upon this Certificate, nor shall the 
-    Issuer require any notice of, or consent to, any such transfer or assignment. Any purported restriction 
+
+    <b>3.3 No Restrictions by Issuer:</b> The Issuer shall not impose any restrictions, conditions, or
+    limitations on the Holder's right to assign, transfer, or draw upon this Certificate, nor shall the
+    Issuer require any notice of, or consent to, any such transfer or assignment. Any purported restriction
     shall be void and of no effect.
     """
     elements.append(Paragraph(transfer_text, normal_style))
@@ -1255,8 +1264,8 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     maturity_text = f"""
-    If the Call Right is not exercised, this Certificate shall remain outstanding until the Maturity Date 
-    of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>, at which time the Issuer shall pay to the Holder 
+    If the Call Right is not exercised, this Certificate shall remain outstanding until the Maturity Date
+    of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>, at which time the Issuer shall pay to the Holder
     the full Principal Amount in immediately available funds.
     """
     elements.append(Paragraph(maturity_text, normal_style))
@@ -1271,8 +1280,8 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     gov_text = """
-    This Negotiable Certificate of Deposit shall be governed by and construed in accordance with the laws 
-    of England and Wales. Any disputes arising out of or in connection with this Certificate shall be 
+    This Negotiable Certificate of Deposit shall be governed by and construed in accordance with the laws
+    of England and Wales. Any disputes arising out of or in connection with this Certificate shall be
     subject to the exclusive jurisdiction of the courts of England and Wales.
     """
     elements.append(Paragraph(gov_text, normal_style))
@@ -1288,7 +1297,7 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
 
     notices_text = f"""
     Any Call Notice or other notice to the Issuer shall be effective upon delivery to:<br/><br/>
-    
+
     <b>Bank Name:</b> {CAISE_FINANCIAL_CONFIG["bank_name"]}<br/>
     <b>Address:</b> {CAISE_FINANCIAL_CONFIG["address"]}<br/>
     <b>Department:</b> Treasury Operations<br/>
@@ -1306,7 +1315,7 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     security_text = """
-    This Certificate represents an unsecured obligation of the Issuer and is not protected by any government 
+    This Certificate represents an unsecured obligation of the Issuer and is not protected by any government
     deposit insurance scheme. The Holder assumes the credit risk of the Issuer.
     """
     elements.append(Paragraph(security_text, normal_style))
@@ -1321,9 +1330,9 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     elements.append(Spacer(1, 5 * mm))
 
     clearstream_text = f"""
-    This Certificate is registered with {CLEARSTREAM_CONFIG['depository_name']} and is globally searchable 
+    This Certificate is registered with {CLEARSTREAM_CONFIG['depository_name']} and is globally searchable
     through standard securities identification systems.<br/><br/>
-    
+
     <b>Depository:</b> {CLEARSTREAM_CONFIG['depository_name']}<br/>
     <b>Depository Code:</b> {CLEARSTREAM_CONFIG['depository_code']}<br/>
     <b>Location:</b> {CLEARSTREAM_CONFIG['location']}<br/>
@@ -1345,7 +1354,7 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
 
     blockchain_text = f"""
     This Certificate has been anchored to the blockchain for verification purposes.<br/><br/>
-    
+
     <b>Blockchain Anchor:</b> {ncd_record.get('blockchain_anchor', 'N/A')}<br/>
     <b>KoreID:</b> {ncd_record.get('kore_id', 'N/A')}<br/>
     <b>UETR:</b> {ncd_record.get('uetr', 'N/A')}<br/>
@@ -1410,9 +1419,9 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     <b>Status:</b> ISSUED<br/>
     <b>Depositor:</b> {COMPANY_NAME} (Reg: {COMPANY_REG_NO})<br/>
     <b>Address:</b> {COMPANY_ADDRESS}<br/><br/>
-    
-    This document constitutes the official Negotiable Certificate of Deposit issued by 
-    {CAISE_FINANCIAL_CONFIG['bank_name']} in favor of {NCD_HOLDER['name']} for the purpose of 
+
+    This document constitutes the official Negotiable Certificate of Deposit issued by
+    {CAISE_FINANCIAL_CONFIG['bank_name']} in favor of {NCD_HOLDER['name']} for the purpose of
     {NCD_HOLDER['purpose']}.
     """
     elements.append(Paragraph(footer_text, small_style))

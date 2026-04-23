@@ -17,7 +17,7 @@ Payment Details:
 Usage:
     # Set credentials (one-time)
     python configure_bank_credentials.py
-    
+
     # Execute payment
     python execute_payment_50k_wf_to_bofa.py
 """
@@ -118,7 +118,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -293,11 +293,11 @@ Member FDIC | Equal Housing Lender
         batch_id = f"WF{now.strftime('%y%m%d')}001"
         trace_num = f"121000248{now.strftime('%y%m%d')}{uuid.uuid4().hex[:7]}"
 
-        nacha_content = f"""101 121000248 0260095931{now.strftime('%y%m%d%H%M')}A094101WELLS FARGO        BANK OF AMERICA        
+        nacha_content = f"""101 121000248 0260095931{now.strftime('%y%m%d%H%M')}A094101WELLS FARGO        BANK OF AMERICA
 5220DELTA ENERGIS       1234567890PPDPAYMENT    {now.strftime('%y%m%d')}{now.strftime('%y%m%d')}   1121000248{batch_id}
 6270260095938981567294630050000000          DELTA ENERGIS LLC       0121000248{trace_num}
 82200000010002600959300000500000000000000001234567890                         121000248{batch_id}
-9000001000001000000010002600959300000500000000000000000                                       
+9000001000001000000010002600959300000500000000000000000
 """
 
         return {
@@ -730,7 +730,7 @@ Account Holder:     {src['account_holder']}
 Account Type:       {src['account_type']}
 
 ═══════════════════════════════════════════════════════════════════════════════
-BENEFICIARY ACCOUNT (CREDIT) 
+BENEFICIARY ACCOUNT (CREDIT)
 ═══════════════════════════════════════════════════════════════════════════════
 Name:               {ben['name']}
 Bank:               {ben['bank']}

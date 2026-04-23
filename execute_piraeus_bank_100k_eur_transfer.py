@@ -475,7 +475,10 @@ class PiraeusTransferOrchestrator:
             if response.status_code in [200, 201]:
                 escrow_contract["api_response"] = response.json()
         except requests.RequestException as e:
-            logger.warning(f"API call failed, using local escrow: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API call failed, using local escrow: {e}")
+            )
             escrow_contract["mode"] = "LOCAL_ESCROW"
 
         self.log_operation(
@@ -666,7 +669,10 @@ class PiraeusTransferOrchestrator:
             if response.status_code in [200, 201]:
                 settlement_record["api_response"] = response.json()
         except requests.RequestException as e:
-            logger.warning(f"API call failed, using local settlement: {e}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API call failed, using local settlement: {e}")
+            )
             settlement_record["mode"] = "LOCAL_SETTLEMENT"
 
         self.log_operation(
