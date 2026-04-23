@@ -1,0 +1,12 @@
+apiVersion: v2
+name: kbtcnode
+description: KoreNet Bitcoin Core 27.0 sovereign signet node with 2-of-3 federation challenge
+type: application
+version: 7.7.7
+appVersion: "27.0-1.0.0"
+keywords:
+  - bitcoin
+  - korenet
+  - sovereign
+  - signet
+  - federation
