@@ -11,11 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.3" />
-    <PackageReference Include="Nethereum.Contracts" Version="4.*" />
+<PackageReference Include="Nethereum.Contracts" Version="4.*" />
     <PackageReference Include="Nethereum.RPC" Version="4.*" />
     <PackageReference Include="Nethereum.Util" Version="4.*" />
     <PackageReference Include="Nethereum.Web3" Version="4.*" />

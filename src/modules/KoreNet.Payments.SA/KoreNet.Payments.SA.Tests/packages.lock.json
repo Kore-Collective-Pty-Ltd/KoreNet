@@ -743,7 +743,7 @@
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Http": "[10.0.3, )",
           "Microsoft.Extensions.Http.Polly": "[10.0.3, )",
-          "Microsoft.Extensions.Http.Resilience": "[10.0.3, )",
+          "Microsoft.Extensions.Http.Resilience": "[10.1.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },

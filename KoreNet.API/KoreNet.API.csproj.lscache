@@ -1620,7 +1620,7 @@ Utilities/LogSanitizer.cs
  opentelemetry.api/1.12.0/lib/net9.0/OpenTelemetry.Api.dll
  opentelemetry.exporter.opentelemetryprotocol/1.11.2/lib/net9.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll
  opentelemetry.extensions.hosting/1.11.2/lib/net9.0/OpenTelemetry.Extensions.Hosting.dll
- opentelemetry.instrumentation.aspnetcore/1.11.1/lib/net8.0/OpenTelemetry.Instrumentation.AspNetCore.dll
+ opentelemetry.instrumentation.aspnetcore/1.12.0/lib/net8.0/OpenTelemetry.Instrumentation.AspNetCore.dll
  opentelemetry.instrumentation.http/1.12.0/lib/net8.0/OpenTelemetry.Instrumentation.Http.dll
  opentelemetry/1.11.2/lib/net9.0/OpenTelemetry.dll
  pipelines.sockets.unofficial/2.2.8/lib/net5.0/Pipelines.Sockets.Unofficial.dll

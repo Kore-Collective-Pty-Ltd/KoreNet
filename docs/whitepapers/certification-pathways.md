@@ -535,6 +535,84 @@ control-plane decisions.
 2. `CES Practitioner` + `SCR Associate`
 3. `CES Engineer` + `Governance Family Orientation`
 
+### 6.21 Certified Liquidity Coverage Controller
+
+**Duty focus.** Treasury coverage windows, funding sufficiency, release-readiness
+checks, pre-dispatch liquidity confirmation, and corridor-level balance safety.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Custody & Treasury (`CT`) |
+| Recommended adjacent track | Kore Academy — Settlement, Card & Rails (`SCR`) |
+| Required role family | Administrative (`ADM`) or Operative (`OPS`) |
+| Entry designation | `Kore Academy Certified: Liquidity Coverage Controller Associate` |
+| Production-ready designation | `Kore Academy Certified: Liquidity Coverage Controller Practitioner` |
+
+**Recommended course combinations.**
+
+1. `CT Associate` + `Administrative Family Orientation`
+2. `CT Practitioner` + `SCR Associate`
+3. `CT Engineer` + `Operative Family Orientation`
+
+### 6.22 Certified Sanctions Review Analyst
+
+**Duty focus.** Sanctions-case preparation, evidence collation, hit triage,
+jurisdictional reasoning support, and review-lane readiness for escalated
+enforcement decisions.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | Kore Academy — Compliance, Enforcement & Sovereignty (`CES`) |
+| Recommended adjacent track | Kore Academy — Settlement, Card & Rails (`SCR`) |
+| Required role family | Administrative (`ADM`) or Governance (`GOV`) |
+| Entry designation | `Kore Academy Certified: Sanctions Review Analyst Associate` |
+| Production-ready designation | `Kore Academy Certified: Sanctions Review Analyst Practitioner` |
+
+**Recommended course combinations.**
+
+1. `CES Associate` + `Administrative Family Orientation`
+2. `CES Practitioner` + `SCR Associate`
+3. `CES Engineer` + `Governance Family Orientation`
+
+### 6.23 Certified Bridge Incident Commander
+
+**Duty focus.** Cross-ledger incident coordination, bridge failure containment,
+custody-exception response, and sovereign command over bridge recovery events.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | KoreChain-DLT — Bridge & Atomic Swap (`BAS`) |
+| Recommended adjacent track | Kore Academy — Observability & Operations (`OPS`) |
+| Required role family | Operative (`OPS`) or Technical (`TEC`) |
+| Production-ready designation | `KoreChain-DLT Certified: Bridge Incident Commander Practitioner` |
+| Advanced designation | `KoreChain-DLT Certified: Bridge Incident Commander Engineer` |
+
+**Recommended course combinations.**
+
+1. `BAS Practitioner` + `Operative Family Orientation`
+2. `BAS Engineer` + `OPS Practitioner`
+3. `BAS Engineer` + `Technical Family Orientation`
+
+### 6.24 Certified Validator Charter Analyst
+
+**Duty focus.** Charter evidence preparation, quorum-support analysis,
+validator-governance review, and documentary support for sovereign validator
+ratification and re-attestation decisions.
+
+| Pathway element | Requirement |
+|---|---|
+| Primary track | KoreChain-DLT — Validator Operations (`VO`) |
+| Recommended adjacent track | Kore Academy — Ledger, Chain & Bridge (`LCB`) |
+| Required role family | Governance (`GOV`) |
+| Production-ready designation | `KoreChain-DLT Certified: Validator Charter Analyst Architect` |
+| Advanced designation | `KoreChain-DLT Certified: Validator Charter Analyst Sovereign Auditor` |
+
+**Recommended course combinations.**
+
+1. `VO Architect` + `Governance Family Orientation`
+2. `VO Architect` + `LCB Practitioner`
+3. `VO Sovereign Auditor` + `LCB Engineer`
+
 ## 7. Course Combination Catalogue
 
 The table below gives the canonical combinations published in the first issue of
@@ -562,6 +640,10 @@ this paper.
 | Validator Incident Responder | `VO` + `OPS or TEC role family` | `LCB` |
 | Sovereign Entitlement Architect | `IAS Architect+` + `TEC or GOV role family` | `CP` |
 | Corridor Evidence Analyst | `CES` + `ADM or GOV role family` | `SCR` |
+| Liquidity Coverage Controller | `CT` + `ADM or OPS role family` | `SCR` |
+| Sanctions Review Analyst | `CES` + `ADM or GOV role family` | `SCR` |
+| Bridge Incident Commander | `BAS` + `OPS or TEC role family` | `OPS` |
+| Validator Charter Analyst | `VO Architect+` + `GOV role family` | `LCB` |
 
 ## 8. Registrar Usage Rules
 
@@ -598,6 +680,8 @@ Examples:
 - `Kore Academy Certified: Corridor Security Architect Architect`
 - `KoreChain-DLT Certified: Validator Incident Responder Engineer`
 - `Kore Academy Certified: Corridor Evidence Analyst Practitioner`
+- `Kore Academy Certified: Liquidity Coverage Controller Practitioner`
+- `KoreChain-DLT Certified: Validator Charter Analyst Architect`
 
 ## 10. Governance & Re-attestation
 

@@ -1,0 +1,11 @@
+C:\Code\KoreNet\KoreNet\OmegaOmega.KoreNet.PortalModule\tests\OmegaOmega.KoreNet.Tests\OmegaOmega.KoreNet.Tests.csproj : error NU1101: Unable to find package Microsoft.Extensions.Http. No packages exist with this id in source(s): nuget.org
+C:\Code\KoreNet\KoreNet\KoreReconcile.Tests\KoreReconcile.Tests.csproj : error NU1101: Unable to find package Microsoft.Extensions.Http. No packages exist with this id in source(s): nuget.org
+
+Build FAILED.
+
+C:\Code\KoreNet\KoreNet\OmegaOmega.KoreNet.PortalModule\tests\OmegaOmega.KoreNet.Tests\OmegaOmega.KoreNet.Tests.csproj : error NU1101: Unable to find package Microsoft.Extensions.Http. No packages exist with this id in source(s): nuget.org
+C:\Code\KoreNet\KoreNet\KoreReconcile.Tests\KoreReconcile.Tests.csproj : error NU1101: Unable to find package Microsoft.Extensions.Http. No packages exist with this id in source(s): nuget.org
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:07.23
