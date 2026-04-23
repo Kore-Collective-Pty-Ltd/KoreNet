@@ -366,7 +366,7 @@ class OmegaPrimeInfinityExecutor:
                 "environment": "production",
             }
 
-            secret_key = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
+            secret_key = os.environ["JWT_SECRET"]
             header = (
                 base64.urlsafe_b64encode(
                     json.dumps({"alg": "HS256", "typ": "JWT"}).encode()

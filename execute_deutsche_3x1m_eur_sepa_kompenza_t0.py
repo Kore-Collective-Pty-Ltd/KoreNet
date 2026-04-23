@@ -438,7 +438,7 @@ def get_jwt_secret() -> str:
     secret = fetch_secret_from_azure(JWT_SECRET_NAME)
     if not secret:
         secret = (
-            os.getenv("JWT_SECRET", "fallback-jwt-secret")
+            os.environ["JWT_SECRET"]
             or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
             or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         )

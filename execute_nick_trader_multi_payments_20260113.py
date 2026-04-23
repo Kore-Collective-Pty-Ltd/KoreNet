@@ -217,7 +217,7 @@ def generate_lick_signature(body: str, timestamp: str, secret: str = None) -> st
     """Generate LICK HMAC-SHA256 signature"""
     if not secret:
         secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -1588,7 +1588,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
     lick_ts = str(int(_time.time()))

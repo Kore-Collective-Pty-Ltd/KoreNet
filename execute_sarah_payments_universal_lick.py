@@ -23,10 +23,10 @@ FABRIC_GRPC_BASE = "https://fabric.korenet.cloud"
 BITCOIN_SERVICE_BASE = "http://korenet-bitcoinservice.korenet.svc.cluster.local:80"
 
 LICK_HMAC_KEY_B64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
-JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 
 SARAH_PAYMENTS = [

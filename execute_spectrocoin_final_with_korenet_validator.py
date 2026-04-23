@@ -32,7 +32,7 @@ SPECTROCOIN_ETH_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 
 KORENET_API_URL = "https://api.korenet.cloud"
 
-USER_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
+USER_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def generate_korenet_jwt_token():

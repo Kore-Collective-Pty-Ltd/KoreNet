@@ -98,7 +98,7 @@ def get_production_jwt_token() -> str:
     if token:
         return token
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     import base64
     import time

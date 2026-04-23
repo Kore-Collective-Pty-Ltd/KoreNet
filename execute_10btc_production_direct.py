@@ -41,7 +41,7 @@ if not jwt_token:
 
     import jwt as pyjwt
 
-    JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    JWT_SECRET = os.environ["JWT_SECRET"]
 
     payload = {
         "sub": "bryan-maiden",

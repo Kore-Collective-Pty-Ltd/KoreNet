@@ -94,9 +94,9 @@ DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud
 
 # LICK HMAC Key - from environment or Devin secrets
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # Transaction Date
@@ -286,7 +286,7 @@ def get_lick_hmac_key() -> bytes:
         logger.warning(f"Could not fetch LICK key from Azure Key Vault: {e}")
 
     # Fallback to JWT_SECRET
-    jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    jwt_secret = os.environ["JWT_SECRET"]
     if jwt_secret:
         return (jwt_secret or "fallback-key").encode("utf-8")
 

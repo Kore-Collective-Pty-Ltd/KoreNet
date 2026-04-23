@@ -399,10 +399,10 @@ class StandardBankAgape18MZART0Transfer:
 
         # ── LICK HMAC key ────────────────────────────────────────────────
         lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not lick_secret:
-            lick_secret = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            lick_secret = os.environ["JWT_SECRET"]
         lick_source = "environment"
 
         if not lick_secret:
@@ -436,7 +436,7 @@ class StandardBankAgape18MZART0Transfer:
             self.jwt_token = jwt_bearer
             return "__BEARER__", lick_secret
 
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
         if jwt_secret:
             logger.info("Using JWT_SECRET environment variable for authentication")
             return jwt_secret, lick_secret

@@ -83,11 +83,11 @@ KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 
 # Transaction timestamp
 transaction_date = datetime.now(timezone.utc)

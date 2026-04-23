@@ -129,7 +129,7 @@ class RMBBankSyncOrchestrator:
         try:
             import jwt as pyjwt
 
-            jwt_secret = os.getenv("JWT_SECRET", "korenet-production-secret")
+            jwt_secret = os.environ["JWT_SECRET"]
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "email": "bryan@korenet.cloud",

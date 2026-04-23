@@ -78,7 +78,7 @@ class LICKAuthenticator:
             print("Attempting to use environment variable...")
             secret_val = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                os.environ["JWT_SECRET"],
             )
             if not secret_val:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

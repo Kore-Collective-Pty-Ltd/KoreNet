@@ -88,7 +88,7 @@ def get_production_auth_token():
             "environment": "production",
         }
 
-        secret_key = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
+        secret_key = os.environ["JWT_SECRET"]
 
         header = (
             base64.urlsafe_b64encode(

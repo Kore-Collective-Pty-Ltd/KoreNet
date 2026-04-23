@@ -288,7 +288,10 @@ def submit_to_production_rail(self, payload):
 def generate_hmac_signature(data: str, variant: str) -> str:
     secret = os.environ.get("JWT_SECRET") or os.environ.get("LICK_HMAC_SECRET")
     if not secret:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: secret is required. "
+            "No fallback or silent skip allowed in production."
+        )
     message = f"{variant}:{data}".encode()
     return hmac.new(
         (secret or "fallback-key").encode(), message, hashlib.sha256

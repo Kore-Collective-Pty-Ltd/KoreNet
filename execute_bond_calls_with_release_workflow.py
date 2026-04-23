@@ -27,7 +27,10 @@ def wait_for_transfer_arrivals(surety_data, promissory_data):
         "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
     )
     if not token:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: token is required. "
+            "No fallback or silent skip allowed in production."
+        )
 
     headers = {
         "Authorization": f"Bearer {token}",

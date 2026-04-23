@@ -13,7 +13,7 @@ import requests
 def generate_jwt_with_k8s_secret():
     """Generate JWT token using actual Kubernetes secret"""
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     print(f"Using Kubernetes JWT secret: {jwt_secret}")
 

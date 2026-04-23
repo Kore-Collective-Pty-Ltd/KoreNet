@@ -64,7 +64,7 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
         return str(uuid.uuid4())
 
     def generate_production_jwt(self):
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-jwt-secret-key-2024")
+        jwt_secret = os.environ["JWT_SECRET"]
 
         payload = {
             "iss": "korenet.cloud",

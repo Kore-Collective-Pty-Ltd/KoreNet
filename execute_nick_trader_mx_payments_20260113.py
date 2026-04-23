@@ -251,10 +251,10 @@ def generate_lick_signature(body: str, timestamp: str, secret: str = None) -> st
     """Generate LICK HMAC-SHA256 signature"""
     if not secret:
         secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not secret:
-            secret = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            secret = os.environ["JWT_SECRET"]
     canonical_string = f"{body}\n{timestamp}"
     signature = hmac.new(
         secret.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256

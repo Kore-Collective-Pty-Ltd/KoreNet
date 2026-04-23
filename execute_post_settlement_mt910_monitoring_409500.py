@@ -138,7 +138,7 @@ UV_MODES = [
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or Azure Key Vault"""
     key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not key and AZURE_AVAILABLE:
         try:

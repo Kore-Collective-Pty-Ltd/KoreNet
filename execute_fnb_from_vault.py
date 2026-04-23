@@ -22,7 +22,7 @@ print("100K ZAR FNB PAYMENT - FNB-FROM-VAULT ENDPOINT")
 print("=" * 60)
 
 # Use production JWT secret
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Payment details
 KORE_ID = f"KORE-TXN-{int(time.time())}-FNB"

@@ -63,7 +63,7 @@ CORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/coreledger"
 WF_ACH_API_URL = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
 WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
@@ -294,7 +294,10 @@ def convert_keys_to_camel_case(obj) -> Any:
 
 def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     if not LICK_HMAC_KEY:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: LICK_HMAC_KEY is required. "
+            "No fallback or silent skip allowed in production."
+        )
     message = payload_str + "\n" + str(timestamp)
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)

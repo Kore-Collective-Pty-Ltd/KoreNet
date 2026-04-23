@@ -35,7 +35,7 @@ FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:4
 SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "sentinel.korenet.cloud:443")
 
 # Authentication keys (production should use Azure Key Vault)
-JWT_SECRET = os.getenv("JWT_SECRET", "korenet-jwt-secret-key-production")
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "korenet-lick-hmac-key-production")
 
 # Transfer Configuration

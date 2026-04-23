@@ -167,9 +167,9 @@ class TonyVaultDissolutionOrchestrator:
         logger.info("Initializing authentication credentials...")
 
         # Try environment variables first (Devin secrets)
-        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

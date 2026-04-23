@@ -1084,7 +1084,7 @@ class GlobalVaultSyncAllBanksDLT:
                 )
         if not self.jwt_token:
             self.jwt_token = self._generate_jwt(
-                os.getenv("JWT_SECRET", "korenet-production-jwt-secret-2024")
+                os.environ["JWT_SECRET"]
             )
         return True
 
