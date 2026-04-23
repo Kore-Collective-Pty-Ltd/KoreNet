@@ -74,7 +74,7 @@ spec:
     - objectName: redis-connection-string
       key: REDIS_CONNECTION_STRING
     - objectName: service-bus-connection-string
-      key: SERVICE_BUS_CONNECTION_STRING
+      key: SERVICEBUS_CONNECTION_STRING
     - objectName: application-insights-key
       key: APPLICATION_INSIGHTS_KEY
     - objectName: korenet-api-key
