@@ -111706,7 +111706,6 @@ spec:
   tls:
     - hosts:
       - swiftnet.korenet.cloud
-      - swift.korenet.cloud
       secretName: wildcardcloudcert
   rules:
     - host: swiftnet.korenet.cloud
@@ -111719,14 +111718,6 @@ spec:
                 name: korenet-umbrella-koreswiftnet
                 port:
                   number: 80
-    - host: swift.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-umbrella-koreswiftnet
                 port:
                   number: 80
 ---
@@ -115793,23 +115784,6 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /swift-dashboard.html
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: swift.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korenet-korenet-api
-                port:
-                  number: 8080
-  tls:
-    - secretName: korenetcloud
-      hosts:
-        - swift.korenet.cloud
 ---
 # Source: korenet-umbrella/charts/stripehook/templates/canary.yaml
 apiVersion: flagger.app/v1beta1
