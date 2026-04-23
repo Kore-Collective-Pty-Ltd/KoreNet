@@ -34,6 +34,8 @@ watermark, heraldic architecture infographic, and formal cover.
 | 22 | Kore Academy | Sovereign certification programme for the Kore Nation | [koreacademy.md](./koreacademy.md) | [pdf/koreacademy.pdf](./pdf/koreacademy.pdf) |
 | 23 | KoreChain-DLT Certification | Distributed ledger certification pathway & Sovereign Validator Charter | [korechain-certification.md](./korechain-certification.md) | [pdf/korechain-certification.pdf](./pdf/korechain-certification.pdf) |
 | 24 | KoreNet Certification — Role Families | Technical / Administrative / Governance / Operative role doctrine | [korenet-certification-roles.md](./korenet-certification-roles.md) | [pdf/korenet-certification-roles.pdf](./pdf/korenet-certification-roles.pdf) |
+| 25 | KoreNet Certification Pathways | Named certification pathways and course combinations across Academy, DLT, and role families | [certification-pathways.md](./certification-pathways.md) | [pdf/certification-pathways.pdf](./pdf/certification-pathways.pdf) |
+| 26 | KoreNet Certification Pathway Employer Matrix | Employer-facing quick-reference matrix for pathway hiring, staffing, and registrar review | [certification-pathway-employer-matrix.md](./certification-pathway-employer-matrix.md) | [pdf/certification-pathway-employer-matrix.pdf](./pdf/certification-pathway-employer-matrix.pdf) |
 
 ## Rebuilding the PDFs
 
