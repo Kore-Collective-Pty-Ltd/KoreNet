@@ -30,7 +30,7 @@ CURRENCY = "ZAR"
 API_BASE_URL = "https://api.korenet.cloud/api"
 KORENOW_ENDPOINT = f"{API_BASE_URL}/KoreNow/process-payment"
 
-JWT_SECRET = os.getenv("JWT_SECRET", "default-jwt-secret-for-development")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 def generate_jwt_token() -> str:
     """Generate JWT token for KoreNow authentication"""

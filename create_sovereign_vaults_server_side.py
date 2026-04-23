@@ -85,70 +85,14 @@ def get_jwt_secret_from_pod(pod_name, namespace="default"):
 
 
 def generate_jwt_token_server_side(pod_name, jwt_secret, namespace="default"):
-    """Generate JWT token using local generation and use production token if available"""
-
-    prod_token = os.getenv("KORENET_PROD_TOKEN")
-
-
-#     if prod_token:
-
-#         print("✅ Using existing production JWT token")
-
-#         return prod_token
-
-
-# try:
-#         import jwt
-
-#         from datetime import datetime, timedelta
-
-#
-
-#         jwt_payload = {
-
-# "iss": "korenet.cloud",
-
-# "aud": "api.korenet.cloud",
-
-#             "exp": int(time.time()) + 172800,
-
-#             "iat": int(time.time()),
-
-# "sub": "bryan@korenet.cloud",
-
-# "name": "bryan@korenet.cloud",
-
-# "username": "bryan@korenet.cloud",
-
-# "email": "bryan@korenet.cloud",
-
-# "role": "superadmin",
-
-# "roles": "korevault.write,transfers.read,transfers.write,vault.create,vault.read,vault.update,vault.delete",
-
-# "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
-
-#             "vault_access": ["*"],
-
-# "blockchain_mode": "PRODUCTION"
-
-# }
-
-#
-
-#         token = jwt.encode(jwt_payload, jwt_secret, algorithm="HS256")
-
-#         print("✅ Generated JWT token locally")
-
-#         return token
-
-#
-
-#     except Exception as e:
-
-#         print(f"❌ Local JWT generation failed: {str(e)}")
-
-#         return None
+    """Get production JWT token from environment — no local generation allowed."""
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if not token:
+        raise RuntimeError(
+            "Production enforcement: KORENET_PROD_TOKEN or JWT_BEARER env var is required. "
+            "No local JWT generation allowed in production."
+        )
+    return token
 
 
 def create_vault_server_side(

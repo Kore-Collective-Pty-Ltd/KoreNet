@@ -161,7 +161,7 @@ class KhadjaPerfumesForcedCreditExecutor:
         logger.info("Initializing UV/LICK credentials...")
 
         hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -177,7 +177,7 @@ class KhadjaPerfumesForcedCreditExecutor:
 
         self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not self.jwt_token:
-            jwt_secret = os.getenv("JWT_SECRET", "korenet-jwt-secret-key")
+            jwt_secret = os.environ["JWT_SECRET"]
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
 
         logger.info("UV/LICK credentials initialized")

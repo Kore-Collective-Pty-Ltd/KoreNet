@@ -30,7 +30,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 JWT_SECRET = os.getenv("JWT_API_KEY")
 
 LICK_SECRET_B64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 ESCROW_REQUEST = {

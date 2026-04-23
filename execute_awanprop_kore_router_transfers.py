@@ -61,7 +61,7 @@ ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 KORENET_PROD_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
 )
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # =============================================================================
 # AWANPROP BENEFICIARY ACCOUNT
@@ -167,7 +167,7 @@ ULL_BROADCAST_TARGETS = [
 def get_lick_hmac_secret() -> str:
     return (
         os.getenv("LICK_HMAC_SECRET")
-        or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key"))
+        or os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         or JWT_SECRET
     )
 

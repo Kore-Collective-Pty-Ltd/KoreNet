@@ -110,7 +110,7 @@ TRANSFER_2 = {
 
 def get_hmac_key() -> bytes:
     key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not key:
         key = "default-hmac-key-for-local-testing"

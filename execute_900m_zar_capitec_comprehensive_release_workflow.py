@@ -58,7 +58,10 @@ class CapitecReleaseWorkflow:
             "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
         ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         if not production_jwt:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "Production enforcement: production_jwt is required. "
+                "No fallback or silent skip allowed in production."
+            )
 
         try:
             os.environ["KORENET_PROD_TOKEN"] = production_jwt

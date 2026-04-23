@@ -92,7 +92,10 @@ JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY"
 if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 if not JWT_SECRET:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "Production enforcement: JWT_SECRET is required. "
+        "No fallback or silent skip allowed in production."
+    )
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")

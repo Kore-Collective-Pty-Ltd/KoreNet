@@ -60,9 +60,7 @@ ORCHESTRATOR_ENDPOINT = os.getenv(
     "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
 )
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 # Timestamps
 TIMESTAMP = datetime.now(timezone.utc)

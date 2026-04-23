@@ -76,7 +76,7 @@ logger = logging.getLogger("KoreNet.MLG.IOLTA.Orchestrator")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET", "korenet-lick-sovereign-hmac-key")
-JWT_SECRET = os.getenv("JWT_SECRET", "korenet-godmode-sovereign-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 EVENT_BUS_URL = os.getenv("EVENT_BUS_URL", f"{API_BASE_URL}/eventbus/publish")
 

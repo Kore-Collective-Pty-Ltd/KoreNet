@@ -27,7 +27,7 @@ JWT_TOKEN = os.getenv(
 )
 LICK_KEY = os.getenv(
     "LICK_HMAC_KEY",
-    os.getenv("JWT_SECRET", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="),
+    os.environ["JWT_SECRET"],
 )
 
 # Lara Lavi Account Details

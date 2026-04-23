@@ -74,9 +74,9 @@ FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "443"))
 
 # LICK Authentication
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Output directory
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/s2s_500m_eur_deutsche_bank_output"

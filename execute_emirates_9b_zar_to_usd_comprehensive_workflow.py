@@ -27,10 +27,10 @@ class Emirates9BZARtoUSDWorkflow:
         self.api_base_url = "https://api.korenet.cloud"
         self.jwt_token = os.getenv("JWT_BEARER", "")
         self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not self.lick_key:
-            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            self = os.environ["JWT_SECRET"]
         self.user_email = os.getenv("KORENET_USER_EMAIL", "system@korenet.cloud")
 
         if not self.jwt_token:

@@ -168,7 +168,7 @@ def get_lick_secret():
     if _lick_secret_cache:
         return _lick_secret_cache
     secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

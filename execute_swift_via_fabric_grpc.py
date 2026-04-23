@@ -22,12 +22,12 @@ import payments_pb2_grpc
 
 # Production credentials from Azure Key Vault
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
 )
 if not JWT_SECRET:
     pass  # JWT_SECRET fallback

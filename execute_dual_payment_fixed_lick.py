@@ -47,7 +47,7 @@ def execute_fnb_payment():
 
     # Get LICK HMAC secret from environment (plain string, not base64 decoded)
     lick_hmac_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ) or os.getenv("LICK_HMAC_SECRET")
     if not lick_hmac_secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -136,7 +136,7 @@ def execute_chase_payment():
 
     # Get LICK HMAC secret from environment (plain string, not base64 decoded)
     lick_hmac_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ) or os.getenv("LICK_HMAC_SECRET")
     if not lick_hmac_secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

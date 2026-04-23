@@ -35,7 +35,7 @@ FABRIC_DATA_HOST = os.getenv(
 )
 FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "50051"))
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 BENEFICIARY = {

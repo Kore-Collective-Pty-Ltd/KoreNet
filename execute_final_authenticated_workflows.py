@@ -17,7 +17,10 @@ API_BASE = "https://api.korenet.cloud"
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
 if not JWT_SECRET:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "Production enforcement: JWT_SECRET is required. "
+        "No fallback or silent skip allowed in production."
+    )
 
 
 def generate_jwt_token():

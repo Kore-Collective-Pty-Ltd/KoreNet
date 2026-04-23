@@ -58,11 +58,11 @@ WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 WISE_API_BASE = "https://api.transferwise.com"
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")),
+    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
 )
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Transfer Configuration
 VALUE_DATE = datetime.now(timezone.utc).strftime("%Y%m%d")

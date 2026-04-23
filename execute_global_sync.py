@@ -778,7 +778,7 @@ def generate_lick_headers(body_dict):
     timestamp_unix = str(int(time.time()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
     secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ) or os.getenv("LICK_HMAC_SECRET")
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

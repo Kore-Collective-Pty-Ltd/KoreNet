@@ -30,7 +30,7 @@ NETWORK = "TRC20"
 
 SIGNERS = ["bryan-maiden", "general-benjii", "thabiso-mokoena"]
 
-LICK_HMAC_KEY = (os.getenv("JWT_SECRET", "fallback-jwt-secret") or "").encode()
+LICK_HMAC_KEY = (os.environ["JWT_SECRET"] or "").encode()
 
 
 def generate_lick_signature(payload_json: str, timestamp: int) -> str:

@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_BEARER = os.getenv("JWT_BEARER", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 WISE_API_TOKEN = os.getenv("WISE_API")
 _raw_profile = os.getenv("WISE_PROFILEID", "70201339")
 # The env var may contain the string slug; canonical numeric ID is 70201339

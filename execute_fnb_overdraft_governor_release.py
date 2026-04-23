@@ -63,7 +63,7 @@ def generate_lick_signature(
     nonce = uuid.uuid4().hex[:16]
 
     lick_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not lick_key:
         lick_key = hashlib.sha256(f"korenet-{key_type}-lick-key".encode()).hexdigest()
@@ -120,10 +120,16 @@ class OverdraftGovernorReleaseWorkflow:
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "Production enforcement: jwt_token is required. "
+                "No fallback or silent skip allowed in production."
+            )
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "Production enforcement: lick_key is required. "
+                "No fallback or silent skip allowed in production."
+            )
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(
