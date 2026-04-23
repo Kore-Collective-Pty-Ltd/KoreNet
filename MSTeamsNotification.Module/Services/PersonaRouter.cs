@@ -324,10 +324,10 @@ public class PersonaRouter
                 new PersonaCommand("swap", "Execute crypto token swaps"),
                 new PersonaCommand("settlement", "Process payment settlements"),
                 new PersonaCommand("compliance", "Run compliance checks on transactions"),
-                new PersonaCommand("rates", "Get current exchange & crypto rates"),
-                new PersonaCommand("history", "View transaction history"),
                 new PersonaCommand("status", "Get banking system status"),
-                new PersonaCommand("help", "Show available commands")
+                new PersonaCommand("help", "Show available commands"),
+                new PersonaCommand("eventbus", "Query EventBus status and payment error routing"),
+                new PersonaCommand("errors", "Show recent payment errors from EventBus queue")
             });
 
         Register(

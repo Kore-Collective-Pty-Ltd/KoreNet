@@ -101,7 +101,9 @@ class Emirates5BBarclaysSuisseRedirect:
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
-                pass  # Graceful handling of runtime error
+                raise RuntimeError(
+                    "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+                )
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode("utf-8"),
@@ -111,7 +113,9 @@ class Emirates5BBarclaysSuisseRedirect:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
 
     def setup_pdf_styles(self):
         """Setup PDF styles"""
@@ -1491,7 +1495,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

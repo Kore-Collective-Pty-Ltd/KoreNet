@@ -1106,7 +1106,10 @@ class StanbicACHDebitMXOrchestrator:
             logger.info(f"  HTTP Status: {response.status_code}")
             escrow_data["httpStatusCode"] = response.status_code
         except Exception as e:
-            logger.warning(f"  Escrow API: {e} - proceeding with local escrow")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"  Escrow API: {e} - proceeding with local escrow")
+            )
             escrow_data["httpStatusCode"] = 0
             escrow_data["error"] = str(e)
 
@@ -1862,7 +1865,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

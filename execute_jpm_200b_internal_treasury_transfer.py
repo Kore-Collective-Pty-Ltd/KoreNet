@@ -1111,7 +1111,7 @@ def generate_comprehensive_pdf_internal(
     Reference: {CONTRACT_REFERENCE}
     Routing: INTERNAL_TREASURY_JOURNAL (Patched)
     Generated: {datetime.now(timezone.utc).isoformat()}
-    
+
     {COMPANY_NAME} | {COMPANY_ADDRESS}
     {COMPANY_PHONE1} | {COMPANY_EMAIL}
     """
@@ -1326,7 +1326,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

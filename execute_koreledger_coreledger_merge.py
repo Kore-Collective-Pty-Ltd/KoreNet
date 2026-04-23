@@ -29,8 +29,9 @@ API_BASE_URL = "https://api.korenet.cloud/api/v1"
 LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")
 
 if not LICK_SECRET:
-
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential 'LICK_SECRET' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+    )
 
 # KoreLedger Systems (Service Layer)
 KORELEDGER_SYSTEMS = [
@@ -756,7 +757,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

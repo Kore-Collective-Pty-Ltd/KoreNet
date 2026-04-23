@@ -141,8 +141,11 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 logging.info("✅ Step 1 Complete: Funds released from vault")
                 return {"status": "success", "step": 1, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -151,7 +154,10 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 1,
@@ -187,8 +193,11 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 logging.info("✅ Step 2 Complete: Vault pairing dissolved")
                 return {"status": "success", "step": 2, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -197,7 +206,10 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 2,
@@ -248,8 +260,11 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 )
                 return {"status": "success", "step": 3, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -258,7 +273,10 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 3,
@@ -294,8 +312,11 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 logging.info("✅ Step 4 Complete: Master vault sync completed")
                 return {"status": "success", "step": 4, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -304,7 +325,10 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 4,
@@ -340,8 +364,11 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 logging.info("✅ Step 5 Complete: Broadcast to all systems completed")
                 return {"status": "success", "step": 5, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -350,7 +377,10 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 5,
@@ -385,8 +415,11 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 logging.info("✅ Step 6 Complete: Vault pairing re-added")
                 return {"status": "success", "step": 6, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -395,7 +428,10 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 6,
@@ -431,8 +467,11 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 logging.info("✅ Step 7 Complete: Final settlement confirmed")
                 return {"status": "success", "step": 7, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -441,7 +480,10 @@ class InfinitePowerSystemsForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 7,

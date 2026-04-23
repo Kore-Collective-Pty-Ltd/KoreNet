@@ -292,7 +292,7 @@ The production footprint of GBCC is specified below. This is the operational tar
 | Target cluster | AKS cluster `akskoreneet` — gbcc namespace |
 | Namespace | gbcc-prod |
 | Runtime | .NET 10 + SWIFT Alliance Gateway client |
-| Container image | kmsacr.azurecr.io/gbcc:<sha> |
+| Container image | kmsacr.azurecr.io/gbcc:v1.0.0-gb49795bb74c8 |
 | Replica topology | 4 per active rail |
 | Resource footprint (per replica) | 2 vCPU / 4Gi per replica; dedicated IPsec tunnels |
 

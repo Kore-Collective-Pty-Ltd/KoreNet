@@ -1143,13 +1143,13 @@ def generate_comprehensive_pdf(
 
     # Executive Summary
     exec_summary = f"""
-    This document confirms the preparation of a USD 100,000.00 (One Hundred Thousand US Dollars) 
-    treasury transfer from Kore Collective ABSA Uganda Treasury Account (USD) to Joel Cox Advocate's 
-    ABSA Uganda USD Account. The transfer is prepared as a TREASURY-TO-CLIENT TRANSFER with Treasury 
+    This document confirms the preparation of a USD 100,000.00 (One Hundred Thousand US Dollars)
+    treasury transfer from Kore Collective ABSA Uganda Treasury Account (USD) to Joel Cox Advocate's
+    ABSA Uganda USD Account. The transfer is prepared as a TREASURY-TO-CLIENT TRANSFER with Treasury
     Priority handling, T+0 settlement upon confirmation, and same-day value date.<br/><br/>
-    
-    <b>IMPORTANT:</b> This transfer is SUBJECT TO CONFIRMATION of beneficiary account details. 
-    Please confirm beneficiary account name and USD currency alignment prior to release. 
+
+    <b>IMPORTANT:</b> This transfer is SUBJECT TO CONFIRMATION of beneficiary account details.
+    Please confirm beneficiary account name and USD currency alignment prior to release.
     Once confirmed, execute without delay and ensure immediate posting visibility.
     """
     story.append(Paragraph(exec_summary, styles["body"]))
@@ -1374,26 +1374,26 @@ def generate_comprehensive_pdf(
     <b>Settlement Method:</b> {pacs008['FIToFICstmrCdtTrf']['GrpHdr']['SttlmInf']['SttlmMtd']}<br/>
     <b>Instructing Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['GrpHdr']['InstgAgt']['FinInstnId']['BICFI']}<br/>
     <b>Instructed Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['GrpHdr']['InstdAgt']['FinInstnId']['BICFI']}<br/><br/>
-    
+
     <b>Payment Identification:</b><br/>
     - Instruction ID: {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['PmtId']['InstrId']}<br/>
     - End-to-End ID: {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['PmtId']['EndToEndId']}<br/>
     - UETR: {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['PmtId']['UETR']}<br/><br/>
-    
+
     <b>Settlement Amount:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['IntrBkSttlmAmt']['Ccy']} {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['IntrBkSttlmAmt']['value']:,.2f}<br/>
     <b>Settlement Date:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['IntrBkSttlmDt']} (Upon Confirmation)<br/>
     <b>Charge Bearer:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['ChrgBr']}<br/><br/>
-    
+
     <b>Debtor:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['Dbtr']['Nm']}<br/>
     <b>Debtor Account:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['DbtrAcct']['Id']['Othr']['Id']}<br/>
     <b>Debtor Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['DbtrAgt']['FinInstnId']['BICFI']}<br/><br/>
-    
+
     <b>Creditor:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['Cdtr']['Nm']}<br/>
     <b>Creditor Account:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['CdtrAcct']['Id']['Othr']['Id']}<br/>
     <b>Creditor Agent BIC:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['CdtrAgt']['FinInstnId']['BICFI']}<br/><br/>
-    
+
     <b>Remittance Information:</b> {pacs008['FIToFICstmrCdtTrf']['CdtTrfTxInf']['RmtInf']['Ustrd']}<br/><br/>
-    
+
     <b>STATUS:</b> PREPARED - AWAITING BENEFICIARY CONFIRMATION
     """
     story.append(Paragraph(pacs_text, styles["body"]))
@@ -1868,28 +1868,28 @@ def generate_comprehensive_pdf(
     <b>TO:</b> {BENEFICIARY_ACCOUNT['accountName']}<br/>
     <b>FROM:</b> {SOURCE_ACCOUNT['accountName']}<br/>
     <b>DATE:</b> {datetime.now().strftime('%Y-%m-%d')}<br/><br/>
-    
+
     <b>*** SUBJECT TO BENEFICIARY ACCOUNT CONFIRMATION ***</b><br/><br/>
-    
+
     We are pleased to advise that the following payment has been prepared for your account:<br/><br/>
-    
+
     <b>Amount:</b> USD {TRANSFER_CONFIG['amount']:,.2f} ({amount_to_words(TRANSFER_CONFIG['amount'])})<br/>
     <b>Value Date:</b> {TRANSFER_CONFIG['valueDate']} (Upon Confirmation)<br/>
     <b>Reference:</b> {TRANSFER_CONFIG['reference']}<br/>
     <b>Transaction Reference:</b> {trn}<br/>
     <b>UETR:</b> {uetr}<br/><br/>
-    
+
     <b>Beneficiary Account Details (Subject to Confirmation):</b><br/>
     Account Name: {BENEFICIARY_ACCOUNT['accountName']}<br/>
     Account Number: {BENEFICIARY_ACCOUNT['accountNumber']}<br/>
     Bank: {BENEFICIARY_ACCOUNT['bankName']}<br/>
     Branch: {BENEFICIARY_ACCOUNT['branchName']} (Code: {BENEFICIARY_ACCOUNT['branchCode']})<br/>
     Currency: {BENEFICIARY_ACCOUNT['currency']}<br/><br/>
-    
-    <b>IMPORTANT:</b> Please confirm beneficiary account name and USD currency alignment prior to release. 
-    Once confirmed, this payment will be executed without delay with T+0 immediate settlement and 
+
+    <b>IMPORTANT:</b> Please confirm beneficiary account name and USD currency alignment prior to release.
+    Once confirmed, this payment will be executed without delay with T+0 immediate settlement and
     immediate posting visibility.<br/><br/>
-    
+
     For any queries regarding this payment, please contact:<br/>
     Email: {COMPANY_EMAIL}<br/>
     Phone: {COMPANY_PHONE}
@@ -1907,29 +1907,29 @@ def generate_comprehensive_pdf(
 
     release_notes = f"""
     <b>TREASURY TRANSFER RELEASE PREPARATION</b><br/><br/>
-    
-    This document certifies that the treasury transfer of USD {TRANSFER_CONFIG['amount']:,.2f} 
-    from Kore Collective ABSA Uganda Treasury Account to Joel Cox Advocate has been prepared 
+
+    This document certifies that the treasury transfer of USD {TRANSFER_CONFIG['amount']:,.2f}
+    from Kore Collective ABSA Uganda Treasury Account to Joel Cox Advocate has been prepared
     and is awaiting beneficiary account confirmation.<br/><br/>
-    
+
     <b>Release Details:</b><br/>
     - Release ID: {release_id}<br/>
     - Settlement Transaction ID: {settlement['settlement_id']}<br/>
     - Compliance Certificate: {compliance_cert}<br/>
     - Verification Hash: {generate_blockchain_hash(kore_id)[:32]}...<br/><br/>
-    
+
     <b>Release Status:</b><br/>
     - Funds Prepared: YES<br/>
     - Awaiting Confirmation: YES<br/>
     - Vault Pairings: ACTIVE<br/>
     - Master Vault Synchronized: YES<br/>
     - ULL Broadcast: PREPARED<br/><br/>
-    
+
     <b>Notes to Operations:</b><br/>
     {instruction['notes_to_ops']}<br/><br/>
-    
+
     <b>Execution Instruction:</b><br/>
-    Execute immediately upon confirmation of beneficiary account details. 
+    Execute immediately upon confirmation of beneficiary account details.
     Once confirmed, execute without delay and ensure immediate posting visibility.
     """
     story.append(Paragraph(release_notes, styles["body"]))
@@ -1939,9 +1939,9 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("DIGITAL NOTARIZATION", styles["subheading"]))
 
     notarization_text = f"""
-    This document has been digitally notarized and authenticated by the following authorized signatories 
+    This document has been digitally notarized and authenticated by the following authorized signatories
     in accordance with KoreNet compliance requirements and Ugandan financial regulations.<br/><br/>
-    
+
     <b>Notarization ID:</b> NOT-{uuid.uuid4().hex[:12].upper()}<br/>
     <b>Timestamp:</b> {datetime.now(timezone.utc).isoformat()}<br/>
     <b>Blockchain Anchor:</b> {generate_blockchain_hash(f'{kore_id}-notarization')[:48]}...<br/>
@@ -1963,7 +1963,7 @@ def generate_comprehensive_pdf(
         HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cccccc"))
     )
     footer_text = f"""
-    This document is confidential and intended solely for the use of the addressee. 
+    This document is confidential and intended solely for the use of the addressee.
     Generated by KoreNet Treasury Operations System. Document ID: {kore_id}<br/>
     STATUS: SUBJECT TO BENEFICIARY ACCOUNT CONFIRMATION
     """
@@ -1992,7 +1992,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

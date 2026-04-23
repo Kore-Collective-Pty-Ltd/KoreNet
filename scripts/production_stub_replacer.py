@@ -8,11 +8,11 @@ and local generation patterns with production fail-closed implementations.
 Processing: 50 files in parallel, 5 repeat passes to catch all patterns.
 """
 
+import hashlib
+import logging
 import os
 import re
 import sys
-import hashlib
-import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Tuple

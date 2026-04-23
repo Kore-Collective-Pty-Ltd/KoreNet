@@ -25,19 +25,20 @@ Author: Devin AI
 Date: 2025-12-06
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+import os
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
@@ -407,8 +408,11 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 vault_config["api_response"] = result
                 logger.info(f"Sovereign vault created via API: {self.vault_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(
-                f"API connection issue: {e}, proceeding with local vault creation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API connection issue: {e}, proceeding with local vault creation"
+                )
             )
 
         self.log_operation(
@@ -491,8 +495,11 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 escrow_contract["api_response"] = result
                 logger.info(f"Escrow contract created via API: {self.escrow_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(
-                f"API connection issue: {e}, proceeding with local escrow creation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API connection issue: {e}, proceeding with local escrow creation"
+                )
             )
 
         self.log_operation(
@@ -624,7 +631,10 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 funding_config["api_response"] = result
                 logger.info(f"Account funded via API: {funding_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(f"API connection issue: {e}, proceeding with local funding")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API connection issue: {e}, proceeding with local funding")
+            )
 
         self.log_operation(
             "Account Funding",

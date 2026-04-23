@@ -8,6 +8,7 @@ using MSTeamsNotification.Module.Services;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Tickets;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
@@ -18,6 +19,33 @@ builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
 builder.Services.AddSingleton<PersonaRouter>();
+
+// Graph-backed thread reply service: routes webhook-triggered ticket
+// updates as a reply to the originating adaptive card's thread, preserving
+// the single-pane-of-glass model.
+builder.Services.AddHttpClient<ITeamsThreadReplyService, GraphTeamsThreadReplyService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Linear ticketing: typed HttpClient via IHttpClientFactory (transient
+// lifetime by design — the factory pools/rotates HttpMessageHandlers).
+// Thread-to-issue correlation is NOT held in this service's memory; it is
+// persisted inside each Linear issue's description (hidden comment block)
+// so the webhook receiver in KoreNet.API — which lives in a separate
+// process with its own DI container — can recover the Teams thread by
+// querying Linear, independent of which transient instance served the
+// original ticket creation.
+builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client =>
+{
+    client.BaseAddress = new Uri("https://api.linear.app/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Shared NCD adaptive-card invoke handler: injected into every IBot
+// implementation the module ships so Action.Execute buttons route to the
+// same handler whichever bot is registered as the active IBot.
+builder.Services.AddSingleton<NcdCardInvokeHandler>();
 
 // Conversation memory — Redis-backed for persistence across pod restarts and multi-replica deployments
 var redisCs = builder.Configuration.GetConnectionString("Redis")
@@ -40,7 +68,7 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
@@ -78,27 +106,27 @@ app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpCl
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         aiMlEnabled = true,
     monitoringEnabled = true,
@@ -187,12 +215,12 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -200,7 +228,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
+
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -217,7 +245,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,

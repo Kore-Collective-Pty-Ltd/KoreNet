@@ -1860,7 +1860,7 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("COMPLIANCE STATEMENT", styles["KoreHeader"]))
     compliance_text = """
     <b>As required by the Partnership Agreement No. KORE-ZAH-JPM-001:</b><br/><br/>
-    "Funds are clean and clear, of non-criminal origin. The remitter is known to us. 
+    "Funds are clean and clear, of non-criminal origin. The remitter is known to us.
     This is done with full banking responsibility and we are satisfied as to the source of funds."
     <br/><br/>
     This transfer has been executed in compliance with all applicable regulations including:
@@ -2153,7 +2153,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(

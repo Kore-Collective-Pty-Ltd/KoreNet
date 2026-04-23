@@ -1,10 +1,10 @@
 namespace UAL.Module.Services;
 
-public interface IUALModuleService
+public partial interface IUALModuleService
 {
     // Health
     Task<HealthCheckResult> GetHealthAsync();
-    
+
     // Access Control
     Task<AccessPolicy> CreatePolicyAsync(CreatePolicyRequest request);
     Task<AccessPolicy> GetPolicyAsync(string policyId);
@@ -13,14 +13,14 @@ public interface IUALModuleService
     Task<bool> DeletePolicyAsync(string policyId);
     Task<bool> EnablePolicyAsync(string policyId);
     Task<bool> DisablePolicyAsync(string policyId);
-    
+
     // Permission Management
     Task<Permission> CreatePermissionAsync(CreatePermissionRequest request);
     Task<Permission> GetPermissionAsync(string permissionId);
     Task<IEnumerable<Permission>> ListPermissionsAsync(PermissionQuery query);
     Task<bool> UpdatePermissionAsync(string permissionId, PermissionUpdate update);
     Task<bool> DeletePermissionAsync(string permissionId);
-    
+
     // Role Management
     Task<Role> CreateRoleAsync(CreateRoleRequest request);
     Task<Role> GetRoleAsync(string roleId);
@@ -30,7 +30,7 @@ public interface IUALModuleService
     Task<bool> AssignPermissionToRoleAsync(string roleId, string permissionId);
     Task<bool> RemovePermissionFromRoleAsync(string roleId, string permissionId);
     Task<IEnumerable<Permission>> GetRolePermissionsAsync(string roleId);
-    
+
     // User Access
     Task<bool> AssignRoleToUserAsync(string userId, string roleId);
     Task<bool> RemoveRoleFromUserAsync(string userId, string roleId);
@@ -38,20 +38,20 @@ public interface IUALModuleService
     Task<IEnumerable<Permission>> GetUserPermissionsAsync(string userId);
     Task<bool> GrantDirectPermissionAsync(string userId, string permissionId);
     Task<bool> RevokeDirectPermissionAsync(string userId, string permissionId);
-    
+
     // Authorization
     Task<AuthorizationResult> AuthorizeAsync(AuthorizationRequest request);
     Task<IEnumerable<AuthorizationResult>> AuthorizeBatchAsync(IEnumerable<AuthorizationRequest> requests);
     Task<bool> CheckPermissionAsync(string userId, string resource, string action);
     Task<IEnumerable<string>> GetAuthorizedResourcesAsync(string userId, string action);
-    
+
     // Resource Management
     Task<Resource> RegisterResourceAsync(RegisterResourceRequest request);
     Task<Resource> GetResourceAsync(string resourceId);
     Task<IEnumerable<Resource>> ListResourcesAsync(ResourceQuery query);
     Task<bool> UpdateResourceAsync(string resourceId, ResourceUpdate update);
     Task<bool> DeleteResourceAsync(string resourceId);
-    
+
     // Audit & Compliance
     Task<IEnumerable<AccessLog>> GetAccessLogsAsync(AccessLogQuery query);
     Task<AccessReport> GenerateAccessReportAsync(AccessReportRequest request);
@@ -100,3 +100,15 @@ public record PolicyViolation(string ViolationId, string PolicyId, string UserId
 public record ViolationQuery(string? PolicyId = null, string? UserId = null, DateTime? From = null, DateTime? To = null, int Limit = 100);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int ActivePolicies, int TotalPermissions);
+
+// UAL Module operation envelope types
+public record UALModuleRequest(string Operation, string? EntityId = null, Dictionary<string, object>? Parameters = null, string? IdempotencyKey = null);
+public record UALModuleResult(bool Success, string Operation, string? EntityId, Dictionary<string, object>? Data = null, string? ErrorCode = null, string? ErrorMessage = null, DateTime? CompletedAt = null);
+public record UALModuleHealthResult(bool IsHealthy, string Version, DateTime Timestamp, Dictionary<string, string> Components);
+public record UALModuleCapabilities(string Version, IEnumerable<string> SupportedOperations, IEnumerable<string> IntegratedRails, Dictionary<string, object> Features);
+
+public partial interface IUALModuleService
+{
+    Task<UALModuleResult> ProcessAsync(UALModuleRequest request, CancellationToken ct = default);
+    Task<UALModuleCapabilities> GetCapabilitiesAsync();
+}

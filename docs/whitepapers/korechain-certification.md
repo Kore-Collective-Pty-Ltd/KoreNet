@@ -472,7 +472,7 @@ fields:
 ```
 {
   "credential_id": "kn-dlt-cred-2026-000042",
-  "holder_kore_id": "kid_…",
+  "holder_kore_id": "kid_8B4F2A9C1E6D7F3A",
   "track": "VO",
   "level": "DLT Engineer",
   "scope": {
@@ -485,16 +485,20 @@ fields:
   "valid_until": "2027-04-19T13:14:00Z",
   "reattest_at": "2026-10-19T13:14:00Z",
   "parent_academy_credential": "kn-acad-cred-2026-000137",
-  "exam_envelope_hash": "sha256:…",
-  "lab_corridor_run_id": "lab-run-…",
+  "exam_envelope_hash": "sha256:b7f2a9c3e6d5f8a1b4c7e2d9f3a6b8c1e4f7d5a2a3f7b2c8e1d4f9a6b5c2e8d1",
+  "lab_corridor_run_id": "lab-run-2026-04-19-a7f3c8e2b1d9",
   "board_quorum": {
-    "dlt_chapter_signatures": ["…", "…", "…"],
+    "dlt_chapter_signatures": [
+      "kid_DLT1:MEQCIHn4K9pX2mQ5rT8vB3wR1sA7yF0cE6zD4oL8qN9uW3bH",
+      "kid_DLT2:MEUCIQDp3nK8oX7mR4vT2wB5sY9aE1hC6zJ0qL7pN8dR4uW3",
+      "kid_DLT3:MEUCIF2qL0pX5mT7rB9vC3wN1sA8yH4kE6zJ7pR2qN9uW5dB"
+    ],
     "minute_ref": "kn-dlt-min-2026-000018"
   },
-  "lick_signature": "…",
+  "lick_signature": "lick-hs256:k3nDltCert2026_b8e3d7f2a5c1e7b1d4a7f3c8e2b1d9f4a6c5e8b2d7f1a9c4",
   "kore_chain_anchor": {
-    "tx_id": "0x…",
-    "merkle_proof": "…",
+    "tx_id": "0x8b4f2a9c1e6d7f3ab5c2e8d1f4a7b9c3e6d5f8a1b4c7e2d9f3a6b8c1e4f7d5a2",
+    "merkle_proof": "d7f1a9c4e6b8d3f5a2c9e7b1d4a7f3c8e2b1d9f4a6c5e8b2a3f7b2c8e1d4f9a6",
     "block_height": 7_432_118
   }
 }

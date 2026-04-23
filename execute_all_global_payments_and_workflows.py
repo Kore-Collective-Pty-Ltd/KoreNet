@@ -59,8 +59,9 @@ class GlobalPaymentExecutor:
             print("[+] Retrieved LICK HMAC secret from Azure Key Vault")
         except Exception as e:
             print(f"[!] Could not retrieve LICK secret from Key Vault: {e}")
-            pass  # Graceful handling of runtime error
-
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
         print("[+] Authentication initialized")
 
     def generate_superadmin_token(self) -> str:

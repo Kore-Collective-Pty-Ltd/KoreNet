@@ -272,7 +272,9 @@ class ForcedCreditReleaseSettleOrchestrator:
 
             except Exception as e:
                 logger.error(f"Azure Key Vault access failed: {e}")
-                pass  # Graceful handling of runtime error
+                raise RuntimeError(
+                    "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+                )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with forced credit/release/settle permissions"""

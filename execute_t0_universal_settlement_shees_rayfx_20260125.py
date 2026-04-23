@@ -370,13 +370,19 @@ class T0UniversalSettlementWorkflow:
                     "timestamp": self.timestamp.isoformat(),
                 }
             else:
-                logger.info(
-                    f"Kore Orchestrator API returned {response.status_code}, proceeding with local orchestration"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"Kore Orchestrator API returned {response.status_code}, proceeding with local orchestration"
+                    )
                 )
 
         except Exception as e:
-            logger.info(
-                f"Kore Orchestrator API call: {e}, proceeding with local orchestration"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Kore Orchestrator API call: {e}, proceeding with local orchestration"
+                )
             )
 
         return {

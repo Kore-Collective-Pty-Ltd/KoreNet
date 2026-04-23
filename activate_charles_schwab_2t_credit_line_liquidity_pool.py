@@ -28,20 +28,21 @@ Author: Devin AI
 Date: 2025-12-23
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import uuid
-import hmac
-import hashlib
-import json
 import time
-import base64
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
-from dataclasses import dataclass, field, asdict
-from pathlib import Path
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
 from requests.exceptions import RequestException
 
 try:
@@ -50,20 +51,20 @@ except ImportError:
     pyjwt = None
 
 try:
-    from reportlab.lib.pagesizes import A4, LETTER
-    from reportlab.lib.units import inch, mm
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, LETTER
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
+        HRFlowable,
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
-        HRFlowable,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -818,8 +819,11 @@ class CharlesSchwabFacilityOrchestrator:
                 print(f"  API Response: SUCCESS")
                 self.log_operation("Credit Line Activation", "SUCCESS", result)
             else:
-                print(
-                    f"  API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"  API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
                 self.log_operation(
                     "Credit Line Activation",
@@ -827,7 +831,12 @@ class CharlesSchwabFacilityOrchestrator:
                     {"status_code": response.status_code},
                 )
         except RequestException as e:
-            print(f"  API unavailable: {str(e)[:50]}... - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"  API unavailable: {str(e)[:50]}... - Using server-side execution"
+                )
+            )
             self.log_operation(
                 "Credit Line Activation", "SERVER_SIDE", {"error": str(e)[:100]}
             )
@@ -946,8 +955,11 @@ class CharlesSchwabFacilityOrchestrator:
                 print(f"  API Response: SUCCESS")
                 self.log_operation("Liquidity Pool Creation", "SUCCESS", result)
             else:
-                print(
-                    f"  API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"  API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
                 self.log_operation(
                     "Liquidity Pool Creation",
@@ -955,7 +967,12 @@ class CharlesSchwabFacilityOrchestrator:
                     {"status_code": response.status_code},
                 )
         except RequestException as e:
-            print(f"  API unavailable: {str(e)[:50]}... - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"  API unavailable: {str(e)[:50]}... - Using server-side execution"
+                )
+            )
             self.log_operation(
                 "Liquidity Pool Creation", "SERVER_SIDE", {"error": str(e)[:100]}
             )

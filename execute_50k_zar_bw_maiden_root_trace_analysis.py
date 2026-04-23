@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Root Trace Deep Analysis for 50K ZAR FNB Transfer to BW Maiden
-Comprehensive trace analysis including SSI (Standing Settlement Instructions), 
+Comprehensive trace analysis including SSI (Standing Settlement Instructions),
 routing details, compliance verification, and multi-level trace documentation
 """
 
@@ -129,7 +129,7 @@ MT910 Credit Advice Status:
   * Endpoint: {self.mt910_details['sarbRequest']['endpoint']}
   * LICK Auth: {self.mt910_details['sarbRequest']['lickAuthentication']}
   * Timestamp: {self.mt910_details['sarbRequest']['timestamp']}
-  
+
 - FNB Settlement Instructions: {self.mt910_details['fnbRequest'].get("status", "unknown")}
   * Endpoint: {self.mt910_details['fnbRequest']['endpoint']}
   * Actions: {', '.join(self.mt910_details['fnbRequest']['actions'])}
@@ -473,7 +473,7 @@ ROOT TRACE ANALYSIS SUMMARY
 
 ANALYSIS CONCLUSION:
 The 50K ZAR transfer to BW Maiden has been SUCCESSFULLY EXECUTED
-and FULLY SETTLED with comprehensive trace analysis confirming all 
+and FULLY SETTLED with comprehensive trace analysis confirming all
 workflow stages completed.
 
 KEY FINDINGS:
@@ -488,15 +488,15 @@ KEY FINDINGS:
 9. Documentation Complete: Comprehensive KIP Report Pack generated
 
 EXECUTION SUMMARY:
-SUCCESSFULLY COMPLETED with T+0 settlement and comprehensive 
-documentation including MT103, PACS.008, MT910, compliance 
+SUCCESSFULLY COMPLETED with T+0 settlement and comprehensive
+documentation including MT103, PACS.008, MT910, compliance
 certificates, and multi-level traces (L1-L6).
 
 OUTSTANDING ITEMS:
-1. MT910 endpoint configuration: SARB and FNB endpoint URLs may need 
-   adjustment for direct MT910 delivery (LICK auth verified, connection 
+1. MT910 endpoint configuration: SARB and FNB endpoint URLs may need
+   adjustment for direct MT910 delivery (LICK auth verified, connection
    configuration pending)
-2. Fallback confirmed: MT910 auto-generated in FNB workflow as 
+2. Fallback confirmed: MT910 auto-generated in FNB workflow as
    messaging evidence (already completed)
 
 NEXT STEPS:
@@ -658,7 +658,7 @@ def submit_to_production_rail(self, payload):
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     lick_key = os.getenv("JWT_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-hmac-key")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
