@@ -120,8 +120,9 @@ namespace RailSync.Module
         public AzureServiceBusEscalationService(ILogger<AzureServiceBusEscalationService> logger)
         {
             _logger = logger;
-            _connectionString = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("AZURE_SERVICE_BUS_CONNECTION_STRING environment variable is required for escalation service");
+            _connectionString = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
+                ?? throw new InvalidOperationException("AZURE_SERVICEBUS_CONNECTION_STRING environment variable is required for escalation service");
             _topicName = Environment.GetEnvironmentVariable("RAILSYNC_ESCALATION_TOPIC") ?? "railsync-escalations";
         }
 

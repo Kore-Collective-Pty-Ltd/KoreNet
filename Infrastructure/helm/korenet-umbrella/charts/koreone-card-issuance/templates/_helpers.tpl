@@ -62,3 +62,20 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Normalize env values so templates can consume either a map or a list of name/value entries.
+*/}}
+{{- define "koreone-card-issuance.envMap" -}}
+{{- $envMap := dict -}}
+{{- if kindIs "slice" .Values.env -}}
+{{- range .Values.env }}
+{{- $_ := set $envMap .name .value -}}
+{{- end -}}
+{{- else if kindIs "map" .Values.env -}}
+{{- range $key, $value := .Values.env }}
+{{- $_ := set $envMap $key $value -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $envMap -}}
+{{- end -}}

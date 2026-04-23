@@ -38,7 +38,7 @@ spec:
     spec:
       containers:
       - name: bitcoin-core
-        image: btcpayserver/bitcoin:27.0
+        image: bitcoin/bitcoin:27.0
         ports:
         - containerPort: 8332
           name: rpc
@@ -51,7 +51,7 @@ spec:
           value: "-txindex=1 -prune=0 -dbcache=4096 -maxmempool=2048"
         volumeMounts:
         - name: bitcoin-data
-          mountPath: /data
+          mountPath: /home/bitcoin/.bitcoin
         resources:
           requests:
             cpu: "2"
@@ -63,6 +63,8 @@ spec:
           exec:
             command:
             - bitcoin-cli
+            - -datadir=/home/bitcoin/.bitcoin
+            - -rpccookiefile=/home/bitcoin/.bitcoin/.cookie
             - getblockchaininfo
           initialDelaySeconds: 300
           periodSeconds: 60
@@ -71,6 +73,8 @@ spec:
           exec:
             command:
             - bitcoin-cli
+            - -datadir=/home/bitcoin/.bitcoin
+            - -rpccookiefile=/home/bitcoin/.bitcoin/.cookie
             - getblockchaininfo
           initialDelaySeconds: 60
           periodSeconds: 30

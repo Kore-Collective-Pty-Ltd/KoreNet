@@ -137,6 +137,15 @@ spec:
         env:
         - name: BITCOIN_SUPERSONIC
           value: "true"
+        startupProbe:
+          exec:
+            command:
+            - bitcoin-cli
+            - -conf=/config/bitcoin.conf
+            - getblockchaininfo
+          periodSeconds: 30
+          timeoutSeconds: 30
+          failureThreshold: 720
         livenessProbe:
           exec:
             command:

@@ -1125,14 +1125,10 @@ koreone-card-issuance:
     tag: "7.7.7"
     pullPolicy: Always
   env:
-    - name: ASPNETCORE_ENVIRONMENT
-      value: Production
-    - name: BLOCKCHAIN_MODE
-      value: PRODUCTION
-    - name: SOVEREIGN_MODE
-      value: "true"
-    - name: CARD_TIER
-      value: "KoreOne-Global-Black-Mastercard-World-Elite"
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
+    SOVEREIGN_MODE: "true"
+    CARD_TIER: "KoreOne-Global-Black-Mastercard-World-Elite"
   resources:
     limits:
       cpu: 1000m
