@@ -50,7 +50,7 @@ public class CardProcessorService : ICardProcessorService
 
     public async Task<AuthorizationResult> AuthorizeTransactionAsync(AuthorizationRequest request)
     {
-        var authId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+        var authId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
         var authCode = _koreIdService.GenerateSpecialKoreId("AUTH", "CODE")[^6..].ToUpper();
         
         var transaction = new CardTransaction
@@ -290,7 +290,7 @@ public class CardProcessorService : ICardProcessorService
         _logger.LogInformation("PRODUCTION: Validating AVS for card {CardToken}", cardToken);
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardToken);
         if (card == null) return new AVSResult(false, "N", "N", "Card not found");
-        var zipMatch = !string.IsNullOrEmpty(address.PostalCode) ? "Y" : "N";
+        var zipMatch = !string.IsNullOrEmpty(address.ZipCode) ? "Y" : "N";
         var addressMatch = !string.IsNullOrEmpty(address.Street) ? "Y" : "N";
         await _auditTrail.LogAsync("AVS.Validated", new { cardToken, zipMatch, addressMatch, timestamp = DateTime.UtcNow });
         return new AVSResult(true, zipMatch, addressMatch, null);
@@ -405,6 +405,6 @@ public class CardProcessorService : ICardProcessorService
             .Where(t => t.SettlementId == settlementId)
             .ToListAsync();
         var items = transactions.Select(t => new SettlementItem(t.Id, (decimal)t.Amount, t.Currency, t.TransactionStatus)).ToArray();
-        return new SettlementReport(settlementId, transactions.Count, (decimal)transactions.Sum(t => t.Amount), items, DateTime.UtcNow);
+        return new SettlementReport(settlementId, (decimal)transactions.Sum(t => t.Amount), transactions.Count, items, DateTime.UtcNow);
     }
 }
