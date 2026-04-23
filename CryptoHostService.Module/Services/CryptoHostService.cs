@@ -123,7 +123,7 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(blockchainRpcEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
         {
-            return new CryptoTransactionResult { Success = true };
+            return new CryptoTransactionResult("", "", "success", 0m, "", "", 0m, DateTime.UtcNow);
         }
         
         var timestamp = DateTime.UtcNow;
@@ -255,7 +255,7 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(exchangeApiKey))
         {
-            return new ExchangeQuote();
+            return new ExchangeQuote("", "", "", 0m, 0m, 0m, 0m, DateTime.UtcNow);
         }
         
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -307,7 +307,7 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(exchangeApiKey))
         {
-            return new ExchangeResult { Success = true };
+            return new ExchangeResult("", "", "success", 0m, "", 0m, "", 0m, DateTime.UtcNow);
         }
         
         var quote = await _dbContext.CryptoExchangeQuotes
@@ -365,7 +365,7 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(priceApiKey))
         {
-            return new CryptoPrice();
+            return new CryptoPrice("", "", 0m, 0m, 0m, DateTime.UtcNow);
         }
         
         try
@@ -388,7 +388,7 @@ public class CryptoHostService : ICryptoHostService
         }
         catch (Exception ex)
         {
-            return new CryptoPrice();
+            return new CryptoPrice("", "", 0m, 0m, 0m, DateTime.UtcNow);
         }
     }
 
