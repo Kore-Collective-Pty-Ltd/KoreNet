@@ -1,0 +1,1550 @@
+﻿accounts-orchestrator:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+acquisition-bond:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+activation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+admin:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+admin-portal:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+afri-commodity-nexus:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+afri-token:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+africa-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+alie:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+apikoremesh:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+approvals:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+atomic-settlement:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+atomicswap:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+auth:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+autoheal-monitoring:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+azureaifoundry:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+azureeventgrid-integration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+balkc-ledger:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bank-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bank-documentation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bank-onboarding:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bank-onboarding-enhanced:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+banking:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bankserv-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+benjii-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+benjii-frontend:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bitcoin-node:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bitcoin-service:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bitcoinservice:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+blockchain-monitor:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+blockchainmonitor:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+blockchainswiftbridge:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bonds:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bridge-bsc-polygon:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bridge-eth-btc:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bridge-tron-eth:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+bullion-backed-carbon:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+carbon-credits:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cardcorrespondence:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cardportal:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cardprocessor:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cards:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cardtokenvault:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cases:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+celestial-quantum-orchestrator:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+central-orchestration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+certifications:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+channel-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+clearing-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+command-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+common-fabric:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+community-projects-tax:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+compliance:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+compliance-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+compliance-policy:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+compliance-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+configmap-governance:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+controlcenter:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+credential-lifecycle:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+credit-reconciler:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+credit-settlement:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cross-vault-arbitrage:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+crypto:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cryptohost:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cryptohostservice:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+cryptohostservice-module:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+customer-portal:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+deploy-job:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+devinai-integration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+dex-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+diamond-certification:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+digitalbridge:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+docs:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+elite-bank:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+emirates-islamic-bank-module:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+energy-credits:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+enterprise-orchestration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+escrow:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ethereum-node:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+event-publishing:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+exchange-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+extensions:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+fabric-data:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+fiatbridge:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+flashloan:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+flashmint:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+forensic-pack:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+form-43-101:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+frontend-server:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+frontliners:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+fux-token:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+fx:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+gbcc:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+gbcc-transactionflow:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+genesis-reconcile:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+gfv-tokens:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+glcontrol-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+globalmesh:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+globalmesh-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+globalpassport:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+gold-tourism:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+governance:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+governance-audit:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+governance-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+grafana-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+grandmaster:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+green-bonds:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+gssc:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+help-token:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+hummingbird:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+inspectorgadget:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+integrations:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+international-receptors:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+iot-rfid-tracking:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+isdo:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+iso20022:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+itt:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+itt-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+jpm:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+jpm-genesis:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+jpm-primeval-source:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+jurist:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kcsa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+keymanagement:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+keymanager:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kip:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kma:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-jpm-callback-unifier:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-jpm-gateway-v2:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-jpm-ledger-oracle:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-jpm-liquidity-turbine:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-jpm-regulator-hologram:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-jpm-simulator-multiverse:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-jpm-visibility-godmode:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-orch:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kore-reconcile:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreai-integration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreaudit:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korebridge:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korecard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korecardgateway:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korecardorchestrator:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korechain-api:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korechain-listener:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korechain-validators:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koredex:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koredoctor:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreexchange:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korefleet:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreglobal:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreguard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korehq:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreid:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreiso20022-module:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreledger:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koremesh:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korenation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korenet:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korenet-api:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korenet-api-client:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korenet-data:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korenet-v13-api:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korenow:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreone-card-issuance:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreoracle:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreorchestrator:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korepay:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korepayx:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korepulse:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korequantum:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korerouter:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kores2siban:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koresettlement:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koresshdelivery:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koreswiftnet:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+koretunnel:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korevalues:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korevault:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korevault-credit-reconciliation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korevault-ledger:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korevault-master:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korevaultdao:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+korevirtualcardmanager:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+kors-golive:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ledger-core:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ledger-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ledger-layers:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ledger-monitor:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ledger-truth:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+lick:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+lickcli:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+licksovereign:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+liquiditycard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+mesh:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+messaging:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+microsoftfabric-integration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+migration-runner:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+mlg-anomaly-hunt:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+module-registry:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+monitoring:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+morrison:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+network-token-service:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+nomfc-community:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+nostro:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+nvidiaaifoundry-integration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+observability:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+omegaomega-korenet-portal:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+omnibridge:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+omnifinal-mx:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+omniview:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+onboarding-portal:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+one-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+one-korenet:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+onekore:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+onofframp:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+optimization-engine:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+orchestration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+payblockx:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+paylockx-monitor:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+payment-diagnostics:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+payment-reconciliation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+paymentreconciliation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+payments:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+payments-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+paystack:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+physical-storage-network:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+playbook-service:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+posting:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+postpaymentreport:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+prometheus:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+quantum-handshake:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+quantum-key-rotation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+quest:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+rail-maturity-scoring:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+rails-provisioning:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+reconciliation-cron:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+regulatory-gateway:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+reliability-service:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+rememberme:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+reporting-platform:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+revolut:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+risk-engine:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+rrr:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sa-payment-visibility:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sahara:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+satellite-feed:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+satellite-verification:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+security:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+security-enforcement:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-chat:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-enforce:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-forceclear:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-inbound-worker:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-krpt-api:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-ledger-finality:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-live-monitor:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-omniview:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-persona:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinel-worker:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sentinelcli:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+settlement:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+settlement-authority:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+settlements-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+shadow-balancing:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+signalr-integration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+skr-issuance:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+smart-contracts:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+smartcity:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+smartcontract:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+smartcontracts:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sniffsniff:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sovereign-core:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sovereignbridge:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+spot-commodity-exchange:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sre-monitoring:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+stablecoin:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+stripe-webhook-injector:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+stripehook:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+superadmin-dashboard:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+sustainable-gold:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+teams-integration:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+tenant-identity:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+tenant-provisioning:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+threat-defense:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+tokenization:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+topology:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+transaction-gate:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+treasury:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+treasury-assert:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+treasury-dashboard-build:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+treasury-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ual:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ucc:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ufg:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+ull:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+uma:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+unify:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+universal-settlement:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+uv:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+vale:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+validation:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+validation-gate:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+verify:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+vip-portal:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+visibility-engine-sa:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+watchdog:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+wise:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
+workflow-job:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+
