@@ -9,6 +9,10 @@
 				"git+https://github.com/azure-ai-foundry/mcp-foundry.git",
 				"run-azure-ai-foundry-mcp"
 			]
+		},
+		"microsoft-sentinel-data-exploration": {
+			"url": "https://sentinel.microsoft.com/mcp/data-exploration",
+			"type": "http"
 		}
 	},
 	"inputs": []
