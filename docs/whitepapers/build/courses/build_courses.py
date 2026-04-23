@@ -278,7 +278,7 @@ async def render_artefact(browser, unit: Unit, artefact_id: str) -> Path | None:
     # Cover.
     page = await browser.new_page()
     try:
-        await page.goto(cover_path.resolve().as_uri(), wait_until="networkidle")
+        await page.goto(cover_path.resolve().as_uri(), wait_until="load")
         await page.wait_for_timeout(400)
         await page.emulate_media(media="print")
         await page.pdf(
@@ -296,7 +296,7 @@ async def render_artefact(browser, unit: Unit, artefact_id: str) -> Path | None:
     header_html, footer_html = build_header_footer(meta["name"], meta["reference"])
     page = await browser.new_page()
     try:
-        await page.goto(body_path.resolve().as_uri(), wait_until="networkidle")
+        await page.goto(body_path.resolve().as_uri(), wait_until="load")
         await page.wait_for_timeout(400)
         await page.emulate_media(media="print")
         await page.pdf(
