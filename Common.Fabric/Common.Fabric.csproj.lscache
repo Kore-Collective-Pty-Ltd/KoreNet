@@ -694,6 +694,10 @@ SystemicRiskAdversarial/
  Interfaces/ISystemicRiskServices.cs
  Models/SystemicRiskModels.cs
  Services/SystemicRiskAdversarialService.cs
+Tickets/
+ ILinearTicketService.cs
+ LinearTicketService.cs
+ NcdIssuanceEvent.cs
 ULL/
  InstitutionLiquidity.cs
  IULLServices.cs

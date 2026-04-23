@@ -237,6 +237,7 @@ Controllers/
  LickOrchestrationController.cs
  LickSealController.cs
  LickUniversalOrchestratorController.cs
+ LinearWebhookController.cs
  LiquidityCardController.cs
  MetricsController.cs
  MigrationDeploymentController.cs
@@ -1061,6 +1062,7 @@ Utilities/LogSanitizer.cs
  KORS.GoLive.Module/obj/Debug/net10.0/ref/KORS.GoLive.Module.dll
  LICK.Module/obj/Debug/net10.0/ref/LICK.Module.dll
  MessagingRail.Adapters.Module/obj/Debug/net10.0/ref/MessagingRail.Adapters.Module.dll
+ MSTeamsNotification.Module/obj/Debug/net10.0/ref/MSTeamsNotification.Module.dll
  OmniView/
   OmniView.Core/obj/Debug/net10.0/ref/OmniView.Core.dll
   OmniView.Ingestion/obj/Debug/net10.0/ref/OmniView.Ingestion.dll
@@ -1424,6 +1426,7 @@ Utilities/LogSanitizer.cs
  System.Xml.XPath.XDocument.dll
  WindowsBase.dll
 <NUGET>/
+ adaptivecards/1.2.3/lib/netstandard2.0/AdaptiveCards.dll
  adraffy.ensnormalize/0.1.5/lib/net5.0/ADRaffy.ENSNormalize.dll
  aspnetcore.healthchecks.npgsql/8.0.2/lib/net8.0/HealthChecks.NpgSql.dll
  aspnetcore.healthchecks.redis/8.0.1/lib/net6.0/HealthChecks.Redis.dll
@@ -1441,7 +1444,7 @@ Utilities/LogSanitizer.cs
  azure.security.keyvault.secrets/4.8.0/lib/net8.0/Azure.Security.KeyVault.Secrets.dll
  azure.storage.blobs/12.27.0/lib/net10.0/Azure.Storage.Blobs.dll
  azure.storage.common/12.26.0/lib/net10.0/Azure.Storage.Common.dll
- bouncycastle.cryptography/2.6.1/lib/net6.0/BouncyCastle.Cryptography.dll
+ bouncycastle.cryptography/2.6.2/lib/net6.0/BouncyCastle.Cryptography.dll
  csvhelper/33.0.1/lib/net8.0/CsvHelper.dll
  dapper/2.1.72/lib/net10.0/Dapper.dll
  fluentvalidation.aspnetcore/11.3.0/lib/net6.0/FluentValidation.AspNetCore.dll
@@ -1466,7 +1469,7 @@ Utilities/LogSanitizer.cs
  jsonpointer.net/3.0.3/lib/netstandard2.0/JsonPointer.Net.dll
  jsonschema.net/5.5.1/lib/netstandard2.0/JsonSchema.Net.dll
  jsonsubtypes/2.0.1/lib/netstandard2.0/JsonSubTypes.dll
- mailkit/4.14.1/lib/net8.0/MailKit.dll
+ mailkit/4.16.0/lib/net10.0/MailKit.dll
  mediatr.contracts/2.0.1/lib/netstandard2.0/MediatR.Contracts.dll
  mediatr/12.5.0/lib/net6.0/MediatR.dll
  messagepack.annotations/2.5.187/lib/netstandard2.0/MessagePack.Annotations.dll
@@ -1492,6 +1495,13 @@ Utilities/LogSanitizer.cs
   Microsoft.Azure.Cosmos.Serialization.HybridRow.dll
  microsoft.bcl.asyncinterfaces/10.0.3/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.bcl.hashcode/1.1.0/ref/netcoreapp2.1/Microsoft.Bcl.HashCode.dll
+ microsoft.bot.builder.integration.aspnet.core/4.22.9/lib/net8.0/Microsoft.Bot.Builder.Integration.AspNet.Core.dll
+ microsoft.bot.builder/4.22.9/lib/netstandard2.0/Microsoft.Bot.Builder.dll
+ microsoft.bot.configuration/4.22.9/lib/netstandard2.0/Microsoft.Bot.Configuration.dll
+ microsoft.bot.connector.streaming/4.22.9/lib/netstandard2.0/Microsoft.Bot.Connector.Streaming.dll
+ microsoft.bot.connector/4.22.9/lib/netstandard2.0/Microsoft.Bot.Connector.dll
+ microsoft.bot.schema/4.22.9/lib/netstandard2.0/Microsoft.Bot.Schema.dll
+ microsoft.bot.streaming/4.22.9/lib/netstandard2.0/Microsoft.Bot.Streaming.dll
  microsoft.build.framework/18.0.2/ref/net10.0/Microsoft.Build.Framework.dll
  microsoft.codeanalysis.common/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.dll
  microsoft.codeanalysis.csharp.workspaces/5.0.0/lib/net9.0/Microsoft.CodeAnalysis.CSharp.Workspaces.dll
@@ -1523,6 +1533,7 @@ Utilities/LogSanitizer.cs
  microsoft.graph/5.104.0/lib/net5.0/Microsoft.Graph.dll
  microsoft.identity.client.extensions.msal/4.83.1/lib/net8.0/Microsoft.Identity.Client.Extensions.Msal.dll
  microsoft.identity.client/4.83.3/lib/net8.0/Microsoft.Identity.Client.dll
+ microsoft.identity.web.certificateless/1.26.0/lib/netstandard2.0/Microsoft.Identity.Web.Certificateless.dll
  microsoft.identitymodel.abstractions/8.17.0/lib/net10.0/Microsoft.IdentityModel.Abstractions.dll
  microsoft.identitymodel.jsonwebtokens/8.17.0/lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll
  microsoft.identitymodel.logging/8.17.0/lib/net10.0/Microsoft.IdentityModel.Logging.dll
@@ -1566,6 +1577,7 @@ Utilities/LogSanitizer.cs
   Microsoft.ML.StandardTrainers.dll
   Microsoft.ML.Transforms.dll
  microsoft.openapi/2.4.1/lib/net8.0/Microsoft.OpenApi.dll
+ microsoft.rest.clientruntime/2.3.24/lib/netstandard2.0/Microsoft.Rest.ClientRuntime.dll
  microsoft.testplatform.testhost/17.14.1/lib/net8.0/
   Microsoft.TestPlatform.CommunicationUtilities.dll
   Microsoft.TestPlatform.CoreUtilities.dll
@@ -1577,7 +1589,7 @@ Utilities/LogSanitizer.cs
   testhost.dll
  microsoft.visualstudio.solutionpersistence/1.0.52/lib/net8.0/Microsoft.VisualStudio.SolutionPersistence.dll
  microsoft.win32.systemevents/6.0.0/lib/net6.0/Microsoft.Win32.SystemEvents.dll
- mimekit/4.14.0/lib/net8.0/MimeKit.dll
+ mimekit/4.16.0/lib/net10.0/MimeKit.dll
  mono.texttemplating/3.0.0/lib/net6.0/Mono.TextTemplating.dll
  nbitcoin.secp256k1/3.1.1/lib/net6.0/NBitcoin.Secp256k1.dll
  nbitcoin/7.0.43/lib/net6.0/NBitcoin.dll
@@ -1604,14 +1616,13 @@ Utilities/LogSanitizer.cs
  npgsql/10.0.0/lib/net10.0/Npgsql.dll
  numsharp.lite/0.1.8/lib/netstandard2.0/NumSharp.Lite.dll
  openai/2.1.0/lib/net6.0/OpenAI.dll
- opentelemetry.api.providerbuilderextensions/1.10.0/lib/net9.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll
- opentelemetry.api/1.10.0/lib/net9.0/OpenTelemetry.Api.dll
- opentelemetry.exporter.jaeger/1.5.1/lib/net6.0/OpenTelemetry.Exporter.Jaeger.dll
- opentelemetry.exporter.opentelemetryprotocol/1.10.0/lib/net9.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll
- opentelemetry.extensions.hosting/1.10.0/lib/net9.0/OpenTelemetry.Extensions.Hosting.dll
- opentelemetry.instrumentation.aspnetcore/1.10.1/lib/net8.0/OpenTelemetry.Instrumentation.AspNetCore.dll
- opentelemetry.instrumentation.http/1.10.0/lib/net8.0/OpenTelemetry.Instrumentation.Http.dll
- opentelemetry/1.10.0/lib/net9.0/OpenTelemetry.dll
+ opentelemetry.api.providerbuilderextensions/1.12.0/lib/net9.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll
+ opentelemetry.api/1.12.0/lib/net9.0/OpenTelemetry.Api.dll
+ opentelemetry.exporter.opentelemetryprotocol/1.11.2/lib/net9.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll
+ opentelemetry.extensions.hosting/1.11.2/lib/net9.0/OpenTelemetry.Extensions.Hosting.dll
+ opentelemetry.instrumentation.aspnetcore/1.11.1/lib/net8.0/OpenTelemetry.Instrumentation.AspNetCore.dll
+ opentelemetry.instrumentation.http/1.12.0/lib/net8.0/OpenTelemetry.Instrumentation.Http.dll
+ opentelemetry/1.11.2/lib/net9.0/OpenTelemetry.dll
  pipelines.sockets.unofficial/2.2.8/lib/net5.0/Pipelines.Sockets.Unofficial.dll
  polly.core/8.6.6/lib/net8.0/Polly.Core.dll
  polly.extensions.http/3.0.0/lib/netstandard2.0/Polly.Extensions.Http.dll
@@ -1654,7 +1665,7 @@ Utilities/LogSanitizer.cs
  system.io.hashing/10.0.1/lib/net10.0/System.IO.Hashing.dll
  system.memory.data/10.0.3/lib/net10.0/System.Memory.Data.dll
  system.numerics.tensors/8.0.0/lib/net8.0/System.Numerics.Tensors.dll
- system.security.cryptography.pkcs/8.0.1/lib/net8.0/System.Security.Cryptography.Pkcs.dll
+ system.security.cryptography.pkcs/10.0.0/lib/net10.0/System.Security.Cryptography.Pkcs.dll
  system.security.cryptography.protecteddata/6.0.0/lib/net6.0/System.Security.Cryptography.ProtectedData.dll
  system.security.permissions/6.0.0/lib/net6.0/System.Security.Permissions.dll
  system.windows.extensions/6.0.0/lib/net6.0/System.Windows.Extensions.dll
@@ -1714,10 +1725,87 @@ obj/Debug/net10.0/KoreNet.API.GeneratedMSBuildEditorConfig.editorconfig
 [additionalFiles]
 ../
  Common.Fabric/bin/Debug/net10.0/Common.Fabric.xml
+ CoreBanking.Connectors.Module/bin/Debug/net10.0/CoreBanking.Connectors.Module.xml
+ Escrow.Module/bin/Debug/net10.0/Escrow.Module.xml
  Fabric.Data/bin/Debug/net10.0/Fabric.Data.xml
+ GBCC.TransactionFlow/bin/Debug/net10.0/GBCC.TransactionFlow.xml
  KoreCardGateway.Module/bin/Debug/net10.0/KoreCardGateway.Module.xml
  KoreChain.Validators/bin/Debug/net10.0/KoreChain.Validators.xml
+ KoreLedger.Module/bin/Debug/net10.0/KoreLedger.Module.xml
+ KoreNet.BankingLayers/bin/Debug/net10.0/KoreNet.BankingLayers.xml
  KoreNet.Common/bin/Debug/net10.0/KoreNet.Common.xml
+ KoreNet.Config/bin/Debug/net10.0/KoreNet.Config.xml
+ KoreNet.Governance/bin/Debug/net10.0/KoreNet.Governance.xml
+ KoreNet.Ledger.Core/bin/Debug/net10.0/KoreNet.Ledger.Core.xml
+ KoreNet.OmegaEngine/bin/Debug/net10.0/KoreNet.OmegaEngine.xml
+ KoreNet.Sentinel.Contracts/bin/Debug/net10.0/KoreNet.Sentinel.Contracts.xml
+ KoreNet.Shared/bin/Debug/net10.0/KoreNet.Shared.xml
+ KoreNet.Teams/bin/Debug/net10.0/KoreNet.Teams.xml
+ KoreNet.Topology/bin/Debug/net10.0/KoreNet.Topology.xml
+ KoreNet.TransactionGate/bin/Debug/net10.0/KoreNet.TransactionGate.xml
+ KoreOrchestrator.Module/bin/Debug/net10.0/KoreOrchestrator.Module.xml
+ KoreReconcile.Core/bin/Debug/net10.0/KoreReconcile.Core.xml
+ KoreReconcile.Data/bin/Debug/net10.0/KoreReconcile.Data.xml
+ KoreReconcile.Services/bin/Debug/net10.0/KoreReconcile.Services.xml
+ KoreRouter.Module/bin/Debug/net10.0/KoreRouter.Module.xml
  KoreSettlement.Module/bin/Debug/net10.0/KoreSettlement.Module.xml
+ KoreTunnel.Module/bin/Debug/net10.0/KoreTunnel.Module.xml
+ KoreVault.Master/bin/Debug/net10.0/KoreVault.Master.xml
+ KoreVaultDAO.Module/bin/Debug/net10.0/KoreVaultDAO.Module.xml
+ KORS.GoLive.Module/bin/Debug/net10.0/KORS.GoLive.Module.xml
+ LICK.Module/bin/Debug/net10.0/LICK.Module.xml
+ MessagingRail.Adapters.Module/bin/Debug/net10.0/MessagingRail.Adapters.Module.xml
+ MSTeamsNotification.Module/bin/Debug/net10.0/MSTeamsNotification.Module.xml
+ OmniView/
+  OmniView.Core/bin/Debug/net10.0/OmniView.Core.xml
+  OmniView.Ingestion/bin/Debug/net10.0/OmniView.Ingestion.xml
+  OmniView.Reporting/bin/Debug/net10.0/OmniView.Reporting.xml
+ PaymentFinality.Module/bin/Debug/net10.0/PaymentFinality.Module.xml
  RailSync.Module/bin/Debug/net10.0/RailSync.Module.xml
- src/KoreNet.Messaging/bin/Debug/net10.0/KoreNet.Messaging.xml
+ Sentinel.Escalation.Module/bin/Debug/net10.0/Sentinel.Escalation.Module.xml
+ Sentinel.LedgerFinality/bin/Debug/net10.0/Sentinel.LedgerFinality.xml
+ Sentinel.Module/bin/Debug/net10.0/Sentinel.Module.xml
+ src/
+  KoreNet.Genesis/bin/Debug/net10.0/KoreNet.Genesis.xml
+  KoreNet.Messaging/bin/Debug/net10.0/KoreNet.Messaging.xml
+  KoreNet.Persistence.Postgres/bin/Debug/net10.0/KoreNet.Persistence.Postgres.xml
+  KoreNet.Sentinel/bin/Debug/net10.0/KoreNet.Sentinel.xml
+  modules/
+   KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Core/bin/Debug/net10.0/KoreNet.Bankserv.SA.Core.xml
+   KoreNet.Cases/
+    KoreNet.Cases.Application/bin/Debug/net10.0/KoreNet.Cases.Application.xml
+    KoreNet.Cases.Core/bin/Debug/net10.0/KoreNet.Cases.Core.xml
+   KoreNet.Channel.SA/
+    KoreNet.Channel.SA.Application/bin/Debug/net10.0/KoreNet.Channel.SA.Application.xml
+    KoreNet.Channel.SA.Core/bin/Debug/net10.0/KoreNet.Channel.SA.Core.xml
+   KoreNet.Compliance.SA/
+    KoreNet.Compliance.SA.Application/bin/Debug/net10.0/KoreNet.Compliance.SA.Application.xml
+    KoreNet.Compliance.SA.Core/bin/Debug/net10.0/KoreNet.Compliance.SA.Core.xml
+   KoreNet.GenesisFinalization/
+    KoreNet.GenesisFinalization.Application/bin/Debug/net10.0/KoreNet.GenesisFinalization.Application.xml
+    KoreNet.GenesisFinalization.Core/bin/Debug/net10.0/KoreNet.GenesisFinalization.Core.xml
+    KoreNet.GenesisFinalization.Host/bin/Debug/net10.0/KoreNet.GenesisFinalization.Host.xml
+    KoreNet.GenesisFinalization.Infrastructure/bin/Debug/net10.0/KoreNet.GenesisFinalization.Infrastructure.xml
+   KoreNet.GLControl.SA/KoreNet.GLControl.SA.Core/bin/Debug/net10.0/KoreNet.GLControl.SA.Core.xml
+   KoreNet.Payments.SA/
+    KoreNet.Payments.SA.Application/bin/Debug/net10.0/KoreNet.Payments.SA.Application.xml
+    KoreNet.Payments.SA.Core/bin/Debug/net10.0/KoreNet.Payments.SA.Core.xml
+   KoreNet.PostGenesisVerification/
+    KoreNet.PostGenesisVerification.Application/bin/Debug/net10.0/KoreNet.PostGenesisVerification.Application.xml
+    KoreNet.PostGenesisVerification.Core/bin/Debug/net10.0/KoreNet.PostGenesisVerification.Core.xml
+    KoreNet.PostGenesisVerification.Host/bin/Debug/net10.0/KoreNet.PostGenesisVerification.Host.xml
+    KoreNet.PostGenesisVerification.Infrastructure/bin/Debug/net10.0/KoreNet.PostGenesisVerification.Infrastructure.xml
+   KoreNet.PreGenesisReadiness/
+    KoreNet.PreGenesisReadiness.Application/bin/Debug/net10.0/KoreNet.PreGenesisReadiness.Application.xml
+    KoreNet.PreGenesisReadiness.Core/bin/Debug/net10.0/KoreNet.PreGenesisReadiness.Core.xml
+    KoreNet.PreGenesisReadiness.Host/bin/Debug/net10.0/KoreNet.PreGenesisReadiness.Host.xml
+    KoreNet.PreGenesisReadiness.Infrastructure/bin/Debug/net10.0/KoreNet.PreGenesisReadiness.Infrastructure.xml
+   KoreNet.Treasury.SA/
+    KoreNet.Treasury.SA.Application/bin/Debug/net10.0/KoreNet.Treasury.SA.Application.xml
+    KoreNet.Treasury.SA.Core/bin/Debug/net10.0/KoreNet.Treasury.SA.Core.xml
+    KoreNet.Treasury.SA.Infrastructure/bin/Debug/net10.0/KoreNet.Treasury.SA.Infrastructure.xml
+   KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Core/bin/Debug/net10.0/KoreNet.VisibilityEngine.SA.Core.xml
+ Stablecoin.Module/bin/Debug/net10.0/Stablecoin.Module.xml
+ Treasury.Module/bin/Debug/net10.0/Treasury.Module.xml
+ UCC.Module/bin/Debug/net10.0/UCC.Module.xml
+ ULL.Module/bin/Debug/net10.0/ULL.Module.xml

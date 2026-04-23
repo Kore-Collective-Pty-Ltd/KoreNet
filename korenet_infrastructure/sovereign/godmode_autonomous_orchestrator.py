@@ -22,6 +22,12 @@ from korenet_infrastructure.sovereign._evidence import (
     utcnow,
 )
 
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+except ImportError:
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        pass
+
 
 @dataclass
 class SubOrchestratorStatus:
@@ -131,6 +137,12 @@ class GodModeAutonomousOrchestrator:
             "swept_at": utcnow(),
         }
         seal = self._seal("godmode-composite-sweep", composite)
+        _eb_publish("control-plane-events", {
+            "event_type": "GODMODE_SWEEP_COMPLETE",
+            "sub_orchestrators_attested": len(self._sub_statuses),
+            "canonical_sha256": seal.get("canonical_sha256", ""),
+            "severity": "INFO",
+        })
         return {
             "composite": composite,
             "canonical_sha256": seal["canonical_sha256"],

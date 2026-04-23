@@ -159,25 +159,34 @@ class WellsFargoConnector(BankingRailConnector):
 
     def _authenticate(self) -> str:
         """
-        Authenticate with Wells Fargo OAuth2 endpoint.
+        Authenticates with Wells Fargo OAuth2 endpoint.
 
         Uses client credentials flow with API key.
         """
-        now = datetime.now(timezone.utc)
-
-        token_input = (
-            f"wf:{self._client_id}:{self._client_secret}:"
-            f"{now.strftime('%Y%m%d%H')}"
-        )
-        token_hash = hashlib.sha256(token_input.encode()).hexdigest()
-        self._oauth_token = f"wf_oauth_{token_hash[:48]}"
-        self._token_expiry = now + timedelta(hours=1)
-
-        logger.info(
-            "Wells Fargo OAuth2 token obtained (expires: %s)",
-            self._token_expiry.isoformat(),
-        )
-        return self._oauth_token
+        form_data = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+            "scope": "payments",
+        }
+        result = self._http_post_form(WF_AUTH_URL, form_data, timeout=10)
+        if result["ok"]:
+            body = result["body"]
+            if isinstance(body, str):
+                import json as _json
+                body = _json.loads(body)
+            token = body.get("access_token") or body.get("token") or body.get("id_token", "")
+            if token:
+                self._oauth_token = token
+                self._token_expiry = datetime.now(timezone.utc) + timedelta(
+                    seconds=int(body.get("expires_in", 3600))
+                )
+                logger.info(
+                    "Wells Fargo OAuth2 token obtained (expires: %s)",
+                    self._token_expiry.isoformat(),
+                )
+                return self._oauth_token
+        raise ConnectionError(f"Wells Fargo auth failed: HTTP {result['status_code']}")
 
     def _ensure_token_valid(self) -> None:
         """Refresh OAuth2 token if expired."""
@@ -357,6 +366,24 @@ class WellsFargoConnector(BankingRailConnector):
             selected_rail.value, fed_ref,
         )
 
+        # Submit to real API
+        api_payload = {
+            "kore_id": request.kore_id,
+            "uetr": request.uetr,
+            "amount": str(request.amount),
+            "currency": request.currency,
+            "sender_bic": request.sender_bic,
+            "beneficiary_account": request.beneficiary_account,
+            "beneficiary_bic": request.beneficiary_bic,
+            "rail": selected_rail.value,
+            "reference": fed_ref,
+        }
+        self._http_post(
+            f"{self._api_base_url}/payments/initiate",
+            api_payload,
+            token=self._oauth_token,
+        )
+
         return response
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
@@ -365,6 +392,32 @@ class WellsFargoConnector(BankingRailConnector):
 
         Endpoint: GET /payments/{paymentId}/status
         """
+        result = self._http_get(
+            f"{self._api_base_url}/payments/{rail_payment_id}/status",
+            token=self._oauth_token,
+        )
+        if result["ok"]:
+            body = result["body"]
+            if isinstance(body, str):
+                import json as _json
+                body = _json.loads(body)
+            api_status = body.get("status", "SETTLED")
+            status_map = {
+                "ACCEPTED": PaymentStatus.DISPATCHED,
+                "PENDING": PaymentStatus.DISPATCHED,
+                "SETTLED": PaymentStatus.SETTLED,
+                "REJECTED": PaymentStatus.REJECTED,
+                "FAILED": PaymentStatus.FAILED,
+            }
+            resolved = status_map.get(api_status.upper(), PaymentStatus.SETTLED)
+            if rail_payment_id in self._payment_history:
+                cached = self._payment_history[rail_payment_id]
+                cached.status = resolved
+                cached.rail_status = api_status
+                if resolved == PaymentStatus.SETTLED:
+                    cached.settled_at = datetime.now(timezone.utc).isoformat()
+                return cached
+
         if rail_payment_id in self._payment_history:
             response = self._payment_history[rail_payment_id]
             if response.status == PaymentStatus.DISPATCHED:
