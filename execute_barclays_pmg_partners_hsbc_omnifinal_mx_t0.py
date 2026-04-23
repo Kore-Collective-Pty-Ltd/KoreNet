@@ -65,8 +65,8 @@ except ImportError:
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "fallback-jwt-secret") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+LICK_HMAC_KEY = os.environ["JWT_SECRET"] or os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 if not LICK_HMAC_KEY:
     raise RuntimeError(

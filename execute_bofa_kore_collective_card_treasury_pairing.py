@@ -136,7 +136,7 @@ def get_production_jwt_token() -> str:
         return token
 
     # Use production JWT secret to generate token
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     # Generate JWT token with production claims
     import base64

@@ -36,7 +36,7 @@ def get_lick_secret():
         print(f"Error fetching LICK secret from Key Vault: {e}")
         # Fallback to environment variable
         return os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
 
 

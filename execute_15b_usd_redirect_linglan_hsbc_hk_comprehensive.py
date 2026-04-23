@@ -55,9 +55,9 @@ class FifteenBillionUSDLinglanRedirect:
         self.kore_id = f"KORE-TXN-{dt.utcnow().strftime('%m%d%y%H')}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}"
         self.uetr = str(uuid.uuid4())
 
-        self.jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        self.jwt_secret = os.environ["JWT_SECRET"]
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        self.lick_key = os.environ["JWT_SECRET"]
 
         self.amount = 15000000000.00
         self.currency = "USD"
@@ -98,7 +98,7 @@ class FifteenBillionUSDLinglanRedirect:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        lick_key = os.environ["JWT_SECRET"]
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"

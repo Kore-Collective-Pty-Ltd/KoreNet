@@ -508,7 +508,7 @@ def generate_jwt_token() -> str:
         }
         secret = JWT_SECRET
         if not secret:
-            secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            secret = os.environ["JWT_SECRET"]
         key_bytes = secret.encode("utf-8")
         if len(key_bytes) not in [16, 24, 32]:
             key_bytes = hashlib.sha256(key_bytes).digest()

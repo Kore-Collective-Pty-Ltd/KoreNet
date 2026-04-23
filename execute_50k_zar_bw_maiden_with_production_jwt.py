@@ -15,7 +15,7 @@ import requests
 
 def generate_production_jwt():
     """Generate JWT using production secret from korenet-secrets"""
-    jwt_secret = "korenet-jwt-secret-key-2024"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     payload = {
         "iss": "korenet.cloud",

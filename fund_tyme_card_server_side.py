@@ -196,7 +196,7 @@ def main():
     if not JWT_SECRET:
         print("\n⚠️  JWT_SECRET_KEY not found in environment")
         print("   Using fallback authentication")
-        JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        JWT_SECRET = os.environ["JWT_SECRET"]
     
     print_section("Generating Superadmin Authentication Token")
     token = generate_superadmin_token(JWT_SECRET)

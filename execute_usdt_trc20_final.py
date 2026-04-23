@@ -38,7 +38,7 @@ print("  Pod: Running on port 5003")
 print()
 
 # Generate LICK HMAC signature
-LICK_SECRET = "KoreNet-LICK-HMAC-Production-Secret-2024"
+LICK_SECRET = os.environ["KORE_LICK_HMAC_KEY"]
 timestamp = str(int(time.time()))
 
 payload = {

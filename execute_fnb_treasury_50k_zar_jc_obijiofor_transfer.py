@@ -50,7 +50,7 @@ except ImportError:
 # ============================================================================
 
 LICK_HMAC_KEY = "KoreNet-LICK-Production-HMAC-Key-2024-Secure"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Transfer Details
 TRANSFER_AMOUNT = 50000.00

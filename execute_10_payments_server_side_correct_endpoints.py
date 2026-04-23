@@ -297,7 +297,7 @@ class ServerSidePaymentExecutor:
         try:
             logger.info("🔑 Generating JWT token...")
 
-            jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret") or os.getenv(
+            jwt_secret = os.environ["JWT_SECRET"] or os.getenv(
                 "JWT_BEARER", ""
             )
 

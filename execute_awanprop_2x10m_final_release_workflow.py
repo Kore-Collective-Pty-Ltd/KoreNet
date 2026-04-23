@@ -73,7 +73,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # LICK Protocol Configuration - All Variants
 LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 # All LICK Authentication Variants

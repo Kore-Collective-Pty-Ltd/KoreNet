@@ -227,7 +227,7 @@ class BOCForceSettlementExecutor:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        lick_key = os.environ["JWT_SECRET"]
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"

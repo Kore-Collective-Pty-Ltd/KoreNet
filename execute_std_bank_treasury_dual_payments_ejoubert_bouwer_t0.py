@@ -58,7 +58,7 @@ KORENET_PROD_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
 )
 JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
@@ -279,7 +279,7 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
 
 def get_lick_hmac_secret() -> str:
     secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not secret:
         secret = JWT_SECRET

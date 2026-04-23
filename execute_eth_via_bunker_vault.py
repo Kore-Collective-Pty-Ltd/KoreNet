@@ -42,7 +42,7 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 
 def generate_jwt_token():
     """Generate JWT token for bryan@korenet.cloud authentication using exact Program.cs logic"""
-    secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    secret = os.environ["JWT_SECRET"]
     key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
 
     payload = {

@@ -23,7 +23,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:18080")
 LICK_HMAC_KEY = os.getenv("JWT_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_KEY:
     raise RuntimeError("JWT_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 CREDIT_LINE_ID = "CL-b203daa15db8478d87bdfbc11072dc61"
 ACCOUNT_NUMBER = "138135116634"

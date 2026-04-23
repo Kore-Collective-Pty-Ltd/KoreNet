@@ -28,10 +28,10 @@ class GuyVandalWiseAPIWorkflow:
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not self.lick_key:
-            self = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            self = os.environ["JWT_SECRET"]
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
 

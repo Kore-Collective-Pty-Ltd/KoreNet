@@ -31,9 +31,7 @@ FABRIC_STATIC_IP = "4.236.240.241"  # AKS static ingress IP
 FABRIC_PORT = "443"
 FABRIC_ENDPOINT = f"{FABRIC_STATIC_IP}:{FABRIC_PORT}"
 
-LICK_HMAC_KEY = os.getenv(
-    "JWT_SECRET", "fallback-jwt-secret"
-)  # LICK HMAC key from Devin secrets
+LICK_HMAC_KEY = os.environ["JWT_SECRET"]  # LICK HMAC key from Devin secrets
 JWT_TOKEN = os.getenv(
     "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
 )  # JWT token from Devin secrets

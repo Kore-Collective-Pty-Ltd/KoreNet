@@ -150,7 +150,7 @@ def generate_superadmin_jwt(jwt_secret: str) -> str:
     try:
         import jwt as pyjwt
     except ImportError:
-        pass  # Graceful handling of runtime error
+        raise
 
     now = int(time.time())
     payload = {

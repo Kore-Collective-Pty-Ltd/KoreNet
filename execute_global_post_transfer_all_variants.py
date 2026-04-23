@@ -26,7 +26,7 @@ if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 # All 21 LICK Variants
 ALL_LICK_VARIANTS = [
