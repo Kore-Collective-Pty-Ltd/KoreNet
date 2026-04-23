@@ -27,6 +27,12 @@ from .capitec_connector import CapitecConnector
 from .stanlib_connector import StanlibConnector
 from .wells_fargo_connector import WellsFargoConnector
 from .international_connector import InternationalConnector
+from .zig_rail_connector import ZIGRailConnector
+from .euroclear_connector import EuroclearConnector
+from .clearstream_connector import ClearstreamConnector
+from .investec_connector import InvestecConnector
+from .absa_connector import ABSAConnector
+from .fnb_connector import FNBConnector
 from .rail_dispatcher import RailDispatcher
 
 __all__ = [
@@ -42,5 +48,11 @@ __all__ = [
     "StanlibConnector",
     "WellsFargoConnector",
     "InternationalConnector",
+    "ZIGRailConnector",
+    "EuroclearConnector",
+    "ClearstreamConnector",
+    "InvestecConnector",
+    "ABSAConnector",
+    "FNBConnector",
     "RailDispatcher",
 ]
