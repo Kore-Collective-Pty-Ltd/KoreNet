@@ -1,0 +1,31 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [{
+          "name": "besu",
+          "image": "hyperledger/besu:25.5.0",
+          "volumeMounts": [
+            {"name": "genesis", "mountPath": "/etc/besu/genesis", "readOnly": true},
+            {"name": "data", "mountPath": "/data"},
+            {"name": "keys-normalized", "mountPath": "/keys-normalized", "readOnly": true}
+          ],
+          "env": [
+            {"name": "BESU_HOST_ALLOWLIST", "value": "*"},
+            {"name": "BESU_RPC_HTTP_API", "value": "ETH,NET,WEB3,TRACE,TXPOOL,CLIQUE,PERM"},
+            {"name": "BESU_RPC_HTTP_ENABLED", "value": "true"},
+            {"name": "BESU_RPC_WS_API", "value": "ETH,NET,WEB3,TRACE,TXPOOL,CLIQUE"},
+            {"name": "BESU_RPC_WS_ENABLED", "value": "true"},
+            {"name": "BESU_GENESIS_FILE", "value": "/etc/besu/genesis/genesis.json"},
+            {"name": "BESU_DATA_PATH", "value": "/data/korechain777"},
+            {"name": "BESU_MINER_ENABLED", "value": "true"},
+            {"name": "BESU_MINER_COINBASE", "value": "0x64c2462272d5a7abe445446a31b6c08e6feebb31"},
+            {"name": "BESU_NODE_PRIVATE_KEY_FILE", "value": "/keys-normalized/key"},
+            {"name": "BESU_P2P_ENABLED", "value": "true"},
+            {"name": "BESU_RPC_HTTP_CORS_ORIGINS", "value": "all"}
+          ]
+        }]
+      }
+    }
+  }
+}

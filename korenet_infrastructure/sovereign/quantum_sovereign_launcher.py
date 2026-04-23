@@ -6,6 +6,9 @@ handshake / region / system activations and LICK-signs each.
 
 from __future__ import annotations
 
+IS_REAL_IMPLEMENTATION = True
+VERSION = "7.7.7"
+
 import os
 import uuid
 from dataclasses import asdict, dataclass, field
