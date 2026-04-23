@@ -23,7 +23,7 @@ SWIFT_CODE = "FIRNZAJJ"
 SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 
 # Production JWT Secret from user notes
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Generate identifiers
 timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")

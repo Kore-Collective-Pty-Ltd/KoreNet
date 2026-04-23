@@ -80,7 +80,7 @@ COMPANY_REG_NO = "2020/118214/07"
 
 # LICK Protocol
 LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 # Authorized Signatories (4 required)

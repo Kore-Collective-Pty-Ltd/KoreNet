@@ -75,11 +75,14 @@ LICK_HMAC_KEY = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
         "KORE_LICK_HMAC_KEY",
-        os.getenv("JWT_SECRET", "fallback-jwt-secret"),
+        os.environ["JWT_SECRET"],
     ),
 )
 if not LICK_HMAC_KEY:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "Production enforcement: LICK_HMAC_KEY is required. "
+        "No fallback or silent skip allowed in production."
+    )
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"

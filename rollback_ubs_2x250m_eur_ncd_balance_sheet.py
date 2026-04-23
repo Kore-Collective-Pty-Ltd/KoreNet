@@ -496,7 +496,6 @@ class UBSRollbackNCDExecutor:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
-
     def generate_kore_id(self) -> str:
         ts = datetime.now(timezone.utc).strftime("%d%m%y%S")
         rnd = uuid.uuid4().hex[:8].upper()
@@ -509,7 +508,10 @@ class UBSRollbackNCDExecutor:
         self, payload: str, timestamp: str, lick_type: str = "standard"
     ) -> str:
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256

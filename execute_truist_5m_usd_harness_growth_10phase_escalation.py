@@ -162,19 +162,19 @@ def generate_lick_signature(
 ) -> str:
     """Generate LICK signature (HMAC-SHA256)"""
     hmac_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ).encode()
     if not hmac_key:
-        hmac_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        hmac_key = os.environ["JWT_SECRET"]
     try:
         hmac_key = base64.b64decode(
             os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", "korenet-production-hmac-key"),
+                os.environ["JWT_SECRET"],
             )
         )
         if not hmac_key:
-            hmac_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            hmac_key = os.environ["JWT_SECRET"]
     except:
         pass
     message = f"{variant}|{payload}|{timestamp}"

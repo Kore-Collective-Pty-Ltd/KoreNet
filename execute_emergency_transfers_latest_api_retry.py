@@ -19,7 +19,7 @@ def execute_emergency_transfers_latest_retry():
     print("=" * 70)
 
     jwt_bearer = os.getenv("JWT_BEARER", "")
-    jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    jwt_secret = os.environ["JWT_SECRET"]
 
     working_auth = None
 

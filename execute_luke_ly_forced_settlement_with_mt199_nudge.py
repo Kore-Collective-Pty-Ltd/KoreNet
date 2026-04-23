@@ -32,7 +32,7 @@ logging.basicConfig(
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
+JWT_SECRET = os.environ["JWT_SECRET"]
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
@@ -91,7 +91,7 @@ class LukeLyForcedSettlementExecutor:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        lick_key = os.environ["JWT_SECRET"]
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"

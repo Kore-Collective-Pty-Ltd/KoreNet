@@ -64,9 +64,7 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_SECRET_KEY = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET_KEY = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = JWT_SECRET_KEY
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 

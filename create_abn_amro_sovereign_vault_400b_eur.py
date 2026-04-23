@@ -80,8 +80,7 @@ import time
 from datetime import datetime, timedelta
 
 payload = {json.dumps(jwt_payload)}
-secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-
+secret = os.environ["JWT_SECRET"]
 token = jwt.encode(payload, secret, algorithm="HS256")
 print(token)
 """

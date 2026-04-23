@@ -104,15 +104,18 @@ KORENET_PROD_TOKEN = os.getenv(
     "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 )
 if not KORENET_PROD_TOKEN:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "Production enforcement: KORENET_PROD_TOKEN is required. "
+        "No fallback or silent skip allowed in production."
+    )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
@@ -305,7 +308,10 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 def get_lick_key_bytes():
     secret = LICK_HMAC_SECRET
     if not secret:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: secret is required. "
+            "No fallback or silent skip allowed in production."
+        )
     try:
         return base64.b64decode(secret)
     except Exception:

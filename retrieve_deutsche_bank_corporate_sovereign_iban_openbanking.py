@@ -97,9 +97,7 @@ OPENBANKING_URL = os.getenv(
 )
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
-LICK_HMAC_KEY = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")

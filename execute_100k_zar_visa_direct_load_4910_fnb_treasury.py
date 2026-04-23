@@ -73,7 +73,7 @@ ORCHESTRATOR_ENDPOINT = os.getenv(
 )
 ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
 LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 VAULT_NAME = "koreconfigsa"
 JWT_SECRET_NAME = "jwt-secret"
@@ -276,7 +276,7 @@ def get_production_auth_token():
     if prod_token and prod_token.startswith("eyJ"):
         logger.info("Using existing JWT token from environment")
         return prod_token
-    jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    jwt_secret = os.environ["JWT_SECRET"]
     if not jwt_secret and AZURE_AVAILABLE:
         try:
             azure_sp = os.getenv("Azure_Service_Principal")

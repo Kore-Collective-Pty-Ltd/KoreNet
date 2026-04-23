@@ -90,7 +90,7 @@ WF_API_BASE_URL = "https://api.wellsfargo.com"
 WF_ACH_API_URL = f"{WF_API_BASE_URL}/ach/v2/payments/direct-debits"
 
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 BEARER_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
@@ -322,7 +322,10 @@ def get_coreledger_server_time() -> float:
 
 def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     if not LICK_HMAC_KEY:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: LICK_HMAC_KEY is required. "
+            "No fallback or silent skip allowed in production."
+        )
     message = payload_str + "\n" + str(timestamp)
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)

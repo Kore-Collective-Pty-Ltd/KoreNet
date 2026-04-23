@@ -139,7 +139,7 @@ class CitibankFedwireTransfer:
         timestamp = str(int(time.time()))
         body = json.dumps(payload, separators=(",", ":"))
         secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not secret:
             logger.warning("KORE_LICK_HMAC_KEY not set - production key is required")

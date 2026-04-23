@@ -37,7 +37,7 @@ class Emirates400MWorkflow:
         self.user_email = os.getenv("USER_EMAIL", "settlement.executor@korenet.vip")
         self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
         self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not self.lick_key:
             pass  # Graceful handling of runtime error

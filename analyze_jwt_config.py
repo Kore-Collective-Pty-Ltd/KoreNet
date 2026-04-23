@@ -50,7 +50,7 @@ def generate_jwt_with_exact_config(jwt_config):
         print("❌ No JWT config available")
         return None
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     expected_length = jwt_config.get("secretKeyLength", 32)
     print(f"Expected secret key length: {expected_length}")

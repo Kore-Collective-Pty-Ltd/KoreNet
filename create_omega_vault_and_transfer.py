@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 # Configuration
 API_BASE = "https://api.korenet.cloud/api"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 def generate_jwt_token():
     """Generate superadmin JWT token"""

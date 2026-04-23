@@ -22,9 +22,12 @@ import requests
 API_BASE_URL = "https://api.korenet.cloud"
 PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 if not PRODUCTION_JWT:
-    pass  # Graceful handling of runtime error
+    raise RuntimeError(
+        "Production enforcement: PRODUCTION_JWT is required. "
+        "No fallback or silent skip allowed in production."
+    )
 REAL_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not REAL_LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -114,10 +117,16 @@ class FinalWorkingTransfer:
         api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "Production enforcement: jwt_token is required. "
+                "No fallback or silent skip allowed in production."
+            )
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
-            pass  # Graceful handling of runtime error
+            raise RuntimeError(
+                "Production enforcement: lick_key is required. "
+                "No fallback or silent skip allowed in production."
+            )
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(

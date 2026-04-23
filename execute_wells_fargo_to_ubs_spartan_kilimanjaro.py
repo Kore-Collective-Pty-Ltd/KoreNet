@@ -130,7 +130,10 @@ def generate_universal_lick_signature(payload):
 
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if not lick_key:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: lick_key is required. "
+            "No fallback or silent skip allowed in production."
+        )
     signature_input = f"{payload}|{lick_key}|{transaction_date.isoformat()}"
     return hashlib.sha256(signature_input.encode()).hexdigest()
 

@@ -30,7 +30,7 @@ from PIL import Image as PILImage, ImageDraw, ImageFont
 import hashlib
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def generate_jwt_token():

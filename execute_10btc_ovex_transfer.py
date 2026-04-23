@@ -50,7 +50,10 @@ def get_ovex_jwt_token():
     """Get OVEX JWT token for authentication"""
     ovex_token = os.getenv("OVEX_JWT_TOKEN")
     if not ovex_token:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: ovex_token is required. "
+            "No fallback or silent skip allowed in production."
+        )
     return ovex_token
 
 

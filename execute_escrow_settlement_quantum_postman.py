@@ -85,10 +85,10 @@ def execute_quantum_postman_escrow():
 
     jwt_secret = os.getenv("JWT_API_KEY")
     lick_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not lick_secret:
-        lick_secret = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        lick_secret = os.environ["JWT_SECRET"]
 
     if not jwt_secret or not lick_secret:
         print(
