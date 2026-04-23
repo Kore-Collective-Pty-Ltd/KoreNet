@@ -13,7 +13,7 @@ import requests
 
 def generate_sasfi_jwt_token():
     """Generate JWT token for SASFI payment authentication"""
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
     key_bytes = hashlib.sha256(jwt_secret.encode("utf-8")).digest()
 
     payload = {

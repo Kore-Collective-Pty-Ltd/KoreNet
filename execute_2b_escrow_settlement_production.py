@@ -55,7 +55,7 @@ class ProductionEscrowSettlement:
         self.uetr = str(uuid.uuid4())
         self.results = {}
 
-        self.jwt_secret = os.getenv("JWT_SECRET", "")
+        self.jwt_secret = os.environ["JWT_SECRET"]
 
         print("=" * 80)
         print("KORENET PRODUCTION ESCROW SETTLEMENT")

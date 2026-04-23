@@ -114,7 +114,7 @@ STANBIC_ACH_ENDPOINT = f"{STANBIC_API_URL}/payments/ach/direct-debits"
 STANBIC_MX_ENDPOINT = f"{STANBIC_API_URL}/payments/mx/pacs008"
 
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 BEARER_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")

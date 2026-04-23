@@ -271,7 +271,7 @@ class EscrowSettlementOrchestrator:
             "KORENET_PROD_TOKEN"
         )
         lick_secret = self.kv_client.get_secret("KORE_LICK_HMAC_KEY") or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
 
         if lick_secret:

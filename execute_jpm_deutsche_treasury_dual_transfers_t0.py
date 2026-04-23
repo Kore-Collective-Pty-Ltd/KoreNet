@@ -133,11 +133,11 @@ KORENET_PROD_TOKEN = os.getenv(
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 TIMEOUT = 120
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -359,7 +359,7 @@ def get_lick_key_bytes() -> bytes:
     secret = LICK_HMAC_SECRET
     if not secret:
         _lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ) or os.getenv("LICK_HMAC_SECRET")
         if not _lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

@@ -90,7 +90,7 @@ CHAIN_ENDPOINT = os.getenv("CHAIN_ENDPOINT", f"{API_BASE_URL}/api/v1/chain")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY",
-    os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"),
+    os.environ["JWT_SECRET"],
 )
 
 COMPANY_NAME = "Kore Collective Pty Ltd"

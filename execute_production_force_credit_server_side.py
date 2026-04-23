@@ -180,7 +180,7 @@ def execute_direct_api_force_credit(operation_config):
 
     requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     jwt_payload = {
         "iss": "korenet.cloud",

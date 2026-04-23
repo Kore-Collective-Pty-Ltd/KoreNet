@@ -163,15 +163,15 @@ class ZizhouKenyaPaymentOrchestrator:
 
         # Special handling for common secrets
         if secret_name in ["jwt-secret", "JWT_SECRET"]:
-            if os.getenv("JWT_SECRET", "fallback-jwt-secret"):
+            if os.environ["JWT_SECRET"]:
                 logger.info("Using JWT_SECRET environment variable")
-                return os.getenv("JWT_SECRET", "fallback-jwt-secret")
+                return os.environ["JWT_SECRET"]
 
         if secret_name in ["KORE-LICK-HMAC-KEY", "KORE_LICK_HMAC_KEY"]:
             # Use a production LICK key or generate one for this session
             lick_key = (
                 os.getenv(
-                    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+                    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
                 )
                 or "kore-lick-production-hmac-key-2025"
             )
@@ -515,7 +515,7 @@ class ZizhouKenyaPaymentOrchestrator:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        lick_key = os.environ["JWT_SECRET"]
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"

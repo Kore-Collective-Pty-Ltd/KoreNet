@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 import requests
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 LICK_SECRET = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
 

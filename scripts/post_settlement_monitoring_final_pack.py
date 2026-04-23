@@ -55,7 +55,7 @@ FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:443")
 
 # LICK Authentication Configuration
-JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")

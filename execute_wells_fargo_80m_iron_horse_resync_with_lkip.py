@@ -103,7 +103,7 @@ class WellsFargoIronHorseResyncProcessor:
                 "authentication_method": "LKIP",
             }
 
-            lkip_secret = os.getenv("JWT_SECRET", "lkip-secret-key")
+            lkip_secret = os.environ["JWT_SECRET"]
             lkip_signature = self.generate_lkip_signature(resync_payload, lkip_secret)
 
             headers = {

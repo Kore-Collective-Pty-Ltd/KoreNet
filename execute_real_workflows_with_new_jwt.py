@@ -18,7 +18,7 @@ import jwt as pyjwt
 import requests
 
 # Generate new JWT token with correct secret
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 ISSUER = "korenet.cloud"
 AUDIENCE = "api.korenet.cloud"
 
@@ -44,7 +44,7 @@ def generate_jwt_token():
 API_BASE_URL = "https://api.korenet.cloud/api"
 JWT_BEARER = generate_jwt_token()
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 print(f"Generated new JWT token: {JWT_BEARER[:50]}...")

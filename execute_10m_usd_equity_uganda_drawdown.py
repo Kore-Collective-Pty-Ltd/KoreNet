@@ -45,7 +45,10 @@ def get_auth_token():
         "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
     )
     if not token:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: token is required. "
+            "No fallback or silent skip allowed in production."
+        )
     return token
 
 

@@ -42,10 +42,10 @@ logger = logging.getLogger(__name__)
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 PAYMENT_CONFIG = {
     "amount": 2500000.00,

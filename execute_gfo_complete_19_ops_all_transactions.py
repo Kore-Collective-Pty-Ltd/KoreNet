@@ -264,9 +264,9 @@ class GFOComplete19OpsOrchestrator:
         logger.info("=" * 100)
 
         # Try environment variables first
-        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -364,14 +364,19 @@ class GFOComplete19OpsOrchestrator:
 
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
-        pass  # Graceful handling of runtime error
-
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
     def generate_lick_signature(
         self, payload: str, timestamp: str, lick_type: str = "standard"
     ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(

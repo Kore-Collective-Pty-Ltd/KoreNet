@@ -14,7 +14,7 @@ import requests
 def execute_transfer():
     """Execute R500,000 transfer with real production JWT secret"""
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2025-Production-Grade-1756915678-512-Bit-Cryptographically-Secure-Random-Generation-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Maximum-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing-xg4ZbxFjpafKcHmvbHerMnnkIliCyXh+3tl4Gwb0BU/Lcq0LqL8xteOir1RbIrxBvvjS5DTXO1qhnu4k5ejyLg=="
+    jwt_secret = os.environ["JWT_SECRET"]
 
     payload = {
         "iss": "korenet.cloud",

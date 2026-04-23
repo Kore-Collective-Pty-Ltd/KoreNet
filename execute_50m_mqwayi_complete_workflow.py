@@ -707,7 +707,10 @@ def main():
 
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if not lick_key:
-        pass  # Graceful handling of runtime error
+        raise RuntimeError(
+            "Production enforcement: lick_key is required. "
+            "No fallback or silent skip allowed in production."
+        )
     print(f"LICK key loaded: {lick_key[:10]}...")
     print()
 

@@ -226,10 +226,10 @@ def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault"""
     # First try environment variable
     env_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not env_key:
-        env_key = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        env_key = os.environ["JWT_SECRET"]
     if env_key:
         logger.info("Using LICK HMAC key from environment variable")
         try:

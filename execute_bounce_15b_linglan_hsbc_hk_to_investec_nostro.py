@@ -120,7 +120,7 @@ LEDGER_SYNC_API_URL = f"{API_BASE_URL}/api/v1/ledger-sync"
 UNIFIED_ACCOUNTS_API_URL = f"{API_BASE_URL}/api/UnifiedAccounts"
 
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")
@@ -957,7 +957,7 @@ def submit_to_production_rail(p: Dict[str, Any]) -> Dict[str, Any]:
     if requests is None:
         return {"status": "LOCAL_FALLBACK", "reason": "requests_unavailable"}
     jwt_token = os.getenv("JWT_BEARER", "")
-    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     lick_ts = str(int(_time.time()))
     canonical = payload["transferId"] + "\n" + lick_ts
     lick_sig = hmac_mod.new(

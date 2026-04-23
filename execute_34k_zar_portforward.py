@@ -22,7 +22,7 @@ from payments_pb2_grpc import PaymentsStub
 FABRIC_ENDPOINT = "localhost:50051"
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 PAYMENT_34K_ZAR = {

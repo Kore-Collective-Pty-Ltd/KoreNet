@@ -12,7 +12,7 @@ import jwt as pyjwt
 import requests
 
 # Generate JWT token with Devin secrets JWT_SECRET
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def generate_jwt_token():

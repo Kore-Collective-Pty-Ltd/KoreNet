@@ -46,10 +46,10 @@ JWT_TOKEN = os.getenv(
     "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 )
 LICK_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_KEY:
-    LICK_KEY = os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+    LICK_KEY = os.environ["JWT_SECRET"]
 
 # API base URL
 API_BASE = "https://api.korenet.cloud/api"

@@ -55,7 +55,7 @@ def generate_uv_lick_headers(
     body_compact = json.dumps(payload, separators=(",", ":"))
 
     KORE_LICK_HMAC_KEY = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not KORE_LICK_HMAC_KEY:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

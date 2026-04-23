@@ -148,7 +148,7 @@ class EscrowSettlementOrchestrator:
 
         env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
         env_lick = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not env_lick:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

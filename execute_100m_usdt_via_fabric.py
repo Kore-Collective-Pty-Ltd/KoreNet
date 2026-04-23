@@ -84,7 +84,7 @@ def get_lick_hmac_key():
 
     # Fallback to environment variable
     return os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
 
 

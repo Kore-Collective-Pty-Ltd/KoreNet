@@ -233,11 +233,11 @@ KORE_COLLECTIVE_REG = "2020/118214/07"
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or use default"""
     key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not key:
         key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "korenet-production-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ) or os.getenv("LICK_HMAC_SECRET")
         if not key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
