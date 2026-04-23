@@ -658,7 +658,7 @@ MODULES: dict[str, dict] = {
             "KoreNation",
         ],
         "metrics": [
-            ("Published pathways", "24 initial patterns", "treasury → validator charter"),
+            ("Published pathways", "42 initial patterns", "treasury → bridge continuity"),
             ("Axes composed", "3 constitutional axes", "level · track · role family"),
             ("Re-attestation", "Shortest component wins", "fail-closed bundle validity"),
         ],
@@ -687,7 +687,7 @@ MODULES: dict[str, dict] = {
             "KoreNation",
         ],
         "metrics": [
-            ("Hiring pathways", "24 mapped roles", "operator → architect → auditor"),
+            ("Hiring pathways", "42 mapped roles", "operator → architect → auditor"),
             ("Programme axes", "3 constitutional inputs", "track · level · role family"),
             ("Usage model", "Employer + registrar", "staffing and vacancy design"),
         ],

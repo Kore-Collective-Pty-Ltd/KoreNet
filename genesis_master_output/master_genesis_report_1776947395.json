@@ -1,0 +1,59 @@
+{
+  "master_lick_algorithm": "HMAC-SHA256",
+  "master_lick_signature": "5e2b87b9a2559ccbaefa03052cd8e43f24a219152e6a0b520482ab0a4150a886",
+  "mode": "FULL",
+  "phases": [
+    {
+      "error": null,
+      "evidence_sha256": "f3e5d1e2c87a0049070e14ecbe7455d884798b4ef031cf4230084ff8f629430d",
+      "finished_at": "2026-04-23T12:29:49.276619+00:00",
+      "name": "swift_banking_genesis",
+      "started_at": "2026-04-23T12:29:49.260407+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "74132d3f18ed4cdea34ad6b5b1dcb802cf284db01cc92750de53b02b55427c7c",
+      "finished_at": "2026-04-23T12:29:49.400536+00:00",
+      "name": "sovereign_treasury_genesis",
+      "started_at": "2026-04-23T12:29:49.276683+00:00",
+      "status": "COMPLETED",
+      "tier": "B"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "662dc352f79a2c9a14a19dcef63d648508f3b7413b973525fb55268e074808d6",
+      "finished_at": "2026-04-23T12:29:49.416306+00:00",
+      "name": "korebtc_genesis",
+      "started_at": "2026-04-23T12:29:49.400620+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "493fdb6703687891e9e46083ce3cf1a9463a4fd8c2d78c884c9f224c1be41b5d",
+      "finished_at": "2026-04-23T12:29:49.416447+00:00",
+      "name": "evm_chain_genesis",
+      "started_at": "2026-04-23T12:29:49.416403+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": "Deployer 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 has zero balance; fund it from the genesis alloc before PR-4 genesis runs.",
+      "evidence_sha256": null,
+      "finished_at": "2026-04-23T12:29:55.526103+00:00",
+      "name": "monetary_layer_genesis",
+      "started_at": "2026-04-23T12:29:49.416466+00:00",
+      "status": "FAILED",
+      "tier": "A"
+    }
+  ],
+  "preconditions": {
+    "hydration_complete": true,
+    "krpt_listening_only": true,
+    "lick_validation_only": true,
+    "sentinel_armed": true
+  },
+  "timestamp_utc": "2026-04-23T12:29:55.526184+00:00"
+}
