@@ -38,7 +38,9 @@ import jwt
 import requests
 import urllib3
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+# Only suppress InsecureRequestWarning when SSL verification is explicitly disabled.
+if os.getenv("KORENET_SSL_VERIFY", "true").lower() == "false":
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -76,9 +78,27 @@ BANK_CONNECTOR_URL = os.getenv(
     "BANK_CONNECTOR_URL", "https://bankconnector.korenet.cloud/api/v1"
 )
 
-# SSL verification — disabled by default for self-signed/internal KoreNet certs.
-# Set KORENET_SSL_VERIFY=true to enforce strict certificate validation.
-SSL_VERIFY: bool = os.getenv("KORENET_SSL_VERIFY", "false").lower() == "true"
+# SSL verification — uses Kore Collective Root CA by default.
+# The bundled CA cert validates *.korenet.cloud wildcard certificates.
+# Set KORENET_SSL_VERIFY=false to disable certificate validation entirely.
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_KORE_CA_BUNDLE = _SCRIPT_DIR / "kore-collective-root-ca.pem"
+
+
+def _resolve_ssl_verify():
+    """Return the value for requests verify= parameter."""
+    env_val = os.getenv("KORENET_SSL_VERIFY", "true").lower()
+    if env_val == "false":
+        return False
+    ca_env = os.getenv("KORENET_CA_BUNDLE", "")
+    if ca_env and os.path.isfile(ca_env):
+        return ca_env
+    if _KORE_CA_BUNDLE.is_file():
+        return str(_KORE_CA_BUNDLE)
+    return True
+
+
+SSL_VERIFY = _resolve_ssl_verify()
 
 # mTLS Certificate Paths (Universal mTLS SuperAdmin)
 MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", "/opt/korenet/certs/client.crt")
@@ -1061,7 +1081,7 @@ class GoLiveOrchestratorService:
             logger.warning(
                 "mTLS certificates not found at configured paths, "
                 "proceeding with standard TLS (verify=%s)",
-                SSL_VERIFY,
+                SSL_VERIFY if isinstance(SSL_VERIFY, bool) else "CA-bundle",
             )
         return session
 
