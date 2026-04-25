@@ -1,0 +1,12 @@
+COMPLIANCE CERTIFICATE
+============================================================
+Certificate ID: CC-20260425-a4134c4b43a0
+KoreID: KORE-LEG2-04252657/5DAD-09C1
+UETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1
+AML Screening: PASSED
+Sanctions Check: PASSED
+KYC Verification: PASSED
+Source of Funds: VERIFIED
+FATF Travel Rule: COMPLIANT
+Risk Classification: INSTITUTIONAL / SOVEREIGN
+Issuer: Kore Collective Pty Ltd (2020/118214/07)
