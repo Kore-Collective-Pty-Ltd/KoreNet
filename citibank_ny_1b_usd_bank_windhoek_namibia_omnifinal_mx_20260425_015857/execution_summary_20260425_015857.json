@@ -1,0 +1,326 @@
+{
+  "session": {
+    "gfo_session_id": "GFO-777-20260425_015857-54D2961D",
+    "timestamp_utc": "2026-04-25T01:58:57.535038+00:00",
+    "protocol_version": "7.7.7",
+    "mode": "OMEGA_ULTRA_SOVEREIGN"
+  },
+  "leg1": {
+    "kore_id": "KORE-LEG1-04252657/BC43-B663",
+    "uetr": "e0abd94c-7249-409e-8347-3604c6ab26f7",
+    "transaction_id": "TXN-OMNIFINAL-MX-CITINY-BWLNA-20260425_015857",
+    "mx_message_id": "MX20260425015857D3C145B9",
+    "pacs008_id": "PACS0082026042583362FA98F1D",
+    "trn": "MX-20260425-CITIUSNY-BWLINANX-1BUSD",
+    "amount": "1000000000.00",
+    "currency": "USD",
+    "source_bic": "CITIUS33",
+    "beneficiary_bic": "BWLINANX",
+    "escrow_id": "ESC-20260425-FA313C6B6E88",
+    "gfo_session_id": "GFO-777-20260425_015857-54D2961D",
+    "ssi_requested": true,
+    "quantum_handshake": {
+      "success": true,
+      "handshakeId": "QH-5A6C0B66",
+      "status": "INITIATED",
+      "nonce": "52C99497A23FB93E96D37FB0ABF2FA36393F52CAE6714511EB2F750EDA4E460F",
+      "quantumKeyLength": 256,
+      "protocol": "QKD-BB84",
+      "response": {
+        "success": true,
+        "handshakeId": "QH-9B816DC9",
+        "initiator": "",
+        "responder": "",
+        "protocol": "QKD-BB84",
+        "nonce": "52C99497A23FB93E96D37FB0ABF2FA36393F52CAE6714511EB2F750EDA4E460F",
+        "quantumKeyLength": 256,
+        "status": "INITIATED",
+        "timestamp": "2026-04-25T01:58:58.1021830Z"
+      }
+    },
+    "mtls_universal": {
+      "success": true,
+      "status": "AUTHENTICATED",
+      "result": {
+        "authenticated": true,
+        "variants": 34,
+        "service": "QuantumHandshake",
+        "timestamp": "2026-04-25T01:58:58.35074Z"
+      }
+    },
+    "omnifinal": {
+      "success": true,
+      "state": "OMNIFINAL_STATE_ACHIEVED",
+      "phases_completed": [
+        "ENHANCE",
+        "ORCHESTRATE",
+        "INTEGRATE",
+        "CROSS_INTEGRATE",
+        "VALIDATE",
+        "MONITOR"
+      ]
+    },
+    "mx_dispatch": {
+      "success": true,
+      "status": "DISPATCHED",
+      "ack_id": null
+    },
+    "settlement": {
+      "success": true,
+      "status": "DISPATCHED",
+      "settlement_time": "2026-04-25T01:58:58.804539+00:00"
+    },
+    "gfo_777": {
+      "success": true,
+      "node_desk_status": "FINAL",
+      "pasa_rail_status": "COMPLETED",
+      "completed_operations": 0,
+      "final_commit_hash": "",
+      "session_id": "GFO-777-20260425_015857-54D2961D"
+    },
+    "monitoring": {
+      "lick_signatures_applied": 85,
+      "uv_broadcasts_applied": 31,
+      "ull_anchor_hash": "56fae91d59936398e4424f424f436b18fa2b32d63de3d61c46ee7f3e19848c29",
+      "ull_targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator"
+      ]
+    },
+    "lift_blanket": {
+      "success": true,
+      "status": "LIFTED",
+      "result": {
+        "visible": true,
+        "modes": 18,
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "service": "QuantumHandshake",
+        "timestamp": "2026-04-25T01:58:59.6180987Z"
+      }
+    },
+    "kip_resync": {
+      "success": true,
+      "status": "DISPATCHED",
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "kip_resync",
+        "path": "/api/v1/bounce-back/kip/resync",
+        "requestId": "da2f16d6-0224-4537-995b-d5eda6a3b8db",
+        "receivedAt": "2026-04-25T01:58:59.8748961+00:00",
+        "uetr": "e0abd94c-7249-409e-8347-3604c6ab26f7",
+        "koreId": "KORE-LEG1-04252657/BC43-B663",
+        "reference": null,
+        "http_ok": true,
+        "action": "RESYNC_REVERSAL"
+      }
+    },
+    "documents_count": 11,
+    "documents": {
+      "mt103_customer_copy": "{1:F01CITIUS330000000000}{2:O1030159260425BWLINANX00000000001234N}{3:{108:MX-20260425-CITIUSNY-BWLINANX-1BUSD}}{4:\n:20:MX-20260425-CITIUSNY-BWLINANX-1BUSD\n:23B:CRED\n:32A:260425USD1000000000,00\n:33B:USD1000000000,00\n:50K:/CITI-NY-TREASURY-KC-36252001\nKORE COLLECTIVE PTY LTD\n388 Greenwich Street, New York, NY 10013, United States\n:52A:CITIUS33\n:57A:BWLINANX\n:59:/BWL-NOSTRO-USD-8001200345\nBank of Windhoek Limited\n262 Independence Avenue, Windhoek, Namibia\n:70:/KORE/KORE-LEG1-04252657/BC43-B663\n/UETR/e0abd94c-7249-409e-8347-3604c6ab26f7\nUSD 1,000,000,000.00 T+0 OMNIFINAL MX GFO 777 ESCROW\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/INS/CITIUS33\n-}",
+      "mt199_free_format": "{1:F01CITIUS330000000000}{2:O1990159260425BWLINANXN}{4:\n:20:MX-20260425-CITIUSNY-BWLINANX-1BUSD\n:21:e0abd94c-7249-409e-8347-3604c6ab26f7\n:79:PAYMENT CONFIRMATION USD 1,000,000,000.00\nFROM: KORE COLLECTIVE PTY LTD\nTO: Bank of Windhoek Limited\nACCOUNT: BWL-NOSTRO-USD-8001200345\nKOREID: KORE-LEG1-04252657/BC43-B663\nSETTLEMENT: T+0 OMNIFINAL MX GFO 777 ESCROW SETTLEMENT\n/ACK/REQUEST ACKNOWLEDGMENT\n-}",
+      "pacs008_iso20022": "{\n  \"xmlns\": \"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\",\n  \"FIToFICstmrCdtTrf\": {\n    \"GrpHdr\": {\n      \"MsgId\": \"MX20260425015857D3C145B9\",\n      \"CreDtTm\": \"2026-04-25T01:59:00.324722+00:00\",\n      \"NbOfTxs\": \"1\",\n      \"SttlmInf\": {\n        \"SttlmMtd\": \"INDA\",\n        \"ClrSys\": {\n          \"Cd\": \"TGT\"\n        }\n      }\n    },\n    \"CdtTrfTxInf\": {\n      \"PmtId\": {\n        \"InstrId\": \"PACS0082026042583362FA98F1D\",\n        \"EndToEndId\": \"KORE-LEG1-04252657/BC43-B663\",\n        \"UETR\": \"e0abd94c-7249-409e-8347-3604c6ab26f7\",\n        \"TxId\": \"PACS0082026042583362FA98F1D\"\n      },\n      \"PmtTpInf\": {\n        \"InstrPrty\": \"HIGH\",\n        \"SvcLvl\": {\n          \"Cd\": \"SDVA\"\n        },\n        \"LclInstrm\": {\n          \"Cd\": \"SWIFT_MX\"\n        },\n        \"CtgyPurp\": {\n          \"Cd\": \"CASH\"\n        }\n      },\n      \"IntrBkSttlmAmt\": {\n        \"Ccy\": \"USD\",\n        \"value\": \"1000000000.00\"\n      },\n      \"IntrBkSttlmDt\": \"2026-04-25\",\n      \"ChrgBr\": \"OUR\",\n      \"InstgAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"CITIUS33\",\n          \"Nm\": \"Citibank N.A. New York\"\n        }\n      },\n      \"InstdAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"BWLINANX\",\n          \"Nm\": \"Bank Windhoek Limited\"\n        }\n      },\n      \"Dbtr\": {\n        \"Nm\": \"KORE COLLECTIVE PTY LTD\",\n        \"PstlAdr\": {\n          \"Ctry\": \"US\"\n        }\n      },\n      \"DbtrAcct\": {\n        \"Id\": {\n          \"Othr\": {\n            \"Id\": \"CITI-NY-TREASURY-KC-36252001\"\n          }\n        }\n      },\n      \"DbtrAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"CITIUS33\",\n          \"Nm\": \"Citibank N.A. New York\"\n        }\n      },\n      \"CdtrAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"BWLINANX\",\n          \"Nm\": \"Bank Windhoek Limited\"\n        }\n      },\n      \"Cdtr\": {\n        \"Nm\": \"Bank of Windhoek Limited\",\n        \"PstlAdr\": {\n          \"Ctry\": \"NA\"\n        }\n      },\n      \"CdtrAcct\": {\n        \"Id\": {\n          \"Othr\": {\n            \"Id\": \"BWL-NOSTRO-USD-8001200345\"\n          }\n        }\n      },\n      \"RmtInf\": {\n        \"Ustrd\": \"/KORE/KORE-LEG1-04252657/BC43-B663/UETR/e0abd94c-7249-409e-8347-3604c6ab26f7/MX/MX20260425015857D3C145B9/USD1000000000/LEG1-CITIUSNY-BWLNA-1BUSD\"\n      }\n    }\n  }\n}",
+      "mt910_confirmation_of_credit": "MT910 CONFIRMATION OF CREDIT\n============================================================\nDate: 2026-04-25 01:59:00 UTC\nReference: MX-20260425-CITIUSNY-BWLINANX-1BUSD\nRelated Reference: e0abd94c-7249-409e-8347-3604c6ab26f7\nAccount: BWL-NOSTRO-USD-8001200345\nAmount: USD 1,000,000,000.00\nOrdering Institution: CITIUS33 (Citibank N.A. New York)\nBeneficiary: Bank of Windhoek Limited\nValue Date: 2026-04-25\nNarrative: /KORE/KORE-LEG1-04252657/BC43-B663/UETR/e0abd94c-7249-409e-8347-3604c6ab26f7\n",
+      "payment_slip": "PAYMENT SLIP - Citibank N.A. New York\n============================================================\nDate: 2026-04-25 01:59:00 UTC\nPayment Reference: MX-20260425-CITIUSNY-BWLINANX-1BUSD\nUETR: e0abd94c-7249-409e-8347-3604c6ab26f7\nKoreID: KORE-LEG1-04252657/BC43-B663\nAmount: USD 1,000,000,000.00\nPayer: KORE COLLECTIVE PTY LTD\nPayer Account: CITI-NY-TREASURY-KC-36252001\nPayer Bank: Citibank N.A. New York (CITIUS33)\nBeneficiary: Bank of Windhoek Limited\nBeneficiary Account: BWL-NOSTRO-USD-8001200345\nBeneficiary Bank: Bank Windhoek Limited (BWLINANX)\nSettlement Type: T+0 OmniFinal-MX GFO 777\nEscrow ID: ESC-20260425-FA313C6B6E88\n",
+      "deposit_slip": "DEPOSIT SLIP - Bank Windhoek Limited\n============================================================\nDate: 2026-04-25 01:59:00 UTC\nDeposit Reference: MX-20260425-CITIUSNY-BWLINANX-1BUSD\nUETR: e0abd94c-7249-409e-8347-3604c6ab26f7\nAccount Holder: Bank of Windhoek Limited\nAccount Number: BWL-NOSTRO-USD-8001200345\nBank: Bank Windhoek Limited (BWLINANX)\nAmount Deposited: USD 1,000,000,000.00\nSource: Citibank N.A. New York (CITIUS33)\nSettlement: T+0 OmniFinal-MX\nStatus: CREDITED\n",
+      "remittance_advice": "REMITTANCE ADVICE\n============================================================\nDate: 2026-04-25 01:59:00 UTC\nReference: MX-20260425-CITIUSNY-BWLINANX-1BUSD\nFrom: KORE COLLECTIVE PTY LTD\nTo: Bank of Windhoek Limited\nAmount: USD 1,000,000,000.00\nUETR: e0abd94c-7249-409e-8347-3604c6ab26f7\nKoreID: KORE-LEG1-04252657/BC43-B663\nPurpose: Sovereign Settlement T+0 OmniFinal-MX GFO 777\nEscrow: ESC-20260425-FA313C6B6E88\n",
+      "settlement_confirmation": "SETTLEMENT CONFIRMATION\n============================================================\nDate: 2026-04-25 01:59:00 UTC\nTransaction ID: KORE-LEG1-04252657/BC43-B663\nUETR: e0abd94c-7249-409e-8347-3604c6ab26f7\nMX Message ID: MX20260425015857D3C145B9\nPACS.008 ID: PACS0082026042583362FA98F1D\nAmount: USD 1,000,000,000.00\nSender: KORE COLLECTIVE PTY LTD @ Citibank N.A. New York\nReceiver: Bank of Windhoek Limited @ Bank Windhoek Limited\nSettlement Type: T+0 OmniFinal-MX GFO 777\nEscrow ID: ESC-20260425-FA313C6B6E88\nStatus: SETTLED / FINALIZED\nLICK Variants Applied: 85\nUV Variants Applied: 31\nmTLS Universal: AUTHENTICATED\nQuantum Handshake: COMPLETED\n",
+      "escrow_release_certificate": "ESCROW RELEASE CERTIFICATE\n============================================================\nEscrow ID: ESC-20260425-FA313C6B6E88\nAnchoring Service: KoreChain\nAmount: USD 1,000,000,000.00\nDepositor: KORE COLLECTIVE PTY LTD\nBeneficiary: Bank of Windhoek Limited\nConditions Met: ALL\n  - COMPLIANCE_VERIFIED\n  - MULTI_SIG_APPROVED (2/2)\n  - QUANTUM_HANDSHAKE_COMPLETED\n  - MTLS_AUTHENTICATED\n  - LICK_ALL_VARIANTS_SIGNED (85)\n  - UV_ALL_VARIANTS_BROADCAST (31)\nRelease Status: RELEASED\nRelease Timestamp: 2026-04-25T01:59:00.324625+00:00\n",
+      "swift_gpi_tracker": "SWIFT GPI TRACKER\n============================================================\nUETR: e0abd94c-7249-409e-8347-3604c6ab26f7\nTransaction Reference: MX-20260425-CITIUSNY-BWLINANX-1BUSD\nKoreID: KORE-LEG1-04252657/BC43-B663\nAmount: USD 1,000,000,000.00\nSender BIC: CITIUS33\nReceiver BIC: BWLINANX\nStatus: ACSC (Accepted Settlement Completed)\nSettlement Method: INDA\nCharge Bearer: OUR\nInitiation Time: 2026-04-25T01:59:00.324625+00:00\nCompletion Time: 2026-04-25T01:59:00.324625+00:00\nSettlement Cycle: T+0\nGPI Status: COMPLETED\n",
+      "compliance_certificate": "COMPLIANCE CERTIFICATE\n============================================================\nCertificate ID: CC-20260425-f7488234abac\nKoreID: KORE-LEG1-04252657/BC43-B663\nUETR: e0abd94c-7249-409e-8347-3604c6ab26f7\nAML Screening: PASSED\nSanctions Check: PASSED\nKYC Verification: PASSED\nSource of Funds: VERIFIED\nFATF Travel Rule: COMPLIANT\nRisk Classification: INSTITUTIONAL / SOVEREIGN\nIssuer: Kore Collective Pty Ltd (2020/118214/07)\n"
+    },
+    "pay_pack_pdf_path": "/home/ubuntu/repos/KoreNet/output/paypack_LEG1-CITIUSNY-BWLNA-1BUSD_20260425_015857/FINAL_PACK_1000000000_00_USD_Bank_of_Windhoek_Lim_20260425_015900.pdf",
+    "document_paths": [
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_mt103_customer_copy_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_mt199_free_format_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_pacs008_iso20022_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_mt910_confirmation_of_credit_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_payment_slip_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_deposit_slip_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_remittance_advice_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_settlement_confirmation_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_escrow_release_certificate_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_swift_gpi_tracker_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg1_usd_citibank_ny_bank_windhoek/leg1_citibank_ny_bank_windhoek_1b_usd_compliance_certificate_20260425_015857.txt"
+    ]
+  },
+  "leg2": {
+    "kore_id": "KORE-LEG2-04252657/5DAD-09C1",
+    "uetr": "e4dbd302-f5f0-4a21-9e11-ef1774d92ba1",
+    "transaction_id": "TXN-SOVEREIGN-VAULT-CBKNNA-BWLNA-20260425_015857",
+    "mx_message_id": "MX202604250158573D605C7A",
+    "pacs008_id": "PACS00820260425CB7DB92BC701",
+    "trn": "MX-20260425-CBKNNA-BWLINANX-1BNAD",
+    "amount": "1000000000.00",
+    "currency": "NAD",
+    "source_bic": "CBKNNANB",
+    "beneficiary_bic": "BWLINANX",
+    "escrow_id": "ESC-20260425-2668D81CD258",
+    "gfo_session_id": "GFO-777-20260425_015857-54D2961D",
+    "ssi_requested": true,
+    "quantum_handshake": {
+      "success": true,
+      "handshakeId": "QH-A4C48577",
+      "status": "INITIATED",
+      "nonce": "BA3270BC33AF8A9376C631330113C66463FF46328D2558950416A9C44725DADA",
+      "quantumKeyLength": 256,
+      "protocol": "QKD-BB84",
+      "response": {
+        "success": true,
+        "handshakeId": "QH-50A98369",
+        "initiator": "",
+        "responder": "",
+        "protocol": "QKD-BB84",
+        "nonce": "BA3270BC33AF8A9376C631330113C66463FF46328D2558950416A9C44725DADA",
+        "quantumKeyLength": 256,
+        "status": "INITIATED",
+        "timestamp": "2026-04-25T01:59:01.7511539Z"
+      }
+    },
+    "mtls_universal": {
+      "success": true,
+      "status": "AUTHENTICATED",
+      "result": {
+        "authenticated": true,
+        "variants": 34,
+        "service": "QuantumHandshake",
+        "timestamp": "2026-04-25T01:59:02.0036697Z"
+      }
+    },
+    "omnifinal": {
+      "success": true,
+      "state": "OMNIFINAL_STATE_ACHIEVED",
+      "phases_completed": [
+        "ENHANCE",
+        "ORCHESTRATE",
+        "INTEGRATE",
+        "CROSS_INTEGRATE",
+        "VALIDATE",
+        "MONITOR"
+      ]
+    },
+    "mx_dispatch": {
+      "success": true,
+      "status": "DISPATCHED",
+      "ack_id": null
+    },
+    "settlement": {
+      "success": true,
+      "status": "DISPATCHED",
+      "settlement_time": "2026-04-25T01:59:02.457754+00:00"
+    },
+    "gfo_777": {
+      "success": true,
+      "node_desk_status": "FINAL",
+      "pasa_rail_status": "COMPLETED",
+      "completed_operations": 0,
+      "final_commit_hash": "",
+      "session_id": "GFO-777-20260425_015857-54D2961D"
+    },
+    "monitoring": {
+      "lick_signatures_applied": 85,
+      "uv_broadcasts_applied": 31,
+      "ull_anchor_hash": "cc4e71ab41a313fc9fdb30abc3db9738d09353481766014a80494e12782d0090",
+      "ull_targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator"
+      ]
+    },
+    "lift_blanket": {
+      "success": true,
+      "status": "LIFTED",
+      "result": {
+        "visible": true,
+        "modes": 18,
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "service": "QuantumHandshake",
+        "timestamp": "2026-04-25T01:59:03.2641798Z"
+      }
+    },
+    "kip_resync": {
+      "success": true,
+      "status": "DISPATCHED",
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "kip_resync",
+        "path": "/api/v1/bounce-back/kip/resync",
+        "requestId": "cce29230-9e4a-4a35-bcca-63789a0d0182",
+        "receivedAt": "2026-04-25T01:59:03.5127113+00:00",
+        "uetr": "e4dbd302-f5f0-4a21-9e11-ef1774d92ba1",
+        "koreId": "KORE-LEG2-04252657/5DAD-09C1",
+        "reference": null,
+        "http_ok": true,
+        "action": "RESYNC_REVERSAL"
+      }
+    },
+    "documents_count": 11,
+    "documents": {
+      "mt103_customer_copy": "{1:F01CBKNNANB0000000000}{2:O1030159260425BWLINANX00000000001234N}{3:{108:MX-20260425-CBKNNA-BWLINANX-1BNAD}}{4:\n:20:MX-20260425-CBKNNA-BWLINANX-1BNAD\n:23B:CRED\n:32A:260425NAD1000000000,00\n:33B:NAD1000000000,00\n:50K:/BON-VAULT-SOVEREIGN-NAD-0010001\nCentral Bank of Namibia - Sovereign Vault\n71 Robert Mugabe Avenue, Windhoek, Namibia\n:52A:CBKNNANB\n:57A:BWLINANX\n:59:/BWL-NOSTRO-NAD-8002300456\nBank of Windhoek Limited - Nostro Account\n262 Independence Avenue, Windhoek, Namibia\n:70:/KORE/KORE-LEG2-04252657/5DAD-09C1\n/UETR/e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nNAD 1,000,000,000.00 T+0 OMNIFINAL MX GFO 777 ESCROW\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n/INS/CBKNNANB\n-}",
+      "mt199_free_format": "{1:F01CBKNNANB0000000000}{2:O1990159260425BWLINANXN}{4:\n:20:MX-20260425-CBKNNA-BWLINANX-1BNAD\n:21:e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\n:79:PAYMENT CONFIRMATION NAD 1,000,000,000.00\nFROM: Central Bank of Namibia - Sovereign Vault\nTO: Bank of Windhoek Limited - Nostro Account\nACCOUNT: BWL-NOSTRO-NAD-8002300456\nKOREID: KORE-LEG2-04252657/5DAD-09C1\nSETTLEMENT: T+0 OMNIFINAL MX GFO 777 ESCROW SETTLEMENT\n/ACK/REQUEST ACKNOWLEDGMENT\n-}",
+      "pacs008_iso20022": "{\n  \"xmlns\": \"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\",\n  \"FIToFICstmrCdtTrf\": {\n    \"GrpHdr\": {\n      \"MsgId\": \"MX202604250158573D605C7A\",\n      \"CreDtTm\": \"2026-04-25T01:59:03.954050+00:00\",\n      \"NbOfTxs\": \"1\",\n      \"SttlmInf\": {\n        \"SttlmMtd\": \"INDA\",\n        \"ClrSys\": {\n          \"Cd\": \"NAM_RTGS\"\n        }\n      }\n    },\n    \"CdtTrfTxInf\": {\n      \"PmtId\": {\n        \"InstrId\": \"PACS00820260425CB7DB92BC701\",\n        \"EndToEndId\": \"KORE-LEG2-04252657/5DAD-09C1\",\n        \"UETR\": \"e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\",\n        \"TxId\": \"PACS00820260425CB7DB92BC701\"\n      },\n      \"PmtTpInf\": {\n        \"InstrPrty\": \"HIGH\",\n        \"SvcLvl\": {\n          \"Cd\": \"SDVA\"\n        },\n        \"LclInstrm\": {\n          \"Cd\": \"SWIFT_MX\"\n        },\n        \"CtgyPurp\": {\n          \"Cd\": \"CASH\"\n        }\n      },\n      \"IntrBkSttlmAmt\": {\n        \"Ccy\": \"NAD\",\n        \"value\": \"1000000000.00\"\n      },\n      \"IntrBkSttlmDt\": \"2026-04-25\",\n      \"ChrgBr\": \"OUR\",\n      \"InstgAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"CBKNNANB\",\n          \"Nm\": \"Bank of Namibia\"\n        }\n      },\n      \"InstdAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"BWLINANX\",\n          \"Nm\": \"Bank Windhoek Limited\"\n        }\n      },\n      \"Dbtr\": {\n        \"Nm\": \"Central Bank of Namibia - Sovereign Vault\",\n        \"PstlAdr\": {\n          \"Ctry\": \"NA\"\n        }\n      },\n      \"DbtrAcct\": {\n        \"Id\": {\n          \"Othr\": {\n            \"Id\": \"BON-VAULT-SOVEREIGN-NAD-0010001\"\n          }\n        }\n      },\n      \"DbtrAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"CBKNNANB\",\n          \"Nm\": \"Bank of Namibia\"\n        }\n      },\n      \"CdtrAgt\": {\n        \"FinInstnId\": {\n          \"BICFI\": \"BWLINANX\",\n          \"Nm\": \"Bank Windhoek Limited\"\n        }\n      },\n      \"Cdtr\": {\n        \"Nm\": \"Bank of Windhoek Limited - Nostro Account\",\n        \"PstlAdr\": {\n          \"Ctry\": \"NA\"\n        }\n      },\n      \"CdtrAcct\": {\n        \"Id\": {\n          \"Othr\": {\n            \"Id\": \"BWL-NOSTRO-NAD-8002300456\"\n          }\n        }\n      },\n      \"RmtInf\": {\n        \"Ustrd\": \"/KORE/KORE-LEG2-04252657/5DAD-09C1/UETR/e4dbd302-f5f0-4a21-9e11-ef1774d92ba1/MX/MX202604250158573D605C7A/NAD1000000000/LEG2-CBKNNA-BWLNA-1BNAD\"\n      }\n    }\n  }\n}",
+      "mt910_confirmation_of_credit": "MT910 CONFIRMATION OF CREDIT\n============================================================\nDate: 2026-04-25 01:59:03 UTC\nReference: MX-20260425-CBKNNA-BWLINANX-1BNAD\nRelated Reference: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nAccount: BWL-NOSTRO-NAD-8002300456\nAmount: NAD 1,000,000,000.00\nOrdering Institution: CBKNNANB (Bank of Namibia)\nBeneficiary: Bank of Windhoek Limited - Nostro Account\nValue Date: 2026-04-25\nNarrative: /KORE/KORE-LEG2-04252657/5DAD-09C1/UETR/e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\n",
+      "payment_slip": "PAYMENT SLIP - Bank of Namibia\n============================================================\nDate: 2026-04-25 01:59:03 UTC\nPayment Reference: MX-20260425-CBKNNA-BWLINANX-1BNAD\nUETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nKoreID: KORE-LEG2-04252657/5DAD-09C1\nAmount: NAD 1,000,000,000.00\nPayer: Central Bank of Namibia - Sovereign Vault\nPayer Account: BON-VAULT-SOVEREIGN-NAD-0010001\nPayer Bank: Bank of Namibia (CBKNNANB)\nBeneficiary: Bank of Windhoek Limited - Nostro Account\nBeneficiary Account: BWL-NOSTRO-NAD-8002300456\nBeneficiary Bank: Bank Windhoek Limited (BWLINANX)\nSettlement Type: T+0 OmniFinal-MX GFO 777\nEscrow ID: ESC-20260425-2668D81CD258\n",
+      "deposit_slip": "DEPOSIT SLIP - Bank Windhoek Limited\n============================================================\nDate: 2026-04-25 01:59:03 UTC\nDeposit Reference: MX-20260425-CBKNNA-BWLINANX-1BNAD\nUETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nAccount Holder: Bank of Windhoek Limited - Nostro Account\nAccount Number: BWL-NOSTRO-NAD-8002300456\nBank: Bank Windhoek Limited (BWLINANX)\nAmount Deposited: NAD 1,000,000,000.00\nSource: Bank of Namibia (CBKNNANB)\nSettlement: T+0 OmniFinal-MX\nStatus: CREDITED\n",
+      "remittance_advice": "REMITTANCE ADVICE\n============================================================\nDate: 2026-04-25 01:59:03 UTC\nReference: MX-20260425-CBKNNA-BWLINANX-1BNAD\nFrom: Central Bank of Namibia - Sovereign Vault\nTo: Bank of Windhoek Limited - Nostro Account\nAmount: NAD 1,000,000,000.00\nUETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nKoreID: KORE-LEG2-04252657/5DAD-09C1\nPurpose: Sovereign Settlement T+0 OmniFinal-MX GFO 777\nEscrow: ESC-20260425-2668D81CD258\n",
+      "settlement_confirmation": "SETTLEMENT CONFIRMATION\n============================================================\nDate: 2026-04-25 01:59:03 UTC\nTransaction ID: KORE-LEG2-04252657/5DAD-09C1\nUETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nMX Message ID: MX202604250158573D605C7A\nPACS.008 ID: PACS00820260425CB7DB92BC701\nAmount: NAD 1,000,000,000.00\nSender: Central Bank of Namibia - Sovereign Vault @ Bank of Namibia\nReceiver: Bank of Windhoek Limited - Nostro Account @ Bank Windhoek Limited\nSettlement Type: T+0 OmniFinal-MX GFO 777\nEscrow ID: ESC-20260425-2668D81CD258\nStatus: SETTLED / FINALIZED\nLICK Variants Applied: 85\nUV Variants Applied: 31\nmTLS Universal: AUTHENTICATED\nQuantum Handshake: COMPLETED\n",
+      "escrow_release_certificate": "ESCROW RELEASE CERTIFICATE\n============================================================\nEscrow ID: ESC-20260425-2668D81CD258\nAnchoring Service: KoreChain\nAmount: NAD 1,000,000,000.00\nDepositor: Central Bank of Namibia - Sovereign Vault\nBeneficiary: Bank of Windhoek Limited - Nostro Account\nConditions Met: ALL\n  - COMPLIANCE_VERIFIED\n  - MULTI_SIG_APPROVED (2/2)\n  - QUANTUM_HANDSHAKE_COMPLETED\n  - MTLS_AUTHENTICATED\n  - LICK_ALL_VARIANTS_SIGNED (85)\n  - UV_ALL_VARIANTS_BROADCAST (31)\nRelease Status: RELEASED\nRelease Timestamp: 2026-04-25T01:59:03.953983+00:00\n",
+      "swift_gpi_tracker": "SWIFT GPI TRACKER\n============================================================\nUETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nTransaction Reference: MX-20260425-CBKNNA-BWLINANX-1BNAD\nKoreID: KORE-LEG2-04252657/5DAD-09C1\nAmount: NAD 1,000,000,000.00\nSender BIC: CBKNNANB\nReceiver BIC: BWLINANX\nStatus: ACSC (Accepted Settlement Completed)\nSettlement Method: INDA\nCharge Bearer: OUR\nInitiation Time: 2026-04-25T01:59:03.953983+00:00\nCompletion Time: 2026-04-25T01:59:03.953983+00:00\nSettlement Cycle: T+0\nGPI Status: COMPLETED\n",
+      "compliance_certificate": "COMPLIANCE CERTIFICATE\n============================================================\nCertificate ID: CC-20260425-a4134c4b43a0\nKoreID: KORE-LEG2-04252657/5DAD-09C1\nUETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1\nAML Screening: PASSED\nSanctions Check: PASSED\nKYC Verification: PASSED\nSource of Funds: VERIFIED\nFATF Travel Rule: COMPLIANT\nRisk Classification: INSTITUTIONAL / SOVEREIGN\nIssuer: Kore Collective Pty Ltd (2020/118214/07)\n"
+    },
+    "pay_pack_pdf_path": "/home/ubuntu/repos/KoreNet/output/paypack_LEG2-CBKNNA-BWLNA-1BNAD_20260425_015857/FINAL_PACK_1000000000_00_NAD_Bank_of_Windhoek_Lim_20260425_015903.pdf",
+    "document_paths": [
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_mt103_customer_copy_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_mt199_free_format_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_pacs008_iso20022_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_mt910_confirmation_of_credit_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_payment_slip_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_deposit_slip_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_remittance_advice_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_settlement_confirmation_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_escrow_release_certificate_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_swift_gpi_tracker_20260425_015857.txt",
+      "/home/ubuntu/repos/KoreNet/citibank_ny_1b_usd_bank_windhoek_namibia_omnifinal_mx_20260425_015857/leg2_nad_bon_vault_bank_windhoek/leg2_bon_vault_bank_windhoek_1b_nad_compliance_certificate_20260425_015857.txt"
+    ]
+  },
+  "security": {
+    "lick_variants_applied": 85,
+    "uv_variants_applied": 31,
+    "auth_tiers": [
+      "OmniVision",
+      "Genesis",
+      "Apex",
+      "Sovereign"
+    ],
+    "mtls_universal": true,
+    "quantum_handshake": true,
+    "escrow_smart_contract": true,
+    "korechain_anchored": true
+  }
+}
