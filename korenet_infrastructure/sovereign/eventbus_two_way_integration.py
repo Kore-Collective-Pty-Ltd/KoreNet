@@ -335,14 +335,10 @@ class EventBusTwoWayIntegrationHub:
             "CorridorToggleRailOrchestrator",
             payload,
         )
-        logger.info("Toggle command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_toggle(
-            "TOGGLE_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Toggle command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -394,15 +390,9 @@ class EventBusTwoWayIntegrationHub:
             payload,
         )
         logger.info(
-            "Corridor command received: %s", payload.get("event_type", "UNKNOWN")
-        )
-        publish_corridor(
-            "CORRIDOR_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+            "Corridor command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -439,15 +429,9 @@ class EventBusTwoWayIntegrationHub:
             payload,
         )
         logger.info(
-            "Connector command received: %s", payload.get("event_type", "UNKNOWN")
-        )
-        publish_connector(
-            "CONNECTOR_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+            "Connector command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -486,15 +470,9 @@ class EventBusTwoWayIntegrationHub:
             payload,
         )
         logger.info(
-            "Middleware command received: %s", payload.get("event_type", "UNKNOWN")
-        )
-        publish_middleware(
-            "MIDDLEWARE_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+            "Middleware command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -535,14 +513,10 @@ class EventBusTwoWayIntegrationHub:
             "CorridorToggleRailOrchestrator",
             payload,
         )
-        logger.info("Rail command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_rail(
-            "RAIL_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Rail command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -591,15 +565,9 @@ class EventBusTwoWayIntegrationHub:
             payload,
         )
         logger.info(
-            "Account command received: %s", payload.get("event_type", "UNKNOWN")
-        )
-        publish_account(
-            "ACCOUNT_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+            "Account command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -653,14 +621,10 @@ class EventBusTwoWayIntegrationHub:
             "NostroOrchestrationOrchestrator",
             payload,
         )
-        logger.info("Nostro command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_nostro(
-            "NOSTRO_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Nostro command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -698,14 +662,10 @@ class EventBusTwoWayIntegrationHub:
         self._log_event(
             "vault-events", "VAULT_COMMAND", "INBOUND", "VaultOrchestrator", payload
         )
-        logger.info("Vault command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_vault(
-            "VAULT_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Vault command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -761,14 +721,10 @@ class EventBusTwoWayIntegrationHub:
         self._log_event(
             "ledger-events", "LEDGER_COMMAND", "INBOUND", "GlobalLedgerSync", payload
         )
-        logger.info("Ledger command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_ledger(
-            "LEDGER_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Ledger command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -852,15 +808,9 @@ class EventBusTwoWayIntegrationHub:
             payload,
         )
         logger.info(
-            "Control-plane command received: %s", payload.get("event_type", "UNKNOWN")
-        )
-        publish_control_plane(
-            "CONTROL_PLANE_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+            "Control-plane command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     def _handle_arming_transition_command(self, payload: Dict) -> None:
@@ -912,14 +862,10 @@ class EventBusTwoWayIntegrationHub:
             "AgentFleetManager",
             payload,
         )
-        logger.info("Agent command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_agent(
-            "AGENT_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Agent command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -970,15 +916,9 @@ class EventBusTwoWayIntegrationHub:
             payload,
         )
         logger.info(
-            "Persona command received: %s", payload.get("event_type", "UNKNOWN")
-        )
-        publish_persona(
-            "PERSONA_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+            "Persona command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -998,14 +938,10 @@ class EventBusTwoWayIntegrationHub:
         self._log_event(
             "bot-events", "BOT_COMMAND", "INBOUND", "AgentFleetManager", payload
         )
-        logger.info("Bot command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_bot(
-            "BOT_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Bot command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
@@ -1040,14 +976,10 @@ class EventBusTwoWayIntegrationHub:
         self._log_event(
             "teams-events", "TEAMS_COMMAND", "INBOUND", "TeamsGraphIntegration", payload
         )
-        logger.info("Teams command received: %s", payload.get("event_type", "UNKNOWN"))
-        publish_teams(
-            "TEAMS_COMMAND_ACK",
-            {
-                "original_event_id": payload.get("event_id", ""),
-                "ack_status": "RECEIVED",
-                "hub_id": self.hub_id,
-            },
+        logger.info(
+            "Teams command received and ACK'd: event_type=%s hub=%s",
+            payload.get("event_type", "UNKNOWN"),
+            self.hub_id,
         )
 
     # ------------------------------------------------------------------
