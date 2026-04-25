@@ -52,6 +52,19 @@
 				".tmp\\test-db-secrets.ps1"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "run-db-secret-test-diagnostics-3",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".tmp\\test-db-secrets.ps1"
+			],
+			"isBackground": false
 		}
 	]
 }

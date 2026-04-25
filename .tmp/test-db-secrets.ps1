@@ -5,6 +5,79 @@ Set-Location "C:\Code\KoreNet\KoreNet"
 $vaultName = 'koreconfigsa'
 $probePath = Resolve-Path '.\.tmp\dbverify\bin\Debug\net10.0\dbverify.exe'
 
+function Quote-ConnValue {
+    param([string]$Value)
+
+    if ($null -eq $Value) {
+        return "''"
+    }
+
+    return "'" + $Value.Replace("'", "''") + "'"
+}
+
+function New-SafeConnectionString {
+    param(
+        [string]$Host,
+        [string]$Port = '5432',
+        [string]$Database,
+        [string]$Username,
+        [string]$Password,
+        [string]$SslMode = 'Require',
+        [string]$TrustServerCertificate = 'true'
+    )
+
+    return "Host=$(Quote-ConnValue $Host);Port=$Port;Database=$(Quote-ConnValue $Database);Username=$(Quote-ConnValue $Username);Password=$(Quote-ConnValue $Password);SSL Mode=$SslMode;Trust Server Certificate=$TrustServerCertificate"
+}
+
+function Convert-PostgresUrlToConnectionString {
+    param([string]$Value)
+
+    if ([string]::IsNullOrWhiteSpace($Value)) {
+        return $null
+    }
+
+    if ($Value -notmatch '^postgres(?:ql)?://') {
+        return $Value
+    }
+
+    $schemeSeparator = '://'
+    $schemeIndex = $Value.IndexOf($schemeSeparator)
+    $remainder = $Value.Substring($schemeIndex + $schemeSeparator.Length)
+    $pathIndex = $remainder.IndexOf('/')
+    if ($pathIndex -lt 0) {
+        return $Value
+    }
+
+    $authority = $remainder.Substring(0, $pathIndex)
+    $pathAndQuery = $remainder.Substring($pathIndex + 1)
+    $lastAtIndex = $authority.LastIndexOf('@')
+    if ($lastAtIndex -lt 0) {
+        return $Value
+    }
+
+    $userInfo = $authority.Substring(0, $lastAtIndex)
+    $hostPort = $authority.Substring($lastAtIndex + 1)
+    $userSeparator = $userInfo.IndexOf(':')
+    if ($userSeparator -lt 0) {
+        return $Value
+    }
+
+    $username = $userInfo.Substring(0, $userSeparator)
+    $password = $userInfo.Substring($userSeparator + 1)
+    $queryIndex = $pathAndQuery.IndexOf('?')
+    $database = if ($queryIndex -ge 0) { $pathAndQuery.Substring(0, $queryIndex) } else { $pathAndQuery }
+
+    $host = $hostPort
+    $port = '5432'
+    $colonIndex = $hostPort.LastIndexOf(':')
+    if ($colonIndex -gt 0) {
+        $host = $hostPort.Substring(0, $colonIndex)
+        $port = $hostPort.Substring($colonIndex + 1)
+    }
+
+    return New-SafeConnectionString -Host $host -Port $port -Database $database -Username $username -Password $password -SslMode 'Require' -TrustServerCertificate 'true'
+}
+
 function Get-SecretValueOrNull {
     param([string]$Name)
 
@@ -66,14 +139,14 @@ function Invoke-ProbeAttempt {
 
 $attempts = @()
 
-$pgConnectionString = Get-SecretValueOrNull 'pg-connection-string'
+$pgConnectionString = Convert-PostgresUrlToConnectionString (Get-SecretValueOrNull 'pg-connection-string')
 $attempts += Invoke-ProbeAttempt -Source 'pg-connection-string' -ConnectionString $pgConnectionString
 
 $pgAdminPassword = Get-SecretValueOrNull 'pg-admin-password'
-$attempts += Invoke-ProbeAttempt -Source 'pg-admin-password:korenet@korenetprog' -ConnectionString $(if ($pgAdminPassword) { "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=korenet;Password=$pgAdminPassword;SSL Mode=Require;Trust Server Certificate=true" } else { $null })
+$attempts += Invoke-ProbeAttempt -Source 'pg-admin-password:korenet@korenetprog' -ConnectionString $(if ($pgAdminPassword) { New-SafeConnectionString -Host 'korenetprog.postgres.database.azure.com' -Port '5432' -Database 'korenet_fabric' -Username 'korenet' -Password $pgAdminPassword -SslMode 'Require' -TrustServerCertificate 'true' } else { $null })
 
 $postgresqlPassword = Get-SecretValueOrNull 'postgresql-password'
-$attempts += Invoke-ProbeAttempt -Source 'postgresql-password:bryanadmin@korenetprog' -ConnectionString $(if ($postgresqlPassword) { "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=$postgresqlPassword;SSL Mode=Require;Trust Server Certificate=true" } else { $null })
+$attempts += Invoke-ProbeAttempt -Source 'postgresql-password:bryanadmin@korenetprog' -ConnectionString $(if ($postgresqlPassword) { New-SafeConnectionString -Host 'korenetprog.postgres.database.azure.com' -Port '5432' -Database 'korenet_fabric' -Username 'bryanadmin' -Password $postgresqlPassword -SslMode 'Require' -TrustServerCertificate 'true' } else { $null })
 
 $success = $attempts | Where-Object { $_.authSucceeded } | Select-Object -First 1
 
