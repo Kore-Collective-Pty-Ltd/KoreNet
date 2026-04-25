@@ -47,7 +47,12 @@ This audit intentionally excluded archived artifacts, test-only fakes, generated
 6. `Common.Fabric/SettlementTruth/*`
    - Real issue: multiple active settlement-truth services kept authoritative runtime state in static in-memory dictionaries/lists.
    - Risk: production restarts or scale-out would fork settlement truth, node-desk, rail-crossing, dashboard, and ledger state.
-   - Action taken: replaced the shared state owners used by `SettlementTruthDashboardService` and `SentinelEnforcementService` with a Redis-backed repository and kept the production enforcement guard so authoritative settlement and dashboard state now persists through the configured backend instead of process-local memory.
+   - Action taken: replaced the shared state owners used by `SettlementTruthDashboardService`, `SentinelEnforcementService`, `NodeDeskVerificationService`, and `CreditDebitLedgerService` with the Redis-backed repository and strengthened the production guard so these runtime owners now require Azure-managed Redis and reject local Redis, Postgres, or RabbitMQ-style endpoints in production.
+
+7. `api/gateway/unified_gateway.py`
+   - Real issue: the gateway still allowed localhost trusted hosts in all environments, accepted hard-coded demo bearer tokens, and exposed in-memory transaction status handling.
+   - Risk: production traffic could rely on demo auth semantics or process-local transaction state rather than sovereign backends.
+   - Action taken: made localhost trusted-host allowance non-production only, fail-closed unified auth in production until a real auth backend exists, rejected local Redis/Postgres/RabbitMQ environment endpoints in production, and fail-closed unified transaction status/notification paths instead of using in-memory state.
 
 7. `execute_500k_gbp_server_side_fallback.py`
    - Real issue: the script minted its own production JWT, spoofed host and source IP headers, and iterated across IP/localhost fallback targets.
@@ -80,7 +85,7 @@ Highest remaining clusters:
 - simulation-oriented service boundaries in ESSL and selected blockchain helper scripts
 - frontend fallbacks and seeded UI state in secondary portal or staging copies
 
-The settlement-truth dashboard and sentinel enforcement runtime stores are now repository-backed. Other settlement-truth services still need the same migration where they own authoritative state directly.
+The settlement-truth dashboard, sentinel enforcement, node-desk verification, and credit/debit ledger runtime stores are now repository-backed. Other settlement-truth services still need the same migration where they own authoritative state directly.
 
 ## Validation
 
@@ -89,3 +94,4 @@ The settlement-truth dashboard and sentinel enforcement runtime stores are now r
 - `dotnet build Common.Fabric/Common.Fabric.csproj` succeeded after the repository-backed settlement-truth changes.
 - The build still reports the pre-existing `NU1902` warning for `OpenTelemetry.Api` 1.9.0.
 - Python bytecode validation for the hardened scripts could not be executed in this shell because a real `python` or `py` launcher is not installed or is shadowed by the Microsoft Store stub.
+- Gateway hardening now explicitly rejects local Redis, Postgres, and RabbitMQ-style endpoints in production and keeps demo auth tokens out of the production path.

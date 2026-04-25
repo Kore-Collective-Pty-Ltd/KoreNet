@@ -38,8 +38,10 @@ global:
     name: korenet_fabric
     username: bryanadmin
     sslMode: Require
-    passwordSecretName: korenet-secrets
-    passwordSecretKey: postgres-password
+    # Inject the full Azure PostgreSQL connection string from Azure Key Vault or other
+    # external secret material at deploy time. The umbrella chart will not compose it.
+    connectionString: ""
+    postgresConnectionString: ""
   
   security:
     jwtSecretName: korenet-secrets
@@ -538,6 +540,7 @@ saharaIngress:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 
 postgresql:
+  # Disabled: Azure PostgreSQL Flexible Server only.
   enabled: false
 
 rabbitmq:

@@ -19,6 +19,7 @@ builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
 builder.Services.AddSingleton<PersonaRouter>();
+builder.Services.AddSingleton<IAgentFleetTopologyService, AgentFleetTopologyService>();
 
 // Graph-backed thread reply service: routes webhook-triggered ticket
 // updates as a reply to the originating adaptive card's thread, preserving

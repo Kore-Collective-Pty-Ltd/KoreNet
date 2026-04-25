@@ -1,0 +1,59 @@
+{
+  "envelope": {
+    "arming_evidence": null,
+    "autonomy": null,
+    "finished_at": "2026-04-25T03:03:56.458267+00:00",
+    "phases": [
+      {
+        "details": {
+          "overall_status": "OK",
+          "reason": "SOVEREIGN_DEPLOY_SKIP=true \u2014 AKS cluster already running",
+          "skipped": true
+        },
+        "error": null,
+        "finished_at": "2026-04-25T03:03:47.741919+00:00",
+        "phase": "SOVEREIGN_DEPLOY",
+        "started_at": "2026-04-25T03:03:47.741856+00:00",
+        "status": "OK"
+      },
+      {
+        "details": {},
+        "error": "master genesis overall_status='FAILED' details={'overall_status': 'FAILED', 'mode': 'FULL', 'phases': [], 'master_lick_signature': None, 'master_lick_algorithm': 'HMAC-SHA256', 'preconditions': None, 'timestamp_utc': None, 'error': \"Master genesis failed: 1 phase(s) failed: ['evm_chain_genesis']\"}",
+        "finished_at": "2026-04-25T03:03:56.458203+00:00",
+        "phase": "GENESIS",
+        "started_at": "2026-04-25T03:03:47.741940+00:00",
+        "status": "FAILED"
+      },
+      {
+        "details": {},
+        "error": "upstream phase failed",
+        "finished_at": "2026-04-25T03:03:56.458249+00:00",
+        "phase": "ARMING",
+        "started_at": "2026-04-25T03:03:56.458249+00:00",
+        "status": "SKIPPED"
+      },
+      {
+        "details": {},
+        "error": "upstream phase failed",
+        "finished_at": "2026-04-25T03:03:56.458260+00:00",
+        "phase": "AUTONOMY_VERIFY",
+        "started_at": "2026-04-25T03:03:56.458260+00:00",
+        "status": "SKIPPED"
+      }
+    ],
+    "run_id": "c0cda9f8-a9e0-4c2d-be57-4a3192d4d93f",
+    "started_at": "2026-04-25T03:03:47.741824+00:00",
+    "summary": {
+      "global_autonomy_is_fully_active": false,
+      "global_autonomy_state": null,
+      "overall_status": "FAILED",
+      "phase_counts": {
+        "FAILED": 1,
+        "OK": 1,
+        "SKIPPED": 2
+      }
+    }
+  },
+  "evidence_sha256": "c5d16fcb6b4f91636422ea342540e3a7b779efe1859c49d01187ab5ed098268b",
+  "evidence_signature": "fcf8c238388005d65cc3d5d500411103725b00939a7e734185e16ace2b858912"
+}
