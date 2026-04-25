@@ -46,13 +46,19 @@ Threat-model review, rail design clinic, and first hardening lab.
 
 1. Push candidates to defend how their design preserves message truth.
 2. Require explicit rollback and tariff notes in labs.
-3. Penalise cosmetic fixes.
+3. Require explicit authority ordering between ledger, rail, UV, event-bus, and Graph projections.
+4. Penalise cosmetic fixes.
 
 ### 7.1 Teaching Pressure to Preserve
 
 Do not let candidates hide behind generic resilience language. Ask what exact
 fee harm, finality ambiguity, or evidence defect the redesign prevents, and how
 the proving test would fail if the design were still weak.
+
+When teaching sync convergence, press candidates to say which surface may lag,
+which surface may only project, and which evidence remains authoritative when
+UETR-linked views diverge. If they cannot name the authority order, they have
+not finished the design defence.
 
 ## 8. Calibration Notes
 
@@ -82,13 +88,15 @@ Short remediation drills should force five answers only:
 3. What proving test will falsify the redesign if it is still weak?
 4. What payment harm persists if the defect remains?
 5. What rollback note is required?
+6. What is the authority order across ledger, rail, UV, event-bus, and Graph API?
 
 ## 11. Resource Pack
 
 1. Engineer handbook sections 3 through 16.
 2. Engineer lab exercises and exercise matrix.
 3. Engineer mock-exam sections A through D.
-4. Engineer case IDs SCR-E-01 through SCR-E-06.
+4. Engineer case IDs SCR-E-01 through SCR-E-07.
+5. UETR lineage and projection-authority briefing sheet.
 
 ## 12. Closing Statement
 

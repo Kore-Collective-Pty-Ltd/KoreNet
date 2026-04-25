@@ -183,6 +183,18 @@
       "solidity": "0.8.24",
       "purpose": "On-chain ERC-20 mirror token (PMIR) for off-chain payment tranches with per-UETR accounting and supply invariant enforcement (totalSupply == sum of live uetrOutstanding). Mint / burn restricted to MIRROR_CONTROLLER_ROLE held by KorePaymentMirror.",
       "registrationStatus": "REGISTERED"
+    },
+    "PrivateKoreLiquidityFactory": {
+      "sourceDir": "KoreNet.Blockchain/contracts/dex/PrivateKoreLiquidityFactory.sol",
+      "solidity": "0.8.20",
+      "purpose": "Factory for admin-curated private KoreStable liquidity pairs covering M0, M1, USDC, USDT, TRC20, BTC, and KoreBTC swap venues.",
+      "registrationStatus": "REGISTERED"
+    },
+    "PrivateKoreLiquidityPair": {
+      "sourceDir": "KoreNet.Blockchain/contracts/dex/PrivateKoreLiquidityPair.sol",
+      "solidity": "0.8.20",
+      "purpose": "Whitelist-gated constant-product private liquidity pair with admin-controlled liquidity and fee policy.",
+      "registrationStatus": "REGISTERED"
     }
   },
   "services": {
@@ -197,9 +209,24 @@
       "endpoint": "https://koredex.korenet.cloud",
       "mode": "PRODUCTION",
       "ammProtocol": "ConstantProduct",
+      "privacyMode": "PAIR_WHITELIST",
       "defaultSlippage": 0.005,
       "maxSlippage": 0.05,
       "registeredTokens": ["KUSD", "KGOLD", "KORE-MW", "KBOL"],
+      "privatePairFactoryScript": "scripts/deploy-private-korestable-pairs.js",
+      "privatePairs": [
+        "M0/KoreStable",
+        "M1/KoreStable",
+        "M2/KoreStable",
+        "M3/KoreStable",
+        "M4/KoreStable",
+        "USDC/KoreStable",
+        "USDT/KoreStable",
+        "TRC20/KoreStable",
+        "BTC/KoreStable",
+        "KoreBTC/KoreStable",
+        "XRP/KoreStable"
+      ],
       "registrationStatus": "REGISTERED"
     },
     "CryptoHost": {
@@ -217,7 +244,7 @@
     "command": "npx hardhat run scripts/deploy-all-korechain.js --network korechain"
   },
   "registrationSummary": {
-    "totalContracts": 16,
+    "totalContracts": 18,
     "totalTokens": 4,
     "totalServices": 3,
     "allRegistered": true,

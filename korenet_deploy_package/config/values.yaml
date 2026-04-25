@@ -140,7 +140,7 @@ global:
 
   database:
 
-    host: "postgresql"
+    host: "korenetprog.postgres.database.azure.com"
 
     port: 5432
 
@@ -1172,7 +1172,7 @@ common-fabric:
 
 postgresql:
 
-  enabled: true
+  enabled: false
 
   auth:
 

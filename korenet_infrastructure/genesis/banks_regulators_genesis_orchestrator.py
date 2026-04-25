@@ -70,6 +70,18 @@ VERSION: str = "7.7.7"
 # ── Institution registry ─────────────────────────────────────────────────────
 
 SOVEREIGN_BANKS: List[Dict[str, Any]] = [
+    {
+        "id": "SOUTH_AFRICA",
+        "full_name": "Republic of South Africa",
+        "jurisdiction": "ZA",
+        "role": "SOVEREIGN_FOUNDING_NATION",
+        "sovereign_role": "FOUNDING_PARTNER",
+        "korenet_tier": "TIER_0_SOVEREIGN",
+        "settlement_rail": "SAMOS_RTGS",
+        "founding_partner": True,
+        "founding_partner_order": 1,
+        "block07_anchor": True,
+    },
     # ── South African Banks ──────────────────────────────────────────────────
     {
         "id": "SARB",
@@ -82,6 +94,8 @@ SOVEREIGN_BANKS: List[Dict[str, Any]] = [
         "korenet_tier": "TIER_1_SOVEREIGN",
         "settlement_rail": "SAMOS_RTGS",
         "block07_anchor": True,
+        "founding_partner": True,
+        "founding_partner_order": 2,
     },
     {
         "id": "STD",
@@ -95,6 +109,8 @@ SOVEREIGN_BANKS: List[Dict[str, Any]] = [
         "settlement_rail": "SAMOS_RTGS",
         "nostro_account": "STANDARD-BANK-TREASURY-ZAR-001",
         "block07_anchor": True,
+        "founding_partner": True,
+        "founding_partner_order": 3,
     },
     {
         "id": "CAP",
@@ -121,6 +137,9 @@ SOVEREIGN_BANKS: List[Dict[str, Any]] = [
         "sovereign_role": "COMMERCIAL_CORRESPONDENT",
         "korenet_tier": "TIER_1_BANK",
         "settlement_rail": "SAMOS_RTGS",
+        "founding_partner": True,
+        "founding_partner_order": 4,
+        "block07_anchor": True,
     },
     {
         "id": "NED",
@@ -143,6 +162,9 @@ SOVEREIGN_BANKS: List[Dict[str, Any]] = [
         "sovereign_role": "COMMERCIAL_CORRESPONDENT",
         "korenet_tier": "TIER_1_BANK",
         "settlement_rail": "SAMOS_RTGS",
+        "founding_partner": True,
+        "founding_partner_order": 5,
+        "block07_anchor": True,
     },
     {
         "id": "INV",
@@ -156,6 +178,8 @@ SOVEREIGN_BANKS: List[Dict[str, Any]] = [
         "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
         "settlement_rail": "SAMOS_RTGS",
         "block07_anchor": True,
+        "founding_partner": True,
+        "founding_partner_order": 6,
     },
     {
         "id": "BID",
@@ -256,6 +280,30 @@ SOVEREIGN_BANKS: List[Dict[str, Any]] = [
         "korenet_tier": "TIER_0_INFRASTRUCTURE",
         "settlement_type": "T+0_RTGS",
         "currency": "ZAR",
+    },
+    {
+        "id": "ACB",
+        "full_name": "African Central Bank",
+        "jurisdiction": "AFRICA",
+        "role": "PAN_AFRICAN_REGULATOR",
+        "sovereign_role": "MONETARY_POLICY_SUPERVISOR",
+        "korenet_tier": "TIER_0_REGULATOR",
+        "regulatory_framework": "AFRICAN_CENTRAL_BANK_FRAMEWORK",
+        "founding_partner": True,
+        "founding_partner_order": 7,
+        "block07_anchor": True,
+    },
+    {
+        "id": "AFRA",
+        "full_name": "African Free Trade Area Authority",
+        "jurisdiction": "AFRICA",
+        "role": "PAN_AFRICAN_REGULATOR",
+        "sovereign_role": "CORRIDOR_LICENSING_AUTHORITY",
+        "korenet_tier": "TIER_0_REGULATOR",
+        "regulatory_framework": "AFRA_CORRIDOR_LICENSING",
+        "founding_partner": True,
+        "founding_partner_order": 8,
+        "block07_anchor": True,
     },
 ]
 

@@ -68,8 +68,9 @@ baseline has not been proven fixed.
 6. Improve correspondent reconciliation thresholds.
 7. Test CBDC bridge throttles under stress.
 8. Repair chargeback evidence storage and retrieval.
-9. Produce a postmortem for a corridor tooling defect.
-10. Defend the hardening package to faculty.
+9. Harden perpetual ledger-rail sync across UV, event-bus, and Graph projections.
+10. Produce a postmortem for a corridor tooling defect.
+11. Defend the hardening package to faculty.
 
 ### 6.1 Exercise Completion Standard
 
@@ -97,7 +98,16 @@ Every exercise must end with:
 | Settlement cutoff enforcement | Settlement window and scheduling | Prevent premature or ambiguous closure | Deterministic cutoff behavior across test windows |
 | Finality certificate logic | Finality service and state mapping | Separate processed from final | Finality proof survives delayed settlement conditions |
 | Reconciliation thresholds | Correspondent and balance drift logic | Prevent one-sided confidence | Bilateral reconciliation remains explainable |
+| Sync convergence | UETR lineage, UV sync, event-bus propagation, and Graph API projection | Preserve two-way attributable truth between rail and ledger surfaces | Divergent projections reconcile without duplicate execution or authority inversion |
 | Chargeback evidence store | Dispute chronology and retrieval | Preserve forensic legibility | Full chronology reconstructable after stress tests |
+
+### 7.2 Sync Convergence Exercise Standard
+
+Candidates must prove that a UETR entering the corridor can be followed through
+source message capture, ledger mutation, event-bus publication, UV sync state,
+and Graph API projection without creating a second authority plane. Strong
+submissions identify the idempotency key, replay rule, projection lag policy,
+and the bilateral evidence used when ledger and rail views disagree.
 
 ## 8. Laboratory Invariants
 
@@ -138,6 +148,7 @@ Faculty should consider automatic failure where the candidate:
 3. Preserves uptime by hiding fee or route consequences.
 4. Weakens PCI or dispute-evidence boundaries.
 5. Claims finality without proving settlement truth.
+6. Treats event-bus or Graph API projections as authoritative over rail or ledger evidence.
 
 ## 11. References
 

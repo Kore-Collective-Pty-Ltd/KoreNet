@@ -21,6 +21,7 @@ keyVault:
   name: koreconfigsa
   tenantId: ""
   clientId: ""
+  useVMManagedIdentity: "true"
   secrets:
     # Postgres connection string for Blockscout DB (separate DB from korechain-api).
     # Must point at korenetprog.postgres.database.azure.com / DB blockscout.

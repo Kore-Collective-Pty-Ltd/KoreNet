@@ -37,6 +37,10 @@ namespace Common.Fabric.SettlementTruth
         Task SetBankLedgerStateAsync(string koreId, string bankCode, LedgerState state, CancellationToken ct = default);
         Task<Dictionary<string, LedgerState>> GetAllBankLedgerStatesAsync(CancellationToken ct = default);
         Task AppendLedgerTransitionAsync(string koreId, LedgerStateTransition transition, CancellationToken ct = default);
+        Task<NodeDeskState?> GetNodeDeskStateAsync(string koreId, CancellationToken ct = default);
+        Task SetNodeDeskStateAsync(NodeDeskState state, CancellationToken ct = default);
+        Task<LedgerTransaction?> GetLedgerTransactionAsync(string koreId, CancellationToken ct = default);
+        Task SetLedgerTransactionAsync(LedgerTransaction transaction, CancellationToken ct = default);
     }
 
     public class RedisSettlementTruthStateRepository : ISettlementTruthStateRepository
@@ -219,6 +223,28 @@ namespace Common.Fabric.SettlementTruth
             await Db().StringSetAsync(key, Serialize(items));
         }
 
+        public async Task<NodeDeskState?> GetNodeDeskStateAsync(string koreId, CancellationToken ct = default)
+        {
+            var json = await Db().StringGetAsync(NodeDeskStateKey(koreId));
+            return Deserialize<NodeDeskState>(json);
+        }
+
+        public Task SetNodeDeskStateAsync(NodeDeskState state, CancellationToken ct = default)
+        {
+            return Db().StringSetAsync(NodeDeskStateKey(state.KoreId), Serialize(state));
+        }
+
+        public async Task<LedgerTransaction?> GetLedgerTransactionAsync(string koreId, CancellationToken ct = default)
+        {
+            var json = await Db().StringGetAsync(LedgerTransactionKey(koreId));
+            return Deserialize<LedgerTransaction>(json);
+        }
+
+        public Task SetLedgerTransactionAsync(LedgerTransaction transaction, CancellationToken ct = default)
+        {
+            return Db().StringSetAsync(LedgerTransactionKey(transaction.KoreId), Serialize(transaction));
+        }
+
         private IDatabase Db() => _redis.GetDatabase();
 
         private static string Serialize<T>(T value) => JsonSerializer.Serialize(value, JsonOptions);
@@ -244,6 +270,8 @@ namespace Common.Fabric.SettlementTruth
         private static string BankLedgerStateKey(string koreId, string bankCode) => $"{Prefix}:sentinel:bank:{koreId}:{bankCode}";
         private static string BankLedgerIndexKey() => $"{Prefix}:sentinel:bank:index";
         private static string TransitionHistoryKey(string koreId) => $"{Prefix}:sentinel:history:{koreId}";
+        private static string NodeDeskStateKey(string koreId) => $"{Prefix}:node-desk:{koreId}";
+        private static string LedgerTransactionKey(string koreId) => $"{Prefix}:credit-debit:{koreId}";
         private static string BankIndexMember(string koreId, string bankCode) => $"{koreId}:{bankCode}";
     }
 }
