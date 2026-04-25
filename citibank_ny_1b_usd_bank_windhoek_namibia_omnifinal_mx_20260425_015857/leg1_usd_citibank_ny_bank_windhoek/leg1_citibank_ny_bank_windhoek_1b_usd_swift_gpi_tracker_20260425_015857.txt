@@ -1,0 +1,15 @@
+SWIFT GPI TRACKER
+============================================================
+UETR: e0abd94c-7249-409e-8347-3604c6ab26f7
+Transaction Reference: MX-20260425-CITIUSNY-BWLINANX-1BUSD
+KoreID: KORE-LEG1-04252657/BC43-B663
+Amount: USD 1,000,000,000.00
+Sender BIC: CITIUS33
+Receiver BIC: BWLINANX
+Status: ACSC (Accepted Settlement Completed)
+Settlement Method: INDA
+Charge Bearer: OUR
+Initiation Time: 2026-04-25T01:59:00.324625+00:00
+Completion Time: 2026-04-25T01:59:00.324625+00:00
+Settlement Cycle: T+0
+GPI Status: COMPLETED
