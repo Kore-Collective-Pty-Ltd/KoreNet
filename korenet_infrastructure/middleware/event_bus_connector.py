@@ -40,8 +40,8 @@ logger = logging.getLogger("korenet.event_bus")
 # Azure Service Bus SDK — graceful fallback if not installed
 # ---------------------------------------------------------------------------
 try:
-    from azure.servicebus import ServiceBusClient, ServiceBusMessage  # type: ignore
     from azure.servicebus import ServiceBusReceiveMode  # type: ignore
+    from azure.servicebus import ServiceBusClient, ServiceBusMessage  # type: ignore
 
     _SB_AVAILABLE = True
 except ImportError:
@@ -73,6 +73,32 @@ TOPIC_CHANNEL_MAP: Dict[str, str] = {
     "payment-finality": "PASA Settlement",
     "fcmo-events": "Genesis Pipeline",
     "gfo-events": "Genesis Pipeline",
+    # Two-way integration topics — toggles, corridors, connectors,
+    # middleware, rails, accounts, nostros, ledgers, control planes,
+    # agents, personas, bots, teams
+    "toggle-events": "Topology Sync",
+    "corridor-events": "Topology Sync",
+    "connector-events": "Topology Sync",
+    "middleware-events": "Sovereign Dashboard",
+    "rail-events": "PASA Settlement",
+    "account-events": "Sovereign Dashboard",
+    "nostro-events": "Vault Alerts",
+    "persona-events": "Sovereign Dashboard",
+    "bot-events": "Agent Fleet Status",
+    "teams-events": "Sovereign Dashboard",
+    "control-plane-events": "GBCC Command",
+    # Error sub-topics
+    "korenet-settlement-errors": "PASA Settlement",
+    "korenet-compliance-errors": "Compliance Reports",
+    "korenet-infrastructure-errors": "Sentinel Alerts",
+    "korenet-vault-errors": "Vault Alerts",
+    "korenet-agent-events": "Agent Fleet Status",
+    "korenet-topology-sync": "Topology Sync",
+    "korenet-nostro-sync": "Vault Alerts",
+    "korenet-broadcast-events": "Broadcast Feed",
+    "korenet-clearing-events": "PASA Settlement",
+    "korenet-registry-events": "Sovereign Dashboard",
+    "korenet-accreditation-events": "Sovereign Dashboard",
 }
 
 # Severity-level colour map for Adaptive Cards
@@ -152,11 +178,23 @@ class EventBusConnector:
                     with sender:
                         msg = ServiceBusMessage(json.dumps(envelope))
                         sender.send_messages(msg)
-                logger.debug("Published to topic=%s event_id=%s", topic_name, envelope["event_id"])
-                return {"status": "OK", "topic": topic_name, "event_id": envelope["event_id"]}
+                logger.debug(
+                    "Published to topic=%s event_id=%s",
+                    topic_name,
+                    envelope["event_id"],
+                )
+                return {
+                    "status": "OK",
+                    "topic": topic_name,
+                    "event_id": envelope["event_id"],
+                }
             except Exception as exc:
                 logger.error("Service Bus publish error topic=%s: %s", topic_name, exc)
-                return {"status": "ERROR", "topic": topic_name, "reason": str(exc)[:300]}
+                return {
+                    "status": "ERROR",
+                    "topic": topic_name,
+                    "reason": str(exc)[:300],
+                }
         else:
             logger.warning(
                 "Service Bus SDK unavailable; event topic=%s dropped (install azure-servicebus)",
@@ -183,7 +221,8 @@ class EventBusConnector:
         """
         if not self._conn_str:
             logger.error(
-                "Cannot subscribe to %s — SERVICE_BUS_CONNECTION_STRING not set", topic_name
+                "Cannot subscribe to %s — SERVICE_BUS_CONNECTION_STRING not set",
+                topic_name,
             )
             return False
         if not _SB_AVAILABLE:
@@ -211,7 +250,9 @@ class EventBusConnector:
         self._receivers[key] = thread
         thread.start()
         logger.info(
-            "EventBusConnector[%s] started receiver thread for %s", self.connector_id, key
+            "EventBusConnector[%s] started receiver thread for %s",
+            self.connector_id,
+            key,
         )
         return True
 
@@ -223,7 +264,9 @@ class EventBusConnector:
         stop_event: threading.Event,
     ) -> None:
         """Background receive loop — runs until stop_event is set."""
-        logger.info("Receiver loop started: topic=%s sub=%s", topic_name, subscription_name)
+        logger.info(
+            "Receiver loop started: topic=%s sub=%s", topic_name, subscription_name
+        )
         while not stop_event.is_set():
             try:
                 with ServiceBusClient.from_connection_string(self._conn_str) as client:
@@ -242,7 +285,9 @@ class EventBusConnector:
                                 payload: Dict = json.loads(raw)
                             except (json.JSONDecodeError, Exception) as parse_err:
                                 logger.warning(
-                                    "Message parse error topic=%s: %s", topic_name, parse_err
+                                    "Message parse error topic=%s: %s",
+                                    topic_name,
+                                    parse_err,
                                 )
                                 receiver.complete_message(msg)
                                 continue
@@ -483,9 +528,7 @@ class EventBusConnector:
             "version": "7.7.7-SOVEREIGN",
             "sb_sdk_available": _SB_AVAILABLE,
             "connection_string_set": bool(self._conn_str),
-            "active_receivers": {
-                k: v.is_alive() for k, v in self._receivers.items()
-            },
+            "active_receivers": {k: v.is_alive() for k, v in self._receivers.items()},
             "topics_mapped": len(TOPIC_CHANNEL_MAP),
             "teams_attached": self._teams is not None,
         }
