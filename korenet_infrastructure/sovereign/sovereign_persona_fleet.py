@@ -21,10 +21,12 @@ Bryan Fury        — Offensive strike specialist. Aggressive remediation. Comba
 No stubs. No mocks. No simulations. Real HTTP. LICK-signed.
 Evidence: deployments/sovereign_evidence/persona_fleet/
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import threading
 import time
@@ -35,25 +37,49 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 try:
+    from korenet_infrastructure.middleware.event_bus_singleton import publish_persona
+except ImportError:
+
+    def publish_persona(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+
+_persona_logger = logging.getLogger("korenet.sovereign_persona_fleet")
+
+try:
     import requests as _req
 
-    def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str, Any]:
+    def _http_post(
+        url: str, payload: Dict[str, Any], timeout: int = 15
+    ) -> Dict[str, Any]:
         try:
             r = _req.post(url, json=payload, timeout=timeout)
-            return {"status_code": r.status_code, "ok": r.ok, "body": r.json() if r.content else {}}
+            return {
+                "status_code": r.status_code,
+                "ok": r.ok,
+                "body": r.json() if r.content else {},
+            }
         except Exception as exc:
             return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
 
 except ImportError:
-    import urllib.request as _ureq
     import urllib.error as _uerr
+    import urllib.request as _ureq
 
-    def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str, Any]:
+    def _http_post(
+        url: str, payload: Dict[str, Any], timeout: int = 15
+    ) -> Dict[str, Any]:
         data = json.dumps(payload).encode()
-        req = _ureq.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
+        req = _ureq.Request(
+            url, data=data, headers={"Content-Type": "application/json"}, method="POST"
+        )
         try:
             with _ureq.urlopen(req, timeout=timeout) as resp:
-                return {"status_code": resp.status, "ok": True, "body": json.loads(resp.read().decode())}
+                return {
+                    "status_code": resp.status,
+                    "ok": True,
+                    "body": json.loads(resp.read().decode()),
+                }
         except _uerr.HTTPError as exc:
             return {"status_code": exc.code, "ok": False, "body": {"error": str(exc)}}
         except Exception as exc:
@@ -65,31 +91,90 @@ SOVEREIGN_API = "https://api.korenet.cloud"
 EVIDENCE_DIR = Path("deployments/sovereign_evidence/persona_fleet")
 
 ULL_BROADCAST_NODES = [
-    "ULL-PRIMARY-LONDON", "ULL-SECONDARY-NYC", "ULL-TERTIARY-TOKYO",
-    "ULL-QUATERNARY-SINGAPORE", "ULL-QUINARY-JOHANNESBURG",
-    "ULL-SENARY-NAIROBI", "ULL-SEPTENARY-LAGOS", "ULL-OCTONARY-CAIRO",
-    "ULL-NONARY-CASABLANCA", "ULL-DENARY-ADDIS-ABABA",
+    "ULL-PRIMARY-LONDON",
+    "ULL-SECONDARY-NYC",
+    "ULL-TERTIARY-TOKYO",
+    "ULL-QUATERNARY-SINGAPORE",
+    "ULL-QUINARY-JOHANNESBURG",
+    "ULL-SENARY-NAIROBI",
+    "ULL-SEPTENARY-LAGOS",
+    "ULL-OCTONARY-CAIRO",
+    "ULL-NONARY-CASABLANCA",
+    "ULL-DENARY-ADDIS-ABABA",
 ]
 
 AFRICAN_NATIONS = [
-    "DZ", "AO", "BJ", "BW", "BF", "BI", "CV", "CM", "CF", "TD",
-    "KM", "CG", "CD", "CI", "DJ", "EG", "GQ", "ER", "SZ", "ET",
-    "GA", "GM", "GH", "GN", "GW", "KE", "LS", "LR", "LY", "MG",
-    "MW", "ML", "MR", "MU", "MA", "MZ", "NA", "NE", "NG", "RW",
-    "ST", "SN", "SC", "SL", "SO", "ZA", "SS", "SD", "TZ", "TG",
-    "TN", "UG", "ZM", "ZW",
+    "DZ",
+    "AO",
+    "BJ",
+    "BW",
+    "BF",
+    "BI",
+    "CV",
+    "CM",
+    "CF",
+    "TD",
+    "KM",
+    "CG",
+    "CD",
+    "CI",
+    "DJ",
+    "EG",
+    "GQ",
+    "ER",
+    "SZ",
+    "ET",
+    "GA",
+    "GM",
+    "GH",
+    "GN",
+    "GW",
+    "KE",
+    "LS",
+    "LR",
+    "LY",
+    "MG",
+    "MW",
+    "ML",
+    "MR",
+    "MU",
+    "MA",
+    "MZ",
+    "NA",
+    "NE",
+    "NG",
+    "RW",
+    "ST",
+    "SN",
+    "SC",
+    "SL",
+    "SO",
+    "ZA",
+    "SS",
+    "SD",
+    "TZ",
+    "TG",
+    "TN",
+    "UG",
+    "ZM",
+    "ZW",
 ]
 
 
 def _lick_sign(payload: Dict[str, Any]) -> str:
     import hmac as _hmac
+
     key = (
         os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
         or os.environ.get("KORE_LICK_HMAC_KEY")
         or os.environ.get("LICK_HMAC_SECRET", "")
     )
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    return _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest() if key else hashlib.sha256(raw.encode()).hexdigest()
+    return (
+        _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest()
+        if key
+        else hashlib.sha256(raw.encode()).hexdigest()
+    )
 
 
 def _utcnow() -> str:
@@ -103,10 +188,13 @@ def _seal(*parts: str) -> str:
 def _save_evidence(name: str, data: Dict[str, Any]) -> None:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    (EVIDENCE_DIR / f"{name}_{ts}.json").write_text(json.dumps(data, indent=2, default=str))
+    (EVIDENCE_DIR / f"{name}_{ts}.json").write_text(
+        json.dumps(data, indent=2, default=str)
+    )
 
 
 # ─── Base Persona ─────────────────────────────────────────────────────────────
+
 
 @dataclass
 class PersonaActionResult:
@@ -175,7 +263,19 @@ class _BaseSovereignPersona:
     def _log(self, result: PersonaActionResult) -> None:
         with self._lock:
             self.action_log.append(result)
-        _save_evidence(f"{self.PERSONA_NAME.lower()}_{result.action.lower()}", result.to_dict())
+        _save_evidence(
+            f"{self.PERSONA_NAME.lower()}_{result.action.lower()}", result.to_dict()
+        )
+        publish_persona(
+            f"PERSONA_{result.action}",
+            {
+                "persona": self.PERSONA_NAME,
+                "persona_id": self.persona_id,
+                "action": result.action,
+                "status": result.status,
+                "targets_processed": result.targets_processed,
+            },
+        )
 
     def status(self) -> Dict[str, Any]:
         with self._lock:
@@ -188,7 +288,9 @@ class _BaseSovereignPersona:
                 "autonomous": self.autonomous,
                 "kill_switch_active": self.kill_switch_active,
                 "actions_completed": len(self.action_log),
-                "perpetual_running": bool(self._perpetual_thread and self._perpetual_thread.is_alive()),
+                "perpetual_running": bool(
+                    self._perpetual_thread and self._perpetual_thread.is_alive()
+                ),
                 "timestamp": _utcnow(),
             }
 
@@ -215,6 +317,7 @@ class _BaseSovereignPersona:
 
 
 # ─── Admiral Togo ─────────────────────────────────────────────────────────────
+
 
 class AdmiralTogo(_BaseSovereignPersona):
     """Admiral Togo — Strategic deployment maestro. Tactical precision. Fleet coordinator.
@@ -243,7 +346,9 @@ class AdmiralTogo(_BaseSovereignPersona):
     def execute(self) -> PersonaActionResult:
         """Execute fleet tactical maneuver sequence."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE"
+            )
 
         result = PersonaActionResult(persona=self.PERSONA_NAME, action="FLEET_MANEUVER")
         maneuver_id = f"TOGO-MAN-{uuid.uuid4().hex[:12].upper()}"
@@ -271,10 +376,16 @@ class AdmiralTogo(_BaseSovereignPersona):
         self._log(result)
         return result
 
-    def deploy_fleet(self, target_nations: Optional[List[str]] = None) -> PersonaActionResult:
+    def deploy_fleet(
+        self, target_nations: Optional[List[str]] = None
+    ) -> PersonaActionResult:
         """Deploy sovereign fleet to target nations with tactical precision."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="DEPLOY_FLEET", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME,
+                action="DEPLOY_FLEET",
+                status="KILL_SWITCH_ACTIVE",
+            )
 
         nations = target_nations or AFRICAN_NATIONS
         result = PersonaActionResult(persona=self.PERSONA_NAME, action="DEPLOY_FLEET")
@@ -306,6 +417,7 @@ class AdmiralTogo(_BaseSovereignPersona):
 
 # ─── Captain Benton ───────────────────────────────────────────────────────────
 
+
 class CaptainBenton(_BaseSovereignPersona):
     """Captain Benton — Field operations commander. Rapid-response enforcement.
 
@@ -334,9 +446,13 @@ class CaptainBenton(_BaseSovereignPersona):
     def execute(self) -> PersonaActionResult:
         """Execute field operations sequence."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE"
+            )
 
-        result = PersonaActionResult(persona=self.PERSONA_NAME, action="FIELD_OPERATIONS")
+        result = PersonaActionResult(
+            persona=self.PERSONA_NAME, action="FIELD_OPERATIONS"
+        )
         op_id = f"BENTON-OPS-{uuid.uuid4().hex[:12].upper()}"
         completed = 0
 
@@ -364,7 +480,11 @@ class CaptainBenton(_BaseSovereignPersona):
     def rapid_response(self, incident_type: str, nation: str) -> PersonaActionResult:
         """Execute rapid response to a sovereign incident."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="RAPID_RESPONSE", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME,
+                action="RAPID_RESPONSE",
+                status="KILL_SWITCH_ACTIVE",
+            )
 
         result = PersonaActionResult(persona=self.PERSONA_NAME, action="RAPID_RESPONSE")
         incident_id = f"BENTON-INC-{uuid.uuid4().hex[:12].upper()}"
@@ -377,7 +497,9 @@ class CaptainBenton(_BaseSovereignPersona):
             "estimated_resolution_minutes": 5,
             "timestamp": _utcnow(),
         }
-        resp = self._post(f"/persona/captain-benton/rapid-response/{nation.lower()}", payload)
+        resp = self._post(
+            f"/persona/captain-benton/rapid-response/{nation.lower()}", payload
+        )
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
         result.targets_processed = 1
@@ -388,6 +510,7 @@ class CaptainBenton(_BaseSovereignPersona):
 
 
 # ─── Lord Vader ───────────────────────────────────────────────────────────────
+
 
 class LordVader(_BaseSovereignPersona):
     """Lord Vader — Supreme authority enforcer. Absolute override. Dark-force compliance.
@@ -418,9 +541,13 @@ class LordVader(_BaseSovereignPersona):
     def execute(self) -> PersonaActionResult:
         """Issue supreme directives across all sovereign systems."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE"
+            )
 
-        result = PersonaActionResult(persona=self.PERSONA_NAME, action="SUPREME_DIRECTIVE_SWEEP")
+        result = PersonaActionResult(
+            persona=self.PERSONA_NAME, action="SUPREME_DIRECTIVE_SWEEP"
+        )
         directive_id = f"VADER-DIR-{uuid.uuid4().hex[:12].upper()}"
         issued = 0
 
@@ -447,12 +574,20 @@ class LordVader(_BaseSovereignPersona):
         self._log(result)
         return result
 
-    def absolute_override(self, target_system: str, override_code: str) -> PersonaActionResult:
+    def absolute_override(
+        self, target_system: str, override_code: str
+    ) -> PersonaActionResult:
         """Issue absolute override directive against a target system."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="ABSOLUTE_OVERRIDE", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME,
+                action="ABSOLUTE_OVERRIDE",
+                status="KILL_SWITCH_ACTIVE",
+            )
 
-        result = PersonaActionResult(persona=self.PERSONA_NAME, action="ABSOLUTE_OVERRIDE")
+        result = PersonaActionResult(
+            persona=self.PERSONA_NAME, action="ABSOLUTE_OVERRIDE"
+        )
         override_id = f"VADER-OVR-{uuid.uuid4().hex[:12].upper()}"
         payload = {
             "override_id": override_id,
@@ -463,7 +598,9 @@ class LordVader(_BaseSovereignPersona):
             "irrevocable": True,
             "timestamp": _utcnow(),
         }
-        resp = self._post(f"/persona/lord-vader/override/{target_system.lower()}", payload)
+        resp = self._post(
+            f"/persona/lord-vader/override/{target_system.lower()}", payload
+        )
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
         result.targets_processed = 1
@@ -474,6 +611,7 @@ class LordVader(_BaseSovereignPersona):
 
 
 # ─── Hachiko ─────────────────────────────────────────────────────────────────
+
 
 class Hachiko(_BaseSovereignPersona):
     """Hachiko — Eternal loyalty engine. Perpetual watchdog. Never sleeps. Never stops.
@@ -514,7 +652,9 @@ class Hachiko(_BaseSovereignPersona):
     def execute(self) -> PersonaActionResult:
         """Perform loyal watchdog sweep — check all sovereign systems."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE"
+            )
 
         result = PersonaActionResult(persona=self.PERSONA_NAME, action="WATCHDOG_SWEEP")
         watch_id = f"HACHIKO-{uuid.uuid4().hex[:12].upper()}"
@@ -530,7 +670,9 @@ class Hachiko(_BaseSovereignPersona):
                 "version": VERSION,
                 "timestamp": _utcnow(),
             }
-            resp = self._post(f"/persona/hachiko/watch/{target.lower().replace('_', '-')}", payload)
+            resp = self._post(
+                f"/persona/hachiko/watch/{target.lower().replace('_', '-')}", payload
+            )
             if resp["ok"] or resp["status_code"] in (200, 201, 202):
                 healthy += 1
 
@@ -544,7 +686,11 @@ class Hachiko(_BaseSovereignPersona):
     def eternal_wait(self, target_system: str) -> PersonaActionResult:
         """Hachiko waits for a system to come online — eternal loyalty."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="ETERNAL_WAIT", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME,
+                action="ETERNAL_WAIT",
+                status="KILL_SWITCH_ACTIVE",
+            )
 
         result = PersonaActionResult(persona=self.PERSONA_NAME, action="ETERNAL_WAIT")
         wait_id = f"HACHIKO-WAIT-{uuid.uuid4().hex[:12].upper()}"
@@ -567,6 +713,7 @@ class Hachiko(_BaseSovereignPersona):
 
 
 # ─── Bryan Fury ───────────────────────────────────────────────────────────────
+
 
 class BryanFury(_BaseSovereignPersona):
     """Bryan Fury — Offensive strike specialist. Aggressive remediation. Combat-grade enforcement.
@@ -600,9 +747,13 @@ class BryanFury(_BaseSovereignPersona):
     def execute(self) -> PersonaActionResult:
         """Execute full offensive strike sequence."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME, action="BLOCKED", status="KILL_SWITCH_ACTIVE"
+            )
 
-        result = PersonaActionResult(persona=self.PERSONA_NAME, action="OFFENSIVE_STRIKE")
+        result = PersonaActionResult(
+            persona=self.PERSONA_NAME, action="OFFENSIVE_STRIKE"
+        )
         strike_id = f"FURY-STRIKE-{uuid.uuid4().hex[:12].upper()}"
         obliterated = 0
 
@@ -631,9 +782,15 @@ class BryanFury(_BaseSovereignPersona):
     def combat_remediate(self, target: str, issue: str) -> PersonaActionResult:
         """Aggressively remediate a specific target with maximum force."""
         if self.kill_switch_active:
-            return PersonaActionResult(persona=self.PERSONA_NAME, action="COMBAT_REMEDIATE", status="KILL_SWITCH_ACTIVE")
+            return PersonaActionResult(
+                persona=self.PERSONA_NAME,
+                action="COMBAT_REMEDIATE",
+                status="KILL_SWITCH_ACTIVE",
+            )
 
-        result = PersonaActionResult(persona=self.PERSONA_NAME, action="COMBAT_REMEDIATE")
+        result = PersonaActionResult(
+            persona=self.PERSONA_NAME, action="COMBAT_REMEDIATE"
+        )
         remediation_id = f"FURY-REM-{uuid.uuid4().hex[:12].upper()}"
         payload = {
             "remediation_id": remediation_id,
@@ -644,7 +801,9 @@ class BryanFury(_BaseSovereignPersona):
             "tolerance": "ZERO",
             "timestamp": _utcnow(),
         }
-        resp = self._post(f"/persona/bryan-fury/remediate/{target.lower().replace('_', '-')}", payload)
+        resp = self._post(
+            f"/persona/bryan-fury/remediate/{target.lower().replace('_', '-')}", payload
+        )
         result.api_status_code = resp["status_code"]
         result.api_ok = resp["ok"]
         result.targets_processed = 1
@@ -656,9 +815,12 @@ class BryanFury(_BaseSovereignPersona):
 
 # ─── Persona Fleet Manager ────────────────────────────────────────────────────
 
+
 @dataclass
 class PersonaFleetStatus:
-    fleet_id: str = field(default_factory=lambda: f"PERSONA-FLEET-{uuid.uuid4().hex[:12].upper()}")
+    fleet_id: str = field(
+        default_factory=lambda: f"PERSONA-FLEET-{uuid.uuid4().hex[:12].upper()}"
+    )
     version: str = VERSION
     personas_armed: int = 0
     personas_live: int = 0
@@ -719,6 +881,14 @@ class SovereignPersonaFleet:
         status.personas_live = armed
         status.seal_hash = _seal(self.fleet_id, str(armed), _utcnow())
         _save_evidence("fleet_arm_all", status.to_dict())
+        publish_persona(
+            "FLEET_ARMED",
+            {
+                "fleet_id": self.fleet_id,
+                "personas_armed": armed,
+                "personas": [p.PERSONA_NAME for p in self._personas],
+            },
+        )
         return status
 
     def execute_all(self) -> List[PersonaActionResult]:
@@ -728,12 +898,23 @@ class SovereignPersonaFleet:
             try:
                 results.append(persona.execute())
             except Exception as exc:
-                results.append(PersonaActionResult(
-                    persona=persona.PERSONA_NAME,
-                    action="EXECUTE",
-                    status="ERROR",
-                    error=str(exc),
-                ))
+                results.append(
+                    PersonaActionResult(
+                        persona=persona.PERSONA_NAME,
+                        action="EXECUTE",
+                        status="ERROR",
+                        error=str(exc),
+                    )
+                )
+        publish_persona(
+            "FLEET_EXECUTED_ALL",
+            {
+                "fleet_id": self.fleet_id,
+                "results_count": len(results),
+                "success_count": sum(1 for r in results if r.status == "COMPLETE"),
+                "error_count": sum(1 for r in results if r.status == "ERROR"),
+            },
+        )
         return results
 
     def start_all_perpetual(self) -> None:
