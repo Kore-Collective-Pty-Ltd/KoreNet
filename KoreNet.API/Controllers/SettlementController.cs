@@ -24,6 +24,7 @@ namespace KoreNet.API.Controllers
         private readonly IReconciliationService _reconciliationService;
         private readonly IVaultHandler _vaultHandler;
         private readonly ITreasuryBookingPostQueryService _treasuryBookingPostQueryService;
+        private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly ILogger<SettlementController> _logger;
 
         public SettlementController(
@@ -32,6 +33,7 @@ namespace KoreNet.API.Controllers
             IReconciliationService reconciliationService,
             IVaultHandler vaultHandler,
             ITreasuryBookingPostQueryService treasuryBookingPostQueryService,
+            IAtomicSettlementService atomicSettlementService,
             ILogger<SettlementController> logger)
         {
             _svc = svc;
@@ -39,6 +41,7 @@ namespace KoreNet.API.Controllers
             _reconciliationService = reconciliationService;
             _vaultHandler = vaultHandler;
             _treasuryBookingPostQueryService = treasuryBookingPostQueryService;
+            _atomicSettlementService = atomicSettlementService;
             _logger = logger;
         }
 
@@ -321,6 +324,29 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
+                var atomicSettlement = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
+                    new AtomicSettlementExecutionRequest
+                    {
+                        SettlementId = request.SettlementId ?? request.KoreId,
+                        ObligeeAmount = request.Amount,
+                        LenderAmount = 0m,
+                        Currency = request.Currency,
+                        SourceAddress = request.SourceAccount,
+                        ObligeeAddress = request.DestinationAccount,
+                        DestinationChain = "KoreSettlement"
+                    });
+
+                if (!atomicSettlement.Success)
+                {
+                    _logger.LogWarning("Atomic settlement preflight failed for {SettlementId}: {Status}", request.SettlementId ?? request.KoreId, atomicSettlement.Status);
+                    return StatusCode(502, new
+                    {
+                        error = "Atomic settlement initiation failed",
+                        status = atomicSettlement.Status,
+                        details = atomicSettlement.ErrorMessage
+                    });
+                }
+
                 // Create new settlement record
                 var settlement = new SettlementTransactionEntity
                 {
@@ -335,6 +361,7 @@ namespace KoreNet.API.Controllers
                     Metadata = JsonSerializer.Serialize(new
                     {
                         koreId = request.KoreId,
+                        atomicSettlementId = atomicSettlement.TransactionId,
                         sourceAccount = request.SourceAccount,
                         destinationAccount = request.DestinationAccount,
                         initiatedAt = DateTime.UtcNow
@@ -350,6 +377,7 @@ namespace KoreNet.API.Controllers
                 {
                     settlementId = created.Id,
                     koreId = request.KoreId,
+                    atomicSettlementId = atomicSettlement.TransactionId,
                     status = "PENDING_SETTLEMENT",
                     message = "Settlement initiated successfully",
                     createdAt = created.CreatedAt

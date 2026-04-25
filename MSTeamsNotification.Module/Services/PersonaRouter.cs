@@ -1,3 +1,6 @@
+using System.Linq;
+using System.Text;
+
 namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
@@ -6,7 +9,7 @@ namespace MSTeamsNotification.Module.Services;
 /// </summary>
 public class PersonaRouter
 {
-    private readonly Dictionary<string, AgentPersona> _personas = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, AgentPersonaRegistration> _registrations = new(StringComparer.OrdinalIgnoreCase);
     private readonly AgentPersona _defaultPersona;
 
     public PersonaRouter()
@@ -31,24 +34,66 @@ public class PersonaRouter
         RegisterAllPersonas();
     }
 
+    public AgentPersona DefaultPersona => _defaultPersona;
+
     /// <summary>
     /// Gets the persona for the given bot app ID, or the default ops bot persona.
     /// </summary>
     public AgentPersona GetPersona(string? botAppId)
     {
-        if (botAppId != null && _personas.TryGetValue(botAppId, out var persona))
-            return persona;
+        if (botAppId != null && _registrations.TryGetValue(botAppId, out var registration))
+            return registration.Persona;
         return _defaultPersona;
     }
 
     /// <summary>
     /// Returns true if a persona exists for the given app ID.
     /// </summary>
-    public bool HasPersona(string appId) => _personas.ContainsKey(appId);
+    public bool HasPersona(string appId) => _registrations.ContainsKey(appId);
+
+    public IReadOnlyList<AgentPersonaRegistration> GetFleet()
+        => _registrations.Values
+            .OrderBy(registration => registration.Persona.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    public AgentPersonaRegistration? GetRegistration(string? botAppId)
+    {
+        if (string.IsNullOrWhiteSpace(botAppId))
+            return null;
+
+        return _registrations.TryGetValue(botAppId, out var registration)
+            ? registration
+            : null;
+    }
 
     private void Register(string appId, string name, string title, string color, string greeting, PersonaCommand[] commands)
     {
-        _personas[appId] = new AgentPersona(name, title, color, greeting, commands);
+        var persona = new AgentPersona(name, title, color, greeting, commands);
+        _registrations[appId] = new AgentPersonaRegistration(appId, ToSlug(name), persona);
+    }
+
+    private static string ToSlug(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        var lastWasSeparator = false;
+
+        foreach (var character in value.ToLowerInvariant())
+        {
+            if (char.IsLetterOrDigit(character))
+            {
+                builder.Append(character);
+                lastWasSeparator = false;
+                continue;
+            }
+
+            if (!lastWasSeparator)
+            {
+                builder.Append('-');
+                lastWasSeparator = true;
+            }
+        }
+
+        return builder.ToString().Trim('-');
     }
 
     private void RegisterAllPersonas()
@@ -455,6 +500,11 @@ public record AgentPersona(
     string AccentColor,
     string Greeting,
     PersonaCommand[] Commands);
+
+public record AgentPersonaRegistration(
+    string AppId,
+    string Slug,
+    AgentPersona Persona);
 
 /// <summary>
 /// Represents a command that a persona can handle.

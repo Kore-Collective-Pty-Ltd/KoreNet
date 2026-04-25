@@ -105,7 +105,13 @@ global:
     port: 5432
     name: korenet_fabric
     username: bryanadmin
-    # Password sourced from Azure Key Vault secret: FabricDb-ConnectionString
+    # Provide the full Azure PostgreSQL connection string from Azure Key Vault or other
+    # external secret material injected into Helm values at deploy time.
+    # The umbrella chart publishes it into korenet-secrets under:
+    # - database-connection-string / DATABASE_CONNECTION_STRING / ConnectionStrings__FabricDb
+    # - postgres-connection-string / POSTGRES_CONNECTION_STRING / KORENET_PG_CONNECTION_STRING / ConnectionStrings__PostgresConnection
+    connectionString: ""
+    postgresConnectionString: ""
     sslMode: Require
   security:
     jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
@@ -857,10 +863,9 @@ korevirtualcardmanager:
 cardcorrespondence:
   enabled: true
 postgresql:
-  # Azure PostgreSQL Flexible Server - korenetprog.postgres.database.azure.com
-  # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
-  auth:
-    password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
+  # Disabled: PostgreSQL runs only as Azure Database for PostgreSQL Flexible Server.
+  # Do not enable an in-cluster PostgreSQL release in this umbrella chart.
+  enabled: false
 azureServiceBus:
   # Azure Service Bus - korenet-servicebus.servicebus.windows.net
   # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString

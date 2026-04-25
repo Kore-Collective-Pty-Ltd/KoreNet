@@ -6,6 +6,27 @@
       "category": "Blocked",
       "dueDate": null,
       "completed": false
+    },
+    {
+      "id": "1777091912412nanfrj",
+      "title": "Review blocked/reverted work in KoreNet.Blockchain/contracts/monetary/MonetaryLayerV2.sol",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777091913551m66jf",
+      "title": "Review blocked/reverted work in KoreNet.Blockchain/scripts/deploy-monetary-layer-v2.js",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777091921391wios9",
+      "title": "Review blocked/reverted work in KoreNet.Blockchain/test/MonetaryLayerV2.test.js",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
     }
   ]
 }

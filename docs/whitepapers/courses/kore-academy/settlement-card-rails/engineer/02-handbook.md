@@ -76,7 +76,23 @@ Failover decisions must preserve both service continuity and fee truth. An
 alternate route that conceals materially different costs or correspondent
 semantics is not an acceptable resilience design.
 
-### 5.5 Forensic Dispute Systems
+### 5.5 Perpetual Ledger-Rail Sync
+
+Engineers must design the corridor so that ledger state, rail state, and
+supervisory views remain converged under replay, retry, failover, and delayed
+settlement conditions. Perpetual sync means no surface is allowed to become the
+silent owner of truth: UETR lineage, internal ledger identifiers, UV sync
+status, event-bus emissions, and Graph API projections must all be provably
+linked and reversible.
+
+Two-way integration is mandatory. The ledger must be able to explain every rail
+claim, and the rail layer must be able to explain every ledger mutation.
+Engineers should treat the event bus as the attributable transport for change
+propagation, not as a substitute truth store. Graph API surfaces may project
+state for review and coordination, but they must never outrank source messages,
+ledger evidence, or authoritative reconciliation outcomes.
+
+### 5.6 Forensic Dispute Systems
 
 Dispute tooling must preserve chronology, evidence immutability, and actor
 attribution. If the case store is too thin to reconstruct a chargeback or
@@ -96,6 +112,15 @@ linkage can later become weak settlement proof. A bad failover rule can later
 become hidden fee harm. Thin dispute storage can erase the evidence needed to
 prove a card or corridor claim. Design review must therefore follow the whole
 failure chain, not just the module where the symptom first appears.
+
+### 6.2 Sync Unification Rule
+
+No corridor redesign is complete until the candidate can show how message
+identity enters the rail plane, becomes a ledger event, is republished over the
+event bus, and is projected into UV and Graph API consumers without forking the
+constitutional truth. A strong answer names the source of truth for each hop,
+the idempotency key, the replay rule, and the reconciliation path when one
+projection lags or diverges.
 
 ## 7. Failure Modes to Engineer Against
 
@@ -152,7 +177,8 @@ introduces a new constitutional defect.
 
 Expanded focus: `Pacs008Envelope`, `Mt103Framing`, `CoverPaymentChain`,
 `CardAuthorisation`, `PANVaultToken`, `SettlementWindow`, `RailFailoverPlan`,
-`DriftContract`, `SettlementFinality`, and `ChargebackDossier`.
+`DriftContract`, `SettlementFinality`, `UETRLineage`, `UVSyncState`,
+`EventBusMirror`, `GraphProjectionContract`, and `ChargebackDossier`.
 
 ### 10.1 Working vocabulary candidates must defend
 
@@ -215,10 +241,13 @@ Minimum report structure:
 6. Weak drift thresholds.
 7. Cosmetic dispute tooling.
 8. Poor regression coverage around cutoffs.
+9. Treating event-bus consumers or Graph API projections as authoritative.
+10. Losing UETR-to-ledger linkage during replay or failover.
 
 The corrective doctrine is consistent: preserve source-message truth, make fee
 and route consequence visible, keep finality exact, protect boundary integrity,
-and prove the redesign with a falsifiable test.
+prove sync convergence with a falsifiable test, and prove the redesign with a
+falsifiable test.
 
 ## 15. Exam Preparation Map
 

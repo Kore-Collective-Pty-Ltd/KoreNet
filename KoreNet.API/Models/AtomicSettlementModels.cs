@@ -42,6 +42,19 @@ namespace KoreNet.API.Models
         public decimal LenderAmount { get; set; }
     }
 
+    public class AtomicSettlementExecutionRequest
+    {
+        public string SettlementId { get; set; } = string.Empty;
+        public decimal ObligeeAmount { get; set; }
+        public decimal LenderAmount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string? SourceChain { get; set; }
+        public string? DestinationChain { get; set; }
+        public string? SourceAddress { get; set; }
+        public string? ObligeeAddress { get; set; }
+        public string? LenderAddress { get; set; }
+    }
+
     // ── Infinity Fund Settlement ──
 
     /// <summary>

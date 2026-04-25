@@ -71,6 +71,17 @@ evidence to reconstruct the case path later.
 Model defence: redesign storage and retrieval so chronology, actor steps, and
 supporting artefacts remain reconstructable under later review.
 
+### 4.7 SCR-E-07 — Projection Drift Splits Ledger and Rail Truth
+
+Scenario: a corridor emits a correct ledger mutation and correct rail message,
+but UV shows stale sync state while an event-bus consumer republishes a delayed
+Graph API projection as if it were current truth.
+
+Model defence: reject the projection hierarchy, restore UETR-linked two-way
+reconciliation between rail and ledger surfaces, and redesign projection rules
+so event-bus and Graph consumers can lag safely without becoming authority
+surfaces.
+
 ## 5. Panel Challenge Prompts
 
 Panels should press candidates on:
@@ -80,6 +91,7 @@ Panels should press candidates on:
 3. The proving test that confirms the redesign.
 4. The route, fee, finality, or evidence harm if the defect persists.
 5. The rollback path if the new design fails.
+6. The idempotency and replay rule that keeps UETR lineage singular across projections.
 
 ## 6. Composite Drill
 
@@ -87,6 +99,10 @@ Present a combined corridor failure where fee-obscuring failover, weak finality
 logic, and thin dispute chronology all coexist. Candidates must prioritise the
 first disqualifying design issue, then describe the sequencing of the remaining
 fixes.
+
+Panels may extend the drill by adding UV drift and a stale Graph API consumer.
+Candidates should explain why projections can inform review without replacing
+ledger-rail reconciliation truth.
 
 ## 7. Panel Notes
 
@@ -105,6 +121,10 @@ reconstruction.
 Each viva record should preserve the defect named, the redesign principle, the
 proving test proposed, the residual risk identified, and the rollback path if
 the hardening fails.
+
+Where SCR-E-07 is used, the viva record should also preserve the UETR, the
+projection surfaces challenged, the event-bus lag or replay condition, and the
+candidate's stated authority order.
 
 ## 9. Closing Statement
 

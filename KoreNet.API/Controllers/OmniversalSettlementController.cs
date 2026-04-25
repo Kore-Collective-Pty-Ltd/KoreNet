@@ -28,15 +28,18 @@ public partial class OmniversalSettlementController : ControllerBase
 {
     private readonly ILogger<OmniversalSettlementController> _logger;
     private readonly IOmniversalSettlementOrchestrator _orchestrator;
+    private readonly KoreNet.API.Services.IAtomicSettlementService _atomicSettlementService;
 
     private const string VERSION = "7.7.7";
 
     public OmniversalSettlementController(
         ILogger<OmniversalSettlementController> logger,
-        IOmniversalSettlementOrchestrator orchestrator)
+        IOmniversalSettlementOrchestrator orchestrator,
+        KoreNet.API.Services.IAtomicSettlementService atomicSettlementService)
     {
         _logger = logger;
         _orchestrator = orchestrator;
+        _atomicSettlementService = atomicSettlementService;
     }
 
     /// <summary>
@@ -191,6 +194,32 @@ public partial class OmniversalSettlementController : ControllerBase
     public async Task<ActionResult<SettlementExecutionResult>> ExecuteSettlement([FromBody] SettlementExecutionRequest request, CancellationToken ct)
     {
         _logger.LogInformation("Executing settlement: {SettlementType} for {Amount} {Currency}", request.SettlementType, request.Amount, request.Currency);
+
+        var atomicSettlement = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
+            new AtomicSettlementExecutionRequest
+            {
+                SettlementId = request.KoreId ?? $"OMNI-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                ObligeeAmount = request.Amount,
+                LenderAmount = 0m,
+                Currency = request.Currency,
+                SourceAddress = request.SourceVault,
+                ObligeeAddress = request.DestinationVault,
+                DestinationChain = request.SettlementType
+            },
+            ct);
+
+        if (!atomicSettlement.Success)
+        {
+            return StatusCode(502, new
+            {
+                error = "Atomic settlement initiation failed",
+                status = atomicSettlement.Status,
+                details = atomicSettlement.ErrorMessage
+            });
+        }
+
+        request.Metadata ??= new Dictionary<string, object>();
+        request.Metadata["atomicSettlementId"] = atomicSettlement.TransactionId;
 
         var settlementRequest = new OmniversalSettlementRequest
         {

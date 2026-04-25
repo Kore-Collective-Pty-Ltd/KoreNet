@@ -78,18 +78,23 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Execute Atomic Settlement.
+        /// Execute Atomic Settlement using the canonical body-based atomic request contract.
         /// </summary>
-        /// <param name="settlementId">The unique identifier.</param>
-        /// <param name="obligeeAmount">The monetary amount.</param>
-        /// <param name="lenderAmount">The monetary amount.</param>
+        /// <param name="request">The atomic settlement request payload.</param>
         /// <returns>An IActionResult with the operation result.</returns>
         /// <response code="200">Success</response>
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("atomic")]
-        public async Task<IActionResult> ExecuteAtomicSettlement(
+        public async Task<IActionResult> ExecuteAtomicSettlement([FromBody] AtomicSettlementExecutionRequest request, CancellationToken ct)
+        {
+            var result = await _atomicSettlementService.ExecuteAtomicSettlementAsync(request, ct);
+            return result.Success ? Ok(result) : StatusCode(502, result);
+        }
+
+        [HttpPost("atomic/legacy")]
+        public async Task<IActionResult> ExecuteAtomicSettlementLegacy(
             [FromQuery] string settlementId,
             [FromQuery] decimal obligeeAmount,
             [FromQuery] decimal lenderAmount)
