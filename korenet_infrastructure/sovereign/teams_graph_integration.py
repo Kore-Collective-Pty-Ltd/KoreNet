@@ -22,14 +22,6 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("korenet.teams_graph")
 
-try:
-    from korenet_infrastructure.middleware.event_bus_singleton import publish_teams
-except ImportError:
-
-    def publish_teams(event_type: str, details: dict, severity: str = "INFO") -> None:
-        pass
-
-
 INTEGRATION_VERSION = "7.7.7-SOVEREIGN"
 
 # ---------------------------------------------------------------------------
