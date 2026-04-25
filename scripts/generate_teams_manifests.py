@@ -8,16 +8,14 @@ Schema: https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/Microsoft
 
 from __future__ import annotations
 
-import io
 import json
 import os
 import struct
 import uuid
 import zipfile
 import zlib
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 VERSION = "7.7.7"
 SCHEMA = "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json"
@@ -42,11 +40,17 @@ def _deterministic_guid(name: str) -> str:
 
 
 def _create_png(
-    width: int, height: int, bg_r: int, bg_g: int, bg_b: int, label: str = ""
+    width: int,
+    height: int,
+    bg_r: int,
+    bg_g: int,
+    bg_b: int,
+    bg_a: int = 255,
 ) -> bytes:
-    """Create a minimal valid PNG image with a solid background color.
+    """Create a minimal valid RGBA PNG image.
 
     Produces a real PNG file that Teams will accept as an icon.
+    Uses RGBA (color type 6) so outline icons can have transparency.
     """
 
     def _make_chunk(chunk_type: bytes, data: bytes) -> bytes:
@@ -56,14 +60,12 @@ def _create_png(
 
     signature = b"\x89PNG\r\n\x1a\n"
 
-    ihdr_data = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    ihdr_data = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     ihdr = _make_chunk(b"IHDR", ihdr_data)
 
-    raw_data = b""
-    for _y in range(height):
-        raw_data += b"\x00"
-        for _x in range(width):
-            raw_data += bytes([bg_r, bg_g, bg_b])
+    pixel = bytes([bg_r, bg_g, bg_b, bg_a])
+    row = b"\x00" + pixel * width
+    raw_data = row * height
 
     compressed = zlib.compress(raw_data)
     idat = _make_chunk(b"IDAT", compressed)
@@ -355,7 +357,7 @@ def _all_apps() -> List[Dict[str, Any]]:
             "GBCC Command provides the Global Bank Control Centre interface for sovereign governance. Manages arming transitions, autonomous mode control, and system-wide directives across all 54 nations.",
         ),
         (
-            "KoreNet Ops",
+            "Ops",
             "ops",
             "Operational dashboard and incident management.",
             "KoreNet Ops provides the operational dashboard, incident management, payment monitoring, and real-time alerting for treasury operations and settlement processing.",
@@ -472,8 +474,8 @@ def generate_all(output_dir: str) -> List[str]:
         category = app.get("category", "agent")
         r, g, b = COLORS.get(category, COLORS["agent"])
 
-        color_png = _create_png(192, 192, r, g, b, app["name_short"])
-        outline_png = _create_png(32, 32, 255, 255, 255)
+        color_png = _create_png(192, 192, r, g, b)
+        outline_png = _create_png(32, 32, 255, 255, 255, bg_a=0)
 
         manifest = _build_manifest(app)
         manifest_json = json.dumps(manifest, indent=2)
