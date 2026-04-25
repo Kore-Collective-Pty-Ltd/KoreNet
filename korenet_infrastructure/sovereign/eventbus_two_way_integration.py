@@ -234,6 +234,7 @@ class EventBusTwoWayIntegrationHub:
         self.version = VERSION
         self.bindings: Dict[str, SubscriptionBinding] = {}
         self.event_log: List[IntegrationEvent] = []
+        self._event_log_max_size = 10000
         self._inbound_handlers: Dict[str, List[Callable[[Dict], None]]] = {}
         self.initialized = False
 
@@ -1381,6 +1382,11 @@ class EventBusTwoWayIntegrationHub:
         )
         event.seal_hash = _seal(f"{event.event_id}:{event.topic}:{event.timestamp}")
         self.event_log.append(event)
+        # Bound the event log to prevent unbounded memory growth in
+        # long-running processes. Trim oldest 10% when limit exceeded.
+        if len(self.event_log) > self._event_log_max_size:
+            trim = self._event_log_max_size // 10
+            self.event_log = self.event_log[trim:]
         return event
 
     # ------------------------------------------------------------------
