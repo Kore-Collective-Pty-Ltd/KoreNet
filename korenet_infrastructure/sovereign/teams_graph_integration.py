@@ -22,6 +22,14 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("korenet.teams_graph")
 
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import publish_teams
+except ImportError:
+
+    def publish_teams(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+
 INTEGRATION_VERSION = "7.7.7-SOVEREIGN"
 
 # ---------------------------------------------------------------------------
@@ -326,6 +334,28 @@ class TeamsGraphIntegration:
                 "korenet-payment-errors",
                 ["korenet-api", "teams-webhook", "payment-errors-channel", "audit-log"],
             ),
+            # Two-way integration topics
+            ("toggle-events", ["korenet-api", "teams-webhook", "topology-sync"]),
+            ("corridor-events", ["korenet-api", "teams-webhook", "topology-sync"]),
+            ("connector-events", ["korenet-api", "teams-webhook", "sentinel"]),
+            ("middleware-events", ["korenet-api", "teams-webhook", "audit-log"]),
+            ("rail-events", ["korenet-api", "teams-webhook", "settlement", "pasa-ach"]),
+            ("account-events", ["korenet-api", "teams-webhook", "ledger-sync"]),
+            (
+                "nostro-events",
+                ["korenet-api", "teams-webhook", "ledger-sync", "vault-sync"],
+            ),
+            (
+                "ledger-events",
+                ["korenet-api", "teams-webhook", "ledger-sync", "audit-log"],
+            ),
+            (
+                "control-plane-events",
+                ["korenet-api", "teams-webhook", "sentinel", "gbcc"],
+            ),
+            ("persona-events", ["korenet-api", "teams-webhook", "sovereign-dashboard"]),
+            ("bot-events", ["korenet-api", "teams-webhook", "bot-framework"]),
+            ("teams-events", ["korenet-api", "teams-webhook", "audit-log"]),
         ]
         for name, subs in topic_defs:
             topic = ServiceBusTopic(topic_name=name, subscriptions=subs)
@@ -409,6 +439,17 @@ class TeamsGraphIntegration:
 
         self.initialized = True
 
+        publish_teams(
+            "TEAMS_INTEGRATION_INITIALIZED",
+            {
+                "integration_id": self.integration_id,
+                "channels_created": len(self.channels),
+                "topics_created": len(self.topics),
+                "graph_subscriptions": len(self.subscriptions),
+                "forms_deployed": len(self.forms),
+            },
+        )
+
         return {
             "status": "INITIALIZED",
             "integration_id": self.integration_id,
@@ -431,9 +472,8 @@ class TeamsGraphIntegration:
         e.g.  "Payment Errors" → TEAMS_WEBHOOK_PAYMENT_ERRORS
         Falls back to *stored_url* if env var is absent.
         """
-        env_key = (
-            "TEAMS_WEBHOOK_"
-            + channel_name.upper().replace(" ", "_").replace("-", "_")
+        env_key = "TEAMS_WEBHOOK_" + channel_name.upper().replace(" ", "_").replace(
+            "-", "_"
         )
         return os.environ.get(env_key, stored_url)
 
@@ -490,7 +530,11 @@ class TeamsGraphIntegration:
         if webhook_url:
             http_result = _http_post(webhook_url, body)
         else:
-            http_result = {"ok": False, "status_code": 0, "body": "no_webhook_url_configured"}
+            http_result = {
+                "ok": False,
+                "status_code": 0,
+                "body": "no_webhook_url_configured",
+            }
             logger.warning(
                 "No Teams webhook URL for channel '%s' — set env var TEAMS_WEBHOOK_%s",
                 channel_name,
@@ -517,7 +561,19 @@ class TeamsGraphIntegration:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.message_log.append(msg_record)
-        return {"status": "SENT" if delivered else "DELIVERY_FAILED", "message": msg_record}
+        publish_teams(
+            "TEAMS_MESSAGE_SENT" if delivered else "TEAMS_MESSAGE_FAILED",
+            {
+                "channel": channel_name,
+                "message_id": msg_record["message_id"],
+                "delivered": delivered,
+            },
+            severity="INFO" if delivered else "WARNING",
+        )
+        return {
+            "status": "SENT" if delivered else "DELIVERY_FAILED",
+            "message": msg_record,
+        }
 
     def publish_to_service_bus(self, topic_name: str, payload: Dict) -> Dict:
         """Publish a message to an Azure Service Bus topic via real SDK."""
@@ -554,7 +610,9 @@ class TeamsGraphIntegration:
         }
         self.message_log.append(msg_record)
         return {
-            "status": "PUBLISHED" if sb_result.get("status") == "OK" else "PUBLISH_FAILED",
+            "status": (
+                "PUBLISHED" if sb_result.get("status") == "OK" else "PUBLISH_FAILED"
+            ),
             "message": msg_record,
         }
 
