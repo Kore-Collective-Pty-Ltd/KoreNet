@@ -21,26 +21,22 @@ async function main() {
     const deployedContracts = {};
     const deploymentTimestamp = new Date().toISOString();
 
-    // PHASE 1: Deploy Core Contracts (Parallel)
-    console.log("\nPHASE 1: Deploying Core Contracts (Parallel)");
+    // PHASE 1: Deploy Core Contracts (Sequential)
+    console.log("\nPHASE 1: Deploying Core Contracts");
 
-    const [koreStable, splitForwarder, masterWallet] = await Promise.all([
-        deployKoreStable(deployer),
-        deploySplitForwarder(deployer),
-        deployMasterWallet(deployer)
-    ]);
+    const koreStable = await deployKoreStable(deployer);
+    const splitForwarder = await deploySplitForwarder(deployer);
+    const masterWallet = await deployMasterWallet(deployer);
 
     deployedContracts.KoreStable = koreStable;
     deployedContracts.SplitForwarder = splitForwarder;
     deployedContracts.MasterWallet = masterWallet;
 
-    // PHASE 2: Deploy Security & Performance Contracts (Parallel)
-    console.log("\nPHASE 2: Deploying Security & Performance Contracts (Parallel)");
+    // PHASE 2: Deploy Security & Performance Contracts (Sequential)
+    console.log("\nPHASE 2: Deploying Security & Performance Contracts");
 
-    const [koreVault, koreNow] = await Promise.all([
-        deployKoreVault(deployer),
-        deployKoreNow(deployer)
-    ]);
+    const koreVault = await deployKoreVault(deployer);
+    const koreNow = await deployKoreNow(deployer);
 
     deployedContracts.KoreVault = koreVault;
     deployedContracts.KoreNow = koreNow;
@@ -51,26 +47,22 @@ async function main() {
     const koreNetIntegrated = await deployKoreNetIntegrated(deployer, koreVault, koreNow);
     deployedContracts.KoreNetIntegrated = koreNetIntegrated;
 
-    // PHASE 4: Deploy Escrow & Regulatory Contracts (Parallel)
-    console.log("\nPHASE 4: Deploying Escrow & Regulatory Contracts (Parallel)");
+    // PHASE 4: Deploy Escrow & Regulatory Contracts (Sequential)
+    console.log("\nPHASE 4: Deploying Escrow & Regulatory Contracts");
 
-    const [centralBankEscrow, proofOfFunds, regulatorySystem] = await Promise.all([
-        deployCentralBankEscrow(deployer),
-        deployProofOfFundsRegistry(deployer),
-        deployRegulatoryRegistrationSystem(deployer)
-    ]);
+    const centralBankEscrow = await deployCentralBankEscrow(deployer);
+    const proofOfFunds = await deployProofOfFundsRegistry(deployer);
+    const regulatorySystem = await deployRegulatoryRegistrationSystem(deployer);
 
     deployedContracts.CentralBankEscrowSystem = centralBankEscrow;
     deployedContracts.KoreNetProofOfFundsRegistry = proofOfFunds;
     deployedContracts.RegulatoryRegistrationSystem = regulatorySystem;
 
-    // PHASE 5: Deploy Banking & Sync Contracts (Parallel)
-    console.log("\nPHASE 5: Deploying Banking & Sync Contracts (Parallel)");
+    // PHASE 5: Deploy Banking & Sync Contracts (Sequential)
+    console.log("\nPHASE 5: Deploying Banking & Sync Contracts");
 
-    const [absaNostro, ledgerSync] = await Promise.all([
-        deployABSANostroConnector(deployer),
-        deployLedgerSynchronizationSystem(deployer)
-    ]);
+    const absaNostro = await deployABSANostroConnector(deployer);
+    const ledgerSync = await deployLedgerSynchronizationSystem(deployer);
 
     deployedContracts.ABSANostroConnector = absaNostro;
     deployedContracts.LedgerSynchronizationSystem = ledgerSync;

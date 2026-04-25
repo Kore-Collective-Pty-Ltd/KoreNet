@@ -183,7 +183,7 @@ class Block07SovereignGenesisOrchestrator:
         """Sign and send a raw transaction. Returns tx hash (0x-prefixed hex)."""
         tx = {
             "nonce": nonce,
-            "gasPrice": 0,  # KoreChain Clique PoA — zero gas price
+            "gasPrice": 1000,  # KoreChain Clique PoA — 1000 wei meets Besu 25.x default min-gas-price
             "gas": gas,
             "to": to,
             "value": 0,

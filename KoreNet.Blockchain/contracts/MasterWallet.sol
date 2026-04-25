@@ -5,8 +5,8 @@ import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/utils/Base64.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
 
@@ -81,7 +81,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         string memory symbol,
         address initialOwner,
         address _feeRecipient
-    ) ERC721(name, symbol) Ownable(initialOwner) {
+    ) ERC721(name, symbol) Ownable() {
         feeRecipient = _feeRecipient;
         
         // Create master wallet for owner
@@ -438,9 +438,15 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
     /**
      * @dev Custom burn function with metadata cleanup
      */
-    function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
-        address from = _ownerOf(tokenId);
-        
+    function _beforeTokenTransfer(
+        address from,
+        address to,
+        uint256 firstTokenId,
+        uint256 batchSize
+    ) internal override(ERC721) {
+        super._beforeTokenTransfer(from, to, firstTokenId, batchSize);
+        uint256 tokenId = firstTokenId;
+
         // Handle burn case (to == address(0))
         if (to == address(0) && from != address(0)) {
             // Clean up metadata
@@ -461,12 +467,12 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
                         break;
                     }
                 }
-                
-                delete tokenWallets[tokenId];
             }
         }
-        
-        return super._update(to, tokenId, auth);
+    }
+
+    function _burn(uint256 tokenId) internal override(ERC721, ERC721URIStorage) {
+        super._burn(tokenId);
     }
 
     function tokenURI(uint256 tokenId) public view override(ERC721, ERC721URIStorage) returns (string memory) {

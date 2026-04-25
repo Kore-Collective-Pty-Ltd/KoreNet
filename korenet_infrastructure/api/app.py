@@ -56042,7 +56042,11 @@ _africa_pipeline = AfricaOrchestrationPipeline()
 @app.post("/sovereign/initialize")
 def sovereign_initialize():
     """Initialize all 54 sovereign treasury vaults, NCDs, UETRs, ledgers, broadcasts."""
-    return _sovereign_binder.initialize()
+    result = _sovereign_binder.initialize()
+    # Sync the shared vault manager so /sovereign/vaults reflects initialized vaults
+    if not _sovereign_vault_mgr.list_all():
+        _sovereign_vault_mgr.initialize_all()
+    return result
 
 
 @app.get("/sovereign/dashboard")

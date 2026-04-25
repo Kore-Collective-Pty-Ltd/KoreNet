@@ -340,10 +340,30 @@ class SovereignBinderGenerator:
     payment messages, ops manuals, and sovereign documentation.
     """
 
-    def __init__(self, output_dir: str = "sovereign_binder_output",
+    # KoreNation brand colours
+    NAVY = "#1C3A8C"
+    NAVY_DARK = "#0F2562"
+    NAVY_LIGHT = "#2851A3"
+    GOLD = "#C9A227"
+    GOLD_LIGHT = "#F5D76E"
+    GOLD_BG = "#FFF8E1"
+    STRIPE_A = "#EEF2FF"
+    STRIPE_B = "#FFFFFF"
+
+    # Default asset paths (resolved relative to this file)
+    _ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "..", "..", "assets")
+
+    def __init__(self, output_dir: str = "sovereign_binder_output_branded",
                  logo_path: Optional[str] = None) -> None:
         self.output_dir = output_dir
-        self.logo_path = logo_path
+        # Resolve brand assets; fall back gracefully if missing
+        def _asset(*parts: str) -> Optional[str]:
+            p = os.path.normpath(os.path.join(self._ASSETS, *parts))
+            return p if os.path.exists(p) else None
+        self.logo_path = logo_path or _asset("branding", "korenation_crest.png")
+        self.seal_path = _asset("korenation_seal.png")
+        self.brand_full_path = _asset("branding", "korenation_branding_full.png")
         self.vault_mgr = TreasuryVaultManager()
         self.ncd_registry = NCDRegistry()
         self.uetr_tracker = UETRTracker()
@@ -444,32 +464,38 @@ class SovereignBinderGenerator:
         }
 
     def _get_styles(self) -> Dict[str, ParagraphStyle]:
-        """Get PDF paragraph styles."""
+        """Get PDF paragraph styles — KoreNation brand (navy + gold)."""
         styles = getSampleStyleSheet()
         custom = {
             "title": ParagraphStyle(
                 "CustomTitle", parent=styles["Title"],
-                fontSize=22, spaceAfter=20, textColor=colors.HexColor("#1a237e"),
-                alignment=TA_CENTER,
+                fontSize=24, spaceAfter=20, textColor=colors.HexColor(self.NAVY),
+                alignment=TA_CENTER, fontName="Helvetica-Bold",
+            ),
+            "title_gold": ParagraphStyle(
+                "TitleGold", parent=styles["Title"],
+                fontSize=28, spaceAfter=10, textColor=colors.HexColor(self.GOLD),
+                alignment=TA_CENTER, fontName="Helvetica-Bold",
             ),
             "subtitle": ParagraphStyle(
                 "CustomSubtitle", parent=styles["Heading2"],
-                fontSize=14, spaceAfter=12, textColor=colors.HexColor("#283593"),
+                fontSize=13, spaceAfter=12, textColor=colors.HexColor(self.NAVY_LIGHT),
                 alignment=TA_CENTER,
             ),
             "heading": ParagraphStyle(
                 "CustomHeading", parent=styles["Heading1"],
-                fontSize=16, spaceAfter=10, textColor=colors.HexColor("#1a237e"),
-                spaceBefore=15,
+                fontSize=16, spaceAfter=10, textColor=colors.HexColor(self.NAVY),
+                spaceBefore=15, fontName="Helvetica-Bold",
+                borderPad=4,
             ),
             "heading2": ParagraphStyle(
                 "CustomHeading2", parent=styles["Heading2"],
-                fontSize=13, spaceAfter=8, textColor=colors.HexColor("#283593"),
+                fontSize=13, spaceAfter=8, textColor=colors.HexColor(self.NAVY_LIGHT),
                 spaceBefore=10,
             ),
             "body": ParagraphStyle(
                 "CustomBody", parent=styles["Normal"],
-                fontSize=10, spaceAfter=6, leading=14, alignment=TA_JUSTIFY,
+                fontSize=10, spaceAfter=6, leading=15, alignment=TA_JUSTIFY,
             ),
             "small": ParagraphStyle(
                 "CustomSmall", parent=styles["Normal"],
@@ -481,12 +507,17 @@ class SovereignBinderGenerator:
             ),
             "cert_title": ParagraphStyle(
                 "CertTitle", parent=styles["Title"],
-                fontSize=18, spaceAfter=15, textColor=colors.HexColor("#b71c1c"),
-                alignment=TA_CENTER,
+                fontSize=20, spaceAfter=15, textColor=colors.HexColor(self.NAVY),
+                alignment=TA_CENTER, fontName="Helvetica-Bold",
+            ),
+            "gold_label": ParagraphStyle(
+                "GoldLabel", parent=styles["Normal"],
+                fontSize=11, spaceAfter=6, textColor=colors.HexColor(self.GOLD),
+                alignment=TA_CENTER, fontName="Helvetica-Bold",
             ),
             "footer": ParagraphStyle(
                 "Footer", parent=styles["Normal"],
-                fontSize=7, textColor=colors.HexColor("#9e9e9e"),
+                fontSize=7, textColor=colors.HexColor("#757575"),
                 alignment=TA_CENTER,
             ),
             "right": ParagraphStyle(
@@ -498,56 +529,117 @@ class SovereignBinderGenerator:
 
     def _add_header(self, elements: List[Any], title: str, subtitle: str,
                     styles: Dict[str, ParagraphStyle]) -> None:
-        """Add a sovereign binder header to the document."""
+        """Add a KoreNation branded header to the document."""
+        # Crest left, seal right, title centred
+        logo_img = None
+        seal_img = None
         if self.logo_path and os.path.exists(self.logo_path):
             try:
-                elements.append(Image(self.logo_path, width=2.5 * inch, height=1.5 * inch))
-                elements.append(Spacer(1, 10))
+                logo_img = Image(self.logo_path, width=1.1 * inch, height=1.1 * inch)
             except Exception:
-                pass
-        elements.append(Paragraph(title, styles["title"]))
-        elements.append(Paragraph(subtitle, styles["subtitle"]))
+                logo_img = None
+        if self.seal_path and os.path.exists(self.seal_path):
+            try:
+                seal_img = Image(self.seal_path, width=1.1 * inch, height=1.1 * inch)
+            except Exception:
+                seal_img = None
+
+        if logo_img or seal_img:
+            left_cell = logo_img or Paragraph("", styles["body"])
+            right_cell = seal_img or Paragraph("", styles["body"])
+            title_cell = Paragraph(
+                f'<font color="{self.NAVY}"><b>{title}</b></font><br/>'
+                f'<font color="{self.NAVY_LIGHT}" size="10">{subtitle}</font>',
+                styles["subtitle"],
+            )
+            banner = Table(
+                [[left_cell, title_cell, right_cell]],
+                colWidths=[1.3 * inch, None, 1.3 * inch],
+            )
+            banner.setStyle(TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("ALIGN", (1, 0), (1, 0), "CENTER"),
+                ("ALIGN", (0, 0), (0, 0), "CENTER"),
+                ("ALIGN", (2, 0), (2, 0), "CENTER"),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(self.GOLD_BG)),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("BOX", (0, 0), (-1, -1), 1.5, colors.HexColor(self.GOLD)),
+            ]))
+            elements.append(banner)
+        else:
+            elements.append(Paragraph(title, styles["title"]))
+            elements.append(Paragraph(subtitle, styles["subtitle"]))
+
         elements.append(Paragraph(
-            "Treasury of the African Finance Regulatory Authority (AFRA) and African Central Bank (ACB)",
-            styles["subtitle"],
+            "Treasury of the African Finance Regulatory Authority (AFRA) • African Central Bank (ACB)",
+            styles["gold_label"],
         ))
-        elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a237e")))
-        elements.append(Spacer(1, 15))
+        elements.append(HRFlowable(width="100%", thickness=3, color=colors.HexColor(self.GOLD)))
+        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor(self.NAVY),
+                                   spaceAfter=12))
+        elements.append(Spacer(1, 10))
 
     def _add_table(self, elements: List[Any], data: List[List[str]],
                    col_widths: Optional[List[float]] = None) -> None:
-        """Add a styled table to the document."""
+        """Add a KoreNation-branded table to the document."""
         table = Table(data, colWidths=col_widths)
         table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            # Header row: navy background, gold text
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(self.NAVY)),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor(self.GOLD)),
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
             ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+            ("TOPPADDING", (0, 0), (-1, 0), 8),
+            # Data rows: alternating ivory/white
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
             ("TOPPADDING", (0, 1), (-1, -1), 4),
             ("BOTTOMPADDING", (0, 1), (-1, -1), 4),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#bdbdbd")),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f5f5f5")]),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+             [colors.white, colors.HexColor(self.STRIPE_A)]),
+            # Borders: gold outer, light inner
+            ("BOX", (0, 0), (-1, -1), 1.5, colors.HexColor(self.GOLD)),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E8")),
         ]))
         elements.append(table)
         elements.append(Spacer(1, 10))
 
     def _add_seal(self, elements: List[Any], seal_hash: str,
                   styles: Dict[str, ParagraphStyle]) -> None:
-        """Add cryptographic seal to document."""
-        elements.append(Spacer(1, 10))
-        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#9e9e9e")))
-        elements.append(Paragraph(
-            f"Cryptographic Seal: {seal_hash}",
+        """Add KoreNation cryptographic seal to document."""
+        elements.append(Spacer(1, 8))
+        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor(self.GOLD)))
+        seal_img = None
+        if self.seal_path and os.path.exists(self.seal_path):
+            try:
+                seal_img = Image(self.seal_path, width=0.6 * inch, height=0.6 * inch)
+            except Exception:
+                seal_img = None
+        hash_para = Paragraph(
+            f'<font color="{self.NAVY}"><b>KoreNation Sovereign Authority Seal</b></font><br/>'
+            f'<font size="7" color="#424242">Cryptographic Seal: {seal_hash}</font><br/>'
+            f'<font size="7" color="#757575">Generated: {_utcnow()} • Immutable • '
+            f'Permanently Searchable • AFRA/ACB Registry</font>',
             styles["small"],
-        ))
-        elements.append(Paragraph(
-            f"Document generated: {_utcnow()} | Immutable | Permanently Searchable",
-            styles["footer"],
-        ))
+        )
+        if seal_img:
+            seal_row = Table([[seal_img, hash_para]], colWidths=[0.7 * inch, None])
+            seal_row.setStyle(TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(self.GOLD_BG)),
+                ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor(self.GOLD)),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 5),
+            ]))
+            elements.append(seal_row)
+        else:
+            elements.append(hash_para)
 
     def generate_country_binder(self, country_iso2: str) -> Optional[str]:
         """Generate the complete sovereign binder PDF for a single country."""

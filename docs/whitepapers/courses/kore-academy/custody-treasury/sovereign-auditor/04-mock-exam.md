@@ -18,6 +18,10 @@ custody and treasury governance.
 Three hours, closed book except approved standards appendix and audit templates
 provided at sitting.
 
+Candidates must answer as independent sovereign auditors. Marks are lost where a
+response relies on operational comfort, ignores timing, or assumes proof
+sufficiency without archive and retention review.
+
 ## 4. Section A — Short-Answer Questions
 
 1. What makes a release pack insufficient even if release was allowed?
@@ -26,11 +30,26 @@ provided at sitting.
 4. Why does a chain hash not replace archive retrieval?
 5. What is the doctrinal cost of weak quorum evidence?
 
+### 4.1 Oral follow-up prompts
+
+Panels may ask oral follow-up questions where a written answer identifies the
+right concern but fails to name the decisive artefact, severity, or corrective
+doctrine precisely.
+
 ## 5. Section B — Scenario Questions
 
 1. Audit a mass release event after urgent treasury pressure.
 2. Review a regulator challenge to a custody exception.
 3. Audit a custody compromise spanning multiple corridors.
+
+### 5.1 Extended scenario additions
+
+Higher-mark scenario answers should:
+
+1. Name the decisive weakness first.
+2. State the artefacts that prove it.
+3. Explain the doctrinal cost clearly.
+4. Specify whether the outcome is qualified or adverse.
 
 ## 6. Section C — Artefact Inspection
 
@@ -48,10 +67,20 @@ provided at sitting.
 
 Section A 20%, Section B 30%, Section C 20%, Section D 30%.
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers read like concise audit findings. They explain what the evidence
+supports, what remains insufficient, why timing or retention matters, and what
+explicit remedy follows.
+
+Top scripts also make the closure threshold explicit. Weak scripts often name
+the right custody weakness but never say what retrieved artefact, timing proof,
+or doctrinal correction would actually justify closing the finding later.
+
+## 10. Appeals Doctrine
 
 Appeals must identify a marking or evidence-use defect in the submitted script.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The audit exam rewards disciplined judgement and evidence-based reasoning.

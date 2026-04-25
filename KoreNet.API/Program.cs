@@ -822,6 +822,7 @@ builder.Services.AddKoreNetServiceBusOnly(builder.Configuration);
 // audit writer, Service Bus event processing.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddTeamsIntegration(builder.Configuration);
+builder.Services.AddHostedService<KoreNet.API.Services.GbccTeamsBridgeService>();
 
 // NCD Issuance -> Linear -> Teams thread-reply chain. Registered here so the
 // LinearWebhookController (which lives in this API) can resolve the Linear

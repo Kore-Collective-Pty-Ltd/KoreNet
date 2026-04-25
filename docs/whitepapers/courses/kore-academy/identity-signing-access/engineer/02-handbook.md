@@ -23,6 +23,17 @@ control engineering as infrastructure engineering. The correct design question i
 never only whether a request can be authenticated, but whether the resulting
 authority can be replayed, defended, and lawfully withdrawn.
 
+At Engineer tier the work is no longer limited to operating within doctrine. The
+candidate must preserve doctrine when systems drift, caches split, devices fail,
+or operator pressure pushes recovery paths wider than the original authority.
+The question is whether the design remains bounded under failure, not whether it
+looks elegant during normal flow.
+
+This tier therefore exists to stop convenience engineering from becoming hidden
+constitutional change. A narrow denial path, explicit rollback, traceable
+revocation, and retrievable evidence trail are design requirements, not optional
+hardening after the fact.
+
 ## 4. Module Deep-Dive
 
 ### 4.1 KoreID
@@ -97,11 +108,43 @@ events, assessment artefacts, and any incident used in a defended postmortem.
 2. Revocation propagation through auth-plane caches and denial packs.
 3. Device compromise, suspension, re-attestation, and partial restoration.
 
+### 5.1 Engineering Review Method
+
+For each redesign or defect analysis, candidates should record:
+
+1. The disqualifying defect.
+2. The hardening principle.
+3. The proving test.
+4. The evidence and retention consequence.
+5. The rollback or bounded recovery path.
+
+This keeps the engineering answer doctrinal rather than cosmetic.
+
+### 5.2 Bounded Recovery Rule
+
+Recovery may restore lawful capability, but it must never widen authority beyond
+the original grant or obscure how later review reconstructs the decision.
+
 ## 6. Regulatory and Standards Anchors
 
 FIPS 140-3 anchors custody assurance. RFC 5280 governs certificate and
 revocation reasoning. NIST SP 800-63-3 and ISO/IEC 29115 shape assurance levels.
 eIDAS v2 informs the sovereignty interpretation of trusted signature handling.
+
+### 6.1 Revocation as Propagation Discipline
+
+Revocation matters because sovereignty fails the moment one decision surface
+continues admitting a capability another surface has already withdrawn.
+
+### 6.2 Retention as Engineering Requirement
+
+Retention matters because redesigns are incomplete when failure cannot later be
+replayed, defended, and reviewed from the artefacts alone.
+
+### 6.3 Telemetry as Constitutional Visibility
+
+Telemetry matters because silent suppression is not an observability bug alone;
+it is a direct erosion of reviewable authority.
 
 ## 7. Concept Catalogue
 
@@ -110,6 +153,12 @@ eIDAS v2 informs the sovereignty interpretation of trusted signature handling.
 severity grammar linking conduct to operational consequence. `ZeroTrustIssuance`
 is the principle that no new credential may be created without bounded review.
 
+### 7.1 Working Vocabulary Candidates Must Defend
+
+Candidates should use terms such as `fail-closed`, `split-brain revocation`,
+`bounded recovery`, `policy-hash rollover`, `retention consequence`, and
+`rollback path` precisely. Fuzzy terms usually predict weak redesign.
+
 ## 8. Worked Exemplars
 
 1. Designing safe policy-hash rollover without misusing old envelopes.
@@ -117,6 +166,16 @@ is the principle that no new credential may be created without bounded review.
 3. Narrowing corridor scope during restoration after re-attestation.
 4. Reconstructing a replay attempt from logs and proof anchors.
 5. Engineering a denial pack that survives regulator review.
+
+### 8.1 Exemplar Review Pattern
+
+Each exemplar should be read in this order:
+
+1. The decisive defect.
+2. The hardening principle.
+3. The proving test.
+4. The evidence consequence.
+5. The rollback or residual risk.
 
 ## 9. Common Pitfalls and Corrective Doctrine
 
@@ -131,13 +190,36 @@ is the principle that no new credential may be created without bounded review.
 9. Automating high-risk re-attestation decisions.
 10. Measuring latency but not propagation safety.
 
-## 10. Exam Preparation Map
+The corrective doctrine is consistent: preserve fail-closed behaviour, bind
+recovery to explicit authority limits, keep denial and revocation evidence
+replayable, and prove the redesign under degraded conditions before calling it
+safe.
+
+## 10. Reporting Standard
+
+Engineer reports should explain the decisive defect, the hardening principle,
+how the fix is proven, and what evidence the redesign preserves. Strong reports
+are exact, test-backed, rollback-aware, and explicit about residual risk.
+
+Minimum report structure:
+
+1. Defect and failure domain.
+2. Hardening principle.
+3. Proving test and expected evidence.
+4. Recovery or rollback boundary.
+5. Residual risk and verification trigger.
+
+## 11. Exam Preparation Map
 
 Prepare each learning outcome with one design explanation, one failure mode, and
 one evidentiary consequence. The exam favours candidates who can describe the
 entire recovery path, not just the control trigger.
 
-## 11. Reading List
+Candidates should also expect pressure on why a redesign is bounded, how it
+fails safely, and what proof would show that the fix remains constitutionally
+trustworthy under load or partial outage.
+
+## 12. Reading List
 
 1. IAS Engineer syllabus.
 2. KoreID doctrine.
@@ -150,7 +232,7 @@ entire recovery path, not just the control trigger.
 9. FIPS 140-3.
 10. ISO/IEC 29115.
 
-## 12. Closing Statement
+## 13. Closing Statement
 
 Identity engineering on Kore is the craft of building trustworthy boundaries
 that remain reviewable when pressure, drift, and failure arrive together.

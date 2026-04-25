@@ -17,11 +17,13 @@ custody and liquidity controls without improvising authority.
 
 ## 3. Faculty Roster
 
-1. Lead instructor with CT practitioner or higher credential.
-2. Lab convenor for custody sandbox operations.
-3. Independent assessment moderator.
-4. Candidate welfare contact.
-5. Regulator observer liaison where required.
+| Role | Tier | Responsibility |
+|---|---|---|
+| Cohort lead | Practitioner+ | Overall delivery, doctrinal guardrails, and release-boundary correction |
+| Lab convenor | Practitioner+ | Custody sandbox operations, evidence checks, and corridor exercise control |
+| Independent moderator | Engineer+ | Mock and viva calibration, refusal-versus-release judgement review |
+| Welfare contact | Staff | Candidate stress, conduct, and welfare escalation outside marking channels |
+| Regulator observer liaison | Architect+ | Observer handling, authorised evidence presentation, and external-briefing discipline |
 
 ## 4. Delivery Cadence
 
@@ -34,14 +36,25 @@ custody and liquidity controls without improvising authority.
 
 ## 5. Contact-Hour Agenda
 
-| Time | Activity |
-|---|---|
-| 09:00-10:00 | Doctrinal lecture on the weekly control surface |
-| 10:15-11:15 | Guided subsystem walkthrough |
-| 11:30-12:30 | Lab corridor inspection exercise |
-| 13:30-14:30 | Evidence review and corrective discussion |
-| 14:45-15:45 | Scenario defence rehearsal |
-| 16:00-17:00 | Honour linkage, recap, and remediation notes |
+| Time | Activity | Faculty lead |
+|---|---|---|
+| 09:00-09:30 | Bond reaffirmation, daily custody claim briefing, and APO reset | Cohort lead |
+| 09:30-10:30 | Doctrinal session on the week's control surface | Cohort lead |
+| 10:45-11:45 | Guided subsystem walkthrough with named custody artefacts | Lab convenor |
+| 12:00-12:30 | Refusal-versus-release calibration on a near-pass packet | Independent moderator |
+| 13:30-14:30 | Lab corridor inspection and evidence-lineage exercise | Lab convenor |
+| 14:45-15:45 | Scenario defence rehearsal under commercial pressure | Independent moderator |
+| 16:00-16:30 | Honour linkage, recap, and narrower-safe-outcome rewrite | Cohort lead |
+| 16:30-17:00 | Welfare, observer, and remediation routing close | Welfare contact or liaison |
+
+### 5.1 Weekly agenda emphasis
+
+1. Week 1: compartment identity, APO posture, and refusal logic.
+2. Week 2: visibility versus lawful spendability.
+3. Week 3: lock, escrow, and quorum completion discipline.
+4. Week 4: liquidity classes, instruments, and sweep refusal.
+5. Week 5: double anchoring, settlement fingerprints, and closure proof.
+6. Week 6: mock assessment, viva rehearsal, and remediation routing.
 
 ## 6. Pedagogical Notes
 
@@ -70,6 +83,10 @@ Candidate welfare bypasses marking staff and goes directly to the welfare
 contact. Any lab event suggesting a real production custody risk leaves the
 teaching flow immediately.
 
+Regulator-observer questions must route through the designated liaison. Faculty
+should not improvise release explanations or provide unauthorised artefact views
+to observers.
+
 ## 9. Bond of Honour Re-affirmation Script
 
 "I will describe sovereign custody exactly as the evidence shows. I will not
@@ -77,7 +94,17 @@ confuse visibility with authority, I will not dissolve lock or quorum discipline
 for convenience, and I will preserve the evidence of every hold, denial, and
 release under the Bond of Honour."
 
-## 10. Closing Statement
+## 10. Resource Pack
+
+The resource pack should let faculty move from custody doctrine to lab review,
+mock calibration, and viva defence without rebuilding the release-evidence trail.
+
+1. Associate handbook custody, APO, and evidence sections.
+2. Associate lab-runbook exercises, invariants, and rubric sections.
+3. Associate mock-exam Sections A through D and appeals surface.
+4. Associate case-scenarios case set, panel prompts, and evidentiary-record expectations.
+
+## 11. Closing Statement
 
 Associate instruction succeeds when candidates learn that sovereign custody is a
 discipline of bounded release, careful refusal, and exact evidence, not of fast

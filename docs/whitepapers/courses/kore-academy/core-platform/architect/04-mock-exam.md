@@ -19,6 +19,11 @@ principal risk accepted or refused. Candidates have 180 minutes, may use the
 issued standards packet only, and must answer using module names and evidence
 concepts rather than generic architecture language.
 
+Candidates must answer as approving or refusing architects rather than neutral
+commentators. Marks are lost where responses describe trade-offs vaguely,
+ignore readiness implications, or fail to state the decisive structural defect
+or acceptance condition.
+
 ## 4. Section A — Short Answer
 
 1. Why is fail-closed behaviour an architectural property rather than a middleware detail?
@@ -32,6 +37,12 @@ concepts rather than generic architecture language.
 9. Why can replication not substitute for evidentiary closure?
 10. Why must travel-rule obligations be visible in system shape?
 
+### 4.1 Oral follow-up prompts
+
+Panels may ask oral follow-up questions when a candidate reaches the right
+conclusion but has not yet named the governing doctrine, the decisive defect,
+or the artefact needed to justify approval.
+
 ## 5. Section B — Scenario Questions
 
 1. Evaluate a design that permits asynchronous policy evaluation after ingress acceptance.
@@ -39,6 +50,15 @@ concepts rather than generic architecture language.
 3. Evaluate a design that marks AVAILABLE before chain evidence lands.
 4. Evaluate an emergency bypass for KORS.GoLive observability failure.
 5. Evaluate a shared-signing model that obscures actor accountability.
+
+### 5.1 Extended scenario additions
+
+Higher-mark scenario answers should:
+
+1. State approve, reject, or redesign explicitly.
+2. Name the governing doctrine.
+3. Explain the authority, evidence, or readiness consequence.
+4. Define the proving artefact or redesign path.
 
 ## 6. Section C — Artefact Inspection
 
@@ -70,12 +90,18 @@ authority clarity, and future audit sufficiency.
 | Artefact inspection | 20% |
 | Essays | 20% |
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong scripts read like constitutional design reviews. They make a ruling,
+support it with doctrine, and explain how the runtime would behave if the design
+were accepted unchanged.
+
+## 10. Appeals Doctrine
 
 Appeals must identify a contradiction between the model answer and canonical
 doctrine, or a material misread of the candidate's reasoning. Preference for a
 different design is not a valid appeal ground.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 Architect-tier assessment rewards designs that preserve truth under scale, failure, and pressure.

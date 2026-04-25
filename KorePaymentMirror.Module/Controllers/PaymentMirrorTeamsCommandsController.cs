@@ -9,8 +9,10 @@ namespace KorePaymentMirror.Module.Controllers;
 /// Inbound Teams slash-command surface for the KorePaymentMirror v1.1.
 ///
 /// This controller is the receiving half of the 2-way Teams integration:
-/// outbound notifications fan out via <c>korenet-teams-notifications</c> topic
-/// (subscribed by Teams.Integration.Module Bot Framework worker), and inbound
+/// outbound notifications fan out via a <c>KoreNetEventDto</c> envelope on the
+/// <c>korenet-teams-events</c> topic (consumed by the Teams.Integration.Module
+/// worker), while the raw payment-mirror event stream still fans out on
+/// <c>korenet-teams-notifications</c> for legacy subscribers. Inbound
 /// commands land here via Teams Outgoing Webhook / Action.Submit / chat.postMessage
 /// callbacks.
 ///

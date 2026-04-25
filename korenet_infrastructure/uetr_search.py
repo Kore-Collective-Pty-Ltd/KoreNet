@@ -21,12 +21,12 @@ PG_CONNECTION_STRING = os.getenv(
     "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require",
 )
 GRAPH_API_ENDPOINT = os.getenv(
-    "KORS_GRAPH_API_ENDPOINT", "https://api.korenet.cloud/api/v1/graph"
+    "KORS_GRAPH_API_ENDPOINT", "http://localhost:8000/api/v1/graph"
 )
 EVENT_BUS_ENDPOINT = os.getenv(
-    "KORENET_EVENTBUS_ENDPOINT", "https://api.korenet.cloud/api/v1/events"
+    "KORENET_EVENTBUS_ENDPOINT", "http://localhost:8000/api/v1/events"
 )
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+API_BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:8000/api/v1")
 
 
 class UetrSearchResult:

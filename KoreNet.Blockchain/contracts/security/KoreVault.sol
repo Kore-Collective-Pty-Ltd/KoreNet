@@ -2,10 +2,9 @@
 pragma solidity ^0.8.19;
 
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
@@ -16,7 +15,6 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
  */
 contract KoreVault is AccessControl, Pausable, ReentrancyGuard {
     using ECDSA for bytes32;
-    using MessageHashUtils for bytes32;
     using SafeERC20 for IERC20;
 
     // Security roles
@@ -244,7 +242,7 @@ contract KoreVault is AccessControl, Pausable, ReentrancyGuard {
         _usedQuantumDigests[pqReplayKey] = true;
 
         bytes32 messageHash = keccak256(abi.encodePacked(vaultId, nonce, block.chainid, pqAttestHash));
-        bytes32 ethSignedMessageHash = messageHash.toEthSignedMessageHash();
+        bytes32 ethSignedMessageHash = ECDSA.toEthSignedMessageHash(messageHash);
         address recoveredSigner = ethSignedMessageHash.recover(ecdsaSig);
 
         SecureVault storage vault = vaults[vaultId];

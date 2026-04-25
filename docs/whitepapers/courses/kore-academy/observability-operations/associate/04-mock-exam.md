@@ -218,12 +218,21 @@ Candidate identifies missing corrective-action sign-off.
 | C | 15% | 30 |
 | D | 20% | 40 |
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers name the authoritative source, distinguish visibility from
+authority, and explain what evidence keeps a packet blocked, open, or usable.
+
+Top scripts also make the closure threshold explicit. Weak scripts often reach
+the right posture but never say which UV, drift, runbook, or sign-off record
+would justify it.
+
+## 10. Appeals Doctrine
 
 Appeals must identify the question, the candidate answer, and the alleged
 marking inconsistency. General dissatisfaction is not grounds for appeal.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The mock examination conditions the candidate to answer with subsystem names,
 evidence, chronology, and doctrinal precision. Passing it signals readiness for

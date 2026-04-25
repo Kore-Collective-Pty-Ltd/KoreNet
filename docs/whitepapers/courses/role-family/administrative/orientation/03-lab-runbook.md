@@ -1,8 +1,10 @@
-# Role Family - Administrative Family - Orientation (KN-RF-ADM) - Laboratory Corridor Runbook
+# Role Family — Administrative Family — Orientation (KN-RF-ADM) — Laboratory Runbook
 
 ## 1. Abstract
 
-This laboratory runbook is the sovereign procedural companion to the Administrative Family Orientation credential. It defines the sandbox or orientation topology, the pre-flight checks, the required exercises, the invariants that bind every sitting, the incident doctrine used when the corridor goes off-nominal, and the scoring logic by which the faculty marks the practical component.
+This runbook is the sovereign operating manual for the laboratory component of the Role Family Administrative Family Orientation credential (`KN-RF-ADM`). It covers the sandbox corridor topology, the pre-flight checklist, ten numbered lab exercises (L-01 through L-10), three advanced exercises for progression preparation, laboratory invariants, incident doctrine, and the submission and evaluation rubric.
+
+Candidates arrive at the laboratory after completing the handbook readings for the relevant week. The runbook assumes handbook literacy; candidates who encounter conceptual gaps consult the handbook, not the runbook. The invigilator does not explain concepts covered in the handbook.
 
 ## 2. Sovereign Pillars
 
@@ -12,326 +14,623 @@ This laboratory runbook is the sovereign procedural companion to the Administrat
 4. Separation of duties between ADM and TEC/GOV.
 5. Administrative reporting cadence and audit trail.
 6. Escalation paths to Sovereign Auditor / Bond Court.
-7. Role conduct remains attributable under Bond of Honour discipline.
+7. **Evidence over assertion.** No exercise passes on assertion alone; every pass criterion requires a machine-verifiable artefact.
+8. **Bond of Honour.** Candidates are on Bond throughout the laboratory session.
 
 ## 3. Corridor Topology
 
-The issued training environment is `corridor:sandbox:administrative:orientation`. Candidates receive a KoreID training persona, a faculty-issued signing handle, a bounded evidence workspace, and access only to the modules listed in the curriculum for this track. Reset discipline follows the Academy rule: evidence survives, mutable working state does not.
+### 3.1 Sandbox corridor
+
+Candidates work on the sovereign sandbox corridor `corridor:sandbox:administrative-or`. The corridor is isolated from production; its inventory is sandbox inventory; its counterparties are sovereign-controlled test agents.
+
+### 3.2 Sandbox credentials
+
+Each candidate receives the following at cohort opening:
+
+- KoreID persona: `persona:kn:sandbox:administrative:or:candidate-<NNN>`
+- Sovereign client config: `/home/candidate/.korenet/candidate-<NNN>.toml`
+- LICK key family handle: `lick-family:sandbox:administrative:or:<NNN>`
+- Track entitlements: `entitlement:administrative:sandbox:or`
+
+### 3.3 Endpoint map
+
+| Endpoint | Host |
+|---|---|
+| Gateway | `gw.sandbox.administrative.kore.net` |
+| KoreID (admin plane) | internal via gateway |
+| KoreChain (read) | `chain.sandbox.administrative.kore.net` |
+| Observability | `obs.sandbox.administrative.kore.net` |
+| Sentinel (read) | internal via gateway |
+
+### 3.4 Reset discipline
+
+- Sessions reset on sovereign cadence (18:00 UTC daily).
+- Mid-session resets are at invigilator discretion on Bond infraction or systemic failure.
+- Reset retains evidence anchors on the sandbox KoreChain.
 
 ## 4. Pre-Flight Checklist
 
-1. Verify KoreID (admin plane) is reachable and its evidence surfaces are current.
-2. Verify KoreNation (administrative fabric) is reachable and its evidence surfaces are current.
-3. Verify KoreVault (records) is reachable and its evidence surfaces are current.
-4. Verify KoreID (admin plane) is reachable and its evidence surfaces are current.
-5. Verify KoreNation (administrative fabric) is reachable and its evidence surfaces are current.
-6. Verify KoreVault (records) is reachable and its evidence surfaces are current.
-7. Verify KoreID (admin plane) is reachable and its evidence surfaces are current.
-8. Verify KoreNation (administrative fabric) is reachable and its evidence surfaces are current.
-9. Verify KoreVault (records) is reachable and its evidence surfaces are current.
-10. Verify KoreID (admin plane) is reachable and its evidence surfaces are current.
-11. Verify KoreNation (administrative fabric) is reachable and its evidence surfaces are current.
-12. Verify KoreVault (records) is reachable and its evidence surfaces are current.
-13. Verify KoreID (admin plane) is reachable and its evidence surfaces are current.
-14. Verify KoreNation (administrative fabric) is reachable and its evidence surfaces are current.
-15. Verify KoreVault (records) is reachable and its evidence surfaces are current.
+1. Candidate handle issued and acknowledged.
+2. Workstation NTP-synced; clock drift under 100 ms.
+3. Sovereign client SDK installed and verified at current version.
+4. LICK key family provisioned; candidate signs a known test body and verifies against `KoreID (admin plane)`.
+5. KoreID persona certificate valid and visible in the entitlement endpoint.
+6. Track entitlements visible: `entitlement:administrative:sandbox:or`.
+7. Corridor manifest version recorded for the session log.
+8. Sandbox gateway health returns 200 on `/v1/health`.
+9. Sandbox `KoreID (admin plane)` health returns 200 via gateway.
+10. Sandbox KoreChain reader reachable; last anchor within 15 minutes.
+11. Observability dashboard loaded; candidate identifies own spans.
+12. Sentinel case dashboard loaded; candidate confirms zero open cases.
+13. Evidence folder created: `/home/candidate/evidence/<exercise>/`.
+14. Invigilator acknowledgement recorded on Bond ledger.
+15. Candidate recites Bond of Honour; invigilator counter-signs.
 
 ## 5. Lab Exercises
 
-### 5.1 L-01 - RoleClaim (ADM)
+### 5.1 L-01 — RoleClaim (ADM)
 
-Outcome mapping: `LO-ADM-ORI-01`.
+**Outcome mapping.** LO-ADM-OR-01.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreID (admin plane)` evidence surface are active and attributable.
+**Objective.** Demonstrate sovereign handling of `RoleClaim (ADM)` within `KoreID (admin plane)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Objective: inspect or operate `RoleClaim (ADM)` in `KoreID (admin plane)` and show why the following concept description matters in practice: KoreID JSON claim marking a principal as Administrative family..
+**Pre-conditions.** Pre-flight complete.
 
-Procedure:
+**Sovereign commands.**
 
-1. Open the issued corridor or workshop lane for `KoreID (admin plane)`.
-2. Retrieve the signed identifier or evidence reference for `RoleClaim (ADM)`.
-3. Compare observed state against the doctrinal pillar 'Records discipline and cryptographic archival.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+```bash
+korecli administrative review \
+  --corridor corridor:sandbox:administrative-or \
+  --concept roleclaim-(adm) \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-01/result.json
+```
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Expected observable state.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `RoleClaim (ADM)` and produces a complete submission bundle.
+- Gateway accepts the LICK-signed envelope.
+- `KoreID (admin plane)` processes the request; state transitions to the expected ordinal.
+- A `RoleClaim (ADM)` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Pass criteria.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `RoleClaim (ADM)` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Records discipline and cryptographic archival.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Estimated time budget: 38 minutes.
-### 5.2 L-02 - CounterpartyRegistry
+**Failure branches.**
 
-Outcome mapping: `LO-ADM-ORI-02`.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreNation (administrative fabric)` evidence surface are active and attributable.
+**Evidentiary artefacts.**
 
-Objective: inspect or operate `CounterpartyRegistry` in `KoreNation (administrative fabric)` and show why the following concept description matters in practice: Canonical registry of counterparties with sovereign entitlements..
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `RoleClaim (ADM)` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-01/`.
 
-Procedure:
+**Time budget.** 40 minutes.
 
-1. Open the issued corridor or workshop lane for `KoreNation (administrative fabric)`.
-2. Retrieve the signed identifier or evidence reference for `CounterpartyRegistry`.
-3. Compare observed state against the doctrinal pillar 'Vendor onboarding with sovereign entitlement binding.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+### 5.2 L-02 — CounterpartyRegistry
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `CounterpartyRegistry` and produces a complete submission bundle.
+**Outcome mapping.** LO-ADM-OR-02.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Objective.** Demonstrate sovereign handling of `CounterpartyRegistry` within `KoreNation (administrative fabric)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-1 passed.
 
-Estimated time budget: 41 minutes.
-### 5.3 L-03 - TreatyManifest
+**Sovereign commands.**
 
-Outcome mapping: `LO-ADM-ORI-03`.
+```bash
+korecli administrative attest \
+  --corridor corridor:sandbox:administrative-or \
+  --concept counterpartyregistry \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-02/result.json
+```
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreVault (records)` evidence surface are active and attributable.
+**Expected observable state.**
 
-Objective: inspect or operate `TreatyManifest` in `KoreVault (records)` and show why the following concept description matters in practice: Signed treaty doc binding a counterparty to the Kore Nation..
+- Gateway accepts the LICK-signed envelope.
+- `KoreNation (administrative fabric)` processes the request; state transitions to the expected ordinal.
+- A `CounterpartyRegistry` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Procedure:
+**Pass criteria.**
 
-1. Open the issued corridor or workshop lane for `KoreVault (records)`.
-2. Retrieve the signed identifier or evidence reference for `TreatyManifest`.
-3. Compare observed state against the doctrinal pillar 'Treaty administration and counterparty registry.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `CounterpartyRegistry` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Vendor onboarding with sovereign entitlement binding.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Failure branches.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `TreatyManifest` and produces a complete submission bundle.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Evidentiary artefacts.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `CounterpartyRegistry` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-02/`.
 
-Estimated time budget: 44 minutes.
-### 5.4 L-04 - VendorOnboardingDossier
+**Time budget.** 50 minutes.
 
-Outcome mapping: `LO-ADM-ORI-04`.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreID (admin plane)` evidence surface are active and attributable.
+### 5.3 L-03 — TreatyManifest
 
-Objective: inspect or operate `VendorOnboardingDossier` in `KoreID (admin plane)` and show why the following concept description matters in practice: Complete onboarding dossier with KYC/AML, attestations..
+**Outcome mapping.** LO-ADM-OR-03.
 
-Procedure:
+**Objective.** Demonstrate sovereign handling of `TreatyManifest` within `KoreVault (records)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-1. Open the issued corridor or workshop lane for `KoreID (admin plane)`.
-2. Retrieve the signed identifier or evidence reference for `VendorOnboardingDossier`.
-3. Compare observed state against the doctrinal pillar 'Separation of duties between ADM and TEC/GOV.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-2 passed.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Sovereign commands.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `VendorOnboardingDossier` and produces a complete submission bundle.
+```bash
+korecli administrative anchor \
+  --corridor corridor:sandbox:administrative-or \
+  --concept treatymanifest \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-03/result.json
+```
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Expected observable state.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Gateway accepts the LICK-signed envelope.
+- `KoreVault (records)` processes the request; state transitions to the expected ordinal.
+- A `TreatyManifest` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Estimated time budget: 47 minutes.
-### 5.5 L-05 - RecordsLedger
+**Pass criteria.**
 
-Outcome mapping: `LO-ADM-ORI-05`.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `TreatyManifest` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Treaty administration and counterparty registry.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreNation (administrative fabric)` evidence surface are active and attributable.
+**Failure branches.**
 
-Objective: inspect or operate `RecordsLedger` in `KoreNation (administrative fabric)` and show why the following concept description matters in practice: Long-term cryptographic archive of sovereign records..
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Procedure:
+**Evidentiary artefacts.**
 
-1. Open the issued corridor or workshop lane for `KoreNation (administrative fabric)`.
-2. Retrieve the signed identifier or evidence reference for `RecordsLedger`.
-3. Compare observed state against the doctrinal pillar 'Administrative reporting cadence and audit trail.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `TreatyManifest` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-03/`.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Time budget.** 30 minutes.
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `RecordsLedger` and produces a complete submission bundle.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+### 5.4 L-04 — VendorOnboardingDossier
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Outcome mapping.** LO-ADM-OR-04.
 
-Estimated time budget: 50 minutes.
-### 5.6 L-06 - AdministrativeReviewQuorum
+**Objective.** Demonstrate sovereign handling of `VendorOnboardingDossier` within `KoreID (admin plane)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Outcome mapping: `LO-ADM-ORI-06`.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-3 passed.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreVault (records)` evidence surface are active and attributable.
+**Sovereign commands.**
 
-Objective: inspect or operate `AdministrativeReviewQuorum` in `KoreVault (records)` and show why the following concept description matters in practice: Quorum of ADM signatories for record actions..
+```bash
+korecli administrative evidence \
+  --corridor corridor:sandbox:administrative-or \
+  --concept vendoronboardingdossier \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-04/result.json
+```
 
-Procedure:
+**Expected observable state.**
 
-1. Open the issued corridor or workshop lane for `KoreVault (records)`.
-2. Retrieve the signed identifier or evidence reference for `AdministrativeReviewQuorum`.
-3. Compare observed state against the doctrinal pillar 'Escalation paths to Sovereign Auditor / Bond Court.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Gateway accepts the LICK-signed envelope.
+- `KoreID (admin plane)` processes the request; state transitions to the expected ordinal.
+- A `VendorOnboardingDossier` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Pass criteria.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `AdministrativeReviewQuorum` and produces a complete submission bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `VendorOnboardingDossier` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Separation of duties between ADM and TEC/GOV.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Failure branches.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Estimated time budget: 53 minutes.
-### 5.7 L-07 - ConsentRegister
+**Evidentiary artefacts.**
 
-Outcome mapping: `LO-ADM-ORI-07`.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `VendorOnboardingDossier` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-04/`.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreID (admin plane)` evidence surface are active and attributable.
+**Time budget.** 40 minutes.
 
-Objective: inspect or operate `ConsentRegister` in `KoreID (admin plane)` and show why the following concept description matters in practice: Register of consent events and counterparty signed bonds..
 
-Procedure:
+### 5.5 L-05 — RecordsLedger
 
-1. Open the issued corridor or workshop lane for `KoreID (admin plane)`.
-2. Retrieve the signed identifier or evidence reference for `ConsentRegister`.
-3. Compare observed state against the doctrinal pillar 'Records discipline and cryptographic archival.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+**Outcome mapping.** LO-ADM-OR-05.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Objective.** Demonstrate sovereign handling of `RecordsLedger` within `KoreNation (administrative fabric)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `ConsentRegister` and produces a complete submission bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-4 passed.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Sovereign commands.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+```bash
+korecli administrative status \
+  --corridor corridor:sandbox:administrative-or \
+  --concept recordsledger \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-05/result.json
+```
 
-Estimated time budget: 56 minutes.
-### 5.8 L-08 - AdminAttestation
+**Expected observable state.**
 
-Outcome mapping: `LO-ADM-ORI-08`.
+- Gateway accepts the LICK-signed envelope.
+- `KoreNation (administrative fabric)` processes the request; state transitions to the expected ordinal.
+- A `RecordsLedger` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreNation (administrative fabric)` evidence surface are active and attributable.
+**Pass criteria.**
 
-Objective: inspect or operate `AdminAttestation` in `KoreNation (administrative fabric)` and show why the following concept description matters in practice: Periodic attestation of ADM principal status and scope..
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `RecordsLedger` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Administrative reporting cadence and audit trail.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Procedure:
+**Failure branches.**
 
-1. Open the issued corridor or workshop lane for `KoreNation (administrative fabric)`.
-2. Retrieve the signed identifier or evidence reference for `AdminAttestation`.
-3. Compare observed state against the doctrinal pillar 'Vendor onboarding with sovereign entitlement binding.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Evidentiary artefacts.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `AdminAttestation` and produces a complete submission bundle.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `RecordsLedger` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-05/`.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Time budget.** 50 minutes.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
 
-Estimated time budget: 59 minutes.
-### 5.9 L-09 - RetentionSchedule
+### 5.6 L-06 — AdministrativeReviewQuorum
 
-Outcome mapping: `LO-ADM-ORI-09`.
+**Outcome mapping.** LO-ADM-OR-06.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreVault (records)` evidence surface are active and attributable.
+**Objective.** Demonstrate sovereign handling of `AdministrativeReviewQuorum` within `KoreVault (records)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Objective: inspect or operate `RetentionSchedule` in `KoreVault (records)` and show why the following concept description matters in practice: Records retention schedule by document class..
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-5 passed.
 
-Procedure:
+**Sovereign commands.**
 
-1. Open the issued corridor or workshop lane for `KoreVault (records)`.
-2. Retrieve the signed identifier or evidence reference for `RetentionSchedule`.
-3. Compare observed state against the doctrinal pillar 'Treaty administration and counterparty registry.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+```bash
+korecli administrative review \
+  --corridor corridor:sandbox:administrative-or \
+  --concept administrativereviewquorum \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-06/result.json
+```
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Expected observable state.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `RetentionSchedule` and produces a complete submission bundle.
+- Gateway accepts the LICK-signed envelope.
+- `KoreVault (records)` processes the request; state transitions to the expected ordinal.
+- A `AdministrativeReviewQuorum` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Pass criteria.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `AdministrativeReviewQuorum` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Escalation paths to Sovereign Auditor / Bond Court.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Estimated time budget: 62 minutes.
-### 5.10 L-10 - PrivacyImpactAssessment
+**Failure branches.**
 
-Outcome mapping: `LO-ADM-ORI-10`.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreID (admin plane)` evidence surface are active and attributable.
+**Evidentiary artefacts.**
 
-Objective: inspect or operate `PrivacyImpactAssessment` in `KoreID (admin plane)` and show why the following concept description matters in practice: PIA attached to any new cross-border dataset..
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `AdministrativeReviewQuorum` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-06/`.
 
-Procedure:
+**Time budget.** 30 minutes.
 
-1. Open the issued corridor or workshop lane for `KoreID (admin plane)`.
-2. Retrieve the signed identifier or evidence reference for `PrivacyImpactAssessment`.
-3. Compare observed state against the doctrinal pillar 'Separation of duties between ADM and TEC/GOV.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+### 5.7 L-07 — ConsentRegister
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `PrivacyImpactAssessment` and produces a complete submission bundle.
+**Outcome mapping.** LO-ADM-OR-07.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Objective.** Demonstrate sovereign handling of `ConsentRegister` within `KoreID (admin plane)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-6 passed.
 
-Estimated time budget: 65 minutes.
+**Sovereign commands.**
 
+```bash
+korecli administrative attest \
+  --corridor corridor:sandbox:administrative-or \
+  --concept consentregister \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-07/result.json
+```
 
-## 6. Advanced Exercises
+**Expected observable state.**
 
-1. Advanced drill on `VendorRiskScoring` under mixed evidence and escalated review posture.
-2. Advanced drill on `AdminBreakGlass` under mixed evidence and escalated review posture.
-3. Advanced drill on `RegulatorRegistry` under mixed evidence and escalated review posture.
+- Gateway accepts the LICK-signed envelope.
+- `KoreID (admin plane)` processes the request; state transitions to the expected ordinal.
+- A `ConsentRegister` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `ConsentRegister` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `ConsentRegister` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-07/`.
+
+**Time budget.** 40 minutes.
+
+
+### 5.8 L-08 — AdminAttestation
+
+**Outcome mapping.** LO-ADM-OR-08.
+
+**Objective.** Demonstrate sovereign handling of `AdminAttestation` within `KoreNation (administrative fabric)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-7 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli administrative anchor \
+  --corridor corridor:sandbox:administrative-or \
+  --concept adminattestation \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-08/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `KoreNation (administrative fabric)` processes the request; state transitions to the expected ordinal.
+- A `AdminAttestation` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `AdminAttestation` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Records discipline and cryptographic archival.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `AdminAttestation` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-08/`.
+
+**Time budget.** 50 minutes.
+
+
+### 5.9 L-09 — RetentionSchedule
+
+**Outcome mapping.** LO-ADM-OR-09.
+
+**Objective.** Demonstrate sovereign handling of `RetentionSchedule` within `KoreVault (records)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-8 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli administrative evidence \
+  --corridor corridor:sandbox:administrative-or \
+  --concept retentionschedule \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-09/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `KoreVault (records)` processes the request; state transitions to the expected ordinal.
+- A `RetentionSchedule` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `RetentionSchedule` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Vendor onboarding with sovereign entitlement binding.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `RetentionSchedule` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-09/`.
+
+**Time budget.** 30 minutes.
+
+
+### 5.10 L-10 — PrivacyImpactAssessment
+
+**Outcome mapping.** LO-ADM-OR-10.
+
+**Objective.** Demonstrate sovereign handling of `PrivacyImpactAssessment` within `KoreID (admin plane)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-9 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli administrative status \
+  --corridor corridor:sandbox:administrative-or \
+  --concept privacyimpactassessment \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-10/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `KoreID (admin plane)` processes the request; state transitions to the expected ordinal.
+- A `PrivacyImpactAssessment` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `PrivacyImpactAssessment` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Treaty administration and counterparty registry.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `PrivacyImpactAssessment` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-10/`.
+
+**Time budget.** 40 minutes.
+
+
+
+## 6. Advanced Exercises (Progression Preparation)
+
+### 6.1 AL-01 — Advanced: VendorRiskScoring
+
+**Objective.** Explore edge-case behaviour of `VendorRiskScoring` in `KoreNation (administrative fabric)`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `VendorRiskScoring` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
+### 6.2 AL-02 — Advanced: AdminBreakGlass
+
+**Objective.** Explore edge-case behaviour of `AdminBreakGlass` in `KoreVault (records)`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `AdminBreakGlass` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
+### 6.3 AL-03 — Advanced: RegulatorRegistry
+
+**Objective.** Explore edge-case behaviour of `RegulatorRegistry` in `KoreID (admin plane)`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `RegulatorRegistry` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
 
 ## 7. Laboratory Invariants
 
-1. Preserve attributable evidence for `RoleClaim (ADM)` at every step.
-2. Preserve attributable evidence for `CounterpartyRegistry` at every step.
-3. Preserve attributable evidence for `TreatyManifest` at every step.
-4. Preserve attributable evidence for `VendorOnboardingDossier` at every step.
-5. Preserve attributable evidence for `RecordsLedger` at every step.
-6. Preserve attributable evidence for `AdministrativeReviewQuorum` at every step.
+The following invariants must hold at the end of every session:
+
+1. `RoleClaim (ADM)` records must always reach an anchored state before being accepted as sovereign evidence.
+2. `CounterpartyRegistry` records must always reach an anchored state before being accepted as sovereign evidence.
+3. `TreatyManifest` records must always reach an anchored state before being accepted as sovereign evidence.
+4. `VendorOnboardingDossier` records must always reach an anchored state before being accepted as sovereign evidence.
+5. `RecordsLedger` records must always reach an anchored state before being accepted as sovereign evidence.
+6. `AdministrativeReviewQuorum` records must always reach an anchored state before being accepted as sovereign evidence.
+7. `ConsentRegister` records must always reach an anchored state before being accepted as sovereign evidence.
+8. No candidate persona has an open Sentinel case from a production-equivalent operation.
+9. Every exercise evidence bundle is signed, dated, and archived at session end.
+10. The invigilator has countersigned the session close on the Bond ledger.
 
 ## 8. Incident Doctrine
 
-If the corridor, workshop surface, or role lane behaves unexpectedly, the candidate pauses immediately, records the last healthy identifier set, timestamps the deviation, captures the affected module, and alerts the invigilator. No candidate may improvise escalation powers or rewrite evidence after the fact.
+If a systemic incident occurs during a lab session, candidates:
+
+1. Stop the current exercise immediately; preserve the current state.
+2. Inform the invigilator at once.
+3. The invigilator opens a session incident record in the Bond ledger.
+4. Candidates do not attempt workarounds; all actions are logged.
+5. The invigilator escalates to the Academy infrastructure team.
+6. Time lost to a systemic incident is credited by the Board of Examiners on application.
 
 ## 9. Submission and Evaluation Rubric
 
-| Dimension | Weight |
+After each session, candidates archive evidence bundles and submit via the Academy Corridor for evaluation.
+
+| Criterion | Weight |
 |---|---:|
-| Corridor and entitlement discipline | 20% |
-| Evidence and identifier quality | 20% |
-| Doctrinal reasoning | 20% |
-| Module-state interpretation | 20% |
-| Submission quality | 20% |
+| Evidence artefact present and machine-verifiable | 30% |
+| Correct state transitions documented | 25% |
+| Doctrinal pillar cited correctly | 20% |
+| Failure branches explored and documented | 15% |
+| Bond of Honour maintained throughout | 10% |
 
-## 10. References
+Pass threshold per session: 60%. Candidates failing a session may re-sit with fresh evidence under invigilator supervision.
 
-1. docs/whitepapers/korenet-certification-roles.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. ISO 9001 (Quality management)
-4. ISO 30301 (Records management)
-5. GDPR / POPIA (data protection)
-6. ISO 27005 (Risk management)
-7. BCBS 230 (Operational risk management)
-8. KoreID (admin plane) doctrine and production operating notes
-9. KoreNation (administrative fabric) doctrine and production operating notes
-10. KoreVault (records) doctrine and production operating notes
+## 10. Closing Statement
 
-## 11. Closing Statement
+The laboratory exercises in this runbook anchor the candidate's doctrinal understanding to production-faithful experience. Every exercise produces evidence; every piece of evidence is sovereign. The standard set here is the standard maintained throughout the holder's career.
 
-The laboratory component exists to teach candidates how to handle real subsystem evidence under institutional discipline. The candidate who completes it can work inside the track's corridor without losing attribution, doctrine, or reviewability.
+*End of lab runbook.*

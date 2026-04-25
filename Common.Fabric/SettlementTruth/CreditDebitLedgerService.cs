@@ -11,6 +11,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -106,6 +107,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly IKoreIdService _koreIdService;
+        private readonly IConfiguration _configuration;
 
         // In-memory storage for demonstration - in production this would be database-backed
         private static readonly Dictionary<string, LedgerTransaction> _transactions = new();
@@ -116,13 +118,19 @@ namespace Common.Fabric.SettlementTruth
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _koreIdService = koreIdService;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(CreditDebitLedgerService));
         }
 
         public async Task<LedgerTransactionResult> CreateLedgerTransactionAsync(

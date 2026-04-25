@@ -446,6 +446,21 @@ public class TeamsChannelRoutingOptions
     public string OpsChannelId { get; set; } = string.Empty;
 
     /// <summary>
+    /// GBCC operations channel ID
+    /// </summary>
+    public string GbccChannelId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Errors / incidents channel ID
+    /// </summary>
+    public string ErrorsChannelId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Payment mirror channel ID
+    /// </summary>
+    public string PaymentMirrorChannelId { get; set; } = string.Empty;
+
+    /// <summary>
     /// Treasury channel ID
     /// </summary>
     public string TreasuryChannelId { get; set; } = string.Empty;

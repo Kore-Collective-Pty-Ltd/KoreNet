@@ -82,7 +82,17 @@ not confuse authorship with permission. I will pause or deny when doctrine
 requires it, preserve the evidence of my decision, and submit myself to review
 under the Bond of Honour."
 
-## 10. Closing Statement
+## 10. Resource Pack
+
+The resource pack should let faculty move from operator doctrine to corridor
+labs, mock calibration, and viva defence without rebuilding the review trail.
+
+1. Practitioner handbook control, restoration, and reporting sections.
+2. Practitioner lab-runbook exercises, invariants, and rubric sections.
+3. Practitioner mock-exam Sections A through D and appeals surface.
+4. Practitioner case-scenarios case set, panel prompts, and evidentiary-record expectations.
+
+## 11. Closing Statement
 
 Practitioner instruction succeeds when candidates become careful, reviewable,
 and resistant to pressure. The instructor's task is to normalise evidence-bound

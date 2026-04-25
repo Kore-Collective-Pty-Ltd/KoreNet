@@ -91,6 +91,7 @@ Services/
 ../
  Common.Fabric/obj/Debug/net10.0/ref/Common.Fabric.dll
  KoreNet.Common/obj/Debug/net10.0/ref/KoreNet.Common.dll
+ KoreNet.Shared/obj/Debug/net10.0/ref/KoreNet.Shared.dll
 <DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.7/ref/net10.0/
  Microsoft.AspNetCore.Antiforgery.dll
  Microsoft.AspNetCore.Authentication.Abstractions.dll
@@ -526,3 +527,4 @@ obj/Debug/net10.0/KorePaymentMirror.Module.GeneratedMSBuildEditorConfig.editorco
 ../
  Common.Fabric/bin/Debug/net10.0/Common.Fabric.xml
  KoreNet.Common/bin/Debug/net10.0/KoreNet.Common.xml
+ KoreNet.Shared/bin/Debug/net10.0/KoreNet.Shared.xml

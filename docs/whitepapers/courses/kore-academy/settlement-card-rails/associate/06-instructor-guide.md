@@ -35,6 +35,13 @@ teaching.
 - Week 5: chargebacks, fee matrices, and full evidence-envelope assembly.
 - Week 6: mock exam, viva, moderation, and cohort close.
 
+### 4.1 Weekly teaching flow
+
+1. Introduce one rail artefact family.
+2. Contrast one sufficient and one insufficient packet.
+3. Require the candidate to name the decisive timing, fee, or boundary issue.
+4. End with a short oral defence.
+
 ## 5. Contact-Hour Agenda — Week 1
 
 | Time (UTC) | Activity | Faculty |
@@ -53,11 +60,17 @@ teaching.
 4. Require bilateral reading of correspondent positions.
 5. Penalise screenshot-only evidence where identifiers are available.
 
+Candidates at this tier should sound exact before they sound operationally bold.
+Faculty should prefer short correct artefact-led answers over long narratives.
+
 ## 7. Calibration Notes
 
 Markers should reward precise artefact naming, careful PCI discipline, explicit
 cutoff logic, and calm evidence handling. They should penalise fee, finality,
 or dispute answers that rely on assumption rather than named artefacts.
+
+Top work should show that the candidate can separate commercial pressure from
+payment truth without becoming argumentative or expansive.
 
 ## 8. Escalation Paths
 
@@ -66,7 +79,27 @@ or dispute answers that rely on assumption rather than named artefacts.
 - Evidence-loss concern: Registrar to cohort lead immediately.
 - PCI handling concern: sovereign observer and cohort lead jointly review.
 
-## 9. Closing Statement
+## 9. Remediation Guidance
+
+Candidates who struggle should remediate the exact weak artefact family:
+message framing, PCI handling, cutoff posture, correspondent reconciliation,
+finality evidence, or chargeback sufficiency.
+
+Short remediation drills should force four answers only:
+
+1. Which artefact governs the judgement?
+2. What decisive issue is present?
+3. Is the packet sufficient or insufficient?
+4. What evidence must remain?
+
+## 10. Resource Pack
+
+1. Associate handbook sections 3 through 14.
+2. Associate lab exercises SCR-A-L01 through SCR-A-L10.
+3. Associate mock-exam sections A through D.
+4. Associate case IDs C-SCR-A-01 through C-SCR-A-06.
+
+## 11. Closing Statement
 
 This guide keeps the Associate tier doctrinally tight. Faculty are expected to
 teach students how sovereign rail evidence is framed, defended, and reviewed,

@@ -18,6 +18,10 @@ IAS track.
 Three hours, closed book except approved standards appendix and audit-template
 extracts issued by invigilation.
 
+Candidates must answer as independent auditors. Marks are lost where a response
+acts like an operator, accepts technical success as proof, or fails to state the
+doctrinal cost and closure condition of the finding.
+
 ## 4. Section A — Short-Answer Questions
 
 1. What makes a denial pack insufficient even if the denial was correct?
@@ -26,11 +30,26 @@ extracts issued by invigilation.
 4. Why does a chain hash not replace archive retrieval?
 5. What is the doctrinal cost of silent denial suppression?
 
+### 4.1 Oral follow-up prompts
+
+Panels may ask oral follow-up questions where a written answer identifies the
+right finding but does not name the decisive evidence, timing defect, or proof
+required for closure.
+
 ## 5. Section B — Scenario Questions
 
 1. Audit a mass restoration event after device fleet reset.
 2. Review a regulator challenge to a Kore-specific exception refusal.
 3. Audit an identity compromise spanning multiple corridors.
+
+### 5.1 Extended scenario additions
+
+Higher-mark scenario answers should:
+
+1. Name the assurance claim under test.
+2. State the decisive sample and defect.
+3. Explain the doctrinal cost of leaving it unresolved.
+4. Define a credible corrective-doctrine verification standard.
 
 ## 6. Section C — Artefact Inspection
 
@@ -48,10 +67,20 @@ extracts issued by invigilation.
 
 Section A 20%, Section B 30%, Section C 20%, Section D 30%.
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers read like defensible audit findings. They separate proof from
+outcome, distinguish local defects from doctrinal weakness, and explain what
+would actually close the finding under later review.
+
+Top scripts also make the closure threshold explicit. Weak scripts often name
+the right defect but never say what retrieval proof, timing remediation, or
+corrective-doctrine evidence would be strong enough to retire the finding.
+
+## 10. Appeals Doctrine
 
 Appeals must identify a marking or evidence-use defect in the submitted script.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The audit exam rewards disciplined judgement and evidence-based reasoning.

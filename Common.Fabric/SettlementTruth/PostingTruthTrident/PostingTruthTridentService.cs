@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.SettlementTruth.PostingTruthTrident
 {
@@ -108,6 +109,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         private readonly ILickSigner _lickSigner;
         private readonly ISentinelEnforcementService _sentinelEnforcement;
         private readonly IBankRegulatorProfileService _bankProfileService;
+        private readonly IConfiguration _configuration;
 
         // In-memory tracking (in production, persisted to database)
         private static readonly ConcurrentDictionary<string, PostingTruthRecord> _postingTruthRecords = new();
@@ -299,7 +301,8 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             IMessageBus messageBus,
             ILickSigner lickSigner,
             ISentinelEnforcementService sentinelEnforcement,
-            IBankRegulatorProfileService bankProfileService)
+            IBankRegulatorProfileService bankProfileService,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -307,6 +310,11 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             _lickSigner = lickSigner;
             _sentinelEnforcement = sentinelEnforcement;
             _bankProfileService = bankProfileService;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(PostingTruthTridentService));
         }
 
         public async Task<PostingTruthTridentResult> ExecuteTridentAsync(

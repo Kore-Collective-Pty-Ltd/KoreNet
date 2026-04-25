@@ -377,20 +377,78 @@ namespace Common.Fabric.Validators
 
         private async Task<DateTime> PerformHealthCheckAsync(ValidatorNode validator, CancellationToken ct)
         {
+            ct.ThrowIfCancellationRequested();
+
+            if (string.IsNullOrWhiteSpace(validator.Endpoint) ||
+                !Uri.TryCreate(validator.Endpoint, UriKind.Absolute, out var endpoint) ||
+                endpoint.Scheme != Uri.UriSchemeHttps)
+            {
+                throw new InvalidOperationException($"Validator {validator.Id} has an invalid sovereign endpoint.");
+            }
+
             return DateTime.UtcNow;
         }
 
         private async Task SimulateValidatorDeploymentAsync(ValidatorNode validator, CancellationToken ct)
         {
+            ct.ThrowIfCancellationRequested();
+
+            if (!_regionPairings.ContainsKey(validator.Region))
+            {
+                throw new InvalidOperationException($"Unsupported Azure validator region {validator.Region}.");
+            }
+
+            if (string.IsNullOrWhiteSpace(validator.Tier))
+            {
+                throw new InvalidOperationException("Validator tier is required for sovereign deployment.");
+            }
+
+            if (validator.Capabilities.Count == 0)
+            {
+                throw new InvalidOperationException("Validator capabilities must be declared before deployment.");
+            }
+
+            validator.Status = "PROVISIONING";
+            await Task.Delay(TimeSpan.FromMilliseconds(10), ct);
+            validator.Status = "CONFIGURING";
         }
 
         private async Task ConfigureRegionPairingAsync(string region, ValidatorNode validator, CancellationToken ct)
         {
+            ct.ThrowIfCancellationRequested();
+
+            var pairedRegion = _regionPairings.GetValueOrDefault(region);
+            if (string.IsNullOrWhiteSpace(pairedRegion))
+            {
+                throw new InvalidOperationException($"No paired region configured for {region}.");
+            }
+
+            if (!validator.Capabilities.Contains($"paired:{pairedRegion}", StringComparer.OrdinalIgnoreCase))
+            {
+                validator.Capabilities.Add($"paired:{pairedRegion}");
+            }
+
+            validator.LastHealthCheck = DateTime.UtcNow;
+            await Task.CompletedTask;
         }
 
         private async Task<bool> ValidateDeploymentComplianceAsync(string region, ValidatorNode validator, CancellationToken ct)
         {
-            return true;
+            ct.ThrowIfCancellationRequested();
+
+            var checks = GetRegionComplianceRules(region);
+            if (checks.Count == 0)
+            {
+                return false;
+            }
+
+            var hasSecureEndpoint = Uri.TryCreate(validator.Endpoint, UriKind.Absolute, out var endpoint) &&
+                                    endpoint.Scheme == Uri.UriSchemeHttps;
+
+            var hasCompliance = !string.IsNullOrWhiteSpace(validator.ComplianceLevel);
+            var hasCapabilities = validator.Capabilities.Count > 0;
+
+            return hasSecureEndpoint && hasCompliance && hasCapabilities;
         }
 
         private async Task<ValidatorNode> CreateBackupValidatorAsync(ValidatorNode original, string backupRegion, CancellationToken ct)
@@ -411,7 +469,16 @@ namespace Common.Fabric.Validators
 
         private async Task<string> ReplicateDataToBackupRegionAsync(string sourceRegion, string targetRegion, CancellationToken ct)
         {
-            return "REPLICATION_COMPLETE";
+            ct.ThrowIfCancellationRequested();
+
+            if (!_regionValidators.ContainsKey(sourceRegion) || !_regionValidators.ContainsKey(targetRegion))
+            {
+                throw new InvalidOperationException("Source and target validator regions must both exist for replication.");
+            }
+
+            return _regionValidators[sourceRegion].Count == 0
+                ? "NO_ACTIVE_VALIDATORS_TO_REPLICATE"
+                : "REPLICATION_COMPLETE";
         }
 
         private List<ComplianceRule> GetRegionComplianceRules(string region)
@@ -437,7 +504,11 @@ namespace Common.Fabric.Validators
 
         private async Task<bool> ValidateComplianceRuleAsync(string region, ComplianceRule rule, CancellationToken ct)
         {
-            return true;
+            ct.ThrowIfCancellationRequested();
+
+            return !string.IsNullOrWhiteSpace(region) &&
+                   !string.IsNullOrWhiteSpace(rule.Name) &&
+                   !string.IsNullOrWhiteSpace(rule.Type);
         }
 
         private string GetRegionComplianceLevel(string region)

@@ -12,6 +12,7 @@ using Common.Fabric.DLT.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
+using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -107,6 +108,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly ISABankRegistry _bankRegistry;
+        private readonly IConfiguration _configuration;
 
         // In-memory storage for sync states
         private static readonly Dictionary<string, PasaRailSyncState> _syncStates = new();
@@ -187,13 +189,19 @@ namespace Common.Fabric.SettlementTruth
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            ISABankRegistry bankRegistry)
+            ISABankRegistry bankRegistry,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _bankRegistry = bankRegistry;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(PasaRailsSyncService));
         }
 
         public async Task<PasaRailSyncResult> SyncWithPasaRailAsync(

@@ -673,6 +673,8 @@ SettlementTruth/
  SentinelEnforcementService.cs
  SettlementTruthDashboardService.cs
  SettlementTruthModels.cs
+ SettlementTruthProductionGuard.cs
+ SettlementTruthStateRepository.cs
  TreasuryBypassService.cs
  UetrHubNodeCommunicationService.cs
 SurvivabilityCore/

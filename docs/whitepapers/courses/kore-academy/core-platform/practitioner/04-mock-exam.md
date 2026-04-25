@@ -742,6 +742,16 @@ Convenor. Reference the handbook §5.5 in your answer.
 | Pass (65–69%) | Thesis stated, covers the main disciplines, cites named subsystems, light on standards or transitions. |
 | Fail (<65%) | Thesis unclear, subsystems unnamed or incorrect, standards unnamed or incorrect, no clear sovereign posture. |
 
+### 11.1 Marking Guidance
+
+Strong answers read like sovereign operating notes. They identify the decisive
+subsystem, keep corridor posture and state transitions exact, and say what
+evidence would actually justify closure or continued block.
+
+Top scripts also make the closure threshold explicit. They say what receipt,
+anchor, quorum act, or drift-zero proof would actually make the corridor safe to
+close rather than only narrating the likely outcome.
+
 ## 12. Marking Matrix
 
 | Section | Items | Marks | Weighting |
