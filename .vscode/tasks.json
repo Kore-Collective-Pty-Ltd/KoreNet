@@ -13,6 +13,45 @@
 				".tmp\\test-db-secrets.ps1"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "run-db-secret-test-diagnostics",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".tmp\\test-db-secrets.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "build-dbverify",
+			"type": "shell",
+			"command": "dotnet",
+			"args": [
+				"build",
+				".tmp\\dbverify\\dbverify.csproj"
+			],
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
+		},
+		{
+			"label": "run-db-secret-test-diagnostics-2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".tmp\\test-db-secrets.ps1"
+			],
+			"isBackground": false
 		}
 	]
 }

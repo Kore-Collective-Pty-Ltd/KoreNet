@@ -32,8 +32,10 @@ function Invoke-ProbeAttempt {
             source = $Source
             secretExists = $false
             authSucceeded = $false
+            exitCode = $null
             stderrContained28P01 = $false
             stderrContainedHostError = $false
+            stderrSnippet = $null
         }
     }
 
@@ -50,8 +52,10 @@ function Invoke-ProbeAttempt {
             source = $Source
             secretExists = $true
             authSucceeded = $authSucceeded
+            exitCode = $process.ExitCode
             stderrContained28P01 = [bool]($stderr -match '28P01')
             stderrContainedHostError = [bool]($stderr -match 'No such host is known|Name or service not known|getaddrinfo')
+            stderrSnippet = if ([string]::IsNullOrWhiteSpace($stderr)) { $null } else { ($stderr -split "`r?`n" | Select-Object -First 3) -join ' | ' }
             resultFileContent = if ($authSucceeded) { (Get-Content $resultPath -Raw).Trim() } else { $null }
         }
     }
@@ -79,8 +83,10 @@ $result = [pscustomobject]@{
             source = $_.source
             secretExists = $_.secretExists
             authSucceeded = $_.authSucceeded
+            exitCode = $_.exitCode
             stderrContained28P01 = $_.stderrContained28P01
             stderrContainedHostError = $_.stderrContainedHostError
+            stderrSnippet = $_.stderrSnippet
         }
     }
     succeededSource = if ($success) { $success.source } else { $null }
