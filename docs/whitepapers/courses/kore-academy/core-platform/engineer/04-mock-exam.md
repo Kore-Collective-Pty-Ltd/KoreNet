@@ -205,7 +205,17 @@ Model outline guidance:
 | Artefact inspection | 20% |
 | Essay doctrine | 15% |
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers identify the failing boundary precisely, keep runtime state and
+authority claims separated, and state what evidence would justify promotion,
+compensation, or refusal.
+
+Top scripts also make the closure threshold explicit. Weak scripts diagnose the
+right defect but never name the receipt, ledger concordance, or proving test
+that would make the system safe again.
+
+## 10. Appeals Doctrine
 
 Appeals are permitted only where the candidate can show one of three things: the model answer contradicted canonical doctrine, the artefact supplied to the candidate was internally inconsistent, or the examiner materially misread the candidate’s written answer. Mere disagreement with a doctrinal position is not grounds for appeal.
 
@@ -214,6 +224,6 @@ the question number, challenged reasoning, and the canonical source relied on by
 the appellant. The appeals chamber may uphold the original mark, amend the mark,
 or order remarking by an alternate examiner.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The examination for the Engineer credential does not reward eloquence detached from evidence. It rewards correct, bounded, and reviewable judgement under sovereign constraints.

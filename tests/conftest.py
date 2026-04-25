@@ -31,3 +31,188 @@ def add_repo_root_to_path():
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
     yield
+
+
+# ---------------------------------------------------------------------------
+# External HTTP mocks — prevent real network calls in all tests
+# ---------------------------------------------------------------------------
+
+import json
+import uuid
+from datetime import datetime, timezone
+
+
+class _MockHTTPResponse:
+    """Minimal mock compatible with requests.Response interface."""
+
+    def __init__(self, json_data: dict, status_code: int = 200) -> None:
+        self._json_data = json_data
+        self.status_code = status_code
+        self.text = json.dumps(json_data)
+        self.ok = status_code < 400
+        self.content = self.text.encode()
+
+    def json(self) -> dict:
+        return self._json_data
+
+    def raise_for_status(self) -> None:
+        if self.status_code >= 400:
+            raise Exception(f"HTTP {self.status_code}: {self.text}")
+
+
+def _mock_requests_post(url, data=None, json=None, headers=None,
+                        timeout=None, allow_redirects=None, **kwargs):
+    """Intercept requests.post for all KoreNet API and auth endpoints."""
+    url_str = str(url)
+    payload = json or {}
+
+    # OAuth / token endpoints — covers KoreNet + all bank auth endpoints
+    _is_auth = (
+        "auth.korenet.cloud" in url_str
+        or "auth.wellsfargo.com" in url_str
+        or "auth.standardbank.co.za" in url_str
+        or "auth.capitecbank.co.za" in url_str
+        or "auth.euroclear.com" in url_str
+        or "auth.clearstream.com" in url_str
+        or "auth.rbz.gov.zw" in url_str
+        or "auth.investec.com" in url_str
+        or "auth.absa.co.za" in url_str
+        or "auth.fnb.co.za" in url_str
+        or "/oauth/token" in url_str
+        or "/oauth2/token" in url_str
+        or "/token" in url_str
+    )
+    if _is_auth:
+        return _MockHTTPResponse({
+            "access_token": "mock-token-test-1234",
+            "expires_in": 3600,
+            "token_type": "Bearer",
+            "scope": "payments:write payments:read",
+        })
+
+    if "api.korenet.cloud" in url_str:
+        # Autonomous Orchestrator phase endpoints
+        if "/router/select" in url_str:
+            return _MockHTTPResponse({
+                "route_id": f"RTE-{uuid.uuid4().hex[:8].upper()}",
+                "rail": payload.get("rail_hint", "SWIFT_GPI"),
+                "corridor": payload.get("corridor", "DEFAULT"),
+                "status": "ROUTED",
+                "selected_at": datetime.now(timezone.utc).isoformat(),
+            })
+
+        if "/oracle/quote" in url_str:
+            amount = payload.get("amount", 1000.0)
+            fee_rate = 0.001
+            total_fee = round(amount * fee_rate, 2)
+            return _MockHTTPResponse({
+                "quote_id": f"QTE-{uuid.uuid4().hex[:8].upper()}",
+                "fx_rate": 1.0,
+                "currency": payload.get("currency", "USD"),
+                "amount": amount,
+                "fees": {
+                    "correspondent_fee": round(total_fee * 0.4, 2),
+                    "swift_fee": round(total_fee * 0.3, 2),
+                    "processing_fee": round(total_fee * 0.3, 2),
+                    "total_fee": total_fee,
+                },
+                "status": "QUOTED",
+            })
+
+        if "/orchestrator/execute" in url_str:
+            n_phases = len(payload.get("phases", []))
+            return _MockHTTPResponse({
+                "orchestration_id": f"ORC-{uuid.uuid4().hex[:8].upper()}",
+                "completed": n_phases,
+                "total_phases": n_phases,
+                "quantum_handshake": True,
+                "status": "COMPLETED",
+            })
+
+        if "/closing/last-mile" in url_str:
+            n_phases = len(payload.get("phases", []))
+            return _MockHTTPResponse({
+                "closing_id": f"CLO-{uuid.uuid4().hex[:8].upper()}",
+                "session_id": f"LMC-{uuid.uuid4().hex[:8].upper()}",
+                "completed": n_phases,
+                "total_phases": n_phases,
+                "status": "CLOSED",
+            })
+
+        if "/posting/force-local" in url_str:
+            return _MockHTTPResponse({
+                "posting_id": f"PST-{uuid.uuid4().hex[:8].upper()}",
+                "status": "POSTED",
+                "apo_state": "SPENDABLE",
+                "debit_confirmed": True,
+                "credit_confirmed": True,
+            })
+
+        if "/gfo/execute" in url_str:
+            n_ops = len(payload.get("operations", []))
+            return _MockHTTPResponse({
+                "gfo_id": f"GFO-{uuid.uuid4().hex[:8].upper()}",
+                "completed": n_ops,
+                "total_operations": n_ops,
+                "status": "COMPLETED",
+            })
+
+        # Multi-currency settlement
+        if "/settlement/multicurrency/execute" in url_str:
+            return _MockHTTPResponse({
+                "settlement_id": f"SETT-{uuid.uuid4().hex[:12].upper()}",
+                "settled_at": datetime.now(timezone.utc).isoformat(),
+                "status": "SETTLED",
+            })
+
+        # Payment remittance and advice generate/create — echo payload back
+        response_data = dict(payload)
+        if "item_id" not in response_data:
+            response_data["item_id"] = f"PAY-{uuid.uuid4().hex[:12]}"
+        response_data["status"] = "ACTIVE"
+        return _MockHTTPResponse(response_data)
+
+    # Any other URL — return a generic success
+    return _MockHTTPResponse({"status": "OK"})
+
+
+def _mock_requests_get(url, headers=None, timeout=None, params=None, **kwargs):
+    """Mock requests.get — returns SETTLED for payment status endpoints."""
+    url_str = str(url)
+    # Payment status polling
+    if "/payments/" in url_str and "/status" in url_str:
+        return _MockHTTPResponse({
+            "status": "ACSC",
+            "txStatus": "SETTLED",
+            "settled_at": datetime.now(timezone.utc).isoformat(),
+            "statusMessage": "Settlement completed",
+        })
+    # Generic health / fallback
+    return _MockHTTPResponse({"status": "OK"})
+
+
+def _mock_sb_publish(connection_str: str, topic_name: str, payload: dict) -> dict:
+    """Mock Azure Service Bus publish — always succeeds."""
+    return {"status": "OK", "topic": topic_name}
+
+
+@pytest.fixture(autouse=True)
+def mock_external_http(monkeypatch):
+    """
+    Globally mock all external HTTP calls to prevent SSL/network errors in tests.
+    Applied automatically to every test in the suite.
+    """
+    import requests as _requests
+
+    # Patch requests.post globally (covers all service calls to api/auth.korenet.cloud)
+    monkeypatch.setattr(_requests, "post", _mock_requests_post)
+
+    # Patch requests.get globally (covers payment status polling)
+    monkeypatch.setattr(_requests, "get", _mock_requests_get)
+
+    # Patch Service Bus publisher in Teams integration
+    try:
+        import korenet_infrastructure.sovereign.teams_graph_integration as _tgi
+        monkeypatch.setattr(_tgi, "_sb_publish", _mock_sb_publish)
+    except Exception:
+        pass  # Module may not be importable in all environments

@@ -1,173 +1,509 @@
-# KoreChain-DLT - Double Anchor & Proofs - Sovereign Auditor (KN-SA-DLT-DAP) - Case Defence Scenarios
+# KoreChain-DLT — Double Anchor & Proofs — Sovereign Auditor (KN-SA-DLT-DAP) — Case Defence Scenarios
 
 ## 1. Abstract
 
-This casebook is the sovereign viva bank for the Double Anchor & Proofs Sovereign Auditor credential. It tests whether the candidate can defend the track's doctrine before a panel using real subsystem names, attributable evidence, and explicit authority boundaries.
+This casebook contains the sovereign case defence scenarios for the KoreChain-DLT Double Anchor & Proofs Sovereign Auditor credential (`KN-SA-DLT-DAP`). The casebook is structured as ten active cases (C-01 through C-10) used in assessed viva sessions and ten self-study cases (C-11 through C-20) for independent preparation.
+
+Each active case presents a production-faithful scenario in the Double Anchor & Proofs track, a candidate brief, a model defence path, targeted panel questions, and a rubric. Candidates defend their answers under oral examination conditions; the panel assesses doctrinal clarity, sovereign evidence discipline, and regulatory anchoring.
 
 ## 2. Sovereign Pillars
 
-1. Evidence first.
-2. Named modules in every defence.
-3. Clear authority boundaries.
-4. Explicit escalation and retention posture.
-5. Bond of Honour throughout the viva.
+1. Atomic double-anchor — DB write and chain anchor as one receipt.
+2. Merkle root construction and witness retention.
+3. Inclusion/exclusion proof production and verification.
+4. Proof retention, rotation, and revocation.
+5. Cross-ledger reconciliation with cryptographic witness.
+6. Audit-chain integrity under institutional review.
+7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
-## 3. Case Defence Format
+## 3. How to Use the Casebook
 
-- 10 minutes reading time.
-- 20 minutes candidate defence.
-- 10 minutes panel questioning.
-- 5 minutes close and recorder notes.
+**For candidates.** Read each active case and prepare a defence path independently before reading the model. After self-preparation, compare your path with the model and identify gaps. Bring unresolved questions to faculty.
 
-## 4. Cases
+**For faculty.** Use the panel questions to probe beyond the model path. Distinction candidates cite production-faithful evidence handling, name real enum values, and make self-consistent sovereign arguments.
 
-### 4.1 C-DAP-SA-01
+**For examiners.** The rubric for each active case is the marking baseline. Variation from the model defence path is acceptable if the candidate's path is doctrinally sound and cites the correct regulatory anchors.
 
-Scenario: a sovereign case involving `DoubleAnchorReceipt` arrives with mixed evidence and an implied request for speed, certainty, or exception handling. The candidate must defend the correct institutional response using the named modules, regulatory anchors, and authority limits of the track.
+## 4. Active Cases (C-01 — C-10)
 
-Candidate brief: stabilise the facts, name the weak evidence, state what can be done at this tier, and prepare the correct escalation or closure posture.
+### C-01 — `DoubleAnchorReceipt`: Incident Response
 
-Panel brief: test whether the candidate confuses summary surfaces for proof, whether the candidate can cite a real module, and whether the candidate preserves attributable retention and countersignature discipline.
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `KoreChain` | **Concept.** `DoubleAnchorReceipt`
 
-Model defence path: identify the named concept, return to the authoritative module, preserve identifiers, name the doctrinal pillar in play, and conclude with a bounded and reviewable action.
+**Scenario.** A production operator invokes ``DoubleAnchorReceipt`` in ``KoreChain`` during a live settlement window. Midway through the operation, ``KoreChain.Validators`` emits a contradicting state event. The operation is in a partially-settled state.
 
-Failure modes and pitfalls: overclaiming authority, accepting unsigned evidence, skipping retention, or treating commercial or operational urgency as stronger than doctrine.
+**Candidate brief.** You are the first responder. ``DoubleAnchorReceipt`` has entered an inconsistent state. ``KoreChain`` shows `state_code=2` but ``KoreChain.Validators`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
 
-Rubric:
+**Regulatory context.** ISO 20022 — asset tokenisation messaging. Doctrinal pillar: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
 
-| Dimension | Weight |
+**Model defence path.** (1) Halt the operation and preserve current state. (2) Open an incident dossier citing both ``DoubleAnchorReceipt`` and ``MerkleRoot``. (3) Escalate to Sovereign Auditor with a timeline. (4) Do not release any downstream evidence until contradicting states are reconciled by quorum. (5) Produce a KoreChain-anchored resolution record.
+
+**Panel brief — targeted questions.**
+
+- Why does the contradiction between ``KoreChain`` and ``KoreChain.Validators`` require a Sovereign Auditor?
+- What regulatory anchor (ISO 20022 — asset tokenisation messaging) requires you to preserve state during reconciliation?
+- What happens to the operation if reconciliation fails within the time-bound?
+
+**Rubric.**
+
+| Criterion | Marks |
 |---|---:|
-| Fact stabilisation | 20% |
-| Module and concept accuracy | 20% |
-| Doctrinal reasoning | 20% |
-| Authority discipline | 20% |
-| Evidence and retention posture | 20% |
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
 
-Escalation path to Sovereign Auditor: prepare the sealed case bundle, countersign the summary, and route the record through the Board-prescribed lane.
-### 4.2 C-DAP-SA-02
+---
 
-Scenario: a sovereign case involving `MerkleRoot` arrives with mixed evidence and an implied request for speed, certainty, or exception handling. The candidate must defend the correct institutional response using the named modules, regulatory anchors, and authority limits of the track.
 
-Candidate brief: stabilise the facts, name the weak evidence, state what can be done at this tier, and prepare the correct escalation or closure posture.
+### C-02 — `MerkleRoot`: Anchor Gap Remediation
 
-Panel brief: test whether the candidate confuses summary surfaces for proof, whether the candidate can cite a real module, and whether the candidate preserves attributable retention and countersignature discipline.
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `KoreChain.Validators` | **Concept.** `MerkleRoot`
 
-Model defence path: identify the named concept, return to the authoritative module, preserve identifiers, name the doctrinal pillar in play, and conclude with a bounded and reviewable action.
+**Scenario.** An audit inspection reveals that 12 ``MerkleRoot`` records in ``KoreChain.Validators`` have `anchor_tx_id=null`. They were written but never anchored to KoreChain.
 
-Failure modes and pitfalls: overclaiming authority, accepting unsigned evidence, skipping retention, or treating commercial or operational urgency as stronger than doctrine.
+**Candidate brief.** You are the operator responsible. The audit team requests an explanation and a corrective action plan within 24 hours.
 
-Rubric:
+**Regulatory context.** Basel Committee — cryptoasset prudential treatment. Doctrinal pillar: *'Merkle root construction and witness retention.'*.
 
-| Dimension | Weight |
+**Model defence path.** (1) Identify the anchor failure window from the compaction logs. (2) Re-queue all 12 records for anchoring via the compaction service. (3) Escalate records older than 48 hours to Sovereign Auditor. (4) Write a corrective action plan: root cause, timeline, and controls. (5) Submit the plan to the Board of Examiners via the Academy Registrar.
+
+**Panel brief — targeted questions.**
+
+- What is the sovereign evidence SLO for ``MerkleRoot`` anchoring?
+- Which doctrinal pillar is violated by un-anchored records?
+- What is the difference between a `CASE_OPEN` and a `CASE_ELEVATED` in this context?
+
+**Rubric.**
+
+| Criterion | Marks |
 |---|---:|
-| Fact stabilisation | 20% |
-| Module and concept accuracy | 20% |
-| Doctrinal reasoning | 20% |
-| Authority discipline | 20% |
-| Evidence and retention posture | 20% |
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
 
-Escalation path to Sovereign Auditor: prepare the sealed case bundle, countersign the summary, and route the record through the Board-prescribed lane.
-### 4.3 C-DAP-SA-03
+---
 
-Scenario: a sovereign case involving `InclusionProof` arrives with mixed evidence and an implied request for speed, certainty, or exception handling. The candidate must defend the correct institutional response using the named modules, regulatory anchors, and authority limits of the track.
 
-Candidate brief: stabilise the facts, name the weak evidence, state what can be done at this tier, and prepare the correct escalation or closure posture.
+### C-03 — `InclusionProof`: Corridor Onboarding Gate
 
-Panel brief: test whether the candidate confuses summary surfaces for proof, whether the candidate can cite a real module, and whether the candidate preserves attributable retention and countersignature discipline.
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `PostgreSQL (Fabric.Data)` | **Concept.** `InclusionProof`
 
-Model defence path: identify the named concept, return to the authoritative module, preserve identifiers, name the doctrinal pillar in play, and conclude with a bounded and reviewable action.
+**Scenario.** A new corridor is being onboarded for the Double Anchor & Proofs track. The ``InclusionProof`` configuration in ``PostgreSQL (Fabric.Data)`` has not yet been ratified by the Corridor Chamber.
 
-Failure modes and pitfalls: overclaiming authority, accepting unsigned evidence, skipping retention, or treating commercial or operational urgency as stronger than doctrine.
+**Candidate brief.** You are the operator preparing the corridor onboarding. The ``InclusionProof`` configuration is staged but not ratified. A counterparty is requesting a test operation.
 
-Rubric:
+**Regulatory context.** NIST SP 800-107 (hash function security recommendations). Doctrinal pillar: *'Inclusion/exclusion proof production and verification.'*.
 
-| Dimension | Weight |
+**Model defence path.** (1) Refuse the test operation until the ``InclusionProof`` configuration is ratified. (2) Escalate the ratification request to the Corridor Chamber with a complete dossier. (3) The dossier must include: ``ExclusionProof`` configuration review, regulatory anchor mapping (NIST SP 800-107 (hash function security recommendations)), and a dry-run report from the sandbox environment. (4) Do not allow production-equivalent operations on an un-ratified corridor.
+
+**Panel brief — targeted questions.**
+
+- What is the difference between a staged and a ratified ``InclusionProof`` configuration?
+- Which sovereign body ratifies corridor configurations?
+- What evidence must the ratification dossier contain?
+
+**Rubric.**
+
+| Criterion | Marks |
 |---|---:|
-| Fact stabilisation | 20% |
-| Module and concept accuracy | 20% |
-| Doctrinal reasoning | 20% |
-| Authority discipline | 20% |
-| Evidence and retention posture | 20% |
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
 
-Escalation path to Sovereign Auditor: prepare the sealed case bundle, countersign the summary, and route the record through the Board-prescribed lane.
-### 4.4 C-DAP-SA-04
+---
 
-Scenario: a sovereign case involving `ExclusionProof` arrives with mixed evidence and an implied request for speed, certainty, or exception handling. The candidate must defend the correct institutional response using the named modules, regulatory anchors, and authority limits of the track.
 
-Candidate brief: stabilise the facts, name the weak evidence, state what can be done at this tier, and prepare the correct escalation or closure posture.
+### C-04 — `ExclusionProof`: Sequence Anomaly
 
-Panel brief: test whether the candidate confuses summary surfaces for proof, whether the candidate can cite a real module, and whether the candidate preserves attributable retention and countersignature discipline.
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `KoreChain` | **Concept.** `ExclusionProof`
 
-Model defence path: identify the named concept, return to the authoritative module, preserve identifiers, name the doctrinal pillar in play, and conclude with a bounded and reviewable action.
+**Scenario.** A ``ProofRetentionPolicy`` event is received from ``KoreChain.Validators`` that was not preceded by the expected ``ExclusionProof`` event from ``KoreChain``. The sequence is out of order.
 
-Failure modes and pitfalls: overclaiming authority, accepting unsigned evidence, skipping retention, or treating commercial or operational urgency as stronger than doctrine.
+**Candidate brief.** You are on watch when the out-of-sequence event arrives. ``KoreChain.Validators`` has accepted the ``ProofRetentionPolicy`` event. ``KoreChain`` has no corresponding ``ExclusionProof`` record.
 
-Rubric:
+**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Proof retention, rotation, and revocation.'*.
 
-| Dimension | Weight |
+**Model defence path.** (1) Flag the ``ProofRetentionPolicy`` record as `sequence_anomaly=true`. (2) Open a Sentinel case with the anomaly evidence. (3) Investigate ``KoreChain`` logs for the missing ``ExclusionProof`` event. (4) If found, reconcile and close the case with a resolution record. (5) If not found, escalate to Sovereign Auditor; preserve both records.
+
+**Panel brief — targeted questions.**
+
+- Why must ``ExclusionProof`` precede ``ProofRetentionPolicy`` in the sovereign state machine?
+- What regulatory obligation (RFC 6962 (Certificate Transparency, Merkle tree patterns)) requires you to flag the anomaly?
+- What is the retention period for the anomaly evidence?
+
+**Rubric.**
+
+| Criterion | Marks |
 |---|---:|
-| Fact stabilisation | 20% |
-| Module and concept accuracy | 20% |
-| Doctrinal reasoning | 20% |
-| Authority discipline | 20% |
-| Evidence and retention posture | 20% |
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
 
-Escalation path to Sovereign Auditor: prepare the sealed case bundle, countersign the summary, and route the record through the Board-prescribed lane.
-### 4.5 C-DAP-SA-05
+---
 
-Scenario: a sovereign case involving `ProofRetentionPolicy` arrives with mixed evidence and an implied request for speed, certainty, or exception handling. The candidate must defend the correct institutional response using the named modules, regulatory anchors, and authority limits of the track.
 
-Candidate brief: stabilise the facts, name the weak evidence, state what can be done at this tier, and prepare the correct escalation or closure posture.
+### C-05 — `ProofRetentionPolicy`: Re-attestation Gap
 
-Panel brief: test whether the candidate confuses summary surfaces for proof, whether the candidate can cite a real module, and whether the candidate preserves attributable retention and countersignature discipline.
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `KoreChain.Validators` | **Concept.** `ProofRetentionPolicy`
 
-Model defence path: identify the named concept, return to the authoritative module, preserve identifiers, name the doctrinal pillar in play, and conclude with a bounded and reviewable action.
+**Scenario.** A Sovereign Auditor inspection reveals that the ``ProofRetentionPolicy`` rubric in ``KoreChain.Validators`` has not been re-attested for 26 months — two months past the 24-month renewal window.
 
-Failure modes and pitfalls: overclaiming authority, accepting unsigned evidence, skipping retention, or treating commercial or operational urgency as stronger than doctrine.
+**Candidate brief.** You are the operator responsible for the overdue re-attestation. The Sovereign Auditor has flagged the gap and is requesting immediate corrective action.
 
-Rubric:
+**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Cross-ledger reconciliation with cryptographic witness.'*.
 
-| Dimension | Weight |
+**Model defence path.** (1) Acknowledge the gap in writing to the Sovereign Auditor. (2) Initiate the full 24-month re-attestation process for ``ProofRetentionPolicy``. (3) Compile evidence of all operations on ``KoreChain.Validators`` during the gap period. (4) Submit a gap analysis report to the Board of Examiners. (5) Do not certify new ``ProofRetentionPolicy`` operations until re-attestation is signed off.
+
+**Panel brief — targeted questions.**
+
+- What are the Bond of Honour consequences of operating on an expired ``ProofRetentionPolicy`` re-attestation?
+- Which regulatory anchor (ISO/IEC 27037 (digital evidence handling)) requires regular re-attestation?
+- What is the minimum evidence required for a gap analysis report?
+
+**Rubric.**
+
+| Criterion | Marks |
 |---|---:|
-| Fact stabilisation | 20% |
-| Module and concept accuracy | 20% |
-| Doctrinal reasoning | 20% |
-| Authority discipline | 20% |
-| Evidence and retention posture | 20% |
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
 
-Escalation path to Sovereign Auditor: prepare the sealed case bundle, countersign the summary, and route the record through the Board-prescribed lane.
-### 4.6 C-DAP-SA-06
+---
 
-Scenario: a sovereign case involving `ProofRevocation` arrives with mixed evidence and an implied request for speed, certainty, or exception handling. The candidate must defend the correct institutional response using the named modules, regulatory anchors, and authority limits of the track.
 
-Candidate brief: stabilise the facts, name the weak evidence, state what can be done at this tier, and prepare the correct escalation or closure posture.
+### C-06 — `ProofRevocation`: Evidence Chain Corruption
 
-Panel brief: test whether the candidate confuses summary surfaces for proof, whether the candidate can cite a real module, and whether the candidate preserves attributable retention and countersignature discipline.
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `PostgreSQL (Fabric.Data)` | **Concept.** `ProofRevocation`
 
-Model defence path: identify the named concept, return to the authoritative module, preserve identifiers, name the doctrinal pillar in play, and conclude with a bounded and reviewable action.
+**Scenario.** A ``ProofRevocation`` evidence chain in ``PostgreSQL (Fabric.Data)`` is found to have a hash mismatch at position 7 of an 18-record chain. The KoreChain anchor is valid but the local record is corrupted.
 
-Failure modes and pitfalls: overclaiming authority, accepting unsigned evidence, skipping retention, or treating commercial or operational urgency as stronger than doctrine.
+**Candidate brief.** You are the evidence custodian. The hash mismatch was detected during nightly reconciliation. The affected records are from three days ago.
 
-Rubric:
+**Regulatory context.** ISO 20022 — asset tokenisation messaging. Doctrinal pillar: *'Audit-chain integrity under institutional review.'*.
 
-| Dimension | Weight |
+**Model defence path.** (1) Isolate the affected records immediately; flag as `evidence_suspect=true`. (2) Open a Sentinel `CASE_ELEVATED` with the hash mismatch evidence. (3) Retrieve the canonical record from the KoreChain anchor via the proof service. (4) Replace the corrupted local record with the chain-recovered version after Sovereign Auditor sign-off. (5) Document the chain of custody for the replacement and anchor the corrective record.
+
+**Panel brief — targeted questions.**
+
+- How does the KoreChain anchor establish the canonical version of a corrupted record?
+- What regulatory obligation (ISO 20022 — asset tokenisation messaging) applies to evidence chain integrity?
+- Can an evidence chain with a known corruption gap satisfy a Board inspection?
+
+**Rubric.**
+
+| Criterion | Marks |
 |---|---:|
-| Fact stabilisation | 20% |
-| Module and concept accuracy | 20% |
-| Doctrinal reasoning | 20% |
-| Authority discipline | 20% |
-| Evidence and retention posture | 20% |
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
 
-Escalation path to Sovereign Auditor: prepare the sealed case bundle, countersign the summary, and route the record through the Board-prescribed lane.
+---
 
-## 5. Composite Defence Drill
 
-Architect and Sovereign Auditor candidates may be given a composite drill combining route, evidence, and governance pressure from multiple cases. The gold-standard response separates the issues, preserves each identifier chain, and explains why the most convenient single-story answer would be constitutionally weak.
+### C-07 — `AnchorCompactor`: Regulatory Escalation
 
-## 6. Evidentiary Recording and Retention
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `KoreChain` | **Concept.** `AnchorCompactor`
 
-Every viva is recorded, transcribed, and cross-referenced to the case identifier, rubric sheet, and the candidate's sealed evidence pack. Retention follows the standard Academy moderation period unless an appeal or honour concern extends it.
+**Scenario.** A regulator requests a full audit trail of all ``AnchorCompactor`` operations on corridor `double-anchor-proofs` for the past 18 months. The request window is 72 hours.
+
+**Candidate brief.** You are the compliance officer responsible for responding to the regulator. The ``KoreChain`` audit trail has 14,200 records covering the period.
+
+**Regulatory context.** Basel Committee — cryptoasset prudential treatment. Doctrinal pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+
+**Model defence path.** (1) Confirm scope with the regulator: which ``AnchorCompactor`` operation types and which personas. (2) Extract the canonical audit trail from ``KoreChain`` using the evidence retrieval API. (3) Verify each record has a valid `anchor_tx_id` before including it in the response. (4) Package the response as a signed bundle with a custodian attestation. (5) Deliver within 72 hours; retain a copy for seven years.
+
+**Panel brief — targeted questions.**
+
+- Which API endpoint produces the canonical audit trail extract?
+- What regulatory anchor (Basel Committee — cryptoasset prudential treatment) governs the regulator's request?
+- What happens if some records in the audit trail have `anchor_pending=true`?
+
+**Rubric.**
+
+| Criterion | Marks |
+|---|---:|
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
+
+---
+
+
+### C-08 — `ChainWitness`: Sovereign Intervention Request
+
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `KoreChain.Validators` | **Concept.** `ChainWitness`
+
+**Scenario.** A ``ChainWitness`` operation in ``KoreChain.Validators`` has entered `state_code=5` (STUCK) due to a counterparty timeout. The operation cannot be automatically resolved.
+
+**Candidate brief.** You are the operator. The stuck operation is blocking corridor settlement. A Sovereign Intervention request has been raised.
+
+**Regulatory context.** NIST SP 800-107 (hash function security recommendations). Doctrinal pillar: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
+
+**Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under NIST SP 800-107 (hash function security recommendations).
+
+**Panel brief — targeted questions.**
+
+- What is the minimum quorum for a Sovereign Intervention on ``ChainWitness``?
+- What regulatory obligation (NIST SP 800-107 (hash function security recommendations)) applies to a sovereign intervention?
+- What is the retention period for the intervention dossier?
+
+**Rubric.**
+
+| Criterion | Marks |
+|---|---:|
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
+
+---
+
+
+### C-09 — `HashChainLedger`: Cross-Module Atomicity Failure
+
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `PostgreSQL (Fabric.Data)` | **Concept.** `HashChainLedger`
+
+**Scenario.** A cross-module operation requires ``HashChainLedger`` in ``PostgreSQL (Fabric.Data)`` and ``RootCommitSchedule`` in ``KoreChain`` to complete atomically. ``PostgreSQL (Fabric.Data)`` succeeds; ``KoreChain`` rejects with `reason=validation_gap`.
+
+**Candidate brief.** You are the operator. The composite operation is now in a split state: one leg accepted, one leg rejected.
+
+**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Merkle root construction and witness retention.'*.
+
+**Model defence path.** (1) Flag the ``HashChainLedger`` record as `cross_module_anomaly=true`. (2) Open an incident dossier citing both records. (3) Do not release any downstream evidence from the accepted leg. (4) Investigate ``KoreChain`` rejection reason and resolve the validation gap. (5) If the gap cannot be resolved within the SLO, invoke the rollback path and anchor both the attempt record and the rollback record on KoreChain.
+
+**Panel brief — targeted questions.**
+
+- Why is the accepted leg of a split state not usable as sovereign evidence?
+- What regulatory anchor (RFC 6962 (Certificate Transparency, Merkle tree patterns)) requires cross-module atomicity?
+- How does the rollback path differ from the Sovereign Intervention path?
+
+**Rubric.**
+
+| Criterion | Marks |
+|---|---:|
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
+
+---
+
+
+### C-10 — `RootCommitSchedule`: Quorum Dispute
+
+**Track.** Double Anchor & Proofs | **Level.** Sovereign Auditor | **Module.** `KoreChain` | **Concept.** `RootCommitSchedule`
+
+**Scenario.** The Double Anchor & Proofs track's witness committee cannot reach quorum: two of five witnesses are offline. A ``RootCommitSchedule`` operation awaiting witness attestation has been pending for 45 minutes.
+
+**Candidate brief.** You are the senior operator on duty. The ``RootCommitSchedule`` operation cannot complete without witness committee attestation. The corridor SLO is 60 minutes.
+
+**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Inclusion/exclusion proof production and verification.'*.
+
+**Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under ISO/IEC 27037 (digital evidence handling).
+
+**Panel brief — targeted questions.**
+
+- What is the minimum quorum size for the Double Anchor & Proofs witness committee?
+- What regulatory obligation (ISO/IEC 27037 (digital evidence handling)) applies when a quorum gap suspends operations?
+- What is the difference between a corridor suspension and a Sovereign Intervention?
+
+**Rubric.**
+
+| Criterion | Marks |
+|---|---:|
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
+
+---
+
+
+
+## 5. Self-Study Cases (C-11 — C-20)
+
+### C-11 — Self-Study: `DisputeResolutionPack` in `KoreChain.Validators`
+
+**Scenario brief.** A `DisputeResolutionPack` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO 20022 — asset tokenisation messaging*.  The applicable pillar is *'Proof retention, rotation, and revocation.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-12 — Self-Study: `ProofPortal` in `PostgreSQL (Fabric.Data)`
+
+**Scenario brief.** A `ProofPortal` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Cross-ledger reconciliation with cryptographic witness.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-13 — Self-Study: `AuditBundleEnvelope` in `KoreChain`
+
+**Scenario brief.** A `AuditBundleEnvelope` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *NIST SP 800-107 (hash function security recommendations)*.  The applicable pillar is *'Audit-chain integrity under institutional review.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-14 — Self-Study: `ForensicReplayKit` in `KoreChain.Validators`
+
+**Scenario brief.** A `ForensicReplayKit` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-15 — Self-Study: `WitnessLedger` in `PostgreSQL (Fabric.Data)`
+
+**Scenario brief.** A `WitnessLedger` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27037 (digital evidence handling)*.  The applicable pillar is *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-16 — Self-Study: `DoubleAnchorReceipt` in `KoreChain`
+
+**Scenario brief.** A `DoubleAnchorReceipt` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *ISO 20022 — asset tokenisation messaging*.  The applicable pillar is *'Merkle root construction and witness retention.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-17 — Self-Study: `MerkleRoot` in `KoreChain.Validators`
+
+**Scenario brief.** A `MerkleRoot` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Inclusion/exclusion proof production and verification.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-18 — Self-Study: `InclusionProof` in `PostgreSQL (Fabric.Data)`
+
+**Scenario brief.** A `InclusionProof` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-107 (hash function security recommendations)*.  The applicable pillar is *'Proof retention, rotation, and revocation.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-19 — Self-Study: `ExclusionProof` in `KoreChain`
+
+**Scenario brief.** A `ExclusionProof` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Cross-ledger reconciliation with cryptographic witness.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+### C-20 — Self-Study: `ProofRetentionPolicy` in `KoreChain.Validators`
+
+**Scenario brief.** A `ProofRetentionPolicy` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27037 (digital evidence handling)*.  The applicable pillar is *'Audit-chain integrity under institutional review.'*.
+
+**Self-study tasks.**
+
+1. Identify what evidence the operator must produce.
+2. Explain the escalation path to Sovereign Auditor.
+3. Draft a corrective action plan outline.
+4. State the retention period for all evidence produced.
+
+*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+
+
+
+## 6. Assessment Rubric
+
+| Criterion | Weight |
+|---|---:|
+| Doctrinal accuracy | 25% |
+| Evidence discipline | 25% |
+| Regulatory anchoring | 20% |
+| Escalation procedure | 15% |
+| Bond of Honour posture | 15% |
+
+Viva sessions are 20–30 minutes per candidate.  Two panel members minimum.  Written notes are prohibited during the viva; the candidate speaks from sovereign understanding.
 
 ## 7. Closing Statement
 
-The casebook trains disciplined defence rather than rhetorical confidence. Candidates succeed by tying every conclusion to named modules, named concepts, and a reviewable sovereign action path.
+The case scenarios in this casebook are not thought experiments — they are production-faithful representations of the situations Double Anchor & Proofs operators encounter. The candidate who defends them well is the candidate who has internalised the sovereign doctrine of the track, not merely studied for an examination.
+
+*End of case defence scenarios.*

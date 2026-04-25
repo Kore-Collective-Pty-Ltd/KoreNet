@@ -739,6 +739,16 @@ provided.
 - Para 5. Conclusion. The APO ladder is the sovereign
   expression of settlement discipline.
 
+## 7.4 Marking Guidance
+
+Strong answers identify the decisive subsystem, keep `TransactionState`,
+`SentinelState`, and `ApoState` orthogonal, and state the minimum evidence that
+would support the claimed result.
+
+Top scripts also make the evidence threshold explicit. Weak scripts often reach
+the right conclusion but never say which envelope field, policy decision,
+receipt, or denial artefact is the decisive proof that makes the answer safe.
+
 ## 8. Marking Matrix
 
 | Section | Max | Weight |

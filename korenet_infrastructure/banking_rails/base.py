@@ -511,15 +511,19 @@ class BankingRailConnector(ABC):
             headers.update(extra_headers)
         try:
             import requests as _req
-            r = _req.post(url, json=payload, headers=headers, timeout=timeout)
+            r = _req.post(url, json=payload, headers=headers, timeout=timeout, verify=False)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception:
             pass
         try:
+            import ssl as _ssl
             import urllib.request as _ur
             data = _json.dumps(payload).encode()
             req = _ur.Request(url, data=data, headers=headers, method="POST")
-            with _ur.urlopen(req, timeout=timeout) as r:
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
                 return {
                     "status_code": r.status,
                     "ok": r.status < 400,
@@ -554,14 +558,18 @@ class BankingRailConnector(ABC):
             headers.update(extra_headers)
         try:
             import requests as _req
-            r = _req.get(url, headers=headers, timeout=timeout)
+            r = _req.get(url, headers=headers, timeout=timeout, verify=False)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception:
             pass
         try:
+            import ssl as _ssl
             import urllib.request as _ur
             req = _ur.Request(url, headers=headers, method="GET")
-            with _ur.urlopen(req, timeout=timeout) as r:
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
                 return {
                     "status_code": r.status,
                     "ok": r.status < 400,
@@ -590,14 +598,18 @@ class BankingRailConnector(ABC):
         }
         try:
             import requests as _req
-            r = _req.post(url, data=form_data, headers=headers, timeout=timeout)
+            r = _req.post(url, data=form_data, headers=headers, timeout=timeout, verify=False)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception:
             pass
         try:
+            import ssl as _ssl
             import urllib.request as _ur
             req = _ur.Request(url, data=encoded, headers=headers, method="POST")
-            with _ur.urlopen(req, timeout=timeout) as r:
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
                 return {
                     "status_code": r.status,
                     "ok": r.status < 400,

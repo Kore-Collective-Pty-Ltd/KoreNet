@@ -1,312 +1,326 @@
-# KoreChain-DLT - Double Anchor & Proofs - Associate (KN-A-DLT-DAP) - Mock Examination Bank
+# KoreChain-DLT — Double Anchor & Proofs — Associate (KN-A-DLT-DAP) — Mock Examination
 
 ## 1. Abstract
 
-This mock examination rehearses the written assessment for the Double Anchor & Proofs Associate credential. It follows the institutional pattern used across the repository: short answers, scenario questions, artefact inspection, and doctrinal essays.
+This mock examination is the sovereign institutional rehearsal of the written assessment component of the Associate credential (`KN-A-DLT-DAP`). It carries the same structural weight as the live sitting: four sections (A, B, C, D), 200 marks, three hours, closed-book. Candidates sit the mock under invigilated conditions in the final week; the mark contributes to formative feedback only — not to the credential result.
 
 ## 2. Sovereign Pillars
 
-1. Closed-book discipline.
-2. Named subsystem and concept precision.
-3. Attributable evidence use.
-4. Explicit authority boundaries.
-5. Bond of Honour posture throughout the sitting.
+1. Atomic double-anchor — DB write and chain anchor as one receipt.
+2. Merkle root construction and witness retention.
+3. Inclusion/exclusion proof production and verification.
+4. Proof retention, rotation, and revocation.
+5. Cross-ledger reconciliation with cryptographic witness.
+6. Audit-chain integrity under institutional review.
+7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Examination Instructions
 
-- Duration: 3 hours.
-- Total marks: 200.
-- Pass threshold: 60%.
-- Distinction threshold: 80%.
-- Section B minimum: 35 marks.
+### 3.1 Sitting rules
 
-## 4. Section A - Short-Answer Questions
+- Closed-book.  No electronic devices except the Academy-issued workstation in review mode.
+- Individual sitting under invigilator supervision.
+- Candidate identifies themselves with KoreID persona certificate.
+- Handwritten or typed answers on Academy-issued materials only.
+- The sitting is under Bond of Honour; any infraction is escalated immediately.
 
-### A.01 - What is `DoubleAnchorReceipt`?
+### 3.2 Mark allocation
 
-Model answer: `DoubleAnchorReceipt` is treated in the course pack as pair (db write, chain anchor) emitted atomically. It matters because the module `KoreChain` uses it to preserve attributable evidence and doctrinal clarity.
+| Section | Weight | Marks |
+|---|---:|---:|
+| A — Short-answer | 30% | 60 |
+| B — Scenario | 35% | 70 |
+| C — Artefact inspection | 15% | 30 |
+| D — Doctrinal essay | 20% | 40 |
+| **Total** | **100%** | **200** |
 
-### A.02 - What is `MerkleRoot`?
+### 3.3 Thresholds
 
-Model answer: `MerkleRoot` is treated in the course pack as committed root over a block of sovereign events. It matters because the module `KoreChain.Validators` uses it to preserve attributable evidence and doctrinal clarity.
+- Pass: 120 of 200 (60%).
+- Distinction: 160 of 200 (80%).
+- Section B gate: 35 of 70 (50%) minimum regardless of aggregate.
 
-### A.03 - What is `InclusionProof`?
+### 3.4 Time guidance
 
-Model answer: `InclusionProof` is treated in the course pack as merkle path proving membership of a leaf in a root. It matters because the module `PostgreSQL (Fabric.Data)` uses it to preserve attributable evidence and doctrinal clarity.
+- Section A: 50 minutes.
+- Section B: 70 minutes.
+- Section C: 30 minutes.
+- Section D: 30 minutes.
 
-### A.04 - What is `ExclusionProof`?
+## 4. Section A — Short-Answer Questions (60 marks)
 
-Model answer: `ExclusionProof` is treated in the course pack as proof that a claimed leaf is not in a committed root. It matters because the module `KoreChain` uses it to preserve attributable evidence and doctrinal clarity.
+Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answers cite subsystems, enums, or regulatory anchors.
 
-### A.05 - What is `ProofRetentionPolicy`?
+### A.01 — Define `DoubleAnchorReceipt` and explain its role in `KoreChain`.
 
-Model answer: `ProofRetentionPolicy` is treated in the course pack as retention schedule for proof artefacts per asset class. It matters because the module `KoreChain.Validators` uses it to preserve attributable evidence and doctrinal clarity.
+*Model answer (3 marks).* `DoubleAnchorReceipt`: Pair (DB write, chain anchor) emitted atomically.  Within `KoreChain` it satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
-### A.06 - What is `ProofRevocation`?
 
-Model answer: `ProofRevocation` is treated in the course pack as documented revocation of a previously published proof. It matters because the module `PostgreSQL (Fabric.Data)` uses it to preserve attributable evidence and doctrinal clarity.
+### A.02 — What sovereign action results from a `MerkleRoot` failure in `KoreChain.Validators`?
 
-### A.07 - What is `AnchorCompactor`?
+*Model answer (3 marks).* A `MerkleRoot` failure in `KoreChain.Validators` results in fail-closed rejection at the gateway, a Sentinel `CASE_OPEN` on the persona, and a logged attempt record at `state_code=0` (REJECTED).  The operator escalates per the sovereign runbook.
 
-Model answer: `AnchorCompactor` is treated in the course pack as periodic compaction of anchor artefacts into audit bundles. It matters because the module `KoreChain` uses it to preserve attributable evidence and doctrinal clarity.
 
-### A.08 - What is `ChainWitness`?
+### A.03 — Which regulatory anchor governs `InclusionProof` operations?
 
-Model answer: `ChainWitness` is treated in the course pack as independent observer co-signing external anchor confirmations. It matters because the module `KoreChain.Validators` uses it to preserve attributable evidence and doctrinal clarity.
+*Model answer (3 marks).* `InclusionProof` operations are governed by NIST SP 800-107 (hash function security recommendations).  Candidates must know what evidence this anchor requires and its minimum retention period.
 
-### A.09 - What is `HashChainLedger`?
 
-Model answer: `HashChainLedger` is treated in the course pack as sha-256 forward-chained audit log. It matters because the module `PostgreSQL (Fabric.Data)` uses it to preserve attributable evidence and doctrinal clarity.
+### A.04 — What doctrinal pillar does `ExclusionProof` satisfy?
 
-### A.10 - What is `RootCommitSchedule`?
+*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Proof retention, rotation, and revocation.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
 
-Model answer: `RootCommitSchedule` is treated in the course pack as cadence at which roots are committed and externally anchored. It matters because the module `KoreChain` uses it to preserve attributable evidence and doctrinal clarity.
 
-### A.11 - What is `DisputeResolutionPack`?
+### A.05 — Describe the evidence artefact produced by a successful `ProofRetentionPolicy` operation.
 
-Model answer: `DisputeResolutionPack` is treated in the course pack as evidence bundle for cryptographic dispute resolution. It matters because the module `KoreChain.Validators` uses it to preserve attributable evidence and doctrinal clarity.
+*Model answer (3 marks).* A successful `ProofRetentionPolicy` operation produces a signed record with: (1) `proofretentionpolicy_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
 
-### A.12 - What is `ProofPortal`?
 
-Model answer: `ProofPortal` is treated in the course pack as public-facing api emitting proofs with rate-limit and entitlement. It matters because the module `PostgreSQL (Fabric.Data)` uses it to preserve attributable evidence and doctrinal clarity.
+### A.06 — Define `ProofRevocation` and explain its role in `PostgreSQL (Fabric.Data)`.
 
-### A.13 - What is `AuditBundleEnvelope`?
+*Model answer (3 marks).* `ProofRevocation`: Documented revocation of a previously published proof.  Within `PostgreSQL (Fabric.Data)` it satisfies the pillar *'Audit-chain integrity under institutional review.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
-Model answer: `AuditBundleEnvelope` is treated in the course pack as signed audit bundle with proof metadata and scope. It matters because the module `KoreChain` uses it to preserve attributable evidence and doctrinal clarity.
 
-### A.14 - What is `ForensicReplayKit`?
+### A.07 — What sovereign action results from a `AnchorCompactor` failure in `KoreChain`?
 
-Model answer: `ForensicReplayKit` is treated in the course pack as tool reproducing a proof from raw ledger data. It matters because the module `KoreChain.Validators` uses it to preserve attributable evidence and doctrinal clarity.
+*Model answer (3 marks).* A `AnchorCompactor` failure in `KoreChain` results in fail-closed rejection at the gateway, a Sentinel `CASE_OPEN` on the persona, and a logged attempt record at `state_code=0` (REJECTED).  The operator escalates per the sovereign runbook.
 
-### A.15 - What is `WitnessLedger`?
 
-Model answer: `WitnessLedger` is treated in the course pack as ledger of external anchor confirmations with independent signers. It matters because the module `PostgreSQL (Fabric.Data)` uses it to preserve attributable evidence and doctrinal clarity.
+### A.08 — Which regulatory anchor governs `ChainWitness` operations?
 
-### A.16 - Why does sovereign doctrine outrank a convenient summary surface?
+*Model answer (3 marks).* `ChainWitness` operations are governed by NIST SP 800-107 (hash function security recommendations).  Candidates must know what evidence this anchor requires and its minimum retention period.
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
 
-### A.17 - Why must route, timing, or governance consequences be explicit?
+### A.09 — What doctrinal pillar does `HashChainLedger` satisfy?
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
+*Model answer (3 marks).* `HashChainLedger` satisfies the pillar: *'Merkle root construction and witness retention.'*.  It does this by sHA-256 forward-chained audit log.  The pillar is tested in Section D.
 
-### A.18 - Why are unsigned artefacts weak evidence?
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
+### A.10 — Describe the evidence artefact produced by a successful `RootCommitSchedule` operation.
 
-### A.19 - Why does the Board require attributable retention?
+*Model answer (3 marks).* A successful `RootCommitSchedule` operation produces a signed record with: (1) `rootcommitschedule_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
 
-### A.20 - Why must operators stay within authority boundaries?
+### A.11 — Define `DisputeResolutionPack` and explain its role in `KoreChain.Validators`.
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
+*Model answer (3 marks).* `DisputeResolutionPack`: Evidence bundle for cryptographic dispute resolution.  Within `KoreChain.Validators` it satisfies the pillar *'Proof retention, rotation, and revocation.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
-### A.21 - Why does re-attestation matter?
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
+### A.12 — What sovereign action results from a `ProofPortal` failure in `PostgreSQL (Fabric.Data)`?
 
-### A.22 - Why do regulatory anchors appear in technical course packs?
+*Model answer (3 marks).* A `ProofPortal` failure in `PostgreSQL (Fabric.Data)` results in fail-closed rejection at the gateway, a Sentinel `CASE_OPEN` on the persona, and a logged attempt record at `state_code=0` (REJECTED).  The operator escalates per the sovereign runbook.
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
 
-### A.23 - Why is a sealed evidence envelope stronger than a narrative summary?
+### A.13 — Which regulatory anchor governs `AuditBundleEnvelope` operations?
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
+*Model answer (3 marks).* `AuditBundleEnvelope` operations are governed by NIST SP 800-107 (hash function security recommendations).  Candidates must know what evidence this anchor requires and its minimum retention period.
 
-### A.24 - Why must cross-module flows remain reviewable?
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
+### A.14 — What doctrinal pillar does `ForensicReplayKit` satisfy?
 
-### A.25 - Why is doctrinal drift treated as a real defect?
+*Model answer (3 marks).* `ForensicReplayKit` satisfies the pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny'*.  It does this by tool reproducing a proof from raw ledger data.  The pillar is tested in Section D.
 
-Model answer: the course treats this as a governance and evidence question, not only a workflow question. The candidate is expected to tie the answer back to named modules, one doctrinal pillar, and the resulting review consequence if that rule is ignored.
 
+### A.15 — Describe the evidence artefact produced by a successful `WitnessLedger` operation.
 
-## 5. Section B - Scenario Questions
+*Model answer (3 marks).* A successful `WitnessLedger` operation produces a signed record with: (1) `witnessledger_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
 
-### B.01 - Scenario 1
 
-A candidate is shown a sovereign situation involving `DoubleAnchorReceipt` inside `KoreChain`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
+### A.16 — Define `DoubleAnchorReceipt` and explain its role in `KoreChain`.
 
-Sub-questions:
+*Model answer (3 marks).* `DoubleAnchorReceipt`: Pair (DB write, chain anchor) emitted atomically.  Within `KoreChain` it satisfies the pillar *'Merkle root construction and witness retention.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
 
-Model answer: start from the named module and the concept `DoubleAnchorReceipt` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+### A.17 — What sovereign action results from a `MerkleRoot` failure in `KoreChain.Validators`?
 
-### B.02 - Scenario 2
+*Model answer (3 marks).* A `MerkleRoot` failure in `KoreChain.Validators` results in fail-closed rejection at the gateway, a Sentinel `CASE_OPEN` on the persona, and a logged attempt record at `state_code=0` (REJECTED).  The operator escalates per the sovereign runbook.
 
-A candidate is shown a sovereign situation involving `MerkleRoot` inside `KoreChain.Validators`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
 
-Sub-questions:
+### A.18 — Which regulatory anchor governs `InclusionProof` operations?
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+*Model answer (3 marks).* `InclusionProof` operations are governed by NIST SP 800-107 (hash function security recommendations).  Candidates must know what evidence this anchor requires and its minimum retention period.
 
-Model answer: start from the named module and the concept `MerkleRoot` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
 
-### B.03 - Scenario 3
+### A.19 — What doctrinal pillar does `ExclusionProof` satisfy?
 
-A candidate is shown a sovereign situation involving `InclusionProof` inside `PostgreSQL (Fabric.Data)`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
+*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Cross-ledger reconciliation with cryptographic witness.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
 
-Sub-questions:
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+### A.20 — Describe the evidence artefact produced by a successful `ProofRetentionPolicy` operation.
 
-Model answer: start from the named module and the concept `InclusionProof` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+*Model answer (3 marks).* A successful `ProofRetentionPolicy` operation produces a signed record with: (1) `proofretentionpolicy_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
 
-### B.04 - Scenario 4
 
-A candidate is shown a sovereign situation involving `ExclusionProof` inside `KoreChain`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
 
-Sub-questions:
+## 5. Section B — Scenario Questions (70 marks)
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+Three scenarios with sub-questions. The candidate demonstrates sovereign analysis, not factual recall alone.
 
-Model answer: start from the named module and the concept `ExclusionProof` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+### B.01 — Scenario 1 (24 marks)
 
-### B.05 - Scenario 5
+**Scenario.** A production operator submits a signed `ExclusionProof` envelope to `KoreChain`. The gateway accepts the LICK signature. `KoreChain` processes the request. Three seconds later, `KoreChain.Validators` emits a `ProofRetentionPolicy` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
-A candidate is shown a sovereign situation involving `ProofRetentionPolicy` inside `KoreChain.Validators`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
+**Sub-question B.01.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-Sub-questions:
+*Model answer.* The conflict is between the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'* and the pillar *'Merkle root construction and witness retention.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+**Sub-question B.01.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
-Model answer: start from the named module and the concept `ProofRetentionPolicy` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+*Model answer.* The operator must produce: (1) the original `ExclusionProof` record with its anchor transaction; (2) the `ProofRetentionPolicy` event record; (3) the Sentinel case dossier; (4) the incident resolution narrative signed by a Sovereign Auditor; (5) the KoreChain anchor of the resolution. All artefacts are retained for seven years under sovereign doctrine.
 
-### B.06 - Scenario 6
+**Sub-question B.01.3 (8 marks).** Which regulatory anchors apply? What is the retention period for each artefact?
 
-A candidate is shown a sovereign situation involving `ProofRevocation` inside `PostgreSQL (Fabric.Data)`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
+*Model answer.* The applicable anchors are: *ISO 20022 — asset tokenisation messaging* and *Basel Committee — cryptoasset prudential treatment*. Under *ISO 20022 — asset tokenisation messaging*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
 
-Sub-questions:
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+### B.02 — Scenario 2 (24 marks)
 
-Model answer: start from the named module and the concept `ProofRevocation` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+**Scenario.** A production operator submits a signed `AnchorCompactor` envelope to `KoreChain.Validators`. The gateway accepts the LICK signature. `KoreChain.Validators` processes the request. Three seconds later, `PostgreSQL (Fabric.Data)` emits a `ChainWitness` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
-### B.07 - Scenario 7
+**Sub-question B.02.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-A candidate is shown a sovereign situation involving `AnchorCompactor` inside `KoreChain`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
+*Model answer.* The conflict is between the pillar *'Merkle root construction and witness retention.'* and the pillar *'Inclusion/exclusion proof production and verification.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
-Sub-questions:
+**Sub-question B.02.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+*Model answer.* The operator must produce: (1) the original `AnchorCompactor` record with its anchor transaction; (2) the `ChainWitness` event record; (3) the Sentinel case dossier; (4) the incident resolution narrative signed by a Sovereign Auditor; (5) the KoreChain anchor of the resolution. All artefacts are retained for seven years under sovereign doctrine.
 
-Model answer: start from the named module and the concept `AnchorCompactor` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+**Sub-question B.02.3 (8 marks).** Which regulatory anchors apply? What is the retention period for each artefact?
 
-### B.08 - Scenario 8
+*Model answer.* The applicable anchors are: *Basel Committee — cryptoasset prudential treatment* and *NIST SP 800-107 (hash function security recommendations)*. Under *Basel Committee — cryptoasset prudential treatment*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
 
-A candidate is shown a sovereign situation involving `ChainWitness` inside `KoreChain.Validators`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
 
-Sub-questions:
+### B.03 — Scenario 3 (24 marks)
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+**Scenario.** A production operator submits a signed `RootCommitSchedule` envelope to `PostgreSQL (Fabric.Data)`. The gateway accepts the LICK signature. `PostgreSQL (Fabric.Data)` processes the request. Three seconds later, `KoreChain` emits a `DisputeResolutionPack` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
-Model answer: start from the named module and the concept `ChainWitness` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+**Sub-question B.03.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-### B.09 - Scenario 9
+*Model answer.* The conflict is between the pillar *'Inclusion/exclusion proof production and verification.'* and the pillar *'Proof retention, rotation, and revocation.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
-A candidate is shown a sovereign situation involving `HashChainLedger` inside `PostgreSQL (Fabric.Data)`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
+**Sub-question B.03.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
-Sub-questions:
+*Model answer.* The operator must produce: (1) the original `RootCommitSchedule` record with its anchor transaction; (2) the `DisputeResolutionPack` event record; (3) the Sentinel case dossier; (4) the incident resolution narrative signed by a Sovereign Auditor; (5) the KoreChain anchor of the resolution. All artefacts are retained for seven years under sovereign doctrine.
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+**Sub-question B.03.3 (8 marks).** Which regulatory anchors apply? What is the retention period for each artefact?
 
-Model answer: start from the named module and the concept `HashChainLedger` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+*Model answer.* The applicable anchors are: *NIST SP 800-107 (hash function security recommendations)* and *RFC 6962 (Certificate Transparency, Merkle tree patterns)*. Under *NIST SP 800-107 (hash function security recommendations)*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
 
-### B.10 - Scenario 10
 
-A candidate is shown a sovereign situation involving `RootCommitSchedule` inside `KoreChain`. The surface looks usable, but one part of the evidence, timing, governance, or authority chain is weak. The candidate must explain what is trustworthy, what is not, what action is allowed at this tier, and which evidence must be sealed before the matter can move forward.
 
-Sub-questions:
+## 6. Section C — Artefact Inspection (30 marks)
 
-1. What is the first doctrinal issue to identify?
-2. Which named module or concept carries the decisive evidence?
-3. What is the correct bounded response?
-4. What must be deposited into the evidence envelope?
+Three artefacts for inspection. Each requires identification of compliance concerns and a corrective action.
 
-Model answer: start from the named module and the concept `RootCommitSchedule` rather than from the summary view. Confirm the candidate's authority boundary, preserve the identifiers and countersigned notes, and escalate only with a usable evidence bundle.
+### C.01 — `DoubleAnchorReceipt` artefact inspection (10 marks)
 
+**Artefact extract (synthetic, examination purposes).**
 
-## 6. Section C - Artefact Inspection
+```json
+{
+  "doubleanchor_id": "550e8400-e29b-41d4-a716-446655440001",
+  "corridor_ref": "corridor:production:double-anchor-proofs-a",
+  "persona_ref": "persona:kn:prod:double-anchor-proofs:operator-007",
+  "state_code": 1,
+  "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x0007",
+  "anchor_tx_id": null,
+  "anchor_pending": true,
+  "recorded_at": "2024-01-15T14:22:05.123Z"
+}
+```
 
-### C.01 - Inspect `DoubleAnchorReceipt`
+**Question C.01.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-The candidate is given a real-shaped artefact envelope for `DoubleAnchorReceipt` and is asked to identify missing fields, weak evidence, or a sovereign anti-pattern. Model answer: the candidate should identify the missing identifier, signature, route, timing, or governance element and explain the resulting review consequence.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*. (2) The `state_code` of 1 requires verification against the canonical enum for `DoubleAnchorReceipt` in `KoreChain`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
-### C.02 - Inspect `MerkleRoot`
+**Question C.01.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
-The candidate is given a real-shaped artefact envelope for `MerkleRoot` and is asked to identify missing fields, weak evidence, or a sovereign anti-pattern. Model answer: the candidate should identify the missing identifier, signature, route, timing, or governance element and explain the resulting review consequence.
+*Model answer.* The corrective action is: (1) Re-submit the `DoubleAnchorReceipt` record to the anchor queue within 15 minutes of detection. (2) If the anchor fails three times, open `CASE_ELEVATED` and engage a Sovereign Auditor. (3) Submit a written narrative explaining the gap to the Board within 24 hours. (4) The corrected record with `anchor_tx_id` populated is the mandatory evidence artefact. (5) The gap record and the corrected record are both retained for seven years alongside the corrective action narrative.
 
-### C.03 - Inspect `InclusionProof`
 
-The candidate is given a real-shaped artefact envelope for `InclusionProof` and is asked to identify missing fields, weak evidence, or a sovereign anti-pattern. Model answer: the candidate should identify the missing identifier, signature, route, timing, or governance element and explain the resulting review consequence.
+### C.02 — `ProofRetentionPolicy` artefact inspection (10 marks)
 
-### C.04 - Inspect `ExclusionProof`
+**Artefact extract (synthetic, examination purposes).**
 
-The candidate is given a real-shaped artefact envelope for `ExclusionProof` and is asked to identify missing fields, weak evidence, or a sovereign anti-pattern. Model answer: the candidate should identify the missing identifier, signature, route, timing, or governance element and explain the resulting review consequence.
+```json
+{
+  "proofretenti_id": "550e8400-e29b-41d4-a716-446655440002",
+  "corridor_ref": "corridor:production:double-anchor-proofs-a",
+  "persona_ref": "persona:kn:prod:double-anchor-proofs:operator-007",
+  "state_code": 2,
+  "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x000e",
+  "anchor_tx_id": null,
+  "anchor_pending": true,
+  "recorded_at": "2024-01-15T14:22:05.123Z"
+}
+```
 
-### C.05 - Inspect `ProofRetentionPolicy`
+**Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-The candidate is given a real-shaped artefact envelope for `ProofRetentionPolicy` and is asked to identify missing fields, weak evidence, or a sovereign anti-pattern. Model answer: the candidate should identify the missing identifier, signature, route, timing, or governance element and explain the resulting review consequence.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Merkle root construction and witness retention.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `ProofRetentionPolicy` in `KoreChain.Validators`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
+**Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
-## 7. Section D - Doctrinal Essays
+*Model answer.* The corrective action is: (1) Re-submit the `ProofRetentionPolicy` record to the anchor queue within 15 minutes of detection. (2) If the anchor fails three times, open `CASE_ELEVATED` and engage a Sovereign Auditor. (3) Submit a written narrative explaining the gap to the Board within 24 hours. (4) The corrected record with `anchor_tx_id` populated is the mandatory evidence artefact. (5) The gap record and the corrected record are both retained for seven years alongside the corrective action narrative.
 
-### D.01 - Why named module evidence outranks convenience summaries.
 
-Model outline: define the doctrine, cite the named modules, explain the failure mode guarded against, and conclude with the evidence or governance consequence if the doctrine is ignored.
+### C.03 — `HashChainLedger` artefact inspection (10 marks)
 
-### D.02 - Why this track treats attributable governance as part of technical competence.
+**Artefact extract (synthetic, examination purposes).**
 
-Model outline: define the doctrine, cite the named modules, explain the failure mode guarded against, and conclude with the evidence or governance consequence if the doctrine is ignored.
+```json
+{
+  "hashchainled_id": "550e8400-e29b-41d4-a716-446655440003",
+  "corridor_ref": "corridor:production:double-anchor-proofs-a",
+  "persona_ref": "persona:kn:prod:double-anchor-proofs:operator-007",
+  "state_code": 3,
+  "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x0015",
+  "anchor_tx_id": null,
+  "anchor_pending": true,
+  "recorded_at": "2024-01-15T14:22:05.123Z"
+}
+```
 
-### D.03 - Why the sovereign evidence envelope is a constitutional control rather than administration.
+**Question C.03.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-Model outline: define the doctrine, cite the named modules, explain the failure mode guarded against, and conclude with the evidence or governance consequence if the doctrine is ignored.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Inclusion/exclusion proof production and verification.'*. (2) The `state_code` of 3 requires verification against the canonical enum for `HashChainLedger` in `PostgreSQL (Fabric.Data)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
+**Question C.03.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
-## 8. Marking Matrix
+*Model answer.* The corrective action is: (1) Re-submit the `HashChainLedger` record to the anchor queue within 15 minutes of detection. (2) If the anchor fails three times, open `CASE_ELEVATED` and engage a Sovereign Auditor. (3) Submit a written narrative explaining the gap to the Board within 24 hours. (4) The corrected record with `anchor_tx_id` populated is the mandatory evidence artefact. (5) The gap record and the corrected record are both retained for seven years alongside the corrective action narrative.
 
-| Section | Marks |
+
+
+## 7. Section D — Doctrinal Essay (40 marks)
+
+### D.01 — Doctrinal essay (40 marks)
+
+**Essay question.** Describe the doctrinal posture of the Kore Nation with respect to the Double Anchor & Proofs track. Your essay must:
+
+1. State and defend each of the eight sovereign pillars for the track.
+2. Explain how `DoubleAnchorReceipt` and `MerkleRoot` interact to produce sovereign evidence.
+3. Identify the regulatory anchors that apply and explain the Kore Nation's compliance posture.
+4. Describe a failure scenario in `KoreChain` and explain how the sovereign posture guards against it.
+5. Explain what the Bond of Honour requires of a holder of this credential.
+
+*Word limit.* 1,200 words (written examination) or equivalent depth in structured-answer format.
+
+**Mark scheme.**
+
+| Component | Marks |
 |---|---:|
-| A | 60 |
-| B | 70 |
-| C | 30 |
-| D | 40 |
+| Sovereign pillars — stated and defended | 10 |
+| `DoubleAnchorReceipt`/`MerkleRoot` interaction explained | 8 |
+| Regulatory anchors applied correctly | 8 |
+| Failure scenario analysis | 8 |
+| Bond of Honour requirements | 6 |
+| **Total** | **40** |
 
-## 9. Appeals Doctrine
+*Distinction signal.* A distinction answer cites production-faithful evidence handling, names real enum values, and makes a self-consistent argument about why the sovereign posture is necessary — not merely describing it. Pass threshold: 120 of 200. Distinction threshold: 160 of 200.
 
-Appeals must identify a specific marking inconsistency or a misread evidence argument against the submitted script. General dissatisfaction is not a valid appeal ground.
 
-## 10. Closing Statement
+## 8. Feedback and Closing Statement
 
-The mock paper trains candidates to answer from named modules, named concepts, and attributable evidence rather than from atmosphere. Passing it signals readiness for the live written paper; failing it shows exactly which doctrinal surfaces still need work.
+Candidates receive written feedback on the mock within five working days. Feedback addresses: conceptual gaps, evidence discipline, regulatory anchoring, and examination prose standard. Candidates who pass the mock are on track for the live sitting. Candidates who do not pass are directed to handbook re-reading and additional lab exercises before the live sitting.
+
+*End of mock examination.*

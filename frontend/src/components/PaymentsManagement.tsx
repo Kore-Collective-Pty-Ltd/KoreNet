@@ -36,7 +36,7 @@ interface PaymentsManagementProps {
 }
 
 const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'crypto' | 'send'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'crypto' | 'send' | 'razorpay'>('overview');
   const [wallets, setWallets] = useState<CryptoWallet[]>([]);
   const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -477,7 +477,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             {activeTab === 'send' && renderSendPayment()}
             {activeTab === 'razorpay' && (
               <RazorpayCheckout
-                token={token}
+                token={user.token}
                 onPaymentSuccess={(result) => {
                   setSuccess(`Razorpay payment successful: ${result.paymentId}`);
                 }}

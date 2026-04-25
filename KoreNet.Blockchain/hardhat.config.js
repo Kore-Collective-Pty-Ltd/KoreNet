@@ -23,7 +23,8 @@ module.exports = {
         version: "0.8.20",
         settings: {
           optimizer: { enabled: true, runs: 200 },
-          viaIR: true
+          viaIR: true,
+          evmVersion: "london"
         }
       },
       {
@@ -31,7 +32,7 @@ module.exports = {
         settings: {
           optimizer: { enabled: true, runs: 200 },
           viaIR: true,
-          evmVersion: "cancun"
+          evmVersion: "london"
         }
       }
     ]

@@ -14,14 +14,21 @@ prove that their corrective changes preserve evidence and fail-closed behaviour.
 4. Lab fixes must leave an audit trail.
 5. Chain anchoring is part of completion.
 
-## 3. Corridor Topology
+## 3. Laboratory Objective
+
+The laboratory objective is to prove that the candidate can harden identity
+controls under degraded conditions without widening authority, weakening denial,
+or erasing evidence continuity. The lab should reward bounded redesign rather
+than clever local patching.
+
+## 4. Corridor Topology
 
 The engineer corridor includes a sandbox persona set, rotating device profiles,
 simulated cache lag, replay probes, policy-hash rollovers, and an isolated proof
 anchor view. Candidates also receive a controlled degradation switch for one
 dependency at a time.
 
-## 4. Pre-Flight Checklist
+## 5. Pre-Flight Checklist
 
 1. Record assigned personas.
 2. Confirm simulated degradation schedule.
@@ -39,26 +46,85 @@ dependency at a time.
 14. Record current chain anchor health.
 15. Confirm incident notebook path.
 
-## 5. Lab Exercises
+### 5.1 Baseline discipline
 
-1. Rebuild safe LICK verification during cache lag.
-2. Trace an entitlement resolution defect to its failure domain.
-3. Recover from device compromise without over-restoration.
-4. Test revocation propagation under partial outage.
-5. Reconstruct replay refusal with proof retention.
-6. Harden policy-hash rollover.
-7. Link a conduct incident to Honour state and evidence.
-8. Surface auth-plane telemetry suppression.
-9. Design and test a re-attestation guardrail.
-10. Produce a signed engineering postmortem.
+Before beginning, the candidate should state:
 
-## 6. Advanced Exercises
+1. The failure domain under test.
+2. The authority boundary the redesign must preserve.
+3. The evidence and retention outputs expected.
+4. The rollback condition if the hardening fails.
 
-1. Simulate simultaneous revocation and behavioural anomaly events.
-2. Reconcile contradictory directory and sovereign identity data.
-3. Design a safe rollback after flawed authority expansion.
+## 6. Lab Exercises
 
-## 7. Laboratory Invariants
+### 6.1 IAS-E-L01 — Rebuild safe LICK verification during cache lag
+
+Objective: preserve fail-closed ingress behaviour while one dependency is stale
+or delayed.
+
+Evidence required: defect trace, hardening note, proof of bounded refusal.
+
+### 6.2 IAS-E-L02 — Trace an entitlement resolution defect to its failure domain
+
+Objective: identify the single disqualifying defect without diffusing blame
+across the whole stack.
+
+Evidence required: failure analysis, domain map, conclusion.
+
+### 6.3 IAS-E-L03 — Recover from device compromise without over-restoration
+
+Objective: design a recovery path that restores lawful scope without widening
+authority.
+
+Evidence required: recovery design, boundary test, rollback note.
+
+### 6.4 IAS-E-L04 — Test revocation propagation under partial outage
+
+Objective: prove that revocation remains authoritative across split or delayed
+surfaces.
+
+Evidence required: propagation trace, proving test, defect conclusion.
+
+### 6.5 IAS-E-L05 — Reconstruct replay refusal with proof retention
+
+Objective: preserve denial evidence strongly enough for later review.
+
+Evidence required: replay sample, retention path, evidence note.
+
+### 6.6 IAS-E-L06 — Harden policy-hash rollover and re-attestation guardrails
+
+Objective: keep policy changes and re-attestation from silently widening
+authority.
+
+Evidence required: rollover test, guardrail design, residual-risk note.
+
+### 6.7 Exercise completion standard
+
+Each completed exercise should end with:
+
+1. The defect under test.
+2. The hardening principle.
+3. The proving evidence.
+4. The rollback or bounded recovery path.
+
+## 7. Advanced Exercises
+
+### 7.1 Simulate simultaneous revocation and behavioural anomaly events
+
+Candidates should show how behavioural signals remain subordinate to sovereign
+authority withdrawal during compound failure.
+
+### 7.2 Reconcile contradictory directory and sovereign identity data
+
+Candidates should demonstrate how external directory disagreement is contained
+without letting foreign identity become de facto authority.
+
+### 7.3 Design a safe rollback after flawed authority expansion
+
+Candidates should explain how rollback restores lawful bounds without destroying
+the evidence of the failed expansion.
+
+## 8. Laboratory Invariants
 
 1. No exercise may widen authority without explicit evidence.
 2. Denial traces must remain retrievable.
@@ -66,18 +132,31 @@ dependency at a time.
 4. Recovery changes must be reversible.
 5. Sentinel references must use real enums only.
 
-## 8. Incident Doctrine
-
-Stop the lab and escalate when a degraded dependency causes silent admission,
-when revocation does not reach the decision surface, or when proof anchoring
-fails for a terminal exercise.
+No exercise may widen authority, suppress denial evidence, or call a redesign
+complete before its degraded-path behaviour is tested explicitly.
 
 ## 9. Submission and Evaluation Rubric
 
 Evidence quality 25%, control design 25%, doctrinal correctness 20%, failure
 analysis 15%, record quality 15%.
 
-## 10. References
+### 9.1 Automatic fail conditions
+
+Automatic failure applies where a candidate:
+
+1. Widens authority during recovery.
+2. Leaves revocation propagation unproven.
+3. Suppresses denial or proof-retention evidence.
+4. Omits rollback for a risky redesign.
+5. Produces a postmortem without doctrinal consequence.
+
+## 10. Incident Doctrine
+
+Stop the lab and escalate when a degraded dependency causes silent admission,
+when revocation does not reach the decision surface, or when proof anchoring
+fails for a terminal exercise.
+
+## 11. References
 
 1. IAS Engineer syllabus.
 2. KoreID engineering notes.
@@ -85,7 +164,7 @@ analysis 15%, record quality 15%.
 4. Revocation propagation playbook.
 5. Proof anchoring guide.
 
-## 11. Closing Statement
+## 12. Closing Statement
 
 The engineer corridor exists to prove that the candidate can repair and harden
 identity controls without weakening the sovereign boundary.

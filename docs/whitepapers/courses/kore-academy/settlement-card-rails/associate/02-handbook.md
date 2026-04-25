@@ -97,7 +97,20 @@ and regional on-ramp posture for RTGS, CBDC, and stablecoin-connected flows.
 4. EMV 3-D Secure 2.2 matters because card authentication context affects dispute posture.
 5. PSR APP fraud direction matters because payment disputes increasingly hinge on proof of process and warning discipline.
 
-## 7. Concept Catalogue
+## 7. Associate Review Method
+
+Candidates should inspect each payment packet in the same order:
+
+1. Name the governing artefact.
+2. Identify the timing or cutoff posture.
+3. Confirm the fee, route, or PCI boundary consequence.
+4. Decide whether the claim is sufficient or insufficient.
+5. State the minimum evidence that must remain.
+
+This method keeps payment reasoning tied to artefacts instead of commercial
+narrative.
+
+## 8. Concept Catalogue
 
 - `Pacs008Envelope`: ISO 20022 PACS.008 framing emitted by RailSync.
 - `Mt103Framing`: legacy SWIFT MT103 translation surface with field-76 doctrine.
@@ -115,7 +128,7 @@ and regional on-ramp posture for RTGS, CBDC, and stablecoin-connected flows.
 - `ChargebackDossier`: PCI-compliant dispute case dossier.
 - `CorridorFeeMatrix`: canonical fee matrix by corridor, rail, and asset class.
 
-## 8. Worked Exemplars
+## 9. Worked Exemplars
 
 1. A PACS.008 is complete in appearance but lacks sufficient settlement linkage.
 2. A card authorisation looks valid, but the evidence packet improperly includes raw PAN material.
@@ -123,7 +136,23 @@ and regional on-ramp posture for RTGS, CBDC, and stablecoin-connected flows.
 4. A failover route is operationally available but changes corridor fees and finality expectations.
 5. A chargeback claim sounds persuasive but omits authentication and routing evidence.
 
-## 9. Common Pitfalls & Corrective Doctrine
+### 9.1 Exemplar method
+
+For each exemplar, candidates should answer:
+
+1. Which named artefact controls the judgement?
+2. What timing, tariff, or boundary issue is decisive?
+3. Is the claim sufficient or insufficient?
+4. What evidence must be retained?
+
+## 10. Working Vocabulary
+
+Candidates should use terms such as `message framing`, `cutoff window`,
+`token boundary`, `correspondent position`, `settlement finality`, and
+`chargeback dossier` exactly. Weak answers usually replace these with generic
+language about payments being delayed, risky, or probably correct.
+
+## 11. Common Pitfalls & Corrective Doctrine
 
 1. Treating a bank narrative as stronger than the underlying message artefact.
 2. Treating token references as permission to ignore PCI boundaries.
@@ -134,7 +163,23 @@ and regional on-ramp posture for RTGS, CBDC, and stablecoin-connected flows.
 7. Assuming fee matrices are advisory rather than canonical.
 8. Confusing route availability with lawful settlement finality.
 
-## 10. Exam Preparation Map
+The corrective doctrine is consistent: trust the artefact over the narrative,
+respect the PCI boundary, state cutoff posture exactly, and preserve route, fee,
+and finality evidence as named records.
+
+## 12. Reporting Standard
+
+Associate answers should be short, calm, and artefact-led. A strong answer names
+the decisive payment record, the correct posture, and the minimum evidence kept.
+
+Minimum report structure:
+
+1. Governing artefact.
+2. Decisive timing, route, or boundary issue.
+3. Sufficient or insufficient result.
+4. Minimum retained evidence.
+
+## 13. Exam Preparation Map
 
 The written paper tests named payment artefacts, cutoff logic, card-boundary
 discipline, and fee and dispute doctrine. The lab tests wire framing, token-safe
@@ -142,7 +187,11 @@ evidence handling, settlement-window review, correspondent reconciliation, and
 chargeback packaging. The viva tests whether the candidate can explain why a
 payment story is or is not sovereignly sufficient.
 
-## 11. Reading List
+Preparation should emphasise exact classification rather than operational heroics.
+At Associate tier the candidate is rewarded for reading payment truth properly,
+not for inventing rescue strategies.
+
+## 14. Reading List
 
 1. `docs/whitepapers/koreacademy.md`
 2. `docs/whitepapers/build/courses/curriculum.py`
@@ -152,7 +201,7 @@ payment story is or is not sovereignly sufficient.
 6. EMV 3-D Secure 2.2
 7. PSR APP fraud materials
 
-## 12. Closing Statement
+## 15. Closing Statement
 
 The Associate handbook teaches candidates to read payment reality through the
 artefacts that actually govern movement, timing, fees, finality, and disputes.

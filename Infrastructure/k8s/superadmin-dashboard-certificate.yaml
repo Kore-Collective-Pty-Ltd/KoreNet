@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: superadmin-dashboard-tls
+  namespace: default
+spec:
+  secretName: superadmin-dashboard-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - admin.korenet.cloud
+    - admin-grpc.korenet.cloud
+    - superadmin.korenet.cloud
+  duration: 2160h
+  renewBefore: 360h

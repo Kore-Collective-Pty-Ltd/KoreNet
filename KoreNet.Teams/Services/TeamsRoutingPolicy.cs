@@ -75,6 +75,21 @@ public sealed class TeamsRoutingPolicy : ITeamsRoutingPolicy
             return GetComplianceChannelRouting();
         }
 
+        if (IsGbccEvent(eventDto))
+        {
+            return GetGbccChannelRouting();
+        }
+
+        if (IsPaymentMirrorEvent(eventDto))
+        {
+            return GetPaymentMirrorChannelRouting();
+        }
+
+        if (IsErrorEvent(eventDto))
+        {
+            return GetErrorsChannelRouting();
+        }
+
         // Treasury/KRPT events go to treasury channel
         if (IsTreasuryEvent(eventType))
         {
@@ -120,6 +135,9 @@ public sealed class TeamsRoutingPolicy : ITeamsRoutingPolicy
         return category.ToUpperInvariant() switch
         {
             "OPS" or "OPERATIONS" => GetOpsChannelRouting(),
+            "GBCC" => GetGbccChannelRouting(),
+            "ERROR" or "ERRORS" or "INCIDENT" or "INCIDENTS" => GetErrorsChannelRouting(),
+            "PAYMENTMIRROR" or "PAYMENT_MIRROR" or "PAYMENT-MIRROR" => GetPaymentMirrorChannelRouting(),
             "TREASURY" => GetTreasuryChannelRouting(),
             "COMPLIANCE" => GetComplianceChannelRouting(),
             "BANK" or "ESCALATIONS" => new ChannelRoutingResult
@@ -143,6 +161,45 @@ public sealed class TeamsRoutingPolicy : ITeamsRoutingPolicy
             ChannelId = _options.ChannelRouting.OpsChannelId,
             ChannelName = TeamsConstants.DefaultChannels.KoreNetOps,
             Category = TeamsConstants.ChannelCategories.Operations,
+            IsBankSpecific = false
+        };
+    }
+
+    /// <inheritdoc />
+    public ChannelRoutingResult GetGbccChannelRouting()
+    {
+        return new ChannelRoutingResult
+        {
+            TeamId = _options.Graph.TeamId,
+            ChannelId = _options.ChannelRouting.GbccChannelId,
+            ChannelName = TeamsConstants.DefaultChannels.KoreNetGbcc,
+            Category = TeamsConstants.ChannelCategories.Gbcc,
+            IsBankSpecific = false
+        };
+    }
+
+    /// <inheritdoc />
+    public ChannelRoutingResult GetErrorsChannelRouting()
+    {
+        return new ChannelRoutingResult
+        {
+            TeamId = _options.Graph.TeamId,
+            ChannelId = _options.ChannelRouting.ErrorsChannelId,
+            ChannelName = TeamsConstants.DefaultChannels.KoreNetErrors,
+            Category = TeamsConstants.ChannelCategories.Errors,
+            IsBankSpecific = false
+        };
+    }
+
+    /// <inheritdoc />
+    public ChannelRoutingResult GetPaymentMirrorChannelRouting()
+    {
+        return new ChannelRoutingResult
+        {
+            TeamId = _options.Graph.TeamId,
+            ChannelId = _options.ChannelRouting.PaymentMirrorChannelId,
+            ChannelName = TeamsConstants.DefaultChannels.KoreNetPaymentMirror,
+            Category = TeamsConstants.ChannelCategories.PaymentMirror,
             IsBankSpecific = false
         };
     }
@@ -227,5 +284,44 @@ public sealed class TeamsRoutingPolicy : ITeamsRoutingPolicy
             TeamsConstants.EventTypes.ApprovalRejected => true,
             _ => false
         };
+    }
+
+    private static bool IsGbccEvent(KoreNetEventDto eventDto)
+    {
+        return ContainsToken(eventDto.EventType, "GBCC") ||
+               ContainsToken(eventDto.SourceSystem, "GBCC") ||
+               HasTagValue(eventDto, "domain", "GBCC") ||
+               HasTagValue(eventDto, "channel", "GBCC");
+    }
+
+    private static bool IsPaymentMirrorEvent(KoreNetEventDto eventDto)
+    {
+        return ContainsToken(eventDto.EventType, "PAYMENTMIRROR") ||
+               ContainsToken(eventDto.EventType, "PAYMENT_MIRROR") ||
+               ContainsToken(eventDto.SourceSystem, "PAYMENTMIRROR") ||
+               ContainsToken(eventDto.SourceSystem, "PAYMENT_MIRROR") ||
+               HasTagValue(eventDto, "domain", "PAYMENT_MIRROR") ||
+               HasTagValue(eventDto, "channel", "PAYMENT_MIRROR");
+    }
+
+    private static bool IsErrorEvent(KoreNetEventDto eventDto)
+    {
+        return string.Equals(eventDto.Severity, TeamsConstants.Severity.Critical, StringComparison.OrdinalIgnoreCase) ||
+               ContainsToken(eventDto.EventType, "ERROR") ||
+               ContainsToken(eventDto.EventType, "FAILED") ||
+               ContainsToken(eventDto.SourceSystem, "ERROR") ||
+               HasTagValue(eventDto, "channel", "ERRORS");
+    }
+
+    private static bool HasTagValue(KoreNetEventDto eventDto, string key, string value)
+    {
+        return eventDto.Tags.TryGetValue(key, out var tagValue) &&
+               string.Equals(tagValue, value, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool ContainsToken(string? value, string token)
+    {
+        return !string.IsNullOrWhiteSpace(value) &&
+               value.Contains(token, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -24,6 +24,9 @@ Candidates work in `corridor:sandbox:ka-scr-a`, backed by real-shaped
 services. Evidence directories are provisioned under
 `C:\Sandbox\KA-SCR-A\evidence\<exercise>`.
 
+The lab objective is to teach candidates to read wire, card, settlement, and
+dispute artefacts without inventing facts or breaching the PCI boundary.
+
 ## 4. Pre-Flight Checklist
 
 1. Candidate persona certificate is valid.
@@ -44,16 +47,74 @@ services. Evidence directories are provisioned under
 
 ## 5. Lab Exercises
 
-1. Read a `Pacs008Envelope` and identify required settlement references.
-2. Read `Mt103Framing` and identify field-76 doctrine implications.
-3. Inspect a `CoverPaymentChain` and identify customer-payment linkage.
-4. Review a `CardAuthorisation` using token-safe handling only.
-5. Verify a `SettlementWindow` and determine cutoff posture.
-6. Inspect a `RailFailoverPlan` and record tariff effects.
-7. Reconcile `NostroPosition` against `VostroLedger`.
-8. Review `SettlementFinality` evidence.
-9. Inspect a `ChargebackDossier` for forensic sufficiency.
-10. Assemble the final settlement evidence envelope.
+### 5.1 SCR-A-L01 — Read a `Pacs008Envelope`
+
+Objective: identify the settlement references that make the message usable.
+
+Evidence required: message identifier, linkage note, settlement reference list.
+
+### 5.2 SCR-A-L02 — Review `Mt103Framing`
+
+Objective: explain field-76 doctrine and the limits of narrative comfort.
+
+Evidence required: framing excerpt, doctrine note, insufficiency or sufficiency call.
+
+### 5.3 SCR-A-L03 — Inspect a `CoverPaymentChain`
+
+Objective: identify whether customer-payment linkage remains provable.
+
+Evidence required: chain reference, linkage note, evidence conclusion.
+
+### 5.4 SCR-A-L04 — Review a `CardAuthorisation`
+
+Objective: handle card evidence without crossing the PCI boundary.
+
+Evidence required: token reference, authorisation posture, PCI-boundary note.
+
+### 5.5 SCR-A-L05 — Verify a `SettlementWindow`
+
+Objective: determine the correct cutoff posture.
+
+Evidence required: window identifier, timing note, settlement posture.
+
+### 5.6 SCR-A-L06 — Inspect a `RailFailoverPlan`
+
+Objective: record route and tariff consequences of alternate routing.
+
+Evidence required: primary route, failover route, tariff consequence note.
+
+### 5.7 SCR-A-L07 — Reconcile `NostroPosition` against `VostroLedger`
+
+Objective: read both correspondent views before calling the case aligned.
+
+Evidence required: nostro note, vostro note, reconciliation conclusion.
+
+### 5.8 SCR-A-L08 — Review `SettlementFinality` evidence
+
+Objective: distinguish finality from mere processing progress.
+
+Evidence required: finality artefact, status comparison, conclusion.
+
+### 5.9 SCR-A-L09 — Inspect a `ChargebackDossier`
+
+Objective: test dispute sufficiency without relying on emotion or narrative.
+
+Evidence required: dossier reference, missing-or-present proof list, conclusion.
+
+### 5.10 SCR-A-L10 — Assemble the final settlement evidence envelope
+
+Objective: package the required evidence cleanly and completely.
+
+Evidence required: assembled envelope, index note, submission summary.
+
+### 5.11 Exercise completion standard
+
+Each exercise should end with:
+
+1. The named governing artefact.
+2. The decisive timing, route, or boundary issue.
+3. The correct sufficiency conclusion.
+4. The minimum retained evidence.
 
 ## 6. Advanced Exercises
 
@@ -79,6 +140,10 @@ If the corridor misbehaves, the candidate pauses, records the last successful
 message or token reference, timestamps the event, and alerts the invigilator.
 No candidate may improvise tariff changes, dispute outcomes, or finality claims.
 
+Candidates should also stop if a packet would require raw PAN handling to answer
+the question; the correct response is to flag the PCI problem, not work around
+it.
+
 ## 9. Submission & Evaluation Rubric
 
 | Dimension | Weight |
@@ -94,6 +159,16 @@ No candidate may improvise tariff changes, dispute outcomes, or finality claims.
 1. Handbook sections 4 through 9
 2. Academy sandbox doctrine
 3. Bond reaffirmation script
+
+### 10.1 Automatic fail conditions
+
+Automatic failure should be considered where the candidate:
+
+1. Exposes or relies on raw PAN material.
+2. Calls a post-cutoff event timely without evidence.
+3. Treats one correspondent view as complete truth.
+4. Claims finality from dashboard summary alone.
+5. Ignores fee consequences during failover.
 
 ## 11. Closing Statement
 
