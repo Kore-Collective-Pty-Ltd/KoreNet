@@ -70,7 +70,17 @@ steps, and any collapse of checkpoint freshness into a minor detail.
 - Evidence-loss concern: Registrar to cohort lead immediately.
 - Regulator query: cohort lead coordinates the response; faculty do not ad-lib.
 
-## 9. Closing Statement
+## 9. Resource Pack
+
+The resource pack should let faculty move from proof doctrine to lab review,
+mock calibration, and case defence without rebuilding the continuity trail.
+
+1. Associate handbook proof, checkpoint, and replay sections.
+2. Associate lab-runbook exercises, invariants, and rubric sections.
+3. Associate mock-exam Sections A through D and appeals surface.
+4. Associate case-scenarios case set, panel prompts, and evidentiary-record expectations.
+
+## 10. Closing Statement
 
 This guide keeps delivery of the Associate credential doctrinally tight. Faculty
 are not there to romanticise chain technology; they are there to teach evidence,

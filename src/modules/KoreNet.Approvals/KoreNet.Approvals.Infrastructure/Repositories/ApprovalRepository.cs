@@ -20,6 +20,21 @@ public sealed class ApprovalRepository : IApprovalRepository
     public async Task<IReadOnlyList<Approval>> GetPendingAsync(int limit = 100, CancellationToken ct = default)
         => await _db.Approvals.Where(x => x.Status == ApprovalStatus.Pending).OrderBy(x => x.CreatedAt).Take(limit).ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Approval>> GetQueueAsync(ApprovalStatus? status = null, int limit = 100, CancellationToken ct = default)
+    {
+        var query = _db.Approvals.AsQueryable();
+
+        if (status.HasValue)
+        {
+            query = query.Where(x => x.Status == status.Value);
+        }
+
+        return await query
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(limit)
+            .ToListAsync(ct);
+    }
+
     public async Task AddAsync(Approval approval, CancellationToken ct = default)
     {
         await _db.Approvals.AddAsync(approval, ct);

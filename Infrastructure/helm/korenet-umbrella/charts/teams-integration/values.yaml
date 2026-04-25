@@ -208,6 +208,24 @@ env:
         name: teams-secrets
         key: ops-channel-id
         optional: true
+  - name: Teams__ChannelRouting__GbccChannelId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: gbcc-channel-id
+        optional: true
+  - name: Teams__ChannelRouting__ErrorsChannelId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: errors-channel-id
+        optional: true
+  - name: Teams__ChannelRouting__PaymentMirrorChannelId
+    valueFrom:
+      secretKeyRef:
+        name: teams-secrets
+        key: paymentmirror-channel-id
+        optional: true
   - name: Teams__ChannelRouting__TreasuryChannelId
     valueFrom:
       secretKeyRef:

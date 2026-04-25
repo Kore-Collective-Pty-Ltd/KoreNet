@@ -1,0 +1,481 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Users, Shield, Activity, AlertTriangle, TrendingUp, Database, Server, Globe, Zap, CheckCircle, XCircle, RefreshCw, Brain, Cpu, BarChart3, Lock, Layers, Network, Heart, ArrowUpDown } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { configService } from '../services/configService';
+import { dashboards } from '../dashboards';
+
+interface User {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  permissions: string[];
+  koreId?: string;
+  vipAddress?: string;
+}
+
+interface AdminDashboardProps {
+  user: User;
+  onUserAction: (action: string) => void;
+}
+
+interface SystemMetrics {
+  totalUsers: number;
+  activeUsers: number;
+  securityAlerts: number;
+  systemHealth: number;
+  dataIntegrity: number;
+  complianceScore: number;
+  totalTransactions: number;
+  activeVaults: number;
+  pendingApprovals: number;
+  orchestrationNodes: number;
+}
+
+interface ClusterRegion {
+  name: string;
+  label: string;
+  pods: number;
+  healthy: number;
+  status: 'healthy' | 'degraded' | 'offline' | 'loading';
+  latency: number;
+  lastCheck: Date;
+}
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
+
+interface ActivityEntry {
+  id: number;
+  action: string;
+  user: string;
+  module: string;
+  timestamp: Date;
+  severity: 'info' | 'warning' | 'error' | 'success';
+}
+
+interface OrchestratorStatus {
+  id: string;
+  label: string;
+  status: 'online' | 'degraded' | 'offline' | 'loading';
+  path: string;
+}
+
+const CATEGORY_ICONS: Record<string, React.ReactNode> = {
+  'Finance': <ArrowUpDown size={14} />,
+  'Blockchain': <Layers size={14} />,
+  'Security & Compliance': <Lock size={14} />,
+  'Operations': <Server size={14} />,
+  'Data & Infrastructure': <Network size={14} />,
+};
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserAction }) => {
+  const navigate = useNavigate();
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const [metrics, setMetrics] = useState<SystemMetrics>({
+    totalUsers: 0,
+    activeUsers: 0,
+    securityAlerts: 0,
+    systemHealth: 0,
+    dataIntegrity: 0,
+    complianceScore: 0,
+    totalTransactions: 0,
+    activeVaults: 0,
+    pendingApprovals: 0,
+    orchestrationNodes: 0,
+  });
+
+  const [clusters, setClusters] = useState<ClusterRegion[]>([
+    { name: 'WE', label: 'West Europe', pods: 0, healthy: 0, status: 'loading', latency: 0, lastCheck: new Date() },
+    { name: 'EUS', label: 'East US', pods: 0, healthy: 0, status: 'loading', latency: 0, lastCheck: new Date() },
+    { name: 'AUS', label: 'Australia', pods: 0, healthy: 0, status: 'loading', latency: 0, lastCheck: new Date() },
+  ]);
+
+  const [activities, setActivities] = useState<ActivityEntry[]>([]);
+  const [orchStatus, setOrchStatus] = useState<OrchestratorStatus[]>([]);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
+  const [signalRConnected, setSignalRConnected] = useState(false);
+
+  const loadMetrics = useCallback(async () => {
+    const apiBase = API_BASE_URL;
+    const token = localStorage.getItem('korenet_admin_token');
+    try {
+      const res = await fetch(`${apiBase}/api/v1/admin/metrics`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMetrics({
+          totalUsers: data.totalUsers ?? 0,
+          activeUsers: data.activeUsers ?? 0,
+          securityAlerts: data.securityAlerts ?? 0,
+          systemHealth: data.systemHealth ?? 0,
+          dataIntegrity: data.dataIntegrity ?? 0,
+          complianceScore: data.complianceScore ?? 0,
+          totalTransactions: data.totalTransactions ?? 0,
+          activeVaults: data.activeVaults ?? 0,
+          pendingApprovals: data.pendingApprovals ?? 0,
+          orchestrationNodes: data.orchestrationNodes ?? 0,
+        });
+      }
+    } catch {
+      // API unavailable — metrics stay at last known values
+    }
+  }, []);
+
+  const loadClusters = useCallback(async () => {
+    const apiBase = API_BASE_URL;
+    const token = localStorage.getItem('korenet_admin_token');
+    try {
+      const res = await fetch(`${apiBase}/api/v1/admin/clusters`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data: ClusterRegion[] = await res.json();
+        setClusters(data.map(c => ({ ...c, lastCheck: new Date(c.lastCheck) })));
+      }
+    } catch {
+      // Keep current cluster data
+    }
+  }, []);
+
+  const loadActivities = useCallback(async () => {
+    const apiBase = API_BASE_URL;
+    const token = localStorage.getItem('korenet_admin_token');
+    try {
+      const res = await fetch(`${apiBase}/api/v1/admin/activity?limit=20`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setActivities(data.map((a: ActivityEntry) => ({ ...a, timestamp: new Date(a.timestamp) })));
+      }
+    } catch {
+      // Keep current activity list
+    }
+  }, []);
+
+  const loadOrchestrationStatus = useCallback(async () => {
+    const apiBase = API_BASE_URL;
+    const token = localStorage.getItem('korenet_admin_token');
+    try {
+      const res = await fetch(`${apiBase}/api/v1/admin/orchestration/status`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const statusMap: Record<string, string> = await res.json();
+        setOrchStatus(
+          dashboards.map(d => ({
+            id: d.id,
+            label: d.label,
+            status: (statusMap[d.id] as OrchestratorStatus['status']) || 'loading',
+            path: d.path,
+          }))
+        );
+      } else {
+        setOrchStatus(dashboards.map(d => ({ id: d.id, label: d.label, status: 'loading', path: d.path })));
+      }
+    } catch {
+      setOrchStatus(dashboards.map(d => ({ id: d.id, label: d.label, status: 'loading', path: d.path })));
+    }
+  }, []);
+
+  const refreshAll = useCallback(async () => {
+    setIsRefreshing(true);
+    await Promise.all([loadMetrics(), loadClusters(), loadActivities(), loadOrchestrationStatus()]);
+    setLastRefresh(new Date());
+    setIsRefreshing(false);
+  }, [loadMetrics, loadClusters, loadActivities, loadOrchestrationStatus]);
+
+  useEffect(() => {
+    onUserAction('Viewing admin dashboard');
+    refreshAll();
+
+    const setupSignalR = async () => {
+      try {
+        const config = await configService.loadConfig();
+        if (config.enableRealTimeUpdates) {
+          intervalRef.current = setInterval(refreshAll, config.healthCheckInterval || 30000);
+          setSignalRConnected(true);
+        }
+      } catch {
+        // Fall back to no real-time updates
+      }
+    };
+    setupSignalR();
+
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
+  const handleQuickAction = (action: string) => {
+    onUserAction(`Quick action: ${action}`);
+  };
+
+
+  const orchStatusIcon = (status: OrchestratorStatus['status']) => {
+    if (status === 'online') return <CheckCircle size={12} className="orch-online" />;
+    if (status === 'degraded') return <AlertTriangle size={12} className="orch-degraded" />;
+    if (status === 'offline') return <XCircle size={12} className="orch-offline" />;
+    return <Activity size={12} className="orch-loading" />;
+  };
+
+  const groupedOrch = Object.entries(
+    orchStatus.reduce((acc, s) => {
+      const dash = dashboards.find(d => d.id === s.id);
+      const cat = dash?.category || 'Other';
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(s);
+      return acc;
+    }, {} as Record<string, OrchestratorStatus[]>)
+  );
+
+  const onlineCount = orchStatus.filter(s => s.status === 'online').length;
+  const totalCount = orchStatus.length;
+
+  return (
+    <div className="admin-dashboard">
+      <div className="dashboard-header">
+        <div className="header-left">
+          <h1>🛡️ Admin Dashboard</h1>
+          <p>Welcome back, <strong>{user.username}</strong> — {user.role}</p>
+          <div className="header-identity">
+            {user.koreId && <span className="kore-id-badge">🔑 {user.koreId}</span>}
+            {user.vipAddress && <span className="vip-badge">⚡ {user.vipAddress}</span>}
+          </div>
+        </div>
+        <div className="header-right">
+          <div className="connection-status">
+            <span className={`status-dot ${signalRConnected ? 'connected' : 'disconnected'}`} />
+            <span>{signalRConnected ? 'Live' : 'Polling'}</span>
+          </div>
+          <div className="orch-summary-badge">
+            <Layers size={14} />
+            {onlineCount}/{totalCount} modules online
+          </div>
+          <button className={`refresh-btn ${isRefreshing ? 'spinning' : ''}`} onClick={refreshAll} disabled={isRefreshing}>
+            <RefreshCw size={16} /> Refresh
+          </button>
+          <span className="last-refresh">Updated {lastRefresh.toLocaleTimeString()}</span>
+        </div>
+      </div>
+
+      {/* Cluster Health */}
+      <div className="cluster-health-row">
+        {clusters.map(cluster => (
+          <div key={cluster.name} className={`cluster-card cluster-${cluster.status}`}>
+            <div className="cluster-header">
+              <Globe size={16} />
+              <span className="cluster-label">{cluster.label}</span>
+              <span className="cluster-tag">{cluster.name}</span>
+              <span className={`cluster-status-badge cluster-badge-${cluster.status}`}>
+                {cluster.status}
+              </span>
+            </div>
+            <div className="cluster-stats">
+              <span><Server size={12} /> {cluster.healthy}/{cluster.pods} pods</span>
+              <span><Zap size={12} /> {cluster.latency}ms</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Metrics Grid */}
+      <div className="metrics-overview">
+        <div className="metric-card">
+          <div className="metric-icon"><Users className="icon" /></div>
+          <div className="metric-content">
+            <h3>Total Users</h3>
+            <div className="metric-value">{metrics.totalUsers.toLocaleString()}</div>
+            <span className="metric-subtitle">{metrics.activeUsers.toLocaleString()} active</span>
+          </div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-icon"><Shield className="icon" /></div>
+          <div className="metric-content">
+            <h3>Security Alerts</h3>
+            <div className={`metric-value ${metrics.securityAlerts > 5 ? 'metric-danger' : ''}`}>{metrics.securityAlerts}</div>
+            <span className="metric-subtitle">Active alerts</span>
+          </div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-icon"><Activity className="icon" /></div>
+          <div className="metric-content">
+            <h3>System Health</h3>
+            <div className="metric-value">{metrics.systemHealth}%</div>
+            <span className="metric-subtitle">Operational</span>
+          </div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-icon"><Database className="icon" /></div>
+          <div className="metric-content">
+            <h3>Data Integrity</h3>
+            <div className="metric-value">{metrics.dataIntegrity}%</div>
+            <span className="metric-subtitle">Verified</span>
+          </div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-icon"><TrendingUp className="icon" /></div>
+          <div className="metric-content">
+            <h3>Compliance</h3>
+            <div className="metric-value">{metrics.complianceScore}%</div>
+            <span className="metric-subtitle">Score</span>
+          </div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-icon"><BarChart3 className="icon" /></div>
+          <div className="metric-content">
+            <h3>Transactions</h3>
+            <div className="metric-value">{metrics.totalTransactions.toLocaleString()}</div>
+            <span className="metric-subtitle">Total processed</span>
+          </div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-icon"><Lock className="icon" /></div>
+          <div className="metric-content">
+            <h3>Active Vaults</h3>
+            <div className="metric-value">{metrics.activeVaults}</div>
+            <span className="metric-subtitle">Secured</span>
+          </div>
+        </div>
+        <div className="metric-card">
+          <div className="metric-icon"><CheckCircle className="icon" /></div>
+          <div className="metric-content">
+            <h3>Pending Approvals</h3>
+            <div className={`metric-value ${metrics.pendingApprovals > 10 ? 'metric-warning' : ''}`}>{metrics.pendingApprovals}</div>
+            <span className="metric-subtitle">Awaiting action</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Row */}
+      <div className="dashboard-content">
+        {/* Quick Actions */}
+        <div className="content-section">
+          <h3>🚀 Quick Actions</h3>
+          <div className="quick-actions">
+            <button className="action-button" onClick={() => handleQuickAction('Create User')}><Users size={20} />Create User</button>
+            <button className="action-button" onClick={() => handleQuickAction('Security Scan')}><Shield size={20} />Security Scan</button>
+            <button className="action-button" onClick={() => handleQuickAction('System Report')}><TrendingUp size={20} />Generate Report</button>
+            <button className="action-button" onClick={() => handleQuickAction('Audit Logs')}><Database size={20} />Audit Logs</button>
+            <button className="action-button" onClick={() => navigate('/dash/ops')}><Server size={20} />KoreOps</button>
+            <button className="action-button" onClick={() => navigate('/dash/sentinel')}><Shield size={20} />Sentinel</button>
+            <button className="action-button" onClick={() => navigate('/dash/orchestration')}><Layers size={20} />Orchestration</button>
+            <button className="action-button" onClick={() => navigate('/dash/monitoring')}><Activity size={20} />Monitoring</button>
+          </div>
+        </div>
+
+        {/* Recent Activity */}
+        <div className="content-section">
+          <h3>📊 Recent Activity</h3>
+          <div className="activity-list">
+            {activities.length === 0 ? (
+              <div className="activity-empty">No recent activity</div>
+            ) : (
+              activities.slice(0, 10).map(activity => (
+                <div key={activity.id} className={`activity-item severity-${activity.severity}`}>
+                  <div className="activity-info">
+                    <h4>{activity.action}</h4>
+                    <p>by {activity.user} · {activity.module}</p>
+                  </div>
+                  <div className="activity-timestamp">{activity.timestamp.toLocaleTimeString()}</div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* System Alerts */}
+        <div className="content-section">
+          <h3>⚠️ System Alerts</h3>
+          <div className="alerts-list">
+            {metrics.securityAlerts > 0 && (
+              <div className="alert-item warning">
+                <AlertTriangle className="alert-icon" />
+                <div className="alert-content">
+                  <h4>{metrics.securityAlerts} Security Alert{metrics.securityAlerts !== 1 ? 's' : ''}</h4>
+                  <p>Review pending security events in Sentinel</p>
+                </div>
+                <button className="alert-action-btn" onClick={() => navigate('/dash/sentinel')}>View →</button>
+              </div>
+            )}
+            {metrics.pendingApprovals > 0 && (
+              <div className="alert-item info">
+                <CheckCircle className="alert-icon" />
+                <div className="alert-content">
+                  <h4>{metrics.pendingApprovals} Pending Approval{metrics.pendingApprovals !== 1 ? 's' : ''}</h4>
+                  <p>Transactions awaiting authorisation</p>
+                </div>
+                <button className="alert-action-btn" onClick={() => navigate('/dash/approvals')}>Review →</button>
+              </div>
+            )}
+            {metrics.systemHealth < 95 && (
+              <div className="alert-item warning">
+                <Activity className="alert-icon" />
+                <div className="alert-content">
+                  <h4>System Health Degraded</h4>
+                  <p>Current health: {metrics.systemHealth}% — check KoreOps</p>
+                </div>
+                <button className="alert-action-btn" onClick={() => navigate('/dash/ops')}>Investigate →</button>
+              </div>
+            )}
+            {metrics.securityAlerts === 0 && metrics.pendingApprovals === 0 && metrics.systemHealth >= 95 && (
+              <div className="alert-item success">
+                <CheckCircle className="alert-icon" />
+                <div className="alert-content">
+                  <h4>All Systems Nominal</h4>
+                  <p>No active alerts — platform operating at full capacity</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Orchestration Grid */}
+      <div className="orchestration-overview">
+        <div className="orch-overview-header">
+          <h3><Layers size={18} /> Orchestration Grid — All Modules</h3>
+          <div className="orch-legend">
+            <span className="legend-item online"><CheckCircle size={12} />Online</span>
+            <span className="legend-item degraded"><AlertTriangle size={12} />Degraded</span>
+            <span className="legend-item offline"><XCircle size={12} />Offline</span>
+          </div>
+        </div>
+        <div className="orch-categories">
+          {groupedOrch.map(([category, items]) => (
+            <div key={category} className="orch-category-group">
+              <div className="orch-category-label">
+                {CATEGORY_ICONS[category]} {category}
+              </div>
+              <div className="orch-module-grid">
+                {items.map(item => (
+                  <button
+                    key={item.id}
+                    className={`orch-module-tile status-${item.status}`}
+                    onClick={() => navigate(item.path)}
+                    title={`${item.label} — ${item.status}`}
+                  >
+                    {orchStatusIcon(item.status)}
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="dashboard-footer">
+        <span><Brain size={14} /> AI Orchestration Active</span>
+        <span><Cpu size={14} /> NVIDIA Foundry Integrated</span>
+        <span><Globe size={14} /> 3-Region Cluster</span>
+        <span><Heart size={14} /> {metrics.systemHealth}% Health</span>
+        <span>♾️ Omniversal Omega777</span>
+      </div>
+    </div>
+  );
+};

@@ -1,102 +1,279 @@
-# KoreChain-DLT - External Anchors - Associate (KN-A-DLT-EA) - Instructor Facilitator Guide
+# KoreChain-DLT — External Anchors — Associate (KN-A-DLT-EA) — Instructor Facilitator Guide
 
 ## 1. Abstract
 
-This instructor guide is the pedagogical manual for faculty delivering the External Anchors Associate credential. It sets faculty roles, delivery cadence, a sample week agenda, calibration notes, escalation duties, a Bond of Honour script, and the resource pack that ties all six artefacts together.
+This guide is the sovereign facilitator reference for the KoreChain-DLT External Anchors Associate credential (`KN-A-DLT-EA`). It is for faculty only and is not distributed to candidates. The guide covers faculty entitlements, the weekly delivery calendar, pedagogical notes per module, common anti-patterns, examination preparation guidance, rubric calibration, and escalation paths.
 
-## 2. Sovereign Pillars
+Faculty are expected to read the handbook (`02-handbook.md`) cover-to-cover before the first delivery session. This guide supplements the handbook with teaching mechanics; it does not replace it. Any perceived gap between this guide and the handbook is escalated to the Lead Faculty before delivery.
 
-1. Faculty carry the sovereign standard.
-2. Evidence discipline outranks rhetorical fluency.
-3. Candidates must be taught to cite real modules and concepts.
-4. Authority boundaries must be corrected immediately.
-5. Honour applies to technical and operational evidence alike.
+## 2. Sovereign Pillars for Faculty
 
-## 3. Faculty Roster
+1. External chain adapter topology and custody.
+2. Anchor transaction lifecycle — submit, confirm, prove.
+3. Fee market posture and sovereign budget envelope.
+4. Re-org tolerance and confirmation depth discipline.
+5. Chain-specific forensics and evidence retrieval.
+6. Recovery under external network stress.
+7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
-| Role | Tier | Responsibility |
+Faculty are themselves under Bond of Honour when delivering this course. Any observed academic misconduct — including candidate impersonation, evidence fabrication, or rubric manipulation — must be escalated to the Board of Examiners immediately and unconditionally.
+
+## 3. Faculty Entitlements
+
+| Role | Entitlement handle | Scope |
 |---|---|---|
-| Cohort lead | Architect+ | Overall delivery and sovereign charge |
-| Handbook tutor | Practitioner+ | Handbook sessions and office hours |
-| Lab invigilator | Practitioner+ | Laboratory or workshop supervision |
-| Viva examiner | Engineer+ | Viva defence and moderation |
-| Sovereign observer | Architect+ | Bond officer and escalation chair |
-| Registrar | Staff | Cohort records and evidence custody |
+| Lead Faculty | `entitlement:external-anchors:faculty:lead` | Full course delivery, assessment ratification, viva panel chair |
+| Associate Faculty | `entitlement:external-anchors:faculty:associate` | Module delivery, exercise supervision, mock marking |
+| Lab Invigilator | `entitlement:external-anchors:faculty:invigilator` | Lab session management, evidence archiving, pre-flight |
+| Guest Practitioner | `entitlement:external-anchors:faculty:guest` | Single-module delivery; countersigned by Lead Faculty |
+| External Examiner | `entitlement:external-anchors:faculty:examiner` | Mock moderation, live examination co-setting, rubric review |
 
-## 4. Delivery Cadence
+Faculty entitlements are issued by the Academy Registrar and reviewed quarterly. A Lead Faculty member with an expired entitlement must not deliver until renewal is confirmed in writing by the Registrar.
 
-- Week 1: module review, supervised corridor work, doctrinal seminar, and assessment preparation tied to External Anchors.
-- Week 2: module review, supervised corridor work, doctrinal seminar, and assessment preparation tied to External Anchors.
-- Week 3: module review, supervised corridor work, doctrinal seminar, and assessment preparation tied to External Anchors.
-- Week 4: module review, supervised corridor work, doctrinal seminar, and assessment preparation tied to External Anchors.
-- Week 5: module review, supervised corridor work, doctrinal seminar, and assessment preparation tied to External Anchors.
-- Week 6: module review, supervised corridor work, doctrinal seminar, and assessment preparation tied to External Anchors.
+## 4. Delivery Calendar
 
-## 5. Contact-Hour Agenda
+#### Week 1: Orientation & Track Foundation
 
-| Time (UTC) | Activity | Faculty |
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | Orientation & Track Foundation | Handbook §4.1 |
+| Lab | 5h | L-01 — `ExternalAnchorPayload` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-01 case defence preparation | Casebook entry |
+
+**Faculty notes.** Introduce the External Anchors track and sovereign posture. Candidates read handbook §1–3. No lab in week 1. Faculty recites Bond of Honour at session opening.
+
+
+#### Week 2: Bitcoin adapter (Nethereum/NBitcoin variants) — `FeeMarketOracle` and `ReorgWindow`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `FeeMarketOracle` and `ReorgWindow` | Handbook §4.2 |
+| Lab | 5h | L-02 — `FeeMarketOracle` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-02 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.3–4 (`FeeMarketOracle`, `ReorgWindow`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 3: Ethereum adapter (Nethereum) — `BitcoinOpReturn` and `EthereumAnchorContract`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | Ethereum adapter (Nethereum) — `BitcoinOpReturn` and `EthereumAnchorContract` | Handbook §4.3 |
+| Lab | 5h | L-03 — `BitcoinOpReturn` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-03 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.5–6 (`BitcoinOpReturn`, `EthereumAnchorContract`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 4: TRON adapter — `TronAnchorTx` and `AnchorWallet`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | TRON adapter — `TronAnchorTx` and `AnchorWallet` | Handbook §4.4 |
+| Lab | 5h | L-04 — `TronAnchorTx` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-04 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.4 (TRON adapter) and §5.7–8 (`TronAnchorTx`, `AnchorWallet`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 5: KoreChain — `EvidenceRecoveryKit` and `AnchorRateLimit`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | KoreChain — `EvidenceRecoveryKit` and `AnchorRateLimit` | Handbook §4.1 |
+| Lab | 5h | L-05 — `EvidenceRecoveryKit` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.9–10 (`EvidenceRecoveryKit`, `AnchorRateLimit`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 6: Assessment Preparation & Mock Examination
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | Assessment Preparation & Mock Examination | Handbook §4.2 |
+| Lab | 5h | L-06 — `ExternalChainObserver` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-06 case defence preparation | Casebook entry |
+
+**Faculty notes.** Full mock examination sitting (3 hours, closed-book). Debrief and feedback. Viva practice with C-08 through C-10. No new material.
+
+
+
+## 5. Pedagogical Notes — Module by Module
+
+### 5.1 KoreChain
+
+The teaching emphasis for `KoreChain` is on `ExternalAnchorPayload` and `ConfirmationDepth`. Candidates at the Associate tier must leave this module able to:
+
+1. Name both concepts without prompting.
+2. Explain their relationship to the pillar *'External chain adapter topology and custody.'*.
+3. Produce a machine-verifiable evidence artefact in the lab.
+
+**Recommended discussion prompt.** *"What goes wrong if `ExternalAnchorPayload` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
+
+**Common confusion.** Candidates often conflate `ExternalAnchorPayload` with `ConfirmationDepth` because both appear in `KoreChain`. A side-by-side comparison using the data model from handbook §4.1.3 resolves this. `ExternalAnchorPayload` is: *Chain-specific payload embedding a KoreChain root.*  `ConfirmationDepth` is: *Sovereign confirmation depth per external chain.*
+
+**Lab integration.** Exercise L-01 directly tests `ExternalAnchorPayload` in `KoreChain`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+
+
+### 5.2 Bitcoin adapter (Nethereum/NBitcoin variants)
+
+The teaching emphasis for `Bitcoin adapter (Nethereum/NBitcoin variants)` is on `ConfirmationDepth` and `FeeMarketOracle`. Candidates at the Associate tier must leave this module able to:
+
+1. Name both concepts without prompting.
+2. Explain their relationship to the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*.
+3. Produce a machine-verifiable evidence artefact in the lab.
+
+**Recommended discussion prompt.** *"What goes wrong if `ConfirmationDepth` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
+
+**Common confusion.** Candidates often conflate `ConfirmationDepth` with `FeeMarketOracle` because both appear in `Bitcoin adapter (Nethereum/NBitcoin variants)`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `ConfirmationDepth` is: *Sovereign confirmation depth per external chain.*  `FeeMarketOracle` is: *Oracle producing dynamic fee bids per chain.*
+
+**Lab integration.** Exercise L-02 directly tests `ConfirmationDepth` in `Bitcoin adapter (Nethereum/NBitcoin variants)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+
+
+### 5.3 Ethereum adapter (Nethereum)
+
+The teaching emphasis for `Ethereum adapter (Nethereum)` is on `FeeMarketOracle` and `ReorgWindow`. Candidates at the Associate tier must leave this module able to:
+
+1. Name both concepts without prompting.
+2. Explain their relationship to the pillar *'Fee market posture and sovereign budget envelope.'*.
+3. Produce a machine-verifiable evidence artefact in the lab.
+
+**Recommended discussion prompt.** *"What goes wrong if `FeeMarketOracle` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
+
+**Common confusion.** Candidates often conflate `FeeMarketOracle` with `ReorgWindow` because both appear in `Ethereum adapter (Nethereum)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `FeeMarketOracle` is: *Oracle producing dynamic fee bids per chain.*  `ReorgWindow` is: *Maximum allowed depth for reorganisation tolerance.*
+
+**Lab integration.** Exercise L-03 directly tests `FeeMarketOracle` in `Ethereum adapter (Nethereum)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+
+
+### 5.4 TRON adapter
+
+The teaching emphasis for `TRON adapter` is on `ReorgWindow` and `BitcoinOpReturn`. Candidates at the Associate tier must leave this module able to:
+
+1. Name both concepts without prompting.
+2. Explain their relationship to the pillar *'Re-org tolerance and confirmation depth discipline.'*.
+3. Produce a machine-verifiable evidence artefact in the lab.
+
+**Recommended discussion prompt.** *"What goes wrong if `ReorgWindow` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
+
+**Common confusion.** Candidates often conflate `ReorgWindow` with `BitcoinOpReturn` because both appear in `TRON adapter`. A side-by-side comparison using the data model from handbook §4.4.3 resolves this. `ReorgWindow` is: *Maximum allowed depth for reorganisation tolerance.*  `BitcoinOpReturn` is: *OP_RETURN commitment embedding the KoreChain root.*
+
+**Lab integration.** Exercise L-04 directly tests `ReorgWindow` in `TRON adapter`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+
+
+
+## 6. Common Anti-Patterns and Remediation
+
+#### 1. Anti-pattern: Confusing `ExternalAnchorPayload` with `ConfirmationDepth`
+
+These two concepts both appear in `KoreChain` and candidates conflate them. `ExternalAnchorPayload` is: chain-specific payload embedding a KoreChain root..  `ConfirmationDepth` is: sovereign confirmation depth per external chain..  Present a side-by-side comparison using handbook §7 exemplars.
+
+#### 2. Anti-pattern: Treating a regulatory anchor as a best-practice suggestion
+
+Candidates sometimes describe the anchors (FATF Rec 15 (New Technologies)) as 'best practice' rather than sovereign obligations. Faculty must correct this: every anchor cited in the curriculum is a binding obligation on the Kore Nation and on the holder of this credential.
+
+#### 3. Anti-pattern: Citing `KoreChain` without naming the specific concept
+
+A common viva failure is 'the answer is handled by `KoreChain`' without naming `FeeMarketOracle`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
+
+#### 4. Anti-pattern: Treating `anchor_tx_id=null` as acceptable evidence
+
+Un-anchored records are a sovereign evidence gap. Candidates argue that 'the record was written so the evidence is there.' Faculty must correct this: the evidence is sovereign only when it is anchored on KoreChain and `anchor_tx_id` is populated.
+
+#### 5. Anti-pattern: Conflating the escalation path with the recovery path
+
+In case defence, candidates describe escalation (informing the Sovereign Auditor) and recovery (fixing the problem) as the same step. They are distinct: escalation is immediate; recovery may take hours or days. Use C-01 to illustrate.
+
+#### 6. Anti-pattern: Using placeholder evidence in the laboratory
+
+Some candidates fabricate or copy evidence artefacts instead of generating them through genuine sovereign operations. The invigilator verifies all artefacts are machine-verifiable from the sandbox KoreChain. Placeholder evidence is a Bond of Honour infraction.
+
+#### 7. Anti-pattern: Treating re-attestation as form-filling
+
+Candidates describe re-attestation as an administrative form-filling exercise. Faculty must emphasise it is a sovereign re-examination of operational competence. A holder whose competence has drifted must not pass re-attestation.
+
+#### 8. Anti-pattern: Describing `ReorgWindow` without its operational consequence
+
+`ReorgWindow` is sometimes defined correctly but without its consequence: maximum allowed depth for reorganisation tolerance.. The candidate must explain what happens when `ReorgWindow` is absent or mis-applied, not just what it is. Use handbook §7.
+
+#### 9. Anti-pattern: Treating all state codes as equivalent
+
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+
+#### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
+
+In examinations and viva, candidates omit Bond of Honour obligations from their closing answers. Every sovereign act is under Bond; every examination answer is under Bond. Faculty should insist candidates close every substantial answer with a Bond-aware statement citing the honour obligation.
+
+
+## 7. Examination Preparation
+
+### 7.1 Mock examination guidance
+
+The mock examination (sat in week 6) is the primary calibration tool before the live sitting.  Faculty must:
+
+1. Set the mock under identical conditions to the live sitting: closed-book, invigilated, Bond of Honour recited.
+2. Mark against the model answers in `04-mock-exam.md` without deviation.
+3. Return written feedback within five working days.
+4. Candidates scoring below 60% on the mock receive a mandatory remediation meeting with the Lead Faculty before the live sitting.
+
+### 7.2 Viva preparation
+
+Candidates prepare for the viva using cases C-01 to C-10 from the casebook.  Faculty should:
+
+1. Run at least two unannounced practice viva sessions per candidate.
+2. Use the panel questions from the casebook without warning.
+3. Record practice sessions for candidate review (not for assessment).
+4. Flag any candidate who cannot defend C-01 through C-05 fluently for additional coaching.
+
+### 7.3 Rubric calibration
+
+Faculty calibrate marking against the following examples:
+
+#### Calibration example 1: `ExternalAnchorPayload`
+
+| Response type | Mark band | Rationale |
 |---|---|---|
-| 08:00-08:30 | Registration and Bond reaffirmation | Registrar |
-| 08:30-09:30 | Cohort opening and sovereign charge | Cohort lead |
-| 10:00-12:00 | Handbook doctrine seminar | Handbook tutor |
-| 13:00-15:00 | Module and concept clinic | Handbook tutor |
-| 15:30-17:30 | Laboratory or workshop block | Lab invigilator |
+| Names `ExternalAnchorPayload`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
+| Names `ExternalAnchorPayload`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
+| Names `ExternalAnchorPayload` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
+| Does not name `ExternalAnchorPayload` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
 
-## 6. Pedagogical Notes
 
-1. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-2. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-3. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-4. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-5. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-6. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-7. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-8. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-9. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
-10. Anti-pattern: treating a summary or shortcut as stronger than named evidence. Correction: require candidates to return to the authoritative module and countersigned record.
+#### Calibration example 2: `BitcoinOpReturn`
 
-## 7. Rubric Calibration
+| Response type | Mark band | Rationale |
+|---|---|---|
+| Names `BitcoinOpReturn`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
+| Names `BitcoinOpReturn`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
+| Names `BitcoinOpReturn` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
+| Does not name `BitcoinOpReturn` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
 
-Calibration begins with one worked script and one worked viva sample. Faculty score independently, compare their weight allocations, and reconcile any difference that would change a pass/fail, distinction, or escalation decision. The candidate's use of named modules, doctrinal clarity, evidence quality, and authority discipline should drive calibration, not surface polish.
+
+#### Calibration example 3: `EvidenceRecoveryKit`
+
+| Response type | Mark band | Rationale |
+|---|---|---|
+| Names `EvidenceRecoveryKit`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
+| Names `EvidenceRecoveryKit`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
+| Names `EvidenceRecoveryKit` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
+| Does not name `EvidenceRecoveryKit` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
+
+
 
 ## 8. Escalation Paths
 
-- Technical corridor issue: lab invigilator to cohort lead.
-- Candidate Honour concern: sovereign observer to Registrar.
-- Evidence-loss concern: Registrar to cohort lead immediately.
-- Regulator or Board observer presence: cohort lead coordinates; faculty do not improvise policy.
+| Event | Faculty action | Escalation target |
+|---|---|---|
+| Candidate Bond of Honour breach | Halt session, document, escalate immediately | Academy Registrar → Board of Examiners |
+| Evidence fabrication in lab | Preserve state, document, escalate | Academy Registrar → Sovereign Auditor |
+| Faculty entitlement gap | Halt delivery until renewed | Academy Registrar |
+| Systemic lab failure | Open session incident, credit lost time | Academy Infrastructure Team |
+| Candidate medical/personal emergency | Pause session, escalate | Academy Welfare Officer → Registrar |
+| External examiner rubric disagreement | Document disagreement, escalate | Board of Examiners |
+| Cohort pass-rate below 50% | Convene emergency faculty review | Lead Faculty → Board of Examiners |
 
-## 9. Bond of Honour Re-affirmation Script
+## 9. Closing Statement
 
-Faculty script: 'You stand in a sovereign learning corridor. You will name real modules, handle real evidence, and remain within lawful authority. You will not fabricate certainty, alter the evidence chain, or place convenience above doctrine. Do you reaffirm your Bond of Honour for this sitting?'
+The External Anchors Associate credential is a sovereign institutional credential. Its integrity depends on every faculty member maintaining the sovereign standard established in this guide. Faculty who are uncertain about any aspect of delivery or examination must escalate to the Lead Faculty before the relevant session — not during it, and never after the fact.
 
-Annotated commentary: the script exists to make evidence and authority discipline explicit before the candidate enters any assessed surface.
-
-## 10. Resource Pack
-
-1. Handbook sections 3 through 9 for doctrinal grounding.
-2. Laboratory exercises L-01 through L-10 for practical preparation.
-3. Mock examination Sections A through D for written readiness.
-4. Case scenarios C-01 through C-06 for viva readiness.
-5. Registrar and audit protocol for moderation and external observers.
-
-## 11. Audit and Regulatory Observer Protocol
-
-Observers may inspect curriculum alignment, rubric logic, and sealed evidence, but they do not coach candidates or alter the sitting. Any observer note is recorded by the Registrar and attached to the moderation pack.
-
-## 12. References
-
-1. docs/whitepapers/korechain-certification.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. FATF Rec 15 (New Technologies)
-4. EU MiCAR (Markets in Crypto-Assets Regulation)
-5. UK FCA Cryptoasset Financial Promotions Regime
-6. MAS PS-N02 (Singapore) DPT guidelines
-7. US FinCEN 31 CFR 1010 (MSB obligations)
-8. KoreChain doctrine and production operating notes
-9. Bitcoin adapter (Nethereum/NBitcoin variants) doctrine and production operating notes
-10. Ethereum adapter (Nethereum) doctrine and production operating notes
-
-## 13. Closing Statement
-
-This guide keeps delivery of the credential doctrinally tight. Faculty are expected to teach candidates how to preserve sovereign evidence, not how to sound confident in its absence.
+*End of instructor facilitator guide.*

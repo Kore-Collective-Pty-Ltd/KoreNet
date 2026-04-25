@@ -39,6 +39,10 @@ interface AITriage {
     actionsAvailable: number;
     lastAction: string;
   };
+  services?: Array<{
+    name: string;
+    status: 'healthy' | 'warning' | 'critical' | 'offline';
+  }>;
 }
 
 class MLApiClient {
@@ -79,16 +83,12 @@ class MLApiClient {
       }
       
       console.error('ML Predictions API error:', error);
-      
-      if (config.fallbackToMockData) {
-        return this.getMockMLPredictions();
-      }
-      
-      throw error;
+
+      throw new Error(`ML predictions endpoint failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
-  async getAITriage(): Promise<AITriage> {
+  async getAITriage(_services?: string[]): Promise<AITriage> {
     const config = await configService.loadConfig();
     
     if (!config.enableAITriage) {
@@ -123,12 +123,8 @@ class MLApiClient {
       }
       
       console.error('AI Triage API error:', error);
-      
-      if (config.fallbackToMockData) {
-        return this.getMockAITriage();
-      }
-      
-      throw error;
+
+      throw new Error(`AI triage endpoint failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -209,64 +205,16 @@ class MLApiClient {
         enabled: data.autoRemediation?.enabled || data.remediation?.enabled || false,
         actionsAvailable: data.autoRemediation?.actionsAvailable || data.remediation?.actions || 0,
         lastAction: data.autoRemediation?.lastAction || data.remediation?.last || 'None'
-      }
+      },
+      services: Array.isArray(data.services)
+        ? data.services.map((service: any) => ({
+            name: service.name || 'unknown',
+            status: service.status || 'healthy',
+          }))
+        : undefined
     };
   }
 
-  private getMockMLPredictions(): MLPredictions {
-    // PRODUCTION: Mock data fallback - only used when fallbackToMockData is true (disabled in production)
-    // This method should never be called in production as fallbackToMockData defaults to false
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('Mock ML predictions are not allowed in production. Configure a real ML endpoint.');
-    }
-    return {
-      liquidityForecast: {
-        next24h: 'Stable',
-        confidence: 94.2,
-        trend: 'positive'
-      },
-      fxExposure: {
-        risk: 'Low',
-        hedgeRecommendation: 'Maintain current positions',
-        confidence: 91.8
-      },
-      settlementReadiness: {
-        status: 'Ready',
-        predictedDelays: 0,
-        confidence: 97.5
-      }
-    };
-  }
-
-  private getMockAITriage(): AITriage {
-    // PRODUCTION: Mock data fallback - only used when fallbackToMockData is true (disabled in production)
-    // This method should never be called in production as fallbackToMockData defaults to false
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('Mock AI triage data is not allowed in production. Configure a real AI triage endpoint.');
-    }
-    return {
-      incidentPrediction: {
-        next1h: 'No incidents predicted',
-        confidence: 96.7,
-        leadingIndicators: []
-      },
-      anomalyDetection: {
-        detected: 0,
-        status: 'Normal',
-        confidence: 98.3
-      },
-      capacityForecast: {
-        status: 'Healthy',
-        utilizationTrend: 'Stable',
-        confidence: 94.1
-      },
-      autoRemediation: {
-        enabled: true,
-        actionsAvailable: 12,
-        lastAction: 'None'
-      }
-    };
-  }
 }
 
 export const mlApiClient = new MLApiClient();

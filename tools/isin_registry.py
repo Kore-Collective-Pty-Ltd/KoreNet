@@ -150,6 +150,131 @@ class ISINRegistry:
         with open(self.registry_file, "w") as f:
             json.dump(self.registry, f, indent=2)
 
+    @staticmethod
+    def _clean_identifier(value: Any) -> str:
+        """Normalize identifier values before persisting them."""
+        if value is None:
+            return ""
+        return str(value).strip()
+
+    def _first_non_empty(self, *values: Any) -> str:
+        """Return the first non-empty normalized identifier value."""
+        for value in values:
+            normalized = self._clean_identifier(value)
+            if normalized:
+                return normalized
+        return ""
+
+    def _build_searchable_identifiers(
+        self,
+        isin: str,
+        nsin_base: str = None,
+        additional_data: Dict[str, Any] = None,
+        existing_identifiers: Dict[str, Any] = None,
+        deposit_reference: str = None,
+    ) -> Dict[str, str]:
+        """Promote provider references into the canonical searchable identifier index."""
+        metadata = additional_data or {}
+        current = existing_identifiers or {}
+
+        listing = self._first_non_empty(current.get("listing"), metadata.get("listing"))
+        clearstream = self._first_non_empty(
+            current.get("clearstream"),
+            metadata.get("clearstream"),
+            metadata.get("clearstream_ref"),
+            metadata.get("clearstream_reference"),
+        )
+        euroclear = self._first_non_empty(
+            current.get("euroclear"),
+            metadata.get("euroclear"),
+            metadata.get("euroclear_ref"),
+        )
+
+        normalized_deposit_reference = self._clean_identifier(deposit_reference)
+        normalized_listing = listing.upper()
+        if not clearstream and (
+            "CLEARSTREAM" in normalized_listing
+            or normalized_deposit_reference.startswith("CLEARSTREAM-")
+            or normalized_deposit_reference.startswith("CLR-")
+        ):
+            clearstream = normalized_deposit_reference
+
+        if not euroclear and (
+            "EUROCLEAR" in normalized_listing
+            or normalized_deposit_reference.startswith("EUROCLEAR-")
+            or normalized_deposit_reference.startswith("ECL-")
+        ):
+            euroclear = normalized_deposit_reference
+
+        bloomberg = self._first_non_empty(
+            current.get("bloomberg"),
+            metadata.get("bloomberg"),
+            metadata.get("bloomberg_ticker"),
+            metadata.get("bloomberg_id"),
+        )
+        if not bloomberg and metadata.get("bloomberg_registered"):
+            bloomberg = isin
+
+        identifiers = {
+            "isin": isin,
+            "cusip": self._first_non_empty(
+                current.get("cusip"),
+                metadata.get("cusip"),
+                nsin_base,
+            ),
+            "bloomberg": bloomberg,
+            "euroclear": euroclear,
+            "clearstream": clearstream,
+            "oin": self._first_non_empty(
+                current.get("oin"),
+                metadata.get("oin"),
+                metadata.get("bloomberg_oin"),
+            ),
+        }
+
+        optional_identifiers = {
+            "listing": listing,
+            "depository_code": self._first_non_empty(
+                current.get("depository_code"), metadata.get("depository_code")
+            ),
+            "anna_dsb": self._first_non_empty(
+                current.get("anna_dsb"),
+                metadata.get("anna_dsb"),
+                metadata.get("anna_dsb_status") if metadata.get("anna_dsb_registered") else "",
+            ),
+        }
+
+        for key, value in optional_identifiers.items():
+            if value:
+                identifiers[key] = value
+
+        return identifiers
+
+    def normalize_registry_records(self) -> Dict[str, int]:
+        """Backfill searchable identifiers for all existing records in the registry."""
+        updated_records = 0
+
+        for record in self.registry["isins"].values():
+            normalized_identifiers = self._build_searchable_identifiers(
+                isin=record.get("isin", ""),
+                nsin_base=(record.get("searchable_identifiers") or {}).get("cusip"),
+                additional_data=record.get("additional_data") or {},
+                existing_identifiers=record.get("searchable_identifiers") or {},
+                deposit_reference=record.get("deposit_reference"),
+            )
+
+            if normalized_identifiers != (record.get("searchable_identifiers") or {}):
+                record["searchable_identifiers"] = normalized_identifiers
+                updated_records += 1
+
+        if updated_records:
+            self._save_registry()
+
+        return {
+            "total_records": len(self.registry["isins"]),
+            "updated_records": updated_records,
+        }
+
     def register_isin(
         self,
         country_code: str,
@@ -224,9 +349,12 @@ class ISINRegistry:
                 f"{isin}:{registration_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
             "additional_data": additional_data or {},
-            "searchable_identifiers": {
-                "cusip": nsin_base or "",
-            },
+            "searchable_identifiers": self._build_searchable_identifiers(
+                isin=isin,
+                nsin_base=nsin_base,
+                additional_data=additional_data,
+                deposit_reference=deposit_reference,
+            ),
         }
 
         # Store in registry
@@ -246,6 +374,20 @@ class ISINRegistry:
             Registration record if found, None otherwise
         """
         return self.registry["isins"].get(isin.upper())
+
+    def find_by_searchable_identifier(self, identifier: str) -> Optional[Dict[str, Any]]:
+        """Find an ISIN record by any indexed searchable identifier."""
+        normalized_identifier = self._clean_identifier(identifier).upper()
+        if not normalized_identifier:
+            return None
+
+        for record in self.registry["isins"].values():
+            searchable_identifiers = record.get("searchable_identifiers") or {}
+            for value in searchable_identifiers.values():
+                if self._clean_identifier(value).upper() == normalized_identifier:
+                    return record
+
+        return None
 
     def search_isins(
         self,
@@ -635,10 +777,11 @@ class ISINRegistry:
             ).hexdigest(),
             "additional_data": additional_data or {},
             "externally_provided": True,
-            "searchable_identifiers": {
-                "cusip": (additional_data or {}).get("cusip", ""),
-                "isin": isin,
-            },
+            "searchable_identifiers": self._build_searchable_identifiers(
+                isin=isin,
+                additional_data=additional_data,
+                deposit_reference=deposit_reference,
+            ),
         }
 
         # Store in registry

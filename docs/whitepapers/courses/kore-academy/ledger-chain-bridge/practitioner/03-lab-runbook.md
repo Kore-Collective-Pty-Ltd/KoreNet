@@ -14,12 +14,19 @@ reconciliation, and escalation packaging.
 4. Preserve route purity.
 5. Seal every exercise with attributable evidence.
 
-## 3. Corridor Topology
+## 3. Laboratory Objective
+
+The laboratory objective is to prove that the candidate can stabilise the chain
+and bridge evidence plane under pressure, classify incidents without drift, and
+produce a dossier the next tier can use immediately. The lab should reward
+bounded judgment, not fast narration.
+
+## 4. Corridor Topology
 
 Sandbox corridor: `corridor:sandbox:ka-lcb-p`. Candidates receive Practitioner
 review entitlements on proof, checkpoint, replay, and bridge read surfaces.
 
-## 4. Pre-Flight Checklist
+## 5. Pre-Flight Checklist
 
 1. Associate evidence pack reviewed.
 2. Sandbox profile loads.
@@ -37,36 +44,88 @@ review entitlements on proof, checkpoint, replay, and bridge read surfaces.
 14. Candidate explains escalation threshold.
 15. Candidate identifies last good checkpoint.
 
-## 5. Lab Exercises
+### 5.1 Baseline discipline
 
-1. Review a valid checkpoint and classify freshness.
-2. Verify a quorum certificate across current and prior epoch.
-3. Trace a bridge attestation to custody and chain evidence.
-4. Classify an external anchor as provisional, delayed, or final.
-5. Initiate replay around a timestamp window.
-6. Correlate replay output with observability traces.
-7. Detect treaty-route contamination.
-8. Inspect an exclusion proof for scope errors.
-9. Build an Engineer escalation dossier.
-10. Defend the dossier orally to the invigilator.
+Before beginning, the candidate should state:
 
-## 6. Advanced Exercises
+1. Which source surfaces outrank summaries.
+2. What replay scope the packet requires.
+3. Where current authority ends.
+4. What event is being prepared for escalation or bounded closure.
 
-1. Replay after route failover.
-2. Dual-observer disagreement with delayed confirmation.
-3. Bridge claim and refund overlap investigation.
+## 6. Lab Exercises
 
-## 7. Laboratory Invariants
+### 6.1 LCB-P-L01 — Review a valid checkpoint and classify freshness
+
+Objective: determine whether a checkpoint is usable, stale, or directionally
+interesting but not yet sufficient.
+
+Evidence required: checkpoint sample, freshness review, conclusion note.
+
+### 6.2 LCB-P-L02 — Verify a quorum certificate across current and prior epoch
+
+Objective: read certificate sufficiency without misclassifying epoch rollover as
+automatic fault or automatic safety.
+
+Evidence required: certificate sample, epoch review, conclusion.
+
+### 6.3 LCB-P-L03 — Trace a bridge attestation to custody and chain evidence
+
+Objective: prevent bridge evidence from being read without its custody context.
+
+Evidence required: attestation sample, linkage trace, blocker statement.
+
+### 6.4 LCB-P-L04 — Classify an external anchor as provisional, delayed, or final
+
+Objective: preserve anchor-state discipline and stop premature closure.
+
+Evidence required: anchor sample, classification note, action path.
+
+### 6.5 LCB-P-L05 — Initiate replay around a timestamp window
+
+Objective: stabilise interpretation before escalation.
+
+Evidence required: replay request, scope note, result summary.
+
+### 6.6 LCB-P-L06 — Detect route contamination and proof-scope error
+
+Objective: show that mixed route evidence or mis-scoped proof invalidates an
+otherwise plausible packet.
+
+Evidence required: proof sample, contamination note, escalation path.
+
+### 6.7 Exercise completion standard
+
+Each completed exercise should end with:
+
+1. The event claim tested.
+2. The decisive source artefacts.
+3. The blocker or sufficiency conclusion.
+4. The authority-aware next action.
+
+## 7. Advanced Exercises
+
+### 7.1 Replay after route failover
+
+Candidates should explain why failover does not excuse sloppy scope definition.
+
+### 7.2 Dual-observer disagreement with delayed confirmation
+
+Candidates should show how disagreement is recorded before it is interpreted.
+
+### 7.3 Bridge claim and refund overlap investigation
+
+Candidates should demonstrate how timing, custody linkage, and attestation state
+must be stabilised before narrative confidence rises.
+
+## 8. Laboratory Invariants
 
 Checkpoint freshness must be recorded, replay scope must remain explicit,
 bridge events must include custody context, and every dossier must state the
 candidate's bounded authority.
 
-## 8. Incident Doctrine
-
-When lab data conflicts, the candidate preserves all raw identifiers, freezes
-the working narrative, and prepares a bounded escalation note rather than making
-an unsanctioned correction.
+No exercise may resolve ambiguity by inventing governance explanation,
+suppressing route contamination, or treating provisional state as final.
 
 ## 9. Submission & Evaluation Rubric
 
@@ -78,11 +137,27 @@ an unsanctioned correction.
 | Bridge-chain linkage | 20% |
 | Escalation quality | 20% |
 
-## 10. References
+### 9.1 Automatic fail conditions
+
+Automatic failure applies where a candidate:
+
+1. Treats provisional anchors as final.
+2. Builds a packet without raw identifiers.
+3. Mixes route evidence.
+4. Skips replay when scope weakness is material.
+5. Produces an escalation dossier the next tier cannot use.
+
+## 10. Incident Doctrine
+
+When lab data conflicts, the candidate preserves all raw identifiers, freezes
+the working narrative, and prepares a bounded escalation note rather than making
+an unsanctioned correction.
+
+## 11. References
 
 Practitioner handbook, Associate artefacts, Academy escalation doctrine.
 
-## 11. Closing Statement
+## 12. Closing Statement
 
 The Practitioner lab proves that a candidate can work the evidence plane safely,
 precisely, and within sovereign authority.

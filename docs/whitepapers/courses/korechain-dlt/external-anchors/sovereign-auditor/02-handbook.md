@@ -1,10 +1,14 @@
-# KoreChain-DLT - External Anchors - Sovereign Auditor (KN-SA-DLT-EA) - Student Handbook
+# KoreChain-DLT — External Anchors — Sovereign Auditor (KN-SA-DLT-EA) — Student Handbook
 
 ## 1. Abstract
 
-This handbook is the sovereign institutional textbook for the KoreChain-DLT External Anchors Sovereign Auditor credential. It is authored from the live curriculum registry and the Kore Nation's operating doctrine and is intended to teach candidates how the track's named modules, concepts, and regulatory anchors fit together as a governed system rather than as isolated terms.
+This student handbook is the sovereign institutional textbook for the KoreChain-DLT External Anchors Sovereign Auditor credential (`KN-SA-DLT-EA`). It is authored from the production codebase and sovereign operating doctrine of the Kore Nation. The handbook carries candidates from prerequisite literacy to doctrinal and practical competence at the Sovereign Auditor tier.
 
-The handbook follows the shared course-material contract used throughout the repository: abstract and pillars, historical and doctrinal context, a module deep-dive for every anchor module, cross-module flows, regulatory interpretation, a concept catalogue, worked exemplars, pitfalls, exam preparation mapping, and a reading list. It is designed to be used alongside the other five artefacts in the same unit.
+The handbook covers the anchor modules — KoreChain, Bitcoin adapter (Nethereum/NBitcoin variants), Ethereum adapter (Nethereum), TRON adapter — and the sovereign doctrine that binds them. Every concept is anchored to a named subsystem; every claim is referenced to production code or a sovereign standard. The handbook is the examiner's marking reference and the candidate's study text throughout the programme.
+
+The handbook is part of the six-artefact credential pack: `01-syllabus.md`, `02-handbook.md` (this document), `03-lab-runbook.md`, `04-mock-exam.md`, `05-case-scenarios.md`, and `06-instructor-guide.md`. All six artefacts together form the credential pack.
+
+The handbook adopts sovereign institutional prose: third-person, formal present tense, British English. Commands appear in fenced code blocks; state machines and role matrices appear as tables; doctrinal statements appear as numbered lists.
 
 ## 2. Sovereign Pillars
 
@@ -16,401 +20,557 @@ The handbook follows the shared course-material contract used throughout the rep
 6. Recovery under external network stress.
 7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
-## 3. Historical and Doctrinal Context
+## 3. Doctrinal Context
 
-### 3.1 Why the Kore Nation authored this track
+### 3.1 Why the handbook is authored
 
-The External Anchors track exists because sovereign operations need a common doctrine for the modules KoreChain, Bitcoin adapter (Nethereum/NBitcoin variants), Ethereum adapter (Nethereum), TRON adapter. Without that doctrine, candidates can memorise tool names while still failing to preserve the evidence, timing, security, or governance posture that the Nation requires.
+The Kore Nation operates the External Anchors corridor as a sovereign instrument — not a commercial offering, not an experiment, but a fiduciary instrument of sovereign settlement. The sovereign posture requires that operators understand, doctrinally, what they do when they act on this corridor: not merely which commands they execute, but what sovereign obligations those commands discharge.
 
-### 3.2 Sovereign posture
+The handbook exists to inculcate that doctrinal understanding. The Board of Examiners marks candidates against it; faculty calibrate rubric against it; regulators observe its fidelity to the production codebase. No deviation from the handbook's doctrine is acceptable in examination or in production.
 
-The sovereign posture of this track is defined by its doctrinal pillars: External chain adapter topology and custody. Anchor transaction lifecycle — submit, confirm, prove. The Nation therefore treats every route, state, anchor, or role event in this track as part of a reviewable institutional system rather than a local convenience.
+### 3.2 The External Anchors track
+
+The External Anchors track: *Anchor KoreChain roots to Bitcoin, Ethereum, TRON, and recover evidence.*
+
+Its anchor modules are KoreChain, Bitcoin adapter (Nethereum/NBitcoin variants), Ethereum adapter (Nethereum), TRON adapter. Its governing concepts include `ExternalAnchorPayload`, `ConfirmationDepth`, `FeeMarketOracle`, `ReorgWindow`, `BitcoinOpReturn`, `EthereumAnchorContract` and related production surfaces. Its regulatory anchors are: FATF Rec 15 (New Technologies); EU MiCAR (Markets in Crypto-Assets Regulation); UK FCA Cryptoasset Financial Promotions Regime; MAS PS-N02 (Singapore) DPT guidelines; US FinCEN 31 CFR 1010 (MSB obligations).
+
+The track is one of the five KoreChain-DLT tracks in the KoreChain-DLT programme. Each track has its own credential ladder (`associate`, `practitioner`, `engineer`, `architect`, `sovereign-auditor`); the Sovereign Auditor tier is one step in that ladder.
 
 ### 3.3 Failure modes guarded against
 
-The track is designed to guard against stale evidence, unsigned action, governance drift, route ambiguity, timing ambiguity, uncontrolled recovery, and summary dashboards or summaries that claim more certainty than the underlying modules can justify.
+The handbook is structured in part defensively — organised around the failure modes the Kore Nation guards against in this track:
+
+- **ExternalAnchorPayload mishandling.** Chain-specific payload embedding a KoreChain root. Incorrect handling produces evidence gaps that survive as Board findings.
+- **ConfirmationDepth mishandling.** Sovereign confirmation depth per external chain. Incorrect handling produces evidence gaps that survive as Board findings.
+- **FeeMarketOracle mishandling.** Oracle producing dynamic fee bids per chain. Incorrect handling produces evidence gaps that survive as Board findings.
+- **ReorgWindow mishandling.** Maximum allowed depth for reorganisation tolerance. Incorrect handling produces evidence gaps that survive as Board findings.
+- **BitcoinOpReturn mishandling.** OP_RETURN commitment embedding the KoreChain root. Incorrect handling produces evidence gaps that survive as Board findings.
+- **EthereumAnchorContract mishandling.** Smart contract holding committed roots with governance. Incorrect handling produces evidence gaps that survive as Board findings.
+
+Each failure mode has a defending discipline; each discipline has a named subsystem; each subsystem is covered in the module deep-dives below.
+
+### 3.4 Regulatory posture
+
+The track is anchored to the following sovereign standards:
+
+1. FATF Rec 15 (New Technologies)
+2. EU MiCAR (Markets in Crypto-Assets Regulation)
+3. UK FCA Cryptoasset Financial Promotions Regime
+4. MAS PS-N02 (Singapore) DPT guidelines
+5. US FinCEN 31 CFR 1010 (MSB obligations)
+
+The Sovereign Auditor tier requires familiarity with all anchors; higher tiers require the ability to defend compliance posture in writing or viva. No operation on this corridor is exempt from the regulatory framework.
+
+## 4. Module Deep-Dives
 
 ### 4.1 KoreChain
 
 #### 4.1.1 Purpose and charter
 
-`KoreChain` is treated in this handbook as a sovereign control surface inside the External Anchors track. Its charter is to make `ExternalAnchorPayload` and related corridor evidence attributable, reviewable, and governable within the broader posture 'External chain adapter topology and custody.'.
+`KoreChain` is the sovereign control surface within the External Anchors track responsible for chain-specific payload embedding a KoreChain root.  Its charter is to make `ExternalAnchorPayload` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "External chain adapter topology and custody."
+
+Every production action on `KoreChain` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.1.2 Subsystems and named components
 
-1. ExternalAnchorPayload service surface
-2. ConfirmationDepth service surface
-3. FeeMarketOracle service surface
-4. ReorgWindow service surface
-5. BitcoinOpReturn service surface
-6. EthereumAnchorContract service surface
+- **ConfirmationDepth service surface.** Sovereign confirmation depth per external chain.
+- **FeeMarketOracle service surface.** Oracle producing dynamic fee bids per chain.
+- **ReorgWindow service surface.** Maximum allowed depth for reorganisation tolerance.
+- **BitcoinOpReturn service surface.** OP_RETURN commitment embedding the KoreChain root.
+- **EthereumAnchorContract service surface.** Smart contract holding committed roots with governance.
+- **TronAnchorTx service surface.** TRON transaction carrying anchor payload with governance.
 
-#### 4.1.3 Data model with retention rules
+#### 4.1.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korechain_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korechain_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.1.4 Public interfaces
+#### 4.1.4 Sovereign API surfaces
 
 - `GET /v1/external-anchors/korechain/status`
 - `GET /v1/external-anchors/korechain/evidence/{id}`
 - `POST /v1/external-anchors/korechain/review`
 - `POST /v1/external-anchors/korechain/attest`
+- `POST /v1/external-anchors/korechain/anchor`
 
-#### 4.1.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `ExternalAnchorPayload` and `ReorgWindow`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.1.5 `ConfirmationDepth` in context
 
-#### 4.1.6 Security posture
+`ConfirmationDepth` represents: *Sovereign confirmation depth per external chain.*
 
-Security posture is interpreted through the track's regulatory anchors, especially FATF Rec 15 (New Technologies). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreChain`, `ConfirmationDepth` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-#### 4.1.7 Operational posture
+1. Locate a `ConfirmationDepth` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreChain` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `ReorgWindow` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.1.6 `FeeMarketOracle` as governance surface
+
+`FeeMarketOracle` represents: *Oracle producing dynamic fee bids per chain.*
+
+At the Sovereign Auditor tier the candidate recognises `FeeMarketOracle` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.2 Bitcoin adapter (Nethereum/NBitcoin variants)
 
 #### 4.2.1 Purpose and charter
 
-`Bitcoin adapter (Nethereum/NBitcoin variants)` is treated in this handbook as a sovereign control surface inside the External Anchors track. Its charter is to make `ConfirmationDepth` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Anchor transaction lifecycle — submit, confirm, prove.'.
+`Bitcoin adapter (Nethereum/NBitcoin variants)` is the sovereign control surface within the External Anchors track responsible for sovereign confirmation depth per external chain.  Its charter is to make `ConfirmationDepth` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Anchor transaction lifecycle — submit, confirm, prove."
+
+Every production action on `Bitcoin adapter (Nethereum/NBitcoin variants)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.2.2 Subsystems and named components
 
-1. BitcoinOpReturn service surface
-2. EthereumAnchorContract service surface
-3. TronAnchorTx service surface
-4. AnchorWallet service surface
-5. EvidenceRecoveryKit service surface
-6. AnchorRateLimit service surface
+- **FeeMarketOracle service surface.** Oracle producing dynamic fee bids per chain.
+- **ReorgWindow service surface.** Maximum allowed depth for reorganisation tolerance.
+- **BitcoinOpReturn service surface.** OP_RETURN commitment embedding the KoreChain root.
+- **EthereumAnchorContract service surface.** Smart contract holding committed roots with governance.
+- **TronAnchorTx service surface.** TRON transaction carrying anchor payload with governance.
+- **AnchorWallet service surface.** Threshold-custody wallet funding external anchors.
 
-#### 4.2.3 Data model with retention rules
+#### 4.2.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `bitcoin-adapter-nethereum/nbitcoin-variants_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `bitcoin_adapte_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.2.4 Public interfaces
+#### 4.2.4 Sovereign API surfaces
 
-- `GET /v1/external-anchors/bitcoin-adapter-nethereum/nbitcoin-variants/status`
-- `GET /v1/external-anchors/bitcoin-adapter-nethereum/nbitcoin-variants/evidence/{id}`
-- `POST /v1/external-anchors/bitcoin-adapter-nethereum/nbitcoin-variants/review`
-- `POST /v1/external-anchors/bitcoin-adapter-nethereum/nbitcoin-variants/attest`
+- `GET /v1/external-anchors/bitcoin_adapter_nethereum_nbitcoin_variants/status`
+- `GET /v1/external-anchors/bitcoin_adapter_nethereum_nbitcoin_variants/evidence/{id}`
+- `POST /v1/external-anchors/bitcoin_adapter_nethereum_nbitcoin_variants/review`
+- `POST /v1/external-anchors/bitcoin_adapter_nethereum_nbitcoin_variants/attest`
+- `POST /v1/external-anchors/bitcoin_adapter_nethereum_nbitcoin_variants/anchor`
 
-#### 4.2.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `ConfirmationDepth` and `BitcoinOpReturn`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.2.5 `FeeMarketOracle` in context
 
-#### 4.2.6 Security posture
+`FeeMarketOracle` represents: *Oracle producing dynamic fee bids per chain.*
 
-Security posture is interpreted through the track's regulatory anchors, especially EU MiCAR (Markets in Crypto-Assets Regulation). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `Bitcoin adapter (Nethereum/NBitcoin variants)`, `FeeMarketOracle` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-#### 4.2.7 Operational posture
+1. Locate a `FeeMarketOracle` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `Bitcoin adapter (Nethereum/NBitcoin variants)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `BitcoinOpReturn` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.2.6 `ReorgWindow` as governance surface
+
+`ReorgWindow` represents: *Maximum allowed depth for reorganisation tolerance.*
+
+At the Sovereign Auditor tier the candidate recognises `ReorgWindow` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.3 Ethereum adapter (Nethereum)
 
 #### 4.3.1 Purpose and charter
 
-`Ethereum adapter (Nethereum)` is treated in this handbook as a sovereign control surface inside the External Anchors track. Its charter is to make `FeeMarketOracle` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Fee market posture and sovereign budget envelope.'.
+`Ethereum adapter (Nethereum)` is the sovereign control surface within the External Anchors track responsible for oracle producing dynamic fee bids per chain.  Its charter is to make `FeeMarketOracle` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Fee market posture and sovereign budget envelope."
+
+Every production action on `Ethereum adapter (Nethereum)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.3.2 Subsystems and named components
 
-1. EvidenceRecoveryKit service surface
-2. AnchorRateLimit service surface
-3. ExternalChainObserver service surface
-4. ForensicLedger service surface
-5. ChainSelectionMatrix service surface
-6. SovereignBudgetBook service surface
+- **ReorgWindow service surface.** Maximum allowed depth for reorganisation tolerance.
+- **BitcoinOpReturn service surface.** OP_RETURN commitment embedding the KoreChain root.
+- **EthereumAnchorContract service surface.** Smart contract holding committed roots with governance.
+- **TronAnchorTx service surface.** TRON transaction carrying anchor payload with governance.
+- **AnchorWallet service surface.** Threshold-custody wallet funding external anchors.
+- **EvidenceRecoveryKit service surface.** Runbook for reconstructing anchor evidence from raw chain data.
 
-#### 4.3.3 Data model with retention rules
+#### 4.3.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `ethereum-adapter-nethereum_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `ethereum_adapt_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.3.4 Public interfaces
+#### 4.3.4 Sovereign API surfaces
 
-- `GET /v1/external-anchors/ethereum-adapter-nethereum/status`
-- `GET /v1/external-anchors/ethereum-adapter-nethereum/evidence/{id}`
-- `POST /v1/external-anchors/ethereum-adapter-nethereum/review`
-- `POST /v1/external-anchors/ethereum-adapter-nethereum/attest`
+- `GET /v1/external-anchors/ethereum_adapter_nethereum/status`
+- `GET /v1/external-anchors/ethereum_adapter_nethereum/evidence/{id}`
+- `POST /v1/external-anchors/ethereum_adapter_nethereum/review`
+- `POST /v1/external-anchors/ethereum_adapter_nethereum/attest`
+- `POST /v1/external-anchors/ethereum_adapter_nethereum/anchor`
 
-#### 4.3.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `FeeMarketOracle` and `EthereumAnchorContract`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.3.5 `ReorgWindow` in context
 
-#### 4.3.6 Security posture
+`ReorgWindow` represents: *Maximum allowed depth for reorganisation tolerance.*
 
-Security posture is interpreted through the track's regulatory anchors, especially UK FCA Cryptoasset Financial Promotions Regime. Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `Ethereum adapter (Nethereum)`, `ReorgWindow` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-#### 4.3.7 Operational posture
+1. Locate a `ReorgWindow` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `Ethereum adapter (Nethereum)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `EthereumAnchorContract` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.3.6 `BitcoinOpReturn` as governance surface
+
+`BitcoinOpReturn` represents: *OP_RETURN commitment embedding the KoreChain root.*
+
+At the Sovereign Auditor tier the candidate recognises `BitcoinOpReturn` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.4 TRON adapter
 
 #### 4.4.1 Purpose and charter
 
-`TRON adapter` is treated in this handbook as a sovereign control surface inside the External Anchors track. Its charter is to make `ReorgWindow` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Re-org tolerance and confirmation depth discipline.'.
+`TRON adapter` is the sovereign control surface within the External Anchors track responsible for maximum allowed depth for reorganisation tolerance.  Its charter is to make `ReorgWindow` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Re-org tolerance and confirmation depth discipline."
+
+Every production action on `TRON adapter` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.4.2 Subsystems and named components
 
-1. ChainSelectionMatrix service surface
-2. SovereignBudgetBook service surface
-3. CrossChainBridgePosture service surface
-4. ExternalAnchorPayload service surface
-5. ConfirmationDepth service surface
-6. FeeMarketOracle service surface
+- **BitcoinOpReturn service surface.** OP_RETURN commitment embedding the KoreChain root.
+- **EthereumAnchorContract service surface.** Smart contract holding committed roots with governance.
+- **TronAnchorTx service surface.** TRON transaction carrying anchor payload with governance.
+- **AnchorWallet service surface.** Threshold-custody wallet funding external anchors.
+- **EvidenceRecoveryKit service surface.** Runbook for reconstructing anchor evidence from raw chain data.
+- **AnchorRateLimit service surface.** Sovereign-budget rate limit on anchor transactions.
 
-#### 4.4.3 Data model with retention rules
+#### 4.4.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `tron-adapter_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
-
-#### 4.4.4 Public interfaces
-
-- `GET /v1/external-anchors/tron-adapter/status`
-- `GET /v1/external-anchors/tron-adapter/evidence/{id}`
-- `POST /v1/external-anchors/tron-adapter/review`
-- `POST /v1/external-anchors/tron-adapter/attest`
-
-#### 4.4.5 State machines
-
-The module participates in the track workflow by exposing reviewable status transitions around `ReorgWindow` and `TronAnchorTx`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
-
-#### 4.4.6 Security posture
-
-Security posture is interpreted through the track's regulatory anchors, especially MAS PS-N02 (Singapore) DPT guidelines. Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
-
-#### 4.4.7 Operational posture
-
-Operationally, `TRON adapter` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `TronAnchorTx` remains within the drift, timing, or governance boundaries declared by the track.
-
-
-## 5. Cross-Module Flows
-
-### 5.1 Flow 1 - Intake to sealed evidence
-
-| Step | Module | Action | Evidence |
+| Field | Type | Meaning | Retention |
 |---|---|---|---|
-| 1 | KoreChain | Intake the governing event | signed request or identifier |
-| 2 | Bitcoin adapter (Nethereum/NBitcoin variants) | Validate policy and scope | countersigned review note |
-| 3 | TRON adapter | Seal or publish the reviewed result | durable evidence envelope |
+| `tron_adapter_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-### 5.2 Flow 2 - Drift, exception, or incident
+#### 4.4.4 Sovereign API surfaces
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | KoreChain | Detect off-nominal posture | metric, identifier, or state code |
-| 2 | TRON adapter | Escalate through the doctrinal lane | escalation or incident note |
-| 3 | Board or reviewer lane | Close with attributable decision | signed closing record |
+- `GET /v1/external-anchors/tron_adapter/status`
+- `GET /v1/external-anchors/tron_adapter/evidence/{id}`
+- `POST /v1/external-anchors/tron_adapter/review`
+- `POST /v1/external-anchors/tron_adapter/attest`
+- `POST /v1/external-anchors/tron_adapter/anchor`
 
-### 5.3 Flow 3 - Audit and re-attestation
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | Faculty / operator lane | Gather track evidence | runbook or case bundle |
-| 2 | Review lane | Compare against pillar and regulation | moderation worksheet |
-| 3 | Auditor or Board lane | Ratify, reject, or renew | signed attestation |
+#### 4.4.5 `BitcoinOpReturn` in context
 
-## 6. Regulatory and Standards Anchors
+`BitcoinOpReturn` represents: *OP_RETURN commitment embedding the KoreChain root.*
 
-1. FATF Rec 15 (New Technologies) matters because the Kore Nation interprets it as a sovereign obligation on external anchors evidence, control, and review quality.
-2. EU MiCAR (Markets in Crypto-Assets Regulation) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-3. UK FCA Cryptoasset Financial Promotions Regime matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-4. MAS PS-N02 (Singapore) DPT guidelines matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-5. US FinCEN 31 CFR 1010 (MSB obligations) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
+Within `TRON adapter`, `BitcoinOpReturn` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-## 7. Concept Catalogue
+1. Locate a `BitcoinOpReturn` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-### 7.1 `ExternalAnchorPayload`
+#### 4.4.6 `EthereumAnchorContract` as governance surface
 
-Chain-specific payload embedding a KoreChain root. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'External chain adapter topology and custody.'.
+`EthereumAnchorContract` represents: *Smart contract holding committed roots with governance.*
 
-### 7.2 `ConfirmationDepth`
+At the Sovereign Auditor tier the candidate recognises `EthereumAnchorContract` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
-Sovereign confirmation depth per external chain. In course doctrine, the concept is always read against the modules `Bitcoin adapter (Nethereum/NBitcoin variants)` and the pillar 'Anchor transaction lifecycle — submit, confirm, prove.'.
 
-### 7.3 `FeeMarketOracle`
 
-Oracle producing dynamic fee bids per chain. In course doctrine, the concept is always read against the modules `Ethereum adapter (Nethereum)` and the pillar 'Fee market posture and sovereign budget envelope.'.
+## 5. Concept Dictionary
 
-### 7.4 `ReorgWindow`
+### 5.1 `ExternalAnchorPayload`
 
-Maximum allowed depth for reorganisation tolerance. In course doctrine, the concept is always read against the modules `TRON adapter` and the pillar 'Re-org tolerance and confirmation depth discipline.'.
+**Definition.** Chain-specific payload embedding a KoreChain root.
 
-### 7.5 `BitcoinOpReturn`
+**Doctrinal anchor.** `ExternalAnchorPayload` satisfies the pillar *'External chain adapter topology and custody.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-OP_RETURN commitment embedding the KoreChain root. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Chain-specific forensics and evidence retrieval.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ExternalAnchorPayload` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.6 `EthereumAnchorContract`
+**Common misreading.** Candidates sometimes equate `ExternalAnchorPayload` with `ConfirmationDepth` because both appear in `KoreChain`. They are distinct: `ExternalAnchorPayload` is chain-specific payload embedding a KoreChain root while `ConfirmationDepth` is sovereign confirmation depth per external chain..
 
-Smart contract holding committed roots with governance. In course doctrine, the concept is always read against the modules `Bitcoin adapter (Nethereum/NBitcoin variants)` and the pillar 'Recovery under external network stress.'.
 
-### 7.7 `TronAnchorTx`
+### 5.2 `ConfirmationDepth`
 
-TRON transaction carrying anchor payload with governance. In course doctrine, the concept is always read against the modules `Ethereum adapter (Nethereum)` and the pillar 'External chain adapter topology and custody.'.
+**Definition.** Sovereign confirmation depth per external chain.
 
-### 7.8 `AnchorWallet`
+**Doctrinal anchor.** `ConfirmationDepth` satisfies the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `Bitcoin adapter (Nethereum/NBitcoin variants)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Threshold-custody wallet funding external anchors. In course doctrine, the concept is always read against the modules `TRON adapter` and the pillar 'Anchor transaction lifecycle — submit, confirm, prove.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ConfirmationDepth` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.9 `EvidenceRecoveryKit`
+**Common misreading.** Candidates sometimes equate `ConfirmationDepth` with `FeeMarketOracle` because both appear in `Bitcoin adapter (Nethereum/NBitcoin variants)`. They are distinct: `ConfirmationDepth` is sovereign confirmation depth per external chain while `FeeMarketOracle` is oracle producing dynamic fee bids per chain..
 
-Runbook for reconstructing anchor evidence from raw chain data. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Fee market posture and sovereign budget envelope.'.
 
-### 7.10 `AnchorRateLimit`
+### 5.3 `FeeMarketOracle`
 
-Sovereign-budget rate limit on anchor transactions. In course doctrine, the concept is always read against the modules `Bitcoin adapter (Nethereum/NBitcoin variants)` and the pillar 'Re-org tolerance and confirmation depth discipline.'.
+**Definition.** Oracle producing dynamic fee bids per chain.
 
-### 7.11 `ExternalChainObserver`
+**Doctrinal anchor.** `FeeMarketOracle` satisfies the pillar *'Fee market posture and sovereign budget envelope.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `Ethereum adapter (Nethereum)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Independent external observer co-signing confirmations. In course doctrine, the concept is always read against the modules `Ethereum adapter (Nethereum)` and the pillar 'Chain-specific forensics and evidence retrieval.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `FeeMarketOracle` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.12 `ForensicLedger`
+**Common misreading.** Candidates sometimes equate `FeeMarketOracle` with `ReorgWindow` because both appear in `Ethereum adapter (Nethereum)`. They are distinct: `FeeMarketOracle` is oracle producing dynamic fee bids per chain while `ReorgWindow` is maximum allowed depth for reorganisation tolerance..
 
-Ledger indexing external anchor transactions per root. In course doctrine, the concept is always read against the modules `TRON adapter` and the pillar 'Recovery under external network stress.'.
 
-### 7.13 `ChainSelectionMatrix`
+### 5.4 `ReorgWindow`
 
-Matrix governing which chain anchors which asset class. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'External chain adapter topology and custody.'.
+**Definition.** Maximum allowed depth for reorganisation tolerance.
 
-### 7.14 `SovereignBudgetBook`
+**Doctrinal anchor.** `ReorgWindow` satisfies the pillar *'Re-org tolerance and confirmation depth discipline.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `TRON adapter`, and can describe what goes wrong when it is absent or mis-applied.
 
-Sovereign treasury book tracking anchor costs. In course doctrine, the concept is always read against the modules `Bitcoin adapter (Nethereum/NBitcoin variants)` and the pillar 'Anchor transaction lifecycle — submit, confirm, prove.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ReorgWindow` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.15 `CrossChainBridgePosture`
+**Common misreading.** Candidates sometimes equate `ReorgWindow` with `BitcoinOpReturn` because both appear in `TRON adapter`. They are distinct: `ReorgWindow` is maximum allowed depth for reorganisation tolerance while `BitcoinOpReturn` is oP_RETURN commitment embedding the KoreChain root..
 
-Posture doc describing bridge relationships with each chain. In course doctrine, the concept is always read against the modules `Ethereum adapter (Nethereum)` and the pillar 'Fee market posture and sovereign budget envelope.'.
 
-## 8. Worked Exemplars
+### 5.5 `BitcoinOpReturn`
 
-### 8.1 Worked Exemplar 1
+**Definition.** OP_RETURN commitment embedding the KoreChain root.
 
-Scenario: the candidate is given a live-shaped external anchors event involving `ExternalAnchorPayload` and a governance or control question tied to `ConfirmationDepth`.
+**Doctrinal anchor.** `BitcoinOpReturn` satisfies the pillar *'Chain-specific forensics and evidence retrieval.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `BitcoinOpReturn` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `BitcoinOpReturn` with `EthereumAnchorContract` because both appear in `KoreChain`. They are distinct: `BitcoinOpReturn` is oP_RETURN commitment embedding the KoreChain root while `EthereumAnchorContract` is smart contract holding committed roots with governance..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.6 `EthereumAnchorContract`
 
-### 8.2 Worked Exemplar 2
+**Definition.** Smart contract holding committed roots with governance.
 
-Scenario: the candidate is given a live-shaped external anchors event involving `ConfirmationDepth` and a governance or control question tied to `FeeMarketOracle`.
+**Doctrinal anchor.** `EthereumAnchorContract` satisfies the pillar *'Recovery under external network stress.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `Bitcoin adapter (Nethereum/NBitcoin variants)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `Bitcoin adapter (Nethereum/NBitcoin variants)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `EthereumAnchorContract` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `EthereumAnchorContract` with `TronAnchorTx` because both appear in `Bitcoin adapter (Nethereum/NBitcoin variants)`. They are distinct: `EthereumAnchorContract` is smart contract holding committed roots with governance while `TronAnchorTx` is tRON transaction carrying anchor payload with governance..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.7 `TronAnchorTx`
 
-### 8.3 Worked Exemplar 3
+**Definition.** TRON transaction carrying anchor payload with governance.
 
-Scenario: the candidate is given a live-shaped external anchors event involving `FeeMarketOracle` and a governance or control question tied to `ReorgWindow`.
+**Doctrinal anchor.** `TronAnchorTx` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `Ethereum adapter (Nethereum)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `Ethereum adapter (Nethereum)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `TronAnchorTx` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `TronAnchorTx` with `AnchorWallet` because both appear in `Ethereum adapter (Nethereum)`. They are distinct: `TronAnchorTx` is tRON transaction carrying anchor payload with governance while `AnchorWallet` is threshold-custody wallet funding external anchors..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.8 `AnchorWallet`
 
-### 8.4 Worked Exemplar 4
+**Definition.** Threshold-custody wallet funding external anchors.
 
-Scenario: the candidate is given a live-shaped external anchors event involving `ReorgWindow` and a governance or control question tied to `BitcoinOpReturn`.
+**Doctrinal anchor.** `AnchorWallet` satisfies the pillar *'External chain adapter topology and custody.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `TRON adapter`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `TRON adapter`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `AnchorWallet` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `AnchorWallet` with `EvidenceRecoveryKit` because both appear in `TRON adapter`. They are distinct: `AnchorWallet` is threshold-custody wallet funding external anchors while `EvidenceRecoveryKit` is runbook for reconstructing anchor evidence from raw chain data..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.9 `EvidenceRecoveryKit`
 
-### 8.5 Worked Exemplar 5
+**Definition.** Runbook for reconstructing anchor evidence from raw chain data.
 
-Scenario: the candidate is given a live-shaped external anchors event involving `BitcoinOpReturn` and a governance or control question tied to `EthereumAnchorContract`.
+**Doctrinal anchor.** `EvidenceRecoveryKit` satisfies the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `EvidenceRecoveryKit` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `EvidenceRecoveryKit` with `AnchorRateLimit` because both appear in `KoreChain`. They are distinct: `EvidenceRecoveryKit` is runbook for reconstructing anchor evidence from raw chain data while `AnchorRateLimit` is sovereign-budget rate limit on anchor transactions..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.10 `AnchorRateLimit`
 
-## 9. Common Pitfalls and Corrective Doctrine
+**Definition.** Sovereign-budget rate limit on anchor transactions.
 
-1. Pitfall: treating `ExternalAnchorPayload` as self-explanatory. Sovereign cost: hidden ambiguity reaches production or moderation. Corrective doctrine: force the candidate to tie the concept back to a named module, actor, and evidence surface.
-2. Pitfall: mishandling `ConfirmationDepth`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-3. Pitfall: mishandling `FeeMarketOracle`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-4. Pitfall: mishandling `ReorgWindow`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-5. Pitfall: mishandling `BitcoinOpReturn`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-6. Pitfall: mishandling `EthereumAnchorContract`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-7. Pitfall: mishandling `TronAnchorTx`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-8. Pitfall: mishandling `AnchorWallet`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-9. Pitfall: mishandling `EvidenceRecoveryKit`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-10. Pitfall: mishandling `AnchorRateLimit`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
+**Doctrinal anchor.** `AnchorRateLimit` satisfies the pillar *'Fee market posture and sovereign budget envelope.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `Bitcoin adapter (Nethereum/NBitcoin variants)`, and can describe what goes wrong when it is absent or mis-applied.
 
-## 10. Exam Preparation Map
+**Assessment signal.** In a viva, a panel member may present a scenario where `AnchorRateLimit` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Candidates should map the syllabus learning outcomes to three recurring tasks: naming real modules and concepts correctly, defending the doctrinal consequence of a control or evidence decision, and producing a sealed evidence bundle that a moderator or sovereign auditor can read without reconstruction.
+**Common misreading.** Candidates sometimes equate `AnchorRateLimit` with `ExternalChainObserver` because both appear in `Bitcoin adapter (Nethereum/NBitcoin variants)`. They are distinct: `AnchorRateLimit` is sovereign-budget rate limit on anchor transactions while `ExternalChainObserver` is independent external observer co-signing confirmations..
 
-## 11. Reading List
 
-1. docs/whitepapers/korechain-certification.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. FATF Rec 15 (New Technologies)
-4. EU MiCAR (Markets in Crypto-Assets Regulation)
-5. UK FCA Cryptoasset Financial Promotions Regime
-6. MAS PS-N02 (Singapore) DPT guidelines
-7. US FinCEN 31 CFR 1010 (MSB obligations)
-8. KoreChain doctrine and production operating notes
-9. Bitcoin adapter (Nethereum/NBitcoin variants) doctrine and production operating notes
-10. Ethereum adapter (Nethereum) doctrine and production operating notes
-11. TRON adapter doctrine and production operating notes
-12. ExternalAnchorPayload handling standard
-13. ConfirmationDepth handling standard
-14. FeeMarketOracle handling standard
-15. ReorgWindow handling standard
-16. BitcoinOpReturn handling standard
-17. EthereumAnchorContract handling standard
-18. TronAnchorTx handling standard
-19. AnchorWallet handling standard
-20. EvidenceRecoveryKit handling standard
-21. AnchorRateLimit handling standard
-22. ExternalChainObserver handling standard
-23. ForensicLedger handling standard
-24. ChainSelectionMatrix handling standard
-25. SovereignBudgetBook handling standard
+### 5.11 `ExternalChainObserver`
 
-## 12. Closing Statement
+**Definition.** Independent external observer co-signing confirmations.
 
-The External Anchors handbook exists to keep the credential anchored to live subsystem and governance reality. The candidate who masters it can explain what the named modules do, what the named concepts mean, and why sovereign review would accept or reject a given action or evidence pack.
+**Doctrinal anchor.** `ExternalChainObserver` satisfies the pillar *'Re-org tolerance and confirmation depth discipline.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `Ethereum adapter (Nethereum)`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `ExternalChainObserver` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `ExternalChainObserver` with `ForensicLedger` because both appear in `Ethereum adapter (Nethereum)`. They are distinct: `ExternalChainObserver` is independent external observer co-signing confirmations while `ForensicLedger` is ledger indexing external anchor transactions per root..
+
+
+### 5.12 `ForensicLedger`
+
+**Definition.** Ledger indexing external anchor transactions per root.
+
+**Doctrinal anchor.** `ForensicLedger` satisfies the pillar *'Chain-specific forensics and evidence retrieval.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `TRON adapter`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `ForensicLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `ForensicLedger` with `ChainSelectionMatrix` because both appear in `TRON adapter`. They are distinct: `ForensicLedger` is ledger indexing external anchor transactions per root while `ChainSelectionMatrix` is matrix governing which chain anchors which asset class..
+
+
+
+## 6. Regulatory Framework
+
+### 6.1 FATF Rec 15 (New Technologies)
+
+The Kore Nation is obligated under *FATF Rec 15 (New Technologies)* to maintain sovereign evidence of every operation performed within the External Anchors corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.2 EU MiCAR (Markets in Crypto-Assets Regulation)
+
+The Kore Nation is obligated under *EU MiCAR (Markets in Crypto-Assets Regulation)* to maintain sovereign evidence of every operation performed within the External Anchors corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `Bitcoin adapter (Nethereum/NBitcoin variants)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.3 UK FCA Cryptoasset Financial Promotions Regime
+
+The Kore Nation is obligated under *UK FCA Cryptoasset Financial Promotions Regime* to maintain sovereign evidence of every operation performed within the External Anchors corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `Ethereum adapter (Nethereum)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.4 MAS PS-N02 (Singapore) DPT guidelines
+
+The Kore Nation is obligated under *MAS PS-N02 (Singapore) DPT guidelines* to maintain sovereign evidence of every operation performed within the External Anchors corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `TRON adapter` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.5 US FinCEN 31 CFR 1010 (MSB obligations)
+
+The Kore Nation is obligated under *US FinCEN 31 CFR 1010 (MSB obligations)* to maintain sovereign evidence of every operation performed within the External Anchors corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+
+## 7. Worked Exemplars
+
+### 7.1 Normal-path exemplar
+
+**Scenario.** A candidate submits a signed envelope to `KoreChain` requesting a `ExternalAnchorPayload` operation within corridor `corridor:sandbox:external-anchors-sa`.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature; routes to `KoreChain`.
+2. `KoreChain` validates the corridor entitlement against the persona handle.
+3. The operation is accepted; a `ExternalAnchorPayload` record is written with `state_code=1`.
+4. A KoreChain anchor is submitted; `anchor_tx_id` is populated within 90 seconds.
+5. The caller receives HTTP 201 with the record identifier and anchor reference.
+
+**Doctrinal note.** `ExternalAnchorPayload` (chain-specific payload embedding a KoreChain root.) produces an evidence record that survives Board, regulator, and sovereign-auditor scrutiny. If step 4 times out, the record remains at `state_code=1` with `anchor_pending=true` until the compaction job resolves it.
+
+---
+
+### 7.2 Failure-mode exemplar
+
+**Scenario.** A candidate submits a `ConfirmationDepth` envelope to `KoreChain` but the corridor is not whitelisted for the persona.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature (passes).
+2. `KoreChain` validates corridor entitlement — fails; reason `corridor_not_whitelisted`.
+3. HTTP 403 returned with reason body.
+4. Sentinel opens `CASE_OPEN` on the persona.
+5. The attempt is logged with `state_code=0` (REJECTED); no record written.
+
+**Doctrinal note.** `ConfirmationDepth` (sovereign confirmation depth per external chain.) must never transit on an unapproved corridor. The fail-closed posture means the operation is refused, not deferred.
+
+---
+
+### 7.3 Recovery exemplar
+
+**Scenario.** A `FeeMarketOracle` record has been written but the KoreChain anchor transaction timed out after 300 seconds.
+
+**Observed path.**
+
+1. `TRON adapter` detects `anchor_pending=true` on the record during compaction.
+2. The compaction job re-submits the anchor payload.
+3. On success, `anchor_tx_id` is populated and `anchor_pending` cleared.
+4. The compaction event is recorded in the audit log.
+5. If re-submission fails three times, the record enters `anchor_failed` state; Sentinel opens `CASE_ELEVATED` for human review.
+
+**Doctrinal note.** `FeeMarketOracle` (oracle producing dynamic fee bids per chain.) must always reach an anchored state before it is considered sovereign evidence. A `anchor_failed` record is not acceptable as evidence until resolved by a Sovereign Auditor.
+
+---
+
+### 7.4 Cross-module interaction exemplar
+
+**Scenario.** An operation requires `ExternalAnchorPayload` in `KoreChain` and `ConfirmationDepth` in `TRON adapter` to complete atomically. `KoreChain` succeeds; `TRON adapter` fails.
+
+**Observed path.**
+
+1. `KoreChain` writes the `ExternalAnchorPayload` record with `state_code=1`.
+2. `TRON adapter` rejects the `ConfirmationDepth` operation with `reason=validation_gap`.
+3. The composite operation enters `state_code=5` (STUCK).
+4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
+5. The Auditor reviews both records, confirms the `KoreChain` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.
+6. Both records are updated to `state_code=3` (CANCELLED) with the Auditor's persona reference and the intervention anchor on KoreChain.
+
+**Doctrinal note.** Cross-module atomicity is a sovereign obligation. A partially-completed operation is never acceptable as a completed operation, even if one leg was successful.
+
+
+## 8. Assessment Architecture
+
+| Surface | Weight | Notes |
+|---|---:|---|
+| Written examination | 20% | Closed-book sovereign written paper |
+| Laboratory corridor assessment | 30% | Corridor, case, or workshop evaluation |
+| Viva / case defence | 50% | Oral defence anchored to evidence and doctrine |
+
+- Pass threshold: **75%** aggregate.
+- Distinction threshold: **90%** aggregate.
+- All mandatory evidence artefacts must be submitted before marking is finalised.
+- Appeals: Academy Registrar within 10 working days of result issue.
+
+### 8.1 Mandatory evidence artefacts
+
+The following artefacts are mandatory before marking is finalised:
+
+1. Signed extracts demonstrating `ExternalAnchorPayload` and `ConfirmationDepth` handling.
+2. Operational notes tied to `KoreChain` and `TRON adapter`.
+3. A reviewed evidence bundle showing `FeeMarketOracle` and `ReorgWindow` in context.
+4. An attributable case note or runbook reference using `BitcoinOpReturn` correctly.
+5. Viva notes, rubric sheets, and any countersignatures required by the Board.
+
+### 8.2 Re-attestation cadence
+
+Holders complete abbreviated annual re-attestation and full renewal at month 24. Re-attestation requires: role history, recent evidence samples, no unresolved Honour breach, and confirmation the holder can still interpret the track's named subsystem and evidence surfaces without doctrinal drift. A holder who cannot pass re-attestation must surrender the credential and re-sit the full programme.
+
+
+## 9. Closing Statement
+
+The External Anchors Sovereign Auditor credential establishes the sovereign floor for correct handling of the track's real subsystems, regulatory anchors, and evidence surfaces. The holder is examined on attributable understanding — not on decorative familiarity — and is expected to preserve that standard in every corridor act for the lifetime of the credential.
+
+The candidate who holds this credential has demonstrated, under sovereign examination conditions, understanding of `ExternalAnchorPayload`, `ConfirmationDepth`, `FeeMarketOracle`, and the full track doctrine as described in this handbook. That understanding is the credential.
+
+*End of handbook.*

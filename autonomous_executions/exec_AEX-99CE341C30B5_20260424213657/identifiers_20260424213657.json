@@ -1,0 +1,13 @@
+{
+  "kore_id": "KID-TXN-cc90a516-72c3-40a2-a192-e2ad0eccd945",
+  "uetr": "4a8037a6-d3ca-4d0e-ab84-17bd915cddc7",
+  "route_id": "ROUTE-6DB185038E4D",
+  "pay_pack_id": "PPK-9086dc5e-932d-4cf8-bfbb-b50cd0d46d2a",
+  "gfo_session": "GFO-18CF2244963C",
+  "last_mile_session": "LMC-CD2A81E64EED",
+  "escrow_id": "ESC-SAMOS_RTGS-2026-04-24-4B3F3E43",
+  "release_id": "REL-20260424213657-452A1F",
+  "settlement_tx_id": "KESF-2026-04-24-6febb371",
+  "blockchain_anchor": "b4017f0d07d1402e88fe65090960b3eb377c84d74442e1bcd0cc65315e90e404",
+  "verification_hash": "8261e4478243518f77f71796010ed790af9c3f2cc23e8669671f80713832e516"
+}

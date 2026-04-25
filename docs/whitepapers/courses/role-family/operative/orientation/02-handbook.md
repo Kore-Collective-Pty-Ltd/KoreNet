@@ -1,10 +1,14 @@
-# Role Family - Operative Family - Orientation (KN-RF-OPS) - Student Handbook
+# Role Family — Operative Family — Orientation (KN-RF-OPS) — Student Handbook
 
 ## 1. Abstract
 
-This handbook is the sovereign institutional textbook for the Role Family Operative Family Orientation credential. It is authored from the live curriculum registry and the Kore Nation's operating doctrine and is intended to teach candidates how the track's named modules, concepts, and regulatory anchors fit together as a governed system rather than as isolated terms.
+This student handbook is the sovereign institutional textbook for the Role Family Operative Family Orientation credential (`KN-RF-OPS`). It is authored from the production codebase and sovereign operating doctrine of the Kore Nation. The handbook carries candidates from prerequisite literacy to doctrinal and practical competence at the Orientation tier.
 
-The handbook follows the shared course-material contract used throughout the repository: abstract and pillars, historical and doctrinal context, a module deep-dive for every anchor module, cross-module flows, regulatory interpretation, a concept catalogue, worked exemplars, pitfalls, exam preparation mapping, and a reading list. It is designed to be used alongside the other five artefacts in the same unit.
+The handbook covers the anchor modules — KoreNet.API (operations plane), OmniView, KorePulse, KoreCard (teller operations) — and the sovereign doctrine that binds them. Every concept is anchored to a named subsystem; every claim is referenced to production code or a sovereign standard. The handbook is the examiner's marking reference and the candidate's study text throughout the programme.
+
+The handbook is part of the six-artefact credential pack: `01-syllabus.md`, `02-handbook.md` (this document), `03-lab-runbook.md`, `04-mock-exam.md`, `05-case-scenarios.md`, and `06-instructor-guide.md`. All six artefacts together form the credential pack.
+
+The handbook adopts sovereign institutional prose: third-person, formal present tense, British English. Commands appear in fenced code blocks; state machines and role matrices appear as tables; doctrinal statements appear as numbered lists.
 
 ## 2. Sovereign Pillars
 
@@ -14,403 +18,559 @@ The handbook follows the shared course-material contract used throughout the rep
 4. Incident first-responder duties.
 5. Teller operations and client-facing conduct.
 6. Watch rotation and fatigue management.
-7. Role conduct remains attributable under Bond of Honour discipline.
+7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
-## 3. Historical and Doctrinal Context
+## 3. Doctrinal Context
 
-### 3.1 Why the Kore Nation authored this track
+### 3.1 Why the handbook is authored
 
-The Operative Family track exists because sovereign operations need a common doctrine for the modules KoreNet.API (operations plane), OmniView, KorePulse, KoreCard (teller operations). Without that doctrine, candidates can memorise tool names while still failing to preserve the evidence, timing, security, or governance posture that the Nation requires.
+The Kore Nation operates the Operative Family corridor as a sovereign instrument — not a commercial offering, not an experiment, but a fiduciary instrument of sovereign settlement. The sovereign posture requires that operators understand, doctrinally, what they do when they act on this corridor: not merely which commands they execute, but what sovereign obligations those commands discharge.
 
-### 3.2 Sovereign posture
+The handbook exists to inculcate that doctrinal understanding. The Board of Examiners marks candidates against it; faculty calibrate rubric against it; regulators observe its fidelity to the production codebase. No deviation from the handbook's doctrine is acceptable in examination or in production.
 
-The sovereign posture of this track is defined by its doctrinal pillars: Line-operator entitlement and scope. Shift handover with sovereign witness. The Nation therefore treats every route, state, anchor, or role event in this track as part of a reviewable institutional system rather than a local convenience.
+### 3.2 The Operative Family track
+
+The Operative Family track: *Runs the Kore Nation day-by-day — operators, tellers, officers of the watch.*
+
+Its anchor modules are KoreNet.API (operations plane), OmniView, KorePulse, KoreCard (teller operations). Its governing concepts include `RoleClaim (OPS)`, `ShiftHandoverEnvelope`, `LineRunbookEnvelope`, `FirstResponderDossier`, `TellerSession`, `WatchRotation` and related production surfaces. Its regulatory anchors are: ISO/IEC 27035 (Incident management); ISO 22301 (Business continuity management); ISO 10002 (Customer complaint handling); FCA / FINRA conduct of business rules; OSH / ILO guidelines on shift work.
+
+The track is one of the four role families in the Role Family programme. Each track has its own credential ladder (`orientation`); the Orientation tier is one step in that ladder.
 
 ### 3.3 Failure modes guarded against
 
-The track is designed to guard against stale evidence, unsigned action, governance drift, route ambiguity, timing ambiguity, uncontrolled recovery, and summary dashboards or summaries that claim more certainty than the underlying modules can justify.
+The handbook is structured in part defensively — organised around the failure modes the Kore Nation guards against in this track:
+
+- **RoleClaim (OPS) mishandling.** KoreID JSON claim marking a principal as Operative family. Incorrect handling produces evidence gaps that survive as Board findings.
+- **ShiftHandoverEnvelope mishandling.** Signed handover record with witness persona. Incorrect handling produces evidence gaps that survive as Board findings.
+- **LineRunbookEnvelope mishandling.** Signed runbook envelope tied to a specific operation. Incorrect handling produces evidence gaps that survive as Board findings.
+- **FirstResponderDossier mishandling.** Dossier produced by the first responder to an incident. Incorrect handling produces evidence gaps that survive as Board findings.
+- **TellerSession mishandling.** Authorised teller session with customer-facing entitlement. Incorrect handling produces evidence gaps that survive as Board findings.
+- **WatchRotation mishandling.** Rotation schedule with fatigue and on-call constraints. Incorrect handling produces evidence gaps that survive as Board findings.
+
+Each failure mode has a defending discipline; each discipline has a named subsystem; each subsystem is covered in the module deep-dives below.
+
+### 3.4 Regulatory posture
+
+The track is anchored to the following sovereign standards:
+
+1. ISO/IEC 27035 (Incident management)
+2. ISO 22301 (Business continuity management)
+3. ISO 10002 (Customer complaint handling)
+4. FCA / FINRA conduct of business rules
+5. OSH / ILO guidelines on shift work
+
+The Orientation tier requires familiarity with all anchors; higher tiers require the ability to defend compliance posture in writing or viva. No operation on this corridor is exempt from the regulatory framework.
+
+## 4. Module Deep-Dives
 
 ### 4.1 KoreNet.API (operations plane)
 
 #### 4.1.1 Purpose and charter
 
-`KoreNet.API (operations plane)` is treated in this handbook as a sovereign control surface inside the Operative Family track. Its charter is to make `RoleClaim (OPS)` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Line-operator entitlement and scope.'.
+`KoreNet.API (operations plane)` is the sovereign control surface within the Operative Family track responsible for koreID JSON claim marking a principal as Operative family.  Its charter is to make `RoleClaim (OPS)` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Line-operator entitlement and scope."
+
+Every production action on `KoreNet.API (operations plane)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.1.2 Subsystems and named components
 
-1. RoleClaim (OPS) service surface
-2. ShiftHandoverEnvelope service surface
-3. LineRunbookEnvelope service surface
-4. FirstResponderDossier service surface
-5. TellerSession service surface
-6. WatchRotation service surface
+- **ShiftHandoverEnvelope service surface.** Signed handover record with witness persona.
+- **LineRunbookEnvelope service surface.** Signed runbook envelope tied to a specific operation.
+- **FirstResponderDossier service surface.** Dossier produced by the first responder to an incident.
+- **TellerSession service surface.** Authorised teller session with customer-facing entitlement.
+- **WatchRotation service surface.** Rotation schedule with fatigue and on-call constraints.
+- **EscalationLadder service surface.** Defined ladder — operator → architect → auditor.
 
-#### 4.1.3 Data model with retention rules
+#### 4.1.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korenet-api-operations-plane_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korenet_api_op_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.1.4 Public interfaces
+#### 4.1.4 Sovereign API surfaces
 
-- `GET /v1/operative/korenet-api-operations-plane/status`
-- `GET /v1/operative/korenet-api-operations-plane/evidence/{id}`
-- `POST /v1/operative/korenet-api-operations-plane/review`
-- `POST /v1/operative/korenet-api-operations-plane/attest`
+- `GET /v1/operative/korenet_api_operations_plane/status`
+- `GET /v1/operative/korenet_api_operations_plane/evidence/{id}`
+- `POST /v1/operative/korenet_api_operations_plane/review`
+- `POST /v1/operative/korenet_api_operations_plane/attest`
+- `POST /v1/operative/korenet_api_operations_plane/anchor`
 
-#### 4.1.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `RoleClaim (OPS)` and `FirstResponderDossier`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.1.5 `ShiftHandoverEnvelope` in context
 
-#### 4.1.6 Security posture
+`ShiftHandoverEnvelope` represents: *Signed handover record with witness persona.*
 
-Security posture is interpreted through the track's regulatory anchors, especially ISO/IEC 27035 (Incident management). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreNet.API (operations plane)`, `ShiftHandoverEnvelope` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Orientation tier, candidates must be able to:
 
-#### 4.1.7 Operational posture
+1. Locate a `ShiftHandoverEnvelope` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreNet.API (operations plane)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `FirstResponderDossier` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.1.6 `LineRunbookEnvelope` as governance surface
+
+`LineRunbookEnvelope` represents: *Signed runbook envelope tied to a specific operation.*
+
+At the Orientation tier the candidate recognises `LineRunbookEnvelope` when it appears in a viva scenario and can describe its relationship to the broader Operative Family governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.2 OmniView
 
 #### 4.2.1 Purpose and charter
 
-`OmniView` is treated in this handbook as a sovereign control surface inside the Operative Family track. Its charter is to make `ShiftHandoverEnvelope` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Shift handover with sovereign witness.'.
+`OmniView` is the sovereign control surface within the Operative Family track responsible for signed handover record with witness persona.  Its charter is to make `ShiftHandoverEnvelope` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Shift handover with sovereign witness."
+
+Every production action on `OmniView` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.2.2 Subsystems and named components
 
-1. TellerSession service surface
-2. WatchRotation service surface
-3. EscalationLadder service surface
-4. OperativeAttestation service surface
-5. BranchLedger service surface
-6. CustomerContactLog service surface
+- **LineRunbookEnvelope service surface.** Signed runbook envelope tied to a specific operation.
+- **FirstResponderDossier service surface.** Dossier produced by the first responder to an incident.
+- **TellerSession service surface.** Authorised teller session with customer-facing entitlement.
+- **WatchRotation service surface.** Rotation schedule with fatigue and on-call constraints.
+- **EscalationLadder service surface.** Defined ladder — operator → architect → auditor.
+- **OperativeAttestation service surface.** Weekly attestation of operative scope and training.
 
-#### 4.2.3 Data model with retention rules
+#### 4.2.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `omniview_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `omniview_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.2.4 Public interfaces
+#### 4.2.4 Sovereign API surfaces
 
 - `GET /v1/operative/omniview/status`
 - `GET /v1/operative/omniview/evidence/{id}`
 - `POST /v1/operative/omniview/review`
 - `POST /v1/operative/omniview/attest`
+- `POST /v1/operative/omniview/anchor`
 
-#### 4.2.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `ShiftHandoverEnvelope` and `TellerSession`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.2.5 `LineRunbookEnvelope` in context
 
-#### 4.2.6 Security posture
+`LineRunbookEnvelope` represents: *Signed runbook envelope tied to a specific operation.*
 
-Security posture is interpreted through the track's regulatory anchors, especially ISO 22301 (Business continuity management). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `OmniView`, `LineRunbookEnvelope` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Orientation tier, candidates must be able to:
 
-#### 4.2.7 Operational posture
+1. Locate a `LineRunbookEnvelope` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `OmniView` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `TellerSession` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.2.6 `FirstResponderDossier` as governance surface
+
+`FirstResponderDossier` represents: *Dossier produced by the first responder to an incident.*
+
+At the Orientation tier the candidate recognises `FirstResponderDossier` when it appears in a viva scenario and can describe its relationship to the broader Operative Family governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.3 KorePulse
 
 #### 4.3.1 Purpose and charter
 
-`KorePulse` is treated in this handbook as a sovereign control surface inside the Operative Family track. Its charter is to make `LineRunbookEnvelope` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Runbook execution under LICK-signed persona.'.
+`KorePulse` is the sovereign control surface within the Operative Family track responsible for signed runbook envelope tied to a specific operation.  Its charter is to make `LineRunbookEnvelope` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Runbook execution under LICK-signed persona."
+
+Every production action on `KorePulse` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.3.2 Subsystems and named components
 
-1. BranchLedger service surface
-2. CustomerContactLog service surface
-3. FloorManagerManifest service surface
-4. OpsBreakGlass service surface
-5. OpsReattestation service surface
-6. OperationalCapacityBudget service surface
+- **FirstResponderDossier service surface.** Dossier produced by the first responder to an incident.
+- **TellerSession service surface.** Authorised teller session with customer-facing entitlement.
+- **WatchRotation service surface.** Rotation schedule with fatigue and on-call constraints.
+- **EscalationLadder service surface.** Defined ladder — operator → architect → auditor.
+- **OperativeAttestation service surface.** Weekly attestation of operative scope and training.
+- **BranchLedger service surface.** Ledger of branch-level operative events.
 
-#### 4.3.3 Data model with retention rules
+#### 4.3.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korepulse_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korepulse_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.3.4 Public interfaces
+#### 4.3.4 Sovereign API surfaces
 
 - `GET /v1/operative/korepulse/status`
 - `GET /v1/operative/korepulse/evidence/{id}`
 - `POST /v1/operative/korepulse/review`
 - `POST /v1/operative/korepulse/attest`
+- `POST /v1/operative/korepulse/anchor`
 
-#### 4.3.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `LineRunbookEnvelope` and `WatchRotation`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.3.5 `FirstResponderDossier` in context
 
-#### 4.3.6 Security posture
+`FirstResponderDossier` represents: *Dossier produced by the first responder to an incident.*
 
-Security posture is interpreted through the track's regulatory anchors, especially ISO 10002 (Customer complaint handling). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KorePulse`, `FirstResponderDossier` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Orientation tier, candidates must be able to:
 
-#### 4.3.7 Operational posture
+1. Locate a `FirstResponderDossier` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KorePulse` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `WatchRotation` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.3.6 `TellerSession` as governance surface
+
+`TellerSession` represents: *Authorised teller session with customer-facing entitlement.*
+
+At the Orientation tier the candidate recognises `TellerSession` when it appears in a viva scenario and can describe its relationship to the broader Operative Family governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.4 KoreCard (teller operations)
 
 #### 4.4.1 Purpose and charter
 
-`KoreCard (teller operations)` is treated in this handbook as a sovereign control surface inside the Operative Family track. Its charter is to make `FirstResponderDossier` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Incident first-responder duties.'.
+`KoreCard (teller operations)` is the sovereign control surface within the Operative Family track responsible for dossier produced by the first responder to an incident.  Its charter is to make `FirstResponderDossier` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Incident first-responder duties."
+
+Every production action on `KoreCard (teller operations)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.4.2 Subsystems and named components
 
-1. OpsReattestation service surface
-2. OperationalCapacityBudget service surface
-3. WatchIncidentRegister service surface
-4. RoleClaim (OPS) service surface
-5. ShiftHandoverEnvelope service surface
-6. LineRunbookEnvelope service surface
+- **TellerSession service surface.** Authorised teller session with customer-facing entitlement.
+- **WatchRotation service surface.** Rotation schedule with fatigue and on-call constraints.
+- **EscalationLadder service surface.** Defined ladder — operator → architect → auditor.
+- **OperativeAttestation service surface.** Weekly attestation of operative scope and training.
+- **BranchLedger service surface.** Ledger of branch-level operative events.
+- **CustomerContactLog service surface.** Signed contact log for every customer interaction.
 
-#### 4.4.3 Data model with retention rules
+#### 4.4.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korecard-teller-operations_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
-
-#### 4.4.4 Public interfaces
-
-- `GET /v1/operative/korecard-teller-operations/status`
-- `GET /v1/operative/korecard-teller-operations/evidence/{id}`
-- `POST /v1/operative/korecard-teller-operations/review`
-- `POST /v1/operative/korecard-teller-operations/attest`
-
-#### 4.4.5 State machines
-
-The module participates in the track workflow by exposing reviewable status transitions around `FirstResponderDossier` and `EscalationLadder`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
-
-#### 4.4.6 Security posture
-
-Security posture is interpreted through the track's regulatory anchors, especially FCA / FINRA conduct of business rules. Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
-
-#### 4.4.7 Operational posture
-
-Operationally, `KoreCard (teller operations)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `EscalationLadder` remains within the drift, timing, or governance boundaries declared by the track.
-
-
-## 5. Cross-Module Flows
-
-### 5.1 Flow 1 - Intake to sealed evidence
-
-| Step | Module | Action | Evidence |
+| Field | Type | Meaning | Retention |
 |---|---|---|---|
-| 1 | KoreNet.API (operations plane) | Intake the governing event | signed request or identifier |
-| 2 | OmniView | Validate policy and scope | countersigned review note |
-| 3 | KoreCard (teller operations) | Seal or publish the reviewed result | durable evidence envelope |
+| `korecard_telle_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-### 5.2 Flow 2 - Drift, exception, or incident
+#### 4.4.4 Sovereign API surfaces
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | KoreNet.API (operations plane) | Detect off-nominal posture | metric, identifier, or state code |
-| 2 | KoreCard (teller operations) | Escalate through the doctrinal lane | escalation or incident note |
-| 3 | Board or reviewer lane | Close with attributable decision | signed closing record |
+- `GET /v1/operative/korecard_teller_operations/status`
+- `GET /v1/operative/korecard_teller_operations/evidence/{id}`
+- `POST /v1/operative/korecard_teller_operations/review`
+- `POST /v1/operative/korecard_teller_operations/attest`
+- `POST /v1/operative/korecard_teller_operations/anchor`
 
-### 5.3 Flow 3 - Audit and re-attestation
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | Faculty / operator lane | Gather track evidence | runbook or case bundle |
-| 2 | Review lane | Compare against pillar and regulation | moderation worksheet |
-| 3 | Auditor or Board lane | Ratify, reject, or renew | signed attestation |
+#### 4.4.5 `TellerSession` in context
 
-## 6. Regulatory and Standards Anchors
+`TellerSession` represents: *Authorised teller session with customer-facing entitlement.*
 
-1. ISO/IEC 27035 (Incident management) matters because the Kore Nation interprets it as a sovereign obligation on operative family evidence, control, and review quality.
-2. ISO 22301 (Business continuity management) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-3. ISO 10002 (Customer complaint handling) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-4. FCA / FINRA conduct of business rules matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-5. OSH / ILO guidelines on shift work matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
+Within `KoreCard (teller operations)`, `TellerSession` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Orientation tier, candidates must be able to:
 
-## 7. Concept Catalogue
+1. Locate a `TellerSession` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-### 7.1 `RoleClaim (OPS)`
+#### 4.4.6 `WatchRotation` as governance surface
 
-KoreID JSON claim marking a principal as Operative family. In course doctrine, the concept is always read against the modules `KoreNet.API (operations plane)` and the pillar 'Line-operator entitlement and scope.'.
+`WatchRotation` represents: *Rotation schedule with fatigue and on-call constraints.*
 
-### 7.2 `ShiftHandoverEnvelope`
+At the Orientation tier the candidate recognises `WatchRotation` when it appears in a viva scenario and can describe its relationship to the broader Operative Family governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
-Signed handover record with witness persona. In course doctrine, the concept is always read against the modules `OmniView` and the pillar 'Shift handover with sovereign witness.'.
 
-### 7.3 `LineRunbookEnvelope`
 
-Signed runbook envelope tied to a specific operation. In course doctrine, the concept is always read against the modules `KorePulse` and the pillar 'Runbook execution under LICK-signed persona.'.
+## 5. Concept Dictionary
 
-### 7.4 `FirstResponderDossier`
+### 5.1 `RoleClaim (OPS)`
 
-Dossier produced by the first responder to an incident. In course doctrine, the concept is always read against the modules `KoreCard (teller operations)` and the pillar 'Incident first-responder duties.'.
+**Definition.** KoreID JSON claim marking a principal as Operative family.
 
-### 7.5 `TellerSession`
+**Doctrinal anchor.** `RoleClaim (OPS)` satisfies the pillar *'Line-operator entitlement and scope.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KoreNet.API (operations plane)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Authorised teller session with customer-facing entitlement. In course doctrine, the concept is always read against the modules `KoreNet.API (operations plane)` and the pillar 'Teller operations and client-facing conduct.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `RoleClaim (OPS)` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.6 `WatchRotation`
+**Common misreading.** Candidates sometimes equate `RoleClaim (OPS)` with `ShiftHandoverEnvelope` because both appear in `KoreNet.API (operations plane)`. They are distinct: `RoleClaim (OPS)` is koreID JSON claim marking a principal as Operative family while `ShiftHandoverEnvelope` is signed handover record with witness persona..
 
-Rotation schedule with fatigue and on-call constraints. In course doctrine, the concept is always read against the modules `OmniView` and the pillar 'Watch rotation and fatigue management.'.
 
-### 7.7 `EscalationLadder`
+### 5.2 `ShiftHandoverEnvelope`
 
-Defined ladder — operator → architect → auditor. In course doctrine, the concept is always read against the modules `KorePulse` and the pillar 'Line-operator entitlement and scope.'.
+**Definition.** Signed handover record with witness persona.
 
-### 7.8 `OperativeAttestation`
+**Doctrinal anchor.** `ShiftHandoverEnvelope` satisfies the pillar *'Shift handover with sovereign witness.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `OmniView`, and can describe what goes wrong when it is absent or mis-applied.
 
-Weekly attestation of operative scope and training. In course doctrine, the concept is always read against the modules `KoreCard (teller operations)` and the pillar 'Shift handover with sovereign witness.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ShiftHandoverEnvelope` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.9 `BranchLedger`
+**Common misreading.** Candidates sometimes equate `ShiftHandoverEnvelope` with `LineRunbookEnvelope` because both appear in `OmniView`. They are distinct: `ShiftHandoverEnvelope` is signed handover record with witness persona while `LineRunbookEnvelope` is signed runbook envelope tied to a specific operation..
 
-Ledger of branch-level operative events. In course doctrine, the concept is always read against the modules `KoreNet.API (operations plane)` and the pillar 'Runbook execution under LICK-signed persona.'.
 
-### 7.10 `CustomerContactLog`
+### 5.3 `LineRunbookEnvelope`
 
-Signed contact log for every customer interaction. In course doctrine, the concept is always read against the modules `OmniView` and the pillar 'Incident first-responder duties.'.
+**Definition.** Signed runbook envelope tied to a specific operation.
 
-### 7.11 `FloorManagerManifest`
+**Doctrinal anchor.** `LineRunbookEnvelope` satisfies the pillar *'Runbook execution under LICK-signed persona.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KorePulse`, and can describe what goes wrong when it is absent or mis-applied.
 
-Manifest of active floor managers on duty. In course doctrine, the concept is always read against the modules `KorePulse` and the pillar 'Teller operations and client-facing conduct.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `LineRunbookEnvelope` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.12 `OpsBreakGlass`
+**Common misreading.** Candidates sometimes equate `LineRunbookEnvelope` with `FirstResponderDossier` because both appear in `KorePulse`. They are distinct: `LineRunbookEnvelope` is signed runbook envelope tied to a specific operation while `FirstResponderDossier` is dossier produced by the first responder to an incident..
 
-Break-glass procedure scoped to operational crises. In course doctrine, the concept is always read against the modules `KoreCard (teller operations)` and the pillar 'Watch rotation and fatigue management.'.
 
-### 7.13 `OpsReattestation`
+### 5.4 `FirstResponderDossier`
 
-Bi-weekly re-attestation cycle for operatives. In course doctrine, the concept is always read against the modules `KoreNet.API (operations plane)` and the pillar 'Line-operator entitlement and scope.'.
+**Definition.** Dossier produced by the first responder to an incident.
 
-### 7.14 `OperationalCapacityBudget`
+**Doctrinal anchor.** `FirstResponderDossier` satisfies the pillar *'Incident first-responder duties.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KoreCard (teller operations)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Per-team operational capacity budget. In course doctrine, the concept is always read against the modules `OmniView` and the pillar 'Shift handover with sovereign witness.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `FirstResponderDossier` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.15 `WatchIncidentRegister`
+**Common misreading.** Candidates sometimes equate `FirstResponderDossier` with `TellerSession` because both appear in `KoreCard (teller operations)`. They are distinct: `FirstResponderDossier` is dossier produced by the first responder to an incident while `TellerSession` is authorised teller session with customer-facing entitlement..
 
-Register of incidents during a watch rotation. In course doctrine, the concept is always read against the modules `KorePulse` and the pillar 'Runbook execution under LICK-signed persona.'.
 
-## 8. Worked Exemplars
+### 5.5 `TellerSession`
 
-### 8.1 Worked Exemplar 1
+**Definition.** Authorised teller session with customer-facing entitlement.
 
-Scenario: the candidate is given a live-shaped operative family event involving `RoleClaim (OPS)` and a governance or control question tied to `ShiftHandoverEnvelope`.
+**Doctrinal anchor.** `TellerSession` satisfies the pillar *'Teller operations and client-facing conduct.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KoreNet.API (operations plane)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreNet.API (operations plane)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `TellerSession` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `TellerSession` with `WatchRotation` because both appear in `KoreNet.API (operations plane)`. They are distinct: `TellerSession` is authorised teller session with customer-facing entitlement while `WatchRotation` is rotation schedule with fatigue and on-call constraints..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.6 `WatchRotation`
 
-### 8.2 Worked Exemplar 2
+**Definition.** Rotation schedule with fatigue and on-call constraints.
 
-Scenario: the candidate is given a live-shaped operative family event involving `ShiftHandoverEnvelope` and a governance or control question tied to `LineRunbookEnvelope`.
+**Doctrinal anchor.** `WatchRotation` satisfies the pillar *'Watch rotation and fatigue management.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `OmniView`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `OmniView`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `WatchRotation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `WatchRotation` with `EscalationLadder` because both appear in `OmniView`. They are distinct: `WatchRotation` is rotation schedule with fatigue and on-call constraints while `EscalationLadder` is defined ladder — operator → architect → auditor..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.7 `EscalationLadder`
 
-### 8.3 Worked Exemplar 3
+**Definition.** Defined ladder — operator → architect → auditor.
 
-Scenario: the candidate is given a live-shaped operative family event involving `LineRunbookEnvelope` and a governance or control question tied to `FirstResponderDossier`.
+**Doctrinal anchor.** `EscalationLadder` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KorePulse`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KorePulse`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `EscalationLadder` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `EscalationLadder` with `OperativeAttestation` because both appear in `KorePulse`. They are distinct: `EscalationLadder` is defined ladder — operator → architect → auditor while `OperativeAttestation` is weekly attestation of operative scope and training..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.8 `OperativeAttestation`
 
-### 8.4 Worked Exemplar 4
+**Definition.** Weekly attestation of operative scope and training.
 
-Scenario: the candidate is given a live-shaped operative family event involving `FirstResponderDossier` and a governance or control question tied to `TellerSession`.
+**Doctrinal anchor.** `OperativeAttestation` satisfies the pillar *'Line-operator entitlement and scope.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KoreCard (teller operations)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreCard (teller operations)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `OperativeAttestation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `OperativeAttestation` with `BranchLedger` because both appear in `KoreCard (teller operations)`. They are distinct: `OperativeAttestation` is weekly attestation of operative scope and training while `BranchLedger` is ledger of branch-level operative events..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.9 `BranchLedger`
 
-### 8.5 Worked Exemplar 5
+**Definition.** Ledger of branch-level operative events.
 
-Scenario: the candidate is given a live-shaped operative family event involving `TellerSession` and a governance or control question tied to `WatchRotation`.
+**Doctrinal anchor.** `BranchLedger` satisfies the pillar *'Shift handover with sovereign witness.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KoreNet.API (operations plane)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreNet.API (operations plane)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `BranchLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `BranchLedger` with `CustomerContactLog` because both appear in `KoreNet.API (operations plane)`. They are distinct: `BranchLedger` is ledger of branch-level operative events while `CustomerContactLog` is signed contact log for every customer interaction..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.10 `CustomerContactLog`
 
-## 9. Common Pitfalls and Corrective Doctrine
+**Definition.** Signed contact log for every customer interaction.
 
-1. Pitfall: treating `RoleClaim (OPS)` as self-explanatory. Sovereign cost: hidden ambiguity reaches production or moderation. Corrective doctrine: force the candidate to tie the concept back to a named module, actor, and evidence surface.
-2. Pitfall: mishandling `ShiftHandoverEnvelope`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-3. Pitfall: mishandling `LineRunbookEnvelope`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-4. Pitfall: mishandling `FirstResponderDossier`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-5. Pitfall: mishandling `TellerSession`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-6. Pitfall: mishandling `WatchRotation`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-7. Pitfall: mishandling `EscalationLadder`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-8. Pitfall: mishandling `OperativeAttestation`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-9. Pitfall: mishandling `BranchLedger`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-10. Pitfall: mishandling `CustomerContactLog`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
+**Doctrinal anchor.** `CustomerContactLog` satisfies the pillar *'Runbook execution under LICK-signed persona.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `OmniView`, and can describe what goes wrong when it is absent or mis-applied.
 
-## 10. Exam Preparation Map
+**Assessment signal.** In a viva, a panel member may present a scenario where `CustomerContactLog` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Candidates should map the syllabus learning outcomes to three recurring tasks: naming real modules and concepts correctly, defending the doctrinal consequence of a control or evidence decision, and producing a sealed evidence bundle that a moderator or sovereign auditor can read without reconstruction.
+**Common misreading.** Candidates sometimes equate `CustomerContactLog` with `FloorManagerManifest` because both appear in `OmniView`. They are distinct: `CustomerContactLog` is signed contact log for every customer interaction while `FloorManagerManifest` is manifest of active floor managers on duty..
 
-## 11. Reading List
 
-1. docs/whitepapers/korenet-certification-roles.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. ISO/IEC 27035 (Incident management)
-4. ISO 22301 (Business continuity management)
-5. ISO 10002 (Customer complaint handling)
-6. FCA / FINRA conduct of business rules
-7. OSH / ILO guidelines on shift work
-8. KoreNet.API (operations plane) doctrine and production operating notes
-9. OmniView doctrine and production operating notes
-10. KorePulse doctrine and production operating notes
-11. KoreCard (teller operations) doctrine and production operating notes
-12. RoleClaim (OPS) handling standard
-13. ShiftHandoverEnvelope handling standard
-14. LineRunbookEnvelope handling standard
-15. FirstResponderDossier handling standard
-16. TellerSession handling standard
-17. WatchRotation handling standard
-18. EscalationLadder handling standard
-19. OperativeAttestation handling standard
-20. BranchLedger handling standard
-21. CustomerContactLog handling standard
-22. FloorManagerManifest handling standard
-23. OpsBreakGlass handling standard
-24. OpsReattestation handling standard
-25. OperationalCapacityBudget handling standard
+### 5.11 `FloorManagerManifest`
 
-## 12. Closing Statement
+**Definition.** Manifest of active floor managers on duty.
 
-The Operative Family handbook exists to keep the credential anchored to live subsystem and governance reality. The candidate who masters it can explain what the named modules do, what the named concepts mean, and why sovereign review would accept or reject a given action or evidence pack.
+**Doctrinal anchor.** `FloorManagerManifest` satisfies the pillar *'Incident first-responder duties.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KorePulse`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `FloorManagerManifest` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `FloorManagerManifest` with `OpsBreakGlass` because both appear in `KorePulse`. They are distinct: `FloorManagerManifest` is manifest of active floor managers on duty while `OpsBreakGlass` is break-glass procedure scoped to operational crises..
+
+
+### 5.12 `OpsBreakGlass`
+
+**Definition.** Break-glass procedure scoped to operational crises.
+
+**Doctrinal anchor.** `OpsBreakGlass` satisfies the pillar *'Teller operations and client-facing conduct.'*.  At the Orientation tier the candidate understands the sovereign meaning of this concept, locates it in `KoreCard (teller operations)`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `OpsBreakGlass` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `OpsBreakGlass` with `OpsReattestation` because both appear in `KoreCard (teller operations)`. They are distinct: `OpsBreakGlass` is break-glass procedure scoped to operational crises while `OpsReattestation` is bi-weekly re-attestation cycle for operatives..
+
+
+
+## 6. Regulatory Framework
+
+### 6.1 ISO/IEC 27035 (Incident management)
+
+The Kore Nation is obligated under *ISO/IEC 27035 (Incident management)* to maintain sovereign evidence of every operation performed within the Operative Family corridor. At the Orientation tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreNet.API (operations plane)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.2 ISO 22301 (Business continuity management)
+
+The Kore Nation is obligated under *ISO 22301 (Business continuity management)* to maintain sovereign evidence of every operation performed within the Operative Family corridor. At the Orientation tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `OmniView` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.3 ISO 10002 (Customer complaint handling)
+
+The Kore Nation is obligated under *ISO 10002 (Customer complaint handling)* to maintain sovereign evidence of every operation performed within the Operative Family corridor. At the Orientation tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KorePulse` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.4 FCA / FINRA conduct of business rules
+
+The Kore Nation is obligated under *FCA / FINRA conduct of business rules* to maintain sovereign evidence of every operation performed within the Operative Family corridor. At the Orientation tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreCard (teller operations)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.5 OSH / ILO guidelines on shift work
+
+The Kore Nation is obligated under *OSH / ILO guidelines on shift work* to maintain sovereign evidence of every operation performed within the Operative Family corridor. At the Orientation tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreNet.API (operations plane)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+
+## 7. Worked Exemplars
+
+### 7.1 Normal-path exemplar
+
+**Scenario.** A candidate submits a signed envelope to `KoreNet.API (operations plane)` requesting a `RoleClaim (OPS)` operation within corridor `corridor:sandbox:operative-or`.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature; routes to `KoreNet.API (operations plane)`.
+2. `KoreNet.API (operations plane)` validates the corridor entitlement against the persona handle.
+3. The operation is accepted; a `RoleClaim (OPS)` record is written with `state_code=1`.
+4. A KoreChain anchor is submitted; `anchor_tx_id` is populated within 90 seconds.
+5. The caller receives HTTP 201 with the record identifier and anchor reference.
+
+**Doctrinal note.** `RoleClaim (OPS)` (koreID JSON claim marking a principal as Operative family.) produces an evidence record that survives Board, regulator, and sovereign-auditor scrutiny. If step 4 times out, the record remains at `state_code=1` with `anchor_pending=true` until the compaction job resolves it.
+
+---
+
+### 7.2 Failure-mode exemplar
+
+**Scenario.** A candidate submits a `ShiftHandoverEnvelope` envelope to `KoreNet.API (operations plane)` but the corridor is not whitelisted for the persona.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature (passes).
+2. `KoreNet.API (operations plane)` validates corridor entitlement — fails; reason `corridor_not_whitelisted`.
+3. HTTP 403 returned with reason body.
+4. Sentinel opens `CASE_OPEN` on the persona.
+5. The attempt is logged with `state_code=0` (REJECTED); no record written.
+
+**Doctrinal note.** `ShiftHandoverEnvelope` (signed handover record with witness persona.) must never transit on an unapproved corridor. The fail-closed posture means the operation is refused, not deferred.
+
+---
+
+### 7.3 Recovery exemplar
+
+**Scenario.** A `LineRunbookEnvelope` record has been written but the KoreChain anchor transaction timed out after 300 seconds.
+
+**Observed path.**
+
+1. `KoreCard (teller operations)` detects `anchor_pending=true` on the record during compaction.
+2. The compaction job re-submits the anchor payload.
+3. On success, `anchor_tx_id` is populated and `anchor_pending` cleared.
+4. The compaction event is recorded in the audit log.
+5. If re-submission fails three times, the record enters `anchor_failed` state; Sentinel opens `CASE_ELEVATED` for human review.
+
+**Doctrinal note.** `LineRunbookEnvelope` (signed runbook envelope tied to a specific operation.) must always reach an anchored state before it is considered sovereign evidence. A `anchor_failed` record is not acceptable as evidence until resolved by a Sovereign Auditor.
+
+---
+
+### 7.4 Cross-module interaction exemplar
+
+**Scenario.** An operation requires `RoleClaim (OPS)` in `KoreNet.API (operations plane)` and `ShiftHandoverEnvelope` in `KoreCard (teller operations)` to complete atomically. `KoreNet.API (operations plane)` succeeds; `KoreCard (teller operations)` fails.
+
+**Observed path.**
+
+1. `KoreNet.API (operations plane)` writes the `RoleClaim (OPS)` record with `state_code=1`.
+2. `KoreCard (teller operations)` rejects the `ShiftHandoverEnvelope` operation with `reason=validation_gap`.
+3. The composite operation enters `state_code=5` (STUCK).
+4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
+5. The Auditor reviews both records, confirms the `KoreNet.API (operations plane)` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.
+6. Both records are updated to `state_code=3` (CANCELLED) with the Auditor's persona reference and the intervention anchor on KoreChain.
+
+**Doctrinal note.** Cross-module atomicity is a sovereign obligation. A partially-completed operation is never acceptable as a completed operation, even if one leg was successful.
+
+
+## 8. Assessment Architecture
+
+| Surface | Weight | Notes |
+|---|---:|---|
+| Written examination | 50% | Closed-book sovereign written paper |
+| Laboratory corridor assessment | 30% | Corridor, case, or workshop evaluation |
+| Viva / case defence | 20% | Oral defence anchored to evidence and doctrine |
+
+- Pass threshold: **60%** aggregate.
+- Distinction threshold: **75%** aggregate.
+- All mandatory evidence artefacts must be submitted before marking is finalised.
+- Appeals: Academy Registrar within 10 working days of result issue.
+
+### 8.1 Mandatory evidence artefacts
+
+The following artefacts are mandatory before marking is finalised:
+
+1. Signed extracts demonstrating `RoleClaim (OPS)` and `ShiftHandoverEnvelope` handling.
+2. Operational notes tied to `KoreNet.API (operations plane)` and `KoreCard (teller operations)`.
+3. A reviewed evidence bundle showing `LineRunbookEnvelope` and `FirstResponderDossier` in context.
+4. An attributable case note or runbook reference using `TellerSession` correctly.
+5. Viva notes, rubric sheets, and any countersignatures required by the Board.
+
+### 8.2 Re-attestation cadence
+
+Holders complete abbreviated annual re-attestation and full renewal at month 24. Re-attestation requires: role history, recent evidence samples, no unresolved Honour breach, and confirmation the holder can still interpret the track's named subsystem and evidence surfaces without doctrinal drift. A holder who cannot pass re-attestation must surrender the credential and re-sit the full programme.
+
+
+## 9. Closing Statement
+
+The Operative Family Orientation credential establishes the sovereign floor for correct handling of the track's real subsystems, regulatory anchors, and evidence surfaces. The holder is examined on attributable understanding — not on decorative familiarity — and is expected to preserve that standard in every corridor act for the lifetime of the credential.
+
+The candidate who holds this credential has demonstrated, under sovereign examination conditions, understanding of `RoleClaim (OPS)`, `ShiftHandoverEnvelope`, `LineRunbookEnvelope`, and the full track doctrine as described in this handbook. That understanding is the credential.
+
+*End of handbook.*

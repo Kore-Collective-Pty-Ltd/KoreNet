@@ -70,7 +70,17 @@ collapse of signal into verdict.
 - Evidence-loss concern: Registrar to cohort lead immediately.
 - Regulator query: cohort lead coordinates the response; faculty do not ad-lib.
 
-## 9. Closing Statement
+## 9. Resource Pack
+
+The resource pack should let faculty move from doctrine to lab to mock to viva
+without rebuilding the evidence trail for each session.
+
+1. Associate handbook core doctrine and worked exemplar sections.
+2. Associate lab-runbook exercises, invariants, and rubric sections.
+3. Associate mock-exam Sections A through D and appeals surface.
+4. Associate case-scenarios case set, panel prompts, and evidentiary-record expectations.
+
+## 10. Closing Statement
 
 This guide keeps delivery of the Associate credential doctrinally tight. Faculty
 are not there to dramatise compliance work; they are there to teach evidence,

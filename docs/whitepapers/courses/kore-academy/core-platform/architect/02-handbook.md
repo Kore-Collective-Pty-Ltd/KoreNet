@@ -26,6 +26,18 @@ Scaling the platform must not produce opaque state transitions. The Architect th
 
 The Kore sovereign runtime combines gateway admission, policy, identity, saga execution, custody, APO progression, signing authority, and audit anchoring. The Architect must reason about these not as adjacent services but as one constitutional system with multiple execution surfaces. Architectural judgement is therefore exercised against failure cascades, regulatory interpretation, and deployment governance, not only against throughput or cost.
 
+Architect tier exists because some failures are introduced not by local defects
+but by structure itself. A region split, a new compensation path, a softened
+release gate, or a broadened signing role can all make the runtime less lawful
+while still appearing operationally efficient. The architect must therefore ask
+which topology change silently changes authority, evidence, or readiness.
+
+For this reason, architecture review on Kore is not a generic trade-off
+exercise. It is a constitutional discipline in which the burden of proof sits
+with the proposed change. If a design cannot explain how it preserves refusal,
+authority clarity, and audit reconstruction, the correct answer is redesign or
+refusal.
+
 ## 4. Architectural Control Surfaces
 
 ### 4.1 KoreNet.API as Boundary Definition
@@ -58,6 +70,21 @@ The Architect must preserve the separation between service-level assertions and 
 6. Never conceal readiness gaps behind synthetic green signals.
 7. Preserve KORS.GoLive as a 19-section constitutional gate.
 
+### 5.1 Architectural Review Method
+
+Candidates should defend every proposal in this order:
+
+1. The governing doctrine.
+2. The disqualifying structural defect or acceptance condition.
+3. The authority and evidence consequence.
+4. The proving artefact or design test.
+5. The ratified rollback or redesign path.
+
+### 5.2 Exception Rule
+
+Emergency handling is permitted only when the exception itself remains bounded,
+attributable, reviewable, and capable of later constitutional scrutiny.
+
 ## 6. Cross-Module Architecture Scenarios
 
 ### 6.1 Multi-Region Active-Active Admission
@@ -71,6 +98,18 @@ Architects must tighten CorridorManifest boundaries, signing authority, observab
 ### 6.3 Evidence-Lag Tolerant Design
 
 Architects must determine whether delayed chain proofs should stall, demote, or route to explicit review, and must defend that choice in terms of money safety and audit legibility.
+
+### 6.4 Active-Active Governance Doctrine
+
+Active-active architecture is lawful only when singular processing semantics,
+authority attribution, and denial correlation remain provable during partition,
+recovery, and backlog replay.
+
+### 6.5 Readiness as Structural Control
+
+Readiness gates matter because a system that deploys without its review surfaces
+is not merely incomplete; it has changed the constitution of how the runtime can
+later defend itself.
 
 ## 7. Regulatory and Standards Interpretation
 
@@ -120,6 +159,16 @@ Every vault release path must remain attributable, lawful, and reviewable.
 Architects must protect the APO ladder from product pressure and operational
 shortcuts.
 
+### 8.6 Ratified Topology Change
+
+Topology change is ratified only when its authority consequences, observability
+requirements, and rollback conditions are made explicit before rollout.
+
+### 8.7 Governing Refusal
+
+Governing refusal is the architect's duty to reject attractive designs that
+weaken evidence or blur authority, even when the operational pressure is real.
+
 ## 9. Worked Architectural Exemplars
 
 1. Reworking ingress to preserve deterministic replay under multi-region traffic.
@@ -130,6 +179,16 @@ shortcuts.
 
 Each exemplar should be defended in terms of actors, pre-conditions, failure
 branches, evidentiary consequence, and why a weaker alternative was rejected.
+
+### 9.1 Exemplar Defence Pattern
+
+Candidates should rehearse each exemplar using five anchors:
+
+1. Governing doctrine.
+2. Structural defect or acceptance condition.
+3. Runtime consequence.
+4. Proving artefact.
+5. Rollback or redesign path.
 
 ## 10. Common Architectural Errors
 
@@ -145,7 +204,25 @@ Architects should also treat emergency waivers, inferred authority, and
 synthetic readiness signals as high-risk anti-patterns because each of them
 degrades the platform's ability to defend itself after the fact.
 
-## 11. Exam Preparation Map
+The corrective pattern is consistent: narrow trust, keep refusal early, preserve
+authority attribution, make compensation visible, and refuse any scaling design
+that destroys later reconstruction.
+
+## 11. Reporting Standard
+
+Architect reports should read like approval or refusal memoranda. They must
+state the governing doctrine, identify the decisive structural issue, explain
+the runtime effect, and define what evidence would justify acceptance.
+
+Minimum report structure:
+
+1. Proposal and governing doctrine.
+2. Acceptance condition or disqualifying defect.
+3. Authority, evidence, and readiness consequence.
+4. Required proving artefact or architectural test.
+5. Rollback, redesign, or ratification path.
+
+## 12. Exam Preparation Map
 
 Architect candidates should prepare to defend design choices on gateway
 boundaries, orchestration semantics, custody authority, APO promotion, signing
@@ -153,7 +230,11 @@ governance, and deployment readiness. They should be ready to map each of those
 themes to one specific case or design proposal in the mock examination and viva
 pack.
 
-## 12. Reading List
+Preparation should also cover the refusal case: why a design that seems faster,
+cheaper, or more resilient still fails once authority clarity, evidentiary
+endurance, or readiness discipline are examined directly.
+
+## 13. Reading List
 
 1. Core Platform Architect syllabus.
 2. Core Platform Engineer handbook.
@@ -166,6 +247,6 @@ pack.
 9. Replay and idempotency architecture note.
 10. Sovereign audit sufficiency doctrine.
 
-## 13. Closing Statement
+## 14. Closing Statement
 
 The Architect credential is a test of whether the candidate can change the sovereign runtime without weakening its truthfulness. No other criterion outranks that one.

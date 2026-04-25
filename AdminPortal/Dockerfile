@@ -12,7 +12,7 @@ RUN npm ci || npm install
 COPY AdminPortal/ ./
 
 # Build the application
-RUN npm run build || (mkdir -p dist && echo '<!DOCTYPE html><html><head><title>Admin Portal</title></head><body><h1>KoreNet Admin Portal</h1></body></html>' > dist/index.html)
+RUN npm run build
 
 # Runtime image
 FROM nginx:alpine AS runtime

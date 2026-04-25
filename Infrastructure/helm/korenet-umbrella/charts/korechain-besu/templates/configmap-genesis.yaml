@@ -29,6 +29,7 @@ data:
         "berlinBlock": 0,
         "londonBlock": 0,
         "shanghaiTime": {{ .Values.chain.hardforks.shanghaiTime }},
+        "cancunTime": {{ .Values.chain.hardforks.cancunTime }},
         "clique": {
           "period": {{ .Values.chain.clique.period }},
           "epoch": {{ .Values.chain.clique.epoch }},

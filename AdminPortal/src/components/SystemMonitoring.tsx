@@ -102,9 +102,10 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
       setMlPredictions(predictions);
       setNvidiaStatus('online');
       // Patch services with triage status where available
-      if (triage?.services) {
+      const triagedServices = triage?.services;
+      if (triagedServices) {
         setServices(prev => prev.map(svc => {
-          const triaged = triage.services.find((t: any) => t.name === svc.name);
+          const triaged = triagedServices.find((t: any) => t.name === svc.name);
           return triaged ? { ...svc, status: triaged.status ?? svc.status, lastCheck: new Date() } : { ...svc, lastCheck: new Date() };
         }));
       }
@@ -207,9 +208,9 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
 
       {showInsights && (
         <InsightsPanel
-          context="System health monitoring — ML triage across {services.length} services"
-          isExpanded={showInsights}
-          onToggle={() => setShowInsights(!showInsights)}
+          dashboardId="system-monitoring"
+          dashboardLabel="System Monitoring"
+          pageContext={`System health monitoring across ${services.length} services`}
         />
       )}
 

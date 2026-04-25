@@ -10,6 +10,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Common.Fabric.DLT;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -119,6 +120,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly IUetrHubNodeCommunicationService _hubNodeCommunication;
         private readonly HttpClient _httpClient;
         private readonly IKoreDoctorGatewayResolver _gatewayResolver;
+        private readonly IConfiguration _configuration;
 
         // PASA Rail Gateway Endpoints (production)
         private static readonly Dictionary<PasaRail, PasaRailGatewayConfig> _railGateways = new()
@@ -188,7 +190,8 @@ namespace Common.Fabric.SettlementTruth
             INodeDeskVerificationService nodeDeskVerification,
             IUetrHubNodeCommunicationService hubNodeCommunication,
             HttpClient httpClient,
-            IKoreDoctorGatewayResolver gatewayResolver)
+            IKoreDoctorGatewayResolver gatewayResolver,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -199,6 +202,11 @@ namespace Common.Fabric.SettlementTruth
             _hubNodeCommunication = hubNodeCommunication;
             _httpClient = httpClient;
             _gatewayResolver = gatewayResolver;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(PasaRailExecutionService));
         }
 
         public async Task<PasaRailCrossingResult> ExecuteRailCrossingAsync(

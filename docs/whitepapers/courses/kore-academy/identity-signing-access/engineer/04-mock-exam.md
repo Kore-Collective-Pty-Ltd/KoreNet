@@ -19,6 +19,10 @@ Three-hour written paper, closed book except approved standards appendix.
 Candidates must cite named Kore subsystems and may be asked to sketch recovery
 paths in prose or tables.
 
+Candidates must answer as engineers rather than operators. Marks are lost where
+responses patch symptoms without a hardening principle, widen recovery scope, or
+omit the proving test and rollback path.
+
 ## 4. Section A — Short-Answer Questions
 
 1. Why must policy-hash rollover be coordinated with LICK validity windows?
@@ -27,11 +31,26 @@ paths in prose or tables.
 4. How does `ResolveContext` help forensic replay?
 5. Why must auth-plane telemetry resist suppression?
 
+### 4.1 Oral follow-up prompts
+
+Panels may ask oral follow-up questions where a written answer identifies the
+right defect but does not name the decisive design principle, proving evidence,
+or rollback boundary precisely.
+
 ## 5. Section B — Scenario Questions
 
 1. Design a response to a device compromise discovered during live corridor use.
 2. Analyse a replay incident where proof anchoring completed but denial logging did not.
 3. Stabilise authority after a role-claim schema inflation bug.
+
+### 5.1 Extended scenario additions
+
+Higher-mark scenario answers should:
+
+1. Name the disqualifying design defect first.
+2. State the hardening principle explicitly.
+3. Explain the evidence consequence and proving test.
+4. Clarify the rollback or bounded recovery path.
 
 ## 6. Section C — Artefact Inspection
 
@@ -49,12 +68,18 @@ paths in prose or tables.
 
 Section A 20%, Section B 35%, Section C 20%, Section D 25%.
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers read like usable engineering memos. They define the defect,
+justify the redesign, prove how it will be tested, and explain how the fix stays
+bounded under degraded conditions.
+
+## 10. Appeals Doctrine
 
 Appeals must cite a marking inconsistency against the submitted script or design
 artefact. New designs are not admissible on appeal.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The engineer exam rewards candidates who can design safe authority boundaries
 and defend their behaviour during failure.
