@@ -1,0 +1,50 @@
+{
+  "master_lick_algorithm": "HMAC-SHA256",
+  "master_lick_signature": "e029f7042df1f292189dc083cd7041a880632f2d690c688b8ac00aef1b59434c",
+  "mode": "FULL",
+  "phases": [
+    {
+      "error": null,
+      "evidence_sha256": "1b953c7ea12d158f9983940257d0fd651097104e8b12a0218425250cd7891b30",
+      "finished_at": "2026-04-25T03:03:47.757817+00:00",
+      "name": "swift_banking_genesis",
+      "started_at": "2026-04-25T03:03:47.742720+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "e23e2902810949f81d9c0b230f24694078289404905a41a21c93126f8b44d64b",
+      "finished_at": "2026-04-25T03:03:48.008513+00:00",
+      "name": "sovereign_treasury_genesis",
+      "started_at": "2026-04-25T03:03:47.757909+00:00",
+      "status": "COMPLETED",
+      "tier": "B"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "9f785f3ed02e78f2862496b48a4f0dbd9fca203bd77ddf1968e595a6eb0365f0",
+      "finished_at": "2026-04-25T03:03:52.665949+00:00",
+      "name": "korebtc_genesis",
+      "started_at": "2026-04-25T03:03:48.008603+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": "[WinError 2] The system cannot find the file specified",
+      "evidence_sha256": null,
+      "finished_at": "2026-04-25T03:03:56.454723+00:00",
+      "name": "evm_chain_genesis",
+      "started_at": "2026-04-25T03:03:52.666018+00:00",
+      "status": "FAILED",
+      "tier": "A"
+    }
+  ],
+  "preconditions": {
+    "hydration_complete": true,
+    "krpt_listening_only": true,
+    "lick_validation_only": true,
+    "sentinel_armed": true
+  },
+  "timestamp_utc": "2026-04-25T03:03:56.455196+00:00"
+}

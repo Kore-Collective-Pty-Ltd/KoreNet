@@ -80,7 +80,7 @@ contract KoreStableV2 is ERC20, AccessControl, Pausable {
 
     // ------------------------------------------------------------------
 
-    function _update(
+    function _beforeTokenTransfer(
         address from,
         address to,
         uint256 value
@@ -96,6 +96,6 @@ contract KoreStableV2 is ERC20, AccessControl, Pausable {
             require(!blacklisted[from], "KUSDv2: sender blacklisted");
             require(!blacklisted[to], "KUSDv2: recipient blacklisted");
         }
-        super._update(from, to, value);
+        super._beforeTokenTransfer(from, to, value);
     }
 }

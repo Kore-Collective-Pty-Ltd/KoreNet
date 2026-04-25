@@ -86,7 +86,7 @@ contract KoreSovereignV2 is ERC20, AccessControl, Pausable {
 
     // ------------------------------------------------------------------
 
-    function _update(
+    function _beforeTokenTransfer(
         address from,
         address to,
         uint256 value
@@ -111,6 +111,6 @@ contract KoreSovereignV2 is ERC20, AccessControl, Pausable {
                 "KSOVv2: recipient not sovereign holder"
             );
         }
-        super._update(from, to, value);
+        super._beforeTokenTransfer(from, to, value);
     }
 }

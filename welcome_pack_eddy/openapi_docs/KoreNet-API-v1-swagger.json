@@ -147,6 +147,37 @@
         "tags": [
           "AtomicSettlement"
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.AtomicSettlementExecutionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.AtomicSettlementExecutionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoreNet.API.Models.AtomicSettlementExecutionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/AtomicSettlement/atomic/legacy": {
+      "post": {
+        "tags": [
+          "AtomicSettlement"
+        ],
         "parameters": [
           {
             "name": "settlementId",

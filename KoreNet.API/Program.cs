@@ -307,6 +307,7 @@ builder.Services.AddScoped<global::Common.Fabric.ULL.IULLComplianceBroadcastServ
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService, global::Common.Fabric.Services.GlobalContextService>();
 // Treasury SA Infrastructure - InfinityFundTreasuryService + repositories
 builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
+builder.Services.AddScoped<AtomicSettlement.Module.Services.IAtomicSettlementService, AtomicSettlement.Module.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
@@ -838,6 +839,8 @@ builder.Services.AddHttpClient<MSTeamsNotification.Module.Services.ITeamsThreadR
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<MSTeamsNotification.Module.Services.ITeamsNotificationService, MSTeamsNotification.Module.Services.TeamsNotificationService>();
+builder.Services.AddSingleton<MSTeamsNotification.Module.Services.PersonaRouter>();
+builder.Services.AddSingleton<MSTeamsNotification.Module.Services.IAgentFleetTopologyService, MSTeamsNotification.Module.Services.AgentFleetTopologyService>();
 
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
 // Migrated from RabbitMQ to Azure Service Bus for production reliability

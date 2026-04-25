@@ -17,6 +17,15 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<HashChainService>();
+var allowInMemoryAuditStore = builder.Configuration.GetValue<bool>("Audit:AllowInMemoryStore")
+    || builder.Environment.IsDevelopment();
+
+if (!allowInMemoryAuditStore)
+{
+    throw new InvalidOperationException(
+        "KoreAudit requires a durable IAuditStore outside development. Set Audit:AllowInMemoryStore=true only for explicit non-production overrides.");
+}
+
 builder.Services.AddSingleton<IAuditStore, InMemoryAuditStore>();
 
 var app = builder.Build();
@@ -39,10 +48,10 @@ app.MapGet("/proof/{eventId}", async (string eventId, IAuditStore store, Cancell
 });
 
 app.MapGet("/merkle/{windowId}", (string windowId) =>
-    Results.Ok(new { WindowId = windowId, Status = "MerkleAggregationPending" }));
+    Results.StatusCode(StatusCodes.Status501NotImplemented));
 
 app.MapGet("/anchor/status", () =>
-    Results.Ok(new { Status = "NoAnchorConfigured", LastAnchoredAt = (DateTimeOffset?)null }));
+    Results.StatusCode(StatusCodes.Status501NotImplemented));
 
 app.MapGet("/", () => new { Service = "KoreAudit", Version = "1.0.0" });
 app.Run();

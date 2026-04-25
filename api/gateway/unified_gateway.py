@@ -57,7 +57,9 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "gateway.korenet.cloud", "localhost"],
+    allowed_hosts=["api.korenet.cloud", "gateway.korenet.cloud"]
+    if is_production_environment()
+    else ["api.korenet.cloud", "gateway.korenet.cloud", "localhost"],
 )
 
 # Service configuration
@@ -108,6 +110,29 @@ def require_configured_backend(feature: str) -> None:
         )
 
 
+def require_nonlocal_managed_backends() -> None:
+    if not is_production_environment():
+        return
+
+    candidates = [
+        os.getenv("REDIS_CONNECTION_STRING", ""),
+        os.getenv("REDIS_CONNECTIONSTRING", ""),
+        os.getenv("POSTGRES_CONNECTION_STRING", ""),
+        os.getenv("POSTGRES_URL", ""),
+        os.getenv("RABBITMQ_CONNECTIONSTRING", ""),
+        os.getenv("RABBITMQ_URL", ""),
+    ]
+    local_markers = ("localhost", "127.0.0.1", "::1", "host.docker.internal", "rabbitmq", "fabric-data")
+
+    for candidate in candidates:
+        lowered = candidate.lower()
+        if lowered and any(marker in lowered for marker in local_markers):
+            raise HTTPException(
+                status_code=503,
+                detail="Production gateway configuration rejects local Redis, Postgres, and RabbitMQ endpoints.",
+            )
+
+
 async def fetch_json(url: str, timeout_seconds: float = 5.0) -> Dict[str, Any]:
     def _load() -> Dict[str, Any]:
         req = urllib_request.Request(url, headers={"Accept": "application/json"})
@@ -124,6 +149,7 @@ async def fetch_json(url: str, timeout_seconds: float = 5.0) -> Dict[str, Any]:
 # Authentication
 async def verify_unified_auth(authorization: Optional[str] = Header(None)):
     """Unified authentication for all services"""
+    require_nonlocal_managed_backends()
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=401, detail="Missing or invalid authorization header"
@@ -131,7 +157,13 @@ async def verify_unified_auth(authorization: Optional[str] = Header(None)):
 
     token = authorization.split("Bearer ")[1]
 
-    # Validate token (simplified for demo)
+    if is_production_environment():
+        raise HTTPException(
+            status_code=503,
+            detail="Unified gateway authentication is fail-closed in production until a sovereign auth backend is configured.",
+        )
+
+    # Validate token (development-only demo tokens)
     valid_tokens = {
         "korenet_unified_token_123": {
             "user_id": "user_001",
@@ -408,6 +440,7 @@ async def get_unified_transaction_status(
     transaction_id: str, auth: Dict = Depends(verify_unified_auth)
 ):
     """Get status of unified transaction"""
+    require_configured_backend("Unified transaction status store")
 
     if transaction_id not in global_store["transactions"]:
         raise HTTPException(status_code=404, detail="Transaction not found")
@@ -527,6 +560,13 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
 async def process_transaction_notifications(transaction_id: str, results: Dict):
     """Background task to process transaction notifications"""
     await asyncio.sleep(1)
+
+    if is_production_environment():
+        logger.warning(
+            "Skipping in-memory notification completion for %s because production requires a real transaction state backend",
+            transaction_id,
+        )
+        return
 
     # Update transaction status
     if transaction_id in global_store["transactions"]:

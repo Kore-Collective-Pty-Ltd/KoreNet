@@ -86,7 +86,13 @@ namespace KoreNet.API.Controllers
                 var poolResult = new { Scope = "MASL_PROCESSED", AssetLiquidity = new Dictionary<string, double> { { "USD", (double)(request.ObligeeAmount + request.LenderAmount) } } };
 
                 var atomicSettlementResult = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
-                    request.ClaimId, request.ObligeeAmount, request.LenderAmount);
+                    new AtomicSettlementExecutionRequest
+                    {
+                        SettlementId = request.ClaimId,
+                        ObligeeAmount = request.ObligeeAmount,
+                        LenderAmount = request.LenderAmount,
+                        Currency = request.Currency
+                    });
 
                 var insuranceWrapResult = await _insuranceWrapService.ProcessClaimAsync(
                     request.ClaimId, request.ObligeeAmount, request.LenderAmount);
@@ -337,6 +343,7 @@ namespace KoreNet.API.Controllers
         public decimal ObligeeAmount { get; set; } = 50_000_000m;
         public decimal LenderAmount { get; set; } = 20_000_000m;
         public decimal TotalAmount => ObligeeAmount + LenderAmount;
+        public string Currency { get; set; } = "USD";
         public string Jurisdiction { get; set; } = "US";
 
         }
