@@ -439,15 +439,15 @@ class TeamsGraphIntegration:
 
         self.initialized = True
 
-        publish_teams(
-            "TEAMS_INTEGRATION_INITIALIZED",
-            {
-                "integration_id": self.integration_id,
-                "channels_created": len(self.channels),
-                "topics_created": len(self.topics),
-                "graph_subscriptions": len(self.subscriptions),
-                "forms_deployed": len(self.forms),
-            },
+        # NOTE: publish_teams() is NOT called here because initialize()
+        # is invoked inside event_bus_singleton._init() which holds a
+        # non-reentrant threading.Lock.  Calling _publish() would re-enter
+        # get_event_bus() → deadlock.  The init event is logged instead.
+        logger.info(
+            "TeamsGraphIntegration initialized: id=%s channels=%d topics=%d",
+            self.integration_id,
+            len(self.channels),
+            len(self.topics),
         )
 
         return {
@@ -561,15 +561,11 @@ class TeamsGraphIntegration:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.message_log.append(msg_record)
-        publish_teams(
-            "TEAMS_MESSAGE_SENT" if delivered else "TEAMS_MESSAGE_FAILED",
-            {
-                "channel": channel_name,
-                "message_id": msg_record["message_id"],
-                "delivered": delivered,
-            },
-            severity="INFO" if delivered else "WARNING",
-        )
+        # NOTE: publish_teams() is NOT called here to prevent infinite
+        # message amplification.  teams-events is in TOPIC_CHANNEL_MAP
+        # which routes to Teams via _auto_route_to_teams → send_to_teams
+        # → publish_teams → new teams-events message → infinite loop.
+        # The message_log already provides a complete audit trail.
         return {
             "status": "SENT" if delivered else "DELIVERY_FAILED",
             "message": msg_record,
