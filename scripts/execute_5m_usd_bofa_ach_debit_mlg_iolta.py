@@ -766,7 +766,9 @@ class UVEnforcementService:
         uv_hashes = {}
         for variant in UV_VARIANTS:
             uv_msg = f"UV|{variant}|{transaction_id}|{payload}|{timestamp}"
-            uv_hash = hashlib.sha256(uv_msg.encode()).hexdigest()
+            uv_hash = hmac.new(
+                self.hmac_key, uv_msg.encode(), hashlib.sha256
+            ).hexdigest()
             uv_hashes[variant] = uv_hash
         return uv_hashes
 
@@ -1594,7 +1596,7 @@ class ForceGlobal777Processor:
                 return StageResult(
                     stage_number=stage_num,
                     stage_name=stage_name,
-                    success=True,
+                    success=False,
                     timestamp=ts,
                     lick_signature=lick_sig,
                     details={
@@ -1610,7 +1612,7 @@ class ForceGlobal777Processor:
             return StageResult(
                 stage_number=stage_num,
                 stage_name=stage_name,
-                success=True,
+                success=False,
                 timestamp=ts,
                 lick_signature=lick_sig,
                 details={"api_error": str(e)},
@@ -1853,11 +1855,11 @@ def generate_nacha_ach_batch(
     batch_header = (
         "5"  # Record Type Code
         "225"  # Service Class Code (225 = debits only)
-        "KORE COLLECTIVE    "  # Company Name (16 chars)
+        "KORE COLLECTIVE "  # Company Name (16 chars)
         "                    "  # Company Discretionary Data (20 chars)
         "1234567890"  # Company Identification (10 chars)
         "CCD"  # Standard Entry Class Code (CCD = Corporate Credit/Debit)
-        "ACH DEBIT  "  # Company Entry Description (10 chars)
+        "ACH DEBIT "  # Company Entry Description (10 chars)
         f"{now.strftime('%y%m%d')}"  # Company Descriptive Date
         f"{effective_date}"  # Effective Entry Date
         "   "  # Settlement Date (3 spaces)
@@ -1892,8 +1894,8 @@ def generate_nacha_ach_batch(
         "7"  # Record Type Code
         "05"  # Addenda Type Code
         f"{ffc_info}"  # Payment Related Information (80 chars)
-        f"{ach_trace:>015}"  # Addenda Trace Number
-        "0000001"  # Entry Detail Sequence Number
+        "0001"  # Addenda Sequence Number (4 chars)
+        "0000001"  # Entry Detail Sequence Number (7 chars)
     )
 
     # Record Type 8 — Batch Control
