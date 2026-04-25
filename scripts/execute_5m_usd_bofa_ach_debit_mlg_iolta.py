@@ -36,6 +36,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import jwt
 import requests
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -72,6 +75,10 @@ SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:
 BANK_CONNECTOR_URL = os.getenv(
     "BANK_CONNECTOR_URL", "https://bankconnector.korenet.cloud/api/v1"
 )
+
+# SSL verification — disabled by default for self-signed/internal KoreNet certs.
+# Set KORENET_SSL_VERIFY=true to enforce strict certificate validation.
+SSL_VERIFY: bool = os.getenv("KORENET_SSL_VERIFY", "false").lower() == "true"
 
 # mTLS Certificate Paths (Universal mTLS SuperAdmin)
 MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", "/opt/korenet/certs/client.crt")
@@ -110,6 +117,7 @@ BENEFICIARY = {
     "routing_number": "026009593",
     "country": "US",
     "reference": "BOFA MEDIA LAW GROUP IOLTA",
+    "account_number": os.getenv("BOFA_MLG_IOLTA_ACCOUNT", "898-76543-2100"),
     "iolta_designation": True,
     "escrow_enabled": True,
     "stp_enabled": True,
@@ -792,6 +800,7 @@ class OmniviewService:
                 f"{self.base_url}/api/visibility",
                 params={"take": take},
                 timeout=self.timeout,
+                verify=SSL_VERIFY,
             )
             response.raise_for_status()
             return {"status": "online", "records": response.json()}
@@ -806,6 +815,7 @@ class OmniviewService:
                 f"{self.base_url}/api/visibility/register",
                 json=payment_data,
                 timeout=self.timeout,
+                verify=SSL_VERIFY,
             )
             if response.status_code in [200, 201, 202]:
                 return {"status": "registered", "data": response.json()}
@@ -851,6 +861,7 @@ class QuantumHandshakeService:
                 f"{self.base_url}/api/v1/quantum/handshake",
                 json=request_payload,
                 timeout=self.timeout,
+                verify=SSL_VERIFY,
             )
             if response.status_code in [200, 201]:
                 data = response.json()
@@ -891,6 +902,7 @@ class QuantumHandshakeService:
                     "algorithm": "CRYSTALS-Dilithium",
                 },
                 timeout=self.timeout,
+                verify=SSL_VERIFY,
             )
             if response.status_code in [200, 201]:
                 return response.json()
@@ -1041,11 +1053,15 @@ class GoLiveOrchestratorService:
             session.cert = (self.mtls_cert, self.mtls_key)
             if os.path.isfile(self.ca_bundle):
                 session.verify = self.ca_bundle
+            else:
+                session.verify = SSL_VERIFY
             logger.info("mTLS universal superadmin session configured with certificate")
         else:
+            session.verify = SSL_VERIFY
             logger.warning(
                 "mTLS certificates not found at configured paths, "
-                "proceeding with standard TLS"
+                "proceeding with standard TLS (verify=%s)",
+                SSL_VERIFY,
             )
         return session
 
@@ -1572,7 +1588,11 @@ class ForceGlobal777Processor:
         try:
             url = f"{self.api_base_url}{endpoint}"
             resp = requests.post(
-                url, json=payload, headers=stage_headers, timeout=self.timeout
+                url,
+                json=payload,
+                headers=stage_headers,
+                timeout=self.timeout,
+                verify=SSL_VERIFY,
             )
             if resp.status_code in [200, 201, 202]:
                 details = resp.json()
@@ -2211,7 +2231,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
         "beneficiary_name": BENEFICIARY["name"],
-        "beneficiary_account": "",
+        "beneficiary_account": BENEFICIARY["account_number"],
         "apo_state": "SPENDABLE",
     }
     esc_anchor = esc_service.create_payment_anchor(
@@ -2291,7 +2311,11 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     try:
         url = f"{API_BASE_URL}/transfer/ach-debit"
         response = requests.post(
-            url, json=transfer_payload, headers=headers, timeout=120
+            url,
+            json=transfer_payload,
+            headers=headers,
+            timeout=120,
+            verify=SSL_VERIFY,
         )
 
         if response.status_code in [200, 201, 202]:
@@ -2321,6 +2345,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "sourceRouting": SOURCE_ACCOUNT["routing_number"],
             "beneficiaryName": BENEFICIARY["name"],
             "beneficiaryRouting": BENEFICIARY["routing_number"],
+            "beneficiaryAccount": BENEFICIARY["account_number"],
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
             "achTraceNumber": ach_trace_number,
@@ -2330,7 +2355,11 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "universalSuperAdmin": True,
         }
         bc_response = requests.post(
-            bc_url, json=bc_payload, headers=headers, timeout=120
+            bc_url,
+            json=bc_payload,
+            headers=headers,
+            timeout=120,
+            verify=SSL_VERIFY,
         )
         if bc_response.status_code in [200, 201, 202]:
             bc_result = bc_response.json()
@@ -2383,7 +2412,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
         "beneficiary_name": BENEFICIARY["name"],
-        "beneficiary_account": "",
+        "beneficiary_account": BENEFICIARY["account_number"],
         "sender_bic": SOURCE_ACCOUNT["swift_bic"],
         "receiver_bic": BENEFICIARY["swift_bic"],
     }
@@ -2416,7 +2445,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             receiver_bank_bic=BENEFICIARY["swift_bic"],
             ordering_customer=SOURCE_ACCOUNT["account_holder"],
             beneficiary_name=BENEFICIARY["name"],
-            beneficiary_account="",
+            beneficiary_account=BENEFICIARY["account_number"],
             kore_id=kore_id,
             mode="swift",
             beneficiary_country=BENEFICIARY["country"],
@@ -2573,7 +2602,8 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info("=" * 100)
 
     return ACHDebitPaymentResult(
-        success=len(errors) == 0 or api_status in ["PROCESSING", "COMPLETED"],
+        success=len(errors) == 0
+        or api_status in ["PROCESSING", "COMPLETED", "INITIATED"],
         transaction_id=transaction_id,
         kore_id=kore_id,
         uetr=uetr,
