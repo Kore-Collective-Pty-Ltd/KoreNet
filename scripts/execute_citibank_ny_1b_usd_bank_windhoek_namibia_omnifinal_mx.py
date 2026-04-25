@@ -24,7 +24,7 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -458,9 +458,7 @@ def generate_jwt_token() -> str:
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc).replace(
-            year=datetime.now(timezone.utc).year + 1
-        ),
+        "exp": datetime.now(timezone.utc) + timedelta(days=365),
         "blockchain_mode": "PRODUCTION",
         "emergency_override": True,
         "auto_approval": True,
@@ -527,7 +525,7 @@ def generate_kore_id(prefix: str = "TXN") -> str:
 
 
 def generate_uetr() -> str:
-    return uuid.uuid4().hex.upper()[:36].ljust(36, "0")
+    return str(uuid.uuid4())
 
 
 def generate_mx_message_id() -> str:
@@ -898,8 +896,8 @@ def execute_omnifinal_state_orchestration(
                     "MTLSUniversalService",
                 ],
             },
-            "lickVariants": LICK_VARIANTS[:20],
-            "uvVariants": UV_VARIANTS[:15],
+            "lickVariants": LICK_VARIANTS,
+            "uvVariants": UV_VARIANTS,
             "enableAllVariants": True,
             "productionMode": True,
             "mxEnabled": True,
@@ -973,7 +971,7 @@ def execute_mx_message_dispatch(
         "endToEndId": pacs008_id,
         "instructionId": mx_message_id,
         "uetr": uetr,
-        "amount": float(amount),
+        "amount": str(amount),
         "currency": currency,
         "debtor": {
             "name": source.get("account_name", source["bank_name"]),
@@ -1054,7 +1052,7 @@ def execute_universal_settlement_with_escrow(
         "pacs008Id": pacs008_id,
         "paymentRail": payment_rail,
         "settlementType": settlement_type,
-        "amount": float(amount),
+        "amount": str(amount),
         "currency": currency,
         "valueDate": VALUE_DATE,
         "source": {
@@ -1198,7 +1196,7 @@ def execute_gfo_777_protocol(
         "Uetr": uetr,
         "AccountNumber": beneficiary["account_number"],
         "VaultId": source["vault_id"],
-        "Amount": float(amount),
+        "Amount": str(amount),
         "Currency": currency,
         "SessionId": GFO_SESSION_ID,
         "IsSimulation": False,
@@ -1354,7 +1352,7 @@ def execute_kip_resync_omnifinal_mx(
         "koreId": kore_id,
         "uetr": uetr,
         "resyncMode": "OMNIFINAL_MX",
-        "amount": float(amount),
+        "amount": str(amount),
         "currency": currency,
         "settlementType": "T+0",
         "mxFormat": True,
@@ -1981,7 +1979,11 @@ def execute_leg(
         leg_tag,
     )
     try:
-        pdf_path = generate_final_pack_for_transaction(tx_data)
+        output_dir = (
+            f"/home/ubuntu/repos/KoreNet/output/paypack_{leg_tag}_{TIMESTAMP_TAG}"
+        )
+        Path(output_dir).mkdir(parents=True, exist_ok=True)
+        pdf_path = generate_final_pack_for_transaction(tx_data, output_dir)
         results["pay_pack_pdf_path"] = pdf_path
         logger.info(f"  Pay Pack PDF v7.7.7: {pdf_path}")
     except Exception as e:
